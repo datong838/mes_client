@@ -1,0 +1,12 @@
+{
+  "name": "@mrpmes/client",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.12.0",
+  "scripts": {
+    "dev": "pnpm -C desktop dev",
+    "build": "pnpm -r build",
+    "dist": "pnpm -C desktop dist"
+  },
+  "description": "MES 端：Electron 桌面 + 原生插件。只依赖 Node/Electron，不引云端代码。"
+}

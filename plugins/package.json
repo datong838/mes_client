@@ -1,0 +1,6 @@
+{
+  "name": "@mrpmes/plugins",
+  "version": "0.1.0",
+  "private": true,
+  "description": "打印 / 扫码 / 称重 等原生能力，独立小包更新"
+}

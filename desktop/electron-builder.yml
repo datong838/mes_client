@@ -1,0 +1,35 @@
+# 端打包矩阵：车间以 Windows 为主，macOS 为辅
+appId: com.mrpmes.desktop
+productName: MRP MES
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - "!**/*.map"
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]           # 车间终端绝大多数是 x64；arm64 暂不打
+  icon: build/icon.ico
+  artifactName: "${productName}-${version}-win-${arch}.${ext}"
+
+nsis:
+  oneClick: false           # 车间常无管理员权限 → 允许按用户安装
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  differentialPackage: true # 差分更新（blockmap），窄带宽友好
+
+mac:
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  icon: build/icon.icns
+  category: public.app-category.business
+
+# 更新走自有更新服务（三级水合：flag / 资源包 / 安装包）
+publish:
+  provider: generic
+  url: https://update.example.com/mes/          # 待定：自建更新服务地址
