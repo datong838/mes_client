@@ -1,0 +1,59 @@
+# MRP-MES 桌面壳打包配置（TNET / desktop 域，API: D1.shell）
+# 编译产物布局：dist/main.js（主进程）、dist/preload.js（预加载）、dist/renderer/**（渲染层静态资源）
+appId: com.mrpmes.desktop
+productName: MRP MES Desktop
+copyright: Copyright © MRP MES
+
+# 主进程入口与 tsconfig 的 outDir 保持一致
+extraMetadata:
+  main: dist/main.js
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - package.json
+  - "!**/*.map"
+  - "!**/*.test.js"
+  - "!**/*.ts"
+
+asar: true
+asarUnpack:
+  - "**/*.node"
+
+# 桌面壳无原生依赖，跳过 npm 重建以缩短打包时间
+npmRebuild: false
+removePackageScripts: true
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: "${productName}-${version}-${arch}.${ext}"
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  shortcutName: MRP MES
+
+mac:
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+  category: public.app-category.business
+  hardenedRuntime: true
+  gatekeeperAssess: false
+
+linux:
+  target:
+    - AppImage
+  category: Office
+  maintainer: MRP MES Team
+  synopsis: MRP MES 桌面客户端
