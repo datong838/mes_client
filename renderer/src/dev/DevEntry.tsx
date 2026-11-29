@@ -12,6 +12,8 @@
 import React, { useState } from 'react';
 import { createApiClient } from '../../../shared/api-client/index.js';
 import { CustomerConfirmPage } from '../pages/d/customerConfirm/customerConfirm.js';
+import { RuleDraftsPage } from '../pages/d/ruleDrafts/ruleDrafts.js';
+import { WarehouseReceivingPage } from '../pages/d/warehouseReceiving/warehouseReceiving.js';
 
 const DEFAULT_USER = 'm3v';
 const DEFAULT_PASS = 'M3-Verify-2026';
@@ -22,7 +24,16 @@ interface LoginState {
   error?: string;
 }
 
+/** 三页试点（M4-2）：每页都真调 /api/tnet/page/*，数据来自真库。 */
+type PageKey = 'customerConfirm' | 'ruleDrafts' | 'warehouseReceiving';
+const PAGE_TABS: Array<{ key: PageKey; label: string }> = [
+  { key: 'customerConfirm', label: '客户资料确认' },
+  { key: 'ruleDrafts', label: '规则草稿' },
+  { key: 'warehouseReceiving', label: '仓库收货' },
+];
+
 export function DevEntry(): React.ReactElement {
+  const [pageKey, setPageKey] = useState<PageKey>('customerConfirm');
   const [cred, setCred] = useState({ username: DEFAULT_USER, password: DEFAULT_PASS });
   const [login, setLogin] = useState<LoginState>({ token: '' });
   const [busy, setBusy] = useState(false);
@@ -109,9 +120,29 @@ export function DevEntry(): React.ReactElement {
 
       <hr />
 
-      {login.token
-        ? <CustomerConfirmPage client={client as never} />
-        : <p style={{ color: '#999' }}>登录后此处渲染 <code>CustomerConfirmPage</code>（真实页面组件）。</p>}
+      <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
+        {PAGE_TABS.map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => setPageKey(tab.key)}
+            style={{
+              padding: '5px 12px',
+              background: pageKey === tab.key ? '#1d4ed8' : '#eee',
+              color: pageKey === tab.key ? '#fff' : '#333',
+              border: 'none', borderRadius: 4, cursor: 'pointer',
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {!login.token && <p style={{ color: '#999' }}>登录后渲染三页试点（真实页面组件，真调 page 端点）。</p>}
+      {login.token && pageKey === 'customerConfirm' && <CustomerConfirmPage client={client as never} />}
+      {login.token && pageKey === 'ruleDrafts' && <RuleDraftsPage client={client as never} />}
+      {login.token && pageKey === 'warehouseReceiving' && (
+        <WarehouseReceivingPage client={client as never} operator={cred.username} />
+      )}
     </div>
   );
 }
