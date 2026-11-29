@@ -29,10 +29,28 @@ export class ApiClientError extends Error {
 }
 
 export interface ApiClient {
-  get<T>(path: string): Promise<T>;
+  /**
+   * GET，`query` 会序列化到 URL。
+   *
+   * 2026-11-29 M4 实测：此前签名只有 `path`，但页面全都调 `client.get(url, {filters})`
+   * → 第二参被静默丢弃，过滤条件从前端一路丢到后端（表现为"筛选不生效"）。
+   * 这里补上 `query`，并跳过 undefined / 空串 / null，避免发出 `?status=undefined`。
+   */
+  get<T>(path: string, query?: Record<string, unknown>): Promise<T>;
   post<T>(path: string, body?: unknown): Promise<T>;
   put<T>(path: string, body?: unknown): Promise<T>;
   del<T>(path: string): Promise<T>;
+}
+
+function buildQuery(query?: Record<string, unknown>): string {
+  if (query === undefined) return '';
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(query)) {
+    if (v === undefined || v === null || v === '') continue;
+    sp.append(k, String(v));
+  }
+  const s = sp.toString();
+  return s === '' ? '' : `?${s}`;
 }
 
 export function createApiClient(options: ApiClientOptions = {}): ApiClient {
@@ -73,7 +91,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
   }
 
   return {
-    get: <T,>(path: string) => request<T>('GET', path),
+    get: <T,>(path: string, query?: Record<string, unknown>) => request<T>('GET', `${path}${buildQuery(query)}`),
     post: <T,>(path: string, body?: unknown) => request<T>('POST', path, body),
     put: <T,>(path: string, body?: unknown) => request<T>('PUT', path, body),
     del: <T,>(path: string) => request<T>('DELETE', path),
