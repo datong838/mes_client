@@ -1,0 +1,19 @@
+{
+  "//": "M1 落地（2026-11-29）：从 ws client 级 tsconfig 收敛为 renderer 自带。include 只 src/**，types 只 node，与 desktop/plugins 物理隔离（评审必炸5防御）。",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*"]
+}

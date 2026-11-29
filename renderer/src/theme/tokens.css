@@ -1,0 +1,135 @@
+/* T-D2 design tokens: single source of truth for desktop renderer theming. */
+:root {
+  /* color: brand */
+  --tnet-color-brand-50: #eef4ff;
+  --tnet-color-brand-100: #d9e6ff;
+  --tnet-color-brand-200: #b3ccff;
+  --tnet-color-brand-300: #84adff;
+  --tnet-color-brand-400: #4d87ff;
+  --tnet-color-brand-500: #1f66ff;
+  --tnet-color-brand-600: #0f4fd6;
+  --tnet-color-brand-700: #0b3da8;
+  --tnet-color-brand-800: #082c7a;
+  --tnet-color-brand-900: #051d52;
+
+  /* color: neutral */
+  --tnet-color-neutral-0: #ffffff;
+  --tnet-color-neutral-50: #f7f8fa;
+  --tnet-color-neutral-100: #eef0f4;
+  --tnet-color-neutral-200: #dde1e8;
+  --tnet-color-neutral-300: #c3c9d4;
+  --tnet-color-neutral-400: #9aa3b2;
+  --tnet-color-neutral-500: #6f7889;
+  --tnet-color-neutral-600: #4d5563;
+  --tnet-color-neutral-700: #343b47;
+  --tnet-color-neutral-800: #22272f;
+  --tnet-color-neutral-900: #14171c;
+
+  /* color: semantic */
+  --tnet-color-success: #1f9d55;
+  --tnet-color-warning: #c77700;
+  --tnet-color-danger: #d92d20;
+  --tnet-color-info: #0f6fde;
+
+  /* color: surface / text (light) */
+  --tnet-color-bg: var(--tnet-color-neutral-50);
+  --tnet-color-surface: var(--tnet-color-neutral-0);
+  --tnet-color-surface-raised: var(--tnet-color-neutral-0);
+  --tnet-color-border: var(--tnet-color-neutral-200);
+  --tnet-color-text: var(--tnet-color-neutral-900);
+  --tnet-color-text-muted: var(--tnet-color-neutral-500);
+  --tnet-color-text-inverse: var(--tnet-color-neutral-0);
+  --tnet-color-accent: var(--tnet-color-brand-500);
+  --tnet-color-accent-hover: var(--tnet-color-brand-600);
+
+  /* spacing */
+  --tnet-space-0: 0px;
+  --tnet-space-1: 4px;
+  --tnet-space-2: 8px;
+  --tnet-space-3: 12px;
+  --tnet-space-4: 16px;
+  --tnet-space-5: 20px;
+  --tnet-space-6: 24px;
+  --tnet-space-8: 32px;
+  --tnet-space-10: 40px;
+  --tnet-space-12: 48px;
+
+  /* radius */
+  --tnet-radius-none: 0px;
+  --tnet-radius-sm: 4px;
+  --tnet-radius-md: 8px;
+  --tnet-radius-lg: 12px;
+  --tnet-radius-full: 9999px;
+
+  /* typography */
+  --tnet-font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --tnet-font-family-mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --tnet-font-size-xs: 11px;
+  --tnet-font-size-sm: 12px;
+  --tnet-font-size-md: 14px;
+  --tnet-font-size-lg: 16px;
+  --tnet-font-size-xl: 20px;
+  --tnet-font-size-2xl: 24px;
+  --tnet-font-weight-regular: 400;
+  --tnet-font-weight-medium: 500;
+  --tnet-font-weight-bold: 700;
+  --tnet-line-height-tight: 1.2;
+  --tnet-line-height-normal: 1.5;
+
+  /* elevation */
+  --tnet-shadow-sm: 0 1px 2px rgba(20, 23, 28, 0.08);
+  --tnet-shadow-md: 0 2px 8px rgba(20, 23, 28, 0.12);
+  --tnet-shadow-lg: 0 8px 24px rgba(20, 23, 28, 0.16);
+
+  /* motion */
+  --tnet-duration-fast: 120ms;
+  --tnet-duration-normal: 200ms;
+  --tnet-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* layout: icon rail (narrow sidebar) */
+  --tnet-rail-width: 56px;
+  --tnet-rail-width-expanded: 200px;
+  --tnet-rail-icon-size: 20px;
+  --tnet-rail-item-size: 40px;
+  --tnet-rail-gap: 4px;
+  --tnet-titlebar-height: 36px;
+  --tnet-z-rail: 10;
+  --tnet-z-overlay: 100;
+}
+
+/* Dark theme overrides: applied via data-theme attribute on <html>. */
+:root[data-theme="dark"] {
+  --tnet-color-bg: var(--tnet-color-neutral-900);
+  --tnet-color-surface: var(--tnet-color-neutral-800);
+  --tnet-color-surface-raised: var(--tnet-color-neutral-700);
+  --tnet-color-border: var(--tnet-color-neutral-600);
+  --tnet-color-text: var(--tnet-color-neutral-50);
+  --tnet-color-text-muted: var(--tnet-color-neutral-400);
+  --tnet-color-text-inverse: var(--tnet-color-neutral-900);
+  --tnet-color-accent: var(--tnet-color-brand-400);
+  --tnet-color-accent-hover: var(--tnet-color-brand-300);
+  --tnet-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --tnet-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --tnet-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* High-contrast theme overrides. */
+:root[data-theme="high-contrast"] {
+  --tnet-color-bg: #000000;
+  --tnet-color-surface: #000000;
+  --tnet-color-surface-raised: #101010;
+  --tnet-color-border: #ffffff;
+  --tnet-color-text: #ffffff;
+  --tnet-color-text-muted: #e0e0e0;
+  --tnet-color-text-inverse: #000000;
+  --tnet-color-accent: #ffd400;
+  --tnet-color-accent-hover: #ffe45c;
+}
+
+/* Respect reduced motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --tnet-duration-fast: 0ms;
+    --tnet-duration-normal: 0ms;
+  }
+}

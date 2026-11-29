@@ -1,0 +1,306 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+
+export interface PurchaseJourneyItem {
+  id: string;
+  quoteId: string;
+  supplierName: string;
+  materialName: string;
+  quantity: number;
+  unit: string;
+  status: PurchaseJourneyStatus;
+  expectedArrivalDate: string;
+  actualArrivalDate: string | null;
+  updatedAt: string;
+}
+
+export type PurchaseJourneyStatus =
+  | 'draft'
+  | 'quoted'
+  | 'adopted'
+  | 'ordered'
+  | 'shipped'
+  | 'arrived'
+  | 'closed';
+
+export interface PurchaseJourneyListResponse {
+  items: PurchaseJourneyItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface PurchaseJourneyQuery {
+  page: number;
+  pageSize: number;
+  status?: PurchaseJourneyStatus;
+  keyword?: string;
+}
+
+export interface PurchaseJourneyApi {
+  list(query: PurchaseJourneyQuery): Promise<PurchaseJourneyListResponse>;
+}
+
+export interface PurchaseJourneyPageProps {
+  api: PurchaseJourneyApi;
+  initialPageSize?: number;
+}
+
+export const PURCHASE_JOURNEY_STATUS_LABELS: Record<PurchaseJourneyStatus, string> = {
+  draft: '草稿',
+  quoted: '已报价',
+  adopted: '已采纳',
+  ordered: '已下单',
+  shipped: '已发货',
+  arrived: '已到货',
+  closed: '已关闭',
+};
+
+export const PURCHASE_JOURNEY_STATUS_ORDER: PurchaseJourneyStatus[] = [
+  'draft',
+  'quoted',
+  'adopted',
+  'ordered',
+  'shipped',
+  'arrived',
+  'closed',
+];
+
+export class PurchaseJourneyValidationError extends Error {
+  readonly code: string;
+
+  constructor(code: string, message: string) {
+    super(message);
+    this.name = 'PurchaseJourneyValidationError';
+    this.code = code;
+  }
+}
+
+export function validatePurchaseJourneyQuery(input: unknown): PurchaseJourneyQuery {
+  if (typeof input !== 'object' || input === null) {
+    throw new PurchaseJourneyValidationError('INVALID_QUERY', '查询参数必须是对象');
+  }
+  const raw = input as Record<string, unknown>;
+  const page = raw.page;
+  const pageSize = raw.pageSize;
+  if (typeof page !== 'number' || !Number.isInteger(page) || page < 1) {
+    throw new PurchaseJourneyValidationError('INVALID_PAGE', 'page 必须是大于等于 1 的整数');
+  }
+  if (typeof pageSize !== 'number' || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 200) {
+    throw new PurchaseJourneyValidationError('INVALID_PAGE_SIZE', 'pageSize 必须是 1 到 200 之间的整数');
+  }
+  const query: PurchaseJourneyQuery = { page, pageSize };
+  if (raw.status !== undefined && raw.status !== null && raw.status !== '') {
+    if (typeof raw.status !== 'string' || !PURCHASE_JOURNEY_STATUS_ORDER.includes(raw.status as PurchaseJourneyStatus)) {
+      throw new PurchaseJourneyValidationError('INVALID_STATUS', 'status 不是合法的采购跟进状态');
+    }
+    query.status = raw.status as PurchaseJourneyStatus;
+  }
+  if (raw.keyword !== undefined && raw.keyword !== null) {
+    if (typeof raw.keyword !== 'string') {
+      throw new PurchaseJourneyValidationError('INVALID_KEYWORD', 'keyword 必须是字符串');
+    }
+    const trimmed = raw.keyword.trim();
+    if (trimmed.length > 100) {
+      throw new PurchaseJourneyValidationError('INVALID_KEYWORD', 'keyword 长度不能超过 100');
+    }
+    if (trimmed.length > 0) {
+      query.keyword = trimmed;
+    }
+  }
+  return query;
+}
+
+export function formatArrival(item: PurchaseJourneyItem): string {
+  if (item.actualArrivalDate) {
+    return `已到货 ${item.actualArrivalDate}`;
+  }
+  return `预计 ${item.expectedArrivalDate}`;
+}
+
+export function isOverdue(item: PurchaseJourneyItem, now: Date = new Date()): boolean {
+  if (item.actualArrivalDate) {
+    return false;
+  }
+  const expected = new Date(item.expectedArrivalDate);
+  if (Number.isNaN(expected.getTime())) {
+    return false;
+  }
+  return expected.getTime() < now.getTime();
+}
+
+export function PurchaseJourneyPage(props: PurchaseJourneyPageProps): React.ReactElement {
+  const { api, initialPageSize = 20 } = props;
+  const [items, setItems] = useState<PurchaseJourneyItem[]>([]);
+  const [total, setTotal] = useState<number>(0);
+  const [page, setPage] = useState<number>(1);
+  const [pageSize] = useState<number>(initialPageSize);
+  const [status, setStatus] = useState<PurchaseJourneyStatus | ''>('');
+  const [keyword, setKeyword] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const query = validatePurchaseJourneyQuery({
+        page,
+        pageSize,
+        status: status === '' ? undefined : status,
+        keyword: keyword === '' ? undefined : keyword,
+      });
+      const res = await api.list(query);
+      setItems(res.items);
+      setTotal(res.total);
+    } catch (err) {
+      if (err instanceof PurchaseJourneyValidationError) {
+        setError(`${err.code}: ${err.message}`);
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('加载采购跟进数据失败');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [api, page, pageSize, status, keyword]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const totalPages = useMemo(() => {
+    if (pageSize <= 0) {
+      return 1;
+    }
+    return Math.max(1, Math.ceil(total / pageSize));
+  }, [total, pageSize]);
+
+  const handleStatusChange = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = event.target.value;
+    setStatus(value === '' ? '' : (value as PurchaseJourneyStatus));
+    setPage(1);
+  }, []);
+
+  const handleKeywordChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    setKeyword(event.target.value);
+  }, []);
+
+  const handleSearch = useCallback(() => {
+    setPage(1);
+    void load();
+  }, [load]);
+
+  const handlePrev = useCallback(() => {
+    setPage((p) => Math.max(1, p - 1));
+  }, []);
+
+  const handleNext = useCallback(() => {
+    setPage((p) => Math.min(totalPages, p + 1));
+  }, [totalPages]);
+
+  return (
+    <div className="purchase-journey-page" data-testid="purchase-journey-page">
+      <header className="purchase-journey-header">
+        <h1>采购到货跟进</h1>
+        <p className="purchase-journey-subtitle">跟踪从报价采纳到到货关闭的全流程</p>
+      </header>
+
+      <section className="purchase-journey-filters" data-testid="purchase-journey-filters">
+        <label>
+          状态
+          <select value={status} onChange={handleStatusChange} data-testid="status-filter">
+            <option value="">全部</option>
+            {PURCHASE_JOURNEY_STATUS_ORDER.map((s) => (
+              <option key={s} value={s}>
+                {PURCHASE_JOURNEY_STATUS_LABELS[s]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          关键字
+          <input
+            type="text"
+            value={keyword}
+            onChange={handleKeywordChange}
+            placeholder="供应商 / 物料"
+            data-testid="keyword-input"
+          />
+        </label>
+        <button type="button" onClick={handleSearch} data-testid="search-button">
+          查询
+        </button>
+      </section>
+
+      {error ? (
+        <div className="purchase-journey-error" role="alert" data-testid="purchase-journey-error">
+          {error}
+        </div>
+      ) : null}
+
+      <section className="purchase-journey-table-wrap">
+        <table className="purchase-journey-table" data-testid="purchase-journey-table">
+          <thead>
+            <tr>
+              <th>报价单</th>
+              <th>供应商</th>
+              <th>物料</th>
+              <th>数量</th>
+              <th>状态</th>
+              <th>到货</th>
+              <th>更新时间</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={7} data-testid="loading-row">
+                  加载中…
+                </td>
+              </tr>
+            ) : items.length === 0 ? (
+              <tr>
+                <td colSpan={7} data-testid="empty-row">
+                  暂无采购跟进记录
+                </td>
+              </tr>
+            ) : (
+              items.map((item) => (
+                <tr key={item.id} data-testid={`journey-row-${item.id}`}>
+                  <td>{item.quoteId}</td>
+                  <td>{item.supplierName}</td>
+                  <td>{item.materialName}</td>
+                  <td>
+                    {item.quantity} {item.unit}
+                  </td>
+                  <td>
+                    <span className={`status-badge status-${item.status}`}>
+                      {PURCHASE_JOURNEY_STATUS_LABELS[item.status]}
+                    </span>
+                  </td>
+                  <td className={isOverdue(item) ? 'overdue' : ''}>{formatArrival(item)}</td>
+                  <td>{item.updatedAt}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </section>
+
+      <footer className="purchase-journey-pager" data-testid="purchase-journey-pager">
+        <button type="button" onClick={handlePrev} disabled={page <= 1} data-testid="prev-button">
+          上一页
+        </button>
+        <span data-testid="page-indicator">
+          第 {page} / {totalPages} 页，共 {total} 条
+        </span>
+        <button type="button" onClick={handleNext} disabled={page >= totalPages} data-testid="next-button">
+          下一页
+        </button>
+      </footer>
+    </div>
+  );
+}
+
+export default PurchaseJourneyPage;

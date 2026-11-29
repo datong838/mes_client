@@ -1,0 +1,176 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+
+export interface MaintenanceAssignment {
+  id: string;
+  assetId: string;
+  assetName: string;
+  assignee: string;
+  status: 'pending' | 'accepted' | 'in_progress' | 'done';
+  scheduledAt: string;
+  note?: string;
+}
+
+export interface MaintenanceJourneyApi {
+  listAssignments(): Promise<MaintenanceAssignment[]>;
+  acceptAssignment(id: string): Promise<MaintenanceAssignment>;
+}
+
+export interface MaintenanceJourneyProps {
+  api: MaintenanceJourneyApi;
+}
+
+type LoadState =
+  | { kind: 'loading' }
+  | { kind: 'error'; message: string }
+  | { kind: 'ready'; items: MaintenanceAssignment[] };
+
+const STATUS_LABEL: Record<MaintenanceAssignment['status'], string> = {
+  pending: '待接单',
+  accepted: '已接单',
+  in_progress: '进行中',
+  done: '已完成',
+};
+
+const STATUS_ORDER: MaintenanceAssignment['status'][] = [
+  'pending',
+  'accepted',
+  'in_progress',
+  'done',
+];
+
+function formatTime(value: string): string {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) {
+    return value;
+  }
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+export function MaintenanceJourney({ api }: MaintenanceJourneyProps): React.ReactElement {
+  const [state, setState] = useState<LoadState>({ kind: 'loading' });
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const load = useCallback(async (): Promise<void> => {
+    setState({ kind: 'loading' });
+    try {
+      const items = await api.listAssignments();
+      setState({ kind: 'ready', items });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '加载维保任务失败';
+      setState({ kind: 'error', message });
+    }
+  }, [api]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const accept = useCallback(
+    async (id: string): Promise<void> => {
+      if (busyId !== null) {
+        return;
+      }
+      setBusyId(id);
+      setActionError(null);
+      try {
+        const updated = await api.acceptAssignment(id);
+        setState((prev) => {
+          if (prev.kind !== 'ready') {
+            return prev;
+          }
+          return {
+            kind: 'ready',
+            items: prev.items.map((it) => (it.id === updated.id ? updated : it)),
+          };
+        });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : '接单失败';
+        setActionError(message);
+      } finally {
+        setBusyId(null);
+      }
+    },
+    [api, busyId],
+  );
+
+  const grouped = useMemo(() => {
+    if (state.kind !== 'ready') {
+      return [] as Array<{ status: MaintenanceAssignment['status']; items: MaintenanceAssignment[] }>;
+    }
+    return STATUS_ORDER.map((status) => ({
+      status,
+      items: state.items.filter((it) => it.status === status),
+    })).filter((g) => g.items.length > 0);
+  }, [state]);
+
+  return (
+    <div className="maintenance-journey" data-testid="maintenance-journey">
+      <header className="maintenance-journey__header">
+        <h1>维保任务旅程</h1>
+        <button type="button" onClick={() => void load()} disabled={state.kind === 'loading'}>
+          刷新
+        </button>
+      </header>
+
+      {state.kind === 'loading' && (
+        <p data-testid="mj-loading" role="status">
+          正在加载维保任务…
+        </p>
+      )}
+
+      {state.kind === 'error' && (
+        <p data-testid="mj-error" role="alert">
+          加载失败：{state.message}
+        </p>
+      )}
+
+      {actionError !== null && (
+        <p data-testid="mj-action-error" role="alert">
+          操作失败：{actionError}
+        </p>
+      )}
+
+      {state.kind === 'ready' && state.items.length === 0 && (
+        <p data-testid="mj-empty">暂无维保任务</p>
+      )}
+
+      {state.kind === 'ready' &&
+        grouped.map((group) => (
+          <section key={group.status} data-testid={`mj-group-${group.status}`}>
+            <h2>
+              {STATUS_LABEL[group.status]}（{group.items.length}）
+            </h2>
+            <ul>
+              {group.items.map((item) => (
+                <li key={item.id} data-testid={`mj-item-${item.id}`}>
+                  <div className="mj-item__title">
+                    {item.assetName} <span className="mj-item__asset">({item.assetId})</span>
+                  </div>
+                  <div className="mj-item__meta">
+                    负责人：{item.assignee} · 计划时间：{formatTime(item.scheduledAt)}
+                  </div>
+                  {item.note !== undefined && item.note !== '' && (
+                    <div className="mj-item__note">{item.note}</div>
+                  )}
+                  {item.status === 'pending' && (
+                    <button
+                      type="button"
+                      data-testid={`mj-accept-${item.id}`}
+                      disabled={busyId !== null}
+                      onClick={() => void accept(item.id)}
+                    >
+                      {busyId === item.id ? '接单中…' : '接单'}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+    </div>
+  );
+}
+
+export default MaintenanceJourney;

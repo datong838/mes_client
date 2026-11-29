@@ -1,0 +1,393 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+
+/**
+ * T-D-receiving
+ * API: D.page.receiving (module TNET, domain page)
+ *
+ * 收货 / 实收 / 计价 页面。
+ * 数据通过 T-D2-api-client 的类型化 HTTP 客户端接真 API（不 mock）。
+ * 页面挂载在 T-D1-shell 提供的 renderer 中，路由由 T-F1-workbench-home 注册。
+ */
+
+// ---------------------------------------------------------------------------
+// 类型定义（与后端 TNET 域 D.page.receiving 接口对齐）
+// ---------------------------------------------------------------------------
+
+export interface ReceivingLine {
+  lineId: string;
+  sku: string;
+  skuName: string;
+  /** 采购/应收数量 */
+  expectedQty: number;
+  /** 实收数量 */
+  receivedQty: number;
+  /** 单价（分） */
+  unitPriceCents: number;
+  /** 计价金额（分）= receivedQty * unitPriceCents */
+  amountCents: number;
+}
+
+export interface ReceivingOrder {
+  orderId: string;
+  orderNo: string;
+  supplier: string;
+  status: 'draft' | 'receiving' | 'received' | 'closed';
+  lines: ReceivingLine[];
+  updatedAt: string;
+}
+
+export interface ReceivingListResponse {
+  items: ReceivingOrder[];
+  total: number;
+}
+
+export interface ReceivingSubmitPayload {
+  orderId: string;
+  lines: Array<{ lineId: string; receivedQty: number }>;
+  /** 幂等键，重复提交同一 key 后端返回同一结果 */
+  idempotencyKey: string;
+}
+
+export interface ReceivingSubmitResponse {
+  orderId: string;
+  status: ReceivingOrder['status'];
+  totalAmountCents: number;
+  idempotencyKey: string;
+}
+
+/** 类型化 HTTP 客户端最小接口（由 T-D2-api-client 提供实现） */
+export interface ApiClient {
+  get<T>(path: string, query?: Record<string, string | number>): Promise<T>;
+  post<T>(path: string, body: unknown): Promise<T>;
+}
+
+// ---------------------------------------------------------------------------
+// 错误码
+// ---------------------------------------------------------------------------
+
+export const ReceivingErrorCode = {
+  INVALID_ORDER_ID: 'E_INVALID_ORDER_ID',
+  INVALID_QTY: 'E_INVALID_QTY',
+  INVALID_PRICE: 'E_INVALID_PRICE',
+  EMPTY_LINES: 'E_EMPTY_LINES',
+  DUPLICATE_SUBMIT: 'E_DUPLICATE_SUBMIT',
+  API_FAILED: 'E_API_FAILED',
+} as const;
+
+export type ReceivingErrorCodeType =
+  (typeof ReceivingErrorCode)[keyof typeof ReceivingErrorCode];
+
+export class ReceivingError extends Error {
+  readonly code: ReceivingErrorCodeType;
+  constructor(code: ReceivingErrorCodeType, message: string) {
+    super(message);
+    this.name = 'ReceivingError';
+    this.code = code;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 纯业务逻辑（service 层，可单测）
+// ---------------------------------------------------------------------------
+
+export function computeLineAmountCents(receivedQty: number, unitPriceCents: number): number {
+  if (!Number.isFinite(receivedQty) || receivedQty < 0) {
+    throw new ReceivingError(ReceivingErrorCode.INVALID_QTY, `实收数量非法: ${receivedQty}`);
+  }
+  if (!Number.isInteger(unitPriceCents) || unitPriceCents < 0) {
+    throw new ReceivingError(ReceivingErrorCode.INVALID_PRICE, `单价非法: ${unitPriceCents}`);
+  }
+  return Math.round(receivedQty * unitPriceCents);
+}
+
+export function computeOrderTotalCents(order: ReceivingOrder): number {
+  return order.lines.reduce(
+    (sum, line) => sum + computeLineAmountCents(line.receivedQty, line.unitPriceCents),
+    0,
+  );
+}
+
+export function validateSubmitPayload(payload: ReceivingSubmitPayload): void {
+  if (!payload.orderId || payload.orderId.trim().length === 0) {
+    throw new ReceivingError(ReceivingErrorCode.INVALID_ORDER_ID, '订单号不能为空');
+  }
+  if (!Array.isArray(payload.lines) || payload.lines.length === 0) {
+    throw new ReceivingError(ReceivingErrorCode.EMPTY_LINES, '至少需要一行收货明细');
+  }
+  for (const line of payload.lines) {
+    if (!line.lineId || line.lineId.trim().length === 0) {
+      throw new ReceivingError(ReceivingErrorCode.INVALID_ORDER_ID, '明细行 ID 不能为空');
+    }
+    if (!Number.isFinite(line.receivedQty) || line.receivedQty < 0) {
+      throw new ReceivingError(ReceivingErrorCode.INVALID_QTY, `实收数量非法: ${line.receivedQty}`);
+    }
+  }
+  if (!payload.idempotencyKey || payload.idempotencyKey.trim().length === 0) {
+    throw new ReceivingError(ReceivingErrorCode.DUPLICATE_SUBMIT, '缺少幂等键');
+  }
+}
+
+/** 生成幂等键（同一订单 + 明细内容稳定） */
+export function buildIdempotencyKey(orderId: string, lines: Array<{ lineId: string; receivedQty: number }>): string {
+  const normalized = lines
+    .map((l) => `${l.lineId}:${l.receivedQty}`)
+    .sort()
+    .join('|');
+  return `${orderId}#${normalized}`;
+}
+
+// ---------------------------------------------------------------------------
+// repo 层：数据访问（接真 API）
+// ---------------------------------------------------------------------------
+
+export const RECEIVING_API_BASE = '/api/tnet/d/page/receiving';
+
+export class ReceivingRepo {
+  constructor(private readonly client: ApiClient) {}
+
+  async list(keyword?: string): Promise<ReceivingListResponse> {
+    const query: Record<string, string | number> = {};
+    if (keyword && keyword.trim().length > 0) query.keyword = keyword.trim();
+    try {
+      return await this.client.get<ReceivingListResponse>(`${RECEIVING_API_BASE}/list`, query);
+    } catch (err) {
+      throw new ReceivingError(ReceivingErrorCode.API_FAILED, `加载收货单失败: ${(err as Error).message}`);
+    }
+  }
+
+  async submit(payload: ReceivingSubmitPayload): Promise<ReceivingSubmitResponse> {
+    validateSubmitPayload(payload);
+    try {
+      return await this.client.post<ReceivingSubmitResponse>(`${RECEIVING_API_BASE}/submit`, payload);
+    } catch (err) {
+      throw new ReceivingError(ReceivingErrorCode.API_FAILED, `提交收货失败: ${(err as Error).message}`);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 展示辅助
+// ---------------------------------------------------------------------------
+
+export function formatCents(cents: number): string {
+  const sign = cents < 0 ? '-' : '';
+  const abs = Math.abs(cents);
+  const yuan = Math.floor(abs / 100);
+  const fen = abs % 100;
+  return `${sign}¥${yuan}.${fen.toString().padStart(2, '0')}`;
+}
+
+// ---------------------------------------------------------------------------
+// React 页面组件
+// ---------------------------------------------------------------------------
+
+export interface ReceivingPageProps {
+  client: ApiClient;
+}
+
+type TabKey = 'receiving' | 'actual' | 'pricing';
+
+const TABS: Array<{ key: TabKey; label: string }> = [
+  { key: 'receiving', label: '收货' },
+  { key: 'actual', label: '实收' },
+  { key: 'pricing', label: '计价' },
+];
+
+export function ReceivingPage({ client }: ReceivingPageProps): React.ReactElement {
+  const repo = useMemo(() => new ReceivingRepo(client), [client]);
+  const [tab, setTab] = useState<TabKey>('receiving');
+  const [keyword, setKeyword] = useState('');
+  const [orders, setOrders] = useState<ReceivingOrder[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [draftQty, setDraftQty] = useState<Record<string, number>>({});
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await repo.list(keyword);
+      setOrders(res.items);
+      if (res.items.length > 0 && !selectedId) {
+        setSelectedId(res.items[0].orderId);
+      }
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }, [repo, keyword, selectedId]);
+
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [repo]);
+
+  const selected = useMemo(
+    () => orders.find((o) => o.orderId === selectedId) ?? null,
+    [orders, selectedId],
+  );
+
+  const effectiveQty = useCallback(
+    (line: ReceivingLine): number => {
+      const v = draftQty[line.lineId];
+      return typeof v === 'number' && Number.isFinite(v) ? v : line.receivedQty;
+    },
+    [draftQty],
+  );
+
+  const totalCents = useMemo(() => {
+    if (!selected) return 0;
+    return selected.lines.reduce(
+      (sum, line) => sum + computeLineAmountCents(effectiveQty(line), line.unitPriceCents),
+      0,
+    );
+  }, [selected, effectiveQty]);
+
+  const onQtyChange = (lineId: string, raw: string): void => {
+    const n = Number(raw);
+    setDraftQty((prev) => ({ ...prev, [lineId]: Number.isFinite(n) ? n : 0 }));
+  };
+
+  const onSubmit = async (): Promise<void> => {
+    if (!selected) return;
+    setError(null);
+    setNotice(null);
+    const lines = selected.lines.map((l) => ({ lineId: l.lineId, receivedQty: effectiveQty(l) }));
+    const payload: ReceivingSubmitPayload = {
+      orderId: selected.orderId,
+      lines,
+      idempotencyKey: buildIdempotencyKey(selected.orderId, lines),
+    };
+    try {
+      const res = await repo.submit(payload);
+      setNotice(`提交成功：${res.orderId} 状态 ${res.status}，合计 ${formatCents(res.totalAmountCents)}`);
+      await load();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  };
+
+  return (
+    <div className="receiving-page" data-testid="receiving-page">
+      <header className="receiving-header">
+        <h1>收货管理</h1>
+        <div className="receiving-tabs" role="tablist">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              role="tab"
+              aria-selected={tab === t.key}
+              className={tab === t.key ? 'active' : ''}
+              onClick={() => setTab(t.key)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div className="receiving-search">
+          <input
+            aria-label="搜索收货单"
+            placeholder="订单号 / 供应商"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+          <button onClick={() => void load()} disabled={loading}>
+            {loading ? '加载中…' : '查询'}
+          </button>
+        </div>
+      </header>
+
+      {error ? (
+        <div className="receiving-error" role="alert">
+          {error}
+        </div>
+      ) : null}
+      {notice ? <div className="receiving-notice">{notice}</div> : null}
+
+      <div className="receiving-body">
+        <aside className="receiving-list">
+          {orders.length === 0 && !loading ? <p>暂无收货单</p> : null}
+          <ul>
+            {orders.map((o) => (
+              <li
+                key={o.orderId}
+                className={o.orderId === selectedId ? 'selected' : ''}
+                onClick={() => setSelectedId(o.orderId)}
+              >
+                <strong>{o.orderNo}</strong>
+                <span>{o.supplier}</span>
+                <em>{o.status}</em>
+              </li>
+            ))}
+          </ul>
+        </aside>
+
+        <section className="receiving-detail">
+          {selected ? (
+            <>
+              <h2>
+                {selected.orderNo} · {selected.supplier}
+              </h2>
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>名称</th>
+                    <th>应收</th>
+                    <th>实收</th>
+                    <th>单价</th>
+                    <th>金额</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selected.lines.map((line) => {
+                    const qty = effectiveQty(line);
+                    const amount = computeLineAmountCents(qty, line.unitPriceCents);
+                    return (
+                      <tr key={line.lineId}>
+                        <td>{line.sku}</td>
+                        <td>{line.skuName}</td>
+                        <td>{line.expectedQty}</td>
+                        <td>
+                          {tab === 'receiving' || tab === 'actual' ? (
+                            <input
+                              aria-label={`实收-${line.sku}`}
+                              type="number"
+                              min={0}
+                              value={qty}
+                              onChange={(e) => onQtyChange(line.lineId, e.target.value)}
+                            />
+                          ) : (
+                            qty
+                          )}
+                        </td>
+                        <td>{formatCents(line.unitPriceCents)}</td>
+                        <td>{formatCents(amount)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colSpan={5}>合计</td>
+                    <td data-testid="receiving-total">{formatCents(totalCents)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+              <button className="receiving-submit" onClick={() => void onSubmit()}>
+                提交收货
+              </button>
+            </>
+          ) : (
+            <p>请选择左侧收货单</p>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export default ReceivingPage;

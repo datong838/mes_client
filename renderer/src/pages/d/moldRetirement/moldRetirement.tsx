@@ -1,0 +1,347 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+
+/**
+ * D.page.moldRetirement — 模具退役与再评估页面
+ * 模块 TNET / 域 page
+ *
+ * 数据来源：真实 HTTP API（不 mock）。
+ * 通过注入的 apiClient（T-D2-api-client 类型化 HTTP 客户端）访问后端。
+ */
+
+export interface MoldRetirementRecord {
+  id: string;
+  moldCode: string;
+  moldName: string;
+  status: 'ACTIVE' | 'RETIRED' | 'PENDING_REVIEW';
+  retiredAt: string | null;
+  retireReason: string | null;
+  lastEvaluatedAt: string | null;
+  evaluationScore: number | null;
+  reEvaluationRequired: boolean;
+}
+
+export interface MoldRetirementListResponse {
+  items: MoldRetirementRecord[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface MoldRetirementQuery {
+  keyword?: string;
+  status?: MoldRetirementRecord['status'] | 'ALL';
+  page: number;
+  pageSize: number;
+}
+
+export interface ReEvaluatePayload {
+  moldId: string;
+  score: number;
+  comment?: string;
+  requestId: string;
+}
+
+export interface ReEvaluateResult {
+  moldId: string;
+  status: MoldRetirementRecord['status'];
+  evaluatedAt: string;
+}
+
+/** 类型化 HTTP 客户端最小接口（由 T-D2-api-client 提供实现） */
+export interface MoldRetirementApiClient {
+  get<T>(path: string, query?: Record<string, string | number | undefined>): Promise<T>;
+  post<T>(path: string, body: unknown): Promise<T>;
+}
+
+export interface MoldRetirementPageProps {
+  apiClient: MoldRetirementApiClient;
+  initialPageSize?: number;
+}
+
+export type LoadState =
+  | { kind: 'idle' }
+  | { kind: 'loading' }
+  | { kind: 'error'; code: string; message: string }
+  | { kind: 'ready'; data: MoldRetirementListResponse };
+
+export const MOLD_RETIREMENT_API_BASE = '/api/tnet/mold-retirement';
+
+export class MoldRetirementValidationError extends Error {
+  readonly code: string;
+  constructor(code: string, message: string) {
+    super(message);
+    this.name = 'MoldRetirementValidationError';
+    this.code = code;
+  }
+}
+
+const STATUS_LABEL: Record<MoldRetirementRecord['status'], string> = {
+  ACTIVE: '在用',
+  RETIRED: '已退役',
+  PENDING_REVIEW: '待再评估',
+};
+
+const STATUS_OPTIONS: Array<{ value: MoldRetirementQuery['status']; label: string }> = [
+  { value: 'ALL', label: '全部' },
+  { value: 'ACTIVE', label: '在用' },
+  { value: 'RETIRED', label: '已退役' },
+  { value: 'PENDING_REVIEW', label: '待再评估' },
+];
+
+/** 输入校验：查询参数 */
+export function validateQuery(input: MoldRetirementQuery): MoldRetirementQuery {
+  const page = Number(input.page);
+  const pageSize = Number(input.pageSize);
+  if (!Number.isInteger(page) || page < 1) {
+    throw new MoldRetirementValidationError('INVALID_PAGE', '页码必须为大于等于 1 的整数');
+  }
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 200) {
+    throw new MoldRetirementValidationError('INVALID_PAGE_SIZE', '每页条数必须在 1 到 200 之间');
+  }
+  const status = input.status ?? 'ALL';
+  if (!STATUS_OPTIONS.some((o) => o.value === status)) {
+    throw new MoldRetirementValidationError('INVALID_STATUS', '非法的状态筛选值');
+  }
+  const keyword = (input.keyword ?? '').trim();
+  if (keyword.length > 64) {
+    throw new MoldRetirementValidationError('INVALID_KEYWORD', '关键字长度不能超过 64');
+  }
+  return { keyword: keyword || undefined, status, page, pageSize };
+}
+
+/** 输入校验：再评估提交 */
+export function validateReEvaluate(input: ReEvaluatePayload): ReEvaluatePayload {
+  const moldId = (input.moldId ?? '').trim();
+  if (!moldId) {
+    throw new MoldRetirementValidationError('INVALID_MOLD_ID', '模具 ID 不能为空');
+  }
+  const score = Number(input.score);
+  if (!Number.isFinite(score) || score < 0 || score > 100) {
+    throw new MoldRetirementValidationError('INVALID_SCORE', '评估分数必须在 0 到 100 之间');
+  }
+  const requestId = (input.requestId ?? '').trim();
+  if (!requestId) {
+    throw new MoldRetirementValidationError('INVALID_REQUEST_ID', '幂等请求 ID 不能为空');
+  }
+  const comment = (input.comment ?? '').trim();
+  if (comment.length > 500) {
+    throw new MoldRetirementValidationError('INVALID_COMMENT', '备注长度不能超过 500');
+  }
+  return { moldId, score, comment: comment || undefined, requestId };
+}
+
+/** service + repo：通过真实 API 拉取列表 */
+export async function fetchMoldRetirements(
+  apiClient: MoldRetirementApiClient,
+  query: MoldRetirementQuery,
+): Promise<MoldRetirementListResponse> {
+  const valid = validateQuery(query);
+  const raw = await apiClient.get<MoldRetirementListResponse>(`${MOLD_RETIREMENT_API_BASE}/list`, {
+    keyword: valid.keyword,
+    status: valid.status === 'ALL' ? undefined : valid.status,
+    page: valid.page,
+    pageSize: valid.pageSize,
+  });
+  if (!raw || !Array.isArray(raw.items)) {
+    throw new MoldRetirementValidationError('INVALID_RESPONSE', '服务端返回数据格式非法');
+  }
+  return raw;
+}
+
+/** service：提交再评估（幂等，requestId 由调用方生成） */
+export async function submitReEvaluation(
+  apiClient: MoldRetirementApiClient,
+  payload: ReEvaluatePayload,
+): Promise<ReEvaluateResult> {
+  const valid = validateReEvaluate(payload);
+  const result = await apiClient.post<ReEvaluateResult>(`${MOLD_RETIREMENT_API_BASE}/re-evaluate`, valid);
+  if (!result || !result.moldId) {
+    throw new MoldRetirementValidationError('INVALID_RESPONSE', '服务端返回数据格式非法');
+  }
+  return result;
+}
+
+let requestSeq = 0;
+export function nextRequestId(): string {
+  requestSeq += 1;
+  return `mold-retire-${Date.now()}-${requestSeq}`;
+}
+
+export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactElement {
+  const { apiClient, initialPageSize = 20 } = props;
+  const [keyword, setKeyword] = useState('');
+  const [status, setStatus] = useState<MoldRetirementQuery['status']>('ALL');
+  const [page, setPage] = useState(1);
+  const [pageSize] = useState(initialPageSize);
+  const [state, setState] = useState<LoadState>({ kind: 'idle' });
+  const [submittingId, setSubmittingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setState({ kind: 'loading' });
+    try {
+      const data = await fetchMoldRetirements(apiClient, { keyword, status, page, pageSize });
+      setState({ kind: 'ready', data });
+    } catch (err) {
+      const code = err instanceof MoldRetirementValidationError ? err.code : 'NETWORK_ERROR';
+      const message = err instanceof Error ? err.message : '加载失败';
+      setState({ kind: 'error', code, message });
+    }
+  }, [apiClient, keyword, status, page, pageSize]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const totalPages = useMemo(() => {
+    if (state.kind !== 'ready') return 1;
+    return Math.max(1, Math.ceil(state.data.total / state.data.pageSize));
+  }, [state]);
+
+  const handleReEvaluate = useCallback(
+    async (record: MoldRetirementRecord) => {
+      setSubmittingId(record.id);
+      setNotice(null);
+      try {
+        const result = await submitReEvaluation(apiClient, {
+          moldId: record.id,
+          score: record.evaluationScore ?? 60,
+          comment: '页面触发再评估',
+          requestId: nextRequestId(),
+        });
+        setNotice(`模具 ${record.moldCode} 再评估完成，状态：${STATUS_LABEL[result.status]}`);
+        await load();
+      } catch (err) {
+        const message = err instanceof Error ? err.message : '再评估失败';
+        setNotice(`再评估失败：${message}`);
+      } finally {
+        setSubmittingId(null);
+      }
+    },
+    [apiClient, load],
+  );
+
+  return (
+    <div className="mold-retirement-page" data-testid="mold-retirement-page">
+      <header className="mold-retirement-page__header">
+        <h1>模具退役与再评估</h1>
+        <p className="mold-retirement-page__subtitle">查看模具退役记录，并对需要再评估的模具发起评估。</p>
+      </header>
+
+      <section className="mold-retirement-page__filters" aria-label="筛选条件">
+        <label>
+          关键字
+          <input
+            type="text"
+            value={keyword}
+            placeholder="模具编号 / 名称"
+            onChange={(e) => {
+              setKeyword(e.target.value);
+              setPage(1);
+            }}
+          />
+        </label>
+        <label>
+          状态
+          <select
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value as MoldRetirementQuery['status']);
+              setPage(1);
+            }}
+          >
+            {STATUS_OPTIONS.map((opt) => (
+              <option key={String(opt.value)} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="button" onClick={() => void load()}>
+          刷新
+        </button>
+      </section>
+
+      {notice ? (
+        <div className="mold-retirement-page__notice" role="status">
+          {notice}
+        </div>
+      ) : null}
+
+      {state.kind === 'loading' ? <div data-testid="loading">加载中…</div> : null}
+
+      {state.kind === 'error' ? (
+        <div className="mold-retirement-page__error" role="alert" data-testid="error">
+          加载失败（{state.code}）：{state.message}
+        </div>
+      ) : null}
+
+      {state.kind === 'ready' ? (
+        <>
+          <table className="mold-retirement-page__table" data-testid="mold-table">
+            <thead>
+              <tr>
+                <th>模具编号</th>
+                <th>模具名称</th>
+                <th>状态</th>
+                <th>退役时间</th>
+                <th>退役原因</th>
+                <th>最近评估</th>
+                <th>评估分数</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.data.items.length === 0 ? (
+                <tr>
+                  <td colSpan={8} data-testid="empty">
+                    暂无数据
+                  </td>
+                </tr>
+              ) : (
+                state.data.items.map((record) => (
+                  <tr key={record.id} data-testid={`row-${record.id}`}>
+                    <td>{record.moldCode}</td>
+                    <td>{record.moldName}</td>
+                    <td>{STATUS_LABEL[record.status]}</td>
+                    <td>{record.retiredAt ?? '-'}</td>
+                    <td>{record.retireReason ?? '-'}</td>
+                    <td>{record.lastEvaluatedAt ?? '-'}</td>
+                    <td>{record.evaluationScore ?? '-'}</td>
+                    <td>
+                      <button
+                        type="button"
+                        disabled={submittingId === record.id || !record.reEvaluationRequired}
+                        onClick={() => void handleReEvaluate(record)}
+                      >
+                        {submittingId === record.id ? '提交中…' : '再评估'}
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+
+          <footer className="mold-retirement-page__pager">
+            <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+              上一页
+            </button>
+            <span data-testid="pager-info">
+              第 {state.data.page} / {totalPages} 页，共 {state.data.total} 条
+            </span>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            >
+              下一页
+            </button>
+          </footer>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+export default MoldRetirementPage;

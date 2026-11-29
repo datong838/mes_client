@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mes.local/schemas/collaboration-conversation-workspace/custom-card.json",
+  "title": "CollaborationConversationWorkspaceCustomCard",
+  "description": "自定义消息卡片结构定义，用于 collaborationConversationWorkspace 中渲染 IM 自定义消息（custom message）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "type", "title"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "enum": ["1.0"],
+      "description": "卡片 schema 版本"
+    },
+    "type": {
+      "type": "string",
+      "enum": ["text", "notice", "task", "link", "kv"],
+      "description": "卡片类型"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "卡片标题"
+    },
+    "subtitle": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "卡片副标题"
+    },
+    "body": {
+      "type": "string",
+      "maxLength": 5000,
+      "description": "卡片正文（纯文本）"
+    },
+    "level": {
+      "type": "string",
+      "enum": ["info", "success", "warning", "error"],
+      "default": "info",
+      "description": "卡片语义级别，用于配色"
+    },
+    "fields": {
+      "type": "array",
+      "maxItems": 50,
+      "description": "键值对字段，type=kv 时使用",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "value"],
+        "properties": {
+          "key": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "value": { "type": "string", "maxLength": 1000 }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "卡片操作按钮",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "label": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "style": { "type": "string", "enum": ["default", "primary", "danger"], "default": "default" },
+          "url": { "type": "string", "maxLength": 2048 }
+        }
+      }
+    },
+    "footer": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "卡片脚注"
+    },
+    "timestamp": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "毫秒时间戳"
+    }
+  }
+}

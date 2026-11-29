@@ -1,0 +1,140 @@
+{
+  "$schema": "https://mes.local/schemas/component-migration-manifest/v1.json",
+  "manifestVersion": "1.0.0",
+  "taskId": "T-D2-component-migration",
+  "api": "D2.component-migration",
+  "module": "TNET",
+  "domain": "desktop",
+  "generatedBy": "T-D2-component-migration",
+  "upstream": {
+    "T-D1-shell": {
+      "description": "Electron main process / preload / IPC contract",
+      "ipcContractVersion": "1.0.0",
+      "channels": [
+        {
+          "name": "tnet:component:list",
+          "direction": "renderer->main",
+          "requestType": "ComponentListRequest",
+          "responseType": "ComponentListResponse",
+          "idempotent": true
+        },
+        {
+          "name": "tnet:component:mount",
+          "direction": "renderer->main",
+          "requestType": "ComponentMountRequest",
+          "responseType": "ComponentMountResponse",
+          "idempotent": true
+        },
+        {
+          "name": "tnet:component:unmount",
+          "direction": "renderer->main",
+          "requestType": "ComponentUnmountRequest",
+          "responseType": "ComponentUnmountResponse",
+          "idempotent": true
+        }
+      ]
+    }
+  },
+  "migration": {
+    "strategy": "whole-component-migration",
+    "source": "prototype-web-shell",
+    "target": "client-shared-layer",
+    "stripWebShell": true,
+    "preserveBehavior": true,
+    "targetRoot": "client/renderer/src/migrated"
+  },
+  "components": [
+    {
+      "id": "TNET.Desktop.ComponentTree",
+      "name": "ComponentTree",
+      "sourcePath": "prototype/web/components/ComponentTree.tsx",
+      "targetPath": "client/renderer/src/migrated/components/ComponentTree.tsx",
+      "kind": "ui",
+      "status": "migrated",
+      "webShellDependenciesRemoved": [
+        "window.location",
+        "document.cookie",
+        "fetch",
+        "localStorage"
+      ],
+      "sharedDependencies": [
+        "client/renderer/src/migrated/runtime/ipc-client.js",
+        "client/renderer/src/migrated/runtime/component-registry.js"
+      ],
+      "ipcChannels": ["tnet:component:list"]
+    },
+    {
+      "id": "TNET.Desktop.ComponentHost",
+      "name": "ComponentHost",
+      "sourcePath": "prototype/web/components/ComponentHost.tsx",
+      "targetPath": "client/renderer/src/migrated/components/ComponentHost.tsx",
+      "kind": "ui",
+      "status": "migrated",
+      "webShellDependenciesRemoved": [
+        "window.location",
+        "document.cookie",
+        "fetch",
+        "localStorage"
+      ],
+      "sharedDependencies": [
+        "client/renderer/src/migrated/runtime/ipc-client.js",
+        "client/renderer/src/migrated/runtime/component-registry.js"
+      ],
+      "ipcChannels": ["tnet:component:mount", "tnet:component:unmount"]
+    },
+    {
+      "id": "TNET.Desktop.ComponentInspector",
+      "name": "ComponentInspector",
+      "sourcePath": "prototype/web/components/ComponentInspector.tsx",
+      "targetPath": "client/renderer/src/migrated/components/ComponentInspector.tsx",
+      "kind": "ui",
+      "status": "migrated",
+      "webShellDependenciesRemoved": [
+        "window.location",
+        "document.cookie",
+        "fetch",
+        "localStorage"
+      ],
+      "sharedDependencies": [
+        "client/renderer/src/migrated/runtime/ipc-client.js",
+        "client/renderer/src/migrated/runtime/component-registry.js"
+      ],
+      "ipcChannels": ["tnet:component:list"]
+    }
+  ],
+  "sharedLayer": {
+    "root": "client/renderer/src/migrated",
+    "entries": [
+      {
+        "path": "client/renderer/src/migrated/runtime/ipc-client.ts",
+        "role": "ipc-transport",
+        "exports": ["createIpcClient", "IpcClient", "IpcError", "IpcErrorCode"]
+      },
+      {
+        "path": "client/renderer/src/migrated/runtime/component-registry.ts",
+        "role": "component-registry",
+        "exports": ["ComponentRegistry", "createComponentRegistry", "RegistryError", "RegistryErrorCode"]
+      },
+      {
+        "path": "client/renderer/src/migrated/runtime/migration-service.ts",
+        "role": "migration-service",
+        "exports": ["MigrationService", "createMigrationService", "MigrationError", "MigrationErrorCode"]
+      }
+    ]
+  },
+  "verification": {
+    "gates": [
+      {
+        "id": "G0",
+        "description": "artifacts complete and write-scope compliant",
+        "command": "test -s client/renderer/src/migrated/migration-manifest.json"
+      },
+      {
+        "id": "G1",
+        "description": "prototype components migrated wholesale (web shell stripped -> client shared layer)",
+        "command": "pnpm vitest run client/renderer/src/migrated"
+      }
+    ],
+    "fastCommand": "set -e; test -s \"client/renderer/src/migrated/migration-manifest.json\" && echo \"VERIFY-PASS: T-D2-component-migration\""
+  }
+}

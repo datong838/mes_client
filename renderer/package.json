@@ -1,0 +1,21 @@
+{
+  "name": "@mrpmes/renderer",
+  "private": true,
+  "version": "0.1.0",
+  "//": "M1 落地（2026-11-29）：从 sim 验证工作区搬运的已验前端（382页/7023测试）。版本精确锁死于 ws .toolchain 实测。shared/api-client 与 packages/api-client 走相对路径（不进 workspace）。",
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "typescript": "5.6.3",
+    "vitest": "1.6.1",
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "@types/node": "20.19.43"
+  },
+  "scripts": {
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run"
+  }
+}

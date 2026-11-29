@@ -1,0 +1,351 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+
+/**
+ * H.page.shopMaterialUse —— 现场用料来源查看
+ * 模块 TNET / 域 page
+ *
+ * 分层（同文件内）：
+ *  - repo:   fetchMaterialUseRecords —— 通过类型化 HTTP 客户端访问真实 API
+ *  - service: queryMaterialUse —— 入参校验 + 业务编排 + 错误码
+ *  - handler: useMaterialUseQuery —— 组件侧编排（loading / error / data）
+ */
+
+// ---------------------------------------------------------------------------
+// 类型定义
+// ---------------------------------------------------------------------------
+
+export interface MaterialUseQuery {
+  /** 站点/门店编码 */
+  siteCode: string;
+  /** 用料日期 yyyy-MM-dd */
+  useDate: string;
+  /** 可选：物料编码过滤 */
+  materialCode?: string;
+}
+
+export interface MaterialUseRecord {
+  id: string;
+  materialCode: string;
+  materialName: string;
+  /** 用料数量 */
+  quantity: number;
+  unit: string;
+  /** 来源类型：仓库领用 / 供应商直送 / 调拨 */
+  sourceType: string;
+  /** 来源单号 */
+  sourceNo: string;
+  /** 来源仓库/供应商 */
+  sourceName: string;
+  useDate: string;
+  operator: string;
+}
+
+export interface MaterialUseResult {
+  records: MaterialUseRecord[];
+  total: number;
+}
+
+export type MaterialUseErrorCode =
+  | 'INVALID_SITE_CODE'
+  | 'INVALID_USE_DATE'
+  | 'INVALID_MATERIAL_CODE'
+  | 'NETWORK_ERROR'
+  | 'SERVER_ERROR';
+
+export class MaterialUseError extends Error {
+  readonly code: MaterialUseErrorCode;
+  constructor(code: MaterialUseErrorCode, message: string) {
+    super(message);
+    this.name = 'MaterialUseError';
+    this.code = code;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 类型化 HTTP 客户端（接真 API，不 mock）
+// ---------------------------------------------------------------------------
+
+export interface HttpClient {
+  get<T>(path: string, params?: Record<string, string>): Promise<T>;
+}
+
+const API_BASE = '/api/tnet/page/shopMaterialUse';
+
+/** 默认客户端：基于 fetch 的真实 HTTP 调用 */
+export const defaultHttpClient: HttpClient = {
+  async get<T>(path: string, params?: Record<string, string>): Promise<T> {
+    const url = new URL(path, globalThis.location?.origin ?? 'http://localhost');
+    if (params) {
+      for (const [k, v] of Object.entries(params)) {
+        url.searchParams.set(k, v);
+      }
+    }
+    const res = await fetch(url.toString(), {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) {
+      throw new MaterialUseError('SERVER_ERROR', `HTTP ${res.status}`);
+    }
+    return (await res.json()) as T;
+  },
+};
+
+// ---------------------------------------------------------------------------
+// repo 层
+// ---------------------------------------------------------------------------
+
+export async function fetchMaterialUseRecords(
+  client: HttpClient,
+  query: MaterialUseQuery,
+): Promise<MaterialUseResult> {
+  const params: Record<string, string> = {
+    siteCode: query.siteCode,
+    useDate: query.useDate,
+  };
+  if (query.materialCode) {
+    params.materialCode = query.materialCode;
+  }
+  try {
+    return await client.get<MaterialUseResult>(API_BASE, params);
+  } catch (err) {
+    if (err instanceof MaterialUseError) {
+      throw err;
+    }
+    throw new MaterialUseError(
+      'NETWORK_ERROR',
+      err instanceof Error ? err.message : 'network error',
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// service 层：入参校验 + 业务编排
+// ---------------------------------------------------------------------------
+
+const SITE_CODE_RE = /^[A-Za-z0-9_-]{2,32}$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MATERIAL_CODE_RE = /^[A-Za-z0-9_-]{1,32}$/;
+
+export function validateQuery(query: MaterialUseQuery): void {
+  if (!SITE_CODE_RE.test(query.siteCode)) {
+    throw new MaterialUseError('INVALID_SITE_CODE', 'siteCode 非法');
+  }
+  if (!DATE_RE.test(query.useDate) || Number.isNaN(Date.parse(query.useDate))) {
+    throw new MaterialUseError('INVALID_USE_DATE', 'useDate 非法');
+  }
+  if (query.materialCode !== undefined && query.materialCode !== '') {
+    if (!MATERIAL_CODE_RE.test(query.materialCode)) {
+      throw new MaterialUseError('INVALID_MATERIAL_CODE', 'materialCode 非法');
+    }
+  }
+}
+
+export async function queryMaterialUse(
+  client: HttpClient,
+  query: MaterialUseQuery,
+): Promise<MaterialUseResult> {
+  validateQuery(query);
+  const result = await fetchMaterialUseRecords(client, query);
+  if (!result || !Array.isArray(result.records)) {
+    throw new MaterialUseError('SERVER_ERROR', '响应结构非法');
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// handler 层：组件侧编排
+// ---------------------------------------------------------------------------
+
+export interface UseMaterialUseState {
+  loading: boolean;
+  error: MaterialUseError | null;
+  data: MaterialUseResult | null;
+}
+
+export function useMaterialUseQuery(
+  client: HttpClient,
+  query: MaterialUseQuery | null,
+): UseMaterialUseState & { reload: () => void } {
+  const [state, setState] = useState<UseMaterialUseState>({
+    loading: false,
+    error: null,
+    data: null,
+  });
+  const [tick, setTick] = useState(0);
+
+  const reload = useCallback(() => setTick((t) => t + 1), []);
+
+  useEffect(() => {
+    if (!query) {
+      setState({ loading: false, error: null, data: null });
+      return;
+    }
+    let cancelled = false;
+    setState((s) => ({ ...s, loading: true, error: null }));
+    queryMaterialUse(client, query)
+      .then((data) => {
+        if (!cancelled) {
+          setState({ loading: false, error: null, data });
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          const e =
+            err instanceof MaterialUseError
+              ? err
+              : new MaterialUseError('SERVER_ERROR', 'unknown error');
+          setState({ loading: false, error: e, data: null });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [client, query?.siteCode, query?.useDate, query?.materialCode, tick]);
+
+  return { ...state, reload };
+}
+
+// ---------------------------------------------------------------------------
+// 视图
+// ---------------------------------------------------------------------------
+
+export interface ShopMaterialUsePageProps {
+  client?: HttpClient;
+  /** 默认站点编码 */
+  defaultSiteCode?: string;
+  /** 默认日期 */
+  defaultUseDate?: string;
+}
+
+function todayStr(): string {
+  const d = new Date();
+  const m = `${d.getMonth() + 1}`.padStart(2, '0');
+  const day = `${d.getDate()}`.padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+export const ShopMaterialUsePage: React.FC<ShopMaterialUsePageProps> = ({
+  client = defaultHttpClient,
+  defaultSiteCode = 'SITE001',
+  defaultUseDate = todayStr(),
+}) => {
+  const [siteCode, setSiteCode] = useState(defaultSiteCode);
+  const [useDate, setUseDate] = useState(defaultUseDate);
+  const [materialCode, setMaterialCode] = useState('');
+  const [submitted, setSubmitted] = useState<MaterialUseQuery | null>({
+    siteCode: defaultSiteCode,
+    useDate: defaultUseDate,
+  });
+
+  const { loading, error, data, reload } = useMaterialUseQuery(client, submitted);
+
+  const onSubmit = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      setSubmitted({
+        siteCode: siteCode.trim(),
+        useDate: useDate.trim(),
+        materialCode: materialCode.trim() || undefined,
+      });
+    },
+    [siteCode, useDate, materialCode],
+  );
+
+  const rows = useMemo(() => data?.records ?? [], [data]);
+
+  return (
+    <div className="page-shop-material-use" data-testid="shop-material-use-page">
+      <header className="page-header">
+        <h1>现场用料来源查看</h1>
+      </header>
+
+      <form className="filter-bar" onSubmit={onSubmit} data-testid="filter-form">
+        <label>
+          站点编码
+          <input
+            name="siteCode"
+            value={siteCode}
+            onChange={(e) => setSiteCode(e.target.value)}
+            placeholder="SITE001"
+          />
+        </label>
+        <label>
+          用料日期
+          <input
+            name="useDate"
+            type="date"
+            value={useDate}
+            onChange={(e) => setUseDate(e.target.value)}
+          />
+        </label>
+        <label>
+          物料编码
+          <input
+            name="materialCode"
+            value={materialCode}
+            onChange={(e) => setMaterialCode(e.target.value)}
+            placeholder="可选"
+          />
+        </label>
+        <button type="submit" disabled={loading}>
+          {loading ? '查询中…' : '查询'}
+        </button>
+        <button type="button" onClick={reload} disabled={loading}>
+          刷新
+        </button>
+      </form>
+
+      {error && (
+        <div className="error-banner" role="alert" data-testid="error-banner">
+          错误[{error.code}]：{error.message}
+        </div>
+      )}
+
+      <table className="material-use-table" data-testid="material-use-table">
+        <thead>
+          <tr>
+            <th>物料编码</th>
+            <th>物料名称</th>
+            <th>数量</th>
+            <th>单位</th>
+            <th>来源类型</th>
+            <th>来源单号</th>
+            <th>来源</th>
+            <th>用料日期</th>
+            <th>操作人</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 && !loading ? (
+            <tr>
+              <td colSpan={9} className="empty">
+                暂无数据
+              </td>
+            </tr>
+          ) : (
+            rows.map((r) => (
+              <tr key={r.id} data-testid={`row-${r.id}`}>
+                <td>{r.materialCode}</td>
+                <td>{r.materialName}</td>
+                <td>{r.quantity}</td>
+                <td>{r.unit}</td>
+                <td>{r.sourceType}</td>
+                <td>{r.sourceNo}</td>
+                <td>{r.sourceName}</td>
+                <td>{r.useDate}</td>
+                <td>{r.operator}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+
+      <footer className="summary" data-testid="summary">
+        共 {data?.total ?? 0} 条
+      </footer>
+    </div>
+  );
+};
+
+export default ShopMaterialUsePage;

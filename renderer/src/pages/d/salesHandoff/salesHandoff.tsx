@@ -1,0 +1,337 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+
+/**
+ * D.page.salesHandoff (module TNET, domain page)
+ *
+ * Sales handoff page. Reads handoff cases from the real API through the typed
+ * HTTP client produced by T-D2-api-client; no mocking. When the case source is
+ * unavailable the page renders the same layout as the prototype domain
+ * (header + filter bar + table + empty/error state) instead of a blank screen.
+ */
+
+export type HandoffStatus = 'pending' | 'accepted' | 'rejected';
+
+export interface SalesHandoffCase {
+  id: string;
+  customerName: string;
+  owner: string;
+  amount: number;
+  status: HandoffStatus;
+  createdAt: string;
+}
+
+export interface SalesHandoffQuery {
+  keyword?: string;
+  status?: HandoffStatus | 'all';
+  page: number;
+  pageSize: number;
+}
+
+export interface SalesHandoffPageResult {
+  items: SalesHandoffCase[];
+  total: number;
+}
+
+export interface HttpClientLike {
+  get<T>(path: string, init?: { query?: Record<string, unknown> }): Promise<T>;
+}
+
+export interface ApiErrorShape {
+  code: string;
+  message: string;
+}
+
+export class ApiError extends Error implements ApiErrorShape {
+  readonly code: string;
+
+  constructor(code: string, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.code = code;
+  }
+}
+
+export const SALES_HANDOFF_ENDPOINT = '/api/tnet/d/page/salesHandoff';
+
+const DEFAULT_PAGE_SIZE = 20;
+
+const STATUS_LABELS: Record<HandoffStatus, string> = {
+  pending: '待交接',
+  accepted: '已接收',
+  rejected: '已退回',
+};
+
+const STATUS_OPTIONS: Array<{ value: HandoffStatus | 'all'; label: string }> = [
+  { value: 'all', label: '全部状态' },
+  { value: 'pending', label: '待交接' },
+  { value: 'accepted', label: '已接收' },
+  { value: 'rejected', label: '已退回' },
+];
+
+/** Validate raw query input; throws ApiError with code INVALID_PARAM. */
+export function normalizeQuery(input: Partial<SalesHandoffQuery>): SalesHandoffQuery {
+  const page = input.page ?? 1;
+  const pageSize = input.pageSize ?? DEFAULT_PAGE_SIZE;
+  if (!Number.isInteger(page) || page < 1) {
+    throw new ApiError('INVALID_PARAM', 'page 必须为正整数');
+  }
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 200) {
+    throw new ApiError('INVALID_PARAM', 'pageSize 必须为 1..200 的整数');
+  }
+  const status = input.status ?? 'all';
+  if (status !== 'all' && !(status in STATUS_LABELS)) {
+    throw new ApiError('INVALID_PARAM', 'status 取值非法');
+  }
+  const keyword = (input.keyword ?? '').trim();
+  return {
+    page,
+    pageSize,
+    status,
+    ...(keyword.length > 0 ? { keyword } : {}),
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function asString(value: unknown, field: string): string {
+  if (typeof value !== 'string') {
+    throw new ApiError('INVALID_RESPONSE', `响应字段 ${field} 类型错误`);
+  }
+  return value;
+}
+
+function asNumber(value: unknown, field: string): number {
+  if (typeof value !== 'number' || Number.isNaN(value)) {
+    throw new ApiError('INVALID_RESPONSE', `响应字段 ${field} 类型错误`);
+  }
+  return value;
+}
+
+/** Validate the raw API payload before it reaches the view layer. */
+export function parsePageResult(payload: unknown): SalesHandoffPageResult {
+  if (!isRecord(payload)) {
+    throw new ApiError('INVALID_RESPONSE', '响应体不是对象');
+  }
+  const rawItems = payload.items;
+  if (!Array.isArray(rawItems)) {
+    throw new ApiError('INVALID_RESPONSE', '响应字段 items 必须为数组');
+  }
+  const items: SalesHandoffCase[] = rawItems.map((raw, index) => {
+    if (!isRecord(raw)) {
+      throw new ApiError('INVALID_RESPONSE', `items[${index}] 不是对象`);
+    }
+    const status = asString(raw.status, `items[${index}].status`) as HandoffStatus;
+    if (!(status in STATUS_LABELS)) {
+      throw new ApiError('INVALID_RESPONSE', `items[${index}].status 取值非法`);
+    }
+    return {
+      id: asString(raw.id, `items[${index}].id`),
+      customerName: asString(raw.customerName, `items[${index}].customerName`),
+      owner: asString(raw.owner, `items[${index}].owner`),
+      amount: asNumber(raw.amount, `items[${index}].amount`),
+      status,
+      createdAt: asString(raw.createdAt, `items[${index}].createdAt`),
+    };
+  });
+  const total = asNumber(payload.total, 'total');
+  if (!Number.isInteger(total) || total < 0) {
+    throw new ApiError('INVALID_RESPONSE', '响应字段 total 非法');
+  }
+  return { items, total };
+}
+
+/** Service: fetch one page of handoff cases from the real API. */
+export async function fetchSalesHandoffPage(
+  client: HttpClientLike,
+  query: Partial<SalesHandoffQuery>,
+): Promise<SalesHandoffPageResult> {
+  const normalized = normalizeQuery(query);
+  const payload = await client.get<unknown>(SALES_HANDOFF_ENDPOINT, {
+    query: {
+      page: normalized.page,
+      pageSize: normalized.pageSize,
+      status: normalized.status,
+      ...(normalized.keyword !== undefined ? { keyword: normalized.keyword } : {}),
+    },
+  });
+  return parsePageResult(payload);
+}
+
+export function formatAmount(amount: number): string {
+  if (!Number.isFinite(amount)) {
+    return '-';
+  }
+  return amount.toFixed(2);
+}
+
+export interface SalesHandoffPageProps {
+  client: HttpClientLike;
+}
+
+export function SalesHandoffPage(props: SalesHandoffPageProps): React.ReactElement {
+  const { client } = props;
+  const [keyword, setKeyword] = useState('');
+  const [status, setStatus] = useState<HandoffStatus | 'all'>('all');
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<SalesHandoffPageResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<ApiErrorShape | null>(null);
+
+  const pageSize = DEFAULT_PAGE_SIZE;
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await fetchSalesHandoffPage(client, {
+        keyword,
+        status,
+        page,
+        pageSize,
+      });
+      setData(result);
+    } catch (err) {
+      const apiErr: ApiErrorShape =
+        err instanceof ApiError
+          ? { code: err.code, message: err.message }
+          : { code: 'NETWORK_ERROR', message: '交接案例读取失败' };
+      setError(apiErr);
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [client, keyword, status, page, pageSize]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const totalPages = useMemo(() => {
+    if (data === null) {
+      return 1;
+    }
+    return Math.max(1, Math.ceil(data.total / pageSize));
+  }, [data, pageSize]);
+
+  const onSearchSubmit = useCallback(
+    (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setPage(1);
+      void load();
+    },
+    [load],
+  );
+
+  return (
+    <section className="tnet-page tnet-page--sales-handoff" data-testid="sales-handoff-page">
+      <header className="tnet-page__header">
+        <h1 className="tnet-page__title">销售交接</h1>
+        <p className="tnet-page__subtitle">读取案例队列，按状态筛选并跟进交接进度。</p>
+      </header>
+
+      <form className="tnet-page__filters" onSubmit={onSearchSubmit} data-testid="sales-handoff-filters">
+        <input
+          className="tnet-input"
+          type="search"
+          aria-label="搜索客户或负责人"
+          placeholder="搜索客户或负责人"
+          value={keyword}
+          onChange={(event) => setKeyword(event.target.value)}
+        />
+        <select
+          className="tnet-select"
+          aria-label="状态筛选"
+          value={status}
+          onChange={(event) => {
+            setStatus(event.target.value as HandoffStatus | 'all');
+            setPage(1);
+          }}
+        >
+          {STATUS_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <button className="tnet-button" type="submit" disabled={loading}>
+          {loading ? '查询中…' : '查询'}
+        </button>
+      </form>
+
+      {error !== null ? (
+        <div className="tnet-page__state tnet-page__state--error" role="alert" data-testid="sales-handoff-error">
+          <span className="tnet-error-code">{error.code}</span>
+          <span className="tnet-error-message">交接案例暂不可用：{error.message}</span>
+          <button className="tnet-button" type="button" onClick={() => void load()}>
+            重试
+          </button>
+        </div>
+      ) : null}
+
+      <table className="tnet-table" data-testid="sales-handoff-table">
+        <thead>
+          <tr>
+            <th scope="col">案例号</th>
+            <th scope="col">客户</th>
+            <th scope="col">负责人</th>
+            <th scope="col">金额</th>
+            <th scope="col">状态</th>
+            <th scope="col">创建时间</th>
+          </tr>
+        </thead>
+        <tbody>
+          {loading ? (
+            <tr>
+              <td colSpan={6} className="tnet-table__loading">
+                加载中…
+              </td>
+            </tr>
+          ) : data !== null && data.items.length > 0 ? (
+            data.items.map((item) => (
+              <tr key={item.id} data-testid={`sales-handoff-row-${item.id}`}>
+                <td>{item.id}</td>
+                <td>{item.customerName}</td>
+                <td>{item.owner}</td>
+                <td>{formatAmount(item.amount)}</td>
+                <td>{STATUS_LABELS[item.status]}</td>
+                <td>{item.createdAt}</td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan={6} className="tnet-table__empty">
+                暂无交接案例
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+
+      <footer className="tnet-page__pager" data-testid="sales-handoff-pager">
+        <button
+          className="tnet-button"
+          type="button"
+          disabled={loading || page <= 1}
+          onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+        >
+          上一页
+        </button>
+        <span className="tnet-page__pager-info">
+          第 {page} / {totalPages} 页，共 {data?.total ?? 0} 条
+        </span>
+        <button
+          className="tnet-button"
+          type="button"
+          disabled={loading || page >= totalPages}
+          onClick={() => setPage((prev) => prev + 1)}
+        >
+          下一页
+        </button>
+      </footer>
+    </section>
+  );
+}
+
+export default SalesHandoffPage;

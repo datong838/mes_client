@@ -1,0 +1,272 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+
+export type StocktakeVarianceStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface StocktakeVarianceRow {
+  id: string;
+  stocktakeNo: string;
+  skuCode: string;
+  skuName: string;
+  warehouseCode: string;
+  bookQty: number;
+  countedQty: number;
+  varianceQty: number;
+  status: StocktakeVarianceStatus;
+  countedAt: string;
+}
+
+export interface StocktakeVarianceQuery {
+  keyword?: string;
+  status?: StocktakeVarianceStatus | 'ALL';
+  page: number;
+  pageSize: number;
+}
+
+export interface StocktakeVariancePage {
+  rows: StocktakeVarianceRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface StocktakeVarianceApi {
+  list(query: StocktakeVarianceQuery): Promise<StocktakeVariancePage>;
+}
+
+export type StocktakeVarianceErrorCode =
+  | 'INVALID_QUERY'
+  | 'NETWORK_ERROR'
+  | 'SERVER_ERROR';
+
+export interface StocktakeVarianceError {
+  code: StocktakeVarianceErrorCode;
+  message: string;
+}
+
+export const STOCKTAKE_VARIANCE_ENDPOINT = '/api/tnet/stocktake-variance';
+
+export function createHttpStocktakeVarianceApi(
+  baseUrl: string,
+  fetchImpl: typeof fetch = fetch,
+): StocktakeVarianceApi {
+  const normalizedBase = baseUrl.replace(/\/+$/, '');
+  return {
+    async list(query: StocktakeVarianceQuery): Promise<StocktakeVariancePage> {
+      const params = new URLSearchParams();
+      if (query.keyword) {
+        params.set('keyword', query.keyword);
+      }
+      if (query.status && query.status !== 'ALL') {
+        params.set('status', query.status);
+      }
+      params.set('page', String(query.page));
+      params.set('pageSize', String(query.pageSize));
+      const url = `${normalizedBase}${STOCKTAKE_VARIANCE_ENDPOINT}?${params.toString()}`;
+      const response = await fetchImpl(url, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) {
+        throw new Error(`stocktake variance request failed: ${response.status}`);
+      }
+      const payload = (await response.json()) as Partial<StocktakeVariancePage>;
+      return {
+        rows: Array.isArray(payload.rows) ? payload.rows : [],
+        total: typeof payload.total === 'number' ? payload.total : 0,
+        page: typeof payload.page === 'number' ? payload.page : query.page,
+        pageSize: typeof payload.pageSize === 'number' ? payload.pageSize : query.pageSize,
+      };
+    },
+  };
+}
+
+export function validateQuery(query: StocktakeVarianceQuery): StocktakeVarianceError | null {
+  if (!Number.isInteger(query.page) || query.page < 1) {
+    return { code: 'INVALID_QUERY', message: 'page 必须为大于等于 1 的整数' };
+  }
+  if (!Number.isInteger(query.pageSize) || query.pageSize < 1 || query.pageSize > 200) {
+    return { code: 'INVALID_QUERY', message: 'pageSize 必须为 1-200 的整数' };
+  }
+  if (query.keyword !== undefined && query.keyword.length > 64) {
+    return { code: 'INVALID_QUERY', message: 'keyword 长度不能超过 64' };
+  }
+  return null;
+}
+
+export function formatVarianceQty(value: number): string {
+  if (!Number.isFinite(value)) {
+    return '0';
+  }
+  const sign = value > 0 ? '+' : '';
+  return `${sign}${value}`;
+}
+
+export function varianceTone(value: number): 'positive' | 'negative' | 'zero' {
+  if (value > 0) {
+    return 'positive';
+  }
+  if (value < 0) {
+    return 'negative';
+  }
+  return 'zero';
+}
+
+export interface StocktakeVariancePageProps {
+  api: StocktakeVarianceApi;
+  initialKeyword?: string;
+  initialStatus?: StocktakeVarianceStatus | 'ALL';
+  pageSize?: number;
+}
+
+export function StocktakeVariancePage(props: StocktakeVariancePageProps): JSX.Element {
+  const { api, initialKeyword = '', initialStatus = 'ALL', pageSize = 20 } = props;
+  const [keyword, setKeyword] = useState<string>(initialKeyword);
+  const [status, setStatus] = useState<StocktakeVarianceStatus | 'ALL'>(initialStatus);
+  const [page, setPage] = useState<number>(1);
+  const [rows, setRows] = useState<StocktakeVarianceRow[]>([]);
+  const [total, setTotal] = useState<number>(0);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<StocktakeVarianceError | null>(null);
+
+  const load = useCallback(async (): Promise<void> => {
+    const query: StocktakeVarianceQuery = {
+      keyword: keyword.trim() === '' ? undefined : keyword.trim(),
+      status,
+      page,
+      pageSize,
+    };
+    const invalid = validateQuery(query);
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await api.list(query);
+      setRows(result.rows);
+      setTotal(result.total);
+    } catch (err) {
+      setError({
+        code: 'NETWORK_ERROR',
+        message: err instanceof Error ? err.message : '加载盘点差异失败',
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [api, keyword, status, page, pageSize]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const totalPages = useMemo(() => {
+    if (total <= 0) {
+      return 1;
+    }
+    return Math.max(1, Math.ceil(total / pageSize));
+  }, [total, pageSize]);
+
+  const onSearch = useCallback(
+    (event: React.FormEvent<HTMLFormElement>): void => {
+      event.preventDefault();
+      setPage(1);
+      void load();
+    },
+    [load],
+  );
+
+  return (
+    <section className="stocktake-variance-page" data-testid="stocktake-variance-page">
+      <header className="stocktake-variance-page__header">
+        <h1>盘点差异</h1>
+        <form className="stocktake-variance-page__filters" onSubmit={onSearch}>
+          <input
+            aria-label="关键字"
+            placeholder="盘点单号 / SKU"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+          <select
+            aria-label="状态"
+            value={status}
+            onChange={(e) => setStatus(e.target.value as StocktakeVarianceStatus | 'ALL')}
+          >
+            <option value="ALL">全部</option>
+            <option value="PENDING">待处理</option>
+            <option value="APPROVED">已通过</option>
+            <option value="REJECTED">已驳回</option>
+          </select>
+          <button type="submit" disabled={loading}>
+            {loading ? '查询中…' : '查询'}
+          </button>
+        </form>
+      </header>
+
+      {error ? (
+        <div className="stocktake-variance-page__error" role="alert" data-testid="stocktake-variance-error">
+          [{error.code}] {error.message}
+        </div>
+      ) : null}
+
+      <table className="stocktake-variance-page__table">
+        <thead>
+          <tr>
+            <th>盘点单号</th>
+            <th>SKU</th>
+            <th>仓库</th>
+            <th>账面数量</th>
+            <th>实盘数量</th>
+            <th>差异</th>
+            <th>状态</th>
+            <th>盘点时间</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 && !loading ? (
+            <tr>
+              <td colSpan={8} data-testid="stocktake-variance-empty">
+                暂无盘点差异数据
+              </td>
+            </tr>
+          ) : (
+            rows.map((row) => (
+              <tr key={row.id} data-testid={`stocktake-variance-row-${row.id}`}>
+                <td>{row.stocktakeNo}</td>
+                <td>
+                  {row.skuCode} {row.skuName}
+                </td>
+                <td>{row.warehouseCode}</td>
+                <td>{row.bookQty}</td>
+                <td>{row.countedQty}</td>
+                <td className={`variance variance--${varianceTone(row.varianceQty)}`}>
+                  {formatVarianceQty(row.varianceQty)}
+                </td>
+                <td>{row.status}</td>
+                <td>{row.countedAt}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+
+      <footer className="stocktake-variance-page__pager">
+        <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+          上一页
+        </button>
+        <span data-testid="stocktake-variance-pager">
+          第 {page} / {totalPages} 页，共 {total} 条
+        </span>
+        <button
+          type="button"
+          disabled={page >= totalPages || loading}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          下一页
+        </button>
+      </footer>
+    </section>
+  );
+}
+
+export default StocktakeVariancePage;
