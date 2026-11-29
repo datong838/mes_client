@@ -1,0 +1,55 @@
+/**
+ * vite.config.ts —— M4-0 前端运行载体（最小）。
+ *
+ * 两个必须点（2026-11-29 实测）：
+ *  1. **`/api` 代理到 cloud server**：前端全部调用是相对路径 `/api/tnet/*`，
+ *     浏览器同源只能靠代理（后端只绑 127.0.0.1，且无 CORS 头）。
+ *  2. **`.js` 后缀导入要能解析到 `.ts/.tsx`**：本仓 TS 源码里写的是 ESM 风格
+ *     `import { App } from './App.js'`（tsc 产物口径），vite 默认不认 →
+ *     加一个 pre 插件在解析阶段把 `./x.js` 映射到 `./x.tsx` / `./x.ts`。
+ *
+ * 不装 @vitejs/plugin-react（store 里版本要求 vite ^8，peer 不匹配）：
+ * 本项目 tsx 全部 `import React from 'react'`，esbuild 走 classic runtime 即可，
+ * 只是没有 Fast Refresh —— M4-0 不需要。
+ */
+import { defineConfig, type Plugin } from 'vite';
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+/** `./x.js` → `./x.tsx` / `./x.ts`（源码才存在，构建产物不参与）。 */
+function jsToTs(): Plugin {
+  return {
+    name: 'mrpmes-js-to-ts',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (!importer || !source.startsWith('.')) return null;
+      if (!/\.(js|jsx)$/.test(source)) return null;
+      const base = resolve(dirname(importer.split('?')[0]), source);
+      const candidates = [
+        base.replace(/\.jsx?$/, '.tsx'),
+        base.replace(/\.jsx?$/, '.ts'),
+      ];
+      for (const c of candidates) {
+        if (existsSync(c)) return c;
+      }
+      return null;
+    },
+  };
+}
+
+export default defineConfig({
+  root: HERE,
+  server: {
+    port: 5173,
+    strictPort: true,
+    proxy: {
+      // 后端默认端口 8080（src/index.ts: arg('--port','8080')）
+      '/api': { target: 'http://127.0.0.1:8080', changeOrigin: false },
+    },
+  },
+  esbuild: { jsx: 'automatic' },
+  plugins: [jsToTs()],
+});
