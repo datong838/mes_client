@@ -6,3 +6,6 @@ out/
 .env
 .env.local
 .DS_Store
+# vite 本地缓存
+.vite/
+**/.vite/

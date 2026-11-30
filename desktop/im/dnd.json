@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "startHour": 22,
+  "endHour": 8,
+  "timezoneOffsetMinutes": 480,
+  "allowLevels": ["urgent"]
+}

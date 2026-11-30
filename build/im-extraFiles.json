@@ -1,0 +1,24 @@
+{
+  "files": [
+    "client/desktop/im/main.js",
+    "client/desktop/im/bridge.js",
+    "client/desktop/im/im_electron_sdk.node",
+    "client/desktop/im/im_electron_sdk.dll",
+    "client/desktop/im/libim_electron_sdk.dylib"
+  ],
+  "asarUnpack": [
+    "client/desktop/im/**"
+  ],
+  "platforms": {
+    "win32": [
+      "client/desktop/im/im_electron_sdk.node",
+      "client/desktop/im/im_electron_sdk.dll"
+    ],
+    "darwin": [
+      "client/desktop/im/im_electron_sdk.node",
+      "client/desktop/im/libim_electron_sdk.dylib"
+    ]
+  },
+  "description": "Extra files bundled with the MES desktop client for the im_electron_sdk native integration (Win/Mac).",
+  "version": 1
+}

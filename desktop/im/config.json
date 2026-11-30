@@ -1,0 +1,49 @@
+{
+  "$schema": "https://mes.local/schemas/desktop-im-multidevice/v1.json",
+  "version": 1,
+  "module": "I-ELEC",
+  "domain": "desktop",
+  "feature": "multi-device",
+  "dependsOn": [
+    "T-Q2-collab-bridge"
+  ],
+  "collab": {
+    "imClient": "client/renderer/src/framework/collab/im-client.ts",
+    "groupStore": "client/renderer/src/framework/collab/group-store.ts"
+  },
+  "device": {
+    "deviceIdStorageKey": "mes.desktop.im.deviceId",
+    "deviceIdStrategy": "uuid-v4",
+    "sessionKey": ["accountId", "deviceId"]
+  },
+  "sync": {
+    "cursorField": "seq",
+    "localCursorField": "lastSeq",
+    "resumeEvent": "sync:resume",
+    "readEvent": "sync:read",
+    "readMergeStrategy": "max",
+    "groupEventTypes": ["group.member.added", "group.member.removed"],
+    "dedupeKeys": {
+      "message": "messageId",
+      "groupEvent": "eventId"
+    }
+  },
+  "reconnect": {
+    "enabled": true,
+    "initialDelayMs": 500,
+    "maxDelayMs": 30000,
+    "backoffFactor": 2,
+    "jitter": true,
+    "resyncOnWindowExpired": true
+  },
+  "errorCodes": {
+    "IM_INVALID_PARAM": "入参校验失败",
+    "IM_DEVICE_CONFLICT": "deviceId 被不同账号占用",
+    "IM_RESYNC_REQUIRED": "增量窗口过期，需全量重同步",
+    "IM_UNAUTHORIZED": "会话失效，需重新登录"
+  },
+  "limits": {
+    "maxDevicesPerAccount": 8,
+    "maxResumeBatch": 500
+  }
+}
