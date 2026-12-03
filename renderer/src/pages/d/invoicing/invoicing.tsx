@@ -1,71 +1,49 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * T-D-invoicing
- * API: D.page.invoicing (module TNET, domain page)
- * 页面：税票登记与期间审核
+ * 税票登记与期间审核（老库 sailBillDet 开票行 + 新登记实体）
  *
- * 说明：
- * - 本文件同时承载 handler（入参校验 + 编排）、service（业务规则）、repo（数据访问）。
- * - 数据访问通过 T-D2-api-client 提供的类型化 HTTP 客户端接真 API（不 mock）。
- * - 所有对外错误均带明确错误码（E_*）。
+ * 业务位置：销售结算之后的「开票」环节。老库开票只有明细行（sailBillCat=0，没有单头表），
+ * 所以按 billId 聚合成「一张发票」，只给得出金额、明细行数、来源单数；
+ * 客户与开票日期老库给不出（返回 null），页面照实显示「—」。
+ *
+ * 四条服务端能力（2026-12-03 对齐，路径与形状都按实现改）：
+ *   GET  /api/tnet/page/invoicing/invoices?page=&pageSize=
+ *        → { items:[{id,invoiceNo,amount,lineCount,sourceBillCount,customerCode|null,issuedOn|null,status,voidedAt|null}], total }
+ *   GET  /api/tnet/page/invoicing/periods
+ *        → { items:[{period:'YYYYMM', amount, invoiceCount, audit|null}], total }
+ *   POST /api/tnet/page/invoicing/register
+ *        → { invoiceNo, amount, customerCode, sourceBillNos[], issuedOn }  新登记（写新 kind，老库不动）
+ *   POST /api/tnet/page/invoicing/periods/{YYYYMM}/audit
+ *        → 期间审核（写新 kind）
  */
 
-/* ------------------------------------------------------------------ */
-/* 错误码与类型定义                                                    */
-/* ------------------------------------------------------------------ */
-
-export const InvoicingErrorCode = {
-  E_INVALID_ARGUMENT: 'E_INVALID_ARGUMENT',
-  E_INVALID_PERIOD: 'E_INVALID_PERIOD',
-  E_INVALID_AMOUNT: 'E_INVALID_AMOUNT',
-  E_DUPLICATE_INVOICE: 'E_DUPLICATE_INVOICE',
-  E_PERIOD_ALREADY_AUDITED: 'E_PERIOD_ALREADY_AUDITED',
-  E_NETWORK: 'E_NETWORK',
-  E_SERVER: 'E_SERVER',
-} as const;
-
-export type InvoicingErrorCode =
-  (typeof InvoicingErrorCode)[keyof typeof InvoicingErrorCode];
-
-export class InvoicingError extends Error {
-  public readonly code: InvoicingErrorCode;
-  public readonly details?: unknown;
-
-  constructor(code: InvoicingErrorCode, message: string, details?: unknown) {
-    super(message);
-    this.name = 'InvoicingError';
-    this.code = code;
-    this.details = details;
-  }
-}
-
-export type InvoiceStatus = 'draft' | 'registered' | 'audited' | 'rejected';
+export type InvoiceStatus = 'issued' | 'voided';
 
 export interface InvoiceRecord {
   id: string;
   invoiceNo: string;
-  period: string; // YYYY-MM
   amount: number;
-  taxRate: number;
+  lineCount: number;
+  sourceBillCount: number;
+  customerCode: string | null;
+  issuedOn: string | null;
   status: InvoiceStatus;
-  registeredAt: string;
-  remark?: string;
+  voidedAt: string | null;
 }
 
-export interface PeriodAuditRecord {
+export interface PeriodSummary {
   period: string;
-  audited: boolean;
-  auditedAt?: string;
-  auditedBy?: string;
+  amount: number;
+  invoiceCount: number;
+  audit: { auditedAt?: string; auditedBy?: string; verdict?: string } | null;
 }
 
 export interface RegisterInvoiceInput {
   invoiceNo: string;
-  period: string;
   amount: number;
-  taxRate: number;
-  remark?: string;
+  customerCode: string;
+  issuedOn: string;
 }
 
 export interface AuditPeriodInput {
@@ -73,329 +51,164 @@ export interface AuditPeriodInput {
   auditedBy: string;
 }
 
-export interface InvoicingPageData {
-  invoices: InvoiceRecord[];
-  periods: PeriodAuditRecord[];
-}
-
-/* ------------------------------------------------------------------ */
-/* 类型化 HTTP 客户端（来自 T-D2-api-client 的约定）                    */
-/* ------------------------------------------------------------------ */
-
 export interface HttpClient {
   get<T>(path: string, query?: Record<string, string | number | boolean>): Promise<T>;
   post<T>(path: string, body?: unknown): Promise<T>;
 }
 
-/**
- * 默认客户端：使用 renderer 环境下的 fetch 直连真 API。
- * 基础路径可通过 window.__MES_API_BASE__ 注入，缺省为同源 /api。
- */
-export function createDefaultHttpClient(): HttpClient {
-  const base: string =
-    (typeof globalThis !== 'undefined' &&
-      (globalThis as { __MES_API_BASE__?: string }).__MES_API_BASE__) ||
-    '/api';
+export type InvoicingErrorCode =
+  | 'E_INVALID_INVOICE_NO'
+  | 'E_INVALID_AMOUNT'
+  | 'E_INVALID_PERIOD'
+  | 'E_INVALID_OPERATOR'
+  | 'E_DUPLICATE_SUBMIT'
+  | 'E_NETWORK'
+  | 'E_SERVER';
 
-  async function request<T>(method: 'GET' | 'POST', path: string, payload?: unknown): Promise<T> {
-    let url = `${base}${path}`;
-    const init: RequestInit = { method, headers: { 'Content-Type': 'application/json' } };
-
-    if (method === 'GET' && payload && typeof payload === 'object') {
-      const params = new URLSearchParams();
-      for (const [k, v] of Object.entries(payload as Record<string, unknown>)) {
-        if (v !== undefined && v !== null) params.set(k, String(v));
-      }
-      const qs = params.toString();
-      if (qs) url += `?${qs}`;
-    } else if (method === 'POST') {
-      init.body = JSON.stringify(payload ?? {});
-    }
-
-    let res: Response;
-    try {
-      res = await fetch(url, init);
-    } catch (err) {
-      throw new InvoicingError(
-        InvoicingErrorCode.E_NETWORK,
-        `网络请求失败: ${path}`,
-        err,
-      );
-    }
-
-    if (!res.ok) {
-      let body: unknown = undefined;
-      try {
-        body = await res.json();
-      } catch {
-        body = await res.text().catch(() => undefined);
-      }
-      const code =
-        body && typeof body === 'object' && 'code' in body
-          ? String((body as { code: unknown }).code)
-          : InvoicingErrorCode.E_SERVER;
-      const message =
-        body && typeof body === 'object' && 'message' in body
-          ? String((body as { message: unknown }).message)
-          : `服务端错误 HTTP ${res.status}`;
-      throw new InvoicingError(
-        (Object.values(InvoicingErrorCode) as string[]).includes(code)
-          ? (code as InvoicingErrorCode)
-          : InvoicingErrorCode.E_SERVER,
-        message,
-        body,
-      );
-    }
-
-    return (await res.json()) as T;
+export class InvoicingError extends Error {
+  readonly code: InvoicingErrorCode;
+  readonly detail?: unknown;
+  constructor(code: InvoicingErrorCode, message: string, detail?: unknown) {
+    super(message);
+    this.name = 'InvoicingError';
+    this.code = code;
+    this.detail = detail;
   }
-
-  return {
-    get: <T,>(path: string, query?: Record<string, string | number | boolean>) =>
-      request<T>('GET', path, query),
-    post: <T,>(path: string, body?: unknown) => request<T>('POST', path, body),
-  };
 }
 
-/* ------------------------------------------------------------------ */
-/* 校验工具                                                            */
-/* ------------------------------------------------------------------ */
-
-const PERIOD_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+const API = '/tnet/page/invoicing';
 const INVOICE_NO_RE = /^[A-Za-z0-9-]{4,32}$/;
+const PERIOD_RE = /^\d{6}$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-export function assertValidPeriod(period: unknown): string {
-  if (typeof period !== 'string' || !PERIOD_RE.test(period)) {
-    throw new InvoicingError(
-      InvoicingErrorCode.E_INVALID_PERIOD,
-      '期间格式非法，应为 YYYY-MM',
-      { period },
-    );
+export function validateRegisterInput(input: {
+  invoiceNo?: unknown;
+  amount?: unknown;
+  customerCode?: unknown;
+  issuedOn?: unknown;
+}): RegisterInvoiceInput {
+  const invoiceNo = typeof input.invoiceNo === 'string' ? input.invoiceNo.trim() : '';
+  if (!INVOICE_NO_RE.test(invoiceNo)) {
+    throw new InvoicingError('E_INVALID_INVOICE_NO', '发票号需为 4-32 位字母/数字/短横线');
   }
-  return period;
+  const amount = Number(input.amount);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new InvoicingError('E_INVALID_AMOUNT', '金额必须大于 0');
+  }
+  const customerCode = typeof input.customerCode === 'string' ? input.customerCode.trim() : '';
+  const issuedOn =
+    typeof input.issuedOn === 'string' && DATE_RE.test(input.issuedOn.trim())
+      ? input.issuedOn.trim()
+      : new Date().toISOString().slice(0, 10);
+  return { invoiceNo, amount: Math.round(amount * 100) / 100, customerCode, issuedOn };
 }
 
-export function validateRegisterInput(input: unknown): RegisterInvoiceInput {
-  if (!input || typeof input !== 'object') {
-    throw new InvoicingError(InvoicingErrorCode.E_INVALID_ARGUMENT, '入参必须为对象');
+export function validateAuditInput(input: { period?: unknown; auditedBy?: unknown }): AuditPeriodInput {
+  const period = typeof input.period === 'string' ? input.period.trim() : '';
+  if (!PERIOD_RE.test(period)) {
+    throw new InvoicingError('E_INVALID_PERIOD', `期间需为 YYYYMM 六位数字：${period || '(空)'}`);
   }
-  const raw = input as Record<string, unknown>;
-
-  if (typeof raw.invoiceNo !== 'string' || !INVOICE_NO_RE.test(raw.invoiceNo)) {
-    throw new InvoicingError(
-      InvoicingErrorCode.E_INVALID_ARGUMENT,
-      '发票号非法（4-32 位字母数字或短横线）',
-      { invoiceNo: raw.invoiceNo },
-    );
+  const auditedBy = typeof input.auditedBy === 'string' ? input.auditedBy.trim() : '';
+  if (auditedBy.length === 0) {
+    throw new InvoicingError('E_INVALID_OPERATOR', '审核人不能为空');
   }
-  const period = assertValidPeriod(raw.period);
-
-  if (typeof raw.amount !== 'number' || !Number.isFinite(raw.amount) || raw.amount <= 0) {
-    throw new InvoicingError(
-      InvoicingErrorCode.E_INVALID_AMOUNT,
-      '金额必须为大于 0 的有限数字',
-      { amount: raw.amount },
-    );
-  }
-  if (
-    typeof raw.taxRate !== 'number' ||
-    !Number.isFinite(raw.taxRate) ||
-    raw.taxRate < 0 ||
-    raw.taxRate > 1
-  ) {
-    throw new InvoicingError(
-      InvoicingErrorCode.E_INVALID_ARGUMENT,
-      '税率必须为 0~1 之间的数字',
-      { taxRate: raw.taxRate },
-    );
-  }
-  if (raw.remark !== undefined && typeof raw.remark !== 'string') {
-    throw new InvoicingError(InvoicingErrorCode.E_INVALID_ARGUMENT, '备注必须为字符串');
-  }
-
-  return {
-    invoiceNo: raw.invoiceNo,
-    period,
-    amount: raw.amount,
-    taxRate: raw.taxRate,
-    remark: raw.remark as string | undefined,
-  };
+  return { period, auditedBy };
 }
 
-export function validateAuditInput(input: unknown): AuditPeriodInput {
-  if (!input || typeof input !== 'object') {
-    throw new InvoicingError(InvoicingErrorCode.E_INVALID_ARGUMENT, '入参必须为对象');
-  }
-  const raw = input as Record<string, unknown>;
-  const period = assertValidPeriod(raw.period);
-  if (typeof raw.auditedBy !== 'string' || raw.auditedBy.trim().length === 0) {
-    throw new InvoicingError(InvoicingErrorCode.E_INVALID_ARGUMENT, '审核人不能为空');
-  }
-  return { period, auditedBy: raw.auditedBy.trim() };
+/** 幂等键：同一发票号只允许登记一次 */
+export function buildRegisterKey(input: RegisterInvoiceInput): string {
+  return `invoice:${input.invoiceNo}`;
 }
-
-/* ------------------------------------------------------------------ */
-/* repo：数据访问                                                      */
-/* ------------------------------------------------------------------ */
 
 export interface InvoicingRepo {
-  fetchPageData(): Promise<InvoicingPageData>;
-  registerInvoice(input: RegisterInvoiceInput): Promise<InvoiceRecord>;
-  auditPeriod(input: AuditPeriodInput): Promise<PeriodAuditRecord>;
+  listInvoices(page: number, pageSize: number): Promise<{ items: InvoiceRecord[]; total: number }>;
+  listPeriods(): Promise<PeriodSummary[]>;
+  register(input: RegisterInvoiceInput): Promise<InvoiceRecord>;
+  audit(input: AuditPeriodInput): Promise<{ period: string; audited: boolean }>;
 }
 
 export function createInvoicingRepo(http: HttpClient): InvoicingRepo {
   return {
-    async fetchPageData(): Promise<InvoicingPageData> {
-      const data = await http.get<InvoicingPageData>('/tnet/page/invoicing');
-      if (!data || !Array.isArray(data.invoices) || !Array.isArray(data.periods)) {
-        throw new InvoicingError(InvoicingErrorCode.E_SERVER, '服务端返回数据结构非法');
-      }
-      return data;
+    async listInvoices(page, pageSize) {
+      const body = await http.get<{ items?: InvoiceRecord[]; total?: number }>(`${API}/invoices`, {
+        page,
+        pageSize,
+      });
+      return { items: body?.items ?? [], total: Number(body?.total ?? 0) };
     },
-    async registerInvoice(input: RegisterInvoiceInput): Promise<InvoiceRecord> {
-      return http.post<InvoiceRecord>('/tnet/page/invoicing/invoices', input);
+    async listPeriods() {
+      const body = await http.get<{ items?: PeriodSummary[] }>(`${API}/periods`, { pageSize: 24 });
+      return (body?.items ?? []).map((p) => ({
+        period: p.period,
+        amount: Number(p.amount ?? 0),
+        invoiceCount: Number(p.invoiceCount ?? 0),
+        audit: p.audit ?? null,
+      }));
     },
-    async auditPeriod(input: AuditPeriodInput): Promise<PeriodAuditRecord> {
-      return http.post<PeriodAuditRecord>('/tnet/page/invoicing/audit', input);
+    async register(input) {
+      return http.post<InvoiceRecord>(`${API}/register`, {
+        invoiceNo: input.invoiceNo,
+        amount: input.amount,
+        customerCode: input.customerCode,
+        issuedOn: input.issuedOn,
+        sourceBillNos: [],
+      });
     },
-  };
-}
-
-/* ------------------------------------------------------------------ */
-/* service：业务规则                                                   */
-/* ------------------------------------------------------------------ */
-
-export interface InvoicingService {
-  load(): Promise<InvoicingPageData>;
-  register(input: unknown): Promise<InvoiceRecord>;
-  audit(input: unknown): Promise<PeriodAuditRecord>;
-}
-
-export function createInvoicingService(repo: InvoicingRepo): InvoicingService {
-  return {
-    async load(): Promise<InvoicingPageData> {
-      return repo.fetchPageData();
-    },
-
-    async register(input: unknown): Promise<InvoiceRecord> {
-      const valid = validateRegisterInput(input);
-      const data = await repo.fetchPageData();
-
-      const period = data.periods.find((p) => p.period === valid.period);
-      if (period?.audited) {
-        throw new InvoicingError(
-          InvoicingErrorCode.E_PERIOD_ALREADY_AUDITED,
-          `期间 ${valid.period} 已审核，禁止登记新税票`,
-          { period: valid.period },
-        );
-      }
-
-      const duplicated = data.invoices.some(
-        (inv) => inv.invoiceNo === valid.invoiceNo && inv.period === valid.period,
+    async audit(input) {
+      return http.post<{ period: string; audited: boolean }>(
+        `${API}/periods/${encodeURIComponent(input.period)}/audit`,
+        { auditedBy: input.auditedBy },
       );
-      if (duplicated) {
-        throw new InvoicingError(
-          InvoicingErrorCode.E_DUPLICATE_INVOICE,
-          `发票号 ${valid.invoiceNo} 在期间 ${valid.period} 已登记`,
-          { invoiceNo: valid.invoiceNo, period: valid.period },
-        );
-      }
-
-      return repo.registerInvoice(valid);
-    },
-
-    async audit(input: unknown): Promise<PeriodAuditRecord> {
-      const valid = validateAuditInput(input);
-      const data = await repo.fetchPageData();
-
-      const period = data.periods.find((p) => p.period === valid.period);
-      if (period?.audited) {
-        throw new InvoicingError(
-          InvoicingErrorCode.E_PERIOD_ALREADY_AUDITED,
-          `期间 ${valid.period} 已审核，不可重复审核`,
-          { period: valid.period },
-        );
-      }
-
-      return repo.auditPeriod(valid);
     },
   };
 }
-
-/* ------------------------------------------------------------------ */
-/* handler：入参校验 + 编排（供 UI 调用）                              */
-/* ------------------------------------------------------------------ */
-
-export interface InvoicingHandler {
-  handleLoad(): Promise<InvoicingPageData>;
-  handleRegister(input: unknown): Promise<InvoiceRecord>;
-  handleAudit(input: unknown): Promise<PeriodAuditRecord>;
-}
-
-export function createInvoicingHandler(service: InvoicingService): InvoicingHandler {
-  return {
-    async handleLoad(): Promise<InvoicingPageData> {
-      return service.load();
-    },
-    async handleRegister(input: unknown): Promise<InvoiceRecord> {
-      return service.register(input);
-    },
-    async handleAudit(input: unknown): Promise<PeriodAuditRecord> {
-      return service.audit(input);
-    },
-  };
-}
-
-/* ------------------------------------------------------------------ */
-/* React 页面组件                                                      */
-/* ------------------------------------------------------------------ */
 
 export interface InvoicingPageProps {
-  /** 可注入的 HTTP 客户端（默认使用真 API 客户端） */
   http?: HttpClient;
 }
 
-const STATUS_LABEL: Record<InvoiceStatus, string> = {
-  draft: '草稿',
-  registered: '已登记',
-  audited: '已审核',
-  rejected: '已驳回',
-};
+const PAGE_SIZE = 20;
+
+function money(n: number): string {
+  return Number(n ?? 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function periodLabel(period: string): string {
+  return /^\d{6}$/.test(period) ? `${period.slice(0, 4)}-${period.slice(4)}` : period;
+}
 
 export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
-  const handler = useMemo<InvoicingHandler>(() => {
-    const http = props.http ?? createDefaultHttpClient();
-    return createInvoicingHandler(createInvoicingService(createInvoicingRepo(http)));
-  }, [props.http]);
+  const repo = useMemo<InvoicingRepo>(
+    () => createInvoicingRepo(props.http ?? createDefaultHttpClient()),
+    [props.http],
+  );
 
-  const [data, setData] = useState<InvoicingPageData>({ invoices: [], periods: [] });
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string>('');
-  const [notice, setNotice] = useState<string>('');
+  const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
+  const [total, setTotal] = useState(0);
+  const [periods, setPeriods] = useState<PeriodSummary[]>([]);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
-  const [form, setForm] = useState<RegisterInvoiceInput>({
-    invoiceNo: '',
-    period: '',
-    amount: 0,
-    taxRate: 0.06,
-    remark: '',
-  });
-  const [auditPeriod, setAuditPeriod] = useState<string>('');
-  const [auditedBy, setAuditedBy] = useState<string>('');
+  const [form, setForm] = useState({ invoiceNo: '', amount: '', customerCode: '', issuedOn: '' });
+  const [auditPeriod, setAuditPeriod] = useState('');
+  const [auditedBy, setAuditedBy] = useState('');
 
   const reload = useCallback(async (): Promise<void> => {
     setLoading(true);
     setError('');
     try {
-      const next = await handler.handleLoad();
-      setData(next);
-    } catch (err) {
-      setError(err instanceof InvoicingError ? `${err.code}: ${err.message}` : String(err));
+      const [inv, per] = await Promise.all([repo.listInvoices(page, PAGE_SIZE), repo.listPeriods()]);
+      setInvoices(inv.items);
+      setTotal(inv.total);
+      setPeriods(per);
+    } catch (e) {
+      setError(e instanceof InvoicingError ? `${e.code}: ${e.message}` : String(e));
     } finally {
       setLoading(false);
     }
-  }, [handler]);
+  }, [repo, page]);
 
   useEffect(() => {
     void reload();
@@ -407,21 +220,21 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
       setError('');
       setNotice('');
       try {
-        const created = await handler.handleRegister({
-          invoiceNo: form.invoiceNo.trim(),
-          period: form.period.trim(),
-          amount: Number(form.amount),
-          taxRate: Number(form.taxRate),
-          remark: form.remark?.trim() ? form.remark.trim() : undefined,
+        const input = validateRegisterInput({
+          invoiceNo: form.invoiceNo,
+          amount: form.amount === '' ? Number.NaN : Number(form.amount),
+          customerCode: form.customerCode,
+          issuedOn: form.issuedOn,
         });
-        setNotice(`税票 ${created.invoiceNo} 登记成功`);
-        setForm({ invoiceNo: '', period: '', amount: 0, taxRate: 0.06, remark: '' });
+        await repo.register(input);
+        setNotice(`税票 ${input.invoiceNo} 登记成功`);
+        setForm({ invoiceNo: '', amount: '', customerCode: '', issuedOn: '' });
         await reload();
-      } catch (err) {
-        setError(err instanceof InvoicingError ? `${err.code}: ${err.message}` : String(err));
+      } catch (e) {
+        setError(e instanceof InvoicingError ? `${e.code}: ${e.message}` : String(e));
       }
     },
-    [handler, form, reload],
+    [repo, form, reload],
   );
 
   const onAudit = useCallback(
@@ -430,25 +243,28 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
       setError('');
       setNotice('');
       try {
-        const result = await handler.handleAudit({
-          period: auditPeriod.trim(),
-          auditedBy: auditedBy.trim(),
-        });
-        setNotice(`期间 ${result.period} 审核完成`);
+        const input = validateAuditInput({ period: auditPeriod, auditedBy });
+        await repo.audit(input);
+        setNotice(`期间 ${periodLabel(input.period)} 审核完成`);
         setAuditPeriod('');
-        setAuditedBy('');
         await reload();
-      } catch (err) {
-        setError(err instanceof InvoicingError ? `${err.code}: ${err.message}` : String(err));
+      } catch (e) {
+        setError(e instanceof InvoicingError ? `${e.code}: ${e.message}` : String(e));
       }
     },
-    [handler, auditPeriod, auditedBy, reload],
+    [repo, auditPeriod, auditedBy, reload],
   );
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <div className="page-invoicing" data-testid="page-invoicing">
       <header className="page-invoicing__header">
         <h1>税票登记与期间审核</h1>
+        <p className="page-desc">
+          老库开票只有明细行（无单头表），按 billId 聚合成一张发票：只给金额、明细行数、来源单数；
+          客户与开票日期老库给不出，显示「—」。登记与期间审核都写新台账，不动老库。
+        </p>
         <button type="button" onClick={() => void reload()} disabled={loading}>
           {loading ? '加载中…' : '刷新'}
         </button>
@@ -465,142 +281,234 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
         </div>
       ) : null}
 
+      <section className="page-invoicing__periods">
+        <h2>期间汇总与审核</h2>
+        <table data-testid="invoicing-periods">
+          <thead>
+            <tr>
+              <th>期间</th>
+              <th className="number">发票张数</th>
+              <th className="number">开票金额</th>
+              <th>审核状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {periods.length === 0 ? (
+              <tr>
+                <td colSpan={5}>暂无期间数据</td>
+              </tr>
+            ) : (
+              periods.map((p) => (
+                <tr key={p.period} data-testid={`period-${p.period}`}>
+                  <td>{periodLabel(p.period)}</td>
+                  <td className="number">{p.invoiceCount}</td>
+                  <td className="number">{money(p.amount)}</td>
+                  <td>{p.audit ? `已审核 ${p.audit.auditedBy ?? ''}`.trim() : '未审核'}</td>
+                  <td>
+                    <button type="button" onClick={() => setAuditPeriod(p.period)}>
+                      选中审核
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+
+        <form className="page-invoicing__audit" onSubmit={(e) => void onAudit(e)}>
+          <label>
+            期间(YYYYMM)
+            <input
+              value={auditPeriod}
+              data-testid="audit-period"
+              onChange={(e) => setAuditPeriod(e.target.value.trim())}
+              placeholder="如 202611"
+            />
+          </label>
+          <label>
+            审核人
+            <input
+              value={auditedBy}
+              data-testid="audit-by"
+              onChange={(e) => setAuditedBy(e.target.value)}
+              placeholder="工号或姓名"
+            />
+          </label>
+          <button type="submit" data-testid="audit-submit">
+            提交审核
+          </button>
+        </form>
+      </section>
+
       <section className="page-invoicing__register">
         <h2>税票登记</h2>
         <form onSubmit={(e) => void onRegister(e)}>
           <label>
             发票号
             <input
-              name="invoiceNo"
               value={form.invoiceNo}
-              onChange={(e) => setForm({ ...form, invoiceNo: e.target.value })}
-              placeholder="如 INV-2024-0001"
-              required
-            />
-          </label>
-          <label>
-            所属期间
-            <input
-              name="period"
-              value={form.period}
-              onChange={(e) => setForm({ ...form, period: e.target.value })}
-              placeholder="YYYY-MM"
-              required
+              data-testid="register-invoice-no"
+              onChange={(e) => setForm((f) => ({ ...f, invoiceNo: e.target.value }))}
+              placeholder="如 2024060029"
             />
           </label>
           <label>
             金额
             <input
-              name="amount"
               type="number"
-              min="0"
               step="0.01"
               value={form.amount}
-              onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })}
-              required
+              data-testid="register-amount"
+              onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
             />
           </label>
           <label>
-            税率
+            客户编号
             <input
-              name="taxRate"
-              type="number"
-              min="0"
-              max="1"
-              step="0.01"
-              value={form.taxRate}
-              onChange={(e) => setForm({ ...form, taxRate: Number(e.target.value) })}
-              required
+              value={form.customerCode}
+              data-testid="register-customer"
+              onChange={(e) => setForm((f) => ({ ...f, customerCode: e.target.value }))}
+              placeholder="老库客户代号，可空"
             />
           </label>
           <label>
-            备注
+            开票日期
             <input
-              name="remark"
-              value={form.remark ?? ''}
-              onChange={(e) => setForm({ ...form, remark: e.target.value })}
+              type="date"
+              value={form.issuedOn}
+              data-testid="register-issued-on"
+              onChange={(e) => setForm((f) => ({ ...f, issuedOn: e.target.value }))}
             />
           </label>
-          <button type="submit">登记</button>
+          <button type="submit" data-testid="register-submit">
+            登记
+          </button>
         </form>
       </section>
 
-      <section className="page-invoicing__audit">
-        <h2>期间审核</h2>
-        <form onSubmit={(e) => void onAudit(e)}>
-          <label>
-            期间
-            <input
-              name="auditPeriod"
-              value={auditPeriod}
-              onChange={(e) => setAuditPeriod(e.target.value)}
-              placeholder="YYYY-MM"
-              required
-            />
-          </label>
-          <label>
-            审核人
-            <input
-              name="auditedBy"
-              value={auditedBy}
-              onChange={(e) => setAuditedBy(e.target.value)}
-              required
-            />
-          </label>
-          <button type="submit">审核</button>
-        </form>
-      </section>
-
-      <section className="page-invoicing__invoices">
-        <h2>税票列表</h2>
-        <table>
+      <section className="page-invoicing__list">
+        <h2>发票清单</h2>
+        <table data-testid="invoicing-invoices">
           <thead>
             <tr>
               <th>发票号</th>
-              <th>期间</th>
-              <th>金额</th>
-              <th>税率</th>
+              <th className="number">金额</th>
+              <th className="number">明细行数</th>
+              <th className="number">来源单数</th>
+              <th>客户</th>
+              <th>开票日</th>
               <th>状态</th>
-              <th>登记时间</th>
             </tr>
           </thead>
           <tbody>
-            {data.invoices.length === 0 ? (
+            {invoices.length === 0 ? (
               <tr>
-                <td colSpan={6}>暂无税票</td>
+                <td colSpan={7} data-testid="invoicing-empty">
+                  暂无税票
+                </td>
               </tr>
             ) : (
-              data.invoices.map((inv) => (
-                <tr key={inv.id}>
-                  <td>{inv.invoiceNo}</td>
-                  <td>{inv.period}</td>
-                  <td>{inv.amount.toFixed(2)}</td>
-                  <td>{(inv.taxRate * 100).toFixed(2)}%</td>
-                  <td>{STATUS_LABEL[inv.status] ?? inv.status}</td>
-                  <td>{inv.registeredAt}</td>
+              invoices.map((r) => (
+                <tr key={r.id} data-testid={`invoice-${r.id}`}>
+                  <td>{r.invoiceNo}</td>
+                  <td className="number">{money(r.amount)}</td>
+                  <td className="number">{r.lineCount}</td>
+                  <td className="number">{r.sourceBillCount}</td>
+                  <td>{r.customerCode ?? '—'}</td>
+                  <td>{r.issuedOn ?? '—'}</td>
+                  <td>{r.status === 'voided' ? '已作废' : '已开票'}</td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
-      </section>
 
-      <section className="page-invoicing__periods">
-        <h2>期间状态</h2>
-        <ul>
-          {data.periods.length === 0 ? (
-            <li>暂无期间</li>
-          ) : (
-            data.periods.map((p) => (
-              <li key={p.period}>
-                {p.period} — {p.audited ? `已审核（${p.auditedBy ?? '-'}）` : '未审核'}
-              </li>
-            ))
-          )}
-        </ul>
+        <footer className="pager">
+          <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+            上一页
+          </button>
+          <span>
+            第 {page} / {totalPages} 页 · 共 {total} 张
+          </span>
+          <button
+            type="button"
+            disabled={page >= totalPages || loading}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          >
+            下一页
+          </button>
+        </footer>
       </section>
     </div>
   );
+}
+
+/**
+ * 默认客户端：走相对路径 /api（开发由 vite 代理、生产由 Electron 转发），
+ * 不用绝对地址 —— 绝对地址会绕开代理在浏览器里被 CORS 拦掉。
+ */
+export function createDefaultHttpClient(): HttpClient {
+  const base: string =
+    (typeof globalThis !== 'undefined' &&
+      (globalThis as { __MES_API_BASE__?: string }).__MES_API_BASE__) ||
+    '/api';
+
+  async function request<T>(method: 'GET' | 'POST', path: string, payload?: unknown): Promise<T> {
+    let url = `${base}${path}`;
+    const init: RequestInit = { method, headers: { 'Content-Type': 'application/json' } };
+    if (method === 'GET' && payload && typeof payload === 'object') {
+      const params = new URLSearchParams();
+      for (const [k, v] of Object.entries(payload as Record<string, unknown>)) {
+        if (v !== undefined && v !== null) params.set(k, String(v));
+      }
+      const qs = params.toString();
+      if (qs) url += `?${qs}`;
+    } else if (method === 'POST') {
+      init.body = JSON.stringify(payload ?? {});
+    }
+
+    let res: Response;
+    try {
+      res = await fetch(url, init);
+    } catch (err) {
+      throw new InvoicingError('E_NETWORK', `网络请求失败: ${path}`, err);
+    }
+    if (!res.ok) {
+      let body: unknown;
+      try {
+        body = await res.json();
+      } catch {
+        body = await res.text().catch(() => undefined);
+      }
+      const code = body && typeof body === 'object' && 'code' in body ? String((body as { code: unknown }).code) : '';
+      const message =
+        body && typeof body === 'object' && 'message' in body
+          ? String((body as { message: unknown }).message)
+          : `服务端错误 HTTP ${res.status}`;
+      const known: InvoicingErrorCode[] = [
+        'E_INVALID_INVOICE_NO',
+        'E_INVALID_AMOUNT',
+        'E_INVALID_PERIOD',
+        'E_INVALID_OPERATOR',
+        'E_DUPLICATE_SUBMIT',
+        'E_NETWORK',
+        'E_SERVER',
+      ];
+      throw new InvoicingError(
+        known.includes(code as InvoicingErrorCode) ? (code as InvoicingErrorCode) : 'E_SERVER',
+        message,
+        body,
+      );
+    }
+    return (await res.json()) as T;
+  }
+
+  return {
+    get: <T,>(path: string, query?: Record<string, string | number | boolean>) =>
+      request<T>('GET', path, query),
+    post: <T,>(path: string, body?: unknown) => request<T>('POST', path, body),
+  };
 }
 
 export default InvoicingPage;

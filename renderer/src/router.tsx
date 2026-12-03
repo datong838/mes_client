@@ -33,6 +33,8 @@ import { OrderBatchPlanningPage } from './pages/d/orderBatchPlanning/orderBatchP
 import { CalendarPage } from './pages/d/calendar/calendar.js';
 import { AluminiumPricePage, createHttpAluminiumPriceApi } from './pages/d/aluminiumPrice/aluminiumPrice.js';
 import { OutputHistory, createHttpOutputHistoryApi } from './pages/d/outputHistory/outputHistory.js';
+import { InvoicingPage } from './pages/d/invoicing/invoicing.js';
+import { FundPlanPreview } from './pages/w/fundPlanPreview/fundPlanPreview.js';
 
 export interface RouteDefinition {
   path: string;
@@ -305,6 +307,24 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="铝锭价格">
         <AluminiumPricePage api={createHttpAluminiumPriceApi('')} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/finance/fund-plan-preview',
+    title: '期间资金计划预览',
+    render: () => (
+      <PageShell title="期间资金计划预览">
+        <FundPlanPreview />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/finance/invoicing',
+    title: '税票登记与期间审核',
+    render: () => (
+      <PageShell title="税票登记与期间审核">
+        <InvoicingPage />
       </PageShell>
     ),
   },

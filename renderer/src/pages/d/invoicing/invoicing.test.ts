@@ -1,229 +1,132 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   InvoicingError,
-  InvoicingErrorCode,
-  createInvoicingHandler,
+  buildRegisterKey,
   createInvoicingRepo,
-  createInvoicingService,
   validateAuditInput,
   validateRegisterInput,
   type HttpClient,
-  type InvoicingPageData,
+  type InvoiceRecord,
+  type PeriodSummary,
 } from './invoicing.js';
 
-function makeHttp(initial: InvoicingPageData): {
-  http: HttpClient;
-  state: InvoicingPageData;
-  registerCalls: number;
-  auditCalls: number;
-} {
-  // 深拷贝元素：只写 [...initial.periods] 是浅拷贝，元素对象仍与模块级 emptyData
-  // 共享引用——前面的审核用例把 audited 改成 true 后，后面的用例就会拿到"已审核期间"，
-  // 变成随用例顺序而红的 flaky 测试。
-  const state: InvoicingPageData = {
-    invoices: initial.invoices.map((inv) => ({ ...inv })),
-    periods: initial.periods.map((p) => ({ ...p })),
-  };
-  const ctx = { registerCalls: 0, auditCalls: 0 };
-
-  const http: HttpClient = {
-    async get<T>(path: string): Promise<T> {
-      if (path !== '/tnet/page/invoicing') {
-        throw new Error(`unexpected GET ${path}`);
-      }
-      return {
-        invoices: [...state.invoices],
-        periods: [...state.periods],
-      } as unknown as T;
-    },
-    async post<T>(path: string, body?: unknown): Promise<T> {
-      if (path === '/tnet/page/invoicing/invoices') {
-        ctx.registerCalls += 1;
-        const input = body as {
-          invoiceNo: string;
-          period: string;
-          amount: number;
-          taxRate: number;
-          remark?: string;
-        };
-        const record = {
-          id: `inv-${state.invoices.length + 1}`,
-          invoiceNo: input.invoiceNo,
-          period: input.period,
-          amount: input.amount,
-          taxRate: input.taxRate,
-          status: 'registered' as const,
-          registeredAt: '2024-06-01T00:00:00.000Z',
-          remark: input.remark,
-        };
-        state.invoices.push(record);
-        return record as unknown as T;
-      }
-      if (path === '/tnet/page/invoicing/audit') {
-        ctx.auditCalls += 1;
-        const input = body as { period: string; auditedBy: string };
-        const existing = state.periods.find((p) => p.period === input.period);
-        const record = {
-          period: input.period,
-          audited: true,
-          auditedAt: '2024-06-02T00:00:00.000Z',
-          auditedBy: input.auditedBy,
-        };
-        if (existing) {
-          existing.audited = true;
-          existing.auditedAt = record.auditedAt;
-          existing.auditedBy = record.auditedBy;
-        } else {
-          state.periods.push(record);
-        }
-        return record as unknown as T;
-      }
-      throw new Error(`unexpected POST ${path}`);
-    },
-  };
-
+function makeInvoice(overrides: Partial<InvoiceRecord> = {}): InvoiceRecord {
   return {
-    http,
-    state,
-    get registerCalls() {
-      return ctx.registerCalls;
-    },
-    get auditCalls() {
-      return ctx.auditCalls;
-    },
+    id: '2024060029',
+    invoiceNo: '2024060029',
+    amount: 13789.44,
+    lineCount: 1,
+    sourceBillCount: 1,
+    customerCode: null,
+    issuedOn: null,
+    status: 'issued',
+    voidedAt: null,
+    ...overrides,
   };
 }
 
-function makeHandler(initial: InvoicingPageData) {
-  const ctx = makeHttp(initial);
-  const handler = createInvoicingHandler(
-    createInvoicingService(createInvoicingRepo(ctx.http)),
-  );
-  return { handler, ctx };
+function makeHttp(
+  overrides: Partial<HttpClient> = {},
+): HttpClient & { get: ReturnType<typeof vi.fn>; post: ReturnType<typeof vi.fn> } {
+  return {
+    get: vi.fn(async (path: string) =>
+      path.endsWith('/invoices')
+        ? { items: [makeInvoice()], total: 10174 }
+        : { items: [{ period: '202406', amount: 220114.44, invoiceCount: 2, audit: null }] },
+    ),
+    post: vi.fn(async () => makeInvoice()),
+    ...overrides,
+  } as unknown as HttpClient & { get: ReturnType<typeof vi.fn>; post: ReturnType<typeof vi.fn> };
 }
 
-const emptyData: InvoicingPageData = {
-  invoices: [],
-  periods: [{ period: '2024-05', audited: false }],
-};
-
-describe('invoicing handler - 正常路径', () => {
-  it('登记税票成功并写入列表', async () => {
-    const { handler, ctx } = makeHandler(emptyData);
-    const created = await handler.handleRegister({
-      invoiceNo: 'INV-2024-0001',
-      period: '2024-05',
-      amount: 1000,
-      taxRate: 0.06,
-      remark: '首张',
+describe('validateRegisterInput', () => {
+  it('正常路径：规范化发票号/金额/客户/日期', () => {
+    const input = validateRegisterInput({
+      invoiceNo: ' 2024060029 ',
+      amount: '13789.444',
+      customerCode: ' 03 ',
+      issuedOn: '2026-12-03',
     });
-    expect(created.invoiceNo).toBe('INV-2024-0001');
-    expect(created.status).toBe('registered');
-    expect(ctx.registerCalls).toBe(1);
-
-    const loaded = await handler.handleLoad();
-    expect(loaded.invoices).toHaveLength(1);
+    expect(input).toEqual({
+      invoiceNo: '2024060029',
+      amount: 13789.44,
+      customerCode: '03',
+      issuedOn: '2026-12-03',
+    });
   });
 
-  it('审核期间成功', async () => {
-    const { handler, ctx } = makeHandler(emptyData);
-    const result = await handler.handleAudit({ period: '2024-05', auditedBy: 'alice' });
-    expect(result.audited).toBe(true);
-    expect(result.auditedBy).toBe('alice');
-    expect(ctx.auditCalls).toBe(1);
+  it('参数非法：发票号格式与金额非正数', () => {
+    expect(() => validateRegisterInput({ invoiceNo: 'ab', amount: 10 })).toThrowError(InvoicingError);
+    expect(() => validateRegisterInput({ invoiceNo: '2024060029', amount: 0 })).toThrowError(InvoicingError);
+    expect(() => validateRegisterInput({ invoiceNo: '2024060029', amount: 'x' })).toThrowError(InvoicingError);
+  });
+
+  it('开票日期非法时回退为当天，不阻断登记', () => {
+    const input = validateRegisterInput({ invoiceNo: '2024060029', amount: 1, issuedOn: '2026/12/03' });
+    expect(input.issuedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
 
-describe('invoicing handler - 参数非法', () => {
-  it('期间格式非法抛 E_INVALID_PERIOD', async () => {
-    const { handler } = makeHandler(emptyData);
-    await expect(
-      handler.handleRegister({
-        invoiceNo: 'INV-2024-0002',
-        period: '2024-13',
-        amount: 100,
-        taxRate: 0.06,
-      }),
-    ).rejects.toMatchObject({ code: InvoicingErrorCode.E_INVALID_PERIOD });
+describe('validateAuditInput', () => {
+  it('正常路径：期间为六位数字', () => {
+    expect(validateAuditInput({ period: '202611', auditedBy: '张三' })).toEqual({
+      period: '202611',
+      auditedBy: '张三',
+    });
   });
 
-  it('金额非正抛 E_INVALID_AMOUNT', async () => {
-    const { handler } = makeHandler(emptyData);
-    await expect(
-      handler.handleRegister({
-        invoiceNo: 'INV-2024-0003',
-        period: '2024-05',
-        amount: 0,
-        taxRate: 0.06,
-      }),
-    ).rejects.toMatchObject({ code: InvoicingErrorCode.E_INVALID_AMOUNT });
-  });
-
-  it('审核人缺失抛 E_INVALID_ARGUMENT', () => {
-    expect(() => validateAuditInput({ period: '2024-05', auditedBy: '  ' })).toThrow(
-      InvoicingError,
-    );
-    expect(() => validateRegisterInput(null)).toThrow(InvoicingError);
+  it('参数非法：期间不是 YYYYMM 或审核人为空', () => {
+    expect(() => validateAuditInput({ period: '2026-11', auditedBy: '张三' })).toThrowError(InvoicingError);
+    expect(() => validateAuditInput({ period: '202611', auditedBy: '  ' })).toThrowError(InvoicingError);
   });
 });
 
-describe('invoicing handler - 重复提交（幂等）', () => {
-  it('同一期间同一发票号重复登记抛 E_DUPLICATE_INVOICE 且只调用一次', async () => {
-    const { handler, ctx } = makeHandler(emptyData);
-    const input = {
-      invoiceNo: 'INV-2024-0009',
-      period: '2024-05',
-      amount: 500,
-      taxRate: 0.06,
-    };
-    await handler.handleRegister(input);
-    await expect(handler.handleRegister(input)).rejects.toMatchObject({
-      code: InvoicingErrorCode.E_DUPLICATE_INVOICE,
-    });
-    expect(ctx.registerCalls).toBe(1);
+describe('createInvoicingRepo', () => {
+  it('列表：发票走 /invoices，期间走 /periods，形状归一', async () => {
+    const http = makeHttp();
+    const repo = createInvoicingRepo(http);
+    const inv = await repo.listInvoices(1, 20);
+    const periods = await repo.listPeriods();
+    expect(http.get).toHaveBeenCalledWith('/tnet/page/invoicing/invoices', { page: 1, pageSize: 20 });
+    expect(http.get).toHaveBeenCalledWith('/tnet/page/invoicing/periods', { pageSize: 24 });
+    expect(inv.total).toBe(10174);
+    expect(inv.items[0]?.lineCount).toBe(1);
+    expect(periods[0]).toMatchObject({ period: '202406', invoiceCount: 2 });
   });
 
-  it('已审核期间重复审核抛 E_PERIOD_ALREADY_AUDITED', async () => {
-    const { handler, ctx } = makeHandler({
-      invoices: [],
-      periods: [{ period: '2024-05', audited: true, auditedBy: 'bob' }],
+  it('登记：POST 到 /register，带发票号/金额/客户/开票日', async () => {
+    const http = makeHttp();
+    const repo = createInvoicingRepo(http);
+    await repo.register({ invoiceNo: '2024060029', amount: 100, customerCode: '03', issuedOn: '2026-12-03' });
+    expect(http.post).toHaveBeenCalledWith('/tnet/page/invoicing/register', {
+      invoiceNo: '2024060029',
+      amount: 100,
+      customerCode: '03',
+      issuedOn: '2026-12-03',
+      sourceBillNos: [],
     });
-    await expect(
-      handler.handleAudit({ period: '2024-05', auditedBy: 'alice' }),
-    ).rejects.toMatchObject({ code: InvoicingErrorCode.E_PERIOD_ALREADY_AUDITED });
-    expect(ctx.auditCalls).toBe(0);
   });
 
-  it('已审核期间禁止登记新税票', async () => {
-    const { handler, ctx } = makeHandler({
-      invoices: [],
-      periods: [{ period: '2024-05', audited: true }],
+  it('审核：POST 到 /periods/{YYYYMM}/audit', async () => {
+    const http = makeHttp();
+    const repo = createInvoicingRepo(http);
+    await repo.audit({ period: '202611', auditedBy: '张三' });
+    expect(http.post).toHaveBeenCalledWith('/tnet/page/invoicing/periods/202611/audit', {
+      auditedBy: '张三',
     });
-    await expect(
-      handler.handleRegister({
-        invoiceNo: 'INV-2024-0010',
-        period: '2024-05',
-        amount: 100,
-        taxRate: 0.06,
-      }),
-    ).rejects.toMatchObject({ code: InvoicingErrorCode.E_PERIOD_ALREADY_AUDITED });
-    expect(ctx.registerCalls).toBe(0);
   });
-});
 
-describe('invoicing repo - 网络错误映射', () => {
-  it('fetch 失败映射为 E_NETWORK', async () => {
-    const originalFetch = globalThis.fetch;
-    const spy = vi.fn().mockRejectedValue(new Error('boom'));
-    (globalThis as { fetch: unknown }).fetch = spy;
-    try {
-      const { createDefaultHttpClient } = await import('./invoicing.js');
-      const http = createDefaultHttpClient();
-      await expect(http.get('/tnet/page/invoicing')).rejects.toMatchObject({
-        code: InvoicingErrorCode.E_NETWORK,
-      });
-    } finally {
-      (globalThis as { fetch: unknown }).fetch = originalFetch;
-    }
+  it('幂等：同一发票号生成稳定键', () => {
+    const a = buildRegisterKey({ invoiceNo: '2024060029', amount: 1, customerCode: '', issuedOn: '2026-12-03' });
+    const b = buildRegisterKey({ invoiceNo: '2024060029', amount: 2, customerCode: 'x', issuedOn: '2026-12-04' });
+    expect(a).toBe(b);
+    expect(a).toBe('invoice:2024060029');
+  });
+
+  it('期间汇总空数组时不抛错', async () => {
+    const http = makeHttp({ get: vi.fn(async () => ({ items: [] })) as never });
+    const repo = createInvoicingRepo(http);
+    const periods: PeriodSummary[] = await repo.listPeriods();
+    expect(periods).toEqual([]);
   });
 });

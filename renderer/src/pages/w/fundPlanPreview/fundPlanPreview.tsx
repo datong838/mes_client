@@ -6,21 +6,24 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
  * 接真 API：GET /api/tnet/fundPlan/preview?period=YYYY-MM
  */
 
-export interface FundPlanPreviewItem {
-  id: string;
-  category: string;
-  plannedAmount: number;
-  actualAmount: number;
-  currency: string;
-  remark?: string;
-}
-
+/**
+ * 期间资金计划预览（服务端 /api/tnet/fundPlan/preview?period=YYYY-MM 的真实形状）
+ *
+ * 它不是「按类别列的计划明细」，而是一个期间汇总：
+ *   openingPayable 期初应付 / plannedIn 计划收 / plannedOut 计划支 / netCash 净现金流
+ *   inCount / outCount 收付笔数 / closingPayableEstimate 期末应付预估 / source 取数来源表
+ * 因此页面按「汇总卡 + 来源说明」呈现，不再假装有按类别的明细表。
+ */
 export interface FundPlanPreviewSummary {
   period: string;
-  totalPlanned: number;
-  totalActual: number;
-  currency: string;
-  items: FundPlanPreviewItem[];
+  openingPayable: number;
+  plannedIn: number;
+  plannedOut: number;
+  netCash: number;
+  inCount: number;
+  outCount: number;
+  closingPayableEstimate: number;
+  source: string[];
 }
 
 export interface FundPlanPreviewApi {
@@ -80,7 +83,7 @@ export function createHttpFundPlanPreviewApi(
         );
       }
       const data = (await res.json()) as FundPlanPreviewSummary;
-      if (!data || typeof data.period !== 'string' || !Array.isArray(data.items)) {
+      if (!data || typeof data.period !== 'string') {
         throw new FundPlanPreviewError('SERVER_ERROR', '服务端返回数据格式非法');
       }
       return data;
@@ -179,38 +182,18 @@ export function FundPlanPreview(props: FundPlanPreviewProps): JSX.Element {
         <section className="tnet-page__content" data-testid="content">
           <div className="tnet-summary" data-testid="summary">
             <span>期间：{data.period}</span>
-            <span>计划合计：{formatAmount(data.totalPlanned, data.currency)}</span>
-            <span>实际合计：{formatAmount(data.totalActual, data.currency)}</span>
+            <span>期初应付：{formatAmount(data.openingPayable, 'CNY')}</span>
+            <span>计划收：{formatAmount(data.plannedIn, 'CNY')}（{data.inCount} 笔）</span>
+            <span>计划支：{formatAmount(data.plannedOut, 'CNY')}（{data.outCount} 笔）</span>
+            <span>净现金流：{formatAmount(data.netCash, 'CNY')}</span>
+            <span>期末应付预估：{formatAmount(data.closingPayableEstimate, 'CNY')}</span>
           </div>
-          <table className="tnet-table" data-testid="items-table">
-            <thead>
-              <tr>
-                <th>类别</th>
-                <th>计划金额</th>
-                <th>实际金额</th>
-                <th>币种</th>
-                <th>备注</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((item) => (
-                <tr key={item.id} data-testid={`item-${item.id}`}>
-                  <td>{item.category}</td>
-                  <td>{formatAmount(item.plannedAmount, item.currency)}</td>
-                  <td>{formatAmount(item.actualAmount, item.currency)}</td>
-                  <td>{item.currency}</td>
-                  <td>{item.remark ?? '-'}</td>
-                </tr>
-              ))}
-              {data.items.length === 0 ? (
-                <tr>
-                  <td colSpan={5} data-testid="empty">
-                    暂无数据
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
+          <p className="tnet-page__note" data-testid="source-note">
+            取数来源：{data.source.length > 0 ? data.source.join(' + ') : '—'}
+            {data.inCount === 0 && data.outCount === 0
+              ? '；该期间尚无已登记的资金计划，汇总只反映期初应付。'
+              : ''}
+          </p>
         </section>
       ) : null}
     </div>

@@ -9,19 +9,14 @@ import {
 function makeSummary(period: string): FundPlanPreviewSummary {
   return {
     period,
-    totalPlanned: 1000,
-    totalActual: 800,
-    currency: 'CNY',
-    items: [
-      {
-        id: 'i1',
-        category: '采购',
-        plannedAmount: 1000,
-        actualAmount: 800,
-        currency: 'CNY',
-        remark: '首期',
-      },
-    ],
+    openingPayable: 9330880.44,
+    plannedIn: 120000,
+    plannedOut: 80000,
+    netCash: 40000,
+    inCount: 3,
+    outCount: 2,
+    closingPayableEstimate: 9290880.44,
+    source: ['legacy.full.hkhl', 'legacy.full.yfkqcye'],
   };
 }
 
@@ -58,7 +53,9 @@ describe('createHttpFundPlanPreviewApi', () => {
     const api = createHttpFundPlanPreviewApi('', fetchMock);
     const result = await api.fetchPreview('2024-06');
     expect(result.period).toBe('2024-06');
-    expect(result.items).toHaveLength(1);
+    expect(result.openingPayable).toBe(9330880.44);
+    expect(result.inCount).toBe(3);
+    expect(result.source).toHaveLength(2);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
