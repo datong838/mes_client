@@ -8,7 +8,11 @@ import * as React from 'react';
 
 export const TOOLING_LIFECYCLE_API_PATH = '/api/tnet/tooling/lifecycle';
 
-export type LifecycleStatus = 'normal' | 'warning' | 'expired';
+/**
+ * 'unlimited' = 老库没有给这付工装设设计寿命（designLife=0），
+ * 服务端明确返回 status: 'UNLIMITED'。这不是「已到期」，而是「不按寿命管控」。
+ */
+export type LifecycleStatus = 'normal' | 'warning' | 'expired' | 'unlimited';
 export type LifecycleStatusFilter = LifecycleStatus | 'all';
 
 export type ToolingLifecycleErrorCode =
@@ -35,8 +39,10 @@ export interface ToolingLifecycleRecord {
   toolingCode: string;
   toolingName: string;
   usedCount: number;
+  /** 设计寿命(次)；0 = 不限（老库未设） */
   designLife: number;
-  remainingLife: number;
+  /** 剩余寿命(次)；不限或未算时为 null */
+  remainingLife: number | null;
   lastMaintainedAt: string | null;
   maintenanceCount: number;
   controlledReuse: boolean;
@@ -102,8 +108,13 @@ const MAX_PAGE_SIZE = 200;
 const DEFAULT_PAGE = 1;
 const DEFAULT_PAGE_SIZE = 20;
 
-export function computeLifecycleStatus(remainingLife: number, designLife: number): LifecycleStatus {
-  if (designLife <= 0) return 'expired';
+export function computeLifecycleStatus(
+  remainingLife: number | null,
+  designLife: number,
+): LifecycleStatus {
+  // 设计寿命为 0 表示「不按寿命管控」，不能当成已到期
+  if (designLife <= 0) return 'unlimited';
+  if (remainingLife === null) return 'normal';
   if (remainingLife <= 0) return 'expired';
   if (remainingLife / designLife <= WARNING_RATIO) return 'warning';
   return 'normal';
@@ -216,8 +227,11 @@ export function normalizeRecord(raw: unknown, index = 0): ToolingLifecycleRecord
   const toolingCode = readRequiredString(raw, 'toolingCode', label);
   const toolingName = readRequiredString(raw, 'toolingName', label);
   const usedCount = readInteger(raw, 'usedCount', label, 0);
-  const designLife = readInteger(raw, 'designLife', label, 1);
-  const remainingLife = readInteger(raw, 'remainingLife', label, 0);
+  const designLife = readInteger(raw, 'designLife', label, 0);
+  const remainingLife =
+    raw.remainingLife === null || raw.remainingLife === undefined
+      ? null
+      : readInteger(raw, 'remainingLife', label, 0);
   const maintenanceCount = readInteger(raw, 'maintenanceCount', label, 0);
   const rawMaintainedAt = raw.lastMaintainedAt;
   const lastMaintainedAt =
@@ -367,6 +381,7 @@ const STATUS_LABELS: Record<LifecycleStatus, string> = {
   normal: '正常',
   warning: '临近寿命',
   expired: '已到期',
+  unlimited: '不限寿命',
 };
 
 export interface ToolingLifecyclePageProps {
@@ -479,6 +494,7 @@ export function ToolingLifecyclePage(props: ToolingLifecyclePageProps): React.Re
         React.createElement('option', { value: 'normal' }, '正常'),
         React.createElement('option', { value: 'warning' }, '临近寿命'),
         React.createElement('option', { value: 'expired' }, '已到期'),
+        React.createElement('option', { value: 'unlimited' }, '不限寿命'),
       ),
     ),
     React.createElement(
@@ -512,8 +528,8 @@ export function ToolingLifecyclePage(props: ToolingLifecyclePageProps): React.Re
       React.createElement('td', null, record.toolingCode),
       React.createElement('td', null, record.toolingName),
       React.createElement('td', null, String(record.usedCount)),
-      React.createElement('td', null, String(record.designLife)),
-      React.createElement('td', null, String(record.remainingLife)),
+      React.createElement('td', null, record.designLife > 0 ? String(record.designLife) : '不限'),
+      React.createElement('td', null, record.remainingLife === null ? '—' : String(record.remainingLife)),
       React.createElement('td', null, String(record.maintenanceCount)),
       React.createElement('td', null, record.controlledReuse ? '允许' : '禁止'),
       React.createElement(

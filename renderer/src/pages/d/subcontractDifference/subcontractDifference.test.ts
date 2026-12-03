@@ -7,6 +7,7 @@ import {
   formatQty,
   formatRate,
   rowStatusClass,
+  basisLabel,
   validateQuery,
   type ApiClient,
   type SubcontractDifferenceRow,
@@ -18,14 +19,18 @@ function makeClient(payload: unknown): ApiClient {
   } as unknown as ApiClient;
 }
 
+/** 服务端 /api/tnet/subcontract/difference 的真实行（按重量口径） */
 const sampleRow = {
   dispatchNo: 'WW-001',
   supplierName: '供应商A',
   materialCode: 'M-100',
   materialName: '螺丝',
-  issuedQty: 100,
-  receivedQty: 90,
-  unit: '个',
+  issuedWeightKg: 100,
+  receivedWeightKg: 90,
+  differenceWeightKg: -10,
+  differenceRate: -10,
+  unit: 'kg',
+  abnormal: true,
   updatedAt: '2024-05-01T10:00:00Z',
 };
 
@@ -62,8 +67,9 @@ describe('fetchSubcontractDifference', () => {
     });
     expect(res.total).toBe(1);
     expect(res.rows).toHaveLength(1);
-    expect(res.rows[0]?.differenceQty).toBe(10);
-    expect(res.rows[0]?.differenceRate).toBe(10);
+    expect(res.rows[0]?.differenceWeightKg).toBe(-10);
+    expect(res.rows[0]?.differenceRate).toBe(-10);
+    expect(res.rows[0]?.abnormal).toBe(true);
   });
 
   it('参数非法：非法查询不会发起请求', async () => {
@@ -82,8 +88,8 @@ describe('fetchSubcontractDifference', () => {
     expect(r1).toEqual(r2);
   });
 
-  it('响应非法：数量字段非数字抛 INVALID_RESPONSE', async () => {
-    const client = makeClient({ rows: [{ ...sampleRow, issuedQty: 'abc' }], total: 1 });
+  it('响应非法：重量字段非数字抛 INVALID_RESPONSE', async () => {
+    const client = makeClient({ rows: [{ ...sampleRow, issuedWeightKg: 'abc' }], total: 1 });
     await expect(fetchSubcontractDifference(client, { page: 1, pageSize: 20 })).rejects.toMatchObject({
       code: DIFF_ERROR.INVALID_RESPONSE,
     });
@@ -114,16 +120,44 @@ describe('展示辅助', () => {
       supplierName: 'A',
       materialCode: 'M',
       materialName: 'N',
-      issuedQty: 100,
-      receivedQty: 100,
-      differenceQty: 0,
+      issuedWeightKg: 100,
+      receivedWeightKg: 100,
+      differenceWeightKg: 0,
       differenceRate: 0,
-      unit: '个',
+      unit: 'kg',
+      abnormal: false,
+      basis: 'weight',
       updatedAt: '',
     };
     expect(rowStatusClass(base)).toBe('diff-ok');
-    expect(rowStatusClass({ ...base, differenceQty: 5 })).toBe('diff-short');
-    expect(rowStatusClass({ ...base, differenceQty: -5 })).toBe('diff-over');
+    expect(rowStatusClass({ ...base, differenceWeightKg: 5 })).toBe('diff-short');
+    expect(rowStatusClass({ ...base, differenceWeightKg: -5 })).toBe('diff-over');
+    // 服务端判异常的（回厂远大于发出）也要标出来，即使差值为负
+    expect(rowStatusClass({ ...base, differenceWeightKg: -5, abnormal: true })).toBe('diff-short');
+    // 一侧无重量 → 不可比，不给差异方向
+    expect(rowStatusClass({ ...base, basis: 'insufficient' })).toBe('diff-na');
+    // 差异率超 100% 说明两侧重量口径不同（单支重 vs 总重），单列「口径异常」
+    expect(rowStatusClass({ ...base, differenceRate: -694133.33 })).toBe('diff-basis');
+  });
+
+  it('basisLabel 说明口径', () => {
+    const base: SubcontractDifferenceRow = {
+      dispatchNo: 'D',
+      supplierName: 'S',
+      materialCode: '',
+      materialName: '',
+      issuedWeightKg: 10,
+      receivedWeightKg: 10,
+      differenceWeightKg: 0,
+      differenceRate: 0,
+      unit: 'kg',
+      abnormal: false,
+      basis: 'weight',
+      updatedAt: '',
+    };
+    expect(basisLabel(base)).toBe('可比');
+    expect(basisLabel({ ...base, basis: 'insufficient' })).toContain('不可比');
+    expect(basisLabel({ ...base, differenceRate: -694133.33 })).toContain('口径异常');
   });
 
   it('重复调用展示辅助函数结果幂等', () => {

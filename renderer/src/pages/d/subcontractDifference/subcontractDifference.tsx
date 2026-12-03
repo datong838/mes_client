@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
  * T-D-subcontractDifference
- * 委外回收数量差异页面（模块 TNET / 域 page）
+ * 委外回收重量差异页面（模块 TNET / 域 page）
  *
  * 数据来源：真实 API（T-D2-api-client 提供的类型化 HTTP 客户端约定）
  * 端点：GET /api/tnet/subcontract/difference?page=&pageSize=&keyword=
@@ -26,17 +26,26 @@ export interface SubcontractDifferenceRow {
   materialCode: string;
   /** 物料名称 */
   materialName: string;
-  /** 委外发出数量 */
-  issuedQty: number;
-  /** 已回收数量 */
-  receivedQty: number;
-  /** 差异数量 = issuedQty - receivedQty */
-  differenceQty: number;
-  /** 差异率（百分比，保留两位小数） */
+  /**
+   * 服务端（/api/tnet/subcontract/difference）按**重量**口径出数：
+   * 发出重量 / 回厂重量 / 差异重量，单位 kg（basis='weight'）。
+   * 老库委外发出与回厂是两张单，数量字段口径不同，重量才可比，所以页面也按重量展示。
+   */
+  issuedWeightKg: number;
+  receivedWeightKg: number;
+  differenceWeightKg: number;
+  /** 差异率（百分比，服务端已算好） */
   differenceRate: number;
-  /** 单位 */
   unit: string;
-  /** 更新时间（ISO 字符串） */
+  /** 是否判为异常（服务端 abnormal 标记） */
+  abnormal: boolean;
+  /**
+   * 可比性（服务端 basis）：
+   *  - weight       两侧都有重量，可算差异率
+   *  - insufficient 一侧为 0（老库发出侧 iWeight 填充率仅约 71%），差异率无意义
+   */
+  basis: 'weight' | 'insufficient';
+  /** 更新时间 */
   updatedAt: string;
 }
 
@@ -46,11 +55,27 @@ export interface SubcontractDifferenceQuery {
   keyword?: string;
 }
 
+export interface SubcontractDifferenceSummary {
+  /** 单数（委外单总数） */
+  orders: number;
+  /** 两侧都有重量、可算差异率的单数 */
+  comparableOrders: number;
+  /** 一侧无重量、无法算差异率的单数 */
+  insufficientOrders: number;
+  /** 可比且 |差异率| > 1% 的单数 */
+  abnormalOrders: number;
+  totalIssuedKg: number;
+  totalReceivedKg: number;
+  totalDiffKg: number;
+}
+
 export interface SubcontractDifferencePage {
   rows: SubcontractDifferenceRow[];
   total: number;
   page: number;
   pageSize: number;
+  summary?: SubcontractDifferenceSummary;
+  note?: string;
 }
 
 /** 类型化 HTTP 客户端的最小接口（由 T-D2-api-client 注入） */
@@ -100,6 +125,11 @@ export function validateQuery(query: SubcontractDifferenceQuery): SubcontractDif
   };
 }
 
+function numOf(v: unknown): number {
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
 function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
 }
@@ -109,23 +139,35 @@ function normalizeRow(raw: unknown): SubcontractDifferenceRow {
     throw new SubcontractDifferenceError(DIFF_ERROR.INVALID_RESPONSE, '行数据不是对象');
   }
   const r = raw as Record<string, unknown>;
-  const issuedQty = isFiniteNumber(r.issuedQty) ? r.issuedQty : Number(r.issuedQty);
-  const receivedQty = isFiniteNumber(r.receivedQty) ? r.receivedQty : Number(r.receivedQty);
-  if (!Number.isFinite(issuedQty) || !Number.isFinite(receivedQty)) {
-    throw new SubcontractDifferenceError(DIFF_ERROR.INVALID_RESPONSE, '数量字段非法');
+  const issuedWeightKg = isFiniteNumber(r.issuedWeightKg)
+    ? r.issuedWeightKg
+    : Number(r.issuedWeightKg);
+  const receivedWeightKg = isFiniteNumber(r.receivedWeightKg)
+    ? r.receivedWeightKg
+    : Number(r.receivedWeightKg);
+  if (!Number.isFinite(issuedWeightKg) || !Number.isFinite(receivedWeightKg)) {
+    throw new SubcontractDifferenceError(DIFF_ERROR.INVALID_RESPONSE, '重量字段非法（issuedWeightKg / receivedWeightKg）');
   }
-  const differenceQty = issuedQty - receivedQty;
-  const differenceRate = issuedQty === 0 ? 0 : Number(((differenceQty / issuedQty) * 100).toFixed(2));
+  const differenceWeightKg = isFiniteNumber(r.differenceWeightKg)
+    ? r.differenceWeightKg
+    : Number((receivedWeightKg - issuedWeightKg).toFixed(2));
+  const rate = isFiniteNumber(r.differenceRate)
+    ? r.differenceRate
+    : issuedWeightKg === 0
+      ? 0
+      : Number((((receivedWeightKg - issuedWeightKg) / issuedWeightKg) * 100).toFixed(2));
   return {
     dispatchNo: String(r.dispatchNo ?? ''),
     supplierName: String(r.supplierName ?? ''),
     materialCode: String(r.materialCode ?? ''),
     materialName: String(r.materialName ?? ''),
-    issuedQty,
-    receivedQty,
-    differenceQty,
-    differenceRate,
-    unit: String(r.unit ?? ''),
+    issuedWeightKg,
+    receivedWeightKg,
+    differenceWeightKg,
+    differenceRate: rate,
+    unit: String(r.unit ?? 'kg'),
+    abnormal: r.abnormal === true,
+    basis: r.basis === 'insufficient' ? 'insufficient' : 'weight',
     updatedAt: String(r.updatedAt ?? ''),
   };
 }
@@ -153,8 +195,25 @@ export async function fetchSubcontractDifference(
   const rowsRaw = Array.isArray(body.rows) ? body.rows : [];
   const rows = rowsRaw.map(normalizeRow);
   const total = isFiniteNumber(body.total) ? body.total : Number(body.total ?? rows.length);
+  const rawSummary = body.summary;
+  const summary =
+    rawSummary !== null && typeof rawSummary === 'object'
+      ? (rawSummary as Record<string, unknown>)
+      : null;
   return {
     rows,
+    summary: summary
+      ? {
+          orders: numOf(summary.orders),
+          comparableOrders: numOf(summary.comparableOrders),
+          insufficientOrders: numOf(summary.insufficientOrders),
+          abnormalOrders: numOf(summary.abnormalOrders),
+          totalIssuedKg: numOf(summary.totalIssuedKg),
+          totalReceivedKg: numOf(summary.totalReceivedKg),
+          totalDiffKg: numOf(summary.totalDiffKg),
+        }
+      : undefined,
+    note: typeof body.note === 'string' ? body.note : undefined,
     total: Number.isFinite(total) ? total : rows.length,
     page: isFiniteNumber(body.page) ? body.page : safe.page,
     pageSize: isFiniteNumber(body.pageSize) ? body.pageSize : safe.pageSize,
@@ -174,9 +233,19 @@ export function formatRate(n: number): string {
 }
 
 export function rowStatusClass(row: SubcontractDifferenceRow): string {
-  if (row.differenceQty === 0) return 'diff-ok';
-  if (row.differenceQty > 0) return 'diff-short';
+  if (row.basis === 'insufficient') return 'diff-na';
+  if (Math.abs(row.differenceRate) > 100) return 'diff-basis';
+  if (row.abnormal) return 'diff-short';
+  if (row.differenceWeightKg === 0) return 'diff-ok';
+  if (row.differenceWeightKg > 0) return 'diff-short';
   return 'diff-over';
+}
+
+/** 口径说明：不可比 / 口径异常 / 可比 */
+export function basisLabel(row: SubcontractDifferenceRow): string {
+  if (row.basis === 'insufficient') return '不可比（一侧无重量）';
+  if (Math.abs(row.differenceRate) > 100) return '口径异常（回厂≠发出量级）';
+  return '可比';
 }
 
 // ---------------------------------------------------------------------------
@@ -196,6 +265,7 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
   const [appliedKeyword, setAppliedKeyword] = useState<string>('');
   const [rows, setRows] = useState<SubcontractDifferenceRow[]>([]);
   const [total, setTotal] = useState<number>(0);
+  const [summary, setSummary] = useState<SubcontractDifferenceSummary | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -210,11 +280,13 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
       });
       setRows(result.rows);
       setTotal(result.total);
+      setSummary(result.summary ?? null);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setError(msg);
       setRows([]);
       setTotal(0);
+      setSummary(null);
     } finally {
       setLoading(false);
     }
@@ -242,7 +314,7 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
   return (
     <div className="page-subcontract-difference" data-testid="subcontract-difference-page">
       <header className="page-header">
-        <h1>委外回收数量差异</h1>
+        <h1>委外回收重量差异</h1>
         <div className="toolbar">
           <input
             type="text"
@@ -259,6 +331,32 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
           </button>
         </div>
       </header>
+
+      {summary !== null ? (
+        <>
+        <div className="diff-summary" data-testid="diff-summary">
+          <span>委外单 {summary.orders}</span>
+          <span>可比 {summary.comparableOrders}</span>
+          <span>不可比 {summary.insufficientOrders}</span>
+          <span>超 1% 异常 {summary.abnormalOrders}</span>
+          <span>发出合计 {formatQty(summary.totalIssuedKg)} kg</span>
+          <span>回厂合计 {formatQty(summary.totalReceivedKg)} kg</span>
+          <span>差异合计 {formatQty(summary.totalDiffKg)} kg</span>
+          <span>
+            总量差异率{' '}
+            {summary.totalIssuedKg > 0
+              ? `${((summary.totalDiffKg / summary.totalIssuedKg) * 100).toFixed(2)}%`
+              : '—'}
+          </span>
+        </div>
+        <p className="diff-summary__note">
+          口径说明：总量层面（发出 {formatQty(summary.totalIssuedKg)} kg / 回厂{' '}
+          {formatQty(summary.totalReceivedKg)} kg）差异是可信的管理口径；
+          单号级差异率仅在两侧重量按同一口径填写时才成立——老库部分单据一侧填单支重、另一侧填总重，
+          会出现「发出 0.18kg / 回厂 1249kg」这类失真行，已单列「口径」提示，只能作追查线索，不能直接当对账结论。
+        </p>
+        </>
+      ) : null}
 
       {error !== null ? (
         <div className="error-banner" role="alert" data-testid="error-banner">
@@ -278,10 +376,11 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
               <th>供应商</th>
               <th>物料编码</th>
               <th>物料名称</th>
-              <th>发出数量</th>
-              <th>回收数量</th>
-              <th>差异数量</th>
-              <th>差异率</th>
+              <th className="number">发出重量(kg)</th>
+              <th className="number">回厂重量(kg)</th>
+              <th className="number">差异重量(kg)</th>
+              <th className="number">差异率</th>
+              <th>口径</th>
               <th>单位</th>
               <th>更新时间</th>
             </tr>
@@ -293,10 +392,13 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
                 <td>{row.supplierName}</td>
                 <td>{row.materialCode}</td>
                 <td>{row.materialName}</td>
-                <td>{formatQty(row.issuedQty)}</td>
-                <td>{formatQty(row.receivedQty)}</td>
-                <td>{formatQty(row.differenceQty)}</td>
-                <td>{formatRate(row.differenceRate)}</td>
+                <td className="number">{formatQty(row.issuedWeightKg)}</td>
+                <td className="number">{formatQty(row.receivedWeightKg)}</td>
+                <td className="number">{formatQty(row.differenceWeightKg)}</td>
+                <td className="number">
+                  {row.basis === 'insufficient' ? '—' : formatRate(row.differenceRate)}
+                </td>
+                <td>{basisLabel(row)}</td>
                 <td>{row.unit}</td>
                 <td>{row.updatedAt}</td>
               </tr>
