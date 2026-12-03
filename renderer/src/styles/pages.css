@@ -891,9 +891,10 @@ header[class$='-header'] form label {
   color: var(--muted);
 }
 
-/* ---- 区块：页面根是 div 时，其下 section 统一成卡片（视觉稿 panel 口径） ----
- * 页面根本身就是 section 的（已自带卡片样式）不再套一层，避免三层边框。 */
-.router-shell > div > section {
+/* ---- 区块：页面根下的一级 section 统一成卡片（视觉稿 panel 口径） ----
+ * 只到一级：再往里套会把「过滤条 + 明细」画成三层边框。 */
+.router-shell > div > section,
+.router-shell > section > section {
   padding: 16px 18px;
   margin: 0 0 14px;
   background: #fff;
@@ -903,7 +904,7 @@ header[class$='-header'] form label {
 }
 
 /* 卡片里再套 section 时不重复画边框，只留间距 */
-.router-shell > * > section section {
+.router-shell > * > section section section {
   padding: 0;
   margin: 0 0 14px;
   background: none;
