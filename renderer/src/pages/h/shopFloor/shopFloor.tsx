@@ -359,8 +359,9 @@ export function ShopFloorPage(props: ShopFloorPageProps): JSX.Element {
         <section className="h-shop-floor__summary" data-testid="summary">
           <span>产线：{result.lineCode}</span>
           <span>班次：{result.shift === 'DAY' ? '白班' : '夜班'}</span>
-          <span>计划总数：{result.totalPlanQty}</span>
-          <span>完成总数：{result.totalDoneQty}</span>
+          {/* 老库无计划量（planQty 全 0），显示 0 会误导；有值才显示 */}
+          <span>计划总数：{result.totalPlanQty > 0 ? result.totalPlanQty : '—'}</span>
+          <span>完成总数：{result.totalDoneQty ? result.totalDoneQty.toFixed(2) : '—'}</span>
         </section>
       )}
 
@@ -385,8 +386,8 @@ export function ShopFloorPage(props: ShopFloorPageProps): JSX.Element {
                   <td>{t.productCode}</td>
                   <td>{t.productName}</td>
                   <td>{t.stationCode}</td>
-                  <td>{t.planQty}</td>
-                  <td>{t.doneQty}</td>
+                  <td>{t.planQty > 0 ? t.planQty : '—'}</td>
+                  <td>{t.doneQty ? t.doneQty.toFixed(2) : '—'}</td>
                   <td>{STATUS_LABEL[t.status]}</td>
                 </tr>
               ))
