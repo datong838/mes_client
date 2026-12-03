@@ -1,119 +1,125 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  ApiError,
-  buildIdempotencyKey,
-  createProductionAllocationApi,
-  validateAllocationPayload,
-  type AllocationPayload,
+  ALLOCATIONS_ENDPOINT,
+  DEMANDS_ENDPOINT,
+  EMPTY_FORM,
+  VIEWS,
+  formatQty,
+  validateAllocation,
+  type AllocationForm,
+  type ProcessOption,
   type ProductionDemand,
-  type TypedHttpClient,
 } from './productionAllocation.js';
 
-const demand: ProductionDemand = {
-  id: 'D-1',
-  demandNo: 'PD-20250101-001',
-  productCode: 'P-100',
-  productName: '齿轮箱',
-  quantity: 100,
-  unit: '件',
-  dueDate: '2025-01-10',
-  status: 'PENDING',
-};
-
-const validPayload: AllocationPayload = {
-  demandId: 'D-1',
-  lineCode: 'LINE-A1',
-  plannedStart: '2025-01-02T08:00',
-  plannedEnd: '2025-01-02T18:00',
-  quantity: 50,
-  operator: '张三',
-};
-
-function makeClient(overrides: Partial<TypedHttpClient> = {}): TypedHttpClient {
+function demand(over: Partial<ProductionDemand> = {}): ProductionDemand {
   return {
-    get: vi.fn(async () => ({ items: [demand] })),
-    post: vi.fn(async () => ({
-      allocationId: 'A-1',
-      demandId: 'D-1',
-      lineCode: 'LINE-A1',
-      status: 'ALLOCATED' as const,
-      createdAt: '2025-01-01T00:00:00Z',
-    })),
-    ...overrides,
-  } as unknown as TypedHttpClient;
+    id: 'H1|XD-01',
+    productCode: 'XD-01',
+    productName: '封盖式边条',
+    moldNo: 'H1',
+    quantity: 1000,
+    unit: 'kg',
+    dueDate: '2026-12-31',
+    overdueDays: 0,
+    orderLineCount: 1,
+    customerCode: '01',
+    allocatedQty: 200,
+    allocatedRemain: 800,
+    allocationCount: 1,
+    allocations: [{ lineCode: '00', quantity: 200, plannedStart: '', plannedEnd: '' }],
+    status: 'ALLOCATED',
+    ...over,
+  };
 }
 
-describe('validateAllocationPayload', () => {
-  it('正常路径：合法载荷通过校验', () => {
-    const outcome = validateAllocationPayload(validPayload, demand);
-    expect(outcome.ok).toBe(true);
-    expect(outcome.issues).toHaveLength(0);
+const processes: ProcessOption[] = [
+  { gydm: '00', gymc: '铝挤', stopFlag: 0, gyOrder: 28 },
+  { gydm: '1', gymc: 'CNC', stopFlag: 0, gyOrder: 70 },
+  { gydm: '99', gymc: '停用工序', stopFlag: 1, gyOrder: 999 },
+];
+
+function form(over: Partial<AllocationForm> = {}): AllocationForm {
+  return { ...EMPTY_FORM, demandId: 'H1|XD-01', lineCode: '00', quantity: '800', ...over };
+}
+
+describe('派工入参校验', () => {
+  it('没选需求先报错', () => {
+    expect(validateAllocation(form(), null, processes)?.code).toBe('E_INVALID_DEMAND');
   });
 
-  it('参数非法：产线编码/数量/时间顺序均报错', () => {
-    const outcome = validateAllocationPayload(
-      {
-        ...validPayload,
-        lineCode: 'line a',
-        quantity: 0,
-        plannedStart: '2025-01-03T08:00',
-        plannedEnd: '2025-01-02T08:00',
-      },
-      demand,
+  it('没选工序', () => {
+    expect(validateAllocation(form({ lineCode: '' }), demand(), processes)?.code).toBe('E_INVALID_LINE');
+  });
+
+  it('工序不在主数据里', () => {
+    const err = validateAllocation(form({ lineCode: 'ZZZ' }), demand(), processes);
+    expect(err?.code).toBe('E_INVALID_LINE');
+    expect(err?.message).toContain('不在工序主数据');
+  });
+
+  it('停用工序不能再派工', () => {
+    const err = validateAllocation(form({ lineCode: '99' }), demand(), processes);
+    expect(err?.code).toBe('E_INVALID_LINE');
+    expect(err?.message).toContain('已停用');
+  });
+
+  it('数量必须大于 0', () => {
+    expect(validateAllocation(form({ quantity: '0' }), demand(), processes)?.code).toBe('E_INVALID_QTY');
+    expect(validateAllocation(form({ quantity: '-5' }), demand(), processes)?.code).toBe('E_INVALID_QTY');
+    expect(validateAllocation(form({ quantity: 'abc' }), demand(), processes)?.code).toBe('E_INVALID_QTY');
+  });
+
+  it('派工量不能超过可派余量（余量 = 需求量 - 已派量）', () => {
+    const err = validateAllocation(form({ quantity: '801' }), demand({ allocatedRemain: 800 }), processes);
+    expect(err?.code).toBe('E_QTY_EXCEED');
+    expect(err?.message).toContain('800');
+    // 正好等于余量是允许的
+    expect(validateAllocation(form({ quantity: '800' }), demand({ allocatedRemain: 800 }), processes)).toBeNull();
+  });
+
+  it('计划结束早于开始被拦', () => {
+    const err = validateAllocation(
+      form({ plannedStart: '2026-12-10', plannedEnd: '2026-12-01' }),
+      demand(),
+      processes,
     );
-    expect(outcome.ok).toBe(false);
-    const codes = outcome.issues.map((i) => i.code);
-    expect(codes).toContain('E_INVALID_LINE');
-    expect(codes).toContain('E_INVALID_QUANTITY');
-    expect(codes).toContain('E_DATE_ORDER');
+    expect(err?.message).toContain('计划结束日期不能早于开始日期');
   });
 
-  it('参数非法：分配数量超过需求数量', () => {
-    const outcome = validateAllocationPayload({ ...validPayload, quantity: 101 }, demand);
-    expect(outcome.ok).toBe(false);
-    expect(outcome.issues.map((i) => i.code)).toContain('E_QUANTITY_EXCEED');
+  it('正常派工通过', () => {
+    expect(validateAllocation(form(), demand(), processes)).toBeNull();
   });
 });
 
-describe('createProductionAllocationApi', () => {
-  it('正常路径：拉取需求列表并提交分配', async () => {
-    const client = makeClient();
-    const api = createProductionAllocationApi(client);
-    const items = await api.listDemands();
-    expect(items).toHaveLength(1);
-    expect(items[0]?.id).toBe('D-1');
+describe('数量展示', () => {
+  it('万/亿缩写，避免 6 位数铺满一列', () => {
+    expect(formatQty(6924064)).toBe('692.4 万');
+    expect(formatQty(1234)).toBe('1234');
+    expect(formatQty(0)).toBe('0');
+    expect(formatQty(Number.NaN)).toBe('—');
+  });
+});
 
-    const result = await api.allocate(validPayload);
-    expect(result.allocationId).toBe('A-1');
-    expect(client.post).toHaveBeenCalledWith('/api/tnet/production/allocations', validPayload);
+describe('接口路径与视图', () => {
+  it('读需求与写派工是两个不同路径', () => {
+    expect(DEMANDS_ENDPOINT).toBe('/api/tnet/production/demands');
+    expect(ALLOCATIONS_ENDPOINT).toBe('/api/tnet/production/allocations');
   });
 
-  it('参数非法：响应格式非法抛 ApiError', async () => {
-    const client = makeClient({
-      get: vi.fn(async () => ({}) as never),
-    });
-    const api = createProductionAllocationApi(client);
-    await expect(api.listDemands()).rejects.toBeInstanceOf(ApiError);
+  it('四个视图 id 与后端 view 取值对齐', () => {
+    expect(VIEWS.map((v) => v.id)).toEqual(['all', 'pending', 'allocated', 'overdue']);
+  });
+});
+
+describe('数据模型：不给完工率', () => {
+  it('需求对象里没有 finishedQty —— 老库 finishsl 全空，这个字段不该存在', () => {
+    const d = demand();
+    expect('finishedQty' in d).toBe(false);
+    expect(Object.keys(d)).not.toContain('finishedQty');
   });
 
-  it('重复提交（幂等）：相同载荷生成相同幂等键，仅首次调用 API', async () => {
-    const client = makeClient();
-    const api = createProductionAllocationApi(client);
-    const cache = new Map<string, unknown>();
-
-    const submit = async (payload: AllocationPayload): Promise<unknown> => {
-      const key = buildIdempotencyKey(payload);
-      const hit = cache.get(key);
-      if (hit) return hit;
-      const res = await api.allocate(payload);
-      cache.set(key, res);
-      return res;
-    };
-
-    const first = await submit(validPayload);
-    const second = await submit({ ...validPayload });
-    expect(second).toEqual(first);
-    expect(client.post).toHaveBeenCalledTimes(1);
-    expect(buildIdempotencyKey(validPayload)).toBe(buildIdempotencyKey({ ...validPayload }));
+  it('已派 + 可派 = 需求量', () => {
+    const d = demand({ quantity: 1000, allocatedQty: 350, allocatedRemain: 650 });
+    expect(d.allocatedQty + d.allocatedRemain).toBe(d.quantity);
   });
 });

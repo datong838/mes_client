@@ -50,6 +50,7 @@ import { CalendarPage } from './pages/d/calendar/calendar.js';
 import { AluminiumPricePage, createHttpAluminiumPriceApi } from './pages/d/aluminiumPrice/aluminiumPrice.js';
 import { OutputHistory, createHttpOutputHistoryApi } from './pages/d/outputHistory/outputHistory.js';
 import { ProductionShortageReview } from './pages/w/productionShortageReview/productionShortageReview.js';
+import { ProductionAllocationPage } from './pages/d/productionAllocation/productionAllocation.js';
 import { TaskPreparationPage } from './pages/d/taskPreparation/taskPreparation.js';
 import { ActualObservationPage } from './pages/d/actualObservation/actualObservation.js';
 import { ProductionJourney } from './pages/d/productionJourney/productionJourney.js';
@@ -483,6 +484,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="现场观察与班次交接">
         <ActualObservationPage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/production/demand-allocation',
+    title: '生产需求派工',
+    render: () => (
+      <PageShell title="生产需求派工">
+        <ProductionAllocationPage />
       </PageShell>
     ),
   },
