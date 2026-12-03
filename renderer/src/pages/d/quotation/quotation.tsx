@@ -1,485 +1,521 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * D.page.quotation — 报价单页面（TNET / page 域）
+ * 报价单台账（quotation）
  *
- * 分层：
- *  - repo:   fetchQuotationList / submitQuotation（走 T-D2-api-client 类型化 HTTP 客户端，接真 API）
- *  - service: 校验入参、幂等键生成、错误码映射
- *  - handler: 页面事件编排（加载 / 提交 / 重试）
+ * 2026-12-04 修正四处错位。原实现把 `sailprice` 的每一行当成一张"报价单"返回，
+ * 于是 **74 行明细被报成 74 张单**（真实只有 13 张），而且行内字段全错：
+ *   · `name` 填的是 `mz`（膜厚 0.1535）—— 那不是名称；
+ *   · `qty` 填的是 `bjcz`（表面材质 6063）—— **把材质当成了数量**；
+ *   · `unitPrice` 填的是 `materialPrice`（74 行全 0）；
+ *   · `status` 靠 auditDate 有没有值推 AUDITED/DRAFT，没用 `zt` 原值（01 草稿 / 03 已审核）。
+ *
+ * 真实结构：`sailprice` 一行 = 一条报价明细，单头字段（客户/报价时间/状态/审核）在行上重复。
+ * 所以这页分两段：报价单列表（13 张，按单号聚合）+ 单张明细。
+ *
+ * 明细里有两条别处看不到的信息，这也是这页的价值：
+ *   · `gyDetails` 工艺路线（铝挤→时效→精切→冲压→抛光→校直→检验→包装→入库），27/74 有值；
+ *   · `bz` 议价备注（"2026年2月的订单开始上涨10%" / "普兴顺嫌贵，低于9元不做"），51/74 有值。
+ *
+ * 不做的事：税额换算（老库无税率表，只有含税/不含税两态混标）、行金额跨单加总
+ * （不同物料单价计量单位不一致）。这两条在 `tax-comparison` 页有更细的核对。
  */
 
-// ---------------------------------------------------------------------------
-// 类型
-// ---------------------------------------------------------------------------
+export interface QuotationOrder {
+  id: string;
+  orderNo: string;
+  customerCode: string;
+  customerName: string;
+  quotedOn: string;
+  statusRaw: string;
+  statusLabel: string;
+  maker: string;
+  auditor: string;
+  auditedOn: string;
+  priceFrom: string;
+  lineCount: number;
+  productCount: number;
+  feeTotal: number;
+  lineWithRoute: number;
+  lineWithRemark: number;
+}
 
 export interface QuotationLine {
-  sku: string;
-  name: string;
-  qty: number;
-  unitPrice: number;
+  lineNo: string;
+  materialCode: string;
+  moldNo: string;
+  surface: string;
+  color: string;
+  length: number;
+  film: number;
+  unit: string;
+  fee: number;
+  taxFlag: string;
+  route: string;
+  remark: string;
+  priceFrom: string;
+  priceTo: string;
 }
 
-export interface Quotation {
-  id: string;
-  code: string;
-  customer: string;
-  currency: string;
-  status: 'draft' | 'submitted' | 'approved' | 'rejected';
-  totalAmount: number;
-  lines: QuotationLine[];
-  updatedAt: string;
+export interface QuotationSummary {
+  orders: number;
+  lines: number;
+  customers: number;
+  feeTotal: number;
+  auditedLines: number;
+  linesWithRoute: number;
+  linesWithRemark: number;
+  dateRange: string;
 }
 
-export interface QuotationListQuery {
-  keyword?: string;
-  status?: Quotation['status'] | 'all';
-  page?: number;
-  pageSize?: number;
-}
-
-export interface QuotationListResult {
-  items: Quotation[];
+export interface QuotationListResponse {
+  items: QuotationOrder[];
   total: number;
   page: number;
   pageSize: number;
+  summary: QuotationSummary;
+  customers: Array<{ code: string; name: string }>;
+  filters?: { keyword?: string | null; customerCode?: string | null };
+  note?: string;
 }
 
-export interface SubmitQuotationInput {
-  customer: string;
-  currency: string;
-  lines: QuotationLine[];
+export interface QuotationDetailResponse {
+  orderNo: string;
+  customerCode: string;
+  quotedOn: string;
+  statusRaw: string;
+  maker: string;
+  auditor: string;
+  auditedOn: string;
+  feeTotal: number;
+  items: QuotationLine[];
+  total: number;
+  note?: string;
 }
 
-export interface SubmitQuotationResult {
-  id: string;
+export interface ApiErrorShape {
   code: string;
-  status: Quotation['status'];
+  message: string;
 }
-
-/** 统一错误码 */
-export type QuotationErrorCode =
-  | 'INVALID_ARGUMENT'
-  | 'NETWORK_ERROR'
-  | 'SERVER_ERROR'
-  | 'DUPLICATE_SUBMIT'
-  | 'UNKNOWN';
-
-export class QuotationError extends Error {
-  readonly code: QuotationErrorCode;
-  readonly status?: number;
-
-  constructor(code: QuotationErrorCode, message: string, status?: number) {
-    super(message);
-    this.name = 'QuotationError';
-    this.code = code;
-    this.status = status;
-  }
-}
-
-// ---------------------------------------------------------------------------
-// T-D2-api-client 适配层
-// 上游 T-D2-api-client 提供类型化 HTTP 客户端；此处按约定动态解析，
-// 兼容 default / named 导出，避免编译期强耦合。
-// ---------------------------------------------------------------------------
 
 export interface HttpClient {
-  get<T>(path: string, init?: { query?: Record<string, unknown> }): Promise<T>;
-  post<T>(path: string, body: unknown, init?: { headers?: Record<string, string> }): Promise<T>;
+  get<T>(path: string, query?: Record<string, string | number>): Promise<T>;
+  post<T>(path: string, body: unknown): Promise<T>;
 }
 
-type ApiClientModule = {
-  apiClient?: HttpClient;
-  httpClient?: HttpClient;
-  default?: HttpClient | { apiClient?: HttpClient; httpClient?: HttpClient };
-};
+export const ENDPOINT = '/api/tnet/quotation';
+export const LINES_ENDPOINT = '/api/tnet/quotation/lines';
 
-let cachedClient: HttpClient | null = null;
+export const ErrorCodes = {
+  NETWORK: 'E_NETWORK',
+} as const;
 
-export function resolveApiClient(mod: ApiClientModule): HttpClient {
-  const candidates: unknown[] = [
-    mod.apiClient,
-    mod.httpClient,
-    mod.default,
-    mod.default && typeof mod.default === 'object'
-      ? (mod.default as { apiClient?: HttpClient }).apiClient
-      : undefined,
-    mod.default && typeof mod.default === 'object'
-      ? (mod.default as { httpClient?: HttpClient }).httpClient
-      : undefined,
-  ];
-  for (const c of candidates) {
-    if (c && typeof (c as HttpClient).get === 'function' && typeof (c as HttpClient).post === 'function') {
-      return c as HttpClient;
+/** 状态码值（老库无字典，按 zt 实测两态标注）。 */
+export const STATUS_LABEL: Record<string, string> = { '01': '草稿', '03': '已审核' };
+
+export function statusLabel(raw: string): string {
+  return STATUS_LABEL[raw] ?? `码值 ${raw}`;
+}
+
+/** 工艺路线拆成步骤列表，便于折行显示。 */
+export function routeSteps(route: string): string[] {
+  if (!route) return [];
+  return route
+    .split('->')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/** 加工价合计：只做单内求和，跨单不可比（计量单位不一致）。 */
+export function sumFee(lines: QuotationLine[]): number {
+  return Math.round(lines.reduce((s, l) => s + l.fee, 0) * 100) / 100;
+}
+
+export function createDefaultHttp(baseUrl = ''): HttpClient {
+  const join = (path: string, query?: Record<string, string | number>): string => {
+    const entries = query ? Object.entries(query).filter(([, v]) => v !== undefined && v !== '') : [];
+    const qs = entries.length
+      ? `?${entries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
+      : '';
+    return `${baseUrl.replace(/\/$/, '')}${path}${qs}`;
+  };
+  return {
+    async get<T>(path: string, query?: Record<string, string | number>): Promise<T> {
+      const res = await fetch(join(path, query), { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
+    },
+    async post<T>(path: string, body: unknown): Promise<T> {
+      const res = await fetch(join(path), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
+    },
+  };
+}
+
+function normalizeError(err: unknown): ApiErrorShape {
+  if (err && typeof err === 'object') {
+    const m = err as { code?: unknown; message?: unknown };
+    if (typeof m.code === 'string' && typeof m.message === 'string') {
+      return { code: m.code, message: m.message };
     }
+    if (typeof m.message === 'string') return { code: ErrorCodes.NETWORK, message: m.message };
   }
-  throw new QuotationError('UNKNOWN', 'api-client 未提供可用的 HTTP 客户端');
+  return { code: ErrorCodes.NETWORK, message: '网络请求失败，请稍后重试' };
 }
 
-async function loadApiClient(): Promise<HttpClient> {
-  if (cachedClient) return cachedClient;
-  const mod = (await import('../../../../../packages/api-client/src/index.js')) as ApiClientModule;
-  cachedClient = resolveApiClient(mod);
-  return cachedClient;
-}
-
-/** 测试注入用 */
-export function __setApiClientForTest(client: HttpClient | null): void {
-  cachedClient = client;
-}
-
-// ---------------------------------------------------------------------------
-// repo
-// ---------------------------------------------------------------------------
-
-const BASE = '/api/tnet/quotation';
-
-function mapHttpError(err: unknown): QuotationError {
-  if (err instanceof QuotationError) return err;
-  const e = err as { status?: number; code?: string; message?: string } | null;
-  const status = typeof e?.status === 'number' ? e.status : undefined;
-  if (status === 409 || e?.code === 'DUPLICATE_SUBMIT') {
-    return new QuotationError('DUPLICATE_SUBMIT', e?.message ?? '重复提交', status);
-  }
-  if (status !== undefined && status >= 400 && status < 500) {
-    return new QuotationError('INVALID_ARGUMENT', e?.message ?? '请求参数非法', status);
-  }
-  if (status !== undefined && status >= 500) {
-    return new QuotationError('SERVER_ERROR', e?.message ?? '服务端错误', status);
-  }
-  if (e?.message && /network|fetch|ECONN/i.test(e.message)) {
-    return new QuotationError('NETWORK_ERROR', e.message);
-  }
-  return new QuotationError('UNKNOWN', e?.message ?? '未知错误', status);
-}
-
-export async function fetchQuotationList(query: QuotationListQuery): Promise<QuotationListResult> {
-  const client = await loadApiClient();
-  try {
-    const res = await client.get<QuotationListResult>(BASE, {
-      query: {
-        keyword: query.keyword ?? '',
-        status: query.status ?? 'all',
-        page: query.page ?? 1,
-        pageSize: query.pageSize ?? 20,
-      },
-    });
-    if (!res || !Array.isArray(res.items)) {
-      throw new QuotationError('SERVER_ERROR', '响应格式非法');
-    }
-    return res;
-  } catch (err) {
-    throw mapHttpError(err);
-  }
-}
-
-export async function submitQuotation(
-  input: SubmitQuotationInput,
-  idempotencyKey: string,
-): Promise<SubmitQuotationResult> {
-  const client = await loadApiClient();
-  try {
-    return await client.post<SubmitQuotationResult>(`${BASE}/submit`, input, {
-      headers: { 'Idempotency-Key': idempotencyKey },
-    });
-  } catch (err) {
-    throw mapHttpError(err);
-  }
-}
-
-// ---------------------------------------------------------------------------
-// service
-// ---------------------------------------------------------------------------
-
-export function validateListQuery(query: QuotationListQuery): QuotationListQuery {
-  const page = query.page ?? 1;
-  const pageSize = query.pageSize ?? 20;
-  if (!Number.isInteger(page) || page < 1) {
-    throw new QuotationError('INVALID_ARGUMENT', 'page 必须为正整数');
-  }
-  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 200) {
-    throw new QuotationError('INVALID_ARGUMENT', 'pageSize 必须在 1..200 之间');
-  }
-  const status = query.status ?? 'all';
-  const allowed: Array<Quotation['status'] | 'all'> = ['all', 'draft', 'submitted', 'approved', 'rejected'];
-  if (!allowed.includes(status)) {
-    throw new QuotationError('INVALID_ARGUMENT', `status 非法: ${String(status)}`);
-  }
-  return { keyword: (query.keyword ?? '').trim(), status, page, pageSize };
-}
-
-export function validateSubmitInput(input: SubmitQuotationInput): SubmitQuotationInput {
-  const customer = (input.customer ?? '').trim();
-  if (customer.length === 0) {
-    throw new QuotationError('INVALID_ARGUMENT', '客户名称不能为空');
-  }
-  const currency = (input.currency ?? '').trim().toUpperCase();
-  if (!/^[A-Z]{3}$/.test(currency)) {
-    throw new QuotationError('INVALID_ARGUMENT', '币种必须为 3 位字母代码');
-  }
-  if (!Array.isArray(input.lines) || input.lines.length === 0) {
-    throw new QuotationError('INVALID_ARGUMENT', '至少需要一行报价明细');
-  }
-  const lines = input.lines.map((l, i) => {
-    const sku = (l.sku ?? '').trim();
-    if (sku.length === 0) {
-      throw new QuotationError('INVALID_ARGUMENT', `第 ${i + 1} 行 SKU 不能为空`);
-    }
-    if (!Number.isFinite(l.qty) || l.qty <= 0) {
-      throw new QuotationError('INVALID_ARGUMENT', `第 ${i + 1} 行数量必须大于 0`);
-    }
-    if (!Number.isFinite(l.unitPrice) || l.unitPrice < 0) {
-      throw new QuotationError('INVALID_ARGUMENT', `第 ${i + 1} 行单价不能为负`);
-    }
-    return { sku, name: (l.name ?? '').trim(), qty: l.qty, unitPrice: l.unitPrice };
-  });
-  return { customer, currency, lines };
-}
-
-/** 幂等键：同一份内容 + 同一客户在会话内复用同一 key */
-export function buildIdempotencyKey(input: SubmitQuotationInput): string {
-  const payload = JSON.stringify({
-    customer: input.customer,
-    currency: input.currency,
-    lines: input.lines.map((l) => [l.sku, l.qty, l.unitPrice]),
-  });
-  let hash = 5381;
-  for (let i = 0; i < payload.length; i += 1) {
-    hash = ((hash << 5) + hash + payload.charCodeAt(i)) | 0;
-  }
-  return `quotation-${(hash >>> 0).toString(16)}`;
-}
-
-export function calcTotal(lines: QuotationLine[]): number {
-  return lines.reduce((sum, l) => sum + l.qty * l.unitPrice, 0);
-}
-
-// ---------------------------------------------------------------------------
-// handler（页面编排）
-// ---------------------------------------------------------------------------
-
-export interface QuotationPageState {
-  loading: boolean;
-  submitting: boolean;
-  error: QuotationError | null;
-  data: QuotationListResult | null;
-  lastSubmit: SubmitQuotationResult | null;
-}
-
-export function useQuotationPage(initialQuery: QuotationListQuery = {}) {
-  const [query, setQuery] = useState<QuotationListQuery>(initialQuery);
-  const [state, setState] = useState<QuotationPageState>({
-    loading: false,
-    submitting: false,
-    error: null,
-    data: null,
-    lastSubmit: null,
-  });
-
-  const load = useCallback(async (q: QuotationListQuery) => {
-    setState((s) => ({ ...s, loading: true, error: null }));
-    try {
-      const safe = validateListQuery(q);
-      const data = await fetchQuotationList(safe);
-      setState((s) => ({ ...s, loading: false, data, error: null }));
-    } catch (err) {
-      const e = err instanceof QuotationError ? err : new QuotationError('UNKNOWN', String(err));
-      setState((s) => ({ ...s, loading: false, error: e }));
-    }
-  }, []);
-
-  useEffect(() => {
-    void load(query);
-  }, [load, query]);
-
-  const submit = useCallback(async (input: SubmitQuotationInput) => {
-    setState((s) => ({ ...s, submitting: true, error: null }));
-    try {
-      const safe = validateSubmitInput(input);
-      const key = buildIdempotencyKey(safe);
-      const result = await submitQuotation(safe, key);
-      setState((s) => ({ ...s, submitting: false, lastSubmit: result, error: null }));
-      return result;
-    } catch (err) {
-      const e = err instanceof QuotationError ? err : new QuotationError('UNKNOWN', String(err));
-      setState((s) => ({ ...s, submitting: false, error: e }));
-      throw e;
-    }
-  }, []);
-
-  return { query, setQuery, state, reload: () => load(query), submit };
-}
-
-// ---------------------------------------------------------------------------
-// 视图
-// ---------------------------------------------------------------------------
-
-const STATUS_LABEL: Record<Quotation['status'], string> = {
-  draft: '草稿',
-  submitted: '已提交',
-  approved: '已批准',
-  rejected: '已驳回',
-};
-
-function formatMoney(amount: number, currency: string): string {
-  return `${currency} ${amount.toFixed(2)}`;
-}
+const PAGE_SIZE = 20;
 
 export interface QuotationPageProps {
-  initialQuery?: QuotationListQuery;
+  http?: HttpClient;
 }
 
-export default function QuotationPage({ initialQuery }: QuotationPageProps): React.ReactElement {
-  const { query, setQuery, state, reload, submit } = useQuotationPage(initialQuery);
-  const [keyword, setKeyword] = useState(query.keyword ?? '');
-  const [status, setStatus] = useState<Quotation['status'] | 'all'>(query.status ?? 'all');
-  const [customer, setCustomer] = useState('');
-  const [currency, setCurrency] = useState('CNY');
-  const [lines, setLines] = useState<QuotationLine[]>([{ sku: '', name: '', qty: 1, unitPrice: 0 }]);
+export function QuotationPage(props: QuotationPageProps): React.ReactElement {
+  const http = useMemo<HttpClient>(() => props.http ?? createDefaultHttp(''), [props.http]);
 
-  const total = useMemo(() => calcTotal(lines), [lines]);
+  const [orders, setOrders] = useState<QuotationOrder[]>([]);
+  const [total, setTotal] = useState<number>(0);
+  const [summary, setSummary] = useState<QuotationSummary | null>(null);
+  const [customers, setCustomers] = useState<Array<{ code: string; name: string }>>([]);
+  const [note, setNote] = useState<string>('');
+  const [page, setPage] = useState<number>(1);
+  const [keyword, setKeyword] = useState<string>('');
+  const [applied, setApplied] = useState<string>('');
+  const [customerCode, setCustomerCode] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<ApiErrorShape | null>(null);
 
-  const onSearch = useCallback(() => {
-    setQuery({ keyword, status, page: 1, pageSize: query.pageSize ?? 20 });
-  }, [keyword, status, query.pageSize, setQuery]);
+  const [detail, setDetail] = useState<QuotationDetailResponse | null>(null);
+  const [detailLoading, setDetailLoading] = useState<boolean>(false);
+  const [selectedNo, setSelectedNo] = useState<string>('');
 
-  const onSubmit = useCallback(async () => {
-    try {
-      await submit({ customer, currency, lines });
-      setCustomer('');
-      setLines([{ sku: '', name: '', qty: 1, unitPrice: 0 }]);
-      reload();
-    } catch {
-      /* 错误已写入 state.error */
-    }
-  }, [submit, customer, currency, lines, reload]);
+  const load = useCallback(
+    async (targetPage: number, kw: string, cust: string): Promise<void> => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await http.get<QuotationListResponse>(ENDPOINT, {
+          page: targetPage,
+          pageSize: PAGE_SIZE,
+          ...(kw ? { keyword: kw } : {}),
+          ...(cust ? { customerCode: cust } : {}),
+        });
+        setOrders(res.items ?? []);
+        setTotal(res.total ?? 0);
+        setSummary(res.summary ?? null);
+        setCustomers(res.customers ?? []);
+        setNote(res.note ?? '');
+      } catch (err) {
+        setError(normalizeError(err));
+        setOrders([]);
+        setTotal(0);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [http],
+  );
 
-  const updateLine = useCallback((idx: number, patch: Partial<QuotationLine>) => {
-    setLines((prev) => prev.map((l, i) => (i === idx ? { ...l, ...patch } : l)));
-  }, []);
+  useEffect(() => {
+    void load(page, applied, customerCode);
+  }, [load, page, applied, customerCode]);
+
+  const openDetail = useCallback(
+    async (orderNo: string): Promise<void> => {
+      setSelectedNo(orderNo);
+      setDetailLoading(true);
+      try {
+        const res = await http.get<QuotationDetailResponse>(LINES_ENDPOINT, { orderNo });
+        setDetail(res);
+      } catch (err) {
+        setError(normalizeError(err));
+        setDetail(null);
+      } finally {
+        setDetailLoading(false);
+      }
+    },
+    [http],
+  );
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <div className="quotation-page" data-testid="quotation-page">
-      <header className="quotation-page__header">
-        <h1>报价单</h1>
-        <span className="quotation-page__count">共 {state.data?.total ?? 0} 条</span>
+    <div className="quotation-ledger-page" data-testid="quotation-page">
+      <header>
+        <h1>报价单台账</h1>
+        <p className="subtle">
+          {summary?.orders ?? 0} 张报价单、{summary?.lines ?? 0} 条明细，覆盖 {summary?.customers ?? 0} 个客户
+          （{summary?.dateRange || '—'}）。点单号可以展开明细 ——
+          明细里有<strong>工艺路线</strong>和<strong>议价备注</strong>，这两项在别的页面看不到。
+        </p>
       </header>
 
-      <section className="quotation-page__filters">
+      <div className="status-line">
+        <span>
+          <i className="dot" />
+          报价单 {summary?.orders ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          明细行 {summary?.lines ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          客户 {summary?.customers ?? 0}
+        </span>
+        <span>
+          <i className="dot green" />
+          加工价合计 {summary?.feeTotal ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          有工艺路线 {summary?.linesWithRoute ?? 0} 行
+        </span>
+        <span>
+          <i className="dot amber" />
+          有议价备注 {summary?.linesWithRemark ?? 0} 行
+        </span>
+      </div>
+
+      <form
+        className="toolbar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setPage(1);
+          setApplied(keyword.trim());
+        }}
+      >
+        <label htmlFor="q-kw">单号</label>
         <input
-          aria-label="关键字"
-          placeholder="编号 / 客户"
+          id="q-kw"
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
+          placeholder="报价单号"
+          autoComplete="off"
         />
+        <label htmlFor="q-cust">客户</label>
         <select
-          aria-label="状态"
-          value={status}
-          onChange={(e) => setStatus(e.target.value as Quotation['status'] | 'all')}
+          id="q-cust"
+          value={customerCode}
+          onChange={(e) => {
+            setCustomerCode(e.target.value);
+            setPage(1);
+          }}
         >
-          <option value="all">全部</option>
-          <option value="draft">草稿</option>
-          <option value="submitted">已提交</option>
-          <option value="approved">已批准</option>
-          <option value="rejected">已驳回</option>
+          <option value="">全部客户</option>
+          {customers.map((c) => (
+            <option key={c.code} value={c.code}>
+              {c.code} {c.name}
+            </option>
+          ))}
         </select>
-        <button type="button" onClick={onSearch} disabled={state.loading}>
-          {state.loading ? '查询中…' : '查询'}
+        <button type="submit" disabled={loading}>
+          {loading ? '查询中…' : '查询'}
         </button>
+        {(applied || customerCode) && (
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              setKeyword('');
+              setApplied('');
+              setCustomerCode('');
+              setPage(1);
+            }}
+          >
+            清除
+          </button>
+        )}
+      </form>
+
+      {error && (
+        <div className="notice" role="alert" data-testid="error">
+          [{error.code}] {error.message}
+        </div>
+      )}
+
+      <section>
+        <h2>报价单列表</h2>
+        <div className="table-scroll">
+          <table data-testid="quotation-table">
+            <thead>
+              <tr>
+                <th>单号</th>
+                <th>报价时间</th>
+                <th>客户</th>
+                <th className="number">行数</th>
+                <th className="number">产品数</th>
+                <th className="number">加工价合计</th>
+                <th>状态</th>
+                <th>审核人</th>
+                <th>工艺/备注</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.length > 0 ? (
+                orders.map((o) => (
+                  <tr key={o.id} data-testid={`quotation-row-${o.orderNo}`}>
+                    <td>{o.orderNo}</td>
+                    <td>{o.quotedOn || '—'}</td>
+                    <td>{o.customerName || o.customerCode}</td>
+                    <td className="number">{o.lineCount}</td>
+                    <td className="number">{o.productCount}</td>
+                    <td className="number">{o.feeTotal.toFixed(2)}</td>
+                    <td>{o.statusLabel}</td>
+                    <td>{o.auditor || '—'}</td>
+                    <td>
+                      {o.lineWithRoute > 0 || o.lineWithRemark > 0 ? (
+                        <span>
+                          {o.lineWithRoute > 0 ? `工艺 ${o.lineWithRoute}` : ''}
+                          {o.lineWithRoute > 0 && o.lineWithRemark > 0 ? ' · ' : ''}
+                          {o.lineWithRemark > 0 ? `备注 ${o.lineWithRemark}` : ''}
+                        </span>
+                      ) : (
+                        <span className="subtle">—</span>
+                      )}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className={selectedNo === o.orderNo ? undefined : 'ghost'}
+                        onClick={() => void openDetail(o.orderNo)}
+                      >
+                        明细
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={10} className="subtle">
+                    {loading ? '正在读取…' : '没有匹配的报价单'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="pager" role="group" aria-label="报价单分页">
+          <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            上一页
+          </button>
+          <span className="pager-page">
+            第 {page} / {totalPages} 页
+          </span>
+          <button
+            type="button"
+            className="pager-step"
+            disabled={page >= totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            下一页
+          </button>
+          <span className="pager-meta">
+            共 {total} 张 · 每页 {PAGE_SIZE} 张
+          </span>
+        </div>
       </section>
 
-      {state.error ? (
-        <div className="quotation-page__error" role="alert" data-testid="quotation-error">
-          [{state.error.code}] {state.error.message}
-        </div>
-      ) : null}
+      <section>
+        <h2>明细{detail ? ` · ${detail.orderNo}` : ''}</h2>
+        {!detail && !detailLoading && <p className="subtle">先在上面点某张单的「明细」。</p>}
+        {detailLoading && <p className="subtle">正在读取明细…</p>}
+        {detail && (
+          <>
+            <p className="subtle">
+              {detail.quotedOn} · 客户 {detail.customerCode} · {statusLabel(detail.statusRaw)}
+              {detail.auditor ? ` · 审核 ${detail.auditor}（${detail.auditedOn}）` : ''} · 加工价合计{' '}
+              <strong>{detail.feeTotal.toFixed(2)}</strong> · 共 {detail.total} 行
+            </p>
+            <div className="table-scroll">
+              <table data-testid="lines-table">
+                <thead>
+                  <tr>
+                    <th className="number">行</th>
+                    <th>物料</th>
+                    <th>型材号</th>
+                    <th>表面材质</th>
+                    <th>颜色</th>
+                    <th className="number">长度</th>
+                    <th className="number">膜厚</th>
+                    <th className="number">加工价</th>
+                    <th>工艺路线</th>
+                    <th>议价备注</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {detail.items.map((l) => (
+                    <tr key={`${l.lineNo}-${l.materialCode}`}>
+                      <td className="number">{l.lineNo}</td>
+                      <td>{l.materialCode}</td>
+                      <td>{l.moldNo || '—'}</td>
+                      <td>{l.surface || '—'}</td>
+                      <td>{l.color || '—'}</td>
+                      <td className="number">{l.length > 0 ? l.length.toFixed(1) : '—'}</td>
+                      <td className="number">{l.film > 0 ? l.film.toFixed(3) : '—'}</td>
+                      <td className="number">{l.fee.toFixed(2)}</td>
+                      <td>
+                        {l.route ? (
+                          <span>{routeSteps(l.route).join(' → ')}</span>
+                        ) : (
+                          <span className="subtle">未填</span>
+                        )}
+                      </td>
+                      <td>{l.remark || <span className="subtle">—</span>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </section>
 
-      <table className="quotation-page__table">
-        <thead>
-          <tr>
-            <th>编号</th>
-            <th>客户</th>
-            <th>状态</th>
-            <th>金额</th>
-            <th>更新时间</th>
-          </tr>
-        </thead>
-        <tbody>
-          {(state.data?.items ?? []).map((q) => (
-            <tr key={q.id} data-testid={`quotation-row-${q.id}`}>
-              <td>{q.code}</td>
-              <td>{q.customer}</td>
-              <td>{STATUS_LABEL[q.status]}</td>
-              <td>{formatMoney(q.totalAmount, q.currency)}</td>
-              <td>{q.updatedAt}</td>
-            </tr>
-          ))}
-          {state.data && state.data.items.length === 0 ? (
-            <tr>
-              <td colSpan={5}>暂无数据</td>
-            </tr>
-          ) : null}
-        </tbody>
-      </table>
-
-      <section className="quotation-page__create">
-        <h2>新建报价单</h2>
-        <input
-          aria-label="客户"
-          placeholder="客户名称"
-          value={customer}
-          onChange={(e) => setCustomer(e.target.value)}
-        />
-        <input
-          aria-label="币种"
-          placeholder="币种"
-          value={currency}
-          onChange={(e) => setCurrency(e.target.value)}
-        />
-        {lines.map((line, idx) => (
-          <div className="quotation-page__line" key={idx}>
-            <input
-              aria-label={`SKU-${idx}`}
-              placeholder="SKU"
-              value={line.sku}
-              onChange={(e) => updateLine(idx, { sku: e.target.value })}
-            />
-            <input
-              aria-label={`名称-${idx}`}
-              placeholder="名称"
-              value={line.name}
-              onChange={(e) => updateLine(idx, { name: e.target.value })}
-            />
-            <input
-              aria-label={`数量-${idx}`}
-              type="number"
-              value={line.qty}
-              onChange={(e) => updateLine(idx, { qty: Number(e.target.value) })}
-            />
-            <input
-              aria-label={`单价-${idx}`}
-              type="number"
-              value={line.unitPrice}
-              onChange={(e) => updateLine(idx, { unitPrice: Number(e.target.value) })}
-            />
-          </div>
-        ))}
-        <div className="quotation-page__total">合计：{formatMoney(total, currency)}</div>
-        <button
-          type="button"
-          onClick={() => setLines((prev) => [...prev, { sku: '', name: '', qty: 1, unitPrice: 0 }])}
-        >
-          添加明细
-        </button>
-        <button type="button" onClick={onSubmit} disabled={state.submitting}>
-          {state.submitting ? '提交中…' : '提交报价单'}
-        </button>
-        {state.lastSubmit ? (
-          <div className="quotation-page__submitted" data-testid="quotation-submitted">
-            已提交：{state.lastSubmit.code}（{STATUS_LABEL[state.lastSubmit.status]}）
-          </div>
-        ) : null}
+      <section>
+        <h2>这页的口径</h2>
+        <dl className="kv">
+          <dt>一行 = 一条明细，不是一张单</dt>
+          <dd>
+            <code>sailprice</code> 一行就是一条报价明细，单头字段（客户/报价时间/状态/审核人）
+            在每一行上重复。原实现把每行当成一张单，于是 74 行被报成 74 张单 —— 真实只有 13 张。
+          </dd>
+          <dt>加工价取 totalFee</dt>
+          <dd>
+            明细里的价格是 <code>totalFee</code>（总费用→加工价）。
+            <code>bjcz</code> 是表面材质（实测全是 6063）、<code>mz</code> 是膜厚，
+            这两个原实现分别被当成了数量和名称。
+          </dd>
+          <dt>不换算税额</dt>
+          <dd>
+            老库没有税率表，只有含税/不含税两态标记（<code>taxFlag</code>），
+            硬算税额等于编数。要看含税/不含税混标的影响，去「报价价税核对」页。
+          </dd>
+          <dt>行金额不跨单加总</dt>
+          <dd>
+            不同物料的单价计量单位不一致，跨单相加会得出没有意义的数。
+            这里只给单内合计，状态栏那个合计是全部 74 行的总和，仅作量级参考。
+          </dd>
+          <dt>价期全部是占位</dt>
+          <dd>
+            <code>prStartDate</code> / <code>prEndDate</code> 74 行全是 2000-01-01，
+            等于没设有效期。同一物料有多条报价时，无法判断哪条当前生效。
+          </dd>
+          <dt>工艺路线与备注覆盖率</dt>
+          <dd>
+            <code>gyDetails</code>（工艺路线）27/74 有值、<code>bz</code>（议价备注）51/74 有值。
+            缺的显示「未填」，不做推测。
+          </dd>
+        </dl>
+        {note && <p className="subtle">{note}</p>}
       </section>
     </div>
   );
 }
+
+export default QuotationPage;

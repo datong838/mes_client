@@ -60,6 +60,7 @@ import { CustomerCreditPage } from './pages/d/customerCredit/customerCredit.js';
 import { PeriodReopenPage } from './pages/d/periodReopen/periodReopen.js';
 import { ToolingJourneyPage } from './pages/d/toolingJourney/toolingJourney.js';
 import { EquipmentAvailabilityPage } from './pages/d/equipmentAvailability/equipmentAvailability.js';
+import { QuotationPage } from './pages/d/quotation/quotation.js';
 import { TaxComparisonPage } from './pages/d/taxComparison/taxComparison.js';
 import { FundPlanPreview } from './pages/w/fundPlanPreview/fundPlanPreview.js';
 
@@ -541,6 +542,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="生产日报生成记录">
         <OutputHistory api={createHttpOutputHistoryApi('')} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/quotation/ledger',
+    title: '报价单台账',
+    render: () => (
+      <PageShell title="报价单台账">
+        <QuotationPage />
       </PageShell>
     ),
   },
