@@ -7,7 +7,9 @@ export interface MoldLifeRecord {
   usageCount: number;
   maxUsageCount: number;
   lastMaintainedAt: string | null;
-  status: 'active' | 'maintenance' | 'retired';
+  /** 服务端回原值（如 NO_LIMIT_SET + statusRaw 03）；老系统无寿命状态字典，按原值展示不猜义 */
+  status: string;
+  statusRaw?: string;
 }
 
 export interface MoldLifeApi {
@@ -42,11 +44,15 @@ export function createHttpMoldLifeApi(fetchImpl: typeof fetch = fetch): MoldLife
 }
 
 export function parseMoldLifeResponse(body: unknown): MoldLifeRecord[] {
+  // 服务端真返回是分页信封 { items, total, page, pageSize }；
+  // 老实现只认裸数组和 { data }，导致真接口一到就报 expected array（2026-12-03 实测）。
   const rawList: unknown = Array.isArray(body)
     ? body
     : typeof body === 'object' && body !== null && Array.isArray((body as { data?: unknown }).data)
       ? (body as { data: unknown[] }).data
-      : null;
+      : typeof body === 'object' && body !== null && Array.isArray((body as { items?: unknown }).items)
+        ? (body as { items: unknown[] }).items
+        : null;
   if (rawList === null) {
     throw new Error('invalid mold life response: expected array');
   }
@@ -63,19 +69,19 @@ function parseRecord(item: unknown, index: number): MoldLifeRecord {
   const moldName = typeof r.moldName === 'string' ? r.moldName : null;
   const usageCount = typeof r.usageCount === 'number' ? r.usageCount : null;
   const maxUsageCount = typeof r.maxUsageCount === 'number' ? r.maxUsageCount : null;
-  const status = r.status;
+  const status = typeof r.status === 'string' && r.status.length > 0 ? r.status : 'UNKNOWN';
   if (
     id === null ||
     moldCode === null ||
     moldName === null ||
     usageCount === null ||
-    maxUsageCount === null ||
-    (status !== 'active' && status !== 'maintenance' && status !== 'retired')
+    maxUsageCount === null
   ) {
     throw new Error(`invalid mold life record at index ${index}`);
   }
   const lastMaintainedAt = typeof r.lastMaintainedAt === 'string' ? r.lastMaintainedAt : null;
-  return { id, moldCode, moldName, usageCount, maxUsageCount, lastMaintainedAt, status };
+  const statusRaw = typeof r.statusRaw === 'string' ? r.statusRaw : undefined;
+  return { id, moldCode, moldName, usageCount, maxUsageCount, lastMaintainedAt, status, statusRaw };
 }
 
 export function usageRatio(record: MoldLifeRecord): number {
