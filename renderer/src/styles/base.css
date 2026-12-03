@@ -1,0 +1,421 @@
+/*
+ * 基线样式层（tokens 驱动，不含品牌创作）
+ *
+ * 为什么需要它：911 各页面只写了语义结构（header/table/label/button + className），
+ * 仓库里没有任何页面样式表，浏览器默认样式下表格与表单挤成一团、无法做验收与演练。
+ *
+ * 定位：**基线**，不是最终视觉。颜色/间距全部取自 theme/tokens.css 的设计令牌，
+ * 最终视觉以 docs/产品视觉交互设计 的视觉稿为准；届时按页替换本层即可，不影响结构。
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--tnet-color-neutral-800, #22272f);
+  background: var(--tnet-color-neutral-50, #f7f8fa);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-root {
+  min-height: 100%;
+}
+
+/* ---------- 页面骨架 ---------- */
+[class$='-page'],
+[class*='-page '],
+.workbench {
+  padding: 20px 24px 32px;
+  max-width: 1440px;
+}
+
+header[class$='-header'],
+.page-header {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--tnet-color-neutral-200, #dde1e8);
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+h2 {
+  margin: 20px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+h3 {
+  margin: 16px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+p {
+  margin: 0 0 8px;
+}
+
+[class$='-subtitle'],
+[class$='-hint'],
+.page-subtitle,
+.subtitle {
+  color: var(--tnet-color-neutral-500, #6f7889);
+  font-size: 12px;
+  margin: 0;
+}
+
+/* ---------- 筛选条 ---------- */
+section[class$='-filters'],
+[class$='-filter-bar'],
+.filters,
+.filter-bar,
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: var(--tnet-color-neutral-0, #fff);
+  border: 1px solid var(--tnet-color-neutral-200, #dde1e8);
+  border-radius: 8px;
+}
+
+label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--tnet-color-neutral-600, #4d5563);
+}
+
+input,
+select,
+textarea {
+  min-width: 140px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--tnet-color-neutral-300, #c3c9d4);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--tnet-color-brand-500, #1f66ff);
+  box-shadow: 0 0 0 3px rgba(31, 102, 255, 0.12);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  min-width: 0;
+  width: 14px;
+  height: 14px;
+}
+
+button {
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 13px;
+  color: #fff;
+  background: var(--tnet-color-brand-500, #1f66ff);
+  border: 1px solid var(--tnet-color-brand-500, #1f66ff);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+button:hover:not(:disabled) {
+  background: var(--tnet-color-brand-600, #0f4fd6);
+  border-color: var(--tnet-color-brand-600, #0f4fd6);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+button[type='button'].secondary,
+button.secondary {
+  color: var(--tnet-color-neutral-700, #343b47);
+  background: #fff;
+  border-color: var(--tnet-color-neutral-300, #c3c9d4);
+}
+
+/* ---------- 表格 ---------- */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12.5px;
+  background: #fff;
+  border: 1px solid var(--tnet-color-neutral-200, #dde1e8);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 9px 10px;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--tnet-color-neutral-700, #343b47);
+  background: var(--tnet-color-neutral-100, #eef0f4);
+  border-bottom: 1px solid var(--tnet-color-neutral-200, #dde1e8);
+}
+
+tbody td {
+  padding: 8px 10px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--tnet-color-neutral-100, #eef0f4);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:nth-child(even) {
+  background: var(--tnet-color-neutral-50, #f7f8fa);
+}
+
+tbody tr:hover {
+  background: var(--tnet-color-brand-50, #eef4ff);
+}
+
+[class$='-table-wrap'],
+[class$='-table-container'] {
+  overflow: auto;
+  max-height: calc(100vh - 260px);
+  border-radius: 8px;
+}
+
+/* ---------- 分页 / 操作区 ---------- */
+[class$='-pager'],
+.pager,
+[class$='-actions'],
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--tnet-color-neutral-600, #4d5563);
+}
+
+/* ---------- 状态与提示 ---------- */
+[class$='-error'],
+[class$='-error-banner'],
+.error,
+.error-banner,
+[role='alert'] {
+  padding: 8px 12px;
+  margin: 8px 0;
+  color: #a11616;
+  background: #fdecec;
+  border: 1px solid #f5c2c2;
+  border-radius: 6px;
+}
+
+[class$='-empty'],
+.empty,
+[class$='-loading'],
+.loading {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--tnet-color-neutral-500, #6f7889);
+}
+
+/* ---------- 卡片 / 表单 ---------- */
+.card,
+[class$='-card'] {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid var(--tnet-color-neutral-200, #dde1e8);
+  border-radius: 8px;
+}
+
+.form-row,
+[class$='-field'] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+[class$='-label'] {
+  color: var(--tnet-color-neutral-600, #4d5563);
+}
+
+[class$='-summary'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid var(--tnet-color-neutral-200, #dde1e8);
+  border-radius: 8px;
+}
+
+code,
+[class$='-mono'] {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+a {
+  color: var(--tnet-color-brand-600, #0f4fd6);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- 工作台首页 ---------- */
+.workbench {
+  max-width: 1180px;
+}
+
+.workbench__title {
+  margin: 0;
+}
+
+.workbench__placeholder {
+  color: var(--tnet-color-neutral-500, #6f7889);
+}
+
+.workbench__links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workbench__links li {
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--tnet-color-neutral-200, #dde1e8);
+  border-radius: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.workbench__links li:hover {
+  border-color: var(--tnet-color-brand-300, #84adff);
+  box-shadow: 0 4px 14px rgba(15, 79, 214, 0.08);
+  transform: translateY(-1px);
+}
+
+.workbench__links a {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tnet-color-brand-700, #0b3da8);
+}
+
+.workbench__note {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--tnet-color-neutral-500, #6f7889);
+}
+
+/* 顶部返回工作台的链路条 */
+[class$='-backlink'],
+[class$='-breadcrumb'] {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--tnet-color-neutral-500, #6f7889);
+}
+
+/* ---------- 月历 ---------- */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--tnet-color-neutral-200, #dde1e8);
+  border: 1px solid var(--tnet-color-neutral-200, #dde1e8);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.calendar-weekday {
+  padding: 8px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--tnet-color-neutral-600, #4d5563);
+  background: var(--tnet-color-neutral-100, #eef0f4);
+}
+
+.calendar-cell {
+  min-height: 84px;
+  padding: 6px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.calendar-cell.is-today,
+.calendar-cell[data-today='true'] {
+  background: var(--tnet-color-brand-50, #eef4ff);
+}
+
+.calendar-day {
+  font-size: 11px;
+  color: var(--tnet-color-neutral-500, #6f7889);
+}
+
+.calendar-event {
+  padding: 2px 6px;
+  font-size: 11px;
+  color: var(--tnet-color-brand-800, #082c7a);
+  background: var(--tnet-color-brand-100, #d9e6ff);
+  border-left: 3px solid var(--tnet-color-brand-500, #1f66ff);
+  border-radius: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px;
+  margin-top: 12px;
+  background: #fff;
+  border: 1px solid var(--tnet-color-neutral-200, #dde1e8);
+  border-radius: 8px;
+}

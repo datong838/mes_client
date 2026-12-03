@@ -1,3 +1,5 @@
+import '../theme/tokens.css';
+import '../styles/base.css';
 /** M4-0 dev 入口：只挂联调切片，不碰生产 App/router。 */
 import React from 'react';
 import { createRoot } from 'react-dom/client';
