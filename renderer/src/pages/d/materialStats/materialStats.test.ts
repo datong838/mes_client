@@ -1,154 +1,89 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  MaterialStatsError,
-  createMaterialStatsRepo,
-  createMaterialStatsService,
-  validateQuery,
-  type HttpClient,
-  type MaterialStatsResult,
+  ENDPOINT,
+  MaterialFlowPage,
+  buildQuery,
+  netTone,
+  periodLabel,
+  qty,
+  toPeriod,
+  wan,
 } from './materialStats.js';
 
-function makeResult(overrides: Partial<MaterialStatsResult> = {}): MaterialStatsResult {
-  return {
-    rows: [
-      {
-        materialId: 'M-001',
-        materialName: 'Q235 钢板',
-        category: 'steel',
-        totalWeightKg: 1200.5,
-        totalQuantity: 30,
-        orderCount: 4,
-      },
-    ],
-    total: 1,
-    page: 1,
-    pageSize: 20,
-    totalWeightKg: 1200.5,
-    ...overrides,
-  };
-}
+describe('物料收发统计 · 金额与数量格式', () => {
+  it('金额按万元，保留 1 位小数', () => {
+    expect(wan(77246514.91)).toBe('7,724.7');
+    expect(wan(0)).toBe('0.0');
+  });
 
-function makeHttp(result: MaterialStatsResult): HttpClient {
-  return {
-    get: vi.fn(async () => result),
-  } as unknown as HttpClient;
-}
+  it('数量带千分位、最多 2 位小数', () => {
+    expect(qty(3830204.2)).toBe('3,830,204.2');
+    expect(qty(3000)).toBe('3,000');
+  });
 
-describe('validateQuery', () => {
-  it('正常路径：合法参数通过校验并补默认值', () => {
-    const q = validateQuery({ from: '2024-01-01', to: '2024-01-31' });
-    expect(q).toEqual({
-      from: '2024-01-01',
-      to: '2024-01-31',
+  it('非数字不产生 NaN 文本', () => {
+    expect(wan(Number.NaN)).toBe('—');
+    expect(qty(Number.POSITIVE_INFINITY)).toBe('—');
+  });
+});
+
+describe('物料收发统计 · 期间', () => {
+  it('yyyyMM 显示成 2024-09', () => {
+    expect(periodLabel('202409')).toBe('2024-09');
+    expect(periodLabel('202611')).toBe('2026-11');
+  });
+
+  it('非法期间原样返回，空值显示 —', () => {
+    expect(periodLabel('')).toBe('—');
+    expect(periodLabel('2024')).toBe('2024');
+  });
+
+  it('month 输入值转成服务端要的 6 位', () => {
+    expect(toPeriod('2024-09')).toBe('202409');
+    expect(toPeriod('202409')).toBe('');
+    expect(toPeriod('')).toBe('');
+  });
+});
+
+describe('物料收发统计 · 查询参数', () => {
+  it('空筛选不下发（否则会被当成筛选空类别）', () => {
+    expect(buildQuery(2, '', '', '', '')).toEqual({ page: 2, pageSize: 20 });
+  });
+
+  it('有筛选才带，且期间转 6 位', () => {
+    expect(buildQuery(1, '01001', '铝棒', '2024-09', '2026-11')).toEqual({
       page: 1,
       pageSize: 20,
-      category: undefined,
+      category: '01001',
+      keyword: '铝棒',
+      from: '202409',
+      to: '202611',
     });
   });
 
-  it('参数非法：日期格式错误抛 INVALID_ARGUMENT', () => {
-    expect(() => validateQuery({ from: '2024/01/01', to: '2024-01-31' })).toThrowError(
-      MaterialStatsError,
-    );
-    try {
-      validateQuery({ from: '2024-02-31', to: '2024-03-01' });
-      throw new Error('should not reach');
-    } catch (err) {
-      expect(err).toBeInstanceOf(MaterialStatsError);
-      expect((err as MaterialStatsError).code).toBe('INVALID_ARGUMENT');
-    }
-  });
-
-  it('参数非法：pageSize 越界抛 INVALID_ARGUMENT', () => {
-    try {
-      validateQuery({ from: '2024-01-01', to: '2024-01-31', pageSize: 999 });
-      throw new Error('should not reach');
-    } catch (err) {
-      expect(err).toBeInstanceOf(MaterialStatsError);
-      expect((err as MaterialStatsError).code).toBe('INVALID_ARGUMENT');
-    }
+  it('只有起始月份也成立', () => {
+    expect(buildQuery(1, '', '', '2025-01', '')).toEqual({
+      page: 1,
+      pageSize: 20,
+      from: '202501',
+    });
   });
 });
 
-describe('createMaterialStatsService', () => {
-  it('正常路径：调用 repo 并返回统计结果', async () => {
-    const http = makeHttp(makeResult());
-    const service = createMaterialStatsService(createMaterialStatsRepo(http));
-    const data = await service.load({ from: '2024-01-01', to: '2024-01-31' });
-    expect(data.total).toBe(1);
-    expect(data.rows[0]?.materialId).toBe('M-001');
-    expect(http.get).toHaveBeenCalledTimes(1);
-  });
-
-  it('参数非法：不调用 repo 直接抛 INVALID_ARGUMENT', async () => {
-    const http = makeHttp(makeResult());
-    const service = createMaterialStatsService(createMaterialStatsRepo(http));
-    await expect(service.load({ from: 'bad', to: '2024-01-31' })).rejects.toMatchObject({
-      code: 'INVALID_ARGUMENT',
-    });
-    expect(http.get).not.toHaveBeenCalled();
-  });
-
-  it('重复提交（幂等）：相同查询在途时只发起一次请求', async () => {
-    let resolveFn: ((v: MaterialStatsResult) => void) | null = null;
-    const get = vi.fn(
-      () =>
-        new Promise<MaterialStatsResult>((resolve) => {
-          resolveFn = resolve;
-        }),
-    );
-    const http: HttpClient = { get } as unknown as HttpClient;
-    const service = createMaterialStatsService(createMaterialStatsRepo(http));
-
-    const p1 = service.load({ from: '2024-01-01', to: '2024-01-31' });
-    const p2 = service.load({ from: '2024-01-01', to: '2024-01-31' });
-
-    expect(get).toHaveBeenCalledTimes(1);
-    expect(resolveFn).not.toBeNull();
-    resolveFn!(makeResult());
-
-    const [r1, r2] = await Promise.all([p1, p2]);
-    expect(r1).toEqual(r2);
-    expect(get).toHaveBeenCalledTimes(1);
+describe('物料收发统计 · 净额方向', () => {
+  it('正=净流入，负=净流出，零=平', () => {
+    expect(netTone(1200)).toBe('in');
+    expect(netTone(-14847.2)).toBe('out');
+    expect(netTone(0)).toBe('flat');
   });
 });
 
-describe('createMaterialStatsRepo', () => {
-  it('正常路径：把查询参数透传给 HTTP 客户端', async () => {
-    const http = makeHttp(makeResult());
-    const repo = createMaterialStatsRepo(http);
-    await repo.fetchStats({
-      from: '2024-01-01',
-      to: '2024-01-31',
-      category: 'steel',
-      page: 2,
-      pageSize: 10,
-    });
-    expect(http.get).toHaveBeenCalledWith('/api/tnet/material-stats', {
-      from: '2024-01-01',
-      to: '2024-01-31',
-      category: 'steel',
-      page: 2,
-      pageSize: 10,
-    });
+describe('物料收发统计 · 页面契约', () => {
+  it('沿用 material-stats 端点', () => {
+    expect(ENDPOINT).toBe('/api/tnet/material-stats');
   });
 
-  it('参数非法：服务端返回结构非法时抛 SERVER_ERROR', async () => {
-    const http: HttpClient = {
-      get: vi.fn(async () => ({ rows: null }) as unknown as MaterialStatsResult),
-    } as unknown as HttpClient;
-    const repo = createMaterialStatsRepo(http);
-    await expect(
-      repo.fetchStats({ from: '2024-01-01', to: '2024-01-31', page: 1, pageSize: 20 }),
-    ).rejects.toMatchObject({ code: 'SERVER_ERROR' });
-  });
-
-  it('重复提交（幂等）：service 层对相同查询复用同一 Promise', async () => {
-    const http = makeHttp(makeResult());
-    const service = createMaterialStatsService(createMaterialStatsRepo(http));
-    const input = { from: '2024-01-01', to: '2024-01-31', page: 1, pageSize: 20 };
-    const [a, b] = await Promise.all([service.load(input), service.load(input)]);
-    expect(a).toEqual(b);
-    expect(http.get).toHaveBeenCalledTimes(1);
+  it('页面组件已导出', () => {
+    expect(typeof MaterialFlowPage).toBe('function');
   });
 });
