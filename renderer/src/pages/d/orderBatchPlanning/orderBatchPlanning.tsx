@@ -120,7 +120,7 @@ export function createOrderBatchPlanningRepo(http: HttpClient): OrderBatchPlanni
       if (query.sku !== undefined) {
         params.sku = query.sku;
       }
-      const raw = await http.get<unknown>('/api/d/page/orderBatchPlanning/orderLines', params);
+      const raw = await http.get<unknown>('/api/tnet/page/orderBatchPlanning/orderLines', params);
       return parseOrderLines(raw);
     },
   };
@@ -185,6 +185,12 @@ export function validateQuery(query: BatchPlanningQuery): void {
  * 单行数量超过 maxBatchSize 时，拆分为多批。
  */
 export function buildBatchPlan(lines: OrderLine[], maxBatchSize: number): BatchPlan {
+  // 防呆：maxBatchSize ≤ 0 时贪心装箱永远装不进去（capacity 恒 ≤0 → flush→重建批次无限循环，
+  // 实测直接把测试 worker 撑到 heap OOM，且是静默的：整个测试文件不产出结果）。
+  // 契约：非法批次容量 = 空计划（由 validateQuery 在入口拒绝，这里只是兜底）。
+  if (!(maxBatchSize > 0)) {
+    return { planId: '', generatedAt: new Date(0).toISOString(), batches: [] };
+  }
   const sorted = [...lines].sort((a, b) => {
     if (b.priority !== a.priority) return b.priority - a.priority;
     if (a.dueDate !== b.dueDate) return a.dueDate < b.dueDate ? -1 : 1;
@@ -339,6 +345,10 @@ export function OrderBatchPlanningPage(props: OrderBatchPlanningPageProps): Reac
       <header className="page-header">
         <h1>预览订单分批安排</h1>
         <p className="page-subtitle">按优先级与交期对订单行进行分批预览</p>
+        <p style={{ fontSize: 12, color: '#666' }}>
+          数据口径：khddnr 订单行（数量=订货数 dhsl）× khddml 交期（jhsj）真实数据；
+          老库无优先级概念，priority 统一 0（排序退化为按交期）；无交期行被诚实排除（excludedNoDueDate 计数）。
+        </p>
       </header>
 
       <section className="filter-bar" aria-label="查询条件">

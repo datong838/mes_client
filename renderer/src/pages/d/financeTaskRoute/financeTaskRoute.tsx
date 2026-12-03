@@ -10,7 +10,9 @@ export interface FinanceTaskRouteItem {
   amount: number;
   currency: string;
   status: FinanceTaskStatus;
-  dueDate: string;
+  // 服务端（hkhl 真实流水）没有"到期日"字段——发生日 occurredOn ≠ 到期日，
+  // 不硬映射；null 时页面显示「—」（接线台账口径：无数据源不编造）。
+  dueDate: string | null;
   writeOffRef?: string;
   remark?: string;
 }
@@ -265,7 +267,7 @@ export function FinanceTaskRoutePage({ api }: FinanceTaskRoutePageProps): JSX.El
               <td>{FINANCE_TASK_DIRECTION_LABEL[item.direction]}</td>
               <td>{item.counterparty}</td>
               <td>{formatAmount(item.amount, item.currency)}</td>
-              <td>{item.dueDate}</td>
+              <td>{item.dueDate ?? '—'}</td>
               <td>{FINANCE_TASK_STATUS_LABEL[item.status]}</td>
               <td>{item.writeOffRef ?? '-'}</td>
               <td>
@@ -332,3 +334,74 @@ export function FinanceTaskRoutePage({ api }: FinanceTaskRoutePageProps): JSX.El
 }
 
 export default FinanceTaskRoutePage;
+
+// ── 真服务接线（M4-映射台账：GET /api/tnet/page/financeTaskRoute）──────────────
+// 字段映射（接线台账 2026-12-02）：
+//   direction：服务端 receive/pay → 页面 receipt/payment（同语义归一）
+//   counterparty ← customerCode（服务端只有客户编码，无中文名 → 原样显示编码并加 title）
+//   dueDate ← null（发生日 occurredOn ≠ 到期日，不硬映射，页面显示「—」）
+//   remark ← statusNote
+// writeOff：服务端**没有核销接口**（只有 POST …/{}/status 状态流转，语义不同），
+//   这里诚实报未实现，不拿状态流转冒充核销。
+export interface HttpFinanceTaskRouteApiOptions {
+  baseUrl: string;
+  fetchImpl?: typeof fetch;
+}
+
+export function createHttpFinanceTaskRouteApi(
+  options: HttpFinanceTaskRouteApiOptions,
+): FinanceTaskRouteApi {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const baseUrl = options.baseUrl.replace(/\/+$/, '');
+
+  async function getJson(path: string, init?: RequestInit): Promise<unknown> {
+    let res: Response;
+    try { res = await fetchImpl(`${baseUrl}${path}`, init); } catch (err) {
+      throw new Error(`网络请求失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+    let body: unknown;
+    try { body = await res.json(); } catch { throw new Error('响应不是合法 JSON'); }
+    const o = (body ?? {}) as Record<string, unknown>;
+    if (typeof o.code === 'number') {
+      if (o.code !== 0) throw new Error(String(o.message ?? `业务错误码 ${o.code}`));
+      return o.data;
+    }
+    if (!res.ok) throw new Error(String(o.message ?? `服务端错误：HTTP ${res.status}`));
+    return body;
+  }
+
+  return {
+    async list(query: FinanceTaskRouteQuery): Promise<FinanceTaskRouteListResult> {
+      const qs = new URLSearchParams();
+      if (query.page) qs.set('page', String(query.page));
+      if (query.pageSize) qs.set('pageSize', String(query.pageSize));
+      if (query.keyword) qs.set('keyword', query.keyword);
+      if (query.status && query.status !== 'all') qs.set('status', query.status);
+      const data = await getJson(`/api/tnet/page/financeTaskRoute?${qs.toString()}`) as Record<string, unknown>;
+      const raw = Array.isArray(data.items) ? data.items as Array<Record<string, unknown>> : [];
+      const items: FinanceTaskRouteItem[] = raw.map((r) => {
+        const dir = String(r.direction ?? '');
+        return {
+          id: String(r.id ?? ''),
+          taskNo: String(r.taskNo ?? r.id ?? ''),
+          direction: dir === 'receive' || dir === 'receipt' ? 'receipt' : 'payment',
+          counterparty: String(r.customerCode ?? ''),
+          amount: typeof r.amount === 'number' ? r.amount : Number(r.amount ?? 0),
+          currency: String(r.currency ?? 'CNY'),
+          status: (String(r.status ?? 'pending') as FinanceTaskStatus),
+          dueDate: null,
+          remark: r.statusNote == null ? undefined : String(r.statusNote),
+        };
+      });
+      return {
+        items,
+        total: typeof data.total === 'number' ? data.total : items.length,
+        page: typeof data.page === 'number' ? data.page : (query.page ?? 1),
+        pageSize: typeof data.pageSize === 'number' ? data.pageSize : (query.pageSize ?? 20),
+      };
+    },
+    async writeOff(): Promise<FinanceTaskRouteItem> {
+      throw new Error('服务端未提供核销接口（只有状态流转 POST …/{}/status），本操作暂不可用');
+    },
+  };
+}

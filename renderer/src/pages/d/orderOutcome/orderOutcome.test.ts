@@ -78,7 +78,7 @@ describe('createOrderOutcomeService', () => {
     expect(result.summary.orderNo).toBe('SO-1001');
     expect(result.items).toHaveLength(1);
     expect(http.get).toHaveBeenCalledTimes(1);
-    expect(http.get).toHaveBeenCalledWith('/api/d/page/orderOutcome', {
+    expect(http.get).toHaveBeenCalledWith('/api/tnet/page/orderOutcome', {
       orderNo: 'SO-1001',
       batchNo: undefined,
       page: 1,

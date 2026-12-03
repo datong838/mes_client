@@ -24,21 +24,21 @@ const sampleResult: EngineeringTaskRouteListResult = {
       productSpec: '规格-100',
       processMaterial: '用料-铝板',
       routeName: '标准路线',
-      status: 'released',
-      updatedAt: '2024-05-01T10:00:00.000Z',
+      status: '05',
+      updatedAt: '',
     },
   ],
 };
 
 describe('validateQuery', () => {
   it('normalizes a valid query with defaults', () => {
-    const normalized = validateQuery({ keyword: '  TASK  ', status: 'draft' });
-    expect(normalized).toEqual({ keyword: 'TASK', status: 'draft', page: 1, pageSize: 20 });
+    const normalized = validateQuery({ keyword: '  TASK  ', status: '05' });
+    expect(normalized).toEqual({ keyword: 'TASK', status: '05', page: 1, pageSize: 20 });
   });
 
   it('rejects an invalid status', () => {
     expect(() =>
-      validateQuery({ status: 'unknown' as unknown as 'draft' }),
+      validateQuery({ status: 'unknown' as unknown as '05' }),
     ).toThrowError(EngineeringTaskRouteError);
   });
 
@@ -69,7 +69,7 @@ describe('fetchEngineeringTaskRoutes', () => {
     const result = await fetchEngineeringTaskRoutes(client, { keyword: 'TASK' });
     expect(result.total).toBe(1);
     expect(result.items[0]?.taskNo).toBe('TASK-0001');
-    expect(client.get).toHaveBeenCalledWith('/api/d/page/engineeringTaskRoute', {
+    expect(client.get).toHaveBeenCalledWith('/api/tnet/page/engineeringTaskRoute', {
       keyword: 'TASK',
       status: undefined,
       page: 1,

@@ -97,14 +97,14 @@ describe('createFetchApiClient', () => {
     globalThis.fetch = fakeFetch as typeof fetch;
     try {
       const client: ApiClient = createFetchApiClient('http://localhost:3000');
-      const got = await client.get<{ events: CalendarEvent[] }>('/api/d/calendar/events');
+      const got = await client.get<{ events: CalendarEvent[] }>('/api/tnet/calendar/events');
       expect(got.events).toEqual([]);
       const posted = await client.post<{ event: { id: string } }>(
-        '/api/d/calendar/events',
+        '/api/tnet/calendar/events',
         validInput,
       );
       expect(posted.event.id).toBe('e2');
-      expect(calls[0]?.url).toBe('http://localhost:3000/api/d/calendar/events');
+      expect(calls[0]?.url).toBe('http://localhost:3000/api/tnet/calendar/events');
       expect(calls[1]?.method).toBe('POST');
     } finally {
       globalThis.fetch = original;
@@ -118,7 +118,7 @@ describe('createFetchApiClient', () => {
     globalThis.fetch = fakeFetch as typeof fetch;
     try {
       const client = createFetchApiClient();
-      await expect(client.get('/api/d/calendar/events')).rejects.toBeInstanceOf(CalendarError);
+      await expect(client.get('/api/tnet/calendar/events')).rejects.toBeInstanceOf(CalendarError);
     } finally {
       globalThis.fetch = original;
     }

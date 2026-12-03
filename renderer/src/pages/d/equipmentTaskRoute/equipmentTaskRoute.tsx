@@ -235,3 +235,70 @@ export function EquipmentTaskRoutePage(props: EquipmentTaskRoutePageProps): JSX.
 }
 
 export default EquipmentTaskRoutePage;
+
+// ── 真服务接线（M4-映射台账：equipment/task-routes 三条路由）─────────────────
+// 服务端 item = { id, ...doc }（equipmentTask kind，由设备域写入）。字段做机械归一，
+// 缺失一律空串（不编造），与 maintenanceJourney 同一套命名对照。
+export interface HttpEquipmentTaskRouteApiOptions {
+  baseUrl: string;
+  fetchImpl?: typeof fetch;
+}
+
+export function createHttpEquipmentTaskRouteApi(
+  options: HttpEquipmentTaskRouteApiOptions,
+): EquipmentTaskRouteApi {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const baseUrl = options.baseUrl.replace(/\/+$/, '');
+
+  async function call(path: string, init?: RequestInit): Promise<unknown> {
+    let res: Response;
+    try { res = await fetchImpl(`${baseUrl}${path}`, init); }
+    catch (err) { throw new Error(`网络请求失败：${err instanceof Error ? err.message : String(err)}`); }
+    let body: unknown;
+    try { body = await res.json(); } catch { throw new Error('响应不是合法 JSON'); }
+    const o = (body ?? {}) as Record<string, unknown>;
+    if (typeof o.code === 'number') {
+      if (o.code !== 0) throw new Error(String(o.message ?? `业务错误码 ${o.code}`));
+      return o.data;
+    }
+    if (!res.ok) throw new Error(String(o.message ?? `服务端错误：HTTP ${res.status}`));
+    return body;
+  }
+
+  const toItem = (r: Record<string, unknown>): EquipmentTaskRouteItem => ({
+    id: String(r.id ?? ''),
+    equipmentCode: String(r.sbbh ?? r.equipmentCode ?? ''),
+    equipmentName: String(r.sbmc ?? r.equipmentName ?? ''),
+    taskType: (String(r.taskType ?? 'commissioning') as EquipmentTaskRouteItem['taskType']),
+    routeName: String(r.routeName ?? ''),
+    assignee: String(r.assignedTo ?? r.assignee ?? ''),
+    status: String(r.status ?? 'pending') as EquipmentTaskRouteItem['status'],
+    plannedAt: String(r.plannedAt ?? ''),
+    updatedAt: String(r.updatedAt ?? ''),
+  });
+
+  return {
+    async list(): Promise<EquipmentTaskRouteItem[]> {
+      const data = await call('/api/tnet/equipment/task-routes') as Record<string, unknown>;
+      const raw = Array.isArray(data.items) ? data.items as Array<Record<string, unknown>> : [];
+      return raw.map(toItem);
+    },
+    async accept(rawId: string): Promise<EquipmentTaskRouteItem> {
+      const id = String(rawId ?? '').trim();
+      if (!id) throw new Error('任务 id 不能为空');
+      const data = await call(`/api/tnet/equipment/task-routes/${encodeURIComponent(id)}/accept`, {
+        method: 'POST', headers: { 'content-type': 'application/json', Accept: 'application/json' }, body: '{}',
+      }) as Record<string, unknown>;
+      return toItem(data);
+    },
+    async recordCommissioning(rawId: string, payload: { note: string }): Promise<EquipmentTaskRouteItem> {
+      const id = String(rawId ?? '').trim();
+      if (!id) throw new Error('任务 id 不能为空');
+      const data = await call(`/api/tnet/equipment/task-routes/${encodeURIComponent(id)}/commissioning`, {
+        method: 'POST', headers: { 'content-type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ note: payload?.note ?? '' }),
+      }) as Record<string, unknown>;
+      return toItem(data);
+    },
+  };
+}

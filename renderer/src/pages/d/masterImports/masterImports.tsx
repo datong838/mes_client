@@ -1,19 +1,47 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+/**
+ * D.page.masterImports —— 主数据导入批次
+ *
+ * 2026-12-02 以老库为准改造（接线台账 §6.4）：
+ *   服务端 `POST page/masterImports/draft` 要 **{ type, rows[] }**（rows 必须是真实数据行，
+ *   空数组直接 400），`POST page/masterImports/retirement` 要 **{ entityType, entityCode, reason }**
+ *   （entityType ∈ device/mold/material/employee/position，且实体必须真实存在）。
+ *   原页面的 {masterType, source, rowCount} / {id, reason} 两个签名与服务端不符 → 按服务端改：
+ *   导入 = 选类型 + 粘贴数据行（每行一个 JSON）；退役 = 选实体类型 + 实体编码 + 原因。
+ */
+
 export interface MasterImportRow {
   id: string;
   batchNo: string;
   masterType: string;
   source: string;
   rowCount: number;
-  status: 'draft' | 'validating' | 'applied' | 'retired' | 'failed';
-  updatedAt: string;
+  // 服务端 temp_* 暂存批次的真实状态是 staged；页面原枚举按设计稿写 draft…failed。
+  // 按真实值扩展，不把 staged 谎称 draft（接线台账 2026-12-02）。
+  status: 'draft' | 'staged' | 'validating' | 'applied' | 'retired' | 'failed';
+  // 服务端无更新时间字段 → null，页面显示「—」
+  updatedAt: string | null;
+}
+
+export type ImportType = 'order' | 'mold' | 'store' | 'device';
+export type RetirementEntityType = 'device' | 'mold' | 'material' | 'employee' | 'position';
+
+export interface MasterImportDraftInput {
+  type: ImportType;
+  rows: Array<Record<string, unknown>>;
+}
+
+export interface MasterRetirementInput {
+  entityType: RetirementEntityType;
+  entityCode: string;
+  reason: string;
 }
 
 export interface MasterImportApi {
   list(): Promise<MasterImportRow[]>;
-  createDraft(input: { masterType: string; source: string; rowCount: number }): Promise<MasterImportRow>;
-  applyRetirement(input: { id: string; reason: string }): Promise<MasterImportRow>;
+  createDraft(input: MasterImportDraftInput): Promise<MasterImportRow>;
+  applyRetirement(input: MasterRetirementInput): Promise<MasterImportRow>;
 }
 
 export type LoadState =
@@ -26,24 +54,47 @@ export interface MasterImportsPageProps {
   api: MasterImportApi;
 }
 
-const MASTER_TYPES = ['department', 'employee', 'supplier', 'material'] as const;
+export const IMPORT_TYPES: ReadonlyArray<{ value: ImportType; label: string }> = [
+  { value: 'order', label: '订单导入（temp_order）' },
+  { value: 'mold', label: '模具信息导入（tempMjxx）' },
+  { value: 'store', label: '库存导入（temp_store）' },
+  { value: 'device', label: '设备导入（temp_sbxx）' },
+];
 
-export function validateDraftInput(input: { masterType: string; source: string; rowCount: number }): string | null {
-  if (!input.masterType || !(MASTER_TYPES as readonly string[]).includes(input.masterType)) {
-    return 'E_INVALID_MASTER_TYPE';
+export const RETIREMENT_ENTITIES: ReadonlyArray<{ value: RetirementEntityType; label: string }> = [
+  { value: 'device', label: '设备（pubsbxx.sbbh）' },
+  { value: 'mold', label: '模具（mjsyjl.mjbh）' },
+  { value: 'material', label: '物料（wlmz.wlxh）' },
+  { value: 'employee', label: '员工（pubygxx.ygdm）' },
+  { value: 'position', label: '岗位（pubStorePosition）' },
+];
+
+/** 每行一个 JSON 对象；空行忽略。解析失败返回错误码，不做静默丢弃。 */
+export function parseRows(text: string): { ok: true; rows: Array<Record<string, unknown>> } | { ok: false; code: string } {
+  const rows: Array<Record<string, unknown>> = [];
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  for (const line of lines) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(line);
+    } catch {
+      return { ok: false, code: 'E_INVALID_ROW_JSON' };
+    }
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ok: false, code: 'E_INVALID_ROW_JSON' };
+    }
+    rows.push(parsed as Record<string, unknown>);
   }
-  if (!input.source || input.source.trim().length === 0) {
-    return 'E_INVALID_SOURCE';
-  }
-  if (!Number.isInteger(input.rowCount) || input.rowCount <= 0) {
-    return 'E_INVALID_ROW_COUNT';
-  }
-  return null;
+  if (rows.length === 0) return { ok: false, code: 'E_EMPTY_ROWS' };
+  return { ok: true, rows };
 }
 
-export function validateRetirementInput(input: { id: string; reason: string }): string | null {
-  if (!input.id || input.id.trim().length === 0) {
-    return 'E_INVALID_ID';
+export function validateRetirementInput(input: { entityType: string; entityCode: string; reason: string }): string | null {
+  if (!RETIREMENT_ENTITIES.some((e) => e.value === input.entityType)) {
+    return 'E_INVALID_ENTITY_TYPE';
+  }
+  if (!input.entityCode || input.entityCode.trim().length === 0) {
+    return 'E_INVALID_ENTITY_CODE';
   }
   if (!input.reason || input.reason.trim().length < 4) {
     return 'E_INVALID_REASON';
@@ -53,12 +104,13 @@ export function validateRetirementInput(input: { id: string; reason: string }): 
 
 export function MasterImportsPage({ api }: MasterImportsPageProps): React.ReactElement {
   const [state, setState] = useState<LoadState>({ kind: 'idle' });
-  const [masterType, setMasterType] = useState<string>(MASTER_TYPES[0]);
-  const [source, setSource] = useState<string>('');
-  const [rowCount, setRowCount] = useState<string>('1');
+  const [importType, setImportType] = useState<ImportType>('order');
+  const [rowsText, setRowsText] = useState<string>('');
+  const [entityType, setEntityType] = useState<RetirementEntityType>('device');
+  const [entityCode, setEntityCode] = useState<string>('');
   const [reason, setReason] = useState<string>('');
-  const [selectedId, setSelectedId] = useState<string>('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string>('');
   const [busy, setBusy] = useState<boolean>(false);
 
   const reload = useCallback(async (): Promise<void> => {
@@ -67,8 +119,7 @@ export function MasterImportsPage({ api }: MasterImportsPageProps): React.ReactE
       const rows = await api.list();
       setState({ kind: 'ready', rows });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'unknown error';
-      setState({ kind: 'error', code: 'E_LIST_FAILED', message });
+      setState({ kind: 'error', code: 'E_LIST_FAILED', message: err instanceof Error ? err.message : '加载失败' });
     }
   }, [api]);
 
@@ -76,129 +127,129 @@ export function MasterImportsPage({ api }: MasterImportsPageProps): React.ReactE
     void reload();
   }, [reload]);
 
-  const rows = state.kind === 'ready' ? state.rows : [];
-
-  const summary = useMemo(() => {
-    const total = rows.length;
-    const applied = rows.filter((r) => r.status === 'applied').length;
-    const retired = rows.filter((r) => r.status === 'retired').length;
-    return { total, applied, retired };
-  }, [rows]);
+  const rows = useMemo<MasterImportRow[]>(() => (state.kind === 'ready' ? state.rows : []), [state]);
+  const summary = useMemo(() => ({
+    total: rows.length,
+    staged: rows.filter((r) => r.status === 'staged').length,
+    rows: rows.reduce((acc, r) => acc + r.rowCount, 0),
+  }), [rows]);
 
   const onCreateDraft = useCallback(
     async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
       event.preventDefault();
-      const parsedCount = Number.parseInt(rowCount, 10);
-      const input = { masterType, source: source.trim(), rowCount: parsedCount };
-      const invalid = validateDraftInput(input);
-      if (invalid) {
-        setFormError(invalid);
+      const parsed = parseRows(rowsText);
+      if (!parsed.ok) {
+        setFormError(parsed.code);
         return;
       }
       setFormError(null);
       setBusy(true);
+      setMessage('');
       try {
-        await api.createDraft(input);
-        setSource('');
-        setRowCount('1');
+        const created = await api.createDraft({ type: importType, rows: parsed.rows });
+        setRowsText('');
+        setMessage(`已创建导入草稿 ${created.batchNo || created.id}（${created.rowCount} 行，状态 ${created.status}）`);
         await reload();
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'unknown error';
-        setFormError(`E_CREATE_FAILED: ${message}`);
+        setFormError(`E_CREATE_FAILED: ${err instanceof Error ? err.message : 'unknown error'}`);
       } finally {
         setBusy(false);
       }
     },
-    [api, masterType, source, rowCount, reload],
+    [api, importType, reload, rowsText],
   );
 
   const onApplyRetirement = useCallback(
     async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
       event.preventDefault();
-      const input = { id: selectedId, reason: reason.trim() };
-      const invalid = validateRetirementInput(input);
+      const invalid = validateRetirementInput({ entityType, entityCode, reason });
       if (invalid) {
         setFormError(invalid);
         return;
       }
       setFormError(null);
       setBusy(true);
+      setMessage('');
       try {
-        await api.applyRetirement(input);
+        const created = await api.applyRetirement({ entityType, entityCode: entityCode.trim(), reason: reason.trim() });
+        setEntityCode('');
         setReason('');
-        setSelectedId('');
+        setMessage(`已提交退役申请 ${created.id}`);
         await reload();
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'unknown error';
-        setFormError(`E_RETIRE_FAILED: ${message}`);
+        setFormError(`E_RETIRE_FAILED: ${err instanceof Error ? err.message : 'unknown error'}`);
       } finally {
         setBusy(false);
       }
     },
-    [api, selectedId, reason, reload],
+    [api, entityCode, entityType, reason, reload],
   );
 
   return (
     <section className="page-master-imports" data-testid="page-master-imports">
       <header className="page-master-imports__header">
-        <h1>主资料变更与批次治理</h1>
+        <h1>主数据导入与退役</h1>
         <p className="page-master-imports__summary" data-testid="summary">
-          批次总数 {summary.total} / 已生效 {summary.applied} / 已退役 {summary.retired}
+          暂存批次 {summary.total} 个 / staged {summary.staged} / 合计 {summary.rows} 行
         </p>
       </header>
 
       <form className="page-master-imports__draft" onSubmit={onCreateDraft} data-testid="draft-form">
-        <h2>新建导入批次草稿</h2>
+        <h2>新建导入草稿</h2>
         <label>
-          主资料类型
-          <select value={masterType} onChange={(e) => setMasterType(e.target.value)} data-testid="master-type">
-            {MASTER_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
+          导入类型
+          <select
+            value={importType}
+            onChange={(e) => setImportType(e.target.value as ImportType)}
+            data-testid="import-type"
+          >
+            {IMPORT_TYPES.map((t) => (
+              <option key={t.value} value={t.value}>{t.label}</option>
             ))}
           </select>
         </label>
         <label>
-          数据来源
-          <input value={source} onChange={(e) => setSource(e.target.value)} placeholder="如 ERP 导出" data-testid="source" />
+          数据行（每行一个 JSON，服务端要求 rows 非空）
+          <textarea
+            value={rowsText}
+            onChange={(e) => setRowsText(e.target.value)}
+            rows={5}
+            placeholder='{"wfddbh":"2023010001","khddbh":"XS-230131"}'
+            data-testid="rows-input"
+          />
         </label>
-        <label>
-          行数
-          <input value={rowCount} onChange={(e) => setRowCount(e.target.value)} inputMode="numeric" data-testid="row-count" />
-        </label>
-        <button type="submit" disabled={busy} data-testid="create-draft">
-          创建草稿
-        </button>
+        <button type="submit" disabled={busy} data-testid="create-draft">创建草稿</button>
       </form>
 
       <form className="page-master-imports__retire" onSubmit={onApplyRetirement} data-testid="retire-form">
-        <h2>批次退役</h2>
+        <h2>主数据退役</h2>
         <label>
-          目标批次
-          <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)} data-testid="retire-target">
-            <option value="">请选择批次</option>
-            {rows.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.batchNo} ({r.status})
-              </option>
+          实体类型
+          <select
+            value={entityType}
+            onChange={(e) => setEntityType(e.target.value as RetirementEntityType)}
+            data-testid="retire-entity-type"
+          >
+            {RETIREMENT_ENTITIES.map((e) => (
+              <option key={e.value} value={e.value}>{e.label}</option>
             ))}
           </select>
+        </label>
+        <label>
+          实体编码
+          <input value={entityCode} onChange={(e) => setEntityCode(e.target.value)} data-testid="retire-entity-code" />
         </label>
         <label>
           退役原因
           <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="至少 4 个字符" data-testid="retire-reason" />
         </label>
-        <button type="submit" disabled={busy} data-testid="apply-retirement">
-          提交退役
-        </button>
+        <button type="submit" disabled={busy} data-testid="apply-retirement">提交退役</button>
       </form>
 
       {formError ? (
-        <p className="page-master-imports__error" role="alert" data-testid="form-error">
-          {formError}
-        </p>
+        <p className="page-master-imports__error" role="alert" data-testid="form-error">{formError}</p>
       ) : null}
+      {message ? <p className="page-master-imports__message" data-testid="page-message">{message}</p> : null}
 
       {state.kind === 'loading' ? <p data-testid="loading">加载中…</p> : null}
       {state.kind === 'error' ? (
@@ -212,8 +263,8 @@ export function MasterImportsPage({ api }: MasterImportsPageProps): React.ReactE
           <thead>
             <tr>
               <th>批次号</th>
-              <th>主资料类型</th>
-              <th>来源</th>
+              <th>主数据类型</th>
+              <th>来源表</th>
               <th>行数</th>
               <th>状态</th>
               <th>更新时间</th>
@@ -221,11 +272,7 @@ export function MasterImportsPage({ api }: MasterImportsPageProps): React.ReactE
           </thead>
           <tbody>
             {rows.length === 0 ? (
-              <tr>
-                <td colSpan={6} data-testid="empty">
-                  暂无批次
-                </td>
-              </tr>
+              <tr><td colSpan={6} data-testid="empty">暂无批次</td></tr>
             ) : (
               rows.map((r) => (
                 <tr key={r.id} data-testid={`row-${r.id}`}>
@@ -234,7 +281,7 @@ export function MasterImportsPage({ api }: MasterImportsPageProps): React.ReactE
                   <td>{r.source}</td>
                   <td>{r.rowCount}</td>
                   <td>{r.status}</td>
-                  <td>{r.updatedAt}</td>
+                  <td>{r.updatedAt ?? '—'}</td>
                 </tr>
               ))
             )}
@@ -246,3 +293,76 @@ export function MasterImportsPage({ api }: MasterImportsPageProps): React.ReactE
 }
 
 export default MasterImportsPage;
+
+// ── 真服务接线（GET page/masterImports + POST draft / retirement）──────────────
+// 字段映射（接线台账 2026-12-02）：
+//   batchNo ← id；masterType ← label；source ← table；status 原样（staged）；updatedAt ← null
+export interface HttpMasterImportApiOptions {
+  baseUrl: string;
+  fetchImpl?: typeof fetch;
+}
+
+export function createHttpMasterImportApi(options: HttpMasterImportApiOptions): MasterImportApi {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const baseUrl = options.baseUrl.replace(/\/+$/, '');
+
+  async function call(path: string, init?: RequestInit): Promise<unknown> {
+    let res: Response;
+    try { res = await fetchImpl(`${baseUrl}${path}`, init); }
+    catch (err) { throw new Error(`网络请求失败：${err instanceof Error ? err.message : String(err)}`); }
+    let body: unknown;
+    try { body = await res.json(); } catch { throw new Error('响应不是合法 JSON'); }
+    const o = (body ?? {}) as Record<string, unknown>;
+    if (typeof o.code === 'number') {
+      if (o.code !== 0) throw new Error(String(o.message ?? `业务错误码 ${o.code}`));
+      return o.data;
+    }
+    if (!res.ok) throw new Error(String(o.message ?? `服务端错误：HTTP ${res.status}`));
+    return body;
+  }
+
+  const toRow = (r: Record<string, unknown>): MasterImportRow => ({
+    id: String(r.draftId ?? r.retirementId ?? r.id ?? ''),
+    batchNo: String(r.draftId ?? r.retirementId ?? r.id ?? ''),
+    masterType: String(r.label ?? r.type ?? r.entityType ?? ''),
+    source: String(r.table ?? r.entityCode ?? ''),
+    rowCount: typeof r.rowCount === 'number' ? r.rowCount : Number(r.rowCount ?? 0),
+    status: (String(r.status ?? 'staged') as MasterImportRow['status']),
+    updatedAt: r.createdAt == null ? null : String(r.createdAt),
+  });
+
+  return {
+    async list(): Promise<MasterImportRow[]> {
+      const data = await call('/api/tnet/page/masterImports') as Record<string, unknown>;
+      const raw = Array.isArray(data.items) ? data.items as Array<Record<string, unknown>> : [];
+      return raw.map((r) => ({
+        id: String(r.id ?? ''),
+        batchNo: String(r.id ?? ''),
+        masterType: String(r.label ?? r.type ?? ''),
+        source: String(r.table ?? ''),
+        rowCount: typeof r.rowCount === 'number' ? r.rowCount : Number(r.rowCount ?? 0),
+        status: (String(r.status ?? 'staged') as MasterImportRow['status']),
+        updatedAt: null,
+      }));
+    },
+    async createDraft(input: MasterImportDraftInput): Promise<MasterImportRow> {
+      if (!Array.isArray(input.rows) || input.rows.length === 0) {
+        throw new Error('导入草稿不能为空（服务端要求 rows 非空）');
+      }
+      const data = await call('/api/tnet/page/masterImports/draft', {
+        method: 'POST', headers: { 'content-type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ type: input.type, rows: input.rows }),
+      }) as Record<string, unknown>;
+      return toRow({ status: 'draft', ...data });
+    },
+    async applyRetirement(input: MasterRetirementInput): Promise<MasterImportRow> {
+      const invalid = validateRetirementInput(input);
+      if (invalid) throw new Error(invalid);
+      const data = await call('/api/tnet/page/masterImports/retirement', {
+        method: 'POST', headers: { 'content-type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ entityType: input.entityType, entityCode: input.entityCode, reason: input.reason }),
+      }) as Record<string, unknown>;
+      return toRow({ ...data, status: 'retired' });
+    },
+  };
+}

@@ -1,19 +1,42 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+/**
+ * W.page.documentTaskRoute —— 文档任务路由
+ *
+ * 2026-12-02 以老库为准改造（接线台账 §6.3）：
+ *   服务端 `POST page/documentTaskRoute/draft` 要求 {fileId, taskType(review|revise|publish),
+ *   assignee, dueDate?, note?} —— fileId 必须指向真实 docFileDetails，assignee 必填。
+ *   原页面按设计稿的「标题/路由名/岗位/知识引用」组织，老库**没有**这四个字段的来源，已删除；
+ *   任务标题改为服务端从 docFileDetails 带出的 fileCaption（caption）。
+ *   列表 GET 返回 {id, ...doc}，doc 由草稿接口写入。
+ */
+
 export interface DocumentTaskRouteItem {
   id: string;
-  title: string;
-  routeName: string;
-  role: string;
-  knowledgeRef: string;
-  controlledOutput: boolean;
-  status: 'draft' | 'published' | 'archived';
-  updatedAt: string;
+  fileId: string;
+  /** 文档标题（服务端从 docFileDetails.fileCaption 带出） */
+  caption: string;
+  taskType: 'review' | 'revise' | 'publish';
+  assignee: string;
+  dueDate: string | null;
+  note: string;
+  status: 'open' | 'done' | 'cancelled';
+  updatedAt: string | null;
+}
+
+export type DocumentTaskType = 'review' | 'revise' | 'publish';
+
+export interface DocumentTaskDraftInput {
+  fileId: string;
+  taskType: DocumentTaskType;
+  assignee: string;
+  dueDate?: string;
+  note?: string;
 }
 
 export interface DocumentTaskRouteApi {
   list(): Promise<DocumentTaskRouteItem[]>;
-  createDraft(input: { title: string; routeName: string; role: string; knowledgeRef: string }): Promise<DocumentTaskRouteItem>;
+  createDraft(input: DocumentTaskDraftInput): Promise<DocumentTaskRouteItem>;
 }
 
 export interface DocumentTaskRouteProps {
@@ -27,48 +50,63 @@ export type LoadState =
   | { kind: 'error'; code: string; message: string };
 
 export interface DraftFormValues {
-  title: string;
-  routeName: string;
-  role: string;
-  knowledgeRef: string;
+  fileId: string;
+  taskType: string;
+  assignee: string;
+  dueDate: string;
+  note: string;
 }
 
 export const EMPTY_FORM: DraftFormValues = {
-  title: '',
-  routeName: '',
-  role: '',
-  knowledgeRef: '',
+  fileId: '',
+  taskType: 'review',
+  assignee: '',
+  dueDate: '',
+  note: '',
 };
 
+export const TASK_TYPES: ReadonlyArray<DocumentTaskType> = ['review', 'revise', 'publish'];
+export const TASK_TYPE_LABELS: Record<DocumentTaskType, string> = {
+  review: '审阅',
+  revise: '修订',
+  publish: '发布',
+};
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
 export type ValidationResult =
-  | { ok: true; value: DraftFormValues }
+  | { ok: true; value: DocumentTaskDraftInput }
   | { ok: false; code: string; message: string };
 
 export function validateDraftForm(values: DraftFormValues): ValidationResult {
-  const title = values.title.trim();
-  const routeName = values.routeName.trim();
-  const role = values.role.trim();
-  const knowledgeRef = values.knowledgeRef.trim();
-  if (title.length === 0) {
-    return { ok: false, code: 'E_TITLE_REQUIRED', message: '标题不能为空' };
+  const fileId = values.fileId.trim();
+  const assignee = values.assignee.trim();
+  const dueDate = values.dueDate.trim();
+  const note = values.note.trim();
+  if (fileId.length === 0) {
+    return { ok: false, code: 'E_FILE_ID_REQUIRED', message: '文档 fileId 不能为空' };
   }
-  if (title.length > 120) {
-    return { ok: false, code: 'E_TITLE_TOO_LONG', message: '标题长度不能超过 120' };
+  if (!TASK_TYPES.includes(values.taskType as DocumentTaskType)) {
+    return { ok: false, code: 'E_TASK_TYPE_INVALID', message: '任务类型只能是 review/revise/publish' };
   }
-  if (routeName.length === 0) {
-    return { ok: false, code: 'E_ROUTE_REQUIRED', message: '路由名不能为空' };
+  if (assignee.length === 0) {
+    return { ok: false, code: 'E_ASSIGNEE_REQUIRED', message: '指派人不能为空' };
   }
-  if (role.length === 0) {
-    return { ok: false, code: 'E_ROLE_REQUIRED', message: '岗位不能为空' };
+  if (dueDate !== '' && !DATE_PATTERN.test(dueDate)) {
+    return { ok: false, code: 'E_DUE_DATE_INVALID', message: '截止日期格式必须为 YYYY-MM-DD' };
   }
-  if (knowledgeRef.length === 0) {
-    return { ok: false, code: 'E_KNOWLEDGE_REQUIRED', message: '岗位知识引用不能为空' };
-  }
-  return { ok: true, value: { title, routeName, role, knowledgeRef } };
+  const value: DocumentTaskDraftInput = {
+    fileId,
+    taskType: values.taskType as DocumentTaskType,
+    assignee,
+  };
+  if (dueDate !== '') value.dueDate = dueDate;
+  if (note !== '') value.note = note;
+  return { ok: true, value };
 }
 
 export function draftKey(values: DraftFormValues): string {
-  return [values.title.trim(), values.routeName.trim(), values.role.trim(), values.knowledgeRef.trim()].join('|');
+  return [values.fileId.trim(), values.taskType.trim(), values.assignee.trim(), values.dueDate.trim()].join('|');
 }
 
 export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactElement {
@@ -109,9 +147,9 @@ export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactEle
         setSubmitError(`${validation.code}: ${validation.message}`);
         return;
       }
-      const key = draftKey(validation.value);
+      const key = draftKey(form);
       if (submittedKeys.includes(key)) {
-        setSubmitError('E_DUPLICATE_SUBMIT: 相同内容已提交，请勿重复提交');
+        setSubmitError('E_DUPLICATE_SUBMIT: 相同文档/类型/指派人已提交，请勿重复提交');
         return;
       }
       setSubmitting(true);
@@ -138,49 +176,66 @@ export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactEle
   return (
     <section data-testid="document-task-route-page" style={{ padding: 16, fontFamily: 'system-ui, sans-serif' }}>
       <header style={{ marginBottom: 16 }}>
-        <h1 style={{ fontSize: 20, margin: 0 }}>文件审阅 · 岗位知识 · 受控输出</h1>
-        <p style={{ color: '#666', margin: '4px 0 0' }}>按任务路由组织文档草稿，受控输出需绑定岗位知识引用。</p>
+        <h1 style={{ fontSize: 20, margin: 0 }}>文档任务路由</h1>
+        <p style={{ color: '#666', margin: '4px 0 0' }}>
+          基于真实文档（docFileDetails）派发审阅/修订/发布任务；文档标题由服务端带出。
+        </p>
       </header>
 
       <form onSubmit={(e) => void onSubmit(e)} style={{ display: 'grid', gap: 8, marginBottom: 24 }}>
         <label>
-          标题
+          文档 fileId
           <input
-            data-testid="field-title"
-            value={form.title}
-            onChange={(e) => onChange('title', e.target.value)}
+            data-testid="field-fileId"
+            value={form.fileId}
+            onChange={(e) => onChange('fileId', e.target.value)}
+            placeholder="docFileDetails 的 key"
             style={{ display: 'block', width: '100%' }}
           />
         </label>
         <label>
-          路由名
+          任务类型
+          <select
+            data-testid="field-taskType"
+            value={form.taskType}
+            onChange={(e) => onChange('taskType', e.target.value)}
+            style={{ display: 'block', width: '100%' }}
+          >
+            {TASK_TYPES.map((t) => (
+              <option key={t} value={t}>{TASK_TYPE_LABELS[t]}（{t}）</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          指派人
           <input
-            data-testid="field-routeName"
-            value={form.routeName}
-            onChange={(e) => onChange('routeName', e.target.value)}
+            data-testid="field-assignee"
+            value={form.assignee}
+            onChange={(e) => onChange('assignee', e.target.value)}
             style={{ display: 'block', width: '100%' }}
           />
         </label>
         <label>
-          岗位
+          截止日期（可空）
           <input
-            data-testid="field-role"
-            value={form.role}
-            onChange={(e) => onChange('role', e.target.value)}
+            data-testid="field-dueDate"
+            value={form.dueDate}
+            onChange={(e) => onChange('dueDate', e.target.value)}
+            placeholder="YYYY-MM-DD"
             style={{ display: 'block', width: '100%' }}
           />
         </label>
         <label>
-          岗位知识引用
+          备注（可空）
           <input
-            data-testid="field-knowledgeRef"
-            value={form.knowledgeRef}
-            onChange={(e) => onChange('knowledgeRef', e.target.value)}
+            data-testid="field-note"
+            value={form.note}
+            onChange={(e) => onChange('note', e.target.value)}
             style={{ display: 'block', width: '100%' }}
           />
         </label>
         <button type="submit" data-testid="submit-draft" disabled={submitting}>
-          {submitting ? '提交中…' : '创建草稿'}
+          {submitting ? '提交中…' : '创建任务'}
         </button>
         {submitError !== null ? (
           <p data-testid="submit-error" style={{ color: '#c00', margin: 0 }}>
@@ -197,19 +252,22 @@ export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactEle
       ) : null}
       {state.kind === 'ready' ? (
         <ul data-testid="task-route-list" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-          {items.length === 0 ? <li data-testid="empty">暂无任务路由</li> : null}
+          {items.length === 0 ? <li data-testid="empty">暂无文档任务（任务由本页创建）</li> : null}
           {items.map((item) => (
             <li
               key={item.id}
               data-testid={`task-route-item-${item.id}`}
               style={{ border: '1px solid #ddd', borderRadius: 6, padding: 12, marginBottom: 8 }}
             >
-              <strong>{item.title}</strong>
+              <strong>{item.caption || item.fileId}</strong>
               <div style={{ color: '#555', fontSize: 13 }}>
-                路由 {item.routeName} · 岗位 {item.role} · 知识 {item.knowledgeRef}
+                类型 {TASK_TYPE_LABELS[item.taskType] ?? item.taskType} · 指派 {item.assignee}
+                {item.dueDate ? ` · 截止 ${item.dueDate}` : ''}
               </div>
               <div style={{ fontSize: 12, color: '#888' }}>
-                状态 {item.status} · 受控输出 {item.controlledOutput ? '是' : '否'} · 更新 {item.updatedAt}
+                状态 {item.status} · 文档 {item.fileId}
+                {item.note ? ` · 备注 ${item.note}` : ''}
+                {item.updatedAt ? ` · 更新 ${item.updatedAt}` : ''}
               </div>
             </li>
           ))}
@@ -220,3 +278,63 @@ export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactEle
 }
 
 export default DocumentTaskRoute;
+
+// ── 真服务接线（GET page/documentTaskRoute + POST page/documentTaskRoute/draft）──
+export interface HttpDocumentTaskRouteApiOptions {
+  baseUrl: string;
+  fetchImpl?: typeof fetch;
+}
+
+export function createHttpDocumentTaskRouteApi(
+  options: HttpDocumentTaskRouteApiOptions,
+): DocumentTaskRouteApi {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const baseUrl = options.baseUrl.replace(/\/+$/, '');
+
+  async function call(path: string, init?: RequestInit): Promise<unknown> {
+    let res: Response;
+    try { res = await fetchImpl(`${baseUrl}${path}`, init); }
+    catch (err) { throw new Error(`网络请求失败：${err instanceof Error ? err.message : String(err)}`); }
+    let body: unknown;
+    try { body = await res.json(); } catch { throw new Error('响应不是合法 JSON'); }
+    const o = (body ?? {}) as Record<string, unknown>;
+    if (typeof o.code === 'number') {
+      if (o.code !== 0) throw new Error(String(o.message ?? `业务错误码 ${o.code}`));
+      return o.data;
+    }
+    if (!res.ok) throw new Error(String(o.message ?? `服务端错误：HTTP ${res.status}`));
+    return body;
+  }
+
+  const toItem = (r: Record<string, unknown>): DocumentTaskRouteItem => ({
+    id: String(r.id ?? r.taskId ?? ''),
+    fileId: String(r.fileId ?? ''),
+    caption: String(r.caption ?? ''),
+    taskType: (String(r.taskType ?? 'review') as DocumentTaskRouteItem['taskType']),
+    assignee: String(r.assignee ?? ''),
+    dueDate: r.dueDate == null ? null : String(r.dueDate),
+    note: String(r.note ?? ''),
+    status: (String(r.status ?? 'open') as DocumentTaskRouteItem['status']),
+    updatedAt: r.updatedAt == null ? null : String(r.updatedAt),
+  });
+
+  return {
+    async list(): Promise<DocumentTaskRouteItem[]> {
+      const data = await call('/api/tnet/page/documentTaskRoute') as Record<string, unknown>;
+      const raw = Array.isArray(data.items) ? data.items as Array<Record<string, unknown>> : [];
+      return raw.map(toItem);
+    },
+    async createDraft(input: DocumentTaskDraftInput): Promise<DocumentTaskRouteItem> {
+      const validation = validateDraftForm({
+        fileId: input.fileId, taskType: input.taskType, assignee: input.assignee,
+        dueDate: input.dueDate ?? '', note: input.note ?? '',
+      });
+      if (!validation.ok) throw new Error(validation.message);
+      const data = await call('/api/tnet/page/documentTaskRoute/draft', {
+        method: 'POST', headers: { 'content-type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(validation.value),
+      }) as Record<string, unknown>;
+      return toItem(data);
+    },
+  };
+}

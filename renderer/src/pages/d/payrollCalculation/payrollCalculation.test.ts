@@ -1,85 +1,96 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  computeNetPay,
+  computeLineNet,
   summarize,
   validatePeriod,
-  type PayrollAdjustRecord,
+  type CalculateInput,
   type PayrollCalculationApi,
+  type PayrollLine,
+  type PayrollRunResult,
 } from './payrollCalculation.js';
 
-function makeRecord(overrides: Partial<PayrollAdjustRecord> = {}): PayrollAdjustRecord {
+/**
+ * 2026-12-02 契约变更（接线台账 §6.4）：计算动作 = 生成工资单（run）。
+ * 入参改为 {period, departmentCode?, adjustments[], allowancePerPerson, deductionPerPerson}，
+ * 返回全员明细行（lines）；老库无税率表（_noLegacyTaxSource）。
+ */
+
+function makeLine(overrides: Partial<PayrollLine> = {}): PayrollLine {
   return {
-    id: 'r1',
-    employeeId: 'e1',
-    employeeName: '张三',
-    period: '2024-01',
-    baseSalary: 10000,
-    bonus: 2000,
-    deduction: 500,
-    netPay: 11500,
-    status: 'draft',
-    updatedAt: '2024-01-31T00:00:00.000Z',
+    employeeCode: 'E001', employeeName: '张三', departmentCode: '007', position: '挤压工',
+    baseWages: 8000, allowance: 500, adjustment: 0, deduction: 300, grossPay: 8500, netPay: 8200,
     ...overrides,
   };
 }
 
-function makeApi(records: PayrollAdjustRecord[]): PayrollCalculationApi {
+function makeRun(overrides: Partial<PayrollRunResult> = {}): PayrollRunResult {
   return {
-    listAdjustments: vi.fn(async () => records),
-    calculate: vi.fn(async (_period: string, input: PayrollAdjustRecord[]) =>
-      input.map((r) => ({ ...r, netPay: computeNetPay(r), status: 'confirmed' as const })),
-    ),
+    runId: 'PR-2026-11-ALL', period: '2026-11', departmentCode: null,
+    employeeCount: 2, totalGross: 17000, totalNet: 16400, status: 'calculated',
+    noLegacyTaxSource: true, lines: [makeLine(), makeLine({ employeeCode: 'E002', netPay: 8200 })],
+    ...overrides,
+  };
+}
+
+const input: CalculateInput = {
+  period: '2026-11', allowancePerPerson: 500, deductionPerPerson: 300,
+  adjustments: [{ employeeCode: 'E001', amount: 200, reason: '加班' }],
+};
+
+function makeApi(impl?: (i: CalculateInput) => Promise<PayrollRunResult>): PayrollCalculationApi {
+  return {
+    listAdjustments: vi.fn(async () => []),
+    calculate: vi.fn(impl ?? (async () => makeRun())),
   };
 }
 
 describe('validatePeriod', () => {
-  it('accepts valid YYYY-MM period', () => {
-    expect(validatePeriod('2024-01')).toBeNull();
-    expect(validatePeriod('2023-12')).toBeNull();
+  it('接受合法期间（含首尾空格）', () => {
+    expect(validatePeriod('2026-11')).toBeNull();
+    expect(validatePeriod(' 2026-11 ')).toBeNull();
   });
 
-  it('rejects invalid period formats', () => {
-    expect(validatePeriod('2024-13')?.code).toBe('INVALID_PERIOD');
-    expect(validatePeriod('2024-1')?.code).toBe('INVALID_PERIOD');
+  it('拒绝非法期间', () => {
+    expect(validatePeriod('2026-13')?.code).toBe('INVALID_PERIOD');
+    expect(validatePeriod('2026/11')?.code).toBe('INVALID_PERIOD');
     expect(validatePeriod('')?.code).toBe('INVALID_PERIOD');
   });
 });
 
-describe('computeNetPay and summarize', () => {
-  it('computes net pay with rounding', () => {
-    expect(computeNetPay(makeRecord())).toBe(11500);
-    expect(computeNetPay(makeRecord({ baseSalary: 100.005, bonus: 0, deduction: 0 }))).toBe(100.01);
+describe('computeLineNet 与 summarize', () => {
+  it('实发 = 应发 − 扣款（两位小数）', () => {
+    expect(computeLineNet(makeLine({ grossPay: 8500, deduction: 300 }))).toBe(8200);
+    // 两位小数口径：100.004 → 100.00（不因浮点误差进位）
+    expect(computeLineNet(makeLine({ grossPay: 100.004, deduction: 0 }))).toBe(100);
   });
 
-  it('summarizes selected records', () => {
-    const summary = summarize([makeRecord(), makeRecord({ id: 'r2', bonus: 0, deduction: 0 })]);
-    expect(summary.count).toBe(2);
-    expect(summary.totalNetPay).toBe(21500);
+  it('合计按明细行汇总', () => {
+    const s = summarize([makeLine(), makeLine({ employeeCode: 'E002' })]);
+    expect(s.count).toBe(2);
+    expect(s.totalGross).toBe(17000);
+    expect(s.totalNet).toBe(16400);
   });
 });
 
-describe('PayrollCalculationApi contract', () => {
-  it('lists adjustments for a period', async () => {
-    const api = makeApi([makeRecord()]);
-    const list = await api.listAdjustments('2024-01');
-    expect(list).toHaveLength(1);
-    expect(list[0]?.employeeName).toBe('张三');
+describe('PayrollCalculationApi 契约', () => {
+  it('正常路径：calculate 生成工资单（含 runId 与明细行）', async () => {
+    const api = makeApi();
+    const run = await api.calculate(input);
+    expect(run.runId).toBe('PR-2026-11-ALL');
+    expect(run.employeeCount).toBe(2);
+    expect(run.lines).toHaveLength(2);
+    expect(run.noLegacyTaxSource).toBe(true);
+    expect(api.calculate).toHaveBeenCalledWith(input);
   });
 
-  it('rejects invalid period before calling api', async () => {
-    const api = makeApi([makeRecord()]);
-    const err = validatePeriod('bad');
-    expect(err?.code).toBe('INVALID_PERIOD');
-    expect(api.listAdjustments).not.toHaveBeenCalled();
+  it('参数非法：期间格式错误时不调用接口', async () => {
+    const api = makeApi();
+    expect(validatePeriod('bad')?.code).toBe('INVALID_PERIOD');
+    expect(api.calculate).not.toHaveBeenCalled();
   });
 
-  it('is idempotent for duplicate calculate submissions', async () => {
-    const api = makeApi([makeRecord()]);
-    const input = [makeRecord()];
-    const first = await api.calculate('2024-01', input);
-    const second = await api.calculate('2024-01', input);
-    expect(first).toEqual(second);
-    expect(first[0]?.status).toBe('confirmed');
-    expect(api.calculate).toHaveBeenCalledTimes(2);
+  it('重复提交：同一期间二次计算由服务端 409 兜底（客户端保持幂等语义）', async () => {
+    const api = makeApi(async () => { throw new Error('工资单 PR-2026-11-ALL 已存在'); });
+    await expect(api.calculate(input)).rejects.toThrow('已存在');
   });
 });

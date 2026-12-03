@@ -1,16 +1,29 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+/**
+ * D.page.payrollSettlement —— 工资发布与清偿
+ *
+ * 2026-12-02 以老库为准改造（接线台账 §6.2）：
+ *   服务端 `GET page/payrollSettlement` 返回**工资单（run）级**记录
+ *   （runId/period/departmentCode/employeeCount/totalGross/totalNet/status/calculatedAt/lineCount），
+ *   没有"逐人结算行"；服务端 publish/settle 也是**按单**流转（POST …/{runId}/publish|settle）。
+ *   原页面按"员工行 + 批量 ids"设计，与老库语义不符 → 改为按工资单展示；
+ *   逐人明细由另一条路由（page/payslipAppeal/payslips）展开，不混进本页。
+ *   批量按钮保留：内部对每个 runId 逐个调用，任一失败整体抛出（不静默吞掉）。
+ */
+
 export interface PayrollSettlementRow {
+  /** 工资单 id（= runId） */
   id: string;
-  employeeId: string;
-  employeeName: string;
+  runId: string;
   period: string;
-  grossAmount: number;
-  deductionAmount: number;
-  netAmount: number;
-  status: 'pending' | 'published' | 'settled';
-  publishedAt: string | null;
-  settledAt: string | null;
+  departmentCode: string | null;
+  employeeCount: number;
+  totalGross: number;
+  totalNet: number;
+  status: 'calculated' | 'published' | 'settled';
+  calculatedAt: string | null;
+  lineCount: number;
 }
 
 export interface PayrollSettlementApi {
@@ -61,25 +74,26 @@ export function validateTransition(
   for (const id of ids) {
     const row = map.get(id);
     if (!row) {
-      return { code: ERROR_CODES.INVALID_TRANSITION, message: `记录不存在: ${id}` };
+      return { code: ERROR_CODES.INVALID_TRANSITION, message: `工资单不存在: ${id}` };
     }
-    if (action === 'publish' && row.status !== 'pending') {
-      return { code: ERROR_CODES.INVALID_TRANSITION, message: `记录 ${id} 当前状态不可发布` };
+    // 服务端状态机：calculated --publish--> published --settle--> settled
+    if (action === 'publish' && row.status !== 'calculated') {
+      return { code: ERROR_CODES.INVALID_TRANSITION, message: `工资单 ${id} 当前 ${row.status}，不能发布（要求 calculated）` };
     }
     if (action === 'settle' && row.status !== 'published') {
-      return { code: ERROR_CODES.INVALID_TRANSITION, message: `记录 ${id} 当前状态不可清偿` };
+      return { code: ERROR_CODES.INVALID_TRANSITION, message: `工资单 ${id} 当前 ${row.status}，不能清偿（要求 published）` };
     }
   }
   return null;
 }
 
 function formatAmount(value: number): string {
-  return value.toFixed(2);
+  return Number.isFinite(value) ? value.toFixed(2) : '—';
 }
 
 export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.ReactElement {
   const { api, initialPeriod } = props;
-  const [period, setPeriod] = useState<string>(initialPeriod ?? '2024-01');
+  const [period, setPeriod] = useState<string>(initialPeriod ?? '');
   const [rows, setRows] = useState<PayrollSettlementRow[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState<PageError | null>(null);
@@ -88,15 +102,18 @@ export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.
 
   const load = useCallback(
     async (targetPeriod: string) => {
-      const periodError = validatePeriod(targetPeriod);
-      if (periodError) {
-        setError(periodError);
-        return;
+      // 周期可留空：服务端不传 period 即查全部（工资单由"工资计算"生成，老库无历史）
+      if (targetPeriod.trim() !== '') {
+        const periodError = validatePeriod(targetPeriod);
+        if (periodError) {
+          setError(periodError);
+          return;
+        }
       }
       setLoading(true);
       setError(null);
       try {
-        const data = await api.list(targetPeriod);
+        const data = await api.list(targetPeriod.trim());
         setRows(data);
         setSelected([]);
       } catch (e) {
@@ -149,12 +166,11 @@ export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.
   const totals = useMemo(() => {
     return rows.reduce(
       (acc, r) => {
-        acc.gross += r.grossAmount;
-        acc.deduction += r.deductionAmount;
-        acc.net += r.netAmount;
+        acc.gross += r.totalGross;
+        acc.net += r.totalNet;
         return acc;
       },
-      { gross: 0, deduction: 0, net: 0 },
+      { gross: 0, net: 0 },
     );
   }, [rows]);
 
@@ -169,7 +185,7 @@ export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.
               data-testid="period-input"
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
-              placeholder="YYYY-MM"
+              placeholder="YYYY-MM（留空=全部）"
             />
           </label>
           <button type="button" data-testid="reload-button" onClick={() => void load(period)} disabled={loading}>
@@ -204,14 +220,15 @@ export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.
         <thead>
           <tr>
             <th>选择</th>
-            <th>员工</th>
+            <th>工资单号</th>
             <th>周期</th>
-            <th>应发</th>
-            <th>扣款</th>
-            <th>实发</th>
+            <th>部门</th>
+            <th>人数</th>
+            <th>应发合计</th>
+            <th>实发合计</th>
             <th>状态</th>
-            <th>发布时间</th>
-            <th>清偿时间</th>
+            <th>生成时间</th>
+            <th>明细行</th>
           </tr>
         </thead>
         <tbody>
@@ -225,29 +242,29 @@ export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.
                   onChange={() => toggle(row.id)}
                 />
               </td>
-              <td>{row.employeeName}</td>
+              <td>{row.runId}</td>
               <td>{row.period}</td>
-              <td>{formatAmount(row.grossAmount)}</td>
-              <td>{formatAmount(row.deductionAmount)}</td>
-              <td>{formatAmount(row.netAmount)}</td>
+              <td>{row.departmentCode ?? '—'}</td>
+              <td>{row.employeeCount}</td>
+              <td>{formatAmount(row.totalGross)}</td>
+              <td>{formatAmount(row.totalNet)}</td>
               <td>{row.status}</td>
-              <td>{row.publishedAt ?? '-'}</td>
-              <td>{row.settledAt ?? '-'}</td>
+              <td>{row.calculatedAt ?? '—'}</td>
+              <td>{row.lineCount}</td>
             </tr>
           ))}
           {rows.length === 0 && !loading ? (
             <tr>
-              <td colSpan={9} data-testid="empty-row">
-                暂无工资记录
+              <td colSpan={10} data-testid="empty-row">
+                暂无工资单（工资单由「工资计算」生成，老库无历史工资单）
               </td>
             </tr>
           ) : null}
         </tbody>
         <tfoot>
           <tr>
-            <td colSpan={3}>合计</td>
+            <td colSpan={5}>合计</td>
             <td data-testid="total-gross">{formatAmount(totals.gross)}</td>
-            <td data-testid="total-deduction">{formatAmount(totals.deduction)}</td>
             <td data-testid="total-net">{formatAmount(totals.net)}</td>
             <td colSpan={3} />
           </tr>
@@ -258,3 +275,71 @@ export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.
 }
 
 export default PayrollSettlementPage;
+
+// ── 真服务接线（GET page/payrollSettlement + POST …/{runId}/publish|settle）──────
+// 服务端 publish/settle 是**按单**接口，这里把页面的批量选择展开成逐个调用。
+export interface HttpPayrollSettlementApiOptions {
+  baseUrl: string;
+  fetchImpl?: typeof fetch;
+}
+
+export function createHttpPayrollSettlementApi(
+  options: HttpPayrollSettlementApiOptions,
+): PayrollSettlementApi {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const baseUrl = options.baseUrl.replace(/\/+$/, '');
+
+  async function call(path: string, init?: RequestInit): Promise<unknown> {
+    let res: Response;
+    try { res = await fetchImpl(`${baseUrl}${path}`, init); }
+    catch (err) { throw new Error(`网络请求失败：${err instanceof Error ? err.message : String(err)}`); }
+    let body: unknown;
+    try { body = await res.json(); } catch { throw new Error('响应不是合法 JSON'); }
+    const o = (body ?? {}) as Record<string, unknown>;
+    if (typeof o.code === 'number') {
+      if (o.code !== 0) throw new Error(String(o.message ?? `业务错误码 ${o.code}`));
+      return o.data;
+    }
+    if (!res.ok) throw new Error(String(o.message ?? `服务端错误：HTTP ${res.status}`));
+    return body;
+  }
+
+  const toRow = (r: Record<string, unknown>): PayrollSettlementRow => ({
+    id: String(r.runId ?? r.id ?? ''),
+    runId: String(r.runId ?? r.id ?? ''),
+    period: String(r.period ?? ''),
+    departmentCode: r.departmentCode == null ? null : String(r.departmentCode),
+    employeeCount: typeof r.employeeCount === 'number' ? r.employeeCount : Number(r.employeeCount ?? 0),
+    totalGross: typeof r.totalGross === 'number' ? r.totalGross : Number(r.totalGross ?? 0),
+    totalNet: typeof r.totalNet === 'number' ? r.totalNet : Number(r.totalNet ?? 0),
+    status: String(r.status ?? 'calculated') as PayrollSettlementRow['status'],
+    calculatedAt: r.calculatedAt == null ? null : String(r.calculatedAt),
+    lineCount: typeof r.lineCount === 'number' ? r.lineCount : Number(r.lineCount ?? 0),
+  });
+
+  async function transition(action: 'publish' | 'settle', ids: string[]): Promise<string[]> {
+    const done: string[] = [];
+    for (const id of ids) {
+      const data = await call(`/api/tnet/page/payrollSettlement/${encodeURIComponent(id)}/${action}`, {
+        method: 'POST', headers: { 'content-type': 'application/json', Accept: 'application/json' }, body: '{}',
+      }) as Record<string, unknown>;
+      done.push(String(data.runId ?? id));
+    }
+    return done;
+  }
+
+  return {
+    async list(period: string): Promise<PayrollSettlementRow[]> {
+      const qs = period ? `?period=${encodeURIComponent(period)}&pageSize=200` : '?pageSize=200';
+      const data = await call(`/api/tnet/page/payrollSettlement${qs}`) as Record<string, unknown>;
+      const raw = Array.isArray(data.items) ? data.items as Array<Record<string, unknown>> : [];
+      return raw.map(toRow);
+    },
+    async publish(ids: string[]): Promise<{ published: string[] }> {
+      return { published: await transition('publish', ids) };
+    },
+    async settle(ids: string[]): Promise<{ settled: string[] }> {
+      return { settled: await transition('settle', ids) };
+    },
+  };
+}

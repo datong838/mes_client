@@ -135,19 +135,23 @@ export function createHttpOrderJourneyApi(
         throw new OrderJourneyError('SERVER_ERROR', '响应不是合法 JSON');
       }
 
-      if (!isApiEnvelope(payload)) {
-        throw new OrderJourneyError('SERVER_ERROR', '响应结构非法');
-      }
-      if (payload.code !== 0) {
+      // M4-映射 §8.5 实测：page 聚合层（/api/tnet/page/*）按设计**不套信封**，
+      // 直接返回原生对象（见 server.ts「page 层形状由 page 模块自证」）。
+      // 本页当初按 cmd 层信封写校验 → 接真服务必报"响应结构非法"。
+      // 兼容两种形状：无 code 字段视为成功信封的 data（加法式兼容，信封路径不变）。
+      const envelope: ApiEnvelope<unknown> = isApiEnvelope(payload)
+        ? payload
+        : { code: 0, message: '', data: payload };
+      if (envelope.code !== 0) {
         throw new OrderJourneyError(
           'SERVER_ERROR',
-          payload.message || `业务错误码 ${payload.code}`,
+          envelope.message || `业务错误码 ${envelope.code}`,
         );
       }
-      if (!isOrderJourneyResult(payload.data)) {
+      if (!isOrderJourneyResult(envelope.data)) {
         throw new OrderJourneyError('SERVER_ERROR', '响应数据非法');
       }
-      return payload.data;
+      return envelope.data;
     },
   };
 }

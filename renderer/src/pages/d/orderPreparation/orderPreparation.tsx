@@ -222,3 +222,57 @@ export function OrderPreparationPage(props: OrderPreparationProps): React.ReactE
 }
 
 export default OrderPreparationPage;
+
+// ── 真服务接线（M4-映射台账：page/orderPreparation/{batchId} 与 …/confirm）─────
+// 形状口径：page 聚合层不套信封（server.ts「page 层形状由 page 模块自证」），
+// 这里同样做加法式兼容——有 code 字段按信封解，没有就视为 data。
+export interface HttpOrderPreparationApiOptions {
+  baseUrl: string;
+  fetchImpl?: typeof fetch;
+}
+
+export function createHttpOrderPreparationApi(
+  options: HttpOrderPreparationApiOptions,
+): OrderPreparationApi {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const baseUrl = options.baseUrl.replace(/\/+$/, '');
+
+  async function call(url: string, init?: RequestInit): Promise<unknown> {
+    let res: Response;
+    try {
+      res = await fetchImpl(url, init);
+    } catch (err) {
+      throw new Error(`网络请求失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+    let body: unknown;
+    try { body = await res.json(); } catch { throw new Error('响应不是合法 JSON'); }
+    const o = (body ?? {}) as Record<string, unknown>;
+    if (typeof o.code === 'number') {
+      if (o.code !== 0) throw new Error(String(o.message ?? `业务错误码 ${o.code}`));
+      return o.data;
+    }
+    if (!res.ok) throw new Error(String(o.message ?? `服务端错误：HTTP ${res.status}`));
+    return body;
+  }
+
+  return {
+    async fetchBatchDetail(rawBatchId: string): Promise<BatchDetail> {
+      const batchId = validateBatchId(rawBatchId);
+      if (batchId) throw new Error(batchId.message);
+      const data = await call(`${baseUrl}/api/tnet/page/orderPreparation/${encodeURIComponent(rawBatchId.trim())}`);
+      if (!isBatchDetail(data)) throw new Error('响应数据非法');
+      return data;
+    },
+    async confirmPreparation(rawBatchId: string, idempotencyKey: string): Promise<BatchDetail> {
+      const batchId = validateBatchId(rawBatchId);
+      if (batchId) throw new Error(batchId.message);
+      const data = await call(`${baseUrl}/api/tnet/page/orderPreparation/${encodeURIComponent(rawBatchId.trim())}/confirm`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ idempotencyKey }),
+      });
+      if (!isBatchDetail(data)) throw new Error('响应数据非法');
+      return data;
+    },
+  };
+}

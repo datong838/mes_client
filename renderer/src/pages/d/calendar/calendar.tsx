@@ -163,7 +163,7 @@ interface CreateResponse {
   event: CalendarEvent;
 }
 
-const EVENTS_PATH = '/api/d/calendar/events';
+const EVENTS_PATH = '/api/tnet/calendar/events';
 
 function isCalendarError<T>(v: T | CalendarError): v is CalendarError {
   return v instanceof CalendarError;
@@ -253,6 +253,10 @@ export function CalendarPage(props: CalendarPageProps): JSX.Element {
     <div className="calendar-page" data-testid="calendar-page">
       <header className="calendar-header">
         <h1>材质与色质日历</h1>
+        <p style={{ fontSize: 12, color: '#666' }}>
+          数据口径：老库无日历/排程概念，事件为**自建新台账**（calendarEvent，不回写老库）；
+          同日同标题同材质去重（重复创建报 409）。
+        </p>
         <label>
           月份
           <input

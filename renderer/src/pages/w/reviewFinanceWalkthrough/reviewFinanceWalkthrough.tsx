@@ -73,6 +73,7 @@ export interface ReviewFinanceWalkthroughProps {
 export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): JSX.Element {
   const { api } = props;
   const [items, setItems] = useState<FinanceWalkthroughItem[]>([]);
+  const [summaryState, setSummaryState] = useState<FinanceWalkthroughSummary | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -83,6 +84,8 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
     try {
       const response = await api.fetchWalkthrough();
       setItems(response.items);
+      // 服务端给全量口径 summary（不随分页收窄）就用它；否则按当前 items 计算
+      setSummaryState(response.summary ?? null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'failed to load walkthrough');
     } finally {
@@ -94,7 +97,10 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
     void load();
   }, [load]);
 
-  const summary = useMemo<FinanceWalkthroughSummary>(() => computeSummary(items), [items]);
+  const summary = useMemo<FinanceWalkthroughSummary>(
+    () => summaryState ?? computeSummary(items),
+    [summaryState, items],
+  );
 
   const decide = useCallback(
     async (id: string, action: 'approve' | 'reject'): Promise<void> => {
@@ -131,11 +137,16 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
   return (
     <section className="review-finance-walkthrough" data-testid="review-finance-walkthrough">
       <header className="review-finance-walkthrough__header">
-        <h1>结算到费用报销 · 财务走查</h1>
+        <h1>资金流水审批（财务走查）</h1>
         <button type="button" onClick={() => void load()} disabled={loading}>
           刷新
         </button>
       </header>
+      <p style={{ fontSize: 12, color: '#666', margin: '0 0 8px' }}>
+        数据口径：hkhl 资金流水 1,601 条真实数据（列表取最近 200 条，汇总为全量口径）；
+        老库 auditState 全 '00' 且无字典，审批通过/驳回是**新能力**，记录在新台账
+        （financeWalkthroughDecision），不回写老库快照；摘要（detail）实测仅 34% 有值，空则显示「（无摘要）」。
+      </p>
 
       <div className="review-finance-walkthrough__summary" data-testid="summary">
         <span data-testid="summary-total">合计：{summary.totalAmount}</span>
@@ -200,3 +211,76 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
 }
 
 export default ReviewFinanceWalkthrough;
+
+// ── 真服务接线（T4，2026-12-02：GET page/financeWalkthrough + POST …/decision）──
+// 形状做「有 code 按信封、无 code 视为 data」加法兼容。
+export interface HttpReviewFinanceWalkthroughApiOptions {
+  baseUrl: string;
+  fetchImpl?: typeof fetch;
+}
+
+export function createHttpReviewFinanceWalkthroughApi(
+  options: HttpReviewFinanceWalkthroughApiOptions,
+): ReviewFinanceWalkthroughApi {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const baseUrl = options.baseUrl.replace(/\/+$/, '');
+
+  async function call(path: string, init?: RequestInit): Promise<unknown> {
+    let res: Response;
+    try { res = await fetchImpl(`${baseUrl}${path}`, init); }
+    catch (err) { throw new Error(`网络请求失败：${err instanceof Error ? err.message : String(err)}`); }
+    let body: unknown;
+    try { body = await res.json(); } catch { throw new Error('响应不是合法 JSON'); }
+    const o = (body ?? {}) as Record<string, unknown>;
+    if (typeof o.code === 'number') {
+      if (o.code !== 0) throw new Error(String(o.message ?? `业务错误码 ${o.code}`));
+      return o.data;
+    }
+    if (!res.ok) throw new Error(String(o.message ?? `服务端错误：HTTP ${res.status}`));
+    return body;
+  }
+
+  const toItem = (r: unknown): FinanceWalkthroughItem => {
+    const o = (r ?? {}) as Record<string, unknown>;
+    const status = String(o.status ?? 'pending');
+    return {
+      id: String(o.id ?? ''),
+      title: String(o.title ?? ''),
+      amount: typeof o.amount === 'number' ? o.amount : Number(o.amount ?? 0),
+      currency: String(o.currency ?? 'CNY'),
+      status: status === 'approved' || status === 'rejected' ? status : 'pending',
+      submittedBy: String(o.submittedBy ?? ''),
+      submittedAt: String(o.submittedAt ?? ''),
+    };
+  };
+
+  async function decide(id: string, decision: 'approved' | 'rejected'): Promise<FinanceWalkthroughItem> {
+    validateItemId(id);
+    const raw = await call(`/api/tnet/page/financeWalkthrough/${encodeURIComponent(id)}/decision`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ decision }),
+    });
+    return toItem(raw);
+  }
+
+  return {
+    async fetchWalkthrough(): Promise<FinanceWalkthroughResponse> {
+      const raw = await call('/api/tnet/page/financeWalkthrough?page=1&pageSize=200');
+      const o = (raw ?? {}) as { items?: unknown[]; summary?: Record<string, unknown> };
+      const items = Array.isArray(o.items) ? o.items.map(toItem) : [];
+      const s = o.summary;
+      const summary: FinanceWalkthroughSummary | undefined = s
+        ? {
+            totalAmount: Number(s.totalAmount ?? 0),
+            pendingCount: Number(s.pendingCount ?? 0),
+            approvedCount: Number(s.approvedCount ?? 0),
+            rejectedCount: Number(s.rejectedCount ?? 0),
+          }
+        : undefined;
+      return { items, summary: summary ?? computeSummary(items) };
+    },
+    approve: (id: string) => decide(id, 'approved'),
+    reject: (id: string) => decide(id, 'rejected'),
+  };
+}

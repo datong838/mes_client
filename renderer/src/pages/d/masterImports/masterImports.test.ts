@@ -1,101 +1,84 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  validateDraftInput,
+  parseRows,
   validateRetirementInput,
   type MasterImportApi,
-  type MasterImportRow,
+  type MasterImportDraftInput,
+  type MasterRetirementInput,
 } from './masterImports.js';
 
-function makeRow(overrides: Partial<MasterImportRow> = {}): MasterImportRow {
+/**
+ * 2026-12-02 契约变更（接线台账 §6.4）：服务端 draft 要 {type, rows[]}（rows 非空），
+ * retirement 要 {entityType, entityCode, reason}；页面按此改，旧 {masterType, source, rowCount} 移除。
+ */
+
+function makeApi(): MasterImportApi {
   return {
-    id: 'b1',
-    batchNo: 'BATCH-001',
-    masterType: 'department',
-    source: 'ERP',
-    rowCount: 10,
-    status: 'draft',
-    updatedAt: '2024-01-01T00:00:00.000Z',
-    ...overrides,
+    list: vi.fn(async () => []),
+    createDraft: vi.fn(async (input: MasterImportDraftInput) => ({
+      id: 'D1', batchNo: 'D1', masterType: input.type, source: 'temp_order',
+      rowCount: input.rows.length, status: 'draft' as const, updatedAt: null,
+    })),
+    applyRetirement: vi.fn(async (input: MasterRetirementInput) => ({
+      id: `${input.entityType}:${input.entityCode}`, batchNo: `${input.entityType}:${input.entityCode}`,
+      masterType: input.entityType, source: input.entityCode, rowCount: 0,
+      status: 'retired' as const, updatedAt: null,
+    })),
   };
 }
 
-function makeApi(seed: MasterImportRow[] = []): MasterImportApi {
-  const rows = [...seed];
-  return {
-    list: vi.fn(async () => rows.map((r) => ({ ...r }))),
-    createDraft: vi.fn(async (input) => {
-      const created = makeRow({
-        id: `b${rows.length + 1}`,
-        batchNo: `BATCH-${String(rows.length + 1).padStart(3, '0')}`,
-        masterType: input.masterType,
-        source: input.source,
-        rowCount: input.rowCount,
-        status: 'draft',
-      });
-      rows.push(created);
-      return { ...created };
-    }),
-    applyRetirement: vi.fn(async (input) => {
-      const idx = rows.findIndex((r) => r.id === input.id);
-      if (idx < 0) {
-        throw new Error('E_NOT_FOUND');
-      }
-      const updated: MasterImportRow = { ...rows[idx], status: 'retired' };
-      rows[idx] = updated;
-      return { ...updated };
-    }),
-  };
-}
-
-describe('masterImports validation', () => {
-  it('accepts valid draft input', () => {
-    expect(validateDraftInput({ masterType: 'department', source: 'ERP', rowCount: 5 })).toBeNull();
+describe('parseRows', () => {
+  it('正常路径：多行 JSON 解析为对象数组（忽略空行）', () => {
+    const r = parseRows('{"a":1}\n\n{"b":2}\n');
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.rows).toHaveLength(2);
   });
 
-  it('rejects invalid draft input', () => {
-    expect(validateDraftInput({ masterType: 'unknown', source: 'ERP', rowCount: 5 })).toBe('E_INVALID_MASTER_TYPE');
-    expect(validateDraftInput({ masterType: 'department', source: '  ', rowCount: 5 })).toBe('E_INVALID_SOURCE');
-    expect(validateDraftInput({ masterType: 'department', source: 'ERP', rowCount: 0 })).toBe('E_INVALID_ROW_COUNT');
+  it('参数非法：单行不是 JSON 对象 → E_INVALID_ROW_JSON', () => {
+    expect(parseRows('[1,2,3]')).toEqual({ ok: false, code: 'E_INVALID_ROW_JSON' });
+    expect(parseRows('not json')).toEqual({ ok: false, code: 'E_INVALID_ROW_JSON' });
   });
 
-  it('rejects invalid retirement input', () => {
-    expect(validateRetirementInput({ id: '', reason: 'valid reason' })).toBe('E_INVALID_ID');
-    expect(validateRetirementInput({ id: 'b1', reason: 'no' })).toBe('E_INVALID_REASON');
-    expect(validateRetirementInput({ id: 'b1', reason: 'valid reason' })).toBeNull();
+  it('参数非法：全空 → E_EMPTY_ROWS（服务端要求 rows 非空）', () => {
+    expect(parseRows('  \n \n')).toEqual({ ok: false, code: 'E_EMPTY_ROWS' });
   });
 });
 
-describe('masterImports api flow', () => {
-  it('lists, creates draft and applies retirement', async () => {
-    const api = makeApi([makeRow()]);
-    const initial = await api.list();
-    expect(initial).toHaveLength(1);
-
-    const created = await api.createDraft({ masterType: 'supplier', source: 'CSV', rowCount: 3 });
-    expect(created.masterType).toBe('supplier');
-    expect(created.status).toBe('draft');
-
-    const retired = await api.applyRetirement({ id: created.id, reason: 'duplicated batch' });
-    expect(retired.status).toBe('retired');
-
-    const after = await api.list();
-    expect(after).toHaveLength(2);
-    expect(after.find((r) => r.id === created.id)?.status).toBe('retired');
+describe('validateRetirementInput', () => {
+  it('正常路径：合法实体与原因通过', () => {
+    expect(validateRetirementInput({ entityType: 'device', entityCode: 'SB001', reason: '设备报废' })).toBeNull();
   });
 
-  it('rejects retirement for unknown batch', async () => {
+  it('参数非法：实体类型不在白名单', () => {
+    expect(validateRetirementInput({ entityType: 'order', entityCode: 'X', reason: '设备报废' })).toBe('E_INVALID_ENTITY_TYPE');
+  });
+
+  it('参数非法：空编码与过短原因', () => {
+    expect(validateRetirementInput({ entityType: 'device', entityCode: '  ', reason: '设备报废' })).toBe('E_INVALID_ENTITY_CODE');
+    expect(validateRetirementInput({ entityType: 'device', entityCode: 'SB001', reason: '坏' })).toBe('E_INVALID_REASON');
+  });
+});
+
+describe('MasterImportApi 契约', () => {
+  it('createDraft 按 {type, rows} 提交并返回草稿行', async () => {
     const api = makeApi();
-    await expect(api.applyRetirement({ id: 'missing', reason: 'valid reason' })).rejects.toThrow('E_NOT_FOUND');
+    const created = await api.createDraft({ type: 'order', rows: [{ a: 1 }, { b: 2 }] });
+    expect(created.status).toBe('draft');
+    expect(created.rowCount).toBe(2);
+    expect(api.createDraft).toHaveBeenCalledWith({ type: 'order', rows: [{ a: 1 }, { b: 2 }] });
   });
 
-  it('is idempotent for repeated retirement of same batch', async () => {
-    const api = makeApi([makeRow({ status: 'applied' })]);
-    const first = await api.applyRetirement({ id: 'b1', reason: 'policy change' });
-    const second = await api.applyRetirement({ id: 'b1', reason: 'policy change' });
-    expect(first.status).toBe('retired');
-    expect(second.status).toBe('retired');
-    expect(second.id).toBe(first.id);
-    const rows = await api.list();
-    expect(rows.filter((r) => r.id === 'b1')).toHaveLength(1);
+  it('applyRetirement 按 {entityType, entityCode, reason} 提交', async () => {
+    const api = makeApi();
+    const r = await api.applyRetirement({ entityType: 'mold', entityCode: 'MJ01', reason: '模具报废' });
+    expect(r.status).toBe('retired');
+    expect(r.id).toBe('mold:MJ01');
+  });
+
+  it('重复提交：同一实体退役由服务端 409 兜底', async () => {
+    const api = makeApi();
+    (api.applyRetirement as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('MJ01 已有退役申请'));
+    await expect(api.applyRetirement({ entityType: 'mold', entityCode: 'MJ01', reason: '模具报废' }))
+      .rejects.toThrow('已有退役申请');
   });
 });

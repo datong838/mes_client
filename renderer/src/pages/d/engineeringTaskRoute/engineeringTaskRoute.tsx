@@ -7,7 +7,8 @@ export interface EngineeringTaskRouteItem {
   productSpec: string;
   processMaterial: string;
   routeName: string;
-  status: 'draft' | 'released' | 'archived';
+  /** 老库 khddnr.zt 原值（实测值域 02/04/05/06），无字典，不猜业务含义 */
+  status: '02' | '04' | '05' | '06';
   updatedAt: string;
 }
 
@@ -43,10 +44,18 @@ export class EngineeringTaskRouteError extends Error {
 }
 
 const STATUS_VALUES: ReadonlyArray<EngineeringTaskRouteItem['status']> = [
-  'draft',
-  'released',
-  'archived',
+  '02',
+  '04',
+  '05',
+  '06',
 ];
+
+const STATUS_LABELS: Record<EngineeringTaskRouteItem['status'], string> = {
+  '02': '02（原值·无字典）',
+  '04': '04（原值·无字典）',
+  '05': '05（原值·无字典）',
+  '06': '06（原值·无字典）',
+};
 
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 200;
@@ -73,7 +82,6 @@ export function validateQuery(query: EngineeringTaskRouteQuery): EngineeringTask
     }
     normalized.status = query.status;
   }
-
   const page = query.page === undefined ? 1 : query.page;
   if (!Number.isInteger(page) || page < 1) {
     throw new EngineeringTaskRouteError('INVALID_QUERY', 'page must be a positive integer');
@@ -153,7 +161,7 @@ export async function fetchEngineeringTaskRoutes(
   const normalized = validateQuery(query);
   let raw: unknown;
   try {
-    raw = await client.get<unknown>('/api/d/page/engineeringTaskRoute', {
+    raw = await client.get<unknown>('/api/tnet/page/engineeringTaskRoute', {
       keyword: normalized.keyword,
       status: normalized.status,
       page: normalized.page,
@@ -167,11 +175,14 @@ export async function fetchEngineeringTaskRoutes(
 }
 
 export interface EngineeringTaskRoutePageProps {
-  client: ApiClientLike;
+  /** 不注入则用真服务客户端（baseUrl='' → 相对 /api，由 vite 代理/Electron 转发） */
+  client?: ApiClientLike;
 }
 
+const defaultClient: ApiClientLike = createHttpEngineeringTaskRouteClient({ baseUrl: '' });
+
 export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): JSX.Element {
-  const { client } = props;
+  const client = props.client ?? defaultClient;
   const [keyword, setKeyword] = useState<string>('');
   const [status, setStatus] = useState<EngineeringTaskRouteItem['status'] | ''>('');
   const [items, setItems] = useState<EngineeringTaskRouteItem[]>([]);
@@ -211,9 +222,7 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
   const statusOptions = useMemo(
     () => [
       { value: '', label: '全部状态' },
-      { value: 'draft', label: '草稿' },
-      { value: 'released', label: '已发布' },
-      { value: 'archived', label: '已归档' },
+      ...STATUS_VALUES.map((v) => ({ value: v, label: STATUS_LABELS[v] })),
     ],
     [],
   );
@@ -224,6 +233,11 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
         <h1>客户工程 / 产品规格 / 工艺用料</h1>
         <p className="engineering-task-route-page__subtitle">
           工程任务路线（TNET · page · engineeringTaskRoute）
+        </p>
+        <p className="engineering-task-route-page__note" style={{ fontSize: 12, color: '#666' }}>
+          数据口径：19,959 条订单行（khddnr）真实数据；路线缺 gyPath（仅 30%）时按产品代码+模号从
+          工艺路线表（produceRoadMap）重建工序链；状态为老库 zt 原值（02/04/05/06，无字典不猜义）；
+          「mz」为老库数值原值（疑似单重，无字典）；更新时间老库全空，显示为 —。
         </p>
       </header>
 
@@ -270,7 +284,7 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
               <th>任务号</th>
               <th>客户工程</th>
               <th>产品规格</th>
-              <th>工艺用料</th>
+              <th>mz（原值）</th>
               <th>路线</th>
               <th>状态</th>
               <th>更新时间</th>
@@ -290,7 +304,7 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
                   <td>{item.processMaterial}</td>
                   <td>{item.routeName}</td>
                   <td>{item.status}</td>
-                  <td>{item.updatedAt}</td>
+                  <td>{item.updatedAt || '—'}</td>
                 </tr>
               ))
             )}
@@ -303,3 +317,39 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
 }
 
 export default EngineeringTaskRoutePage;
+
+// ── 真服务接线（T4，2026-12-02：GET page/engineeringTaskRoute）──────────────
+// 页面只依赖 client.get(path, params)；形状做「有 code 按信封、无 code 视为 data」加法兼容。
+export interface HttpEngineeringTaskRouteClientOptions {
+  baseUrl: string;
+  fetchImpl?: typeof fetch;
+}
+
+export function createHttpEngineeringTaskRouteClient(
+  options: HttpEngineeringTaskRouteClientOptions,
+): ApiClientLike {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const baseUrl = options.baseUrl.replace(/\/+$/, '');
+
+  async function get<T>(path: string, params?: Record<string, unknown>): Promise<T> {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(params ?? {})) {
+      if (v !== undefined && v !== null && String(v).length > 0) qs.set(k, String(v));
+    }
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    let res: Response;
+    try { res = await fetchImpl(`${baseUrl}${path}${suffix}`); }
+    catch (err) { throw new Error(`网络请求失败：${err instanceof Error ? err.message : String(err)}`); }
+    let body: unknown;
+    try { body = await res.json(); } catch { throw new Error('响应不是合法 JSON'); }
+    const o = (body ?? {}) as Record<string, unknown>;
+    if (typeof o.code === 'number') {
+      if (o.code !== 0) throw new Error(String(o.message ?? `业务错误码 ${o.code}`));
+      return o.data as T;
+    }
+    if (!res.ok) throw new Error(String(o.message ?? `服务端错误：HTTP ${res.status}`));
+    return body as T;
+  }
+
+  return { get };
+}

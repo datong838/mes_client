@@ -18,6 +18,11 @@ export type PurchaseJourneyStatus =
   | 'quoted'
   | 'adopted'
   | 'ordered'
+  // 服务端 receiveStatus 实测三态：ordered / partial / delivered（按 slsh 与 cgsl 比对）。
+  // 页面原枚举是按设计稿写的发货态；真实数据没有"已发货"这一态，按真实值扩展，
+  // 不把 partial 硬映射成"已到货"（那是撒谎）。
+  | 'partial'
+  | 'delivered'
   | 'shipped'
   | 'arrived'
   | 'closed';
@@ -50,6 +55,8 @@ export const PURCHASE_JOURNEY_STATUS_LABELS: Record<PurchaseJourneyStatus, strin
   quoted: '已报价',
   adopted: '已采纳',
   ordered: '已下单',
+  partial: '部分到货',
+  delivered: '已到货',
   shipped: '已发货',
   arrived: '已到货',
   closed: '已关闭',
@@ -60,6 +67,8 @@ export const PURCHASE_JOURNEY_STATUS_ORDER: PurchaseJourneyStatus[] = [
   'quoted',
   'adopted',
   'ordered',
+  'partial',
+  'delivered',
   'shipped',
   'arrived',
   'closed',
@@ -304,3 +313,54 @@ export function PurchaseJourneyPage(props: PurchaseJourneyPageProps): React.Reac
 }
 
 export default PurchaseJourneyPage;
+
+// ── 真服务接线（M4-映射台账：GET /api/tnet/procurement/journeys）──────────────
+// 字段实测 1:1 对齐（supplierName/unit/quantity/status/expectedArrivalDate/actualArrivalDate
+// 服务端全有），无需字段映射；形状做「有 code 按信封、无 code 视为 data」加法兼容。
+export interface HttpPurchaseJourneyApiOptions {
+  baseUrl: string;
+  fetchImpl?: typeof fetch;
+}
+
+export function createHttpPurchaseJourneyApi(
+  options: HttpPurchaseJourneyApiOptions,
+): PurchaseJourneyApi {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const baseUrl = options.baseUrl.replace(/\/+$/, '');
+
+  return {
+    async list(rawQuery: PurchaseJourneyQuery): Promise<PurchaseJourneyListResponse> {
+      const query = validatePurchaseJourneyQuery(rawQuery);
+      const qs = new URLSearchParams({ page: String(query.page), pageSize: String(query.pageSize) });
+      if (query.status) qs.set('status', query.status);
+      if (query.keyword) qs.set('keyword', query.keyword);
+
+      let res: Response;
+      try {
+        res = await fetchImpl(`${baseUrl}/api/tnet/procurement/journeys?${qs.toString()}`, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+        });
+      } catch (err) {
+        throw new Error(`网络请求失败：${err instanceof Error ? err.message : String(err)}`);
+      }
+
+      let body: unknown;
+      try { body = await res.json(); } catch { throw new Error('响应不是合法 JSON'); }
+      const o = (body ?? {}) as Record<string, unknown>;
+      const payload = typeof o.code === 'number'
+        ? (o.code === 0 ? o.data : (() => { throw new Error(String(o.message ?? `业务错误码 ${o.code}`)); })())
+        : body;
+      if (!res.ok) throw new Error(String(o.message ?? `服务端错误：HTTP ${res.status}`));
+
+      const p = (payload ?? {}) as Record<string, unknown>;
+      if (!Array.isArray(p.items)) throw new Error('响应数据非法');
+      return {
+        items: p.items as PurchaseJourneyItem[],
+        total: typeof p.total === 'number' ? p.total : p.items.length,
+        page: typeof p.page === 'number' ? p.page : query.page,
+        pageSize: typeof p.pageSize === 'number' ? p.pageSize : query.pageSize,
+      };
+    },
+  };
+}

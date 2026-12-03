@@ -1,4 +1,22 @@
 import React from 'react';
+import { PurchaseJourneyPage, createHttpPurchaseJourneyApi } from './pages/d/purchaseJourney/purchaseJourney.js';
+import { FinanceTaskRoutePage, createHttpFinanceTaskRouteApi } from './pages/d/financeTaskRoute/financeTaskRoute.js';
+import { MasterImportsPage, createHttpMasterImportApi } from './pages/d/masterImports/masterImports.js';
+import { MaintenanceJourney, createHttpMaintenanceJourneyApi } from './pages/d/maintenanceJourney/maintenanceJourney.js';
+import { EquipmentTaskRoutePage, createHttpEquipmentTaskRouteApi } from './pages/d/equipmentTaskRoute/equipmentTaskRoute.js';
+import { QuantityUnitReviewPage, createHttpQuantityUnitReviewApi } from './pages/w/quantityUnitReview/quantityUnitReview.js';
+import { PayrollCalculationPage, createHttpPayrollCalculationApi } from './pages/d/payrollCalculation/payrollCalculation.js';
+import { PayrollSettlementPage, createHttpPayrollSettlementApi } from './pages/d/payrollSettlement/payrollSettlement.js';
+import { HedgeClosingPage, createHttpHedgeClosingApi } from './pages/d/hedgeClosing/hedgeClosing.js';
+import { DocumentTaskRoute, createHttpDocumentTaskRouteApi } from './pages/w/documentTaskRoute/documentTaskRoute.js';
+import { DocumentJourney, createHttpDocumentJourneyApi } from './pages/w/documentJourney/documentJourney.js';
+import { ProductVersionComparison, createHttpProductVersionComparisonApi } from './pages/d/productVersionComparison/productVersionComparison.js';
+import { ReviewRoleBrowse, createHttpReviewRoleBrowseApi } from './pages/w/reviewRoleBrowse/reviewRoleBrowse.js';
+import { EngineeringTaskRoutePage } from './pages/d/engineeringTaskRoute/engineeringTaskRoute.js';
+import { ReviewFinanceWalkthrough, createHttpReviewFinanceWalkthroughApi } from './pages/w/reviewFinanceWalkthrough/reviewFinanceWalkthrough.js';
+import { OrderOutcomePage } from './pages/d/orderOutcome/orderOutcome.js';
+import { OrderBatchPlanningPage } from './pages/d/orderBatchPlanning/orderBatchPlanning.js';
+import { CalendarPage } from './pages/d/calendar/calendar.js';
 
 export interface RouteDefinition {
   path: string;
@@ -45,6 +63,14 @@ function WorkbenchRoute(): React.ReactElement {
       </header>
       <main className="workbench__body" data-testid="workbench-body">
         <p className="workbench__placeholder">Select a module to begin.</p>
+        <ul className="workbench__links" data-testid="workbench-links">
+          {WORKBENCH_LINKS.map((l) => (
+            <li key={l.path}>
+              <a href={`#${l.path}`}>{l.label}</a>
+              <span className="workbench__note"> — {l.note}</span>
+            </li>
+          ))}
+        </ul>
       </main>
     </section>
   );
@@ -62,10 +88,228 @@ function NotFoundRoute({ path }: { path: string }): React.ReactElement {
 /**
  * Route table for the renderer shell. The #workbench route is the default
  * landing surface for the desktop application.
+ *
+ * 2026-12-02：已接通的业务页正式挂载（经真服务验证的 6 页里，5 页只需注入 api；
+ * orderPreparation 需要批次入参，等入口表单后再挂）。baseUrl 传空串 → 走相对路径
+ * `/api/tnet/*`，由 vite 代理（开发）或 Electron 主进程（生产）转发给后端。
+ * 同日：六·规格改造的 9 页里，masterImports 已在首批挂载，其余 8 页一并挂入。
  */
+const httpApis = {
+  purchaseJourney: createHttpPurchaseJourneyApi({ baseUrl: '' }),
+  financeTaskRoute: createHttpFinanceTaskRouteApi({ baseUrl: '' }),
+  masterImports: createHttpMasterImportApi({ baseUrl: '' }),
+  maintenanceJourney: createHttpMaintenanceJourneyApi({ baseUrl: '' }),
+  equipmentTaskRoute: createHttpEquipmentTaskRouteApi({ baseUrl: '' }),
+  quantityUnitReview: createHttpQuantityUnitReviewApi({ baseUrl: '' }),
+  payrollCalculation: createHttpPayrollCalculationApi({ baseUrl: '' }),
+  payrollSettlement: createHttpPayrollSettlementApi({ baseUrl: '' }),
+  hedgeClosing: createHttpHedgeClosingApi({ baseUrl: '' }),
+  documentTaskRoute: createHttpDocumentTaskRouteApi({ baseUrl: '' }),
+  documentJourney: createHttpDocumentJourneyApi({ baseUrl: '' }),
+  productVersionComparison: createHttpProductVersionComparisonApi({ baseUrl: '' }),
+  reviewRoleBrowse: createHttpReviewRoleBrowseApi({ baseUrl: '' }),
+  reviewFinanceWalkthrough: createHttpReviewFinanceWalkthroughApi({ baseUrl: '' }),
+};
+
+function PageShell({ title, children }: { title: string; children: React.ReactNode }): React.ReactElement {
+  return (
+    <section className="page-shell" data-testid="page-shell">
+      <nav className="page-shell__nav">
+        <a href="#workbench">← 工作台</a>
+        <span className="page-shell__title">{title}</span>
+      </nav>
+      {children}
+    </section>
+  );
+}
+
 export const routes: ReadonlyArray<RouteDefinition> = [
   { path: '/', title: 'Workbench', render: () => <WorkbenchRoute /> },
   { path: '/workbench', title: 'Workbench', render: () => <WorkbenchRoute /> },
+  {
+    path: '/purchase/journeys',
+    title: '采购到货跟进',
+    render: () => (
+      <PageShell title="采购到货跟进">
+        <PurchaseJourneyPage api={httpApis.purchaseJourney} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/finance/task-route',
+    title: '资金收付任务',
+    render: () => (
+      <PageShell title="资金收付任务">
+        <FinanceTaskRoutePage api={httpApis.financeTaskRoute} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/master/imports',
+    title: '主数据导入',
+    render: () => (
+      <PageShell title="主数据导入">
+        <MasterImportsPage api={httpApis.masterImports} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/equipment/maintenance-journey',
+    title: '设备保养旅程',
+    render: () => (
+      <PageShell title="设备保养旅程">
+        <MaintenanceJourney api={httpApis.maintenanceJourney} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/equipment/task-route',
+    title: '设备任务路线',
+    render: () => (
+      <PageShell title="设备任务路线">
+        <EquipmentTaskRoutePage api={httpApis.equipmentTaskRoute} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/quality/quantity-unit-review',
+    title: '数量单位核对',
+    render: () => (
+      <PageShell title="数量单位核对">
+        <QuantityUnitReviewPage api={httpApis.quantityUnitReview} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/finance/payroll-calculation',
+    title: '薪资计算',
+    render: () => (
+      <PageShell title="薪资计算">
+        <PayrollCalculationPage api={httpApis.payrollCalculation} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/finance/payroll-settlement',
+    title: '工资结算',
+    render: () => (
+      <PageShell title="工资结算">
+        <PayrollSettlementPage api={httpApis.payrollSettlement} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/finance/hedge-closing',
+    title: '锁价平仓',
+    render: () => (
+      <PageShell title="锁价平仓">
+        <HedgeClosingPage api={httpApis.hedgeClosing} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/documents/task-route',
+    title: '文档任务派发',
+    render: () => (
+      <PageShell title="文档任务派发">
+        <DocumentTaskRoute api={httpApis.documentTaskRoute} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/documents/journey',
+    title: '文档旅程',
+    render: () => (
+      <PageShell title="文档旅程">
+        <DocumentJourney api={httpApis.documentJourney} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/master/version-comparison',
+    title: '产品版本对照',
+    render: () => (
+      <PageShell title="产品版本对照">
+        <ProductVersionComparison api={httpApis.productVersionComparison} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/system/role-browse',
+    title: '用户与权限浏览',
+    render: () => (
+      <PageShell title="用户与权限浏览">
+        <ReviewRoleBrowse api={httpApis.reviewRoleBrowse} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/engineering/task-route',
+    title: '工程任务路线',
+    render: () => (
+      <PageShell title="工程任务路线">
+        <EngineeringTaskRoutePage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/finance/review-walkthrough',
+    title: '资金流水审批',
+    render: () => (
+      <PageShell title="资金流水审批">
+        <ReviewFinanceWalkthrough api={httpApis.reviewFinanceWalkthrough} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/order/outcome',
+    title: '订单交付结果',
+    render: () => (
+      <PageShell title="订单交付结果">
+        <OrderOutcomePage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/order/batch-planning',
+    title: '订单分批排产',
+    render: () => (
+      <PageShell title="订单分批排产">
+        <OrderBatchPlanningPage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/planning/calendar',
+    title: '生产日历',
+    render: () => (
+      <PageShell title="生产日历">
+        <CalendarPage />
+      </PageShell>
+    ),
+  },
+];
+
+/** 工作台可点入口（与 routes 里的业务页一一对应）。 */
+export const WORKBENCH_LINKS: ReadonlyArray<{ path: string; label: string; note: string }> = [
+  { path: '/purchase/journeys', label: '采购到货跟进', note: '4,069 单真实数据' },
+  { path: '/finance/task-route', label: '资金收付任务', note: '1,601 单真实数据' },
+  { path: '/master/imports', label: '主数据导入', note: '4 个暂存批次' },
+  { path: '/equipment/maintenance-journey', label: '设备保养旅程', note: '空态（业务未开始）' },
+  { path: '/equipment/task-route', label: '设备任务路线', note: '空态（业务未开始）' },
+  { path: '/quality/quantity-unit-review', label: '数量单位核对', note: '缺件按 perBoxCount 核对' },
+  { path: '/finance/payroll-calculation', label: '薪资计算', note: '按期间+部门计算，生成工资单' },
+  { path: '/finance/payroll-settlement', label: '工资结算', note: '工资单发布/清偿（PR-2026-11 已验证）' },
+  { path: '/finance/hedge-closing', label: '锁价平仓', note: '铝价快照+平仓登记（写通道已验证）' },
+  { path: '/documents/task-route', label: '文档任务派发', note: '按文档建任务（写通道已验证）' },
+  { path: '/documents/journey', label: '文档旅程', note: '版本链+任务列表' },
+  { path: '/master/version-comparison', label: '产品版本对照', note: '模号摊平+工艺参数对照' },
+  { path: '/system/role-browse', label: '用户与权限浏览', note: '435 个操作员，权限名无字典' },
+  { path: '/engineering/task-route', label: '工程任务路线', note: '19,959 订单行真实数据' },
+  { path: '/finance/review-walkthrough', label: '资金流水审批', note: 'hkhl 1,601，审批为新能力' },
+  { path: '/order/outcome', label: '订单交付结果', note: '交付状态按发货数推导，客户名仅代号' },
+  { path: '/order/batch-planning', label: '订单分批排产', note: '数量×交期真实数据，优先级无概念' },
+  { path: '/planning/calendar', label: '生产日历', note: '自建事件台账（新能力）' },
 ];
 
 /**

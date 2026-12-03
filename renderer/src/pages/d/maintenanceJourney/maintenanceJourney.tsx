@@ -174,3 +174,62 @@ export function MaintenanceJourney({ api }: MaintenanceJourneyProps): React.Reac
 }
 
 export default MaintenanceJourney;
+
+// ── 真服务接线（M4-映射台账：GET equipment/maintenance-journeys + POST …/accept）──
+// 服务端 item 是 {id, ...doc}（doc 由接单接口写入）；字段名与页面不同、语义相同，做机械归一：
+//   assetId ← sbbh（设备编号）、assetName ← sbmc、assignee ← assignedTo
+//   scheduledAt ← 无来源（null），note ← note
+// 空态说明：items 来自业务 kind equipmentMaintenanceTask，测试库暂无业务数据 → 初始为空是诚实结果。
+export interface HttpMaintenanceJourneyApiOptions {
+  baseUrl: string;
+  fetchImpl?: typeof fetch;
+}
+
+export function createHttpMaintenanceJourneyApi(
+  options: HttpMaintenanceJourneyApiOptions,
+): MaintenanceJourneyApi {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const baseUrl = options.baseUrl.replace(/\/+$/, '');
+
+  async function call(path: string, init?: RequestInit): Promise<unknown> {
+    let res: Response;
+    try { res = await fetchImpl(`${baseUrl}${path}`, init); }
+    catch (err) { throw new Error(`网络请求失败：${err instanceof Error ? err.message : String(err)}`); }
+    let body: unknown;
+    try { body = await res.json(); } catch { throw new Error('响应不是合法 JSON'); }
+    const o = (body ?? {}) as Record<string, unknown>;
+    if (typeof o.code === 'number') {
+      if (o.code !== 0) throw new Error(String(o.message ?? `业务错误码 ${o.code}`));
+      return o.data;
+    }
+    if (!res.ok) throw new Error(String(o.message ?? `服务端错误：HTTP ${res.status}`));
+    return body;
+  }
+
+  const toAssignment = (r: Record<string, unknown>): MaintenanceAssignment => ({
+    id: String(r.id ?? ''),
+    assetId: String(r.sbbh ?? ''),
+    assetName: String(r.sbmc ?? ''),
+    assignee: String(r.assignedTo ?? r.assignee ?? ''),
+    status: String(r.status ?? 'pending') as MaintenanceAssignment['status'],
+    // 服务端没有排程时间字段；不拿创建时间冒充计划时间
+    scheduledAt: r.scheduledAt == null ? '' : String(r.scheduledAt),
+    note: r.note == null ? undefined : String(r.note),
+  });
+
+  return {
+    async listAssignments(): Promise<MaintenanceAssignment[]> {
+      const data = await call('/api/tnet/equipment/maintenance-journeys') as Record<string, unknown>;
+      const raw = Array.isArray(data.items) ? data.items as Array<Record<string, unknown>> : [];
+      return raw.map(toAssignment);
+    },
+    async acceptAssignment(rawId: string): Promise<MaintenanceAssignment> {
+      const id = String(rawId ?? '').trim();
+      if (!id) throw new Error('assignmentId 不能为空');
+      const data = await call(`/api/tnet/equipment/maintenance-assignments/${encodeURIComponent(id)}/accept`, {
+        method: 'POST', headers: { 'content-type': 'application/json', Accept: 'application/json' }, body: '{}',
+      }) as Record<string, unknown>;
+      return toAssignment(data);
+    },
+  };
+}
