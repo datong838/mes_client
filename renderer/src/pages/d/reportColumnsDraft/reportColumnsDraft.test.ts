@@ -1,119 +1,62 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
-  validateReportCode,
+  REPORT_COLUMNS_ENDPOINT,
+  REPORT_TABS,
+  labeledCount,
   sortColumns,
-  visibleColumns,
-  ERROR_CODES,
-  REPORT_COLUMNS_DRAFT_ENDPOINT,
   type HttpClient,
   type ReportColumn,
-  type ReportColumnsDraftResponse,
 } from './reportColumnsDraft.js';
 
-function makeColumns(): ReportColumn[] {
-  return [
-    { key: 'b', title: 'B列', dataType: 'number', width: 120, visible: true, order: 2 },
-    { key: 'a', title: 'A列', dataType: 'string', width: 100, visible: true, order: 1 },
-    { key: 'c', title: 'C列', dataType: 'date', visible: false, order: 3 },
-  ];
-}
-
-function makeResponse(): ReportColumnsDraftResponse {
+function col(over: Partial<ReportColumn> = {}): ReportColumn {
   return {
-    draftId: 'draft-001',
-    reportCode: 'PROD_DAILY',
-    reportName: '生产日报',
-    columns: makeColumns(),
-    updatedAt: '2024-05-01T08:00:00Z',
+    id: over.column ?? 'c1',
+    column: over.column ?? 'c1',
+    order: over.order ?? 1,
+    visible: true,
+    label: '',
+    desc: '',
+    sample: '',
+    ...over,
   };
 }
 
-function makeClient(response: ReportColumnsDraftResponse): HttpClient {
-  return {
-    get: vi.fn(async () => response),
-    post: vi.fn(async () => response),
-  } as unknown as HttpClient;
-}
-
-describe('validateReportCode', () => {
-  it('正常路径：合法 reportCode 通过校验', () => {
-    expect(validateReportCode('PROD_DAILY')).toEqual({ ok: true });
-    expect(validateReportCode('  PROD_DAILY  ')).toEqual({ ok: true });
+describe('字段清单基础逻辑', () => {
+  it('按 order 升序排序，不改原数组', () => {
+    const src = [col({ column: 'c3', order: 3 }), col({ column: 'c1', order: 1 })];
+    const sorted = sortColumns(src);
+    expect(sorted.map((c) => c.column)).toEqual(['c1', 'c3']);
+    expect(src[0].column).toBe('c3');
   });
 
-  it('参数非法：空串、非字符串、超长、含非法字符均被拒绝', () => {
-    expect(validateReportCode('').ok).toBe(false);
-    expect(validateReportCode('   ').ok).toBe(false);
-    expect(validateReportCode(123).ok).toBe(false);
-    expect(validateReportCode(null).ok).toBe(false);
-    expect(validateReportCode('a'.repeat(65)).ok).toBe(false);
-    const bad = validateReportCode('PROD-DAILY!');
-    expect(bad.ok).toBe(false);
-    expect(bad.code).toBe(ERROR_CODES.INVALID_REPORT_CODE);
+  it('有中文含义的列数只数 label 非空 —— 这是字典覆盖度，不是列数', () => {
+    const list = [
+      col({ column: 'a', label: '交期' }),
+      col({ column: 'b', label: '' }),
+      col({ column: 'c', label: '数量' }),
+    ];
+    expect(labeledCount(list)).toBe(2);
+    expect(list.length).toBe(3);
   });
 
-  it('重复提交：同一合法值多次校验结果稳定一致', () => {
-    const first = validateReportCode('PROD_DAILY');
-    const second = validateReportCode('PROD_DAILY');
-    expect(first).toEqual(second);
-    expect(first.ok).toBe(true);
-  });
-});
-
-describe('sortColumns / visibleColumns', () => {
-  it('正常路径：按 order 升序排序', () => {
-    const sorted = sortColumns(makeColumns());
-    expect(sorted.map((c) => c.key)).toEqual(['a', 'b', 'c']);
+  it('三张表的 reportId 与老库表名对应关系固定', () => {
+    expect(REPORT_TABS.map((t) => t.id)).toEqual(['default', 'purchase', 'production']);
+    expect(REPORT_TABS.find((t) => t.id === 'purchase')?.table).toBe('cljhcgdml');
+    expect(REPORT_TABS.find((t) => t.id === 'production')?.table).toBe('produceFinishDetails');
   });
 
-  it('参数非法：空数组返回空数组', () => {
-    expect(sortColumns([])).toEqual([]);
-    expect(visibleColumns([])).toEqual([]);
-  });
+  it('请求走 /api/tnet/page/reportColumnsDraft?reportId=...', async () => {
+    const calls: Array<Record<string, unknown> | undefined> = [];
+    const client = {
+      get: vi.fn(async (_path: string, query?: Record<string, string | number | boolean>) => {
+        calls.push(query);
+        return { reportId: 'purchase', table: 'cljhcgdml', items: [], total: 0, draft: null, source: '' };
+      }),
+      post: vi.fn(),
+    } as unknown as HttpClient;
 
-  it('重复提交：排序不改变原数组且多次调用结果一致', () => {
-    const input = makeColumns();
-    const snapshot = input.map((c) => c.key);
-    const r1 = sortColumns(input);
-    const r2 = sortColumns(input);
-    expect(r1.map((c) => c.key)).toEqual(r2.map((c) => c.key));
-    expect(input.map((c) => c.key)).toEqual(snapshot);
-    expect(visibleColumns(input).map((c) => c.key)).toEqual(['a', 'b']);
-  });
-});
-
-describe('ReportColumnsDraft API 调用（接真 API 客户端）', () => {
-  it('正常路径：调用真实端点并返回数据', async () => {
-    const response = makeResponse();
-    const client = makeClient(response);
-    const data = await client.get<ReportColumnsDraftResponse>(REPORT_COLUMNS_DRAFT_ENDPOINT, {
-      reportCode: 'PROD_DAILY',
-    });
-    expect(client.get).toHaveBeenCalledWith(REPORT_COLUMNS_DRAFT_ENDPOINT, { reportCode: 'PROD_DAILY' });
-    expect(data.reportCode).toBe('PROD_DAILY');
-    expect(data.columns).toHaveLength(3);
-  });
-
-  it('参数非法：非法 reportCode 不发起请求', async () => {
-    const client = makeClient(makeResponse());
-    const check = validateReportCode('BAD CODE');
-    expect(check.ok).toBe(false);
-    if (check.ok) {
-      await client.get(REPORT_COLUMNS_DRAFT_ENDPOINT, { reportCode: 'BAD CODE' });
-    }
-    expect(client.get).not.toHaveBeenCalled();
-  });
-
-  it('重复提交：相同参数多次请求结果一致（幂等）', async () => {
-    const response = makeResponse();
-    const client = makeClient(response);
-    const first = await client.get<ReportColumnsDraftResponse>(REPORT_COLUMNS_DRAFT_ENDPOINT, {
-      reportCode: 'PROD_DAILY',
-    });
-    const second = await client.get<ReportColumnsDraftResponse>(REPORT_COLUMNS_DRAFT_ENDPOINT, {
-      reportCode: 'PROD_DAILY',
-    });
-    expect(first).toEqual(second);
-    expect(client.get).toHaveBeenCalledTimes(2);
+    await client.get(REPORT_COLUMNS_ENDPOINT, { reportId: 'purchase' });
+    expect(calls[0]).toEqual({ reportId: 'purchase' });
+    expect(REPORT_COLUMNS_ENDPOINT).toBe('/api/tnet/page/reportColumnsDraft');
   });
 });

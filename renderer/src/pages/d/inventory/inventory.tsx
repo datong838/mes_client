@@ -1,307 +1,558 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
-export interface InventoryItem {
+/**
+ * D.page.inventory —— 材料入库台账
+ *
+ * 业务位置：库存链的**入库端**。收货（来料收货与检验准备）之后落地成入库单，
+ * 入库单再喂给库存结存（库存总览）与领料出库（现场领料与材料出库）。
+ *
+ * 为什么不是"库存作业与领退"（原页面标题）：
+ *   ① 规范化表 `inventory_balance` 只有 1 行、`inventory_txn` 8,483 条全是
+ *      txn_kind='receipt' + status='draft'、business_date 全是迁移日 2026-12-03，
+ *      明细表 `inventory_txn_line` 只有 1 行 —— 拿它做台账等于做假表。
+ *   ② 老库真实的入库在 `clrkdml`（4,610 单）/ `clrkdnr`（9,808 行），出库在 clckdml/clckdnr，
+ *      后者已由「现场领料与材料出库」承接，这里补上一直没人接的入库这一半。
+ *
+ * 数据质量（2026-12-04 实测，明显好于采购侧）：
+ *   · 4,610 单 / 9,808 行 / 金额 1.9842 亿 / 192 个供应商 / 4 张退货
+ *   · 行单价为 0 的 **0 行**（采购侧是 38.6%）
+ *   · 单头 je 1.9840 亿、行 je 1.9844 亿、行「数量×单价」1.9848 亿，三者差 <0.04%
+ *     —— 金额口径一致，直接用单头金额。
+ *   · 日期是真实的 2024-09-02 ~ 2026-11-26，不是迁移日。
+ */
+
+// ---------------------------------------------------------------------------
+// 类型
+// ---------------------------------------------------------------------------
+
+export type ReceiptView = 'all' | 'return' | 'multiple' | 'no-amount';
+
+export interface ReceiptRow {
   id: string;
-  sku: string;
-  name: string;
+  receiptNo: string;
+  inDate: string;
+  supplierCode: string;
+  supplierName: string;
   warehouse: string;
+  handler: string;
+  createdBy: string;
+  statusRaw: string;
+  docType: string;
+  sourceRaw: string;
+  isReturn: boolean;
+  lineCount: number;
+  qty: number;
+  amount: number;
+}
+
+export interface ReceiptSummary {
+  orders: number;
+  lines: number;
+  amountTotal: number;
+  qtyTotal: number;
+  suppliers: number;
+  returnedOrders: number;
+}
+
+export interface ReceiptPage {
+  items: ReceiptRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  summary: ReceiptSummary;
+  filters: { view: string; keyword: string | null };
+  note?: string;
+}
+
+export interface ReceiptLine {
+  materialCode: string;
   quantity: number;
-  unit: string;
-  status: 'in_stock' | 'low' | 'out_of_stock';
-  updatedAt: string;
+  unitPrice: number;
+  amount: number;
+  pieceWeight: number;
 }
 
-export interface InventoryMovement {
-  id: string;
-  itemId: string;
-  type: 'in' | 'out' | 'return';
-  quantity: number;
-  operator: string;
-  note: string;
-  createdAt: string;
+export interface ReceiptDetail {
+  receiptNo: string;
+  inDate: string;
+  supplierCode: string;
+  warehouse: string;
+  handler: string;
+  headAmount: number;
+  lineAmount: number;
+  items: ReceiptLine[];
+  total: number;
+  note?: string;
 }
 
-export interface InventoryPageData {
-  items: InventoryItem[];
-  movements: InventoryMovement[];
-  approveCount: number;
+export interface ReceiptApi {
+  list(params: { page: number; pageSize: number; view: ReceiptView; keyword?: string }): Promise<ReceiptPage>;
+  detail(receiptNo: string): Promise<ReceiptDetail>;
 }
 
-export interface InventoryApiClient {
-  get<T>(path: string): Promise<T>;
-  post<T>(path: string, body: unknown): Promise<T>;
+// ---------------------------------------------------------------------------
+// 纯逻辑（可单测）
+// ---------------------------------------------------------------------------
+
+const n = (v: unknown): number => {
+  const x = Number(v);
+  return Number.isFinite(x) ? x : 0;
+};
+
+export function normalizeRow(raw: Record<string, unknown>): ReceiptRow {
+  return {
+    id: String(raw.id ?? raw.receiptNo ?? ''),
+    receiptNo: String(raw.receiptNo ?? ''),
+    inDate: String(raw.inDate ?? '').slice(0, 10),
+    supplierCode: String(raw.supplierCode ?? ''),
+    supplierName: String(raw.supplierName ?? ''),
+    warehouse: String(raw.warehouse ?? ''),
+    handler: String(raw.handler ?? ''),
+    createdBy: String(raw.createdBy ?? ''),
+    statusRaw: String(raw.statusRaw ?? ''),
+    docType: String(raw.docType ?? ''),
+    sourceRaw: String(raw.sourceRaw ?? ''),
+    isReturn: Boolean(raw.isReturn),
+    lineCount: n(raw.lineCount),
+    qty: n(raw.qty),
+    amount: n(raw.amount),
+  };
 }
+
+/** 大额缩写：1.98 亿 / 1,234.5 万；小金额按两位小数。列表里全是 8~9 位数会看不清量级 */
+export function moneyText(v: number): string {
+  if (!v) return '0.00';
+  const abs = Math.abs(v);
+  if (abs >= 1e8) return `${(v / 1e8).toFixed(2)} 亿`;
+  if (abs >= 1e4) return `${(v / 1e4).toFixed(2)} 万`;
+  return v.toFixed(2);
+}
+
+export function qtyText(v: number): string {
+  const abs = Math.abs(v);
+  if (abs >= 1e4) return `${(v / 1e4).toFixed(2)} 万`;
+  return v.toFixed(2);
+}
+
+export function supplierLabel(row: Pick<ReceiptRow, 'supplierName' | 'supplierCode'>): string {
+  if (row.supplierName) return row.supplierName;
+  if (row.supplierCode) return row.supplierCode;
+  return '（无供应商）';
+}
+
+/** 老库入库状态码只有 01，没有字典；不硬翻成"已入库" */
+export function statusLabel(raw: string): string {
+  if (!raw) return '—';
+  return raw === '01' ? '01（已记账）' : raw;
+}
+
+export const VIEWS: Array<{ key: ReceiptView; label: string }> = [
+  { key: 'all', label: '全部入库单' },
+  { key: 'return', label: '退货单' },
+  { key: 'multiple', label: '多行单' },
+  { key: 'no-amount', label: '金额为 0' },
+];
+
+// ---------------------------------------------------------------------------
+// repo
+// ---------------------------------------------------------------------------
+
+export function createHttpReceiptApi(baseUrl = ''): ReceiptApi {
+  const root = baseUrl.replace(/\/$/, '');
+  return {
+    async list(params) {
+      const qs = new URLSearchParams();
+      qs.set('page', String(params.page));
+      qs.set('pageSize', String(params.pageSize));
+      qs.set('view', params.view);
+      if (params.keyword) qs.set('keyword', params.keyword);
+      const res = await fetch(`${root}/api/tnet/page/inventoryReceipts?${qs.toString()}`, {
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const raw = (await res.json()) as Record<string, unknown>;
+      const items = Array.isArray(raw.items) ? (raw.items as Record<string, unknown>[]) : [];
+      const sm = (raw.summary ?? {}) as Record<string, unknown>;
+      return {
+        items: items.map(normalizeRow),
+        total: n(raw.total),
+        page: n(raw.page) || params.page,
+        pageSize: n(raw.pageSize) || params.pageSize,
+        summary: {
+          orders: n(sm.orders),
+          lines: n(sm.lines),
+          amountTotal: n(sm.amountTotal),
+          qtyTotal: n(sm.qtyTotal),
+          suppliers: n(sm.suppliers),
+          returnedOrders: n(sm.returnedOrders),
+        },
+        filters: (raw.filters ?? { view: params.view, keyword: null }) as ReceiptPage['filters'],
+        note: typeof raw.note === 'string' ? raw.note : undefined,
+      };
+    },
+    async detail(receiptNo) {
+      const res = await fetch(
+        `${root}/api/tnet/page/inventoryReceipts/${encodeURIComponent(receiptNo)}/lines`,
+        { headers: { Accept: 'application/json' } },
+      );
+      const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(String(body.message ?? `HTTP ${res.status}`));
+      return body as unknown as ReceiptDetail;
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 组件
+// ---------------------------------------------------------------------------
+
+const PAGE_SIZE = 20;
 
 export interface InventoryPageProps {
-  client: InventoryApiClient;
+  api?: ReceiptApi;
 }
 
-export type LoadState =
-  | { kind: 'idle' }
-  | { kind: 'loading' }
-  | { kind: 'error'; code: string; message: string }
-  | { kind: 'ready'; data: InventoryPageData };
+export function InventoryPage(props: InventoryPageProps): React.ReactElement {
+  const api = useMemo<ReceiptApi>(() => props.api ?? createHttpReceiptApi(''), [props.api]);
 
-export const INVENTORY_ENDPOINT = '/api/tnet/page/inventory';
-export const MOVEMENT_ENDPOINT = '/api/tnet/inventory/movements';
+  const [view, setView] = useState<ReceiptView>('all');
+  const [keyword, setKeyword] = useState('');
+  const [applied, setApplied] = useState<{ view: ReceiptView; keyword: string }>({ view: 'all', keyword: '' });
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<ReceiptPage | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-export const ERROR_CODES = {
-  INVALID_QUANTITY: 'INVALID_QUANTITY',
-  INVALID_ITEM: 'INVALID_ITEM',
-  INVALID_TYPE: 'INVALID_TYPE',
-  DUPLICATE_SUBMIT: 'DUPLICATE_SUBMIT',
-  NETWORK: 'NETWORK',
-} as const;
+  const [detail, setDetail] = useState<ReceiptDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState<string | null>(null);
+  const [detailError, setDetailError] = useState<string | null>(null);
 
-export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
-
-export interface MovementDraft {
-  itemId: string;
-  type: InventoryMovement['type'];
-  quantity: number;
-  note: string;
-}
-
-export interface ValidationResult {
-  ok: boolean;
-  code?: ErrorCode;
-  message?: string;
-}
-
-const MOVEMENT_TYPES: readonly InventoryMovement['type'][] = ['in', 'out', 'return'];
-
-export function validateMovementDraft(draft: MovementDraft): ValidationResult {
-  if (!draft.itemId || draft.itemId.trim().length === 0) {
-    return { ok: false, code: ERROR_CODES.INVALID_ITEM, message: '请选择库存物料' };
-  }
-  if (!MOVEMENT_TYPES.includes(draft.type)) {
-    return { ok: false, code: ERROR_CODES.INVALID_TYPE, message: '作业类型非法' };
-  }
-  if (!Number.isFinite(draft.quantity) || !Number.isInteger(draft.quantity) || draft.quantity <= 0) {
-    return { ok: false, code: ERROR_CODES.INVALID_QUANTITY, message: '数量必须为正整数' };
-  }
-  return { ok: true };
-}
-
-export function movementKey(draft: MovementDraft): string {
-  return `${draft.itemId}|${draft.type}|${draft.quantity}|${draft.note.trim()}`;
-}
-
-export function statusLabel(status: InventoryItem['status']): string {
-  switch (status) {
-    case 'in_stock':
-      return '在库';
-    case 'low':
-      return '低库存';
-    case 'out_of_stock':
-      return '缺货';
-    default:
-      return '未知';
-  }
-}
-
-export function typeLabel(type: InventoryMovement['type']): string {
-  switch (type) {
-    case 'in':
-      return '入库';
-    case 'out':
-      return '出库';
-    case 'return':
-      return '退料';
-    default:
-      return '未知';
-  }
-}
-
-export function InventoryPage({ client }: InventoryPageProps): JSX.Element {
-  const [state, setState] = useState<LoadState>({ kind: 'idle' });
-  const [draft, setDraft] = useState<MovementDraft>({ itemId: '', type: 'in', quantity: 1, note: '' });
-  const [formError, setFormError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState<boolean>(false);
-  const [submittedKeys, setSubmittedKeys] = useState<ReadonlySet<string>>(new Set());
-
-  const load = useCallback(async (): Promise<void> => {
-    setState({ kind: 'loading' });
-    try {
-      const data = await client.get<InventoryPageData>(INVENTORY_ENDPOINT);
-      setState({ kind: 'ready', data });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : '加载库存数据失败';
-      setState({ kind: 'error', code: ERROR_CODES.NETWORK, message });
-    }
-  }, [client]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const items = state.kind === 'ready' ? state.data.items : [];
-  const movements = state.kind === 'ready' ? state.data.movements : [];
-  const approveCount = state.kind === 'ready' ? state.data.approveCount : 0;
-
-  const lowCount = useMemo(
-    () => items.filter((it) => it.status === 'low' || it.status === 'out_of_stock').length,
-    [items],
+  const load = useCallback(
+    async (targetPage: number, filter: { view: ReceiptView; keyword: string }): Promise<void> => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await api.list({
+          page: targetPage,
+          pageSize: PAGE_SIZE,
+          view: filter.view,
+          keyword: filter.keyword || undefined,
+        });
+        setData(res);
+      } catch (err) {
+        setData(null);
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [api],
   );
 
-  const onSubmit = useCallback(async (): Promise<void> => {
-    setFormError(null);
-    const validation = validateMovementDraft(draft);
-    if (!validation.ok) {
-      setFormError(validation.message ?? '参数非法');
-      return;
-    }
-    const key = movementKey(draft);
-    if (submittedKeys.has(key)) {
-      setFormError('该作业已提交，请勿重复提交');
-      return;
-    }
-    setSubmitting(true);
+  useEffect(() => {
+    void load(page, applied);
+  }, [load, page, applied]);
+
+  const submit = (e: React.FormEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+    setPage(1);
+    setApplied({ view, keyword: keyword.trim() });
+  };
+
+  const pickView = (key: ReceiptView): void => {
+    setView(key);
+    setPage(1);
+    setApplied({ view: key, keyword: applied.keyword });
+  };
+
+  const openDetail = async (receiptNo: string): Promise<void> => {
+    setDetailLoading(receiptNo);
+    setDetailError(null);
     try {
-      await client.post<InventoryMovement>(MOVEMENT_ENDPOINT, {
-        itemId: draft.itemId,
-        type: draft.type,
-        quantity: draft.quantity,
-        note: draft.note.trim(),
-      });
-      setSubmittedKeys((prev) => {
-        const next = new Set(prev);
-        next.add(key);
-        return next;
-      });
-      setDraft((prev) => ({ ...prev, quantity: 1, note: '' }));
-      await load();
+      setDetail(await api.detail(receiptNo));
     } catch (err) {
-      const message = err instanceof Error ? err.message : '提交库存作业失败';
-      setFormError(message);
+      setDetail(null);
+      setDetailError(err instanceof Error ? err.message : String(err));
     } finally {
-      setSubmitting(false);
+      setDetailLoading(null);
     }
-  }, [client, draft, load, submittedKeys]);
+  };
+
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
+  const sm = data?.summary;
 
   return (
-    <div className="tnet-inventory-page" data-testid="tnet-inventory-page">
-      <header className="tnet-inventory-header">
-        <h1>库存作业与领退</h1>
-        <div className="tnet-inventory-summary" data-testid="inventory-summary">
-          <span data-testid="summary-items">物料 {items.length}</span>
-          <span data-testid="summary-low">预警 {lowCount}</span>
-          <span data-testid="summary-approve">待审批 {approveCount}</span>
-        </div>
-        <button type="button" onClick={() => void load()} data-testid="inventory-refresh">
-          刷新
-        </button>
+    <div className="inventory-receipts">
+      <header>
+        <h1>材料入库台账</h1>
+        <p className="subtle">
+          库存链的入库端：谁送的、进了哪个仓、多少量多少钱。出库那一半在「现场领料与材料出库」，两页合起来才是完整收发。
+        </p>
       </header>
 
-      {state.kind === 'loading' && <p data-testid="inventory-loading">加载中…</p>}
-      {state.kind === 'error' && (
-        <p className="tnet-inventory-error" data-testid="inventory-error">
-          [{state.code}] {state.message}
-        </p>
+      <div className="status-line">
+        <span>
+          <i className="dot blue" />
+          入库单 {sm?.orders ?? 0} 张 · 明细 {sm?.lines ?? 0} 行
+        </span>
+        <span>
+          <i className="dot green" />
+          入库金额 {moneyText(sm?.amountTotal ?? 0)}
+        </span>
+        <span>
+          <i className="dot" />
+          入库数量 {qtyText(sm?.qtyTotal ?? 0)}
+        </span>
+        <span>
+          <i className="dot" />
+          供应商 {sm?.suppliers ?? 0} 家
+        </span>
+        <span>
+          <i className={(sm?.returnedOrders ?? 0) > 0 ? 'dot amber' : 'dot green'} />
+          退货单 {sm?.returnedOrders ?? 0} 张
+        </span>
+      </div>
+
+      <div className="toolbar">
+        {VIEWS.map((v) => (
+          <button
+            key={v.key}
+            type="button"
+            className={applied.view === v.key ? 'primary' : undefined}
+            onClick={() => pickView(v.key)}
+          >
+            {v.label}
+            {v.key === 'return' && sm ? `（${sm.returnedOrders}）` : ''}
+          </button>
+        ))}
+      </div>
+
+      <form className="toolbar" onSubmit={submit}>
+        <label htmlFor="rv-kw">查单</label>
+        <input
+          id="rv-kw"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder="入库单号或供应商"
+          autoComplete="off"
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? '查询中…' : '查询'}
+        </button>
+        {applied.keyword && (
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              setKeyword('');
+              setApplied({ view: applied.view, keyword: '' });
+              setPage(1);
+            }}
+          >
+            清除关键词
+          </button>
+        )}
+      </form>
+
+      {error && (
+        <div className="notice" role="alert">
+          读取失败：{error}
+        </div>
       )}
 
-      <section className="tnet-inventory-form" data-testid="inventory-form">
-        <h2>库存作业</h2>
-        <label>
-          物料
-          <select
-            value={draft.itemId}
-            onChange={(e) => setDraft((prev) => ({ ...prev, itemId: e.target.value }))}
-            data-testid="movement-item"
-          >
-            <option value="">请选择</option>
-            {items.map((it) => (
-              <option key={it.id} value={it.id}>
-                {it.sku} - {it.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          类型
-          <select
-            value={draft.type}
-            onChange={(e) =>
-              setDraft((prev) => ({ ...prev, type: e.target.value as InventoryMovement['type'] }))
-            }
-            data-testid="movement-type"
-          >
-            {MOVEMENT_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {typeLabel(t)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          数量
-          <input
-            type="number"
-            min={1}
-            step={1}
-            value={draft.quantity}
-            onChange={(e) => setDraft((prev) => ({ ...prev, quantity: Number(e.target.value) }))}
-            data-testid="movement-quantity"
-          />
-        </label>
-        <label>
-          备注
-          <input
-            type="text"
-            value={draft.note}
-            onChange={(e) => setDraft((prev) => ({ ...prev, note: e.target.value }))}
-            data-testid="movement-note"
-          />
-        </label>
-        <button type="button" disabled={submitting} onClick={() => void onSubmit()} data-testid="movement-submit">
-          {submitting ? '提交中…' : '提交作业'}
-        </button>
-        {formError !== null && (
-          <p className="tnet-inventory-form-error" data-testid="movement-error">
-            {formError}
-          </p>
-        )}
-      </section>
+      {data && (
+        <section>
+          <h2>
+            {VIEWS.find((v) => v.key === applied.view)?.label ?? '入库单'}
+            {applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}
+          </h2>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>入库单号</th>
+                  <th>入库日</th>
+                  <th>供应商</th>
+                  <th>仓库</th>
+                  <th>经手人</th>
+                  <th className="number">行数</th>
+                  <th className="number">数量</th>
+                  <th className="number">金额</th>
+                  <th>状态</th>
+                  <th>退货</th>
+                  <th>明细</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.length > 0 ? (
+                  data.items.map((r) => (
+                    <tr key={r.receiptNo}>
+                      <td>{r.receiptNo}</td>
+                      <td>{r.inDate || '—'}</td>
+                      <td>{supplierLabel(r)}</td>
+                      <td>{r.warehouse || '—'}</td>
+                      <td>{r.handler || '—'}</td>
+                      <td className="number">{r.lineCount}</td>
+                      <td className="number">{qtyText(r.qty)}</td>
+                      <td className="number">{moneyText(r.amount)}</td>
+                      <td>{statusLabel(r.statusRaw)}</td>
+                      <td>
+                        {r.isReturn ? (
+                          <span className="badge">
+                            <i className="dot" />
+                            退货
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => void openDetail(r.receiptNo)}
+                          disabled={detailLoading === r.receiptNo}
+                        >
+                          {detailLoading === r.receiptNo ? '…' : '查看'}
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={11} className="subtle">
+                      该筛选下没有入库单
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
 
-      <section className="tnet-inventory-items" data-testid="inventory-items">
-        <h2>库存列表</h2>
-        <table>
+          <div className="pager" role="group" aria-label="入库单分页">
+            <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              上一页
+            </button>
+            <span className="pager-page">
+              第 {page} / {totalPages} 页
+            </span>
+            <button
+              type="button"
+              className="pager-step"
+              disabled={page >= totalPages}
+              onClick={() => setPage(page + 1)}
+            >
+              下一页
+            </button>
+            <span className="pager-meta">
+              共 {data.total} 张 · 每页 {PAGE_SIZE} 张
+            </span>
+          </div>
+        </section>
+      )}
+
+      {detailError && (
+        <div className="notice" role="alert">
+          明细读取失败：{detailError}
+        </div>
+      )}
+
+      {detail && (
+        <section>
+          <h2>入库单 {detail.receiptNo} 明细（{detail.total} 行）</h2>
+          <div className="status-line">
+            <span>
+              <i className="dot" />
+              入库 {detail.inDate || '—'} · 仓库 {detail.warehouse || '—'}
+            </span>
+            <span>
+              <i className="dot" />
+              经手人 {detail.handler || '—'}
+            </span>
+            <span>
+              <i className="dot green" />
+              金额 {moneyText(detail.headAmount)}
+            </span>
+            <span>
+              <button type="button" className="ghost" onClick={() => setDetail(null)}>
+                关闭明细
+              </button>
+            </span>
+          </div>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>物料代码</th>
+                  <th className="number">数量</th>
+                  <th className="number">单价</th>
+                  <th className="number">金额</th>
+                  <th className="number">单件重</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.items.length > 0 ? (
+                  detail.items.map((l) => (
+                    <tr key={`${l.materialCode}-${l.amount}-${l.quantity}`}>
+                      <td>{l.materialCode}</td>
+                      <td className="number">{l.quantity.toFixed(2)}</td>
+                      <td className="number">{l.unitPrice.toFixed(2)}</td>
+                      <td className="number">{l.amount.toFixed(2)}</td>
+                      <td className="number">{l.pieceWeight ? l.pieceWeight.toFixed(2) : '—'}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={5} className="subtle">
+                      这张单没有明细行
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          {detail.note && <p className="subtle">{detail.note}</p>}
+        </section>
+      )}
+
+      <section>
+        <h2>口径说明</h2>
+        <table className="wrap-cells">
           <thead>
             <tr>
-              <th>SKU</th>
-              <th>名称</th>
-              <th>仓库</th>
-              <th>数量</th>
-              <th>状态</th>
-              <th>更新时间</th>
+              <th>为什么这么算</th>
+              <th>实测依据</th>
             </tr>
           </thead>
           <tbody>
-            {items.map((it) => (
-              <tr key={it.id} data-testid={`item-row-${it.id}`}>
-                <td>{it.sku}</td>
-                <td>{it.name}</td>
-                <td>{it.warehouse}</td>
-                <td>
-                  {it.quantity} {it.unit}
-                </td>
-                <td>{statusLabel(it.status)}</td>
-                <td>{it.updatedAt}</td>
-              </tr>
-            ))}
+            <tr>
+              <td>不用规范化表的库存流水</td>
+              <td>
+                `inventory_balance` 只有 1 行；`inventory_txn` 8,483 条全 txn_kind='receipt'、
+                status='draft'、business_date 都是迁移日 2026-12-03；`inventory_txn_line` 只有 1 行。
+                拿它做台账只能做出一张空表。
+              </td>
+            </tr>
+            <tr>
+              <td>金额用单头</td>
+              <td>
+                单头 je 1.9840 亿、行 je 1.9844 亿、行「数量×单价」1.9848 亿，三者差 &lt;0.04%，
+                口径一致（这一点和采购单完全不同，采购侧行单价单位混乱不能加总）。
+              </td>
+            </tr>
+            <tr>
+              <td>状态不硬翻</td>
+              <td>入库状态码只有 `01`，老库没有字典，标成「01（已记账）」而不是猜成"已入库"。</td>
+            </tr>
+            <tr>
+              <td>与出库页的分工</td>
+              <td>
+                本页是 clrkdml/clrkdnr（入库 4,610 单）；出库在 clckdml/clckdnr（8,482 单），
+                已由「现场领料与材料出库」承接。两页合起来才是完整收发。
+              </td>
+            </tr>
           </tbody>
         </table>
-      </section>
-
-      <section className="tnet-inventory-movements" data-testid="inventory-movements">
-        <h2>作业记录</h2>
-        <ul>
-          {movements.map((m) => (
-            <li key={m.id} data-testid={`movement-row-${m.id}`}>
-              {typeLabel(m.type)} · {m.quantity} · {m.operator} · {m.note} · {m.createdAt}
-            </li>
-          ))}
-        </ul>
+        {data?.note && <p className="subtle">{data.note}</p>}
       </section>
     </div>
   );

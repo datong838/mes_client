@@ -1,28 +1,46 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * T-D-reportColumnsDraft
- * API: D.page.reportColumnsDraft (module TNET, domain page)
+ * 报表字段清单（原 reportColumnsDraft「生产日报列预览」）
  *
- * 生产日报列预览页面。
- * 通过类型化 HTTP 客户端（T-D2-api-client）调用真实 API，不 mock。
+ * 这页原先的设计是「配置报表要显示哪些列、宽度多少、显示顺序」，还带一个「刷新草稿」的写法。
+ * 2026-12-04 核实后改定为「字段清单」，原因有三：
+ *
+ *   ① 服务端 `GET page/reportColumnsDraft` 只接受 reportId，返回的是某张表的字段枚举，
+ *      没有草稿实体、没有 POST/PUT —— 老库根本没有「报表列配置」这张表，
+ *      原来的「草稿 / 更新 / 可见开关」全是页面自己编的，点保存也不会落任何东西。
+ *   ② 这些列是 `records_data.doc` 里的 JSON 键，不是物理列。rename / 隐藏 / 调宽
+ *      在老库里没有承载对象，做了也是自欺。
+ *   ③ 但字段名本身是验收时最需要的：zt / dhfs / jhsj / dhzjs 这种四字母缩写，
+ *      不看语义字典没人知道是什么。所以这页做「字段名 → 中文含义 → 首行样例」的对照，
+ *      把列语义字典的结论落到界面上。
+ *
+ * 三张表按 reportId 切换：default=订单 khddml / purchase=采购 cljhcgdml /
+ * production=报工 produceFinishDetails。字典里个别条目写的是备注而不是含义
+ * （如 dhzjs「主表该列降级为汇总视图口径」），这类 label 为空，页面退回显示字段名。
  */
 
 export interface ReportColumn {
-  key: string;
-  title: string;
-  dataType: 'string' | 'number' | 'date' | 'boolean';
-  width?: number;
-  visible: boolean;
+  id: string;
+  column: string;
   order: number;
+  visible: boolean;
+  /** 中文含义；空串表示字典里该条只写了备注 */
+  label: string;
+  /** 补充说明，可能为空 */
+  desc: string;
+  /** 第一行样例值（截断到 40 字） */
+  sample: string;
 }
 
-export interface ReportColumnsDraftResponse {
-  draftId: string;
-  reportCode: string;
-  reportName: string;
-  columns: ReportColumn[];
-  updatedAt: string;
+export interface ReportColumnsResponse {
+  reportId: string;
+  table: string;
+  items: ReportColumn[];
+  total: number;
+  draft: Record<string, unknown> | null;
+  source: string;
+  note?: string;
 }
 
 export interface ApiErrorShape {
@@ -35,43 +53,19 @@ export interface HttpClient {
   post<T>(path: string, body?: unknown): Promise<T>;
 }
 
-export type LoadState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; data: ReportColumnsDraftResponse }
-  | { status: 'error'; error: ApiErrorShape };
-
-export const REPORT_COLUMNS_DRAFT_ENDPOINT = '/api/tnet/page/reportColumnsDraft';
+export const REPORT_COLUMNS_ENDPOINT = '/api/tnet/page/reportColumnsDraft';
 
 export const ERROR_CODES = {
-  INVALID_REPORT_CODE: 'E_INVALID_REPORT_CODE',
   NETWORK_ERROR: 'E_NETWORK',
   UNKNOWN: 'E_UNKNOWN',
 } as const;
 
-export interface ValidateResult {
-  ok: boolean;
-  code?: string;
-  message?: string;
-}
-
-/** 入参校验：reportCode 必填，仅允许字母数字与下划线，长度 1..64。 */
-export function validateReportCode(reportCode: unknown): ValidateResult {
-  if (typeof reportCode !== 'string') {
-    return { ok: false, code: ERROR_CODES.INVALID_REPORT_CODE, message: 'reportCode 必须为字符串' };
-  }
-  const trimmed = reportCode.trim();
-  if (trimmed.length === 0) {
-    return { ok: false, code: ERROR_CODES.INVALID_REPORT_CODE, message: 'reportCode 不能为空' };
-  }
-  if (trimmed.length > 64) {
-    return { ok: false, code: ERROR_CODES.INVALID_REPORT_CODE, message: 'reportCode 长度不能超过 64' };
-  }
-  if (!/^[A-Za-z0-9_]+$/.test(trimmed)) {
-    return { ok: false, code: ERROR_CODES.INVALID_REPORT_CODE, message: 'reportCode 仅允许字母、数字与下划线' };
-  }
-  return { ok: true };
-}
+/** reportId 与它背后的老库表。页面上的三个分段就是这三个。 */
+export const REPORT_TABS: ReadonlyArray<{ id: string; label: string; table: string; note: string }> = [
+  { id: 'default', label: '订单', table: 'khddml', note: '客户订单主表，交期/数量/客户都在这里' },
+  { id: 'purchase', label: '采购单', table: 'cljhcgdml', note: '采购单头，金额字段 83% 未填' },
+  { id: 'production', label: '报工', table: 'produceFinishDetails', note: '报工产出明细，字段最多' },
+];
 
 function normalizeError(err: unknown): ApiErrorShape {
   if (err && typeof err === 'object') {
@@ -91,120 +85,249 @@ export function sortColumns(columns: ReportColumn[]): ReportColumn[] {
   return [...columns].sort((a, b) => a.order - b.order);
 }
 
-/** 仅保留可见列。 */
-export function visibleColumns(columns: ReportColumn[]): ReportColumn[] {
-  return sortColumns(columns).filter((c) => c.visible);
+/** 有中文含义的列数 —— 这个数字反映语义字典的覆盖度，比"共 N 列"有用。 */
+export function labeledCount(columns: ReportColumn[]): number {
+  return columns.filter((c) => c.label).length;
+}
+
+export function createDefaultHttp(baseUrl = ''): HttpClient {
+  const join = (path: string, query?: Record<string, string | number | boolean>): string => {
+    const entries = query ? Object.entries(query).filter(([, v]) => v !== undefined && v !== '') : [];
+    const qs = entries.length
+      ? `?${entries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
+      : '';
+    return `${baseUrl.replace(/\/$/, '')}${path}${qs}`;
+  };
+  return {
+    async get<T>(path: string, query?: Record<string, string | number | boolean>): Promise<T> {
+      const res = await fetch(join(path, query), { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
+    },
+    async post<T>(path: string, body?: unknown): Promise<T> {
+      const res = await fetch(join(path), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body ?? {}),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
+    },
+  };
 }
 
 export interface ReportColumnsDraftProps {
-  client: HttpClient;
-  reportCode: string;
+  /** 不注入时用相对路径的 fetch 实现（baseUrl 必须为空串，path 自带 /api） */
+  client?: HttpClient;
+  initialReportId?: string;
 }
 
 export function ReportColumnsDraft(props: ReportColumnsDraftProps): React.ReactElement {
-  const { client, reportCode } = props;
-  const [state, setState] = useState<LoadState>({ status: 'idle' });
-  const [reloadToken, setReloadToken] = useState<number>(0);
+  const client = useMemo<HttpClient>(() => props.client ?? createDefaultHttp(''), [props.client]);
 
-  const validation = useMemo(() => validateReportCode(reportCode), [reportCode]);
+  const [reportId, setReportId] = useState<string>(props.initialReportId ?? 'default');
+  const [data, setData] = useState<ReportColumnsResponse | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<ApiErrorShape | null>(null);
+  const [keyword, setKeyword] = useState<string>('');
+  const [appliedKeyword, setAppliedKeyword] = useState<string>('');
 
-  const load = useCallback(async (): Promise<void> => {
-    const check = validateReportCode(reportCode);
-    if (!check.ok) {
-      setState({
-        status: 'error',
-        error: { code: check.code ?? ERROR_CODES.INVALID_REPORT_CODE, message: check.message ?? '参数非法' },
-      });
-      return;
-    }
-    setState({ status: 'loading' });
-    try {
-      const data = await client.get<ReportColumnsDraftResponse>(REPORT_COLUMNS_DRAFT_ENDPOINT, {
-        reportCode: reportCode.trim(),
-      });
-      setState({ status: 'success', data });
-    } catch (err) {
-      setState({ status: 'error', error: normalizeError(err) });
-    }
-  }, [client, reportCode]);
+  const load = useCallback(
+    async (id: string): Promise<void> => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await client.get<ReportColumnsResponse>(REPORT_COLUMNS_ENDPOINT, { reportId: id });
+        setData(res);
+      } catch (err) {
+        setError(normalizeError(err));
+        setData(null);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [client],
+  );
 
   useEffect(() => {
-    void load();
-  }, [load, reloadToken]);
+    void load(reportId);
+  }, [load, reportId]);
 
-  const handleReload = useCallback((): void => {
-    setReloadToken((t) => t + 1);
-  }, []);
-
-  if (!validation.ok) {
-    return (
-      <div className="report-columns-draft report-columns-draft--invalid" data-testid="report-columns-draft">
-        <h2>生产日报列预览</h2>
-        <p className="error" data-testid="validation-error">
-          {validation.message}
-        </p>
-      </div>
+  const columns = useMemo<ReportColumn[]>(() => {
+    if (!data) return [];
+    const all = sortColumns(data.items);
+    const kw = appliedKeyword.trim().toLowerCase();
+    if (!kw) return all;
+    return all.filter(
+      (c) =>
+        c.column.toLowerCase().includes(kw) ||
+        c.label.toLowerCase().includes(kw) ||
+        c.desc.toLowerCase().includes(kw),
     );
-  }
+  }, [data, appliedKeyword]);
+
+  const pending = data ? data.total - labeledCount(data.items) : 0;
+  const activeTab = REPORT_TABS.find((t) => t.id === reportId) ?? REPORT_TABS[0];
 
   return (
-    <div className="report-columns-draft" data-testid="report-columns-draft">
-      <header className="report-columns-draft__header">
-        <h2>生产日报列预览</h2>
-        <button type="button" onClick={handleReload} data-testid="reload-button">
-          刷新
-        </button>
+    <div className="report-column-report" data-testid="report-columns-draft">
+      <header>
+        <h1>报表字段清单</h1>
+        <p className="subtle">
+          报表用的是 <code>records_data.doc</code> 里的 JSON 键，不是物理列。这页把每张表的字段名、
+          中文含义和首行样例摆在一起，回答「这个四字母缩写到底是什么」。
+          <strong>只读</strong>：老库没有「报表列配置」实体，改名/隐藏/调宽都没有承载对象。
+        </p>
       </header>
 
-      {state.status === 'loading' && (
-        <p className="loading" data-testid="loading">
-          加载中…
-        </p>
+      <div className="status-line">
+        <span>
+          <i className="dot" />
+          当前表 {data?.table ?? activeTab.table}
+        </span>
+        <span>
+          <i className="dot green" />
+          字段 {data?.total ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          有中文含义 {data ? labeledCount(data.items) : 0}
+        </span>
+        {pending > 0 && (
+          <span>
+            <i className="dot amber" />
+            字典未覆盖 {pending}
+          </span>
+        )}
+      </div>
+
+      <form
+        className="toolbar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setAppliedKeyword(keyword);
+        }}
+      >
+        {REPORT_TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            className={t.id === reportId ? undefined : 'ghost'}
+            aria-pressed={t.id === reportId}
+            onClick={() => {
+              setReportId(t.id);
+              setKeyword('');
+              setAppliedKeyword('');
+            }}
+          >
+            {t.label}
+          </button>
+        ))}
+        <label htmlFor="col-kw">搜索字段</label>
+        <input
+          id="col-kw"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder="字段名 / 中文含义"
+          autoComplete="off"
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? '读取中…' : '查询'}
+        </button>
+        {appliedKeyword && (
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              setKeyword('');
+              setAppliedKeyword('');
+            }}
+          >
+            清除
+          </button>
+        )}
+      </form>
+
+      {error && (
+        <div className="notice" role="alert" data-testid="error">
+          [{error.code}] {error.message}
+        </div>
       )}
 
-      {state.status === 'error' && (
-        <p className="error" data-testid="error">
-          [{state.error.code}] {state.error.message}
-        </p>
-      )}
+      <section>
+        <h2>字段对照 · {activeTab.label}（{activeTab.table}）</h2>
+        <p className="subtle">{activeTab.note}</p>
 
-      {state.status === 'success' && (
-        <section className="report-columns-draft__body">
-          <div className="report-columns-draft__meta" data-testid="meta">
-            <span>报表：{state.data.reportName}</span>
-            <span>编码：{state.data.reportCode}</span>
-            <span>草稿：{state.data.draftId}</span>
-            <span>更新：{state.data.updatedAt}</span>
-          </div>
-          <table className="report-columns-draft__table" data-testid="columns-table">
+        <div className="table-scroll">
+          <table data-testid="columns-table">
             <thead>
               <tr>
-                <th>顺序</th>
-                <th>列键</th>
-                <th>标题</th>
-                <th>类型</th>
-                <th>宽度</th>
-                <th>可见</th>
+                <th className="number">#</th>
+                <th>字段名</th>
+                <th>中文含义</th>
+                <th>说明</th>
+                <th>首行样例</th>
               </tr>
             </thead>
             <tbody>
-              {sortColumns(state.data.columns).map((col) => (
-                <tr key={col.key} data-testid={`column-row-${col.key}`}>
-                  <td>{col.order}</td>
-                  <td>{col.key}</td>
-                  <td>{col.title}</td>
-                  <td>{col.dataType}</td>
-                  <td>{col.width ?? '-'}</td>
-                  <td>{col.visible ? '是' : '否'}</td>
+              {columns.length > 0 ? (
+                columns.map((c) => (
+                  <tr key={c.id} data-testid={`column-row-${c.column}`}>
+                    <td className="number">{c.order}</td>
+                    <td>
+                      <code>{c.column}</code>
+                    </td>
+                    <td>{c.label || <span className="subtle">（字典未覆盖）</span>}</td>
+                    <td>{c.desc || '—'}</td>
+                    <td>{c.sample || '—'}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={5} className="subtle">
+                    {loading ? '正在读取…' : appliedKeyword ? '没有匹配的字段' : '这张表没有字段'}
+                  </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
-          <p className="report-columns-draft__summary" data-testid="summary">
-            共 {state.data.columns.length} 列，可见 {visibleColumns(state.data.columns).length} 列
-          </p>
-        </section>
-      )}
+        </div>
+
+        <div className="pager" role="group" aria-label="字段统计">
+          <span className="pager-meta">
+            共 {data?.total ?? 0} 个字段 · 当前显示 {columns.length} 个 · 有中文含义{' '}
+            {data ? labeledCount(data.items) : 0} 个
+          </span>
+        </div>
+      </section>
+
+      <section>
+        <h2>这页为什么不能“保存”</h2>
+        <dl className="kv">
+          <dt>能力边界</dt>
+          <dd>
+            服务端只有 <code>GET page/reportColumnsDraft</code>，参数是 reportId，返回字段枚举；
+            没有 POST/PUT。老库既没有「报表列配置」这张表，也没有对应写通道——
+            原来页面上的可见开关、宽度、拖动排序都没有可以落库的对象。
+          </dd>
+          <dt>字典来源</dt>
+          <dd>
+            中文含义取自 <code>tasknet/收尾探查-列语义字典.csv</code>，只覆盖
+            khddml / cljhcgdml / produceFinishDetails 三张报工相关表；其它表要补就先补字典。
+          </dd>
+          <dt>「字典未覆盖」是什么意思</dt>
+          <dd>
+            字典里这一条写的是备注而不是含义（例如 dhzjs：主表该列降级为汇总视图口径），
+            这时含义列留空、说明列照抄原文——不硬编一个可能错的中文名。
+          </dd>
+          <dt>首行样例</dt>
+          <dd>
+            取该表第一条记录的真实值（截断 40 字）。样例为空表示这行这个字段本来就没填，
+            不代表字段不存在。
+          </dd>
+        </dl>
+        {data?.note && <p className="subtle">{data.note}</p>}
+      </section>
     </div>
   );
 }

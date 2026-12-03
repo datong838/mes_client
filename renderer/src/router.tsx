@@ -37,6 +37,9 @@ import { ToolingPage, createHttpToolingApi } from './pages/d/tooling/tooling.js'
 import { EngineeringTaskRoutePage } from './pages/d/engineeringTaskRoute/engineeringTaskRoute.js';
 import { DesignVersions } from './pages/d/designVersions/designVersions.js';
 import { CustomerEngineeringPage } from './pages/d/customerEngineering/customerEngineering.js';
+import { InventoryPage } from './pages/d/inventory/inventory.js';
+import { ProductFlowBalancePage } from './pages/d/productFlowBalance/productFlowBalance.js';
+import { ReportColumnsDraft } from './pages/d/reportColumnsDraft/reportColumnsDraft.js';
 import { ReviewFinanceWalkthrough, createHttpReviewFinanceWalkthroughApi } from './pages/w/reviewFinanceWalkthrough/reviewFinanceWalkthrough.js';
 import { OrderOutcomePage } from './pages/d/orderOutcome/orderOutcome.js';
 import { OrderBatchPlanningPage } from './pages/d/orderBatchPlanning/orderBatchPlanning.js';
@@ -308,6 +311,33 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="用户与权限浏览">
         <ReviewRoleBrowse api={httpApis.reviewRoleBrowse} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/stock/receipts',
+    title: '材料入库台账',
+    render: () => (
+      <PageShell title="材料入库台账">
+        <InventoryPage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/stock/flow-balance',
+    title: '物料收发平衡',
+    render: () => (
+      <PageShell title="物料收发平衡">
+        <ProductFlowBalancePage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/stock/report-columns',
+    title: '报表字段清单',
+    render: () => (
+      <PageShell title="报表字段清单">
+        <ReportColumnsDraft />
       </PageShell>
     ),
   },
