@@ -1,358 +1,425 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * T-D-periodReopen
- * API: D.page.periodReopen (module TNET, domain page)
+ * 会计期间台账（原「期间重开与历史记录」）
  *
- * 期间重开与历史记录 页面。
- * 分层：handler（入参校验 + 编排） / service（业务规则） / repo（数据访问，走真 HTTP 客户端）。
+ * 这页原来做的是「申请重开某个已结账期间」，但 2026-12-04 核实后发现三件事，
+ * 让它必须重定，否则整页都是空转：
+ *
+ *   ① **老库从未结过账**。真实会计期间主数据是 `kjqj` 表：84 个期间 202101–202712，
+ *      `jz`（结账标志）**84 行全是 0**。没有"已结账期间"，所以"反结账"没有对象。
+ *   ② 原接口的数据源用错了：它拿 `clpdbnr`（**材料盘点单明细**，stock_count_line：
+ *      批号/材料/核算数量/实际库存/本月购入耗用额）按 kjqj 分月，把每月行数当"已结账期间"，
+ *      还硬编码 `closed: true`。盘点明细跟结账没有关系。
+ *   ③ 原注释写"重开申请写新实体 periodReopenRequest"，但服务端**没有任何写路由** ——
+ *      页面上的"提交重开申请"从来没落过库。
+ *
+ * 所以这页改定为「期间台账 + 覆盖缺口」：把 84 个期间的结账状态、
+ * 盘点明细、入库单摆在一起，让"哪些月有业务却完全没盘点"直接可见。
+ *
+ * 为什么不做结账/反结账按钮：老库既没有结账动作的痕迹，也没有结账表；
+ * 新增一个"结账写通道"等于自己定义会计控制流程（谁能结、能不能重开、审批到哪一级），
+ * 这是业务决策，不该由页面擅自决定。这里如实说明，不摆假按钮。
  */
 
-// ---------------------------------------------------------------------------
-// 类型定义
-// ---------------------------------------------------------------------------
-
-export interface PeriodReopenRecord {
+export interface PeriodRow {
   id: string;
-  periodCode: string;
-  periodName: string;
-  reopenedBy: string;
-  reopenedAt: string;
-  reason: string;
-  status: 'REOPENED' | 'CLOSED';
+  period: string;
+  periodLabel: string;
+  year: string;
+  startDate: string;
+  endDate: string;
+  closed: boolean;
+  closedRaw: string;
+  countLines: number;
+  countQty: number;
+  countAmount: number;
+  countZeroQtyLines: number;
+  countZeroPriceLines: number;
+  receiptOrders: number;
+  receiptAmount: number;
+  status: 'BOTH' | 'COUNT_ONLY' | 'RECEIPT_ONLY' | 'EMPTY';
 }
 
-export interface ReopenPeriodInput {
-  periodCode: string;
-  reason: string;
-  operator: string;
+export interface PeriodSummary {
+  periods: number;
+  closedPeriods: number;
+  countPeriods: number;
+  receiptPeriods: number;
+  countLines: number;
+  receiptOrders: number;
+  receiptAmount: number;
+  receiptWithoutCount: number;
+  periodRange: string;
+  years: string[];
 }
 
-export interface ApiError {
+export interface PeriodListResponse {
+  items: PeriodRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  summary: PeriodSummary;
+  filters?: { view?: string; year?: string | null };
+  note?: string;
+}
+
+export interface ApiErrorShape {
   code: string;
   message: string;
 }
 
-export type Result<T> = { ok: true; data: T } | { ok: false; error: ApiError };
-
-// ---------------------------------------------------------------------------
-// 错误码
-// ---------------------------------------------------------------------------
-
-export const ErrorCodes = {
-  INVALID_INPUT: 'E_INVALID_INPUT',
-  DUPLICATE_SUBMIT: 'E_DUPLICATE_SUBMIT',
-  PERIOD_NOT_FOUND: 'E_PERIOD_NOT_FOUND',
-  PERIOD_ALREADY_OPEN: 'E_PERIOD_ALREADY_OPEN',
-  NETWORK: 'E_NETWORK',
-  SERVER: 'E_SERVER',
-} as const;
-
-export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
-
-// ---------------------------------------------------------------------------
-// HTTP 客户端（接真 API，不 mock）
-// ---------------------------------------------------------------------------
-
 export interface HttpClient {
-  get<T>(path: string): Promise<T>;
+  get<T>(path: string, query?: Record<string, string | number>): Promise<T>;
   post<T>(path: string, body: unknown): Promise<T>;
 }
 
-const API_BASE = '/api/tnet/page/periodReopen';
+export const ENDPOINT = '/api/tnet/page/periodReopen';
 
-/** 默认 HTTP 客户端：基于 fetch，接真 API。 */
-export const defaultHttpClient: HttpClient = {
-  async get<T>(path: string): Promise<T> {
-    const res = await fetch(`${API_BASE}${path}`, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      credentials: 'include',
-    });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-    return (await res.json()) as T;
-  },
-  async post<T>(path: string, body: unknown): Promise<T> {
-    const res = await fetch(`${API_BASE}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-    return (await res.json()) as T;
-  },
+export const ErrorCodes = {
+  NETWORK: 'E_NETWORK',
+} as const;
+
+export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
+  { id: 'all', label: '全部期间', note: '84 个会计期间，2021-01 至 2027-12，按期间倒序' },
+  { id: 'with-count', label: '有盘点', note: '该月有材料盘点单明细' },
+  { id: 'with-receipt', label: '有入库', note: '该月有材料入库单' },
+  { id: 'empty', label: '无业务', note: '既无盘点也无入库：多为建账头尾的空白期间' },
+  { id: 'closed', label: '已结账', note: '结账标志为 1 的期间' },
+];
+
+/** 覆盖状态的中文标签 —— 这张表的核心信息就是"有没有盘点"。 */
+export const STATUS_LABEL: Record<PeriodRow['status'], string> = {
+  BOTH: '盘点 + 入库',
+  COUNT_ONLY: '仅盘点',
+  RECEIPT_ONLY: '仅入库（无盘点）',
+  EMPTY: '无业务',
 };
 
-// ---------------------------------------------------------------------------
-// repo 层：数据访问
-// ---------------------------------------------------------------------------
-
-export interface PeriodReopenRepo {
-  listHistory(): Promise<PeriodReopenRecord[]>;
-  reopenPeriod(input: ReopenPeriodInput): Promise<PeriodReopenRecord>;
-}
-
-export function createPeriodReopenRepo(http: HttpClient): PeriodReopenRepo {
+export function createDefaultHttp(baseUrl = ''): HttpClient {
+  const join = (path: string, query?: Record<string, string | number>): string => {
+    const entries = query ? Object.entries(query).filter(([, v]) => v !== undefined && v !== '') : [];
+    const qs = entries.length
+      ? `?${entries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
+      : '';
+    return `${baseUrl.replace(/\/$/, '')}${path}${qs}`;
+  };
   return {
-    async listHistory(): Promise<PeriodReopenRecord[]> {
-      const data = await http.get<{ items: PeriodReopenRecord[] }>('/history');
-      return Array.isArray(data.items) ? data.items : [];
+    async get<T>(path: string, query?: Record<string, string | number>): Promise<T> {
+      const res = await fetch(join(path, query), { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
     },
-    async reopenPeriod(input: ReopenPeriodInput): Promise<PeriodReopenRecord> {
-      return http.post<PeriodReopenRecord>('/reopen', input);
+    async post<T>(path: string, body: unknown): Promise<T> {
+      const res = await fetch(join(path), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
     },
   };
 }
 
-// ---------------------------------------------------------------------------
-// service 层：业务规则
-// ---------------------------------------------------------------------------
-
-export interface PeriodReopenService {
-  loadHistory(): Promise<Result<PeriodReopenRecord[]>>;
-  reopen(input: ReopenPeriodInput): Promise<Result<PeriodReopenRecord>>;
+function normalizeError(err: unknown): ApiErrorShape {
+  if (err && typeof err === 'object') {
+    const m = err as { code?: unknown; message?: unknown };
+    if (typeof m.code === 'string' && typeof m.message === 'string') {
+      return { code: m.code, message: m.message };
+    }
+    if (typeof m.message === 'string') return { code: ErrorCodes.NETWORK, message: m.message };
+  }
+  return { code: ErrorCodes.NETWORK, message: '网络请求失败，请稍后重试' };
 }
 
-export function createPeriodReopenService(repo: PeriodReopenRepo): PeriodReopenService {
-  return {
-    async loadHistory(): Promise<Result<PeriodReopenRecord[]>> {
-      try {
-        const items = await repo.listHistory();
-        return { ok: true, data: items };
-      } catch (err) {
-        return { ok: false, error: toApiError(err) };
-      }
-    },
-    async reopen(input: ReopenPeriodInput): Promise<Result<PeriodReopenRecord>> {
-      try {
-        const record = await repo.reopenPeriod(input);
-        return { ok: true, data: record };
-      } catch (err) {
-        return { ok: false, error: toApiError(err) };
-      }
-    },
-  };
+/** 金额按万/亿缩写。 */
+export function formatAmount(v: number): string {
+  if (!Number.isFinite(v)) return '—';
+  if (Math.abs(v) >= 1e8) return `${(v / 1e8).toFixed(2)} 亿`;
+  if (Math.abs(v) >= 1e4) return `${(v / 1e4).toFixed(1)} 万`;
+  if (v === 0) return '0';
+  return v.toFixed(0);
 }
 
-function toApiError(err: unknown): ApiError {
-  if (err && typeof err === 'object' && 'code' in err && 'message' in err) {
-    const e = err as { code: unknown; message: unknown };
-    return { code: String(e.code), message: String(e.message) };
+/**
+ * 盘点质量提示：数量或单价为 0 的行占比过高时要说出来，否则"有盘点"是假象。
+ * 实测两期都不干净：202408 有 97.5% 的行数量为 0（合计只剩 318 kg），
+ * 202407 有 98% 的行单价为 0（金额不可用）。所以这两条都按比例判，不要求 100%。
+ */
+export function countQualityHint(row: PeriodRow): string {
+  if (row.countLines === 0) return '';
+  const zeroQtyRatio = row.countZeroQtyLines / row.countLines;
+  const zeroPriceRatio = row.countZeroPriceLines / row.countLines;
+  const pct = (r: number): number => Math.round(r * 100);
+  if (zeroQtyRatio >= 0.9) {
+    return `${pct(zeroQtyRatio)}% 的行数量为 0，盘点等于没盘`;
   }
-  if (err instanceof Error) {
-    return { code: ErrorCodes.NETWORK, message: err.message };
+  if (zeroPriceRatio >= 0.9) {
+    return `${pct(zeroPriceRatio)}% 的行单价为 0，金额不可用`;
   }
-  return { code: ErrorCodes.SERVER, message: '未知错误' };
+  if (zeroQtyRatio >= 0.5) {
+    return `${pct(zeroQtyRatio)}% 的行数量为 0`;
+  }
+  return '';
 }
 
-// ---------------------------------------------------------------------------
-// handler 层：入参校验 + 编排
-// ---------------------------------------------------------------------------
-
-export interface ReopenFormInput {
-  periodCode: string;
-  reason: string;
-  operator: string;
-}
-
-export function validateReopenInput(input: ReopenFormInput): Result<ReopenPeriodInput> {
-  const periodCode = (input.periodCode ?? '').trim();
-  const reason = (input.reason ?? '').trim();
-  const operator = (input.operator ?? '').trim();
-
-  if (!periodCode) {
-    return { ok: false, error: { code: ErrorCodes.INVALID_INPUT, message: '期间编码不能为空' } };
-  }
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(periodCode)) {
-    return {
-      ok: false,
-      error: { code: ErrorCodes.INVALID_INPUT, message: '期间编码格式应为 YYYY-MM' },
-    };
-  }
-  if (!reason) {
-    return { ok: false, error: { code: ErrorCodes.INVALID_INPUT, message: '重开原因不能为空' } };
-  }
-  if (reason.length > 200) {
-    return { ok: false, error: { code: ErrorCodes.INVALID_INPUT, message: '重开原因不能超过 200 字' } };
-  }
-  if (!operator) {
-    return { ok: false, error: { code: ErrorCodes.INVALID_INPUT, message: '操作人不能为空' } };
-  }
-  return { ok: true, data: { periodCode, reason, operator } };
-}
-
-export interface PeriodReopenHandler {
-  submit(input: ReopenFormInput): Promise<Result<PeriodReopenRecord>>;
-  history(): Promise<Result<PeriodReopenRecord[]>>;
-}
-
-export function createPeriodReopenHandler(service: PeriodReopenService): PeriodReopenHandler {
-  const inFlight = new Set<string>();
-  return {
-    async submit(input: ReopenFormInput): Promise<Result<PeriodReopenRecord>> {
-      const validated = validateReopenInput(input);
-      if (!validated.ok) {
-        return validated;
-      }
-      const key = `${validated.data.periodCode}::${validated.data.operator}`;
-      if (inFlight.has(key)) {
-        return {
-          ok: false,
-          error: { code: ErrorCodes.DUPLICATE_SUBMIT, message: '该期间正在提交重开，请勿重复操作' },
-        };
-      }
-      inFlight.add(key);
-      try {
-        return await service.reopen(validated.data);
-      } finally {
-        inFlight.delete(key);
-      }
-    },
-    async history(): Promise<Result<PeriodReopenRecord[]>> {
-      return service.loadHistory();
-    },
-  };
-}
-
-// ---------------------------------------------------------------------------
-// React 页面组件
-// ---------------------------------------------------------------------------
+const PAGE_SIZE = 20;
 
 export interface PeriodReopenPageProps {
-  handler?: PeriodReopenHandler;
+  http?: HttpClient;
 }
 
-export function createDefaultHandler(): PeriodReopenHandler {
-  const repo = createPeriodReopenRepo(defaultHttpClient);
-  const service = createPeriodReopenService(repo);
-  return createPeriodReopenHandler(service);
-}
+export function PeriodReopenPage(props: PeriodReopenPageProps): React.ReactElement {
+  const http = useMemo<HttpClient>(() => props.http ?? createDefaultHttp(''), [props.http]);
 
-export function PeriodReopenPage({ handler }: PeriodReopenPageProps): JSX.Element {
-  const activeHandler = useMemo<PeriodReopenHandler>(() => handler ?? createDefaultHandler(), [handler]);
-
-  const [periodCode, setPeriodCode] = useState('');
-  const [reason, setReason] = useState('');
-  const [operator, setOperator] = useState('');
-  const [records, setRecords] = useState<PeriodReopenRecord[]>([]);
-  const [message, setMessage] = useState<string>('');
-  const [error, setError] = useState<string>('');
+  const [rows, setRows] = useState<PeriodRow[]>([]);
+  const [total, setTotal] = useState<number>(0);
+  const [summary, setSummary] = useState<PeriodSummary | null>(null);
+  const [note, setNote] = useState<string>('');
+  const [page, setPage] = useState<number>(1);
+  const [view, setView] = useState<string>('all');
+  const [year, setYear] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<ApiErrorShape | null>(null);
 
-  const refresh = useCallback(async (): Promise<void> => {
-    setLoading(true);
-    const res = await activeHandler.history();
-    setLoading(false);
-    if (res.ok) {
-      setRecords(res.data);
-    } else {
-      setError(`${res.error.code}: ${res.error.message}`);
-    }
-  }, [activeHandler]);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  const onSubmit = useCallback(
-    async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
-      e.preventDefault();
-      setMessage('');
-      setError('');
-      const res = await activeHandler.submit({ periodCode, reason, operator });
-      if (res.ok) {
-        setMessage(`期间 ${res.data.periodCode} 已重开`);
-        setReason('');
-        await refresh();
-      } else {
-        setError(`${res.error.code}: ${res.error.message}`);
+  const load = useCallback(
+    async (targetPage: number, targetView: string, targetYear: string): Promise<void> => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await http.get<PeriodListResponse>(ENDPOINT, {
+          page: targetPage,
+          pageSize: PAGE_SIZE,
+          view: targetView,
+          ...(targetYear ? { year: targetYear } : {}),
+        });
+        setRows(res.items ?? []);
+        setTotal(res.total ?? 0);
+        setSummary(res.summary ?? null);
+        setNote(res.note ?? '');
+      } catch (err) {
+        setError(normalizeError(err));
+        setRows([]);
+        setTotal(0);
+      } finally {
+        setLoading(false);
       }
     },
-    [activeHandler, periodCode, reason, operator, refresh],
+    [http],
   );
 
+  useEffect(() => {
+    void load(page, view, year);
+  }, [load, page, view, year]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const activeView = VIEWS.find((v) => v.id === view) ?? VIEWS[0];
+
   return (
-    <div className="period-reopen-page" data-testid="period-reopen-page">
-      <header className="period-reopen-page__header">
-        <h1>期间重开与历史记录</h1>
+    <div className="period-ledger-page" data-testid="period-reopen-page">
+      <header>
+        <h1>会计期间台账</h1>
+        <p className="subtle">
+          会计期间是「凭证能记到哪个月」的开关。这页把 {summary?.periods ?? 84} 个期间的
+          结账状态、盘点明细、入库单摆在一起，回答两个问题：账做到哪一期了？哪些月有业务却完全没盘点？
+        </p>
       </header>
 
-      <section className="period-reopen-page__form">
-        <form onSubmit={(e) => void onSubmit(e)}>
-          <div className="field">
-            <label htmlFor="periodCode">期间编码</label>
-            <input
-              id="periodCode"
-              name="periodCode"
-              placeholder="YYYY-MM"
-              value={periodCode}
-              onChange={(e) => setPeriodCode(e.target.value)}
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="reason">重开原因</label>
-            <textarea
-              id="reason"
-              name="reason"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="operator">操作人</label>
-            <input
-              id="operator"
-              name="operator"
-              value={operator}
-              onChange={(e) => setOperator(e.target.value)}
-            />
-          </div>
-          <button type="submit" disabled={loading}>
-            提交重开
+      <div className="status-line">
+        <span>
+          <i className="dot" />
+          期间 {summary?.periods ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          {summary?.periodRange || '—'}
+        </span>
+        <span>
+          <i className="dot amber" />
+          已结账 {summary?.closedPeriods ?? 0}
+        </span>
+        <span>
+          <i className="dot green" />
+          有盘点 {summary?.countPeriods ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          有入库 {summary?.receiptPeriods ?? 0} 期
+        </span>
+        <span>
+          <i className="dot amber" />
+          有入库无盘点 {summary?.receiptWithoutCount ?? 0} 期
+        </span>
+      </div>
+
+      <form
+        className="toolbar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setPage(1);
+        }}
+      >
+        {VIEWS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            className={v.id === view ? undefined : 'ghost'}
+            aria-pressed={v.id === view}
+            onClick={() => {
+              setView(v.id);
+              setPage(1);
+            }}
+          >
+            {v.label}
           </button>
-        </form>
-        {message ? <p className="msg-success">{message}</p> : null}
-        {error ? <p className="msg-error">{error}</p> : null}
+        ))}
+        <label htmlFor="pl-year">年份</label>
+        <select
+          id="pl-year"
+          value={year}
+          onChange={(e) => {
+            setYear(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">全部年份</option>
+          {(summary?.years ?? []).map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </select>
+      </form>
+
+      {error && (
+        <div className="notice" role="alert" data-testid="error">
+          [{error.code}] {error.message}
+        </div>
+      )}
+
+      <section>
+        <h2>期间清单 · {activeView.label}</h2>
+        <p className="subtle">{activeView.note}</p>
+
+        <div className="table-scroll">
+          <table data-testid="period-table">
+            <thead>
+              <tr>
+                <th>期间</th>
+                <th>起</th>
+                <th>止</th>
+                <th>结账</th>
+                <th className="number">盘点行</th>
+                <th className="number">盘点数量</th>
+                <th className="number">盘点金额</th>
+                <th className="number">入库单</th>
+                <th className="number">入库金额</th>
+                <th>覆盖</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.length > 0 ? (
+                rows.map((r) => (
+                  <tr key={r.id} data-testid={`period-row-${r.period}`}>
+                    <td>{r.periodLabel}</td>
+                    <td>{r.startDate || '—'}</td>
+                    <td>{r.endDate || '—'}</td>
+                    <td>
+                      {r.closed ? (
+                        <span className="badge success">
+                          <i className="dot green" />
+                          已结账
+                        </span>
+                      ) : (
+                        <span className="subtle">未结账</span>
+                      )}
+                    </td>
+                    <td className="number">{r.countLines > 0 ? r.countLines : '—'}</td>
+                    <td className="number">
+                      {r.countLines > 0 ? r.countQty.toFixed(0) : '—'}
+                    </td>
+                    <td className="number">
+                      {r.countLines > 0 ? formatAmount(r.countAmount) : '—'}
+                    </td>
+                    <td className="number">{r.receiptOrders > 0 ? r.receiptOrders : '—'}</td>
+                    <td className="number">{r.receiptOrders > 0 ? formatAmount(r.receiptAmount) : '—'}</td>
+                    <td>
+                      {STATUS_LABEL[r.status]}
+                      {countQualityHint(r) && (
+                        <span className="subtle">（{countQualityHint(r)}）</span>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={10} className="subtle">
+                    {loading ? '正在读取…' : '没有匹配的期间'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="pager" role="group" aria-label="期间分页">
+          <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            上一页
+          </button>
+          <span className="pager-page">
+            第 {page} / {totalPages} 页
+          </span>
+          <button
+            type="button"
+            className="pager-step"
+            disabled={page >= totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            下一页
+          </button>
+          <span className="pager-meta">
+            共 {total} 期 · 每页 {PAGE_SIZE} 期
+          </span>
+        </div>
       </section>
 
-      <section className="period-reopen-page__history">
-        <h2>历史记录</h2>
-        {loading ? <p>加载中…</p> : null}
-        <table>
-          <thead>
-            <tr>
-              <th>期间编码</th>
-              <th>期间名称</th>
-              <th>操作人</th>
-              <th>重开时间</th>
-              <th>原因</th>
-              <th>状态</th>
-            </tr>
-          </thead>
-          <tbody>
-            {records.length === 0 ? (
-              <tr>
-                <td colSpan={6}>暂无记录</td>
-              </tr>
-            ) : (
-              records.map((r) => (
-                <tr key={r.id}>
-                  <td>{r.periodCode}</td>
-                  <td>{r.periodName}</td>
-                  <td>{r.reopenedBy}</td>
-                  <td>{r.reopenedAt}</td>
-                  <td>{r.reason}</td>
-                  <td>{r.status}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+      <section>
+        <h2>这页为什么没有「结账 / 反结账」按钮</h2>
+        <dl className="kv">
+          <dt>老库从未结账</dt>
+          <dd>
+            会计期间主数据 <code>kjqj</code> 有 84 期（2021-01 至 2027-12），
+            <code>jz</code>（结账标志）<strong>84 行全是 0</strong>。
+            没有已结账期间，所以「反结账」没有对象 —— 原来那张"待重开期间"的列表是空的。
+          </dd>
+          <dt>原页面的数据源是错的</dt>
+          <dd>
+            原接口拿 <code>clpdbnr</code> 按 <code>kjqj</code> 分月，把每月行数当"已结账期间"，
+            还硬编码 <code>closed: true</code>。但 <code>clpdbnr</code> 是
+            <strong>材料盘点单明细</strong>（批号 / 材料 / 核算数量 / 实际库存 / 本月购入耗用额），
+            跟结账没有关系。现在用它算「该期盘点行数」，这才是它的本义。
+          </dd>
+          <dt>为什么不自建结账写通道</dt>
+          <dd>
+            结账意味着"这个月定稿了、不许再改数"，反结账意味着重新打开。谁有权结、谁能批重开、
+            留什么审计痕迹 —— 这是会计控制流程的设计决策，老库里没有任何可参照的实现。
+            页面擅自造一套等于把假流程当真流程用，所以这里只陈列事实，不摆假按钮。
+          </dd>
+          <dt>盘点覆盖的真相</dt>
+          <dd>
+            盘点明细只覆盖 <strong>202407 / 202408 两个月</strong>（3,194 行）；
+            入库单从 <strong>202409 才开始</strong>，一直到 2026-11，共 27 个月 4,610 单。
+            两段区间<strong>完全不相交</strong> —— 有入库的 27 个月里，一个月都没有盘点。
+            这意味着这 27 个月的盘盈盘亏无从核对。
+          </dd>
+          <dt>202408 的盘点数量为什么只有 318 kg</dt>
+          <dd>
+            该期 2,121 行里有 2,068 行（97.5%）数量为 0，所以合计只剩 318 kg。
+            「有盘点」在这里只是"有记录"，不等于"盘过"。
+          </dd>
+        </dl>
+        {note && <p className="subtle">{note}</p>}
       </section>
     </div>
   );

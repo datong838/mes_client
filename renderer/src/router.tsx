@@ -57,6 +57,7 @@ import { ProductionJourney } from './pages/d/productionJourney/productionJourney
 import { ShopStartCheckPage } from './pages/h/shopStartCheck/shopStartCheck.js';
 import { InvoicingPage } from './pages/d/invoicing/invoicing.js';
 import { CustomerCreditPage } from './pages/d/customerCredit/customerCredit.js';
+import { PeriodReopenPage } from './pages/d/periodReopen/periodReopen.js';
 import { TaxComparisonPage } from './pages/d/taxComparison/taxComparison.js';
 import { FundPlanPreview } from './pages/w/fundPlanPreview/fundPlanPreview.js';
 
@@ -439,6 +440,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="期间资金计划预览">
         <FundPlanPreview />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/finance/periods',
+    title: '会计期间台账',
+    render: () => (
+      <PageShell title="会计期间台账">
+        <PeriodReopenPage />
       </PageShell>
     ),
   },

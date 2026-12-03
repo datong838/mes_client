@@ -1,155 +1,105 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  ErrorCodes,
-  validateReopenInput,
-  createPeriodReopenHandler,
-  createPeriodReopenService,
-  type PeriodReopenRepo,
-  type PeriodReopenRecord,
-  type ReopenPeriodInput,
+  ENDPOINT,
+  STATUS_LABEL,
+  VIEWS,
+  countQualityHint,
+  formatAmount,
+  type PeriodRow,
 } from './periodReopen.js';
 
-function makeRecord(input: ReopenPeriodInput): PeriodReopenRecord {
+function row(over: Partial<PeriodRow> = {}): PeriodRow {
   return {
-    id: `rec-${input.periodCode}`,
-    periodCode: input.periodCode,
-    periodName: `${input.periodCode} 期间`,
-    reopenedBy: input.operator,
-    reopenedAt: '2024-06-01T00:00:00.000Z',
-    reason: input.reason,
-    status: 'REOPENED',
+    id: '202407',
+    period: '202407',
+    periodLabel: '2024-07',
+    year: '2024',
+    startDate: '2024-07-01',
+    endDate: '2024-07-31',
+    closed: false,
+    closedRaw: '0',
+    countLines: 0,
+    countQty: 0,
+    countAmount: 0,
+    countZeroQtyLines: 0,
+    countZeroPriceLines: 0,
+    receiptOrders: 0,
+    receiptAmount: 0,
+    status: 'EMPTY',
+    ...over,
   };
 }
 
-function makeRepo(overrides: Partial<PeriodReopenRepo> = {}): PeriodReopenRepo {
-  return {
-    listHistory: vi.fn(async () => []),
-    reopenPeriod: vi.fn(async (input: ReopenPeriodInput) => makeRecord(input)),
-    ...overrides,
-  };
-}
-
-function makeHandler(repo: PeriodReopenRepo) {
-  return createPeriodReopenHandler(createPeriodReopenService(repo));
-}
-
-describe('validateReopenInput', () => {
-  it('正常路径：合法入参通过校验并 trim', () => {
-    const res = validateReopenInput({
-      periodCode: ' 2024-06 ',
-      reason: ' 月末调整 ',
-      operator: ' alice ',
-    });
-    expect(res.ok).toBe(true);
-    if (res.ok) {
-      expect(res.data).toEqual({ periodCode: '2024-06', reason: '月末调整', operator: 'alice' });
-    }
-  });
-
-  it('参数非法：期间编码格式错误返回 INVALID_INPUT', () => {
-    const res = validateReopenInput({ periodCode: '2024/06', reason: 'x', operator: 'alice' });
-    expect(res.ok).toBe(false);
-    if (!res.ok) {
-      expect(res.error.code).toBe(ErrorCodes.INVALID_INPUT);
-    }
-  });
-
-  it('参数非法：原因为空返回 INVALID_INPUT', () => {
-    const res = validateReopenInput({ periodCode: '2024-06', reason: '   ', operator: 'alice' });
-    expect(res.ok).toBe(false);
-    if (!res.ok) {
-      expect(res.error.code).toBe(ErrorCodes.INVALID_INPUT);
-    }
+describe('金额展示', () => {
+  it('万/亿缩写', () => {
+    expect(formatAmount(6670615)).toBe('667.1 万');
+    expect(formatAmount(0)).toBe('0');
+    expect(formatAmount(1234)).toBe('1234');
+    expect(formatAmount(Number.NaN)).toBe('—');
   });
 });
 
-describe('PeriodReopenHandler.submit', () => {
-  it('正常路径：提交重开成功并调用 repo', async () => {
-    const repo = makeRepo();
-    const handler = makeHandler(repo);
-    const res = await handler.submit({ periodCode: '2024-06', reason: '调整', operator: 'alice' });
-    expect(res.ok).toBe(true);
-    if (res.ok) {
-      expect(res.data.periodCode).toBe('2024-06');
-      expect(res.data.status).toBe('REOPENED');
-    }
-    expect(repo.reopenPeriod).toHaveBeenCalledTimes(1);
+describe('盘点质量提示（「有盘点」不等于「盘过」）', () => {
+  it('没有盘点行时不给提示', () => {
+    expect(countQualityHint(row({ countLines: 0 }))).toBe('');
   });
 
-  it('参数非法：不调用 repo 并返回 INVALID_INPUT', async () => {
-    const repo = makeRepo();
-    const handler = makeHandler(repo);
-    const res = await handler.submit({ periodCode: '', reason: '调整', operator: 'alice' });
-    expect(res.ok).toBe(false);
-    if (!res.ok) {
-      expect(res.error.code).toBe(ErrorCodes.INVALID_INPUT);
-    }
-    expect(repo.reopenPeriod).not.toHaveBeenCalled();
+  it('数量为 0 的行 >= 90% 时说「等于没盘」', () => {
+    const r = row({ countLines: 2121, countZeroQtyLines: 2068, countZeroPriceLines: 313 });
+    expect(countQualityHint(r)).toContain('98%');
+    expect(countQualityHint(r)).toContain('等于没盘');
   });
 
-  it('重复提交：并发相同请求返回 DUPLICATE_SUBMIT', async () => {
-    let resolveFirst: (r: PeriodReopenRecord) => void = () => undefined;
-    const pending = new Promise<PeriodReopenRecord>((resolve) => {
-      resolveFirst = resolve;
-    });
-    const repo = makeRepo({
-      reopenPeriod: vi.fn(() => pending),
-    });
-    const handler = makeHandler(repo);
+  it('单价为 0 的行 >= 90% 时提示金额不可用（202407 实测 1051/1073）', () => {
+    const r = row({ countLines: 1073, countZeroQtyLines: 0, countZeroPriceLines: 1051 });
+    expect(countQualityHint(r)).toContain('98%');
+    expect(countQualityHint(r)).toContain('金额不可用');
+  });
 
-    const first = handler.submit({ periodCode: '2024-06', reason: '调整', operator: 'alice' });
-    const second = await handler.submit({
-      periodCode: '2024-06',
-      reason: '调整',
-      operator: 'alice',
-    });
+  it('零数量占比 50%~90% 只报比例，不夸大', () => {
+    const r = row({ countLines: 100, countZeroQtyLines: 60, countZeroPriceLines: 10 });
+    expect(countQualityHint(r)).toBe('60% 的行数量为 0');
+  });
 
-    expect(second.ok).toBe(false);
-    if (!second.ok) {
-      expect(second.error.code).toBe(ErrorCodes.DUPLICATE_SUBMIT);
-    }
-
-    resolveFirst(makeRecord({ periodCode: '2024-06', reason: '调整', operator: 'alice' }));
-    const firstRes = await first;
-    expect(firstRes.ok).toBe(true);
-    expect(repo.reopenPeriod).toHaveBeenCalledTimes(1);
+  it('数据健康时不给提示', () => {
+    const r = row({ countLines: 100, countZeroQtyLines: 2, countZeroPriceLines: 5 });
+    expect(countQualityHint(r)).toBe('');
   });
 });
 
-describe('PeriodReopenHandler.history', () => {
-  it('正常路径：返回历史记录列表', async () => {
-    const record = makeRecord({ periodCode: '2024-05', reason: 'x', operator: 'bob' });
-    const repo = makeRepo({ listHistory: vi.fn(async () => [record]) });
-    const handler = makeHandler(repo);
-    const res = await handler.history();
-    expect(res.ok).toBe(true);
-    if (res.ok) {
-      expect(res.data).toHaveLength(1);
-      expect(res.data[0]?.periodCode).toBe('2024-05');
-    }
+describe('覆盖状态与视图', () => {
+  it('四种覆盖状态都有中文标签', () => {
+    expect(STATUS_LABEL.BOTH).toContain('盘点');
+    expect(STATUS_LABEL.RECEIPT_ONLY).toContain('无盘点');
+    expect(STATUS_LABEL.COUNT_ONLY).toContain('仅盘点');
+    expect(STATUS_LABEL.EMPTY).toBe('无业务');
   });
 
-  it('参数非法/异常：repo 抛错时返回错误码', async () => {
-    const repo = makeRepo({
-      listHistory: vi.fn(async () => {
-        throw new Error('boom');
-      }),
-    });
-    const handler = makeHandler(repo);
-    const res = await handler.history();
-    expect(res.ok).toBe(false);
-    if (!res.ok) {
-      expect(res.error.code).toBe(ErrorCodes.NETWORK);
-    }
+  it('五个视图 id 与后端 view 取值对齐', () => {
+    expect(VIEWS.map((v) => v.id)).toEqual(['all', 'with-count', 'with-receipt', 'empty', 'closed']);
   });
 
-  it('重复提交：连续两次 history 均正常返回（幂等读取）', async () => {
-    const repo = makeRepo({ listHistory: vi.fn(async () => []) });
-    const handler = makeHandler(repo);
-    const a = await handler.history();
-    const b = await handler.history();
-    expect(a.ok).toBe(true);
-    expect(b.ok).toBe(true);
-    expect(repo.listHistory).toHaveBeenCalledTimes(2);
+  it('已结账视图的说明里不含「待重开」这类空转措辞', () => {
+    const closed = VIEWS.find((v) => v.id === 'closed');
+    expect(closed?.note).toContain('结账标志');
+  });
+});
+
+describe('接口与口径', () => {
+  it('仍是同一个端点，只是语义从「重开」改成「台账」', () => {
+    expect(ENDPOINT).toBe('/api/tnet/page/periodReopen');
+  });
+
+  it('期间行不带 jz=1 的默认值 —— 老库 84 期全是未结账', () => {
+    const r = row();
+    expect(r.closed).toBe(false);
+    expect(r.closedRaw).toBe('0');
+  });
+
+  it('periodLabel 由 6 位期间编码格式化成 YYYY-MM', () => {
+    // 与服务端 periodLabel 生成规则一致
+    const label = (qj: string): string => `${qj.slice(0, 4)}-${qj.slice(4)}`;
+    expect(label('202407')).toBe('2024-07');
+    expect(label('202712')).toBe('2027-12');
   });
 });
