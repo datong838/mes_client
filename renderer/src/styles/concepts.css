@@ -1,0 +1,248 @@
+/*
+ * 概念层：按类名关键字覆盖 366 个页面的通用控件族
+ *
+ * 背景：页面类名有两套命名（kebab / BEM），且各域自带前缀（tnet- / m- / mpq- / kpi- …），
+ * 逐个类名写样式不现实（2,326 个）。这里按「控件语义关键字」统一，视觉仍取原型基元值。
+ * 优先级低于 app.css / pages.css 的精确选择器（放最后导入）。
+ */
+
+/* ---- 字段 / 标签 / 值 ---- */
+[class*='field'],
+[class*='form-row'] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+[class*='field'] > label,
+[class*='field'] > [class*='label'] {
+  font-size: 12px;
+  color: #5b6d88;
+}
+
+[class*='label'] {
+  font-size: 12px;
+  color: #5b6d88;
+}
+
+[class*='value'] {
+  font-size: 13px;
+  color: #22314f;
+}
+
+/* ---- 告警 / 提示 ---- */
+[class*='alert'],
+[class*='banner'],
+[class*='notice'],
+[class*='message'] {
+  padding: 9px 12px;
+  margin: 8px 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #556d95;
+  background: #f5f8ff;
+  border: 1px solid #dfe7fb;
+  border-radius: 6px;
+}
+
+[class*='alert'][class*='error'],
+[class*='alert'][class*='danger'],
+[class*='error'] {
+  color: var(--danger);
+  background: #fdf1ef;
+  border-color: #f0cec7;
+}
+
+[class*='alert'][class*='success'],
+[class*='alert-success'] {
+  color: var(--success);
+  background: #effbf5;
+  border-color: #cbeadb;
+}
+
+/* ---- 状态 / 徽章 ---- */
+[class*='badge'],
+[class*='chip'],
+[class*='tag'],
+[class*='pill'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: #b67c20;
+  background: #fff9ee;
+  border: 1px solid #ffe3ae;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+[class*='badge'][class*='success'],
+[class*='status'][class*='success'] {
+  color: var(--success);
+  background: #effbf5;
+  border-color: #cbeadb;
+}
+
+/* ---- 指标块 ---- */
+[class*='kpi'],
+[class*='metric'],
+[class*='stat'] {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+[class*='kpi'] [class*='value'],
+[class*='metric'] [class*='value'],
+[class*='stat'] [class*='value'] {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+  color: var(--ink);
+}
+
+[class*='kpi'] [class*='label'],
+[class*='metric'] [class*='label'],
+[class*='stat'] [class*='label'] {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---- 工具条 / 操作组 ---- */
+[class*='toolbar'],
+[class*='actions'],
+[class*='action-bar'],
+[class*='controls'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---- 卡片 / 分区 ---- */
+[class*='card'],
+[class*='panel'],
+[class*='surface'],
+[class*='section'] {
+  border-radius: var(--radius);
+}
+
+[class*='card'],
+[class*='panel'] {
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---- 分页（各页旧写法） ---- */
+[class*='pagination'],
+[class*='pager'] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 2px 0;
+  font-size: 12px;
+  color: #5b6d88;
+}
+
+[class*='pagination'] button,
+[class*='pager'] button {
+  min-height: 26px;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  line-height: 24px;
+  color: var(--blue);
+  background: #fff;
+  border: 1px solid var(--blue-line);
+  border-radius: var(--radius);
+}
+
+/* ---- 联动文本 ---- */
+[class*='hint'],
+[class*='help'],
+[class*='caption'] {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+[class*='mono'] {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+/* ---- 表格内的紧凑控件 ---- */
+td [class*='button'],
+td button {
+  min-height: 26px;
+  padding: 2px 10px;
+  font-size: 12px;
+}
+
+td input,
+td select {
+  min-height: 28px;
+  padding: 3px 7px;
+  font-size: 12px;
+}
+
+/* ---- 弹层 ---- */
+[class*='modal'],
+[class*='drawer'],
+[class*='dialog'] {
+  background: #fff;
+  border: 1px solid var(--blue-line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(20, 33, 61, 0.12);
+}
+
+/* ---- 零散容器 / 标题 / 元信息 ---- */
+[class*='__title'],
+[class*='-title'] {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+[class*='__meta'],
+[class*='-meta'] {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+[class*='__loading'],
+[class*='-loading'] {
+  padding: 28px;
+  text-align: center;
+  color: var(--muted);
+}
+
+[class*='__filter'],
+[class*='-filter'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+[class*='__total'],
+[class*='-total'] {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+[class*='__desc'],
+[class*='-desc'] {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+[class*='view'],
+[class*='draft'],
+[class*='grid'] {
+  border-radius: var(--radius);
+}
