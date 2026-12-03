@@ -65,7 +65,8 @@ export function createBankAccountApi(http: HttpClientLike): BankAccountApi {
       };
       if (params.keyword) query.keyword = params.keyword;
       if (params.payUse) query.payUse = params.payUse;
-      return http.get<BankAccountListResult>(`${BANK_ACCOUNT_BASE_PATH}/list`, query);
+      // 服务端只暴露集合根路径（/api/tnet/bank-account），没有 /list 子路径
+      return http.get<BankAccountListResult>(BANK_ACCOUNT_BASE_PATH, query);
     },
     async create(input) {
       return http.post<BankAccount>(`${BANK_ACCOUNT_BASE_PATH}/create`, input);

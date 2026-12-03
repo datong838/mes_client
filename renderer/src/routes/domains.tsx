@@ -16,6 +16,14 @@ import { liveClient } from '../lib/liveClient.js';
 
 import { WarehouseJourney } from '../pages/d/warehouseJourney/warehouseJourney.js';
 import { SubcontractMaterialsPage } from '../pages/d/subcontractMaterials/subcontractMaterials.js';
+import { BankAccountPage, createBankAccountApi } from '../pages/d/bankAccount/bankAccount.js';
+import { InvoiceMatchPage } from '../pages/d/invoiceMatch/invoiceMatch.js';
+import { SalesFeeSettlementPage, createSalesFeeSettlementApi } from '../pages/d/salesFeeSettlement/salesFeeSettlement.js';
+import {
+  CustomerCreditLivePage,
+  PayrollVarianceLivePage,
+  SettlementSourceLivePage,
+} from '../pages/d/finance/financeLive.js';
 import {
   StockOverviewLivePage,
   TheoreticalStockLivePage,
@@ -71,5 +79,35 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
         client={liveClient as unknown as Parameters<typeof SubcontractMaterialsPage>[0]['client']}
       />
     ),
+  },
+  {
+    path: '/finance/customer-credit',
+    title: '客户信用',
+    render: () => <CustomerCreditLivePage />,
+  },
+  {
+    path: '/finance/bank-account',
+    title: '银行账户',
+    render: () => <BankAccountPage api={createBankAccountApi(liveClient)} />,
+  },
+  {
+    path: '/finance/payroll-variance',
+    title: '工资偏差',
+    render: () => <PayrollVarianceLivePage />,
+  },
+  {
+    path: '/finance/settlement-source',
+    title: '结算来源',
+    render: () => <SettlementSourceLivePage />,
+  },
+  {
+    path: '/finance/sales-fee-settlement',
+    title: '销售费用结算',
+    render: () => <SalesFeeSettlementPage api={createSalesFeeSettlementApi(liveClient)} />,
+  },
+  {
+    path: '/finance/invoice-match',
+    title: '发票匹配',
+    render: () => <InvoiceMatchPage />,
   },
 ];

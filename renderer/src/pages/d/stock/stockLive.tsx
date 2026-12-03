@@ -1,133 +1,13 @@
 /**
  * 库存域真数据页面（Live）
  *
- * 为什么要单独一层：这 5 个页面（库存总览 / 理论库存 / 物料耗用 / 仓储任务路由 / 库位主数据）
- * 原来都是按视觉原型的数据假设写的，字段名、响应信封、粒度与服务端全不一致
- * （例如仓储任务页要求 {domain,title,status,assignee,updatedAt}，服务端给的是
- *  {taskType,documentNo,partyCode,amount,occurredOn,statusRaw,storageRaw,done}）。
- * 强行改原组件会砸掉既有导出与测试，所以按车间域验证过的做法：
- * 在原页面旁新增 Live 层，路由指向 Live，原代码一行不动。
+ * 这 5 个页面原来都按视觉原型的数据假设写，字段名/信封/粒度与服务端不一致；
+ * 强行改原组件会砸掉既有导出与测试，所以新增 Live 层，路由指向 Live，原代码不动。
  *
- * 口径纪律：
- *   - 服务端没给的字段不显示、不猜测；认不出的原值直接展示（如 statusRaw='01'）。
- *   - 表格 + 空态 + 分页统一走一个壳，保证 5 页视觉一致。
+ * 口径纪律：服务端没给的字段不显示、不猜测；认不出的原值直接展示（如 statusRaw='01'）。
  */
 import React from 'react';
-import { Pager } from '../../../components/Pager.js';
-
-const PAGE_SIZE = 20;
-
-interface Column<T> {
-  key: string;
-  title: string;
-  align?: 'left' | 'right';
-  render: (row: T) => React.ReactNode;
-}
-
-interface LiveListProps<T> {
-  title: string;
-  subtitle?: string;
-  path: string;
-  /** 固定查询参数（服务端必填或默认筛选） */
-  query?: Record<string, string | number | undefined>;
-  /** 响应里数组所在的键：items / materials / rows … */
-  listKey: string;
-  totalKey?: string;
-  columns: Column<T>[];
-  note?: string;
-}
-
-function useList<T>(path: string, listKey: string, totalKey: string, page: number, extra?: Record<string, string | number | undefined>) {
-  const [rows, setRows] = React.useState<T[]>([]);
-  const [total, setTotal] = React.useState(0);
-  const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState('');
-
-  React.useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    setError('');
-    const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
-    for (const [k, v] of Object.entries(extra ?? {})) {
-      if (v !== undefined && v !== '') params.append(k, String(v));
-    }
-    fetch(`${path}?${params.toString()}`, { headers: { Accept: 'application/json' } })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then((body: Record<string, unknown>) => {
-        if (!alive) return;
-        const list = body[listKey];
-        setRows(Array.isArray(list) ? (list as T[]) : []);
-        const t = body[totalKey];
-        setTotal(typeof t === 'number' ? t : Array.isArray(list) ? list.length : 0);
-      })
-      .catch((e: Error) => alive && setError(e.message))
-      .finally(() => alive && setLoading(false));
-    return () => {
-      alive = false;
-    };
-  }, [path, listKey, totalKey, page, JSON.stringify(extra ?? {})]);
-
-  return { rows, total, loading, error };
-}
-
-function LiveList<T extends object>(props: LiveListProps<T>): React.ReactElement {
-  const { title, subtitle, path, query, listKey, totalKey = 'total', columns, note } = props;
-  const [page, setPage] = React.useState(1);
-  const { rows, total, loading, error } = useList<T>(path, listKey, totalKey, page, query);
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
-  return (
-    <div className="live-list">
-      <header className="live-list__header">
-        <h1>{title}</h1>
-        {subtitle ? <p className="live-list__subtitle">{subtitle}</p> : null}
-      </header>
-
-      {note ? <div className="live-list__note">{note}</div> : null}
-      {error ? (
-        <div className="error-banner" role="alert">
-          {error}
-        </div>
-      ) : null}
-
-      <section className="live-list__summary">
-        <span>共 {total} 条</span>
-        <span>本页 {rows.length} 条</span>
-      </section>
-
-      <table>
-        <thead>
-          <tr>
-            {columns.map((c) => (
-              <th key={c.key} style={c.align === 'right' ? { textAlign: 'right' } : undefined}>
-                {c.title}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.length === 0 ? (
-            <tr>
-              <td colSpan={columns.length}>{loading ? '加载中…' : '暂无数据'}</td>
-            </tr>
-          ) : (
-            rows.map((row, i) => (
-              <tr key={(row as { id?: string }).id ?? `${i}`}>
-                {columns.map((c) => (
-                  <td key={c.key} style={c.align === 'right' ? { textAlign: 'right' } : undefined}>
-                    {c.render(row)}
-                  </td>
-                ))}
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-
-      <Pager page={page} pages={pages} onChange={setPage} total={total} size={PAGE_SIZE} label={`${title}分页`} />
-    </div>
-  );
-}
+import { LiveList } from '../../../components/LiveList.js';
 
 const num = (v: unknown, digits = 2): string => {
   const n = typeof v === 'number' ? v : Number(v);

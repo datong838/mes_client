@@ -25,6 +25,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/finance/payroll-calculation', label: '薪资计算', group: '财务' },
   { path: '/finance/payroll-settlement', label: '工资结算', group: '财务' },
   { path: '/finance/hedge-closing', label: '锁价平仓', group: '财务' },
+  { path: '/finance/customer-credit', label: '客户信用', group: '财务' },
+  { path: '/finance/bank-account', label: '银行账户', group: '财务' },
+  { path: '/finance/settlement-source', label: '结算来源', group: '财务' },
+  { path: '/finance/sales-fee-settlement', label: '销售费用结算', group: '财务' },
+  { path: '/finance/payroll-variance', label: '工资偏差', group: '财务' },
+  { path: '/finance/invoice-match', label: '发票匹配', group: '财务' },
+
 
   { path: '/documents/task-route', label: '文档任务派发', group: '文档' },
   { path: '/documents/journey', label: '文档旅程', group: '文档' },
