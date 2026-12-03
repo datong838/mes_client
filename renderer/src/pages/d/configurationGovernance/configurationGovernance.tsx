@@ -7,7 +7,11 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
  * 若客户端未注入，则回退到同源 fetch（仍为真实网络请求，不 mock）。
  */
 
-export type GovernanceRuleKind = 'rule' | 'validation';
+/**
+ * 规则类型 = 服务端 kind：validation 校验 / threshold 阈值 / transition 流转。
+ * 原页面用 'rule' 占位，POST 会被服务端以 INVALID_KIND 拒绝。
+ */
+export type GovernanceRuleKind = 'validation' | 'threshold' | 'transition';
 
 export type GovernanceRuleStatus = 'enabled' | 'disabled';
 
@@ -36,11 +40,30 @@ export interface GovernanceListQuery {
   pageSize?: number;
 }
 
+/**
+ * 主数据检查项（服务端 derivedChecks）
+ *
+ * 老库没有「治理规则表」，规则需要新建；但老库本身有大量可用 SQL 复核的质量空洞，
+ * 服务端每次查询都会算出这 5 项违规数（物料缺类别、交期越界、采购期限越界、
+ * 设备缺保养间隔、待审文档积压），这才是这页的真实价值。
+ */
+export interface GovernanceCheck {
+  id: string;
+  name: string;
+  severity: 'high' | 'medium' | 'low' | string;
+  violations: number;
+  rule: string;
+  detail: string;
+}
+
 export interface GovernanceListResult {
   items: GovernanceRule[];
   total: number;
   page: number;
   pageSize: number;
+  derivedChecks?: GovernanceCheck[];
+  derivedViolations?: number;
+  note?: string;
 }
 
 export interface GovernanceApi {
@@ -116,13 +139,15 @@ export const defaultGovernanceApi: GovernanceApi = {
     return requestJson<GovernanceRule>('', { method: 'POST', body: JSON.stringify(draft) });
   },
   async updateStatus(id, status) {
-    return requestJson<GovernanceRule>(`/${encodeURIComponent(id)}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    });
+    // 服务端目前只有 GET 列表与 POST 新建；启停/删除尚未提供，明确报出来而不是伪装成功
+    throw new GovernanceError(
+      'UNKNOWN',
+      `服务端未提供启用/停用接口（${id} → ${status}），需后端补齐后再开放`,
+      501,
+    );
   },
   async remove(id) {
-    await requestJson<void>(`/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    throw new GovernanceError('UNKNOWN', `服务端未提供删除接口（${id}），需后端补齐后再开放`, 501);
   },
 };
 
@@ -138,8 +163,8 @@ export function validateDraft(draft: GovernanceRuleDraft): ValidationIssue[] {
   const name = draft.name.trim();
   if (name.length === 0) issues.push({ field: 'name', message: '规则名称不能为空' });
   else if (name.length > 64) issues.push({ field: 'name', message: '规则名称不能超过 64 个字符' });
-  if (draft.kind !== 'rule' && draft.kind !== 'validation') {
-    issues.push({ field: 'kind', message: '类型必须为 rule 或 validation' });
+  if (draft.kind !== 'validation' && draft.kind !== 'threshold' && draft.kind !== 'transition') {
+    issues.push({ field: 'kind', message: '类型必须为 validation / threshold / transition' });
   }
   const expression = draft.expression.trim();
   if (expression.length === 0) issues.push({ field: 'expression', message: '表达式不能为空' });
@@ -175,15 +200,21 @@ export interface ConfigurationGovernancePageProps {
 
 type LoadState = 'idle' | 'loading' | 'ready' | 'error';
 
-const emptyDraft: GovernanceRuleDraft = { name: '', kind: 'rule', expression: '', description: '' };
+const emptyDraft: GovernanceRuleDraft = { name: '', kind: 'validation', expression: '', description: '' };
 
 export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePageProps): JSX.Element {
-  const client = useMemo<GovernanceApi>(() => api ?? defaultGovernanceApi, [api]);
+  // 路由层注入的是 get/post 客户端，没有 list/create → 不能直接当业务 api 用
+  const client = useMemo<GovernanceApi>(
+    () => (api && typeof api.list === 'function' ? api : defaultGovernanceApi),
+    [api],
+  );
 
   const [keyword, setKeyword] = useState('');
   const [kindFilter, setKindFilter] = useState<GovernanceRuleKind | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<GovernanceRuleStatus | 'all'>('all');
   const [items, setItems] = useState<GovernanceRule[]>([]);
+  const [checks, setChecks] = useState<GovernanceCheck[]>([]);
+  const [checksNote, setChecksNote] = useState<string>('');
   const [total, setTotal] = useState(0);
   const [loadState, setLoadState] = useState<LoadState>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -213,6 +244,8 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
       const result = await client.list(query);
       setItems(result.items);
       setTotal(result.total);
+      setChecks(Array.isArray(result.derivedChecks) ? result.derivedChecks : []);
+      setChecksNote(result.note ?? '');
       setLoadState('ready');
     } catch (err) {
       setLoadState('error');
@@ -295,8 +328,46 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
     <section className="tnet-page tnet-configuration-governance" data-testid="configuration-governance-page">
       <header className="tnet-page__header">
         <h1>规则与验证能力管理</h1>
-        <p className="tnet-page__subtitle">统一维护 TNET 规则与验证能力，支持启停、检索与幂等创建。</p>
+        <p className="tnet-page__subtitle">
+          上半部分是老库主数据质量的真实违规统计（每条都能用 SQL 复核）；下半部分是新建的治理规则表
+          （老库没有规则表，规则需自建，当前服务端只提供查询与新建）。
+        </p>
       </header>
+
+      {checks.length > 0 ? (
+        <section className="tnet-governance__checks" data-testid="governance-checks">
+          <h2>主数据检查项</h2>
+          <p className="tnet-governance__checks-note">
+            违规数在每次查询时按当前库实时统计；{checksNote || '判定规则见下表'}。
+          </p>
+          <table className="tnet-governance__checks-table">
+            <thead>
+              <tr>
+                <th>检查项</th>
+                <th>严重度</th>
+                <th className="number">违规行数</th>
+                <th>判定规则</th>
+                <th>为什么重要</th>
+              </tr>
+            </thead>
+            <tbody>
+              {checks.map((c) => (
+                <tr key={c.id} data-testid={`check-${c.id}`}>
+                  <td>{c.name}</td>
+                  <td>
+                    <span className={c.severity === 'high' ? 'tag-warn' : undefined}>
+                      {c.severity === 'high' ? '高' : c.severity === 'medium' ? '中' : '低'}
+                    </span>
+                  </td>
+                  <td className="number">{c.violations}</td>
+                  <td>{c.rule}</td>
+                  <td>{c.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ) : null}
 
       <form
         className="tnet-governance__filters"
@@ -319,8 +390,9 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
           类型
           <select value={kindFilter} onChange={(e) => setKindFilter(e.target.value as GovernanceRuleKind | 'all')}>
             <option value="all">全部</option>
-            <option value="rule">规则</option>
-            <option value="validation">验证能力</option>
+            <option value="validation">校验</option>
+            <option value="threshold">阈值</option>
+            <option value="transition">流转</option>
           </select>
         </label>
         <label>
@@ -360,8 +432,9 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
             value={draft.kind}
             onChange={(e) => setDraft((prev) => ({ ...prev, kind: e.target.value as GovernanceRuleKind }))}
           >
-            <option value="rule">规则</option>
-            <option value="validation">验证能力</option>
+            <option value="validation">校验</option>
+            <option value="threshold">阈值</option>
+            <option value="transition">流转</option>
           </select>
           {issueFor('kind') ? <span className="tnet-field-error">{issueFor('kind')}</span> : null}
         </label>
@@ -395,7 +468,12 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
       ) : null}
 
       <div className="tnet-governance__summary" data-testid="governance-summary">
-        共 {total} 条 · 状态：{loadState}
+        共 {total} 条治理规则
+        {loadState === 'loading' ? '（加载中…）' : ''}
+        {loadState === 'error' ? '（加载失败）' : ''}
+        {items.length === 0 && loadState === 'ready'
+          ? ' · 规则表为新建，当前还没有登记规则'
+          : ''}
       </div>
 
       <table className="tnet-table" data-testid="governance-table">
@@ -420,7 +498,9 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
             items.map((rule) => (
               <tr key={rule.id} data-testid={`governance-row-${rule.id}`}>
                 <td>{rule.name}</td>
-                <td>{rule.kind === 'rule' ? '规则' : '验证能力'}</td>
+                <td>
+                  {rule.kind === 'validation' ? '校验' : rule.kind === 'threshold' ? '阈值' : '流转'}
+                </td>
                 <td>
                   <code>{rule.expression}</code>
                 </td>

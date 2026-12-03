@@ -36,17 +36,17 @@ function makeApi(overrides: Partial<GovernanceApi> = {}): GovernanceApi {
 
 describe('validateDraft', () => {
   it('正常路径：合法草稿无校验问题', () => {
-    const issues = validateDraft({ name: '规则A', kind: 'rule', expression: 'x > 0', description: '说明' });
+    const issues = validateDraft({ name: '规则A', kind: 'validation', expression: 'x > 0', description: '说明' });
     expect(issues).toEqual([]);
   });
 
   it('参数非法：空名称与空表达式被拒绝', () => {
-    const issues = validateDraft({ name: '   ', kind: 'rule', expression: '' });
+    const issues = validateDraft({ name: '   ', kind: 'validation', expression: '' });
     expect(issues.map((i) => i.field)).toEqual(expect.arrayContaining(['name', 'expression']));
   });
 
   it('参数非法：超长字段被拒绝', () => {
-    const issues = validateDraft({ name: 'a'.repeat(65), kind: 'rule', expression: 'b'.repeat(513) });
+    const issues = validateDraft({ name: 'a'.repeat(65), kind: 'validation', expression: 'b'.repeat(513) });
     expect(issues.map((i) => i.field)).toEqual(expect.arrayContaining(['name', 'expression']));
   });
 });
@@ -67,19 +67,19 @@ describe('validateQuery', () => {
 
 describe('buildIdempotencyKey', () => {
   it('正常路径：相同草稿生成相同幂等键', () => {
-    const a = buildIdempotencyKey({ name: '规则A', kind: 'rule', expression: 'x > 0' });
-    const b = buildIdempotencyKey({ name: ' 规则a ', kind: 'rule', expression: ' x > 0 ' });
+    const a = buildIdempotencyKey({ name: '规则A', kind: 'validation', expression: 'x > 0' });
+    const b = buildIdempotencyKey({ name: ' 规则a ', kind: 'validation', expression: ' x > 0 ' });
     expect(a).toBe(b);
   });
 
   it('参数非法：不同类型生成不同幂等键', () => {
-    const a = buildIdempotencyKey({ name: '规则A', kind: 'rule', expression: 'x > 0' });
-    const b = buildIdempotencyKey({ name: '规则A', kind: 'validation', expression: 'x > 0' });
+    const a = buildIdempotencyKey({ name: '规则A', kind: 'validation', expression: 'x > 0' });
+    const b = buildIdempotencyKey({ name: '规则A', kind: 'threshold', expression: 'x > 0' });
     expect(a).not.toBe(b);
   });
 
   it('重复提交：相同草稿重复计算保持稳定', () => {
-    const draft: GovernanceRuleDraft = { name: '规则A', kind: 'rule', expression: 'x > 0' };
+    const draft: GovernanceRuleDraft = { name: '规则A', kind: 'validation', expression: 'x > 0' };
     expect(buildIdempotencyKey(draft)).toBe(buildIdempotencyKey(draft));
   });
 });
@@ -94,7 +94,7 @@ describe('GovernanceApi 契约（接真 API 的客户端行为）', () => {
 
   it('参数非法：create 收到非法草稿时由校验层拦截', async () => {
     const api = makeApi();
-    const draft: GovernanceRuleDraft = { name: '', kind: 'rule', expression: '' };
+    const draft: GovernanceRuleDraft = { name: '', kind: 'validation', expression: '' };
     const issues = validateDraft(draft);
     expect(issues.length).toBeGreaterThan(0);
     expect(api.create).not.toHaveBeenCalled();
@@ -106,7 +106,7 @@ describe('GovernanceApi 契约（接真 API 的客户端行为）', () => {
         throw new GovernanceError('CONFLICT', '规则已存在', 409);
       }),
     });
-    await expect(api.create({ name: '规则A', kind: 'rule', expression: 'x > 0' })).rejects.toMatchObject({
+    await expect(api.create({ name: '规则A', kind: 'validation', expression: 'x > 0' })).rejects.toMatchObject({
       code: 'CONFLICT',
     });
   });
