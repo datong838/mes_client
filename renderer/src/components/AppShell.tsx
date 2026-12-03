@@ -1,4 +1,6 @@
 import React from 'react';
+import { TableAutoPager } from './TableAutoPager.js';
+import { PageEmptyHint } from './PageEmptyHint.js';
 
 export interface NavItem {
   path: string;
@@ -114,6 +116,27 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
   );
   const short = (item: NavItem) => item.short ?? (item.label.length <= 2 ? item.label : item.label.slice(0, 2));
 
+  // 面包屑：不在左侧导航里的页面（/page/*、/x/* 等）落到「全部页面」，避免只剩「我的工作」一级
+  const [pageTitle, setPageTitle] = React.useState<string>('');
+  React.useEffect(() => {
+    // 生成路由的 title 是组件名（FuturesBook 之类），面包屑读页面自己的标题更贴近业务；
+    // 有些页面把页标题写成 header 里的 h2，这里一并兜住。
+    const h1 = document.querySelector('.app-content h1');
+    const h2 = document.querySelector(".app-content .router-shell > * > header:first-child > h2");
+    const el = h1 ?? h2;
+    setPageTitle(el && el.textContent ? el.textContent.trim() : '');
+  }, [path]);
+
+  const notInNav = !active && path !== '/' && path !== '/workbench' && path !== '/pages';
+  const tail = pageTitle || title || path;
+  const crumbs = active
+    ? [active.group, title ?? active.label]
+    : notInNav
+      ? ['全部页面', tail]
+      : path === '/pages'
+        ? ['全部页面']
+        : [];
+
   return (
     <div className={`app-shell ${expanded ? 'nav-expanded' : 'nav-collapsed'}`} data-testid="app-shell">
       {/* 结构照视觉稿 App.jsx：brand → nav-toggle → nav(nav-group-label + nav-item) → sidebar-bottom */}
@@ -186,22 +209,28 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
         <div className="topbar">
           <div className="breadcrumbs">
             <a href="#/workbench">我的工作</a>
-            {active ? (
-              <>
+            {crumbs.map((crumb, index) => (
+              <React.Fragment key={`${crumb}-${index}`}>
                 <span>/</span>
-                <span>{active.group}</span>
-                <span>/</span>
-                <strong>{title ?? active.label}</strong>
-              </>
-            ) : null}
+                {index === crumbs.length - 1 ? <strong>{crumb}</strong> : <span>{crumb}</span>}
+              </React.Fragment>
+            ))}
           </div>
           <div className="account-area">
+            <a className="topbar-link" href="#/pages">
+              全部页面
+            </a>
+            <span className="account-divider" />
             <span>数据源：911 演练库 · 只读视图</span>
             <span className="account-divider" />
             <span className="avatar" aria-hidden="true">旭</span>
           </div>
         </div>
-        <div className="app-content">{children}</div>
+        <div className="app-content">
+          {children}
+          <TableAutoPager />
+          <PageEmptyHint />
+        </div>
       </main>
     </div>
   );

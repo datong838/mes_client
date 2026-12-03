@@ -277,7 +277,7 @@ export const GENERATED_CLIENT_ROUTES: GeneratedClientRoute[] = [
   {
     path: '/page/mold-life',
     title: 'MoldLife',
-    render: () => <MoldLifePage {...({ client: liveClient, http: liveClient, api: liveClient } as unknown as Parameters<typeof MoldLifePage>[0])} />,
+    render: () => <MoldLifePage />,
   },
   {
     path: '/page/mold-retirement',
@@ -547,7 +547,7 @@ export const GENERATED_CLIENT_ROUTES: GeneratedClientRoute[] = [
   {
     path: '/page/tooling-lifecycle',
     title: 'ToolingLifecycle',
-    render: () => <ToolingLifecyclePage {...({ client: liveClient, http: liveClient, api: liveClient } as unknown as Parameters<typeof ToolingLifecyclePage>[0])} />,
+    render: () => <ToolingLifecyclePage />,
   },
   {
     path: '/page/tooling-task-route',

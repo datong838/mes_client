@@ -251,8 +251,8 @@ table thead th:last-child {
 }
 
 table tbody td {
-  padding: 12px 10px;
-  line-height: 1.8;
+  padding: 10px 10px;
+  line-height: 1.7;
   color: #27395a;
   border-top: 1px solid var(--line);
   border-right: 1px solid #e9eef7;

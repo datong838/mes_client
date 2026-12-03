@@ -845,3 +845,279 @@ header[class$='-header'] form label {
   font-weight: 400;
   color: var(--muted);
 }
+
+/* ==========================================================================
+ * 通用页面版式层（覆盖 371 个业务页，不再逐页手写）
+ *
+ * 起因：业务页的类名各写各的（page-xxx / xxx-page / n-xxx / tnet-xxx），
+ * 只靠逐页 CSS 会出现「同一套业务、标题一个大一个小、区块一段浮在画布上」。
+ * 这里只按「结构」定版式——页头（header+h1+说明）、区块（section）、表格、
+ * 定义列表、工具条——不去改任何页面的类名，也不需要改 371 个 tsx 文件。
+ * 页面自己写过的样式（.live-list / .ot-page / .master-imports …）特异性更高，
+ * 仍然优先，不会被这层压掉。
+ * ========================================================================== */
+
+/* 内容宽度：视觉稿按 ~1240px 排版；超宽屏不再把一行拉成一条 */
+.app-content .router-shell > section,
+.app-content .router-shell > div {
+  max-width: 1360px;
+  min-width: 0;
+}
+
+/* ---- 页头：标题 28px + 说明 13px 灰，与视觉稿一致 ---- */
+.router-shell > * > :is(header, [class$='-header'], [class$='__header']):first-child {
+  margin: 0 0 16px;
+}
+
+.router-shell header h1,
+.router-shell > * > h1:first-child {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.34;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+  color: var(--ink);
+}
+
+/* 页头下的一句话说明：统一 13px 灰；页面自己写了 .page-desc 之类也一并收口 */
+.router-shell > * > header > p,
+.router-shell .page-desc,
+.router-shell [class$='-subtitle'],
+.router-shell [class$='__subtitle'] {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.75;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* ---- 区块：页面根是 div 时，其下 section 统一成卡片（视觉稿 panel 口径） ----
+ * 页面根本身就是 section 的（已自带卡片样式）不再套一层，避免三层边框。 */
+.router-shell > div > section {
+  padding: 16px 18px;
+  margin: 0 0 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+/* 卡片里再套 section 时不重复画边框，只留间距 */
+.router-shell > * > section section {
+  padding: 0;
+  margin: 0 0 14px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+/* 区块标题（视觉稿 h3 15px/650，副标题 12.5px 灰） */
+.router-shell section > h2,
+.router-shell section > header > h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -0.2px;
+}
+
+.router-shell section > h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* section 里紧跟标题的说明段落 */
+.router-shell section > h2 + p,
+.router-shell section > p:first-of-type {
+  margin-top: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* 卡片直接包表格时，表格不再额外画外层框、也不留双重圆角 */
+.router-shell > * > section > table {
+  margin: 0;
+}
+
+/* ---- 表格：卡片内的表格不再自带外边距 ---- */
+.router-shell section table,
+.router-shell section .pager {
+  margin-bottom: 0;
+}
+
+/* 分页条与上方表格留一点呼吸 */
+.router-shell .pager {
+  margin-top: 12px;
+}
+
+/* ---- 定义列表（模具身份、单据详情这类 dl 明细）---- */
+.router-shell dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 18px;
+  margin: 0;
+}
+
+.router-shell dl > dt {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.router-shell dl > dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #243a5f;
+  overflow-wrap: anywhere;
+}
+
+/* ---- 工具条：页头里的查询/操作行，控件统一 34px 高 ---- */
+.router-shell [class$='-toolbar'],
+.router-shell [class$='__toolbar'],
+.router-shell [class$='-actions'],
+.router-shell .toolbar,
+.router-shell .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.router-shell [class$='-toolbar'] input,
+.router-shell [class$='__toolbar'] input,
+.router-shell [class$='-toolbar'] select,
+.router-shell [class$='__toolbar'] select {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+  font-size: 12.5px;
+}
+
+/* ---- 自动分页：被分出去的行不占位 ---- */
+.app-content table tr.is-paged-out {
+  display: none !important;
+}
+
+/* 自动分页条跟着表格右对齐，与视觉稿一致 */
+.app-content .auto-pager {
+  justify-content: flex-end;
+}
+
+/* 页面底部留白：滚到最后一行不贴着窗口边 */
+.app-content .router-shell {
+  padding-bottom: 32px;
+}
+
+/* 自动分页条：靠右、紧凑，与表格右边对齐；页码信息跟在按钮后面
+ * （类名同时命中 [class$='-pager']，会带来 space-between 的旧写法，这里收回到 flex-end） */
+.app-content .pager.auto-pager {
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 12px 2px 2px;
+  background: transparent;
+}
+
+.app-content .pager.auto-pager .pager-meta {
+  margin-left: 4px;
+  color: #7a8aa3;
+  white-space: nowrap;
+}
+
+/* ================= 路由级错误页（单页渲染失败时兜住，不白屏） ================= */
+.app-content .route-error {
+  max-width: 860px;
+  padding: 22px 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.app-content .route-error__head h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+}
+
+.app-content .route-error__head p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.app-content .route-error__detail {
+  max-height: 180px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #a74c3d;
+  background: #fdf1ef;
+  border: 1px solid #f0cec7;
+  border-radius: 7px;
+  white-space: pre-wrap;
+}
+
+.app-content .route-error__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-content .route-error__link {
+  font-size: 13px;
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.app-content .route-error__link:hover {
+  text-decoration: underline;
+}
+
+/* 有些页面把页标题写成 h2（历史写法）：页头第一行是 h2 时按页标题口径渲染，
+ * 与 h1 页标题视觉一致；页面已有 h1 时这条不会命中，不会出现双标题。 */
+.router-shell > * > :is(header, [class$='-header'], [class$='__header']):first-child > h2:first-child {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.34;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+  color: var(--ink);
+}
+
+/* 空白页提示：页头下面什么都没有时给一句说明，避免整屏空白像故障 */
+.app-content .page-blank-hint {
+  padding: 22px 20px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+  background: #fff;
+  border: 1px dashed var(--blue-line);
+  border-radius: 10px;
+}
+
+/* 分页条里的「第 x / y 页」：与页码按钮重复，且会被 [class*='pager'] 的 display:flex 顶开，
+ * 与自动分页条口径一致地隐藏（页码按钮已表达当前页）。 */
+.app-content .pager .pager-page {
+  display: none;
+}
+
+/* 顶栏「全部页面」入口：371 个页面不都在左导航里，给一个固定可达的索引入口 */
+.app-content .topbar-link,
+.topbar .topbar-link {
+  font-size: 12.5px;
+  color: var(--blue);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.topbar .topbar-link:hover {
+  text-decoration: underline;
+}

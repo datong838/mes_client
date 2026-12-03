@@ -1,5 +1,6 @@
 import React from 'react';
 import { AppShell } from './components/AppShell.js';
+import { RouteErrorBoundary } from './components/RouteErrorBoundary.js';
 import { SystemOverview } from './components/SystemOverview.js';
 import { GENERATED_ROUTES } from './routes/generated.js';
 import { DOMAIN_ROUTES } from './routes/domains.js';
@@ -462,9 +463,11 @@ export function RouterProvider({ initialPath }: RouterProviderProps): React.Reac
   const matched = resolveRoute(path);
 
   return (
-    <AppShell path={path}>
+    <AppShell path={path} title={matched?.title}>
       <div className="router-shell" data-testid="router-shell" data-path={path}>
-        {matched ? matched.render() : <NotFoundRoute path={path} />}
+        <RouteErrorBoundary resetKey={path}>
+          {matched ? matched.render() : <NotFoundRoute path={path} />}
+        </RouteErrorBoundary>
       </div>
     </AppShell>
   );
