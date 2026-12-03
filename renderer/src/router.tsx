@@ -58,6 +58,7 @@ import { ShopStartCheckPage } from './pages/h/shopStartCheck/shopStartCheck.js';
 import { InvoicingPage } from './pages/d/invoicing/invoicing.js';
 import { CustomerCreditPage } from './pages/d/customerCredit/customerCredit.js';
 import { PeriodReopenPage } from './pages/d/periodReopen/periodReopen.js';
+import { ToolingJourneyPage } from './pages/d/toolingJourney/toolingJourney.js';
 import { TaxComparisonPage } from './pages/d/taxComparison/taxComparison.js';
 import { FundPlanPreview } from './pages/w/fundPlanPreview/fundPlanPreview.js';
 
@@ -557,6 +558,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="模具寿命">
         <MoldLifePage api={createHttpMoldLifeApi()} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/more/mold-records',
+    title: '模具处置台账',
+    render: () => (
+      <PageShell title="模具处置台账">
+        <ToolingJourneyPage />
       </PageShell>
     ),
   },
