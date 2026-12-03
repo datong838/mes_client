@@ -40,6 +40,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/master/version-comparison', label: '产品版本对照', group: '主数据' },
   { path: '/system/role-browse', label: '用户与权限浏览', group: '主数据' },
   { path: '/more/mold-life', label: '模具寿命', group: '扩展' },
+  { path: '/equipment/availability', label: '设备可用性', group: '设备' },
+  { path: '/equipment/tooling', label: '模具台账', group: '设备' },
+  { path: '/equipment/tooling-lifecycle', label: '工装寿命', group: '设备' },
+  { path: '/equipment/mold-custody', label: '模具收发', group: '设备' },
+  { path: '/equipment/mold-trial', label: '试模记录', group: '设备' },
+  { path: '/equipment/mold-retirement', label: '报废评估', group: '设备' },
+
   { path: '/stock/inventory', label: '库存总览', group: '库存' },
   { path: '/stock/theoretical', label: '理论库存', group: '库存' },
   { path: '/stock/material-consumption', label: '物料耗用', group: '库存' },

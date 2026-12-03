@@ -25,6 +25,14 @@ import {
   SettlementSourceLivePage,
 } from '../pages/d/finance/financeLive.js';
 import {
+  EquipmentAvailabilityLivePage,
+  MoldCustodyLivePage,
+  MoldRetirementLivePage,
+  MoldTrialLivePage,
+  ToolingLifecycleLivePage,
+  ToolingOverviewLivePage,
+} from '../pages/d/equipment/equipmentLive.js';
+import {
   StockOverviewLivePage,
   TheoreticalStockLivePage,
   MaterialConsumptionLivePage,
@@ -109,5 +117,35 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/finance/invoice-match',
     title: '发票匹配',
     render: () => <InvoiceMatchPage />,
+  },
+  {
+    path: '/equipment/availability',
+    title: '设备可用性',
+    render: () => <EquipmentAvailabilityLivePage />,
+  },
+  {
+    path: '/equipment/mold-custody',
+    title: '模具收发',
+    render: () => <MoldCustodyLivePage />,
+  },
+  {
+    path: '/equipment/mold-retirement',
+    title: '模具报废评估',
+    render: () => <MoldRetirementLivePage />,
+  },
+  {
+    path: '/equipment/mold-trial',
+    title: '试模记录',
+    render: () => <MoldTrialLivePage />,
+  },
+  {
+    path: '/equipment/tooling-lifecycle',
+    title: '工装寿命',
+    render: () => <ToolingLifecycleLivePage />,
+  },
+  {
+    path: '/equipment/tooling',
+    title: '模具台账',
+    render: () => <ToolingOverviewLivePage />,
   },
 ];

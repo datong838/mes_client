@@ -2,7 +2,6 @@
 import React from 'react';
 import { AuxMaterialPage } from '../pages/d/auxMaterial/auxMaterial.js';
 import { ComplaintMeasuresPage } from '../pages/d/complaintMeasures/complaintMeasures.js';
-import { CustomerCreditPage } from '../pages/d/customerCredit/customerCredit.js';
 import { CustomerServicePage } from '../pages/d/customerService/customerService.js';
 import { EngineeringTaskRoutePage } from '../pages/d/engineeringTaskRoute/engineeringTaskRoute.js';
 import { ExposureReviewPage } from '../pages/d/exposureReview/exposureReview.js';
@@ -12,8 +11,6 @@ import { ProcessRouteDraftPage } from '../pages/d/processRouteDraft/processRoute
 import { ProductSpecificationPage } from '../pages/d/productSpecification/productSpecification.js';
 import { PurchaseArrivalDifferenceWorkspace } from '../pages/d/purchaseArrivalDifferenceWorkspace/purchaseArrivalDifferenceWorkspace.js';
 import { ResourceLoadPage } from '../pages/d/resourceLoad/resourceLoad.js';
-import { ToolingLifecyclePage } from '../pages/d/toolingLifecycle/toolingLifecycle.js';
-import { ToolingTaskRoutePage } from '../pages/d/toolingTaskRoute/toolingTaskRoute.js';
 import { WorkReportPage } from '../pages/d/workReport/workReport.js';
 import { ShopFloorPage } from '../pages/h/shopFloor/shopFloor.js';
 import { ShopObservationPage } from '../pages/h/shopObservation/shopObservation.js';
@@ -34,11 +31,6 @@ export const GENERATED_ROUTES: GeneratedRoute[] = [
     path: '/x/complaint-measures',
     title: 'complaintMeasures',
     render: () => <ComplaintMeasuresPage />,
-  },
-  {
-    path: '/x/customer-credit',
-    title: 'customerCredit',
-    render: () => <CustomerCreditPage />,
   },
   {
     path: '/x/customer-service',
@@ -84,16 +76,6 @@ export const GENERATED_ROUTES: GeneratedRoute[] = [
     path: '/x/resource-load',
     title: 'resourceLoad',
     render: () => <ResourceLoadPage />,
-  },
-  {
-    path: '/x/tooling-lifecycle',
-    title: 'toolingLifecycle',
-    render: () => <ToolingLifecyclePage />,
-  },
-  {
-    path: '/x/tooling-task-route',
-    title: 'toolingTaskRoute',
-    render: () => <ToolingTaskRoutePage />,
   },
   {
     path: '/x/work-report',

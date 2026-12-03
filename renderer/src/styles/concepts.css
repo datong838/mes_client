@@ -85,8 +85,10 @@
   border-color: #cbeadb;
 }
 
-/* ---- 指标块 ---- */
-[class*='kpi'],
+/* ---- 指标块 ----
+ * 注意：:not(.live-kpis) 必须保留——`.live-kpis` 是容器（grid），
+ * 若被这条 flex-column 规则命中，指标卡会变成纵向堆叠（2026-12-03 实测踩过）。 */
+[class*='kpi']:not(.live-kpis),
 [class*='metric'],
 [class*='stat'] {
   display: flex;
