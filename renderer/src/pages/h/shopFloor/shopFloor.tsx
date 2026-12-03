@@ -17,7 +17,8 @@ export interface ShopFloorQuery {
   /** 车间/产线编码，必填 */
   lineCode: string;
   /** 班次：DAY / NIGHT，必填 */
-  shift: 'DAY' | 'NIGHT';
+  /** 老库无班次维度；缺省 '' 表示不过滤 */
+  shift: 'DAY' | 'NIGHT' | '';
   /** 工序卡号，可选过滤 */
   opCardNo?: string;
 }
@@ -29,13 +30,13 @@ export interface ProductionTask {
   productName: string;
   planQty: number;
   doneQty: number;
-  status: 'PENDING' | 'RUNNING' | 'DONE' | 'HOLD';
+  status: 'PENDING' | 'RUNNING' | 'DONE' | 'HOLD' | 'UNKNOWN';
   stationCode: string;
 }
 
 export interface ShopFloorResult {
   lineCode: string;
-  shift: 'DAY' | 'NIGHT';
+  shift: 'DAY' | 'NIGHT' | '';
   tasks: ProductionTask[];
   totalPlanQty: number;
   totalDoneQty: number;
@@ -121,11 +122,14 @@ export function createShopFloorRepo(http: HttpClient): ShopFloorRepo {
 }
 
 function parseTasks(raw: unknown): ProductionTask[] {
+  // 服务端真返回是 { items, total, page, pageSize }；页面原先只认 { tasks }
   const list = Array.isArray(raw)
     ? raw
     : raw && typeof raw === 'object' && Array.isArray((raw as { tasks?: unknown }).tasks)
       ? ((raw as { tasks: unknown[] }).tasks)
-      : null;
+      : raw && typeof raw === 'object' && Array.isArray((raw as { items?: unknown }).items)
+        ? ((raw as { items: unknown[] }).items)
+        : null;
   if (!list) {
     throw new ShopFloorError('INVALID_RESPONSE', '响应缺少 tasks 数组');
   }
@@ -137,15 +141,12 @@ function parseTask(item: unknown, idx: number): ProductionTask {
     throw new ShopFloorError('INVALID_RESPONSE', `tasks[${idx}] 不是对象`);
   }
   const o = item as Record<string, unknown>;
-  const status = o.status;
-  if (
-    status !== 'PENDING' &&
-    status !== 'RUNNING' &&
-    status !== 'DONE' &&
-    status !== 'HOLD'
-  ) {
-    throw new ShopFloorError('INVALID_RESPONSE', `tasks[${idx}].status 非法`);
-  }
+  // 服务端回小写（done/running…），页面按大写枚举渲染；这里只做大小写归一，不改语义
+  const rawStatus = String(o.status ?? '').toUpperCase();
+  const status: ProductionTask['status'] =
+    rawStatus === 'PENDING' || rawStatus === 'RUNNING' || rawStatus === 'DONE' || rawStatus === 'HOLD'
+      ? (rawStatus as ProductionTask['status'])
+      : 'UNKNOWN'; // 认不出的状态原样留白，不冒充 PENDING
   const task: ProductionTask = {
     taskId: requireString(o.taskId, `tasks[${idx}].taskId`),
     opCardNo: requireString(o.opCardNo, `tasks[${idx}].opCardNo`),
@@ -211,19 +212,17 @@ export function validateQuery(input: unknown): ShopFloorQuery {
     throw new ShopFloorError('INVALID_ARGUMENT', '查询参数必须为对象');
   }
   const o = input as Record<string, unknown>;
-  const lineCode = o.lineCode;
-  if (typeof lineCode !== 'string' || lineCode.trim().length === 0) {
-    throw new ShopFloorError('INVALID_ARGUMENT', 'lineCode 必填且为非空字符串');
-  }
-  const shift = o.shift;
-  if (shift !== 'DAY' && shift !== 'NIGHT') {
-    throw new ShopFloorError('INVALID_ARGUMENT', 'shift 必须为 DAY 或 NIGHT');
-  }
+  // 老系统没有产线/班次维度（work_operation 全 ready、无班组字段），
+  // 原来把 lineCode 做成必填会让默认查询直接抛错、页面永远空表。
+  // 现在：不填=不过滤；填了也只作为前端条件（服务端按工序汇总，无产线维度）。
+  const lineCode = typeof o.lineCode === 'string' ? o.lineCode.trim() : '';
+  const shiftRaw = o.shift;
+  const shift = shiftRaw === 'DAY' || shiftRaw === 'NIGHT' ? shiftRaw : '';
   const opCardNo = o.opCardNo;
   if (opCardNo !== undefined && (typeof opCardNo !== 'string' || opCardNo.trim().length === 0)) {
     throw new ShopFloorError('INVALID_ARGUMENT', 'opCardNo 若提供必须为非空字符串');
   }
-  const query: ShopFloorQuery = { lineCode: lineCode.trim(), shift };
+  const query: ShopFloorQuery = { lineCode, shift };
   if (typeof opCardNo === 'string') query.opCardNo = opCardNo.trim();
   return query;
 }
@@ -263,6 +262,7 @@ export interface ShopFloorPageProps {
 }
 
 const STATUS_LABEL: Record<ProductionTask['status'], string> = {
+  UNKNOWN: '未知',
   PENDING: '待开工',
   RUNNING: '生产中',
   DONE: '已完成',
