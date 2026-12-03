@@ -17,12 +17,14 @@ import {
 function makeJob(overrides: Partial<JobRecord> = {}): JobRecord {
   return {
     id: 'job-1',
-    workOrderNo: 'WO-20240101-001',
-    productCode: 'P-1001',
-    quantity: 10,
-    status: 'pending',
-    operator: '张三',
-    createdAt: '2024-01-01T00:00:00.000Z',
+    jobId: '2026-11-26',
+    jobName: '2026-11-26 产出批次',
+    status: 'generated',
+    outputKg: 4192.77,
+    outputPcs: 10496,
+    recordCount: 12,
+    workerCount: 5,
+    generatedAt: '2026-11-26',
     ...overrides,
   };
 }

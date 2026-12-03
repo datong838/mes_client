@@ -33,16 +33,40 @@ export interface ApiClient {
 // 领域模型
 // ---------------------------------------------------------------------------
 
-export type JobStatus = 'pending' | 'running' | 'done' | 'failed';
+export type JobStatus = 'pending' | 'running' | 'generated' | 'done' | 'failed';
 
+/**
+ * 报工记录行
+ *
+ * 服务端（/api/tnet/output/jobs，和 page/outputHistory 同一投影）实际给的字段是：
+ *   reportNo 日报单号 / reportDate 日期 / lineCode 产线 / orderNo 订单号 /
+ *   productCode 产品编码 / productName 产品名 / outputQty 产量 / unit 单位 /
+ *   status 状态 / generatedBy 生成人 / generatedAt 生成时间
+ * 页面原来按 workOrderNo/quantity/operator/createdAt 取，全都取不到，于是「共 801 条」但每格是空的。
+ */
+/**
+ * 产出批次（/api/tnet/output/jobs 的真实形状）
+ *
+ * 服务端按「一天一批」聚合报工：jobId=日期、outputKg 产出重量、outputPcs 产出支数、
+ * recordCount 报工条数、workerCount 参与人数、status 批次状态。
+ * 这里不是「一张报工单」，所以页面列按批次口径给：日期 / 产量 / 支数 / 报工条数 / 人数 / 状态。
+ */
 export interface JobRecord {
-  id: string;
-  workOrderNo: string;
-  productCode: string;
-  quantity: number;
+  id?: string;
+  jobId: string;
+  jobName?: string;
   status: JobStatus;
-  operator: string;
-  createdAt: string;
+  outputKg?: number;
+  outputPcs?: number;
+  recordCount?: number;
+  workerCount?: number;
+  generatedAt?: string;
+  // 新建报工返回的旧字段
+  workOrderNo?: string;
+  productCode?: string;
+  quantity?: number;
+  operator?: string;
+  createdAt?: string;
 }
 
 export interface CreateJobInput {
@@ -301,6 +325,7 @@ export interface ReportingPageProps {
 const STATUS_LABEL: Record<JobStatus, string> = {
   pending: '待处理',
   running: '进行中',
+  generated: '已生成',
   done: '已完成',
   failed: '失败',
 };
@@ -426,30 +451,32 @@ export function ReportingPage({ apiClient }: ReportingPageProps): React.ReactEle
         <table className="tnet-reporting-table" data-testid="reporting-table">
           <thead>
             <tr>
-              <th>工单号</th>
-              <th>产品编码</th>
-              <th>数量</th>
+              <th>产出日期</th>
+              <th>批次</th>
+              <th className="number">产量(kg)</th>
+              <th className="number">支数</th>
+              <th className="number">报工条数</th>
+              <th className="number">参与人数</th>
               <th>状态</th>
-              <th>操作员</th>
-              <th>创建时间</th>
             </tr>
           </thead>
           <tbody>
             {items.length === 0 ? (
               <tr>
-                <td colSpan={6} data-testid="reporting-empty">
+                <td colSpan={7} data-testid="reporting-empty">
                   暂无报工记录
                 </td>
               </tr>
             ) : (
               items.map((item) => (
-                <tr key={item.id} data-testid={`reporting-row-${item.id}`}>
-                  <td>{item.workOrderNo}</td>
-                  <td>{item.productCode}</td>
-                  <td>{item.quantity}</td>
-                  <td>{STATUS_LABEL[item.status]}</td>
-                  <td>{item.operator}</td>
-                  <td>{item.createdAt}</td>
+                <tr key={item.jobId ?? item.id} data-testid={`reporting-row-${item.jobId ?? item.id}`}>
+                  <td>{item.generatedAt ?? item.createdAt ?? '—'}</td>
+                  <td>{item.jobName ?? item.jobId ?? '—'}</td>
+                  <td className="number">{item.outputKg !== undefined ? item.outputKg : item.quantity ?? '—'}</td>
+                  <td className="number">{item.outputPcs ?? '—'}</td>
+                  <td className="number">{item.recordCount ?? '—'}</td>
+                  <td className="number">{item.workerCount ?? '—'}</td>
+                  <td>{STATUS_LABEL[item.status] ?? item.status}</td>
                 </tr>
               ))
             )}
