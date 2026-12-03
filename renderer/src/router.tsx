@@ -1,5 +1,6 @@
 import React from 'react';
 import { AppShell } from './components/AppShell.js';
+import { GENERATED_ROUTES } from './routes/generated.js';
 import { PurchaseJourneyPage, createHttpPurchaseJourneyApi } from './pages/d/purchaseJourney/purchaseJourney.js';
 import { FinanceTaskRoutePage, createHttpFinanceTaskRouteApi } from './pages/d/financeTaskRoute/financeTaskRoute.js';
 import { MasterImportsPage, createHttpMasterImportApi } from './pages/d/masterImports/masterImports.js';
@@ -329,6 +330,7 @@ export const routes: ReadonlyArray<RouteDefinition> = [
       </PageShell>
     ),
   },
+  ...GENERATED_ROUTES,
 ];
 
 /** 工作台可点入口（与 routes 里的业务页一一对应）。 */
