@@ -4,8 +4,11 @@ import { Pager } from '../../../components/Pager.js';
 export interface PurchaseJourneyItem {
   id: string;
   quoteId: string;
+  supplierCode?: string;
   supplierName: string;
   materialName: string;
+  materialSpec?: string;
+  arrivalDateUnavailable?: boolean;
   quantity: number;
   unit: string;
   status: PurchaseJourneyStatus;
@@ -124,11 +127,17 @@ export function formatArrival(item: PurchaseJourneyItem): string {
   if (item.actualArrivalDate) {
     return `已到货 ${item.actualArrivalDate}`;
   }
+  // 已收货但老库没有到货日期：入库单 clrkdml 没采购单号，回指不到具体采购单。
+  // 不能拿采购单制单日期冒充（那是"什么时候下的单"）。
+  if (item.arrivalDateUnavailable) {
+    return '已收货（到货日期不可考）';
+  }
   return `预计 ${item.expectedArrivalDate}`;
 }
 
 export function isOverdue(item: PurchaseJourneyItem, now: Date = new Date()): boolean {
-  if (item.actualArrivalDate) {
+  // 已收货就不算逾期：到货日期可能不可考（arrivalDateUnavailable），但收货动作已完成。
+  if (item.actualArrivalDate || item.arrivalDateUnavailable) {
     return false;
   }
   const expected = new Date(item.expectedArrivalDate);
@@ -279,8 +288,15 @@ export function PurchaseJourneyPage(props: PurchaseJourneyPageProps): React.Reac
               items.map((item) => (
                 <tr key={item.id} data-testid={`journey-row-${item.id}`}>
                   <td>{item.quoteId}</td>
-                  <td>{item.supplierName}</td>
-                  <td>{item.materialName}</td>
+                  <td>
+                    {item.supplierName || item.supplierCode || '—'}
+                  </td>
+                  <td>
+                    {item.materialName}
+                    {item.materialSpec && item.materialSpec !== item.materialName && (
+                      <span className="subtle">（{item.materialSpec}）</span>
+                    )}
+                  </td>
                   <td>
                     {item.quantity} {item.unit}
                   </td>

@@ -109,3 +109,33 @@ describe('PurchaseJourneyApi 契约', () => {
     expect(api.list).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('到货日期不可考（老库没有到货日期）', () => {
+  const base = {
+    id: '1', quoteId: '', supplierName: '供应商A', materialName: '刮刀头',
+    quantity: 1, receivedQuantity: 1, unit: '个', amount: 0,
+    status: 'delivered', expectedArrivalDate: '2026-11-30', actualArrivalDate: null,
+    updatedAt: '2026-11-25', statusRaw: '01',
+  } as unknown as PurchaseJourneyItem;
+
+  it('已收货但没有到货日期时，不编一个日期出来', () => {
+    const text = formatArrival({ ...base, arrivalDateUnavailable: true });
+    expect(text).toBe('已收货（到货日期不可考）');
+    expect(text).not.toContain('预计');
+  });
+
+  it('未收货时显示预计到货', () => {
+    const text = formatArrival({ ...base, status: 'ordered', arrivalDateUnavailable: false });
+    expect(text).toBe('预计 2026-11-30');
+  });
+
+  it('真给了到货日期才显示到货', () => {
+    const text = formatArrival({ ...base, actualArrivalDate: '2026-11-20' });
+    expect(text).toBe('已到货 2026-11-20');
+  });
+
+  it('已收货但日期不可考时不算逾期（收货动作已完成）', () => {
+    const soon = new Date('2026-12-31T00:00:00');
+    expect(isOverdue({ ...base, arrivalDateUnavailable: true }, soon)).toBe(false);
+  });
+});
