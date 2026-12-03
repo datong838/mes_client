@@ -13,6 +13,10 @@ import { DocumentTaskRoute, createHttpDocumentTaskRouteApi } from './pages/w/doc
 import { DocumentJourney, createHttpDocumentJourneyApi } from './pages/w/documentJourney/documentJourney.js';
 import { ProductVersionComparison, createHttpProductVersionComparisonApi } from './pages/d/productVersionComparison/productVersionComparison.js';
 import { ReviewRoleBrowse, createHttpReviewRoleBrowseApi } from './pages/w/reviewRoleBrowse/reviewRoleBrowse.js';
+import { MoldLifePage, createHttpMoldLifeApi } from './pages/d/moldLife/moldLife.js';
+import { StocktakeVariancePage, createHttpStocktakeVarianceApi } from './pages/d/stocktakeVariance/stocktakeVariance.js';
+import { OrderJourneyPage, createHttpOrderJourneyApi } from './pages/d/orderJourney/orderJourney.js';
+import { ToolingPage, createHttpToolingApi } from './pages/d/tooling/tooling.js';
 import { EngineeringTaskRoutePage } from './pages/d/engineeringTaskRoute/engineeringTaskRoute.js';
 import { ReviewFinanceWalkthrough, createHttpReviewFinanceWalkthroughApi } from './pages/w/reviewFinanceWalkthrough/reviewFinanceWalkthrough.js';
 import { OrderOutcomePage } from './pages/d/orderOutcome/orderOutcome.js';
@@ -289,6 +293,42 @@ export const routes: ReadonlyArray<RouteDefinition> = [
       </PageShell>
     ),
   },
+  {
+    path: '/more/mold-life',
+    title: '模具寿命',
+    render: () => (
+      <PageShell title="模具寿命">
+        <MoldLifePage api={createHttpMoldLifeApi()} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/more/stocktake-variance',
+    title: '盘点差异',
+    render: () => (
+      <PageShell title="盘点差异">
+        <StocktakeVariancePage api={createHttpStocktakeVarianceApi('')} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/more/order-journey',
+    title: '订单旅程',
+    render: () => (
+      <PageShell title="订单旅程">
+        <OrderJourneyPage api={createHttpOrderJourneyApi({ baseUrl: '' })} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/more/tooling',
+    title: '模具台账',
+    render: () => (
+      <PageShell title="模具台账">
+        <ToolingPage api={createHttpToolingApi()} />
+      </PageShell>
+    ),
+  },
 ];
 
 /** 工作台可点入口（与 routes 里的业务页一一对应）。 */
@@ -311,6 +351,7 @@ export const WORKBENCH_LINKS: ReadonlyArray<{ path: string; label: string; note:
   { path: '/order/outcome', label: '订单交付结果', note: '交付状态按发货数推导，客户名仅代号' },
   { path: '/order/batch-planning', label: '订单分批排产', note: '数量×交期真实数据，优先级无概念' },
   { path: '/planning/calendar', label: '生产日历', note: '自建事件台账（新能力）' },
+
 ];
 
 /**
