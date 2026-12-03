@@ -1,191 +1,159 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  API_PATHS,
-  ERROR_CODES,
-  ValidationError,
-  buildIdempotencyKey,
-  buildReviewPayload,
-  fetchOrderDetail,
-  submitReview,
-  validateReviewInput,
-  type HttpClient,
-  type PurchaseOrderSummary,
-  type ReviewResult,
+  amountText,
+  createHttpPurchaseApi,
+  normalizeRow,
+  reviewHint,
+  VIEWS,
 } from './purchaseOrderReviewDraft.js';
 
-function makeHttp(overrides?: Partial<HttpClient>): HttpClient {
-  return {
-    get: vi.fn(async () => ({}) as never),
-    post: vi.fn(async () => ({}) as never),
-    ...overrides,
-  } as unknown as HttpClient;
-}
-
-const sampleOrder: PurchaseOrderSummary = {
-  id: 'PO-1001',
-  code: 'PO20240101001',
-  supplierName: '示例供应商',
-  totalAmount: 12345.67,
-  currency: 'CNY',
-  status: 'PENDING_REVIEW',
-  createdAt: '2024-01-01T00:00:00.000Z',
+/** 服务端 purchase/orders 的真实一行（金额缺失 + 有行无单价 + 未收货） */
+const serverRow = {
+  id: '2026110182',
+  orderNo: '2026110182',
+  statusRaw: '01',
+  orderedOn: '2026-11-25 0:00:00',
+  headAmount: 0,
+  lineCount: 1,
+  zeroPriceLines: 1,
+  notReceivedLines: 1,
+  lastDueDate: '2026-11-30',
+  createdBy: '210320018',
 };
 
-const sampleResult: ReviewResult = {
-  reviewId: 'RV-1',
-  orderId: 'PO-1001',
-  decision: 'APPROVE',
-  status: 'APPROVED',
-  submittedAt: '2024-01-02T00:00:00.000Z',
-} as unknown as ReviewResult;
-
-describe('validateReviewInput', () => {
-  it('正常路径：合法输入返回规范化草稿', () => {
-    const draft = validateReviewInput({
-      orderId: ' PO-1001 ',
-      decision: 'approve',
-      comment: '  同意采购  ',
-      reviewer: ' alice ',
-    });
-    expect(draft.orderId).toBe('PO-1001');
-    expect(draft.decision).toBe('APPROVE');
-    expect(draft.comment).toBe('同意采购');
-    expect(draft.reviewer).toBe('alice');
-    expect(draft.idempotencyKey.startsWith('por-PO-1001-')).toBe(true);
+describe('normalizeRow', () => {
+  it('真实一行：日期截到 10 位，缺字段补 0', () => {
+    const r = normalizeRow(serverRow);
+    expect(r.orderNo).toBe('2026110182');
+    expect(r.orderedOn).toBe('2026-11-25');
+    expect(r.headAmount).toBe(0);
+    expect(r.zeroPriceLines).toBe(1);
+    expect(r.lastDueDate).toBe('2026-11-30');
   });
 
-  it('参数非法：空 orderId / 非法 decision / 驳回无意见 均抛错', () => {
-    expect(() =>
-      validateReviewInput({ orderId: '  ', decision: 'APPROVE', comment: '', reviewer: 'a' }),
-    ).toThrowError(ValidationError);
-    try {
-      validateReviewInput({ orderId: '', decision: 'APPROVE', comment: '', reviewer: 'a' });
-    } catch (e) {
-      expect((e as ValidationError).code).toBe(ERROR_CODES.ORDER_ID_REQUIRED);
-    }
-
-    try {
-      validateReviewInput({ orderId: 'PO-1', decision: 'MAYBE', comment: '', reviewer: 'a' });
-    } catch (e) {
-      expect((e as ValidationError).code).toBe(ERROR_CODES.DECISION_INVALID);
-    }
-
-    try {
-      validateReviewInput({ orderId: 'PO-1', decision: 'REJECT', comment: '   ', reviewer: 'a' });
-    } catch (e) {
-      expect((e as ValidationError).code).toBe(ERROR_CODES.COMMENT_REQUIRED);
-    }
-
-    try {
-      validateReviewInput({ orderId: 'PO-1', decision: 'APPROVE', comment: 'x', reviewer: '' });
-    } catch (e) {
-      expect((e as ValidationError).code).toBe(ERROR_CODES.REVIEWER_REQUIRED);
-    }
-  });
-
-  it('重复提交：相同输入生成相同幂等键', () => {
-    const a = validateReviewInput({
-      orderId: 'PO-1001',
-      decision: 'APPROVE',
-      comment: '同意',
-      reviewer: 'alice',
-    });
-    const b = validateReviewInput({
-      orderId: 'PO-1001',
-      decision: 'APPROVE',
-      comment: '同意',
-      reviewer: 'alice',
-    });
-    expect(a.idempotencyKey).toBe(b.idempotencyKey);
-    expect(buildIdempotencyKey('PO-1001', 'APPROVE', 'alice', '同意')).toBe(a.idempotencyKey);
+  it('缺字段不抛错', () => {
+    const r = normalizeRow({ orderNo: 'X' });
+    expect(r.headAmount).toBe(0);
+    expect(r.createdBy).toBe('');
+    expect(r.orderedOn).toBe('');
   });
 });
 
-describe('fetchOrderDetail', () => {
-  it('正常路径：调用真 API 路径并返回采购单', async () => {
-    const http = makeHttp({ get: vi.fn(async () => sampleOrder) } as unknown as Parameters<typeof makeHttp>[0]);
-    const order = await fetchOrderDetail(http, 'PO-1001');
-    expect(order).toEqual(sampleOrder);
-    expect(http.get).toHaveBeenCalledWith(API_PATHS.orderDetail('PO-1001'));
+describe('amountText', () => {
+  it('0 显示「未填」而不是 0.00（避免读成这单不要钱）', () => {
+    expect(amountText(0)).toBe('未填');
+    expect(amountText(13230)).toBe('13230.00');
+    expect(amountText(977.45)).toBe('977.45');
+  });
+});
+
+describe('reviewHint', () => {
+  it('有行无单价 → block（成本无法确认，最重要）', () => {
+    const h = reviewHint({ headAmount: 0, zeroPriceLines: 3, notReceivedLines: 0, lineCount: 5 });
+    expect(h.level).toBe('block');
+    expect(h.text).toContain('3 行没填单价');
   });
 
-  it('参数非法：空 orderId 仍会请求但错误被包装为 API_FAILED', async () => {
-    const http = makeHttp({
-      get: vi.fn(async () => {
-        throw new Error('404 not found');
+  it('无单价优先于金额缺失：两者同时存在时报更硬的那条', () => {
+    const h = reviewHint({ headAmount: 0, zeroPriceLines: 1, notReceivedLines: 0, lineCount: 1 });
+    expect(h.level).toBe('block');
+  });
+
+  it('金额缺失但行有价 → warn 需按行核对', () => {
+    const h = reviewHint({ headAmount: 0, zeroPriceLines: 0, notReceivedLines: 0, lineCount: 2 });
+    expect(h.level).toBe('warn');
+    expect(h.text).toContain('按行核对');
+  });
+
+  it('整单未收货单独说明', () => {
+    const h = reviewHint({ headAmount: 100, zeroPriceLines: 0, notReceivedLines: 2, lineCount: 2 });
+    expect(h.text).toBe('整单未收货');
+  });
+
+  it('部分未收货给行数', () => {
+    const h = reviewHint({ headAmount: 100, zeroPriceLines: 0, notReceivedLines: 1, lineCount: 3 });
+    expect(h.text).toBe('1 行未收货');
+  });
+
+  it('齐全 → ok', () => {
+    const h = reviewHint({ headAmount: 100, zeroPriceLines: 0, notReceivedLines: 0, lineCount: 2 });
+    expect(h.level).toBe('ok');
+  });
+});
+
+describe('VIEWS', () => {
+  it('四个视图与后端的 view 参数一致', () => {
+    expect(VIEWS.map((v) => v.key)).toEqual(['all', 'zero-head', 'zero-price', 'not-received']);
+  });
+});
+
+describe('createHttpPurchaseApi', () => {
+  it('列表带 view/分页/关键词，summary 透传', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        items: [serverRow],
+        total: 3391,
+        page: 1,
+        pageSize: 20,
+        summary: {
+          orders: 4069,
+          zeroHeadOrders: 3391,
+          headFilledOrders: 678,
+          headAmountTotal: 13999914.5,
+          lineCount: 9209,
+          zeroPriceLines: 3556,
+          notReceivedLines: 366,
+        },
+        filters: { view: 'zero-head', keyword: null },
       }),
     });
-    await expect(fetchOrderDetail(http, '')).rejects.toMatchObject({
-      code: ERROR_CODES.API_FAILED,
+    vi.stubGlobal('fetch', fetchMock);
+    const api = createHttpPurchaseApi('');
+    const res = await api.list({ page: 2, pageSize: 20, view: 'zero-head', keyword: '2026 11' });
+    const url = String(fetchMock.mock.calls[0][0]);
+    expect(url).toContain('/api/tnet/purchase/orders?');
+    expect(url).toContain('view=zero-head');
+    expect(url).toContain('page=2');
+    expect(url).toContain('keyword=2026+11');
+    expect(res.summary.zeroHeadOrders).toBe(3391);
+    expect(res.items[0].zeroPriceLines).toBe(1);
+    vi.unstubAllGlobals();
+  });
+
+  it('明细走 /purchase/orders/{单号}/lines', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        orderNo: '2025030002',
+        orderedOn: '2025-03-01',
+        createdBy: '210320018',
+        statusRaw: '01',
+        headAmount: 13230,
+        lineAmount: 13230,
+        items: [],
+        total: 0,
+      }),
     });
+    vi.stubGlobal('fetch', fetchMock);
+    const api = createHttpPurchaseApi('');
+    const d = await api.detail('2025030002');
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/tnet/purchase/orders/2025030002/lines');
+    expect(d.headAmount).toBe(13230);
+    vi.unstubAllGlobals();
   });
 
-  it('重复提交：多次调用均走同一路径且不缓存副作用', async () => {
-    const get = vi.fn(async () => sampleOrder);
-    const http = makeHttp({ get } as unknown as Parameters<typeof makeHttp>[0]);
-    await fetchOrderDetail(http, 'PO-1001');
-    await fetchOrderDetail(http, 'PO-1001');
-    expect(get).toHaveBeenCalledTimes(2);
-    expect(get.mock.calls[0]).toEqual(get.mock.calls[1]);
-  });
-});
-
-describe('submitReview', () => {
-  it('正常路径：提交审核并携带幂等头', async () => {
-    const post = vi.fn(async () => sampleResult);
-    const http = makeHttp({ post } as unknown as Parameters<typeof makeHttp>[0]);
-    const res = await submitReview(http, {
-      orderId: 'PO-1001',
-      decision: 'APPROVE',
-      comment: '同意',
-      reviewer: 'alice',
-    });
-    expect(res).toEqual(sampleResult);
-    expect(post).toHaveBeenCalledTimes(1);
-    const [url, body, init] = post.mock.calls[0] as unknown as [
-      string,
-      Record<string, unknown>,
-      { headers: Record<string, string> },
-    ];
-    expect(url).toBe(API_PATHS.submitReview);
-    expect(body).toEqual(
-      buildReviewPayload(
-        validateReviewInput({
-          orderId: 'PO-1001',
-          decision: 'APPROVE',
-          comment: '同意',
-          reviewer: 'alice',
-        }),
-      ),
+  it('明细 404 时把服务端 message 抛出来', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+        json: async () => ({ code: 'NOT_FOUND', message: '采购单 X 不存在' }),
+      }),
     );
-    expect(init.headers['Idempotency-Key']).toBe(
-      buildIdempotencyKey('PO-1001', 'APPROVE', 'alice', '同意'),
-    );
-  });
-
-  it('参数非法：校验失败时不发起请求', async () => {
-    const post = vi.fn(async () => sampleResult);
-    const http = makeHttp({ post } as unknown as Parameters<typeof makeHttp>[0]);
-    await expect(
-      submitReview(http, { orderId: '', decision: 'APPROVE', comment: '', reviewer: 'alice' }),
-    ).rejects.toMatchObject({ code: ERROR_CODES.ORDER_ID_REQUIRED });
-    expect(post).not.toHaveBeenCalled();
-  });
-
-  it('重复提交：相同输入两次提交使用同一幂等键', async () => {
-    const post = vi.fn(async () => sampleResult);
-    const http = makeHttp({ post } as unknown as Parameters<typeof makeHttp>[0]);
-    const input = {
-      orderId: 'PO-1001',
-      decision: 'APPROVE' as const,
-      comment: '同意',
-      reviewer: 'alice',
-    };
-    await submitReview(http, input);
-    await submitReview(http, input);
-    expect(post).toHaveBeenCalledTimes(2);
-    const first = post.mock.calls[0] as unknown as [string, unknown, { headers: Record<string, string> }];
-    const second = post.mock.calls[1] as unknown as [string, unknown, { headers: Record<string, string> }];
-    expect(first[2].headers['Idempotency-Key']).toBe(second[2].headers['Idempotency-Key']);
+    const api = createHttpPurchaseApi('');
+    await expect(api.detail('X')).rejects.toThrow('采购单 X 不存在');
+    vi.unstubAllGlobals();
   });
 });

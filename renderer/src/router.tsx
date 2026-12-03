@@ -11,6 +11,7 @@ import { ShopMaterialPickDraftPage } from './pages/h/shopMaterialPickDraft/shopM
 import { ShiftHandoffLivePage } from './pages/h/shiftHandoff/shiftHandoff.js';
 import { ShiftTaskProgressLivePage } from './pages/h/shiftTaskProgress/shiftTaskProgress.js';
 import { PurchaseJourneyPage, createHttpPurchaseJourneyApi } from './pages/d/purchaseJourney/purchaseJourney.js';
+import { PurchaseOrderReviewDraft } from './pages/d/purchaseOrderReviewDraft/purchaseOrderReviewDraft.js';
 import { FinanceTaskRoutePage, createHttpFinanceTaskRouteApi } from './pages/d/financeTaskRoute/financeTaskRoute.js';
 import { MasterImportsPage, createHttpMasterImportApi } from './pages/d/masterImports/masterImports.js';
 import { MaintenanceJourney, createHttpMaintenanceJourneyApi } from './pages/d/maintenanceJourney/maintenanceJourney.js';
@@ -164,6 +165,15 @@ function PageShell({ title, children }: { title: string; children: React.ReactNo
 export const routes: ReadonlyArray<RouteDefinition> = [
   { path: '/', title: 'Workbench', render: () => <WorkbenchRoute /> },
   { path: '/workbench', title: 'Workbench', render: () => <WorkbenchRoute /> },
+  {
+    path: '/purchase/order-review',
+    title: '采购单评审',
+    render: () => (
+      <PageShell title="采购单评审">
+        <PurchaseOrderReviewDraft />
+      </PageShell>
+    ),
+  },
   {
     path: '/purchase/journeys',
     title: '采购到货跟进',
