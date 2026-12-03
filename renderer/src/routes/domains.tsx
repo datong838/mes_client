@@ -1,0 +1,75 @@
+/**
+ * 分域手工接线路由
+ *
+ * 与 generated.tsx 的区别：这里的页面 props 需要一个「客户端」实例
+ * （InventoryApiClient / HttpClientLike / ApiClient / TypedHttpClient …），
+ * 自动生成器判不出运行时形状，所以手工接。
+ *
+ * 断言方式：`liveClient as unknown as Parameters<typeof XxxPage>[0]['client']`
+ * —— 用页面自己声明的 props 类型取 client 字段，不写 any，也不用额外导出类型。
+ *
+ * 每次接线后必须真跑一遍页面（不只是 tsc 通过）：信封键、枚举值、粒度
+ * 都可能与服务端不一致，tsc 看不出来。
+ */
+import React from 'react';
+import { liveClient } from '../lib/liveClient.js';
+
+import { WarehouseJourney } from '../pages/d/warehouseJourney/warehouseJourney.js';
+import { SubcontractMaterialsPage } from '../pages/d/subcontractMaterials/subcontractMaterials.js';
+import {
+  StockOverviewLivePage,
+  TheoreticalStockLivePage,
+  MaterialConsumptionLivePage,
+  WarehouseTaskRouteLivePage,
+  LocationMasterLivePage,
+} from '../pages/d/stock/stockLive.js';
+
+export interface DomainRoute {
+  path: string;
+  title: string;
+  render: () => React.ReactElement;
+}
+
+export const DOMAIN_ROUTES: DomainRoute[] = [
+  {
+    path: '/stock/inventory',
+    title: '库存总览',
+    render: () => <StockOverviewLivePage />,
+  },
+  {
+    path: '/stock/theoretical',
+    title: '理论库存',
+    render: () => <TheoreticalStockLivePage />,
+  },
+  {
+    path: '/stock/warehouse-journey',
+    title: '仓库旅程',
+    render: () => (
+      <WarehouseJourney client={liveClient as unknown as Parameters<typeof WarehouseJourney>[0]['client']} />
+    ),
+  },
+  {
+    path: '/stock/warehouse-task-route',
+    title: '仓储任务路线',
+    render: () => <WarehouseTaskRouteLivePage />,
+  },
+  {
+    path: '/stock/location-master',
+    title: '库位主数据',
+    render: () => <LocationMasterLivePage />,
+  },
+  {
+    path: '/stock/material-consumption',
+    title: '物料耗用',
+    render: () => <MaterialConsumptionLivePage />,
+  },
+  {
+    path: '/stock/subcontract-materials',
+    title: '委外材料',
+    render: () => (
+      <SubcontractMaterialsPage
+        client={liveClient as unknown as Parameters<typeof SubcontractMaterialsPage>[0]['client']}
+      />
+    ),
+  },
+];

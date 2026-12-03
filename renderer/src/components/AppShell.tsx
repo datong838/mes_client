@@ -33,6 +33,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/master/version-comparison', label: '产品版本对照', group: '主数据' },
   { path: '/system/role-browse', label: '用户与权限浏览', group: '主数据' },
   { path: '/more/mold-life', label: '模具寿命', group: '扩展' },
+  { path: '/stock/inventory', label: '库存总览', group: '库存' },
+  { path: '/stock/theoretical', label: '理论库存', group: '库存' },
+  { path: '/stock/material-consumption', label: '物料耗用', group: '库存' },
+  { path: '/stock/location-master', label: '库位主数据', group: '库存' },
+  { path: '/stock/subcontract-materials', label: '委外材料', group: '库存' },
+  { path: '/stock/warehouse-journey', label: '成品库存', group: '库存' },
+  { path: '/stock/warehouse-task-route', label: '仓储任务', group: '库存' },
+  { path: '/x/aux-material', label: '辅料领用', group: '库存' },
   { path: '/more/shift-handoff', label: '班次交接', group: '车间' },
   { path: '/more/shift-task-progress', label: '班次任务进度', group: '车间' },
   { path: '/more/shop-material-use', label: '现场用料', group: '车间' },
@@ -43,7 +51,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
 ];
 
 
-const GROUP_ORDER = ['计划', '采购', '工程', '质量', '车间', '设备', '财务', '文档', '主数据', '扩展'];
+const GROUP_ORDER = ['计划', '采购', '库存', '工程', '质量', '车间', '设备', '财务', '文档', '主数据', '扩展'];
 
 /** 极简图标集（线性 16px，描边 currentColor），避免引第三方图标包。 */
 const ICONS: Record<string, React.ReactNode> = {
@@ -55,6 +63,7 @@ const ICONS: Record<string, React.ReactNode> = {
   财务: <path d="M8 2v12M5 5h4.5a2 2 0 010 4H5h5" />,
   文档: <path d="M4 2h5l3 3v9H4zM9 2v3h3" />,
   主数据: <path d="M2 4h12M2 8h12M2 12h12" />,
+  库存: <path d="M2 5h12v3H2zM2 10h12v3H2z" />,
   车间: <path d="M2 12V6l6-4 6 4v6M6 12V8h4v4" />,
   扩展: <path d="M3 8h10M8 3v10" />,
 };

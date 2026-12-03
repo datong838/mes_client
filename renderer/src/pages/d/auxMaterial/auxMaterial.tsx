@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { liveClient } from '../../../lib/liveClient.js';
 
 /**
  * T-D-auxMaterial
@@ -90,14 +91,11 @@ export interface HttpClient {
 /** 默认客户端：从全局注入（T-D2-api-client 在应用启动时挂载到 window.__MES_HTTP__） */
 export function resolveDefaultHttpClient(): HttpClient {
   const g = globalThis as unknown as { __MES_HTTP__?: HttpClient };
-  const client = g.__MES_HTTP__;
-  if (!client) {
-    throw new AuxMaterialError(
-      'HTTP_ERROR',
-      'HTTP client not available: window.__MES_HTTP__ is undefined (T-D2-api-client not initialized)',
-    );
-  }
-  return client;
+  // 2026-12-03：全仓搜索无任何地方写入 window.__MES_HTTP__（桌面壳也没注入），
+  // 所以「等壳注入」这条路径必然抛错、页面永远初始化失败。
+  // 改为：壳若注入就用壳的实例，否则回落到内置 fetch 客户端（同一套 /api/tnet 契约）。
+  if (g.__MES_HTTP__) return g.__MES_HTTP__;
+  return liveClient as HttpClient;
 }
 
 // ---------------------------------------------------------------------------

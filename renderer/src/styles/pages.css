@@ -412,3 +412,82 @@ header[class$='-header'] form label {
   justify-self: start;
   min-width: 120px;
 }
+
+/* ---------- 真数据列表页（.live-list，库存/车间等域共用） ---------- */
+.live-list {
+  max-width: 1320px;
+}
+
+.live-list__header h1 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  color: var(--ink);
+}
+
+.live-list__subtitle {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.live-list__note {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #556d95;
+  background: var(--blue-soft);
+  border: 1px solid var(--blue-line);
+  border-left: 3px solid var(--blue);
+  border-radius: 5px;
+}
+
+.live-list__summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 9px 14px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  color: #45527a;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.live-list__summary span:first-child {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* 域切换标签（仓储任务收/发/全部） */
+.live-tabs {
+  display: flex;
+  gap: 2px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.live-tab {
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #55628a;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.live-tab:hover {
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.live-tab.is-active {
+  color: var(--blue);
+  font-weight: 600;
+  border-bottom-color: var(--blue);
+  background: transparent;
+}

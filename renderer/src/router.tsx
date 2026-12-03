@@ -1,6 +1,7 @@
 import React from 'react';
 import { AppShell } from './components/AppShell.js';
 import { GENERATED_ROUTES } from './routes/generated.js';
+import { DOMAIN_ROUTES } from './routes/domains.js';
 import { ShopMaterialUseLivePage } from './pages/h/shopMaterialUse/shopMaterialUse.js';
 import { ShiftHandoffLivePage } from './pages/h/shiftHandoff/shiftHandoff.js';
 import { ShiftTaskProgressLivePage } from './pages/h/shiftTaskProgress/shiftTaskProgress.js';
@@ -360,6 +361,7 @@ export const routes: ReadonlyArray<RouteDefinition> = [
       </PageShell>
     ),
   },
+  ...DOMAIN_ROUTES,
   ...GENERATED_ROUTES,
 ];
 
