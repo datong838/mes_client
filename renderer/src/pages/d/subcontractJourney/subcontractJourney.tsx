@@ -25,8 +25,12 @@ export interface SubcontractDispatchItem {
   readonly orderNo: string;
   readonly supplierName: string;
   readonly productName: string;
+  /** 委外数量（按支/件） */
   readonly quantity: number;
   readonly receivedQuantity: number;
+  /** 发出重量(kg) / 回厂重量(kg)：状态判定用的就是这两个数 */
+  readonly issuedWeightKg?: number;
+  readonly receivedWeightKg?: number;
   readonly status: SubcontractDispatchStatus;
   readonly dispatchedAt: string;
   readonly dueAt: string;
@@ -248,7 +252,18 @@ export function statusLabel(status: SubcontractDispatchStatus): string {
   return STATUS_LABEL[status];
 }
 
+/**
+ * 回厂进度：优先按重量算——服务端的状态（dispatched/partial/received）就是
+ * 用「回厂重量 / 发出重量」判的，用数量算会出现「状态已回齐、进度只有 42%」的自相矛盾。
+ * 没有重量时退回数量口径。
+ */
 export function progressPercent(item: SubcontractDispatchItem): number {
+  const issued = Number(item.issuedWeightKg ?? 0);
+  const received = Number(item.receivedWeightKg ?? 0);
+  if (issued > 0) {
+    const pct = Math.round((received / issued) * 100);
+    return Math.max(0, Math.min(100, pct));
+  }
   if (item.quantity <= 0) {
     return 0;
   }
@@ -344,6 +359,10 @@ export function SubcontractJourneyPage(props: SubcontractJourneyPageProps): Reac
     <div className="tnet-subcontract-journey" data-testid="subcontract-journey-page">
       <header className="tnet-subcontract-journey__header">
         <h1>委外加工跟进</h1>
+        <p className="tnet-subcontract-journey__desc">
+          发出单与回厂单按单号对账：回厂进度与状态按重量(kg)判定；数量列取自两单各自的数量字段，
+          来源不同，回厂数量可能大于委外数量。
+        </p>
         <span className="tnet-subcontract-journey__total" data-testid="journey-total">
           共 {total} 条
         </span>
@@ -383,7 +402,7 @@ export function SubcontractJourneyPage(props: SubcontractJourneyPageProps): Reac
             <th>产品</th>
             <th>委外数量</th>
             <th>已收数量</th>
-            <th>进度</th>
+            <th>回厂进度</th>
             <th>状态</th>
             <th>交期</th>
             <th>操作</th>
