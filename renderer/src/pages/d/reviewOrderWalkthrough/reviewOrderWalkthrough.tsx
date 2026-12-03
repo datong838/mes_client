@@ -1,383 +1,453 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * D.page.reviewOrderWalkthrough (TNET / page)
+ * D.page.reviewOrderWalkthrough —— 订单链路走查（批量）
  *
- * 订单交付浏览路线页面：按订单交付流程展示一条可浏览的路线（步骤列表），
- * 支持选中步骤、查看步骤详情、标记已浏览，并通过类型化 HTTP 客户端接真 API。
+ * 业务位置：客户与订单链路的**健康度投影**。
+ *   上游是销售订单（老库 khddml/khddnr，有行 11,150 张），下游分三条腿：
+ *   生产工单（按 order_no 同号）、发货（按 delivery_line → 订单行）、结算（trade_settlement 空）。
+ *   本页回答的是：这 11,150 张单各自走到哪一步，哪些卡住、卡在哪一段。
  *
- * 分层（同文件内）：
- *  - handler: 入参校验 + 编排（loadWalkthrough / markStepVisited）
- *  - service: 业务规则（步骤排序、进度计算、幂等去重）
- *  - repo:    数据访问（fetch 真 API）
+ * 与「订单主线穿透」（/trace/order）的分工：
+ *   穿透是**单号级**——输入一个单号，把订单→生产→发货→结算摊开；
+ *   走查是**批量级**——不分单号，直接告诉你全库有多少单没启动、多少单在产没发。
+ *   共用同一套外键口径，但一个解决"这一单怎么了"，一个解决"整体卡在哪"。
+ *
+ * 2026-12-04 换掉原实现：原页面读 `/orders/{id}/walkthrough`，该接口返回的是四个
+ * 硬编码步骤（订单确认/技术评审/产能确认/交付确认），status 恒为 PENDING、visitedAt 恒为 null
+ * ——老库没有"走查记录"表，接上去就是四个永远待办，没有业务含义。
+ *
+ * 数据口径（三条都必须守住）：
+ *   ① 只统计「有订单行」的订单。sales_order 有 31,734 张，其中 20,584 张是空单（无行），
+ *      全算进来「未启动」会变成 23,536 张、占比 74%，是假象。有行的是 11,150 张。
+ *   ② 不能把「无生产工单」直接当断点。11,150 张里有 2,664 张没有同号工单却已发货——
+ *      库存直接发货 / 委外直发这类合法路径（发货通过订单行回指，工单只按单号同号）。
+ *      真断点 = 既无工单又无发货，实测 290 张。
+ *   ③ 交期取老库 khddml.jhsj，不取 sales_order.due_on。后者迁移时被整批写成迁移日
+ *      （实测 11,148/11,150 同一天），拿它排序等于乱排。
  */
 
 // ---------------------------------------------------------------------------
-// 类型定义
+// 类型
 // ---------------------------------------------------------------------------
 
-export interface WalkthroughStep {
-  readonly id: string;
-  readonly orderId: string;
-  readonly seq: number;
-  readonly title: string;
-  readonly description: string;
-  readonly status: 'pending' | 'active' | 'done';
-  readonly visitedAt: string | null;
+export type OrderSegment = 'all' | 'not-started' | 'in-production' | 'shipped';
+
+export interface OrderLinkRow {
+  orderNo: string;
+  customerCode: string;
+  customerName: string;
+  customerOrderNo: string;
+  orderedOn: string;
+  dueOn: string;
+  segment: 'not-started' | 'in-production' | 'shipped';
+  lineCount: number;
+  orderedQty: number;
+  plannedQty: number;
+  productionOrders: number;
+  deliveries: number;
+  shippedKg: number;
 }
 
-export interface WalkthroughRoute {
-  readonly orderId: string;
-  readonly orderNo: string;
-  readonly customerName: string;
-  readonly steps: readonly WalkthroughStep[];
+export interface OrderLinkSummary {
+  total: number;
+  notStarted: number;
+  inProduction: number;
+  shipped: number;
 }
 
-export interface ApiErrorShape {
-  readonly code: string;
-  readonly message: string;
+export interface OrderLinkPage {
+  items: OrderLinkRow[];
+  summary: OrderLinkSummary;
+  total: number;
+  page: number;
+  pageSize: number;
+  filters: { segment: string; keyword: string | null };
+  note?: string;
 }
 
-export type ApiResult<T> =
-  | { readonly ok: true; readonly data: T }
-  | { readonly ok: false; readonly error: ApiErrorShape };
-
-/** 类型化 HTTP 客户端的最小接口（由 T-D2-api-client 提供实现）。 */
-export interface TypedHttpClient {
-  get<T>(path: string): Promise<ApiResult<T>>;
-  post<T>(path: string, body: unknown): Promise<ApiResult<T>>;
-}
-
-// ---------------------------------------------------------------------------
-// 错误码
-// ---------------------------------------------------------------------------
-
-export const ErrorCodes = {
-  INVALID_ORDER_ID: 'E_INVALID_ORDER_ID',
-  INVALID_STEP_ID: 'E_INVALID_STEP_ID',
-  NETWORK: 'E_NETWORK',
-  BAD_RESPONSE: 'E_BAD_RESPONSE',
-  NOT_FOUND: 'E_NOT_FOUND',
-} as const;
-
-export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
-
-// ---------------------------------------------------------------------------
-// handler: 入参校验
-// ---------------------------------------------------------------------------
-
-const ORDER_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
-const STEP_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
-
-export function validateOrderId(orderId: unknown): ApiResult<string> {
-  if (typeof orderId !== 'string' || !ORDER_ID_PATTERN.test(orderId)) {
-    return {
-      ok: false,
-      error: {
-        code: ErrorCodes.INVALID_ORDER_ID,
-        message: 'orderId 必须为 1-64 位字母、数字、下划线或连字符',
-      },
-    };
-  }
-  return { ok: true, data: orderId };
-}
-
-export function validateStepId(stepId: unknown): ApiResult<string> {
-  if (typeof stepId !== 'string' || !STEP_ID_PATTERN.test(stepId)) {
-    return {
-      ok: false,
-      error: {
-        code: ErrorCodes.INVALID_STEP_ID,
-        message: 'stepId 必须为 1-64 位字母、数字、下划线或连字符',
-      },
-    };
-  }
-  return { ok: true, data: stepId };
+export interface OrderLinkApi {
+  list(params: { page: number; pageSize: number; segment: OrderSegment; keyword?: string }): Promise<OrderLinkPage>;
 }
 
 // ---------------------------------------------------------------------------
-// repo: 数据访问（真 API）
+// 纯逻辑（可单测）
 // ---------------------------------------------------------------------------
 
-export interface WalkthroughRepo {
-  fetchRoute(orderId: string): Promise<ApiResult<WalkthroughRoute>>;
-  markVisited(orderId: string, stepId: string): Promise<ApiResult<WalkthroughStep>>;
-}
+const n = (v: unknown): number => {
+  const x = Number(v);
+  return Number.isFinite(x) ? x : 0;
+};
 
-export function createWalkthroughRepo(http: TypedHttpClient): WalkthroughRepo {
+export function normalizeRow(raw: Record<string, unknown>): OrderLinkRow {
+  const seg = String(raw.segment ?? '');
   return {
-    async fetchRoute(orderId: string): Promise<ApiResult<WalkthroughRoute>> {
-      try {
-        const res = await http.get<WalkthroughRoute>(
-          `/api/tnet/orders/${encodeURIComponent(orderId)}/walkthrough`,
-        );
-        if (!res.ok) {
-          return res;
-        }
-        const route = res.data;
-        if (!route || !Array.isArray(route.steps)) {
-          return {
-            ok: false,
-            error: { code: ErrorCodes.BAD_RESPONSE, message: '交付路线响应格式非法' },
-          };
-        }
-        return { ok: true, data: route };
-      } catch (err) {
-        return {
-          ok: false,
-          error: {
-            code: ErrorCodes.NETWORK,
-            message: err instanceof Error ? err.message : '网络请求失败',
-          },
-        };
-      }
-    },
+    orderNo: String(raw.orderNo ?? ''),
+    customerCode: String(raw.customerCode ?? ''),
+    customerName: String(raw.customerName ?? ''),
+    customerOrderNo: String(raw.customerOrderNo ?? ''),
+    orderedOn: String(raw.orderedOn ?? '').slice(0, 10),
+    dueOn: String(raw.dueOn ?? '').slice(0, 10),
+    segment: seg === 'not-started' || seg === 'in-production' ? seg : 'shipped',
+    lineCount: n(raw.lineCount),
+    orderedQty: n(raw.orderedQty),
+    plannedQty: n(raw.plannedQty),
+    productionOrders: n(raw.productionOrders),
+    deliveries: n(raw.deliveries),
+    shippedKg: n(raw.shippedKg),
+  };
+}
 
-    async markVisited(orderId: string, stepId: string): Promise<ApiResult<WalkthroughStep>> {
-      try {
-        const res = await http.post<WalkthroughStep>(
-          `/api/tnet/orders/${encodeURIComponent(orderId)}/walkthrough/steps/${encodeURIComponent(
-            stepId,
-          )}/visit`,
-          {},
-        );
-        if (!res.ok) {
-          return res;
-        }
-        if (!res.data || typeof res.data.id !== 'string') {
-          return {
-            ok: false,
-            error: { code: ErrorCodes.BAD_RESPONSE, message: '步骤响应格式非法' },
-          };
-        }
-        return { ok: true, data: res.data };
-      } catch (err) {
-        return {
-          ok: false,
-          error: {
-            code: ErrorCodes.NETWORK,
-            message: err instanceof Error ? err.message : '网络请求失败',
-          },
-        };
-      }
+export function segmentLabel(seg: OrderLinkRow['segment']): string {
+  if (seg === 'not-started') return '未启动';
+  if (seg === 'in-production') return '在产未发';
+  return '已发货';
+}
+
+/** 客户名缺失时退回代号，不要让单元格空着 */
+export function customerText(row: Pick<OrderLinkRow, 'customerName' | 'customerCode'>): string {
+  if (row.customerName) return row.customerName;
+  if (row.customerCode) return row.customerCode;
+  return '（无客户）';
+}
+
+/** 逾期天数：交期是占位/空时不给数，避免出现 4 万天这种假值 */
+export function overdueDays(dueOn: string, today = new Date()): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueOn)) return null;
+  // 老库用 1900-01-01 / 2000-01-01 当"未填"，逐年判断会误伤真实老单，所以按确切日期排除
+  if (dueOn === '1900-01-01' || dueOn === '2000-01-01') return null;
+  const year = Number(dueOn.slice(0, 4));
+  if (year < 2000 || year > 2100) return null;
+  const due = new Date(`${dueOn}T00:00:00`);
+  if (Number.isNaN(due.getTime())) return null;
+  const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const diff = Math.floor((todayMid.getTime() - due.getTime()) / 86400000);
+  return diff > 0 ? diff : null;
+}
+
+// ---------------------------------------------------------------------------
+// repo
+// ---------------------------------------------------------------------------
+
+export function createHttpOrderLinkApi(baseUrl = ''): OrderLinkApi {
+  return {
+    async list(params) {
+      const qs = new URLSearchParams();
+      qs.set('page', String(params.page));
+      qs.set('pageSize', String(params.pageSize));
+      qs.set('segment', params.segment);
+      if (params.keyword) qs.set('keyword', params.keyword);
+      const res = await fetch(
+        `${baseUrl.replace(/\/$/, '')}/api/tnet/page/orderLinkAudit?${qs.toString()}`,
+        { headers: { Accept: 'application/json' } },
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const raw = (await res.json()) as Record<string, unknown>;
+      const items = Array.isArray(raw.items) ? (raw.items as Record<string, unknown>[]) : [];
+      const sum = (raw.summary ?? {}) as Record<string, unknown>;
+      return {
+        items: items.map(normalizeRow),
+        summary: {
+          total: n(sum.total),
+          notStarted: n(sum.notStarted),
+          inProduction: n(sum.inProduction),
+          shipped: n(sum.shipped),
+        },
+        total: n(raw.total),
+        page: n(raw.page) || params.page,
+        pageSize: n(raw.pageSize) || params.pageSize,
+        filters: (raw.filters ?? { segment: params.segment, keyword: null }) as OrderLinkPage['filters'],
+        note: typeof raw.note === 'string' ? raw.note : undefined,
+      };
     },
   };
 }
 
 // ---------------------------------------------------------------------------
-// service: 业务规则
+// 组件
 // ---------------------------------------------------------------------------
 
-export function sortSteps(steps: readonly WalkthroughStep[]): WalkthroughStep[] {
-  return [...steps].sort((a, b) => a.seq - b.seq);
-}
+const PAGE_SIZE = 20;
 
-export function computeProgress(steps: readonly WalkthroughStep[]): {
-  total: number;
-  visited: number;
-  percent: number;
-} {
-  const total = steps.length;
-  const visited = steps.filter((s) => s.status === 'done' || s.visitedAt !== null).length;
-  const percent = total === 0 ? 0 : Math.round((visited / total) * 100);
-  return { total, visited, percent };
-}
-
-/** 幂等合并：已存在的步骤以服务端返回为准，不重复追加。 */
-export function mergeVisitedStep(
-  steps: readonly WalkthroughStep[],
-  updated: WalkthroughStep,
-): WalkthroughStep[] {
-  const exists = steps.some((s) => s.id === updated.id);
-  if (!exists) {
-    return sortSteps([...steps, updated]);
-  }
-  return sortSteps(steps.map((s) => (s.id === updated.id ? updated : s)));
-}
-
-// ---------------------------------------------------------------------------
-// handler: 编排
-// ---------------------------------------------------------------------------
-
-export interface LoadWalkthroughDeps {
-  readonly repo: WalkthroughRepo;
-}
-
-export async function loadWalkthrough(
-  deps: LoadWalkthroughDeps,
-  orderId: unknown,
-): Promise<ApiResult<WalkthroughRoute>> {
-  const checked = validateOrderId(orderId);
-  if (!checked.ok) {
-    return checked;
-  }
-  const res = await deps.repo.fetchRoute(checked.data);
-  if (!res.ok) {
-    return res;
-  }
-  return { ok: true, data: { ...res.data, steps: sortSteps(res.data.steps) } };
-}
-
-export async function markStepVisited(
-  deps: LoadWalkthroughDeps,
-  orderId: unknown,
-  stepId: unknown,
-): Promise<ApiResult<WalkthroughStep>> {
-  const checkedOrder = validateOrderId(orderId);
-  if (!checkedOrder.ok) {
-    return checkedOrder;
-  }
-  const checkedStep = validateStepId(stepId);
-  if (!checkedStep.ok) {
-    return checkedStep;
-  }
-  return deps.repo.markVisited(checkedOrder.data, checkedStep.data);
-}
-
-// ---------------------------------------------------------------------------
-// React 页面组件
-// ---------------------------------------------------------------------------
+const SEGMENTS: Array<{ key: OrderSegment; label: string; hint: string }> = [
+  { key: 'all', label: '全部', hint: '有订单行的全部订单' },
+  { key: 'not-started', label: '未启动', hint: '既没下推工单也没发货' },
+  { key: 'in-production', label: '在产未发', hint: '有工单但还没发货' },
+  { key: 'shipped', label: '已发货', hint: '已有发货明细' },
+];
 
 export interface ReviewOrderWalkthroughProps {
-  readonly http: TypedHttpClient;
-  readonly orderId: string;
+  api?: OrderLinkApi;
 }
 
-type LoadState =
-  | { readonly kind: 'idle' }
-  | { readonly kind: 'loading' }
-  | { readonly kind: 'error'; readonly error: ApiErrorShape }
-  | { readonly kind: 'ready'; readonly route: WalkthroughRoute };
+export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): React.ReactElement {
+  const api = useMemo<OrderLinkApi>(() => props.api ?? createHttpOrderLinkApi(''), [props.api]);
 
-export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): JSX.Element {
-  const { http, orderId } = props;
-  const repo = useMemo(() => createWalkthroughRepo(http), [http]);
-  const [state, setState] = useState<LoadState>({ kind: 'idle' });
-  const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
-  const [busyStepId, setBusyStepId] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<ApiErrorShape | null>(null);
+  const [segment, setSegment] = useState<OrderSegment>('all');
+  const [keyword, setKeyword] = useState('');
+  const [applied, setApplied] = useState<{ segment: OrderSegment; keyword: string }>({
+    segment: 'all',
+    keyword: '',
+  });
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<OrderLinkPage | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const reload = useCallback(async () => {
-    setState({ kind: 'loading' });
-    setActionError(null);
-    const res = await loadWalkthrough({ repo }, orderId);
-    if (res.ok) {
-      setState({ kind: 'ready', route: res.data });
-      setSelectedStepId((prev) => prev ?? res.data.steps[0]?.id ?? null);
-    } else {
-      setState({ kind: 'error', error: res.error });
-    }
-  }, [repo, orderId]);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
-
-  const handleVisit = useCallback(
-    async (stepId: string) => {
-      if (busyStepId !== null) {
-        return;
+  const load = useCallback(
+    async (targetPage: number, filter: { segment: OrderSegment; keyword: string }): Promise<void> => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await api.list({
+          page: targetPage,
+          pageSize: PAGE_SIZE,
+          segment: filter.segment,
+          keyword: filter.keyword || undefined,
+        });
+        setData(res);
+      } catch (err) {
+        setData(null);
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setLoading(false);
       }
-      setBusyStepId(stepId);
-      setActionError(null);
-      const res = await markStepVisited({ repo }, orderId, stepId);
-      setBusyStepId(null);
-      if (!res.ok) {
-        setActionError(res.error);
-        return;
-      }
-      setState((prev) => {
-        if (prev.kind !== 'ready') {
-          return prev;
-        }
-        return {
-          kind: 'ready',
-          route: { ...prev.route, steps: mergeVisitedStep(prev.route.steps, res.data) },
-        };
-      });
     },
-    [busyStepId, repo, orderId],
+    [api],
   );
 
-  if (state.kind === 'loading' || state.kind === 'idle') {
-    return (
-      <section data-testid="review-order-walkthrough" aria-busy="true">
-        <p>正在加载订单交付浏览路线…</p>
-      </section>
-    );
-  }
+  useEffect(() => {
+    void load(page, applied);
+  }, [load, page, applied]);
 
-  if (state.kind === 'error') {
-    return (
-      <section data-testid="review-order-walkthrough" role="alert">
-        <p>加载失败（{state.error.code}）：{state.error.message}</p>
-        <button type="button" onClick={() => void reload()}>
-          重试
-        </button>
-      </section>
-    );
-  }
+  const submit = (e: React.FormEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+    setPage(1);
+    setApplied({ segment, keyword: keyword.trim() });
+  };
 
-  const { route } = state;
-  const progress = computeProgress(route.steps);
-  const selected = route.steps.find((s) => s.id === selectedStepId) ?? null;
+  const pickSegment = (key: OrderSegment): void => {
+    setSegment(key);
+    setPage(1);
+    setApplied({ segment: key, keyword: applied.keyword });
+  };
+
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
+  const s = data?.summary;
+  const segCount = (key: OrderSegment): number => {
+    if (!s) return 0;
+    if (key === 'all') return s.total;
+    if (key === 'not-started') return s.notStarted;
+    if (key === 'in-production') return s.inProduction;
+    return s.shipped;
+  };
+  const rate = (v: number): string => (s && s.total > 0 ? `${((v / s.total) * 100).toFixed(1)}%` : '—');
 
   return (
-    <section data-testid="review-order-walkthrough">
+    <div className="order-link-audit">
       <header>
-        <h1>订单交付浏览路线</h1>
-        <p data-testid="order-meta">
-          订单号：{route.orderNo} ｜ 客户：{route.customerName}
-        </p>
-        <p data-testid="progress">
-          已浏览 {progress.visited}/{progress.total}（{progress.percent}%）
+        <h1>订单链路走查</h1>
+        <p className="subtle">
+          有订单行的订单各自走到哪一步：未启动 / 在产未发 / 已发货。看某一单的完整链路请用「订单主线穿透」。
         </p>
       </header>
 
-      {actionError ? (
-        <p role="alert" data-testid="action-error">
-          操作失败（{actionError.code}）：{actionError.message}
-        </p>
-      ) : null}
+      <div className="status-line">
+        <span>
+          <i className="dot blue" />
+          有行订单 {s?.total ?? 0} 张
+        </span>
+        <span>
+          <i className={(s?.notStarted ?? 0) > 0 ? 'dot amber' : 'dot green'} />
+          未启动 {s?.notStarted ?? 0}（{rate(s?.notStarted ?? 0)}）
+        </span>
+        <span>
+          <i className="dot" />
+          在产未发 {s?.inProduction ?? 0}（{rate(s?.inProduction ?? 0)}）
+        </span>
+        <span>
+          <i className="dot green" />
+          已发货 {s?.shipped ?? 0}（{rate(s?.shipped ?? 0)}）
+        </span>
+      </div>
 
-      <ol data-testid="step-list">
-        {route.steps.map((step) => {
-          const isSelected = step.id === selectedStepId;
-          const isDone = step.status === 'done' || step.visitedAt !== null;
-          return (
-            <li
-              key={step.id}
-              data-testid={`step-${step.id}`}
-              data-status={step.status}
-              aria-current={isSelected ? 'step' : undefined}
-            >
-              <button type="button" onClick={() => setSelectedStepId(step.id)}>
-                {step.seq}. {step.title}
-              </button>
-              <span>{isDone ? '已浏览' : '未浏览'}</span>
-              <button
-                type="button"
-                disabled={isDone || busyStepId !== null}
-                onClick={() => void handleVisit(step.id)}
-              >
-                {busyStepId === step.id ? '提交中…' : '标记已浏览'}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+      <div className="toolbar">
+        {SEGMENTS.map((seg) => (
+          <button
+            key={seg.key}
+            type="button"
+            className={applied.segment === seg.key ? 'primary' : undefined}
+            title={seg.hint}
+            onClick={() => pickSegment(seg.key)}
+          >
+            {seg.label}（{segCount(seg.key)}）
+          </button>
+        ))}
+      </div>
 
-      {selected ? (
-        <aside data-testid="step-detail">
-          <h2>{selected.title}</h2>
-          <p>{selected.description}</p>
-          <p>状态：{selected.status}</p>
-          <p>浏览时间：{selected.visitedAt ?? '—'}</p>
-        </aside>
-      ) : (
-        <p data-testid="step-detail-empty">请选择一个步骤查看详情</p>
+      <form className="toolbar" onSubmit={submit}>
+        <label htmlFor="ola-kw">查单</label>
+        <input
+          id="ola-kw"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder="订单号或客户单号"
+          autoComplete="off"
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? '查询中…' : '查询'}
+        </button>
+        {applied.keyword && (
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              setKeyword('');
+              setApplied({ segment: applied.segment, keyword: '' });
+              setPage(1);
+            }}
+          >
+            清除关键词
+          </button>
+        )}
+      </form>
+
+      {error && (
+        <div className="notice" role="alert">
+          读取失败：{error}
+        </div>
       )}
-    </section>
+
+      {data && (
+        <section>
+          <h2>
+            {SEGMENTS.find((x) => x.key === applied.segment)?.label ?? '全部'}订单
+            {applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}
+          </h2>
+          <table>
+            <thead>
+              <tr>
+                <th>订单号</th>
+                <th>客户</th>
+                <th>客户单号</th>
+                <th>订货日</th>
+                <th>交期</th>
+                <th className="number">明细行</th>
+                <th className="number">订货量</th>
+                <th className="number">工单</th>
+                <th className="number">计划量</th>
+                <th className="number">发货单</th>
+                <th className="number">已发重量</th>
+                <th>链路段</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.items.length > 0 ? (
+                data.items.map((r) => {
+                  const late = overdueDays(r.dueOn);
+                  return (
+                    <tr key={r.orderNo}>
+                      <td>{r.orderNo}</td>
+                      <td>{customerText(r)}</td>
+                      <td>{r.customerOrderNo || '—'}</td>
+                      <td>{r.orderedOn || '—'}</td>
+                      <td>
+                        {r.dueOn || '—'}
+                        {late !== null && r.segment !== 'shipped' && (
+                          <span className="subtle">（逾期 {late} 天）</span>
+                        )}
+                      </td>
+                      <td className="number">{r.lineCount}</td>
+                      <td className="number">{r.orderedQty.toFixed(2)}</td>
+                      <td className="number">{r.productionOrders}</td>
+                      <td className="number">{r.plannedQty.toFixed(2)}</td>
+                      <td className="number">{r.deliveries}</td>
+                      <td className="number">{r.shippedKg.toFixed(2)}</td>
+                      <td>
+                        <span className={r.segment === 'not-started' ? 'badge' : 'badge success'}>
+                          <i className="dot" />
+                          {segmentLabel(r.segment)}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={12} className="subtle">
+                    该筛选下没有订单
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+
+          <div className="pager" role="group" aria-label="订单分页">
+            <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              上一页
+            </button>
+            <span className="pager-page">
+              第 {page} / {totalPages} 页
+            </span>
+            <button
+              type="button"
+              className="pager-step"
+              disabled={page >= totalPages}
+              onClick={() => setPage(page + 1)}
+            >
+              下一页
+            </button>
+            <span className="pager-meta">
+              共 {data.total} 张 · 每页 {PAGE_SIZE} 张
+            </span>
+          </div>
+        </section>
+      )}
+
+      <section>
+        <h2>口径说明</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>为什么这么算</th>
+              <th>实测依据</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>只算有订单行的订单</td>
+              <td>
+                规范化表 sales_order 有 31,734 张，其中 20,584 张是空单（没有任何订单行）；
+                全算进来「未启动」会变成 23,536 张、占比 74%，是假象。有行的是 11,150 张。
+              </td>
+            </tr>
+            <tr>
+              <td>「无工单」不等于断点</td>
+              <td>
+                有 2,664 张单没有同号生产工单却已经发货——库存直接发货、委外直发都走这条路
+                （发货按 delivery_line.sales_order_line_id 回指订单行，工单只按 order_no 同号）。
+                真断点只算「既无工单也无发货」，290 张。
+              </td>
+            </tr>
+            <tr>
+              <td>交期取老库</td>
+              <td>
+                sales_order.due_on 迁移时被整批写成迁移日（11,148/11,150 同一天），排序会全乱；
+                老库 khddml.jhsj 11,149 单全部有合理值，本页用它。
+              </td>
+            </tr>
+            <tr>
+              <td>不给订单状态</td>
+              <td>
+                sales_order.status 迁移后全是 draft（老库 zt 未映射），显示“草稿”等于误导；
+                本页只按事实链路分段，不引用状态字段。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        {data?.note && <p className="subtle">{data.note}</p>}
+      </section>
+    </div>
   );
 }
 

@@ -1,245 +1,405 @@
-import React from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
-export interface OrderChangeLine {
-  lineId: string;
-  sku: string;
-  productName: string;
-  batchNo: string;
-  quantity: number;
-  unitPrice: number;
-  changeType: 'ADD' | 'UPDATE' | 'REMOVE';
-}
+/**
+ * D.page.orderChangePreview —— 改单影响预览
+ *
+ * 业务位置：客户与订单链路的**变更前关口**。
+ *   业务上「改单」指改交期、改数量、改产品；改之前必须先知道这张单走到哪儿了：
+ *   已下推生产没有？已发多少？结算过没有？——这些决定能不能改、怎么改。
+ *
+ * 2026-12-04 重定（原实现接的是不存在的接口）：
+ *   原页面读 `/api/tnet/orders/{id}/change-requests/{crId}`，该路由在服务端不存在（实测 404）；
+ *   而且老库**没有任何订单变更单表**（全库 legacy.* 里没有 change/alter/modify 类表）。
+ *   所以"变更记录查询"在这套数据里没有承接对象，硬做只能编数据。
+ *
+ *   本页改做「改单影响预览」：不查变更记录，而是查这张单的下游牵连，给出"改得动/改不动"的判断。
+ *   数据来自 `page/orderTrace`（订单→生产→发货→结算的真实外键聚合），不新增、不伪造字段。
+ *
+ * 有意不做的事：
+ *   · 不做"提交变更申请"按钮——老库没有变更单实体、服务端没有写通道，做了就是假按钮。
+ *   · 不推算"改完之后会怎样"——那需要排产模拟，当前能力不支持，不编。
+ */
 
-export interface OrderChangePreview {
-  orderId: string;
+// ---------------------------------------------------------------------------
+// 类型
+// ---------------------------------------------------------------------------
+
+export interface OrderTraceOrder {
   orderNo: string;
+  orderedOn: string;
+  dueOn: string;
+  status: string;
+  customerCode: string;
   customerName: string;
-  changeRequestId: string;
-  requestedBy: string;
-  requestedAt: string;
-  status: 'PENDING' | 'APPROVED' | 'REJECTED';
-  lines: OrderChangeLine[];
+  customerMissing: boolean;
 }
 
-export interface ApiError {
-  code: string;
-  message: string;
+export interface OrderTracePayload {
+  orderNo: string;
+  order: OrderTraceOrder;
+  lines: { count: number; qty: number; priced: number };
+  production: { orders: number; operations: number; plannedQty: number };
+  delivery: { deliveries: number; lines: number; weightKg: number };
+  settlement: { count: number };
+  notes?: string[];
 }
 
-export interface HttpClient {
-  get<T>(path: string): Promise<T>;
+export interface TraceApi {
+  load(orderNo: string): Promise<OrderTracePayload>;
 }
 
-export interface OrderChangePreviewPageProps {
-  http: HttpClient;
-  orderId: string;
-  changeRequestId: string;
+// ---------------------------------------------------------------------------
+// 纯逻辑（可单测）
+// ---------------------------------------------------------------------------
+
+/** 改单限制级别：越往后越动不了 */
+export type ChangeVerdict = 'free' | 'careful' | 'restricted';
+
+export interface ChangeImpact {
+  qtyEditable: boolean;
+  dueEditable: boolean;
+  verdict: ChangeVerdict;
+  reasons: string[];
+  affected: Array<{ name: string; detail: string; count: number }>;
 }
 
-export type LoadState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'error'; error: ApiError }
-  | { status: 'success'; data: OrderChangePreview };
+/**
+ * 由下游事实推出改单影响。规则来自业务常识，不是猜：
+ *   已发货 → 已发出去的量减不回来，数量只能往上加；
+ *   有生产工单 → 改交期要同步调工单排产；
+ *   已结算 → 金额已锁，不能改。
+ */
+export function computeChangeImpact(trace: OrderTracePayload): ChangeImpact {
+  const reasons: string[] = [];
+  const affected: ChangeImpact['affected'] = [];
 
-export const ERROR_CODES = {
-  INVALID_ORDER_ID: 'INVALID_ORDER_ID',
-  INVALID_CHANGE_REQUEST_ID: 'INVALID_CHANGE_REQUEST_ID',
-  INVALID_RESPONSE: 'INVALID_RESPONSE',
-  FETCH_FAILED: 'FETCH_FAILED',
-} as const;
+  const hasProd = trace.production.orders > 0;
+  const hasShip = trace.delivery.deliveries > 0;
+  const hasSettled = trace.settlement.count > 0;
 
-export function validateParams(orderId: string, changeRequestId: string): ApiError | null {
-  if (typeof orderId !== 'string' || orderId.trim().length === 0) {
-    return { code: ERROR_CODES.INVALID_ORDER_ID, message: 'orderId is required' };
+  if (hasProd) {
+    affected.push({
+      name: '生产工单',
+      detail: `${trace.production.operations} 道作业，计划 ${trace.production.plannedQty}；改交期需同步调整排产`,
+      count: trace.production.orders,
+    });
   }
-  if (typeof changeRequestId !== 'string' || changeRequestId.trim().length === 0) {
-    return { code: ERROR_CODES.INVALID_CHANGE_REQUEST_ID, message: 'changeRequestId is required' };
+  if (hasShip) {
+    affected.push({
+      name: '发货记录',
+      detail: `${trace.delivery.lines} 行明细、计重 ${trace.delivery.weightKg} kg；已发出部分无法回退`,
+      count: trace.delivery.deliveries,
+    });
   }
+  if (hasSettled) {
+    affected.push({
+      name: '结算记录',
+      detail: `${trace.settlement.count} 笔已结算；金额已锁定`,
+      count: trace.settlement.count,
+    });
+  }
+
+  if (hasSettled) {
+    reasons.push('已产生结算记录，金额已锁定，改数量或单价会造成账实不符。');
+  }
+  if (hasShip) {
+    reasons.push('已有发货明细，已发出的数量只能加不能减；要减得走退货，不是改单能解决的。');
+  }
+  if (hasProd) {
+    reasons.push('已下推生产工单，改交期会让在制工单的排产与交期脱节，需要同步改工单。');
+  }
+  if (!hasProd && !hasShip && !hasSettled) {
+    reasons.push('没有任何下游记录（无工单、无发货、无结算），改单只影响订单本身。');
+  }
+
+  const qtyEditable = !hasShip && !hasSettled;
+  const dueEditable = !hasSettled;
+  const verdict: ChangeVerdict = hasSettled ? 'restricted' : hasShip || hasProd ? 'careful' : 'free';
+
+  return { qtyEditable, dueEditable, verdict, reasons, affected };
+}
+
+export function verdictLabel(v: ChangeVerdict): string {
+  if (v === 'free') return '可自由修改';
+  if (v === 'careful') return '可改，需同步下游';
+  return '基本不可改';
+}
+
+export function verdictTone(v: ChangeVerdict): 'ok' | 'warn' | 'plain' {
+  if (v === 'free') return 'ok';
+  if (v === 'careful') return 'warn';
+  return 'plain';
+}
+
+/** 订单号：老库是 10 位数字（如 2026110831），允许带字母/短横的历史单号 */
+export function validateOrderNo(value: string): string | null {
+  const v = value.trim();
+  if (!v) return '订单号不能为空';
+  if (!/^[A-Za-z0-9-]{4,32}$/.test(v)) return '订单号格式不合法';
   return null;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
+// ---------------------------------------------------------------------------
+// repo
+// ---------------------------------------------------------------------------
+
+export function createHttpTraceApi(baseUrl = ''): TraceApi {
+  return {
+    async load(orderNo: string) {
+      const res = await fetch(
+        `${baseUrl.replace(/\/$/, '')}/api/tnet/page/orderTrace?orderNo=${encodeURIComponent(orderNo)}`,
+        { headers: { Accept: 'application/json' } },
+      );
+      const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) {
+        throw new Error(String(body.message ?? `HTTP ${res.status}`));
+      }
+      return body as unknown as OrderTracePayload;
+    },
+  };
 }
 
-function isOrderChangeLine(value: unknown): value is OrderChangeLine {
-  if (!isRecord(value)) {
-    return false;
-  }
-  const changeType = value['changeType'];
-  return (
-    typeof value['lineId'] === 'string' &&
-    typeof value['sku'] === 'string' &&
-    typeof value['productName'] === 'string' &&
-    typeof value['batchNo'] === 'string' &&
-    typeof value['quantity'] === 'number' &&
-    typeof value['unitPrice'] === 'number' &&
-    (changeType === 'ADD' || changeType === 'UPDATE' || changeType === 'REMOVE')
-  );
+// ---------------------------------------------------------------------------
+// 组件
+// ---------------------------------------------------------------------------
+
+export interface OrderChangePreviewPageProps {
+  api?: TraceApi;
+  initialOrderNo?: string;
 }
 
-export function isOrderChangePreview(value: unknown): value is OrderChangePreview {
-  if (!isRecord(value)) {
-    return false;
-  }
-  const status = value['status'];
-  const lines = value['lines'];
-  return (
-    typeof value['orderId'] === 'string' &&
-    typeof value['orderNo'] === 'string' &&
-    typeof value['customerName'] === 'string' &&
-    typeof value['changeRequestId'] === 'string' &&
-    typeof value['requestedBy'] === 'string' &&
-    typeof value['requestedAt'] === 'string' &&
-    (status === 'PENDING' || status === 'APPROVED' || status === 'REJECTED') &&
-    Array.isArray(lines) &&
-    lines.every(isOrderChangeLine)
-  );
-}
-
-export function buildPreviewPath(orderId: string, changeRequestId: string): string {
-  return `/api/tnet/orders/${encodeURIComponent(orderId)}/change-requests/${encodeURIComponent(
-    changeRequestId,
-  )}/preview`;
-}
-
-export async function fetchOrderChangePreview(
-  http: HttpClient,
-  orderId: string,
-  changeRequestId: string,
-): Promise<OrderChangePreview> {
-  const invalid = validateParams(orderId, changeRequestId);
-  if (invalid !== null) {
-    throw new Error(`${invalid.code}: ${invalid.message}`);
-  }
-  const path = buildPreviewPath(orderId, changeRequestId);
-  const raw = await http.get<unknown>(path);
-  if (!isOrderChangePreview(raw)) {
-    throw new Error(`${ERROR_CODES.INVALID_RESPONSE}: unexpected response shape`);
-  }
-  return raw;
-}
-
-const CHANGE_TYPE_LABEL: Record<OrderChangeLine['changeType'], string> = {
-  ADD: '新增',
-  UPDATE: '修改',
-  REMOVE: '删除',
-};
-
-const STATUS_LABEL: Record<OrderChangePreview['status'], string> = {
-  PENDING: '待审批',
-  APPROVED: '已通过',
-  REJECTED: '已驳回',
+const n = (v: unknown): number => {
+  const x = Number(v);
+  return Number.isFinite(x) ? x : 0;
 };
 
 export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): React.ReactElement {
-  const { http, orderId, changeRequestId } = props;
-  const [state, setState] = React.useState<LoadState>({ status: 'idle' });
+  const api = useMemo<TraceApi>(() => props.api ?? createHttpTraceApi(''), [props.api]);
 
-  React.useEffect(() => {
-    let cancelled = false;
-    const invalid = validateParams(orderId, changeRequestId);
-    if (invalid !== null) {
-      setState({ status: 'error', error: invalid });
-      return;
-    }
-    setState({ status: 'loading' });
-    fetchOrderChangePreview(http, orderId, changeRequestId)
-      .then((data) => {
-        if (!cancelled) {
-          setState({ status: 'success', data });
-        }
-      })
-      .catch((err: unknown) => {
-        if (cancelled) {
-          return;
-        }
-        const message = err instanceof Error ? err.message : String(err);
-        setState({ status: 'error', error: { code: ERROR_CODES.FETCH_FAILED, message } });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [http, orderId, changeRequestId]);
+  const [input, setInput] = useState(props.initialOrderNo ?? '');
+  const [trace, setTrace] = useState<OrderTracePayload | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  if (state.status === 'loading' || state.status === 'idle') {
-    return React.createElement('div', { className: 'order-change-preview loading' }, '加载中…');
-  }
+  const load = useCallback(
+    async (orderNo: string): Promise<void> => {
+      const invalid = validateOrderNo(orderNo);
+      if (invalid) {
+        setError(invalid);
+        setTrace(null);
+        return;
+      }
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await api.load(orderNo.trim());
+        setTrace(res);
+      } catch (err) {
+        setTrace(null);
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [api],
+  );
 
-  if (state.status === 'error') {
-    return React.createElement(
-      'div',
-      { className: 'order-change-preview error' },
-      `加载失败 [${state.error.code}] ${state.error.message}`,
-    );
-  }
+  // 带初始单号进来时直接查一次，不让用户再点一遍
+  useEffect(() => {
+    if (props.initialOrderNo) void load(props.initialOrderNo);
+    // 只在初始单号变化时触发；load 稳定
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.initialOrderNo]);
 
-  const preview = state.data;
-  const totalQuantity = preview.lines.reduce((sum, line) => sum + line.quantity, 0);
-  const totalAmount = preview.lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0);
+  const submit = (e: React.FormEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+    void load(input);
+  };
 
-  return React.createElement(
-    'div',
-    { className: 'order-change-preview' },
-    React.createElement('h2', null, '订单变更预览 · 批次明细'),
-    React.createElement(
-      'dl',
-      { className: 'order-change-preview__meta' },
-      React.createElement('dt', null, '订单号'),
-      React.createElement('dd', null, preview.orderNo),
-      React.createElement('dt', null, '客户'),
-      React.createElement('dd', null, preview.customerName),
-      React.createElement('dt', null, '变更申请'),
-      React.createElement('dd', null, preview.changeRequestId),
-      React.createElement('dt', null, '申请人'),
-      React.createElement('dd', null, preview.requestedBy),
-      React.createElement('dt', null, '申请时间'),
-      React.createElement('dd', null, preview.requestedAt),
-      React.createElement('dt', null, '状态'),
-      React.createElement('dd', null, STATUS_LABEL[preview.status]),
-    ),
-    React.createElement(
-      'table',
-      { className: 'order-change-preview__lines' },
-      React.createElement(
-        'thead',
-        null,
-        React.createElement(
-          'tr',
-          null,
-          React.createElement('th', null, '行号'),
-          React.createElement('th', null, 'SKU'),
-          React.createElement('th', null, '商品名称'),
-          React.createElement('th', null, '批次号'),
-          React.createElement('th', null, '数量'),
-          React.createElement('th', null, '单价'),
-          React.createElement('th', null, '变更类型'),
-        ),
-      ),
-      React.createElement(
-        'tbody',
-        null,
-        preview.lines.map((line) =>
-          React.createElement(
-            'tr',
-            { key: line.lineId },
-            React.createElement('td', null, line.lineId),
-            React.createElement('td', null, line.sku),
-            React.createElement('td', null, line.productName),
-            React.createElement('td', null, line.batchNo),
-            React.createElement('td', null, String(line.quantity)),
-            React.createElement('td', null, line.unitPrice.toFixed(2)),
-            React.createElement('td', null, CHANGE_TYPE_LABEL[line.changeType]),
-          ),
-        ),
-      ),
-    ),
-    React.createElement(
-      'div',
-      { className: 'order-change-preview__summary' },
-      `合计数量 ${totalQuantity}，合计金额 ${totalAmount.toFixed(2)}`,
-    ),
+  const impact = trace ? computeChangeImpact(trace) : null;
+
+  return (
+    <div className="order-change-preview">
+      <header>
+        <h1>改单影响预览</h1>
+        <p className="subtle">
+          改单之前先看这张单走到哪儿了：有没有下推生产、发了多少、结算没有。
+          老库没有订单变更单实体，所以这里不列历史变更记录，只算改单会牵连什么。
+        </p>
+      </header>
+
+      <form className="toolbar" onSubmit={submit}>
+        <label htmlFor="ocp-no">订单号</label>
+        <input
+          id="ocp-no"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="例如 2026110831"
+          autoComplete="off"
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? '查询中…' : '查看影响'}
+        </button>
+      </form>
+
+      {error && (
+        <div className="notice" role="alert">
+          {error}
+        </div>
+      )}
+
+      {!trace && !loading && !error && (
+        <p className="subtle">输入订单号，查看改单会牵连哪些下游记录。</p>
+      )}
+
+      {trace && impact && (
+        <>
+          <div className="status-line">
+            <span>
+              <i className="dot blue" />
+              {trace.order.orderNo} · {trace.order.customerName || trace.order.customerCode || '（无客户）'}
+            </span>
+            <span>
+              <i className="dot" />
+              订货 {n(trace.lines.qty).toFixed(2)}（{n(trace.lines.count)} 行）
+            </span>
+            <span>
+              <i className="dot" />
+              交期 {trace.order.dueOn || '—'}
+            </span>
+            <span>
+              <i
+                className={`dot ${
+                  verdictTone(impact.verdict) === 'ok'
+                    ? 'green'
+                    : impact.verdict === 'careful'
+                      ? 'amber'
+                      : ''
+                }`}
+              />
+              结论：{verdictLabel(impact.verdict)}
+            </span>
+          </div>
+
+          <section>
+            <h2>改单结论</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>可改什么</th>
+                  <th>能不能改</th>
+                  <th>依据</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>数量</td>
+                  <td>{impact.qtyEditable ? '可改' : '受限'}</td>
+                  <td>
+                    {impact.qtyEditable
+                      ? '尚未发货、未结算，订货数量可直接调整。'
+                      : '已发货或已结算，已发生的数量不能靠改单回退。'}
+                  </td>
+                </tr>
+                <tr>
+                  <td>交期</td>
+                  <td>{impact.dueEditable ? '可改' : '受限'}</td>
+                  <td>
+                    {impact.dueEditable
+                      ? '未结算，交期可调整（有工单时需同步排产）。'
+                      : '已结算，交期改动会影响已确认的账期。'}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            {impact.reasons.map((r) => (
+              <div className="notice" key={r}>
+                {r}
+              </div>
+            ))}
+          </section>
+
+          <section>
+            <h2>牵连的下游记录</h2>
+            {impact.affected.length === 0 ? (
+              <p className="subtle">这张单还没有任何下游记录，改动不会牵连其他单据。</p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th>环节</th>
+                    <th className="number">数量</th>
+                    <th>说明</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {impact.affected.map((a) => (
+                    <tr key={a.name}>
+                      <td>{a.name}</td>
+                      <td className="number">{a.count}</td>
+                      <td>{a.detail}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+
+          <section>
+            <h2>订单当前事实</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>环节</th>
+                  <th>实际数量</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>订单行</td>
+                  <td>
+                    {n(trace.lines.count)} 行 · 订货 {n(trace.lines.qty).toFixed(2)} · 有价行{' '}
+                    {n(trace.lines.priced)}
+                  </td>
+                </tr>
+                <tr>
+                  <td>生产</td>
+                  <td>
+                    {n(trace.production.orders)} 张工单 · {n(trace.production.operations)} 道作业 · 计划{' '}
+                    {n(trace.production.plannedQty).toFixed(2)}
+                  </td>
+                </tr>
+                <tr>
+                  <td>发货</td>
+                  <td>
+                    {n(trace.delivery.deliveries)} 张发货单 · {n(trace.delivery.lines)} 行 · 计重{' '}
+                    {n(trace.delivery.weightKg).toFixed(2)} kg
+                  </td>
+                </tr>
+                <tr>
+                  <td>结算</td>
+                  <td>
+                    {n(trace.settlement.count)} 笔
+                    {n(trace.settlement.count) === 0 && '（老系统结算未承接）'}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            {trace.notes?.length ? (
+              <ul className="subtle">
+                {trace.notes.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+
+          <p className="subtle">
+            本页只做影响判断，不提供“提交变更”——老库没有变更单实体，服务端也没有对应写通道。
+          </p>
+        </>
+      )}
+    </div>
   );
 }
 

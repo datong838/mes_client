@@ -1,119 +1,132 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  ERROR_CODES,
-  buildPreviewPath,
-  fetchOrderChangePreview,
-  isOrderChangePreview,
-  validateParams,
-  type HttpClient,
-  type OrderChangePreview,
+  computeChangeImpact,
+  createHttpTraceApi,
+  validateOrderNo,
+  verdictLabel,
+  verdictTone,
+  type OrderTracePayload,
 } from './orderChangePreview.js';
 
-function makePreview(): OrderChangePreview {
-  return {
-    orderId: 'ORD-1',
-    orderNo: 'SO-20240101-0001',
-    customerName: 'Acme Corp',
-    changeRequestId: 'CR-1',
-    requestedBy: 'alice',
-    requestedAt: '2024-01-01T00:00:00Z',
-    status: 'PENDING',
-    lines: [
-      {
-        lineId: 'L1',
-        sku: 'SKU-1',
-        productName: 'Widget',
-        batchNo: 'B-001',
-        quantity: 3,
-        unitPrice: 12.5,
-        changeType: 'ADD',
-      },
-    ],
-  };
-}
+const baseTrace = (over: Partial<OrderTracePayload> = {}): OrderTracePayload => ({
+  orderNo: '2026110831',
+  order: {
+    orderNo: '2026110831',
+    orderedOn: '2026-11-26',
+    dueOn: '2026-12-18',
+    status: 'draft',
+    customerCode: '33',
+    customerName: '昆山誉球模塑有限公司',
+    customerMissing: false,
+  },
+  lines: { count: 2, qty: 775, priced: 2 },
+  production: { orders: 0, operations: 0, plannedQty: 0 },
+  delivery: { deliveries: 0, lines: 0, weightKg: 0 },
+  settlement: { count: 0 },
+  ...over,
+});
 
-function makeHttp(payload: unknown): HttpClient {
-  return {
-    get: vi.fn(async <T,>(_path: string): Promise<T> => payload as T),
-  } as unknown as HttpClient;}
-
-describe('validateParams', () => {
-  it('returns null for valid params', () => {
-    expect(validateParams('ORD-1', 'CR-1')).toBeNull();
+describe('computeChangeImpact', () => {
+  it('无任何下游记录 → 可自由修改，且不列牵连', () => {
+    const r = computeChangeImpact(baseTrace());
+    expect(r.verdict).toBe('free');
+    expect(r.qtyEditable).toBe(true);
+    expect(r.dueEditable).toBe(true);
+    expect(r.affected).toHaveLength(0);
+    expect(r.reasons[0]).toContain('没有任何下游记录');
   });
 
-  it('rejects empty orderId', () => {
-    const err = validateParams('', 'CR-1');
-    expect(err).not.toBeNull();
-    expect(err?.code).toBe(ERROR_CODES.INVALID_ORDER_ID);
+  it('已下推工单 → 可改但需同步排产；数量仍可改', () => {
+    const r = computeChangeImpact(
+      baseTrace({ production: { orders: 1, operations: 1, plannedQty: 5068 } }),
+    );
+    expect(r.verdict).toBe('careful');
+    expect(r.qtyEditable).toBe(true);
+    expect(r.dueEditable).toBe(true);
+    expect(r.affected[0].name).toBe('生产工单');
+    expect(r.reasons.join()).toContain('同步改工单');
   });
 
-  it('rejects empty changeRequestId', () => {
-    const err = validateParams('ORD-1', '   ');
-    expect(err).not.toBeNull();
-    expect(err?.code).toBe(ERROR_CODES.INVALID_CHANGE_REQUEST_ID);
+  it('已发货 → 数量不可改（已发部分退不回），交期仍可改', () => {
+    const r = computeChangeImpact(
+      baseTrace({ delivery: { deliveries: 2, lines: 3, weightKg: 1200.5 } }),
+    );
+    expect(r.qtyEditable).toBe(false);
+    expect(r.dueEditable).toBe(true);
+    expect(r.verdict).toBe('careful');
+    expect(r.reasons.join()).toContain('只能加不能减');
+  });
+
+  it('已结算 → 基本不可改，数量与交期都受限', () => {
+    const r = computeChangeImpact(baseTrace({ settlement: { count: 1 } }));
+    expect(r.verdict).toBe('restricted');
+    expect(r.qtyEditable).toBe(false);
+    expect(r.dueEditable).toBe(false);
+    expect(r.affected.map((a) => a.name)).toContain('结算记录');
+  });
+
+  it('三段齐全时把三条理由都摊出来，不合并成一句话', () => {
+    const r = computeChangeImpact(
+      baseTrace({
+        production: { orders: 2, operations: 5, plannedQty: 900 },
+        delivery: { deliveries: 1, lines: 2, weightKg: 300 },
+        settlement: { count: 3 },
+      }),
+    );
+    expect(r.reasons).toHaveLength(3);
+    expect(r.affected).toHaveLength(3);
+    expect(r.verdict).toBe('restricted');
   });
 });
 
-describe('buildPreviewPath', () => {
-  it('builds encoded path', () => {
-    expect(buildPreviewPath('ORD 1', 'CR/1')).toBe(
-      '/api/tnet/orders/ORD%201/change-requests/CR%2F1/preview',
-    );
-  });
-
-  it('is stable for repeated calls (idempotent)', () => {
-    expect(buildPreviewPath('ORD-1', 'CR-1')).toBe(buildPreviewPath('ORD-1', 'CR-1'));
-  });
-
-  it('differs when ids differ', () => {
-    expect(buildPreviewPath('ORD-1', 'CR-1')).not.toBe(buildPreviewPath('ORD-2', 'CR-1'));
+describe('verdictLabel / verdictTone', () => {
+  it('三档文案与色调', () => {
+    expect(verdictLabel('free')).toBe('可自由修改');
+    expect(verdictLabel('careful')).toBe('可改，需同步下游');
+    expect(verdictLabel('restricted')).toBe('基本不可改');
+    expect(verdictTone('free')).toBe('ok');
+    expect(verdictTone('careful')).toBe('warn');
+    expect(verdictTone('restricted')).toBe('plain');
   });
 });
 
-describe('isOrderChangePreview', () => {
-  it('accepts a valid preview', () => {
-    expect(isOrderChangePreview(makePreview())).toBe(true);
+describe('validateOrderNo', () => {
+  it('空与非法格式要拒', () => {
+    expect(validateOrderNo('')).toBe('订单号不能为空');
+    expect(validateOrderNo('   ')).toBe('订单号不能为空');
+    expect(validateOrderNo('ab')).toBe('订单号格式不合法');
+    expect(validateOrderNo('2026 110831')).toBe('订单号格式不合法');
   });
 
-  it('rejects non-object values', () => {
-    expect(isOrderChangePreview(null)).toBe(false);
-    expect(isOrderChangePreview('x')).toBe(false);
-  });
-
-  it('rejects invalid status', () => {
-    const bad = { ...makePreview(), status: 'UNKNOWN' };
-    expect(isOrderChangePreview(bad)).toBe(false);
+  it('真实老库单号通过', () => {
+    expect(validateOrderNo('2026110831')).toBeNull();
+    expect(validateOrderNo('XS-230131')).toBeNull();
   });
 });
 
-describe('fetchOrderChangePreview', () => {
-  it('returns parsed preview on success', async () => {
-    const http = makeHttp(makePreview());
-    const result = await fetchOrderChangePreview(http, 'ORD-1', 'CR-1');
-    expect(result.orderNo).toBe('SO-20240101-0001');
-    expect(http.get).toHaveBeenCalledWith(buildPreviewPath('ORD-1', 'CR-1'));
+describe('createHttpTraceApi', () => {
+  it('单号做 URL 编码，命中 orderTrace', async () => {
+    const payload = baseTrace();
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => payload });
+    vi.stubGlobal('fetch', fetchMock);
+    const api = createHttpTraceApi('');
+    const res = await api.load('2026110831');
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/tnet/page/orderTrace?orderNo=2026110831');
+    expect(res.order.customerName).toBe('昆山誉球模塑有限公司');
+    vi.unstubAllGlobals();
   });
 
-  it('throws on invalid params', async () => {
-    const http = makeHttp(makePreview());
-    await expect(fetchOrderChangePreview(http, '', 'CR-1')).rejects.toThrow(
-      ERROR_CODES.INVALID_ORDER_ID,
+  it('订单不存在时把服务端 message 抛出来（不是空白页）', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+        json: async () => ({ code: 'ORDER_NOT_FOUND', message: '订单 9999999999 不存在' }),
+      }),
     );
-  });
-
-  it('throws on invalid response shape', async () => {
-    const http = makeHttp({ foo: 'bar' });
-    await expect(fetchOrderChangePreview(http, 'ORD-1', 'CR-1')).rejects.toThrow(
-      ERROR_CODES.INVALID_RESPONSE,
-    );
-  });
-
-  it('is idempotent for repeated identical requests', async () => {
-    const http = makeHttp(makePreview());
-    const first = await fetchOrderChangePreview(http, 'ORD-1', 'CR-1');
-    const second = await fetchOrderChangePreview(http, 'ORD-1', 'CR-1');
-    expect(second).toEqual(first);
-    expect(http.get).toHaveBeenCalledTimes(2);
+    const api = createHttpTraceApi('');
+    await expect(api.load('9999999999')).rejects.toThrow('订单 9999999999 不存在');
+    vi.unstubAllGlobals();
   });
 });

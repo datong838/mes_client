@@ -65,16 +65,49 @@ describe('deliveryRiskDraft service', () => {
     });
   });
 
-  it('正常路径：列表查询透传 shipmentId', async () => {
+  it('列表查询透传 shipmentId 与分页参数（服务端已改真分页）', async () => {
     const http = makeHttp({
-      get: vi.fn(async () => ({ items: [makeDraft()], total: 1 }) as ListDraftsResponse),
+      get: vi.fn(async () => ({ items: [makeDraft()], total: 6319 }) as ListDraftsResponse),
     });
     const service = createDeliveryRiskDraftService(http);
-    const res = await service.listDrafts('SHIP-001');
+    const res = await service.listDrafts('SHIP-001', 3, 20);
 
-    expect(res.total).toBe(1);
+    expect(res.total).toBe(6319);
     expect(res.items).toHaveLength(1);
-    expect(http.get).toHaveBeenCalledWith('/api/tnet/delivery/risk-drafts', { shipmentId: 'SHIP-001' });
+    expect(http.get).toHaveBeenCalledWith('/api/tnet/delivery/risk-drafts', {
+      shipmentId: 'SHIP-001',
+      page: 3,
+      pageSize: 20,
+    });
+  });
+
+  it('不传分页时给默认值 1 / 20，避免服务端拿不到 page', async () => {
+    const http = makeHttp({ get: vi.fn(async () => ({ items: [], total: 0 }) as ListDraftsResponse) });
+    const service = createDeliveryRiskDraftService(http);
+    await service.listDrafts();
+    expect(http.get).toHaveBeenCalledWith('/api/tnet/delivery/risk-drafts', {
+      shipmentId: undefined,
+      page: 1,
+      pageSize: 20,
+    });
+  });
+
+  it('byLevel / asOf / dirtyDates 透传给页面（派生段的口径证据）', async () => {
+    const http = makeHttp({
+      get: vi.fn(async () => ({
+        items: [],
+        total: 6319,
+        asOf: '2026-12-03',
+        byLevel: { high: 6003, medium: 229, low: 87 },
+        dirtyDates: 1,
+        note: '派生',
+      }) as ListDraftsResponse),
+    });
+    const service = createDeliveryRiskDraftService(http);
+    const res = await service.listDrafts(undefined, 1, 20);
+    expect(res.byLevel).toEqual({ high: 6003, medium: 229, low: 87 });
+    expect(res.asOf).toBe('2026-12-03');
+    expect(res.dirtyDates).toBe(1);
   });
 
   it('参数非法：空 shipmentId 抛出校验错误且不调用 API', async () => {

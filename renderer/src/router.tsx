@@ -37,6 +37,9 @@ import { EngineeringTaskRoutePage } from './pages/d/engineeringTaskRoute/enginee
 import { ReviewFinanceWalkthrough, createHttpReviewFinanceWalkthroughApi } from './pages/w/reviewFinanceWalkthrough/reviewFinanceWalkthrough.js';
 import { OrderOutcomePage } from './pages/d/orderOutcome/orderOutcome.js';
 import { OrderBatchPlanningPage } from './pages/d/orderBatchPlanning/orderBatchPlanning.js';
+import { ReviewOrderWalkthrough } from './pages/d/reviewOrderWalkthrough/reviewOrderWalkthrough.js';
+import { DeliveryRiskDraftPage } from './pages/d/deliveryRiskDraft/deliveryRiskDraft.js';
+import { OrderChangePreviewPage } from './pages/d/orderChangePreview/orderChangePreview.js';
 import { CalendarPage } from './pages/d/calendar/calendar.js';
 import { AluminiumPricePage, createHttpAluminiumPriceApi } from './pages/d/aluminiumPrice/aluminiumPrice.js';
 import { OutputHistory, createHttpOutputHistoryApi } from './pages/d/outputHistory/outputHistory.js';
@@ -329,6 +332,33 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="订单分批排产">
         <OrderBatchPlanningPage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/order/link-audit',
+    title: '订单链路走查',
+    render: () => (
+      <PageShell title="订单链路走查">
+        <ReviewOrderWalkthrough />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/order/delivery-risk',
+    title: '交付风险池',
+    render: () => (
+      <PageShell title="交付风险池">
+        <DeliveryRiskDraftPage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/order/change-preview',
+    title: '改单影响预览',
+    render: () => (
+      <PageShell title="改单影响预览">
+        <OrderChangePreviewPage initialOrderNo="2026110831" />
       </PageShell>
     ),
   },

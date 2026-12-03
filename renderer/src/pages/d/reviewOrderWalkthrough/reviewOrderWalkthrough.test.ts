@@ -1,213 +1,135 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  ErrorCodes,
-  computeProgress,
-  createWalkthroughRepo,
-  loadWalkthrough,
-  markStepVisited,
-  mergeVisitedStep,
-  sortSteps,
-  validateOrderId,
-  validateStepId,
-  type ApiResult,
-  type TypedHttpClient,
-  type WalkthroughRoute,
-  type WalkthroughStep,
+  createHttpOrderLinkApi,
+  customerText,
+  normalizeRow,
+  overdueDays,
+  segmentLabel,
 } from './reviewOrderWalkthrough.js';
 
-function makeStep(overrides: Partial<WalkthroughStep> = {}): WalkthroughStep {
-  return {
-    id: 'step-1',
-    orderId: 'order-1',
-    seq: 1,
-    title: '确认订单',
-    description: '确认订单信息',
-    status: 'pending',
-    visitedAt: null,
-    ...overrides,
-  };
-}
+/** 服务端 page/orderLinkAudit 的真实一行（未启动单，交期取老库） */
+const serverRow = {
+  orderNo: '2024100849',
+  customerCode: '0012',
+  customerName: '昆山皇田汽车配件工业有限公司',
+  customerOrderNo: 'HT-24072501',
+  orderedOn: '2024-07-25',
+  dueOn: '2024-08-01',
+  segment: 'not-started',
+  lineCount: 1,
+  orderedQty: 50,
+  plannedQty: 0,
+  productionOrders: 0,
+  deliveries: 0,
+  shippedKg: 0,
+};
 
-function makeRoute(steps: WalkthroughStep[]): WalkthroughRoute {
-  return {
-    orderId: 'order-1',
-    orderNo: 'SO-2024-0001',
-    customerName: '示例客户',
-    steps,
-  };
-}
-
-function makeHttp(overrides: Partial<Record<keyof TypedHttpClient, unknown>> = {}): TypedHttpClient {
-  return {
-    get: vi.fn(async <T,>(): Promise<ApiResult<T>> => {
-      throw new Error('get not stubbed');
-    }),
-    post: vi.fn(async <T,>(): Promise<ApiResult<T>> => {
-      throw new Error('post not stubbed');
-    }),
-    ...overrides,
-  } as unknown as TypedHttpClient;
-}
-
-// ---------------------------------------------------------------------------
-// 正常路径
-// ---------------------------------------------------------------------------
-
-describe('reviewOrderWalkthrough 正常路径', () => {
-  it('loadWalkthrough 通过真 API 客户端拉取并按 seq 排序', async () => {
-    const route = makeRoute([
-      makeStep({ id: 'step-2', seq: 2, title: '交付' }),
-      makeStep({ id: 'step-1', seq: 1, title: '确认订单' }),
-    ]);
-    const http = makeHttp({
-      get: vi.fn(async <T,>(): Promise<ApiResult<T>> => ({ ok: true, data: route as unknown as T })),
-    });
-    const repo = createWalkthroughRepo(http);
-
-    const res = await loadWalkthrough({ repo }, 'order-1');
-
-    expect(res.ok).toBe(true);
-    if (res.ok) {
-      expect(res.data.steps.map((s) => s.id)).toEqual(['step-1', 'step-2']);
-    }
-    expect(http.get).toHaveBeenCalledWith('/api/tnet/orders/order-1/walkthrough');
+describe('normalizeRow', () => {
+  it('真实一行原样映射，日期只留 10 位', () => {
+    const row = normalizeRow(serverRow);
+    expect(row.orderNo).toBe('2024100849');
+    expect(row.customerName).toBe('昆山皇田汽车配件工业有限公司');
+    expect(row.dueOn).toBe('2024-08-01');
+    expect(row.segment).toBe('not-started');
+    expect(row.orderedQty).toBe(50);
   });
 
-  it('markStepVisited 调用真 API 并返回更新后的步骤', async () => {
-    const updated = makeStep({ status: 'done', visitedAt: '2024-05-01T10:00:00.000Z' });
-    const http = makeHttp({
-      post: vi.fn(async <T,>(): Promise<ApiResult<T>> => ({ ok: true, data: updated as unknown as T })),
-    });
-    const repo = createWalkthroughRepo(http);
-
-    const res = await markStepVisited({ repo }, 'order-1', 'step-1');
-
-    expect(res.ok).toBe(true);
-    if (res.ok) {
-      expect(res.data.status).toBe('done');
-    }
-    expect(http.post).toHaveBeenCalledWith(
-      '/api/tnet/orders/order-1/walkthrough/steps/step-1/visit',
-      {},
-    );
+  it('带时分秒的日期被截断到日', () => {
+    expect(normalizeRow({ ...serverRow, dueOn: '2024-08-01 0:00:00' }).dueOn).toBe('2024-08-01');
   });
 
-  it('computeProgress 与 sortSteps 计算正确', () => {
-    const steps = [
-      makeStep({ id: 'a', seq: 2, status: 'done', visitedAt: '2024-05-01T00:00:00.000Z' }),
-      makeStep({ id: 'b', seq: 1 }),
-    ];
-    expect(sortSteps(steps).map((s) => s.id)).toEqual(['b', 'a']);
-    expect(computeProgress(steps)).toEqual({ total: 2, visited: 1, percent: 50 });
+  it('未知 segment 不猜，落到安全值；已知值保留', () => {
+    expect(normalizeRow({ ...serverRow, segment: 'weird' }).segment).toBe('shipped');
+    expect(normalizeRow({ ...serverRow, segment: 'in-production' }).segment).toBe('in-production');
+  });
+
+  it('缺字段给 0 / 空串，不抛错', () => {
+    const row = normalizeRow({ orderNo: 'X' });
+    expect(row.orderedQty).toBe(0);
+    expect(row.customerName).toBe('');
+    expect(row.dueOn).toBe('');
   });
 });
 
-// ---------------------------------------------------------------------------
-// 参数非法
-// ---------------------------------------------------------------------------
-
-describe('reviewOrderWalkthrough 参数非法', () => {
-  it('validateOrderId 拒绝非法 orderId', () => {
-    const res = validateOrderId('bad id!');
-    expect(res.ok).toBe(false);
-    if (!res.ok) {
-      expect(res.error.code).toBe(ErrorCodes.INVALID_ORDER_ID);
-    }
-  });
-
-  it('validateStepId 拒绝空 stepId', () => {
-    const res = validateStepId('');
-    expect(res.ok).toBe(false);
-    if (!res.ok) {
-      expect(res.error.code).toBe(ErrorCodes.INVALID_STEP_ID);
-    }
-  });
-
-  it('loadWalkthrough 在 orderId 非法时不发起请求', async () => {
-    const http = makeHttp();
-    const repo = createWalkthroughRepo(http);
-
-    const res = await loadWalkthrough({ repo }, 123 as unknown as string);
-
-    expect(res.ok).toBe(false);
-    if (!res.ok) {
-      expect(res.error.code).toBe(ErrorCodes.INVALID_ORDER_ID);
-    }
-    expect(http.get).not.toHaveBeenCalled();
-  });
-
-  it('markStepVisited 在 stepId 非法时不发起请求', async () => {
-    const http = makeHttp();
-    const repo = createWalkthroughRepo(http);
-
-    const res = await markStepVisited({ repo }, 'order-1', 'bad step!');
-
-    expect(res.ok).toBe(false);
-    if (!res.ok) {
-      expect(res.error.code).toBe(ErrorCodes.INVALID_STEP_ID);
-    }
-    expect(http.post).not.toHaveBeenCalled();
+describe('segmentLabel', () => {
+  it('三段落给中文', () => {
+    expect(segmentLabel('not-started')).toBe('未启动');
+    expect(segmentLabel('in-production')).toBe('在产未发');
+    expect(segmentLabel('shipped')).toBe('已发货');
   });
 });
 
-// ---------------------------------------------------------------------------
-// 重复提交（幂等）
-// ---------------------------------------------------------------------------
+describe('customerText', () => {
+  it('优先名称，其次代号，最后括号说明', () => {
+    expect(customerText({ customerName: '皇田', customerCode: '0012' })).toBe('皇田');
+    expect(customerText({ customerName: '', customerCode: '0012' })).toBe('0012');
+    expect(customerText({ customerName: '', customerCode: '' })).toBe('（无客户）');
+  });
+});
 
-describe('reviewOrderWalkthrough 重复提交幂等', () => {
-  it('mergeVisitedStep 对同一 step 重复合并不产生重复项', () => {
-    const base = [makeStep({ id: 'step-1', seq: 1 })];
-    const updated = makeStep({
-      id: 'step-1',
-      seq: 1,
-      status: 'done',
-      visitedAt: '2024-05-01T10:00:00.000Z',
-    });
+describe('overdueDays', () => {
+  const today = new Date('2026-12-04T03:00:00');
 
-    const once = mergeVisitedStep(base, updated);
-    const twice = mergeVisitedStep(once, updated);
-
-    expect(once).toHaveLength(1);
-    expect(twice).toHaveLength(1);
-    expect(twice[0]?.status).toBe('done');
+  it('真实逾期天数', () => {
+    // 2024-08-01 → 2026-12-04 = 855 天
+    expect(overdueDays('2024-08-01', today)).toBe(855);
   });
 
-  it('重复标记同一 step 时服务端返回相同结果，状态保持一致', async () => {
-    const updated = makeStep({
-      id: 'step-1',
-      status: 'done',
-      visitedAt: '2024-05-01T10:00:00.000Z',
-    });
-    const post = vi.fn(async <T,>(): Promise<ApiResult<T>> => ({
+  it('未到期返回 null，不返回负数', () => {
+    expect(overdueDays('2026-12-10', today)).toBeNull();
+  });
+
+  it('占位/脏日期一律不给数（避免 4 万天这种假值）', () => {
+    expect(overdueDays('1900-01-01', today)).toBeNull();
+    expect(overdueDays('2000-01-01', today)).toBeNull();
+    expect(overdueDays('', today)).toBeNull();
+    expect(overdueDays('2024/08/01', today)).toBeNull();
+    expect(overdueDays('abc', today)).toBeNull();
+  });
+});
+
+describe('createHttpOrderLinkApi', () => {
+  it('分页与分段参数拼对，空关键词不传', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
-      data: updated as unknown as T,
-    }));
-    const http = makeHttp({ post } as unknown as Parameters<typeof makeHttp>[0]);
-    const repo = createWalkthroughRepo(http);
-
-    const first = await markStepVisited({ repo }, 'order-1', 'step-1');
-    const second = await markStepVisited({ repo }, 'order-1', 'step-1');
-
-    expect(first.ok && second.ok).toBe(true);
-    if (first.ok && second.ok) {
-      expect(first.data.visitedAt).toBe(second.data.visitedAt);
-    }
-    expect(post).toHaveBeenCalledTimes(2);
-  });
-
-  it('repo 在网络异常时返回 NETWORK 错误码', async () => {
-    const http = makeHttp({
-      get: vi.fn(async <T,>(): Promise<ApiResult<T>> => {
-        throw new Error('boom');
+      json: async () => ({
+        items: [],
+        summary: { total: 11150, notStarted: 290, inProduction: 691, shipped: 10169 },
+        total: 0,
+        page: 1,
+        pageSize: 20,
+        filters: { segment: 'not-started', keyword: null },
       }),
     });
-    const repo = createWalkthroughRepo(http);
+    vi.stubGlobal('fetch', fetchMock);
+    const api = createHttpOrderLinkApi('');
+    const res = await api.list({ page: 1, pageSize: 20, segment: 'not-started' });
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      '/api/tnet/page/orderLinkAudit?page=1&pageSize=20&segment=not-started',
+    );
+    expect(res.summary.notStarted).toBe(290);
+    expect(res.summary.total).toBe(11150);
+    vi.unstubAllGlobals();
+  });
 
-    const res = await repo.fetchRoute('order-1');
+  it('关键词做 URL 编码', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ items: [], summary: {}, total: 0, page: 1, pageSize: 20 }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const api = createHttpOrderLinkApi('');
+    await api.list({ page: 2, pageSize: 20, segment: 'shipped', keyword: '2024 100' });
+    const url = String(fetchMock.mock.calls[0][0]);
+    expect(url).toContain('page=2');
+    expect(url).toContain('keyword=2024+100');
+    vi.unstubAllGlobals();
+  });
 
-    expect(res.ok).toBe(false);
-    if (!res.ok) {
-      expect(res.error.code).toBe(ErrorCodes.NETWORK);
-    }
+  it('HTTP 非 200 抛错，不当空列表', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({}) }));
+    const api = createHttpOrderLinkApi('');
+    await expect(api.list({ page: 1, pageSize: 20, segment: 'all' })).rejects.toThrow('HTTP 500');
+    vi.unstubAllGlobals();
   });
 });
