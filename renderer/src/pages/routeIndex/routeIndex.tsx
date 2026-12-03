@@ -20,6 +20,24 @@ export interface RouteIndexPageProps {
 
 const GROUP_ORDER = ['计划', '采购', '库存', '工程', '质量', '车间', '设备', '财务', '文档', '主数据', '协同', '生成页面', '其它'];
 
+/** 自动生成的路由标题来源是文件名（英文），这里补中文显示名；未收录的原样展示 */
+const TITLE_ZH: Record<string, string> = {
+  '/x/aux-material': '辅料领用与入库',
+  '/x/complaint-measures': '客户问题与改进措施',
+  '/x/customer-service': '企业服务概览',
+  '/x/engineering-task-route': '工程任务路线',
+  '/x/exposure-review': '铝材价格风险',
+  '/x/freight-handoff': '运输费用交接',
+  '/x/order-batch-planning': '分批排产',
+  '/x/process-route-draft': '工艺路线草稿',
+  '/x/product-specification': '产品规格',
+  '/x/purchase-arrival-difference-workspace': '到货差异处理',
+  '/x/resource-load': '资源负荷',
+  '/x/work-report': '报工记录',
+  '/x/shop-floor': '车间看板',
+  '/x/shop-observation': '现场观察',
+};
+
 /** 路径 → 业务域（用于分组，未知的一律进「生成页面」） */
 function groupOf(path: string): string {
   if (path.startsWith('/stock/')) return '库存';
@@ -87,7 +105,7 @@ export const RouteIndexPage: React.FC<RouteIndexPageProps> = ({ entries }) => {
             <ul className="route-index__list">
               {list.map((e) => (
                 <li key={e.path}>
-                  <a href={`#${e.path}`}>{e.title}</a>
+                  <a href={`#${e.path}`}>{TITLE_ZH[e.path] ?? e.title}</a>
                   <code>{e.path}</code>
                 </li>
               ))}
