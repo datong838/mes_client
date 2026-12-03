@@ -31,6 +31,8 @@ import { ReviewFinanceWalkthrough, createHttpReviewFinanceWalkthroughApi } from 
 import { OrderOutcomePage } from './pages/d/orderOutcome/orderOutcome.js';
 import { OrderBatchPlanningPage } from './pages/d/orderBatchPlanning/orderBatchPlanning.js';
 import { CalendarPage } from './pages/d/calendar/calendar.js';
+import { AluminiumPricePage, createHttpAluminiumPriceApi } from './pages/d/aluminiumPrice/aluminiumPrice.js';
+import { OutputHistory, createHttpOutputHistoryApi } from './pages/d/outputHistory/outputHistory.js';
 
 export interface RouteDefinition {
   path: string;
@@ -294,6 +296,24 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="订单分批排产">
         <OrderBatchPlanningPage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/finance/aluminium-price',
+    title: '铝锭价格',
+    render: () => (
+      <PageShell title="铝锭价格">
+        <AluminiumPricePage api={createHttpAluminiumPriceApi('')} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/production/output-history',
+    title: '生产日报生成记录',
+    render: () => (
+      <PageShell title="生产日报生成记录">
+        <OutputHistory api={createHttpOutputHistoryApi('')} />
       </PageShell>
     ),
   },

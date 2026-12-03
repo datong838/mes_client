@@ -1,28 +1,37 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+/**
+ * 铝锭价格（老库 cjAlPrice，2,931 行）
+ *
+ * 业务位置：价格链最上游。采购报价、成本草算、套保平仓、报价价税都要引用这里的日价格。
+ *
+ * 数据口径（2026-12-03 按服务端定版）：
+ *   GET /api/tnet/page/aluminiumPrice?page=&pageSize=
+ *     items[i] = { id, date 日期, topPrice 最高价, downPrice 最低价,
+ *                  spread 价差(=top-down), platform 报价平台, madeBy 录入人 }
+ *   老库这张表只有「一天两价 + 平台 + 录入人」，没有「市场/规格/涨跌/更新时间」，
+ *   服务端也只按日期倒序分页、不接收筛选条件；页面原来那四个筛选框是纯摆设，已去掉。
+ */
+
 export interface AluminiumPriceRecord {
   id: string;
   /** 交易日期 YYYY-MM-DD */
-  tradeDate: string;
-  /** 市场/品牌，如 长江有色 / 上海有色 */
-  market: string;
-  /** 规格，如 A00 */
-  spec: string;
-  /** 价格（元/吨） */
-  price: number;
-  /** 涨跌（元/吨） */
-  change: number;
-  /** 更新时间 ISO */
-  updatedAt: string;
+  date: string;
+  /** 最高价（元/吨） */
+  topPrice: number;
+  /** 最低价（元/吨） */
+  downPrice: number;
+  /** 价差（元/吨）= 最高 - 最低 */
+  spread: number;
+  /** 报价平台 */
+  platform: string;
+  /** 录入人 */
+  madeBy: string;
 }
 
 export interface AluminiumPriceQuery {
-  market?: string;
-  spec?: string;
-  from?: string;
-  to?: string;
-  page?: number;
-  pageSize?: number;
+  page: number;
+  pageSize: number;
 }
 
 export interface AluminiumPricePage {
@@ -36,10 +45,7 @@ export interface AluminiumPriceApi {
   list(query: AluminiumPriceQuery): Promise<AluminiumPricePage>;
 }
 
-export type AluminiumPriceErrorCode =
-  | 'INVALID_QUERY'
-  | 'NETWORK_ERROR'
-  | 'SERVER_ERROR';
+export type AluminiumPriceErrorCode = 'INVALID_QUERY' | 'NETWORK_ERROR' | 'SERVER_ERROR';
 
 export class AluminiumPriceError extends Error {
   readonly code: AluminiumPriceErrorCode;
@@ -50,11 +56,10 @@ export class AluminiumPriceError extends Error {
   }
 }
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_PAGE_SIZE = 200;
 
-/** 入参校验：非法参数抛 INVALID_QUERY */
-export function validateQuery(query: AluminiumPriceQuery): Required<Pick<AluminiumPriceQuery, 'page' | 'pageSize'>> & AluminiumPriceQuery {
+/** 入参校验：只认分页（服务端不支持筛选） */
+export function validateQuery(query: AluminiumPriceQuery): Required<AluminiumPriceQuery> {
   const page = query.page ?? 1;
   const pageSize = query.pageSize ?? 20;
   if (!Number.isInteger(page) || page < 1) {
@@ -63,22 +68,7 @@ export function validateQuery(query: AluminiumPriceQuery): Required<Pick<Alumini
   if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
     throw new AluminiumPriceError('INVALID_QUERY', `pageSize 必须为 1..${MAX_PAGE_SIZE} 的整数`);
   }
-  if (query.from !== undefined && !DATE_RE.test(query.from)) {
-    throw new AluminiumPriceError('INVALID_QUERY', 'from 必须为 YYYY-MM-DD');
-  }
-  if (query.to !== undefined && !DATE_RE.test(query.to)) {
-    throw new AluminiumPriceError('INVALID_QUERY', 'to 必须为 YYYY-MM-DD');
-  }
-  if (query.from !== undefined && query.to !== undefined && query.from > query.to) {
-    throw new AluminiumPriceError('INVALID_QUERY', 'from 不能晚于 to');
-  }
-  if (query.market !== undefined && query.market.trim() === '') {
-    throw new AluminiumPriceError('INVALID_QUERY', 'market 不能为空字符串');
-  }
-  if (query.spec !== undefined && query.spec.trim() === '') {
-    throw new AluminiumPriceError('INVALID_QUERY', 'spec 不能为空字符串');
-  }
-  return { ...query, page, pageSize };
+  return { page, pageSize };
 }
 
 /** 基于 fetch 的真实 HTTP 客户端实现（接真 API，不 mock） */
@@ -90,10 +80,6 @@ export function createHttpAluminiumPriceApi(baseUrl: string, fetchImpl: typeof f
       const params = new URLSearchParams();
       params.set('page', String(q.page));
       params.set('pageSize', String(q.pageSize));
-      if (q.market) params.set('market', q.market);
-      if (q.spec) params.set('spec', q.spec);
-      if (q.from) params.set('from', q.from);
-      if (q.to) params.set('to', q.to);
       let res: Response;
       try {
         res = await fetchImpl(`${root}/api/tnet/page/aluminiumPrice?${params.toString()}`, {
@@ -122,7 +108,7 @@ export function createHttpAluminiumPriceApi(baseUrl: string, fetchImpl: typeof f
 
 export interface AluminiumPricePageProps {
   api: AluminiumPriceApi;
-  initialQuery?: AluminiumPriceQuery;
+  initialQuery?: Partial<AluminiumPriceQuery>;
 }
 
 type LoadState =
@@ -131,155 +117,110 @@ type LoadState =
   | { status: 'error'; code: AluminiumPriceErrorCode; message: string }
   | { status: 'ready'; data: AluminiumPricePage };
 
-function formatPrice(n: number): string {
-  return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function formatChange(n: number): string {
-  const sign = n > 0 ? '+' : '';
-  return `${sign}${n.toFixed(2)}`;
+function fmt(n: number): string {
+  return Number(n ?? 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 export function AluminiumPricePage({ api, initialQuery }: AluminiumPricePageProps): JSX.Element {
-  const [market, setMarket] = useState<string>(initialQuery?.market ?? '');
-  const [spec, setSpec] = useState<string>(initialQuery?.spec ?? '');
-  const [from, setFrom] = useState<string>(initialQuery?.from ?? '');
-  const [to, setTo] = useState<string>(initialQuery?.to ?? '');
   const [page, setPage] = useState<number>(initialQuery?.page ?? 1);
   const pageSize = initialQuery?.pageSize ?? 20;
   const [state, setState] = useState<LoadState>({ status: 'idle' });
 
-  const query = useMemo<AluminiumPriceQuery>(() => {
-    const q: AluminiumPriceQuery = { page, pageSize };
-    if (market.trim()) q.market = market.trim();
-    if (spec.trim()) q.spec = spec.trim();
-    if (from) q.from = from;
-    if (to) q.to = to;
-    return q;
-  }, [market, spec, from, to, page, pageSize]);
-
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<void> => {
     setState({ status: 'loading' });
     try {
-      const validated = validateQuery(query);
-      const data = await api.list(validated);
+      const data = await api.list({ page, pageSize });
       setState({ status: 'ready', data });
     } catch (e) {
-      if (e instanceof AluminiumPriceError) {
-        setState({ status: 'error', code: e.code, message: e.message });
-      } else {
-        setState({ status: 'error', code: 'SERVER_ERROR', message: (e as Error).message });
-      }
+      const err = e as AluminiumPriceError;
+      setState({ status: 'error', code: err.code ?? 'SERVER_ERROR', message: err.message ?? '加载失败' });
     }
-  }, [api, query]);
+  }, [api, page, pageSize]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const totalPages = state.status === 'ready' ? Math.max(1, Math.ceil(state.data.total / state.data.pageSize)) : 1;
+  const totalPages = useMemo(() => {
+    const total = state.status === 'ready' ? state.data.total : 0;
+    return Math.max(1, Math.ceil(total / pageSize));
+  }, [state, pageSize]);
+
+  const rows = state.status === 'ready' ? state.data.items : [];
 
   return (
     <div className="aluminium-price-page" data-testid="aluminium-price-page">
-      <header className="aluminium-price-page__header">
+      <header className="page-header">
         <h1>铝锭价格</h1>
+        <p className="page-desc">
+          老库 cjAlPrice 日行情：每天一条最高价/最低价，采购报价、成本草算、套保平仓都以它为基准。
+          平台与录入人是老库代码（平台 0/1/2、录入人为工号），库里没有对应字典，按原值显示。
+        </p>
       </header>
-      <form
-        className="aluminium-price-page__filters"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setPage(1);
-          void load();
-        }}
-      >
-        <label>
-          市场
-          <input
-            name="market"
-            value={market}
-            placeholder="如 长江有色"
-            onChange={(e) => setMarket(e.target.value)}
-          />
-        </label>
-        <label>
-          规格
-          <input
-            name="spec"
-            value={spec}
-            placeholder="如 A00"
-            onChange={(e) => setSpec(e.target.value)}
-          />
-        </label>
-        <label>
-          起始日期
-          <input name="from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        </label>
-        <label>
-          结束日期
-          <input name="to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
-        </label>
-        <button type="submit">查询</button>
-      </form>
 
-      {state.status === 'loading' && <div data-testid="aluminium-price-loading">加载中…</div>}
-      {state.status === 'error' && (
-        <div className="aluminium-price-page__error" data-testid="aluminium-price-error" role="alert">
-          错误[{state.code}]：{state.message}
+      <section className="toolbar" aria-label="工具栏">
+        <button type="button" onClick={() => void load()} disabled={state.status === 'loading'}>
+          {state.status === 'loading' ? '加载中…' : '刷新'}
+        </button>
+        <span className="page-desc" style={{ margin: 0 }}>
+          共 {state.status === 'ready' ? state.data.total : 0} 天
+        </span>
+      </section>
+
+      {state.status === 'error' ? (
+        <div className="error" role="alert" data-testid="aluminium-price-error">
+          [{state.code}] {state.message}
         </div>
-      )}
-      {state.status === 'ready' && (
-        <>
-          <table className="aluminium-price-page__table" data-testid="aluminium-price-table">
-            <thead>
-              <tr>
-                <th>交易日期</th>
-                <th>市场</th>
-                <th>规格</th>
-                <th>价格(元/吨)</th>
-                <th>涨跌</th>
-                <th>更新时间</th>
+      ) : null}
+
+      <table className="grid" data-testid="aluminium-price-table">
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th>平台代码</th>
+            <th className="number">最高价(元/吨)</th>
+            <th className="number">最低价(元/吨)</th>
+            <th className="number">价差</th>
+            <th>录入人工号</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={6} data-testid="aluminium-price-empty">
+                暂无价格数据
+              </td>
+            </tr>
+          ) : (
+            rows.map((r) => (
+              <tr key={r.id} data-testid={`aluminium-price-row-${r.id}`}>
+                <td>{r.date}</td>
+                <td>{r.platform || '—'}</td>
+                <td className="number">{fmt(r.topPrice)}</td>
+                <td className="number">{fmt(r.downPrice)}</td>
+                <td className="number">{fmt(r.spread)}</td>
+                <td>{r.madeBy || '—'}</td>
               </tr>
-            </thead>
-            <tbody>
-              {state.data.items.length === 0 ? (
-                <tr>
-                  <td colSpan={6} data-testid="aluminium-price-empty">
-                    暂无数据
-                  </td>
-                </tr>
-              ) : (
-                state.data.items.map((row) => (
-                  <tr key={row.id} data-testid={`aluminium-price-row-${row.id}`}>
-                    <td>{row.tradeDate}</td>
-                    <td>{row.market}</td>
-                    <td>{row.spec}</td>
-                    <td>{formatPrice(row.price)}</td>
-                    <td className={row.change > 0 ? 'up' : row.change < 0 ? 'down' : ''}>
-                      {formatChange(row.change)}
-                    </td>
-                    <td>{row.updatedAt}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-          <footer className="aluminium-price-page__pager">
-            <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-              上一页
-            </button>
-            <span data-testid="aluminium-price-pager-info">
-              第 {state.data.page} / {totalPages} 页，共 {state.data.total} 条
-            </span>
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              下一页
-            </button>
-          </footer>
-        </>
-      )}
+            ))
+          )}
+        </tbody>
+      </table>
+
+      <footer className="pager">
+        <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+          上一页
+        </button>
+        <span>
+          第 {page} / {totalPages} 页
+        </span>
+        <button
+          type="button"
+          disabled={page >= totalPages}
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+        >
+          下一页
+        </button>
+      </footer>
     </div>
   );
 }
