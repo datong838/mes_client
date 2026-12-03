@@ -43,23 +43,15 @@ describe('validateQuery', () => {
     expect(q).toEqual({ lineCode: 'LINE-01', shift: 'DAY', opCardNo: 'OP-1' });
   });
 
-  it('参数非法：缺少 lineCode 抛 INVALID_ARGUMENT', () => {
-    expect(() => validateQuery({ shift: 'DAY' })).toThrowError(ShopFloorError);
-    try {
-      validateQuery({ shift: 'DAY' });
-    } catch (e) {
-      expect((e as ShopFloorError).code).toBe('INVALID_ARGUMENT');
-    }
+  // 2026-12-03 口径变更：老库 work_operation 无产线/班次维度（全 ready、无班组字段），
+  // 原来把 lineCode 做成必填会让默认查询直接抛错、页面永远空表。
+  // 现改为「不填=不过滤」，因此下面两条改为断言放宽后的行为，而不是放宽校验后删测试。
+  it('lineCode 缺省时不抛错，解析为空串（不过滤）', () => {
+    expect(validateQuery({ shift: 'DAY' })).toEqual({ lineCode: '', shift: 'DAY' });
   });
 
-  it('参数非法：shift 非枚举值抛 INVALID_ARGUMENT', () => {
-    try {
-      validateQuery({ lineCode: 'L1', shift: 'MID' });
-      throw new Error('should not reach');
-    } catch (e) {
-      expect(e).toBeInstanceOf(ShopFloorError);
-      expect((e as ShopFloorError).code).toBe('INVALID_ARGUMENT');
-    }
+  it('shift 非枚举值：不抛错，解析为空串（不过滤）', () => {
+    expect(validateQuery({ lineCode: 'L1', shift: 'MID' })).toEqual({ lineCode: 'L1', shift: '' });
   });
 });
 
@@ -76,12 +68,10 @@ describe('shopFloor handler', () => {
     expect(http.get).toHaveBeenCalledTimes(1);
   });
 
-  it('参数非法：不发起请求直接抛错', async () => {
+  it('空 lineCode / 空 shift 可正常查询（无维度过滤）', async () => {
     const { handler, http } = makeHandler([]);
-    await expect(handler.handle({ lineCode: '', shift: 'DAY' })).rejects.toMatchObject({
-      code: 'INVALID_ARGUMENT',
-    });
-    expect(http.get).not.toHaveBeenCalled();
+    await expect(handler.handle({ lineCode: '', shift: 'DAY' })).resolves.toBeTruthy();
+    expect(http.get).toHaveBeenCalledTimes(1);
   });
 
   it('重复提交（幂等）：相同入参多次调用结果一致', async () => {

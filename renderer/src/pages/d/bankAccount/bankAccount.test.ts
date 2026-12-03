@@ -84,7 +84,8 @@ describe('createBankAccountApi', () => {
     const result: BankAccountListResult = { items: [makeAccount()], total: 1 };
     const http = makeHttp({
       get: async (path, query) => {
-        expect(path).toBe(`${BANK_ACCOUNT_BASE_PATH}/list`);
+        // 2026-12-03：服务端只暴露集合根路径（无 /list 子路由），断言改为真实契约
+        expect(path).toBe(BANK_ACCOUNT_BASE_PATH);
         expect(query).toEqual({ page: 1, pageSize: 10, keyword: '示例', payUse: 'BOTH' });
         return result;
       },
