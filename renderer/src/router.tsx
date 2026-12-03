@@ -13,6 +13,7 @@ import { ShiftTaskProgressLivePage } from './pages/h/shiftTaskProgress/shiftTask
 import { PurchaseJourneyPage, createHttpPurchaseJourneyApi } from './pages/d/purchaseJourney/purchaseJourney.js';
 import { PurchaseOrderReviewDraft } from './pages/d/purchaseOrderReviewDraft/purchaseOrderReviewDraft.js';
 import { SupplierDeliveryFollowupWorkspace } from './pages/d/supplierDeliveryFollowupWorkspace/supplierDeliveryFollowupWorkspace.js';
+import { SupplierComparisonPage } from './pages/d/supplierComparison/supplierComparison.js';
 import { FinanceTaskRoutePage, createHttpFinanceTaskRouteApi } from './pages/d/financeTaskRoute/financeTaskRoute.js';
 import { MasterImportsPage, createHttpMasterImportApi } from './pages/d/masterImports/masterImports.js';
 import { MaintenanceJourney, createHttpMaintenanceJourneyApi } from './pages/d/maintenanceJourney/maintenanceJourney.js';
@@ -183,6 +184,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="采购单评审">
         <PurchaseOrderReviewDraft />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/purchase/supplier-comparison',
+    title: '同物料多供应商比价',
+    render: () => (
+      <PageShell title="同物料多供应商比价">
+        <SupplierComparisonPage />
       </PageShell>
     ),
   },
