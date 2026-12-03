@@ -984,6 +984,26 @@ header[class$='-header'] form label {
   color: #33475f;
 }
 
+/* ---- 长文本定义列表：dt | dd 两列竖排 ----
+ * 通用 dl 是 auto-fit 网格（适合「名称/值」这种短键值对），但把整段说明文字放进 dd 时，
+ * 网格会把 dt 和 dd 当同级单元格横向铺开，读起来顺序全乱（客户授信页的「看不了什么」就是）。
+ * .kv 表示「左标签右长文」，dt 定宽、dd 占满剩余宽度。 */
+.router-shell dl.kv {
+  grid-template-columns: minmax(120px, max-content) 1fr;
+  align-items: start;
+  row-gap: 14px;
+}
+
+.router-shell dl.kv dt {
+  color: var(--ink-2, #5b6270);
+  font-weight: 600;
+}
+
+.router-shell dl.kv dd {
+  margin: 0;
+  line-height: 1.75;
+}
+
 /* ---- 定义列表（模具身份、单据详情这类 dl 明细）---- */
 .router-shell dl {
   display: grid;

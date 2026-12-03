@@ -55,6 +55,7 @@ import { ActualObservationPage } from './pages/d/actualObservation/actualObserva
 import { ProductionJourney } from './pages/d/productionJourney/productionJourney.js';
 import { ShopStartCheckPage } from './pages/h/shopStartCheck/shopStartCheck.js';
 import { InvoicingPage } from './pages/d/invoicing/invoicing.js';
+import { CustomerCreditPage } from './pages/d/customerCredit/customerCredit.js';
 import { TaxComparisonPage } from './pages/d/taxComparison/taxComparison.js';
 import { FundPlanPreview } from './pages/w/fundPlanPreview/fundPlanPreview.js';
 
@@ -437,6 +438,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="期间资金计划预览">
         <FundPlanPreview />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/finance/customer-credit',
+    title: '客户结算与授信',
+    render: () => (
+      <PageShell title="客户结算与授信">
+        <CustomerCreditPage />
       </PageShell>
     ),
   },

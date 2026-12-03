@@ -1,37 +1,80 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * T-D-customerCredit
- * 客户信用审核页面（模块 TNET，域 page）
+ * 客户结算与授信（customer-credit）
  *
- * 分层说明（单文件内实现）：
- *  - handler: 入参校验 + 编排（validateXxx / submitReview）
- *  - service: 业务规则（额度、状态流转）
- *  - repo:    数据访问（通过类型化 HTTP 客户端接真 API，不 mock）
+ * 位置：接单 / 发货前的信用把关。销售要知道这家客户是现款还是月结、账期几天、
+ * 超期多久停货、能欠多少。
+ *
+ * 这页原本按「授信申请单 → 审批」建模（applyAmount / approvedAmount / status），
+ * 且请求打到 `/api/tnet/customer-credit/list` —— 该路径服务端不存在（真实路径是
+ * `/api/tnet/customer-credit`），所以原页面从来没取到过数据。
+ *
+ * 2026-12-04 核实后重定，依据三条数据事实：
+ *   ① **pubkhxx 不是客户表，是客户/供应商合表**：572 行里 khlb=01 纯客户 40、
+ *      khlb=02 纯供应商 521、khlb=03 兼有 11。真实客户只有 51 家。
+ *   ② **全库没有任何一张授信申请单**。xyed（信用额度）572 行全是 0，
+ *      没有申请金额、没有审批记录 —— 原页面的「待审核列表」在库里不存在。
+ *   ③ 真实可用的是结算条件：jsfs 结算方式（100% 有值）、jstcts 账期天数
+ *      （51 家里 3 家 60 天）、maxstopday 超期停货天数（51 家全 60）。
+ *
+ * 能力边界（如实写在页面上）：
+ *   · 老库**没有应收账本**（只有应付款 temp_yfkqc / yfkqcye，那是我们欠供应商），
+ *     所以看不了「客户欠我们多少钱」。
+ *   · `POST customer-credit/review` 是真实写通道（写新实体 customerCreditReview，带 version），
+ *     用来补登授信额度 —— 因为老库 51 家客户授信额度全是 0，等于没有授信管理。
  */
 
-// ---------------------------------------------------------------------------
-// 类型定义
-// ---------------------------------------------------------------------------
-
-export type CreditStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
-
-export interface CustomerCreditRecord {
+export interface CustomerCreditRow {
   id: string;
-  customerId: string;
+  customerCode: string;
   customerName: string;
-  applyAmount: number;
-  approvedAmount: number | null;
-  status: CreditStatus;
-  remark: string;
+  customerFullName: string;
+  category: string;
+  categoryLabel: string;
+  regionCode: string;
+  currency: string;
+  taxRate: number;
+  paymentCode: string;
+  paymentLabel: string;
+  settleDays: number;
+  maxStopDays: number;
+  creditLimit: number;
+  reviewedLimit: number | null;
+  effectiveLimit: number;
+  reviewStatus: string;
+  reviewedAt: string;
+  hasTaxNo: boolean;
+  salesman: string;
   updatedAt: string;
 }
 
-export interface ReviewInput {
-  id: string;
-  decision: 'APPROVE' | 'REJECT';
-  approvedAmount?: number;
-  remark?: string;
+export interface PartnerStats {
+  total: number;
+  pureCustomers: number;
+  pureSuppliers: number;
+  both: number;
+}
+
+export interface CreditSummary {
+  customers: number;
+  cashCustomers: number;
+  termCustomers: number;
+  mixedCustomers: number;
+  withCredit: number;
+  withTaxNo: number;
+  maxStopDayValues: string;
+  partners: PartnerStats;
+}
+
+export interface CreditListResponse {
+  items: CustomerCreditRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  summary: CreditSummary;
+  filters?: { view?: string; keyword?: string | null };
+  note?: string;
 }
 
 export interface ApiError {
@@ -39,291 +82,434 @@ export interface ApiError {
   message: string;
 }
 
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
-
-/** 类型化 HTTP 客户端的最小接口（由 T-D2-api-client 提供实现） */
+/** 类型化 HTTP 客户端的最小接口 */
 export interface HttpClient {
-  get<T>(path: string): Promise<T>;
+  get<T>(path: string, query?: Record<string, string | number>): Promise<T>;
   post<T>(path: string, body: unknown): Promise<T>;
 }
 
-// ---------------------------------------------------------------------------
-// 错误码
-// ---------------------------------------------------------------------------
+export const ENDPOINT = '/api/tnet/customer-credit';
+export const REVIEW_ENDPOINT = '/api/tnet/customer-credit/review';
 
 export const ErrorCodes = {
-  INVALID_ID: 'E_INVALID_ID',
-  INVALID_DECISION: 'E_INVALID_DECISION',
+  INVALID_CUSTOMER: 'E_INVALID_CUSTOMER',
   INVALID_AMOUNT: 'E_INVALID_AMOUNT',
-  AMOUNT_EXCEED: 'E_AMOUNT_EXCEED',
-  ALREADY_REVIEWED: 'E_ALREADY_REVIEWED',
   NETWORK: 'E_NETWORK',
 } as const;
 
-export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
+export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
+  { id: 'all', label: '全部客户', note: '51 家真实客户（khlb=01 纯客户 + khlb=03 兼供应商）' },
+  { id: 'cash', label: '现款', note: '账期 0 天：出货即结，不给账期' },
+  { id: 'term', label: '有账期', note: '账期大于 0 天：月结客户，先货后款' },
+  { id: 'mixed', label: '兼供应商', note: '既是客户又是供应商，往来要两头对账' },
+];
 
-// ---------------------------------------------------------------------------
-// handler: 入参校验
-// ---------------------------------------------------------------------------
+const PAGE_SIZE = 20;
 
-export function validateReviewInput(input: ReviewInput): ApiError | null {
-  if (!input || typeof input.id !== 'string' || input.id.trim() === '') {
-    return { code: ErrorCodes.INVALID_ID, message: '审核记录 ID 不能为空' };
+/** 校验授信登记入参：客户必选，额度必须是非负数字。 */
+export function validateReviewForm(form: { customerCode: string; newLimit: string }): ApiError | null {
+  if (!form.customerCode.trim()) {
+    return { code: ErrorCodes.INVALID_CUSTOMER, message: '请先选择客户' };
   }
-  if (input.decision !== 'APPROVE' && input.decision !== 'REJECT') {
-    return { code: ErrorCodes.INVALID_DECISION, message: '审核结论非法' };
+  const raw = form.newLimit.trim();
+  if (raw === '') {
+    return { code: ErrorCodes.INVALID_AMOUNT, message: '授信额度不能为空' };
   }
-  if (input.decision === 'APPROVE') {
-    const amount = input.approvedAmount;
-    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
-      return { code: ErrorCodes.INVALID_AMOUNT, message: '批准额度必须为正数' };
-    }
-  }
-  return null;
-}
-
-// ---------------------------------------------------------------------------
-// service: 业务规则
-// ---------------------------------------------------------------------------
-
-export function checkBusinessRules(
-  record: CustomerCreditRecord,
-  input: ReviewInput,
-): ApiError | null {
-  if (record.status !== 'PENDING') {
-    return { code: ErrorCodes.ALREADY_REVIEWED, message: '该记录已审核，不能重复提交' };
-  }
-  if (
-    input.decision === 'APPROVE' &&
-    typeof input.approvedAmount === 'number' &&
-    input.approvedAmount > record.applyAmount
-  ) {
-    return { code: ErrorCodes.AMOUNT_EXCEED, message: '批准额度不能超过申请额度' };
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num < 0) {
+    return { code: ErrorCodes.INVALID_AMOUNT, message: '授信额度必须是不小于 0 的数字' };
   }
   return null;
 }
 
-// ---------------------------------------------------------------------------
-// repo: 数据访问（真 API）
-// ---------------------------------------------------------------------------
-
-export const API_BASE = '/api/tnet/customer-credit';
-
-export interface CreditRepo {
-  list(): Promise<CustomerCreditRecord[]>;
-  review(input: ReviewInput): Promise<CustomerCreditRecord>;
+/** 额度超过 1000 万给提示，避免手滑多打一个 0。 */
+export function isLargeLimit(amount: number): boolean {
+  return Number.isFinite(amount) && amount > 10_000_000;
 }
 
-export function createCreditRepo(http: HttpClient): CreditRepo {
+export function createDefaultHttp(baseUrl = ''): HttpClient {
+  const join = (path: string, query?: Record<string, string | number>): string => {
+    const entries = query ? Object.entries(query).filter(([, v]) => v !== undefined && v !== '') : [];
+    const qs = entries.length
+      ? `?${entries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
+      : '';
+    return `${baseUrl.replace(/\/$/, '')}${path}${qs}`;
+  };
   return {
-    async list(): Promise<CustomerCreditRecord[]> {
-      const res = await http.get<{ items: CustomerCreditRecord[] }>(`${API_BASE}/list`);
-      return Array.isArray(res.items) ? res.items : [];
+    async get<T>(path: string, query?: Record<string, string | number>): Promise<T> {
+      const res = await fetch(join(path, query), { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
     },
-    async review(input: ReviewInput): Promise<CustomerCreditRecord> {
-      return http.post<CustomerCreditRecord>(`${API_BASE}/review`, input);
+    async post<T>(path: string, body: unknown): Promise<T> {
+      const res = await fetch(join(path), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
     },
   };
 }
 
-// ---------------------------------------------------------------------------
-// handler: 编排（校验 -> 业务 -> 落库）
-// ---------------------------------------------------------------------------
-
-export async function submitReview(
-  repo: CreditRepo,
-  record: CustomerCreditRecord,
-  input: ReviewInput,
-): Promise<ApiResult<CustomerCreditRecord>> {
-  const invalid = validateReviewInput(input);
-  if (invalid) {
-    return { ok: false, error: invalid };
-  }
-  const ruleErr = checkBusinessRules(record, input);
-  if (ruleErr) {
-    return { ok: false, error: ruleErr };
-  }
-  try {
-    const updated = await repo.review(input);
-    return { ok: true, data: updated };
-  } catch (e) {
-    const message = e instanceof Error ? e.message : '网络请求失败';
-    return { ok: false, error: { code: ErrorCodes.NETWORK, message } };
-  }
-}
-
-// ---------------------------------------------------------------------------
-// 默认 HTTP 客户端（基于 fetch，接真 API）
-// ---------------------------------------------------------------------------
-
-export function createFetchHttpClient(baseUrl = ''): HttpClient {
-  const doFetch = async <T,>(path: string, init?: RequestInit): Promise<T> => {
-    const resp = await fetch(`${baseUrl}${path}`, {
-      ...init,
-      headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
-    });
-    if (!resp.ok) {
-      throw new Error(`HTTP ${resp.status}`);
+function normalizeError(err: unknown): ApiError {
+  if (err && typeof err === 'object') {
+    const m = err as { code?: unknown; message?: unknown };
+    if (typeof m.code === 'string' && typeof m.message === 'string') {
+      return { code: m.code, message: m.message };
     }
-    return (await resp.json()) as T;
-  };
-  return {
-    get: <T,>(path: string) => doFetch<T>(path, { method: 'GET' }),
-    post: <T,>(path: string, body: unknown) =>
-      doFetch<T>(path, { method: 'POST', body: JSON.stringify(body) }),
-  };
+    if (typeof m.message === 'string') return { code: ErrorCodes.NETWORK, message: m.message };
+  }
+  return { code: ErrorCodes.NETWORK, message: '网络请求失败，请稍后重试' };
 }
-
-// ---------------------------------------------------------------------------
-// UI 组件
-// ---------------------------------------------------------------------------
 
 export interface CustomerCreditPageProps {
   http?: HttpClient;
 }
 
-export function CustomerCreditPage(props: CustomerCreditPageProps): JSX.Element {
-  const http = useMemo<HttpClient>(() => props.http ?? createFetchHttpClient(), [props.http]);
-  const repo = useMemo<CreditRepo>(() => createCreditRepo(http), [http]);
+export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactElement {
+  const http = useMemo<HttpClient>(() => props.http ?? createDefaultHttp(''), [props.http]);
 
-  const [records, setRecords] = useState<CustomerCreditRecord[]>([]);
+  const [rows, setRows] = useState<CustomerCreditRow[]>([]);
+  const [total, setTotal] = useState<number>(0);
+  const [summary, setSummary] = useState<CreditSummary | null>(null);
+  const [note, setNote] = useState<string>('');
+  const [page, setPage] = useState<number>(1);
+  const [view, setView] = useState<string>('all');
+  const [keyword, setKeyword] = useState<string>('');
+  const [applied, setApplied] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string>('');
-  const [selected, setSelected] = useState<CustomerCreditRecord | null>(null);
-  const [amount, setAmount] = useState<string>('');
-  const [remark, setRemark] = useState<string>('');
+  const [error, setError] = useState<ApiError | null>(null);
 
-  const load = useCallback(async (): Promise<void> => {
-    setLoading(true);
-    setError('');
-    try {
-      const items = await repo.list();
-      setRecords(items);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : '加载失败');
-    } finally {
-      setLoading(false);
-    }
-  }, [repo]);
+  // 授信登记
+  const [formCode, setFormCode] = useState<string>('');
+  const [formLimit, setFormLimit] = useState<string>('');
+  const [formReason, setFormReason] = useState<string>('');
+  const [saving, setSaving] = useState<boolean>(false);
+  const [msg, setMsg] = useState<string>('');
+  const [formError, setFormError] = useState<ApiError | null>(null);
+
+  const load = useCallback(
+    async (targetPage: number, targetView: string, kw: string): Promise<void> => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await http.get<CreditListResponse>(ENDPOINT, {
+          page: targetPage,
+          pageSize: PAGE_SIZE,
+          view: targetView,
+          ...(kw ? { keyword: kw } : {}),
+        });
+        setRows(res.items ?? []);
+        setTotal(res.total ?? 0);
+        setSummary(res.summary ?? null);
+        setNote(res.note ?? '');
+      } catch (err) {
+        setError(normalizeError(err));
+        setRows([]);
+        setTotal(0);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [http],
+  );
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void load(page, view, applied);
+  }, [load, page, view, applied]);
 
-  const onSelect = (record: CustomerCreditRecord): void => {
-    setSelected(record);
-    setAmount(record.applyAmount.toString());
-    setRemark('');
-    setError('');
-  };
-
-  const onReview = async (decision: 'APPROVE' | 'REJECT'): Promise<void> => {
-    if (!selected) {
-      setError('请先选择一条待审核记录');
+  const submitReview = useCallback(async (): Promise<void> => {
+    setFormError(null);
+    setMsg('');
+    const bad = validateReviewForm({ customerCode: formCode, newLimit: formLimit });
+    if (bad) {
+      setFormError(bad);
       return;
     }
-    const input: ReviewInput = {
-      id: selected.id,
-      decision,
-      remark,
-      ...(decision === 'APPROVE' ? { approvedAmount: Number(amount) } : {}),
-    };
-    const result = await submitReview(repo, selected, input);
-    if (!result.ok) {
-      setError(`${result.error.code}: ${result.error.message}`);
-      return;
+    setSaving(true);
+    try {
+      await http.post(REVIEW_ENDPOINT, {
+        customerCode: formCode.trim(),
+        decision: 'approve',
+        newLimit: Number(formLimit),
+        reason: formReason.trim(),
+      });
+      setMsg(`已登记授信额度：${formCode} → ${Number(formLimit).toLocaleString('zh-CN')} 元`);
+      setFormLimit('');
+      setFormReason('');
+      await load(page, view, applied);
+    } catch (err) {
+      setFormError(normalizeError(err));
+    } finally {
+      setSaving(false);
     }
-    setSelected(null);
-    await load();
-  };
+  }, [http, formCode, formLimit, formReason, load, page, view, applied]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const creditGap = summary ? summary.customers - summary.withCredit : 0;
+  const activeView = VIEWS.find((v) => v.id === view) ?? VIEWS[0];
 
   return (
-    <div className="page-customer-credit" data-testid="page-customer-credit">
-      <header className="page-header">
-        <h1>客户信用审核</h1>
-        <button type="button" onClick={() => void load()} disabled={loading}>
-          {loading ? '加载中…' : '刷新'}
-        </button>
+    <div className="customer-credit-page" data-testid="customer-credit-page">
+      <header>
+        <h1>客户结算与授信</h1>
+        <p className="subtle">
+          接单和发货前先看这张表：这家客户是现款还是月结、账期几天、超期多久停止发货、能欠多少。
+          {summary && (
+            <>
+              {' '}
+              注意 <code>pubkhxx</code> 是客户/供应商合表，全表 {summary.partners.total} 家里纯供应商就有{' '}
+              {summary.partners.pureSuppliers} 家，真实客户只有 <strong>{summary.customers}</strong> 家，本页只列客户。
+            </>
+          )}
+        </p>
       </header>
 
-      {error ? (
-        <div className="page-error" role="alert" data-testid="credit-error">
-          {error}
+      <div className="status-line">
+        <span>
+          <i className="dot green" />
+          真实客户 {summary?.customers ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          现款 {summary?.cashCustomers ?? 0}
+        </span>
+        <span>
+          <i className="dot amber" />
+          有账期 {summary?.termCustomers ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          超期停货 {summary?.maxStopDayValues || '—'} 天
+        </span>
+        <span>
+          <i className="dot amber" />
+          已设授信 {summary?.withCredit ?? 0}
+        </span>
+      </div>
+
+      <form
+        className="toolbar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setPage(1);
+          setApplied(keyword.trim());
+        }}
+      >
+        {VIEWS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            className={v.id === view ? undefined : 'ghost'}
+            aria-pressed={v.id === view}
+            onClick={() => {
+              setView(v.id);
+              setPage(1);
+            }}
+          >
+            {v.label}
+          </button>
+        ))}
+        <label htmlFor="cc-kw">搜索</label>
+        <input
+          id="cc-kw"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder="客户代码 / 简称 / 全称"
+          autoComplete="off"
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? '查询中…' : '查询'}
+        </button>
+        {applied && (
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              setKeyword('');
+              setApplied('');
+              setPage(1);
+            }}
+          >
+            清除
+          </button>
+        )}
+      </form>
+
+      {error && (
+        <div className="notice" role="alert" data-testid="error">
+          [{error.code}] {error.message}
         </div>
-      ) : null}
+      )}
 
-      <table className="credit-table">
-        <thead>
-          <tr>
-            <th>客户</th>
-            <th>申请额度</th>
-            <th>批准额度</th>
-            <th>状态</th>
-            <th>更新时间</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          {records.length === 0 ? (
-            <tr>
-              <td colSpan={6} data-testid="credit-empty">
-                暂无待审核记录
-              </td>
-            </tr>
-          ) : (
-            records.map((r) => (
-              <tr key={r.id} data-testid={`credit-row-${r.id}`}>
-                <td>{r.customerName}</td>
-                <td>{r.applyAmount}</td>
-                <td>{r.approvedAmount ?? '-'}</td>
-                <td>{r.status}</td>
-                <td>{r.updatedAt}</td>
-                <td>
-                  <button
-                    type="button"
-                    disabled={r.status !== 'PENDING'}
-                    onClick={() => onSelect(r)}
-                  >
-                    审核
-                  </button>
-                </td>
+      <section>
+        <h2>客户清单 · {activeView.label}</h2>
+        <p className="subtle">{activeView.note}</p>
+
+        <div className="table-scroll">
+          <table data-testid="credit-table">
+            <thead>
+              <tr>
+                <th>客户代码</th>
+                <th>客户名称</th>
+                <th>类型</th>
+                <th>结算方式</th>
+                <th className="number">账期天数</th>
+                <th className="number">超期停货</th>
+                <th className="number">老库额度</th>
+                <th className="number">已评审额度</th>
+                <th>税号</th>
+                <th>销售员</th>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            </thead>
+            <tbody>
+              {rows.length > 0 ? (
+                rows.map((r) => (
+                  <tr key={r.id} data-testid={`credit-row-${r.customerCode}`}>
+                    <td>{r.customerCode}</td>
+                    <td>{r.customerName}</td>
+                    <td>{r.categoryLabel}</td>
+                    <td>{r.paymentLabel}</td>
+                    <td className="number">{r.settleDays > 0 ? r.settleDays : '—'}</td>
+                    <td className="number">{r.maxStopDays > 0 ? `${r.maxStopDays} 天` : '—'}</td>
+                    <td className="number">{r.creditLimit > 0 ? r.creditLimit.toFixed(2) : '未设'}</td>
+                    <td className="number">{r.reviewedLimit !== null ? r.reviewedLimit.toFixed(2) : '—'}</td>
+                    <td>{r.hasTaxNo ? '有' : '—'}</td>
+                    <td>{r.salesman || '—'}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={10} className="subtle">
+                    {loading ? '正在读取…' : '没有匹配的客户'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
 
-      {selected ? (
-        <section className="credit-review-panel" data-testid="credit-review-panel">
-          <h2>审核：{selected.customerName}</h2>
-          <label>
-            批准额度
-            <input
-              type="number"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              data-testid="credit-amount-input"
-            />
-          </label>
-          <label>
-            备注
-            <input
-              type="text"
-              value={remark}
-              onChange={(e) => setRemark(e.target.value)}
-              data-testid="credit-remark-input"
-            />
-          </label>
-          <div className="credit-actions">
-            <button type="button" onClick={() => void onReview('APPROVE')}>
-              通过
-            </button>
-            <button type="button" onClick={() => void onReview('REJECT')}>
-              拒绝
-            </button>
+        <div className="pager" role="group" aria-label="客户分页">
+          <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            上一页
+          </button>
+          <span className="pager-page">
+            第 {page} / {totalPages} 页
+          </span>
+          <button
+            type="button"
+            className="pager-step"
+            disabled={page >= totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            下一页
+          </button>
+          <span className="pager-meta">
+            共 {total} 家 · 每页 {PAGE_SIZE} 家
+          </span>
+        </div>
+      </section>
+
+      <section>
+        <h2>补登授信额度</h2>
+        {creditGap > 0 ? (
+          <p className="subtle">
+            老库 <code>xyed</code>（信用额度）在 {summary?.customers} 家客户上全部是 0 —— 也就是说接单时没有额度可卡。
+            这里可以给客户补登一条授信额度（写新实体 <code>customerCreditReview</code>，带版本号，不改老库）。
+          </p>
+        ) : (
+          <p className="subtle">所有客户都已登记授信额度。</p>
+        )}
+
+        <form
+          className="toolbar"
+          data-testid="credit-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submitReview();
+          }}
+        >
+          <label htmlFor="cc-cust">客户</label>
+          <select
+            id="cc-cust"
+            value={formCode}
+            onChange={(e) => {
+              setFormCode(e.target.value);
+              setFormError(null);
+            }}
+          >
+            <option value="">请选择</option>
+            {rows.map((r) => (
+              <option key={r.customerCode} value={r.customerCode}>
+                {r.customerCode} {r.customerName}
+              </option>
+            ))}
+          </select>
+          <label htmlFor="cc-limit">授信额度（元）</label>
+          <input
+            id="cc-limit"
+            value={formLimit}
+            onChange={(e) => {
+              setFormLimit(e.target.value);
+              setFormError(null);
+            }}
+            placeholder="例如 500000"
+            inputMode="decimal"
+            autoComplete="off"
+          />
+          <label htmlFor="cc-reason">依据</label>
+          <input
+            id="cc-reason"
+            value={formReason}
+            onChange={(e) => setFormReason(e.target.value)}
+            placeholder="例如 2024 对账函相符，年采购额 300 万"
+          />
+          <button type="submit" disabled={saving}>
+            {saving ? '提交中…' : '登记授信'}
+          </button>
+        </form>
+
+        {formError && (
+          <div className="notice" role="alert" data-testid="form-error">
+            [{formError.code}] {formError.message}
           </div>
-        </section>
-      ) : null}
+        )}
+        {!formError && isLargeLimit(Number(formLimit)) && (
+          <div className="notice" data-testid="large-hint">
+            额度超过 1,000 万，请确认没有多打一个 0。
+          </div>
+        )}
+        {msg && (
+          <p className="subtle" data-testid="form-msg">
+            {msg}
+          </p>
+        )}
+        <p className="subtle">客户下拉只含当前页的 {rows.length} 家；要找别的客户请先在上面搜索或翻页。</p>
+      </section>
+
+      <section>
+        <h2>这页看不了什么</h2>
+        <dl className="kv">
+          <dt>客户欠我们多少钱</dt>
+          <dd>
+            看不了。老库只有应付款（<code>temp_yfkqc</code> 844 行 / <code>yfkqcye</code> 90 家），
+            那是我们欠供应商；没有应收账款账本。任何「客户欠款」数字都只能靠推测，本页不做。
+          </dd>
+          <dt>结算方式为什么只写「现款 / 账期」</dt>
+          <dd>
+            <code>jsfs</code> 码值 01/03 在老库没有码值字典，且同一个码值下条款差异很大（码值 03 对应「当月结」
+            「月结 60 天」「先付款再提货」等十几种写法）。能站得住脚的只有账期天数：码值 01 的 45 家客户账期全部为 0 天，
+            码值 03 的 6 家里 3 家有 60 天账期。所以标「现款 / 账期」，不给具体条款名。
+          </dd>
+          <dt>超期停货为什么全是 60</dt>
+          <dd>
+            <code>maxstopday</code> 51 家客户全填 60，没有按客户分级。这是老库唯一的信用管控阈值，目前等于统一值，不具备区分度。
+          </dd>
+        </dl>
+        {note && <p className="subtle">{note}</p>}
+      </section>
     </div>
   );
 }

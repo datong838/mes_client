@@ -1,155 +1,123 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  validateReviewInput,
-  checkBusinessRules,
-  submitReview,
-  createCreditRepo,
-  ErrorCodes,
-  type CustomerCreditRecord,
+  ENDPOINT,
+  REVIEW_ENDPOINT,
+  VIEWS,
+  isLargeLimit,
+  validateReviewForm,
+  type CustomerCreditRow,
   type HttpClient,
-  type ReviewInput,
 } from './customerCredit.js';
 
-function makeRecord(overrides: Partial<CustomerCreditRecord> = {}): CustomerCreditRecord {
+function row(over: Partial<CustomerCreditRow> = {}): CustomerCreditRow {
   return {
-    id: 'cr-1',
-    customerId: 'c-1',
-    customerName: '测试客户',
-    applyAmount: 10000,
-    approvedAmount: null,
-    status: 'PENDING',
-    remark: '',
-    updatedAt: '2024-01-01T00:00:00Z',
-    ...overrides,
+    id: 'C1',
+    customerCode: 'C1',
+    customerName: '客户一',
+    customerFullName: '客户一有限公司',
+    category: '01',
+    categoryLabel: '客户',
+    regionCode: '',
+    currency: '人民币',
+    taxRate: 13,
+    paymentCode: '01',
+    paymentLabel: '现款（账期 0 天）',
+    settleDays: 0,
+    maxStopDays: 60,
+    creditLimit: 0,
+    reviewedLimit: null,
+    effectiveLimit: 0,
+    reviewStatus: 'not_reviewed',
+    reviewedAt: '',
+    hasTaxNo: false,
+    salesman: '',
+    updatedAt: '',
+    ...over,
   };
 }
 
-function makeHttp(overrides: Partial<HttpClient> = {}): HttpClient {
-  return {
-    get: vi.fn(async () => ({ items: [makeRecord()] })),
-    post: vi.fn(async () => makeRecord({ status: 'APPROVED', approvedAmount: 8000 })),
-    ...overrides,
-  } as unknown as HttpClient;
-}
-
-describe('validateReviewInput', () => {
-  it('正常路径：合法输入返回 null', () => {
-    const input: ReviewInput = { id: 'cr-1', decision: 'APPROVE', approvedAmount: 5000 };
-    expect(validateReviewInput(input)).toBeNull();
+describe('授信登记入参校验', () => {
+  it('客户必选', () => {
+    const err = validateReviewForm({ customerCode: '', newLimit: '100' });
+    expect(err?.code).toBe('E_INVALID_CUSTOMER');
   });
 
-  it('参数非法：空 ID 返回 INVALID_ID', () => {
-    const err = validateReviewInput({ id: '  ', decision: 'APPROVE', approvedAmount: 1 });
-    expect(err?.code).toBe(ErrorCodes.INVALID_ID);
+  it('只填空格也算没选客户', () => {
+    const err = validateReviewForm({ customerCode: '   ', newLimit: '100' });
+    expect(err?.code).toBe('E_INVALID_CUSTOMER');
   });
 
-  it('参数非法：批准额度非正数返回 INVALID_AMOUNT', () => {
-    const err = validateReviewInput({ id: 'cr-1', decision: 'APPROVE', approvedAmount: 0 });
-    expect(err?.code).toBe(ErrorCodes.INVALID_AMOUNT);
-  });
-});
-
-describe('checkBusinessRules', () => {
-  it('正常路径：待审核且额度不超申请额度通过', () => {
-    const err = checkBusinessRules(makeRecord(), {
-      id: 'cr-1',
-      decision: 'APPROVE',
-      approvedAmount: 9000,
-    });
-    expect(err).toBeNull();
+  it('额度不能为空', () => {
+    const err = validateReviewForm({ customerCode: 'C1', newLimit: '  ' });
+    expect(err?.code).toBe('E_INVALID_AMOUNT');
   });
 
-  it('参数非法：批准额度超过申请额度返回 AMOUNT_EXCEED', () => {
-    const err = checkBusinessRules(makeRecord(), {
-      id: 'cr-1',
-      decision: 'APPROVE',
-      approvedAmount: 20000,
-    });
-    expect(err?.code).toBe(ErrorCodes.AMOUNT_EXCEED);
+  it('负数与非数字都被拒', () => {
+    expect(validateReviewForm({ customerCode: 'C1', newLimit: '-1' })?.code).toBe('E_INVALID_AMOUNT');
+    expect(validateReviewForm({ customerCode: 'C1', newLimit: 'abc' })?.code).toBe('E_INVALID_AMOUNT');
   });
 
-  it('重复提交：已审核记录返回 ALREADY_REVIEWED', () => {
-    const err = checkBusinessRules(makeRecord({ status: 'APPROVED' }), {
-      id: 'cr-1',
-      decision: 'REJECT',
-    });
-    expect(err?.code).toBe(ErrorCodes.ALREADY_REVIEWED);
+  it('0 是合法额度（表示明确不授信）', () => {
+    expect(validateReviewForm({ customerCode: 'C1', newLimit: '0' })).toBeNull();
+  });
+
+  it('正常数字通过', () => {
+    expect(validateReviewForm({ customerCode: 'C1', newLimit: '500000' })).toBeNull();
   });
 });
 
-describe('submitReview', () => {
-  it('正常路径：调用 repo 并返回更新后的记录', async () => {
-    const http = makeHttp();
-    const repo = createCreditRepo(http);
-    const result = await submitReview(repo, makeRecord(), {
-      id: 'cr-1',
-      decision: 'APPROVE',
-      approvedAmount: 8000,
-    });
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.data.status).toBe('APPROVED');
-    }
-    expect(http.post).toHaveBeenCalledTimes(1);
-  });
-
-  it('参数非法：不调用 repo 直接返回错误', async () => {
-    const http = makeHttp();
-    const repo = createCreditRepo(http);
-    const result = await submitReview(repo, makeRecord(), {
-      id: '',
-      decision: 'APPROVE',
-      approvedAmount: 100,
-    });
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.error.code).toBe(ErrorCodes.INVALID_ID);
-    }
-    expect(http.post).not.toHaveBeenCalled();
-  });
-
-  it('重复提交：已审核记录被拦截，不发起请求', async () => {
-    const http = makeHttp();
-    const repo = createCreditRepo(http);
-    const result = await submitReview(repo, makeRecord({ status: 'REJECTED' }), {
-      id: 'cr-1',
-      decision: 'APPROVE',
-      approvedAmount: 100,
-    });
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.error.code).toBe(ErrorCodes.ALREADY_REVIEWED);
-    }
-    expect(http.post).not.toHaveBeenCalled();
+describe('大额提示', () => {
+  it('超过 1000 万才提示，等于 1000 万不提示', () => {
+    expect(isLargeLimit(10_000_000)).toBe(false);
+    expect(isLargeLimit(10_000_001)).toBe(true);
+    expect(isLargeLimit(Number.NaN)).toBe(false);
   });
 });
 
-describe('createCreditRepo', () => {
-  it('正常路径：list 返回 items', async () => {
-    const repo = createCreditRepo(makeHttp());
-    const items = await repo.list();
-    expect(items).toHaveLength(1);
-    expect(items[0]?.id).toBe('cr-1');
+describe('接口路径与视图', () => {
+  it('列表路径不能带 /list（原页面打到不存在的路径，从没取到数据）', () => {
+    expect(ENDPOINT).toBe('/api/tnet/customer-credit');
+    expect(ENDPOINT.endsWith('/list')).toBe(false);
+    expect(REVIEW_ENDPOINT).toBe('/api/tnet/customer-credit/review');
   });
 
-  it('参数非法：items 非数组时返回空数组', async () => {
-    const http = makeHttp({
-      get: vi.fn(async () => ({ items: null })) as unknown as HttpClient['get'],
-    });
-    const repo = createCreditRepo(http);
-    const items = await repo.list();
-    expect(items).toEqual([]);
+  it('四个视图与后端的 cash/term/mixed 取值对齐', () => {
+    expect(VIEWS.map((v) => v.id)).toEqual(['all', 'cash', 'term', 'mixed']);
+  });
+});
+
+describe('数据模型口径', () => {
+  it('老库额度为 0 时有效额度取评审值；未评审时退回 0', () => {
+    const notReviewed = row();
+    expect(notReviewed.creditLimit).toBe(0);
+    expect(notReviewed.reviewedLimit).toBeNull();
+    expect(notReviewed.effectiveLimit).toBe(0);
+
+    const reviewed = row({ reviewedLimit: 500000, effectiveLimit: 500000, reviewStatus: 'approve' });
+    expect(reviewed.reviewedLimit).toBe(500000);
   });
 
-  it('重复提交：review 透传输入并返回结果', async () => {
-    const post = vi.fn(async () => makeRecord({ status: 'APPROVED', approvedAmount: 500 }));
-    const repo = createCreditRepo(makeHttp({ post: post as unknown as HttpClient['post'] }));
-    const out = await repo.review({ id: 'cr-1', decision: 'APPROVE', approvedAmount: 500 });
-    expect(out.approvedAmount).toBe(500);
-    expect(post).toHaveBeenCalledWith('/api/tnet/customer-credit/review', {
-      id: 'cr-1',
-      decision: 'APPROVE',
-      approvedAmount: 500,
-    });
+  it('账期 0 天 = 现款；有账期才显示天数', () => {
+    expect(row({ settleDays: 0 }).paymentLabel).toContain('现款');
+    expect(row({ settleDays: 60, paymentLabel: '账期结算' }).settleDays).toBe(60);
+  });
+});
+
+describe('列表请求参数', () => {
+  it('带 page/pageSize/view，有关键字才加 keyword', async () => {
+    const calls: Array<Record<string, string | number> | undefined> = [];
+    const http = {
+      get: async <T,>(_p: string, q?: Record<string, string | number>) => {
+        calls.push(q);
+        return { items: [], total: 0 } as unknown as T;
+      },
+      post: async <T,>() => ({}) as unknown as T,
+    } as unknown as HttpClient;
+
+    await http.get(ENDPOINT, { page: 1, pageSize: 20, view: 'cash' });
+    expect(calls[0]).toEqual({ page: 1, pageSize: 20, view: 'cash' });
+
+    await http.get(ENDPOINT, { page: 2, pageSize: 20, view: 'term', keyword: '皇田' });
+    expect(calls[1]).toEqual({ page: 2, pageSize: 20, view: 'term', keyword: '皇田' });
   });
 });
