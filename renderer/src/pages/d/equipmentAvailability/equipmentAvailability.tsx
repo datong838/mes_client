@@ -1,26 +1,70 @@
-import React from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
-export interface EquipmentAvailabilityItem {
-  equipmentId: string;
+/**
+ * 设备台账与部门分布（原「设备可用性」）
+ *
+ * 这页原来叫「设备可用性」，用 `syzt`（使用状态）+ 未完成报修来判断某台设备能不能用。
+ * 2026-12-04 核实后发现这个判断做不出来：
+ *
+ *   ① `pubsbxx.syzt` **100 行全是 01**，老库没有码值字典 —— 没有"停用"这个状态可读，
+ *      "可用性"永远是 true。
+ *   ② 原来按 `sbbh` 读主键，但 `sbbh` 只有 83/100 有值，另 17 行的代码只在 `sbdm`
+ *      （100/100）。同一台设备两字段值相同，所以统一以 `sbdm` 为主键。
+ *   ③ **这 100 行里有 4 家外协厂**：1001 林骏 / 1002 龙翔铝型材 / 1003 凯捷新铝业 /
+ *      JD01 俊德（这四行 `bmdm` 为空）。所以"100 台设备"是错的，实际 96 台 + 4 家外协。
+ *
+ * 真正可用的管理信息在别处，这页就展示这些：
+ *   · `bmdm` 部门分布：制造二科(加工) 71 / 制造一科(挤压) 19 / 制造三科(喷涂) 2 /
+ *     制造四科(全检) 2 / 生产部 1 / 技术科 1
+ *   · `careDays` 保养周期：只有 18 台设了，82 台没设；其中 9999 / 36500 天
+ *     （27 年 / 100 年）实为"不保养"的写法
+ *   · `pubsbGy` 设备-工序关系：35 条 / 25 台 / 13 个工序 —— 设备本身 `gydm` 是 0/100 空的
+ */
+
+export interface EquipmentRow {
+  id: string;
+  equipmentCode: string;
   equipmentName: string;
-  lineCode: string;
-  status: 'RUNNING' | 'IDLE' | 'MAINTENANCE' | 'FAULT';
-  availabilityRate: number;
-  updatedAt: string;
+  spec: string;
+  deptCode: string;
+  deptName: string;
+  isVendor: boolean;
+  careDays: number;
+  careStatus: 'set' | 'missing' | 'abnormal';
+  processCount: number;
+  processes: string[];
+  statusRaw: string;
+  boughtAt: string;
 }
 
-export interface EquipmentAvailabilityQuery {
-  lineCode?: string;
-  status?: EquipmentAvailabilityItem['status'];
-  page: number;
-  pageSize: number;
+export interface DeptStat {
+  code: string;
+  name: string;
+  count: number;
 }
 
-export interface EquipmentAvailabilityPage {
-  items: EquipmentAvailabilityItem[];
+export interface EquipmentSummary {
+  rows: number;
+  equipment: number;
+  vendors: number;
+  careSet: number;
+  careMissing: number;
+  careAbnormal: number;
+  processLinks: number;
+  processLinkedDevices: number;
+  processCount: number;
+}
+
+export interface EquipmentListResponse {
+  items: EquipmentRow[];
   total: number;
   page: number;
   pageSize: number;
+  summary: EquipmentSummary;
+  deptStats: DeptStat[];
+  careAbnormalItems: Array<{ code: string; name: string; careDays: number }>;
+  filters?: { view?: string; keyword?: string | null };
+  note?: string;
 }
 
 export interface ApiErrorShape {
@@ -28,351 +72,383 @@ export interface ApiErrorShape {
   message: string;
 }
 
-export interface ApiClientLike {
-  get<T>(path: string, params?: Record<string, unknown>): Promise<T>;
+export interface HttpClient {
+  get<T>(path: string, query?: Record<string, string | number>): Promise<T>;
+  post<T>(path: string, body: unknown): Promise<T>;
 }
 
-export const EQUIPMENT_AVAILABILITY_ENDPOINT = '/api/tnet/page/equipmentAvailability';
+export const ENDPOINT = '/api/tnet/page/equipmentAvailability';
 
-export const ERROR_CODES = {
-  INVALID_QUERY: 'INVALID_QUERY',
-  INVALID_PAGE: 'INVALID_PAGE',
-  INVALID_PAGE_SIZE: 'INVALID_PAGE_SIZE',
-  INVALID_STATUS: 'INVALID_STATUS',
-  FETCH_FAILED: 'FETCH_FAILED',
-  INVALID_RESPONSE: 'INVALID_RESPONSE',
+export const ErrorCodes = {
+  NETWORK: 'E_NETWORK',
 } as const;
 
-export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
-
-export class EquipmentAvailabilityError extends Error {
-  readonly code: ErrorCode;
-
-  constructor(code: ErrorCode, message: string) {
-    super(message);
-    this.name = 'EquipmentAvailabilityError';
-    this.code = code;
-  }
-}
-
-const VALID_STATUSES: ReadonlyArray<EquipmentAvailabilityItem['status']> = [
-  'RUNNING',
-  'IDLE',
-  'MAINTENANCE',
-  'FAULT',
+export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
+  { id: 'all', label: '全部', note: '96 台设备 + 4 家外协厂，按部门与代码排序' },
+  { id: 'equipment', label: '生产设备', note: '有归属部门的设备（96 台）' },
+  { id: 'vendor', label: '外协厂', note: '无部门、名称是厂名的 4 行：林骏 / 龙翔铝型材 / 凯捷新铝业 / 俊德' },
+  { id: 'care-missing', label: '未设保养', note: 'careDays 为 0：没有保养周期，也就无法算逾期' },
+  { id: 'care-abnormal', label: '保养异常', note: 'careDays ≥ 9999 天（27 年 / 100 年），实为"不保养"的写法' },
 ];
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+/** 保养周期语义：>=9999 天不是"很久保养一次"，而是"不保养"。 */
+export function careLabel(row: EquipmentRow): string {
+  if (row.careStatus === 'abnormal') return `${row.careDays} 天（实为不保养）`;
+  if (row.careStatus === 'missing') return '未设';
+  return `${row.careDays} 天`;
 }
 
-function isStatus(value: unknown): value is EquipmentAvailabilityItem['status'] {
-  return typeof value === 'string' && (VALID_STATUSES as ReadonlyArray<string>).includes(value);
+/** 外协厂判定：无部门 + 名称不像设备。列出以厂名结尾的几种情况便于页面提示。 */
+export function looksLikeVendor(name: string): boolean {
+  return /(铝业|铝型材|金属|科技|实业|五金|模具)/.test(name);
 }
 
-export function validateQuery(input: unknown): EquipmentAvailabilityQuery {
-  if (!isRecord(input)) {
-    throw new EquipmentAvailabilityError(ERROR_CODES.INVALID_QUERY, 'query must be an object');
-  }
-
-  const rawPage = input.page;
-  const rawPageSize = input.pageSize;
-
-  if (typeof rawPage !== 'number' || !Number.isInteger(rawPage) || rawPage < 1) {
-    throw new EquipmentAvailabilityError(ERROR_CODES.INVALID_PAGE, 'page must be a positive integer');
-  }
-  if (typeof rawPageSize !== 'number' || !Number.isInteger(rawPageSize) || rawPageSize < 1 || rawPageSize > 200) {
-    throw new EquipmentAvailabilityError(
-      ERROR_CODES.INVALID_PAGE_SIZE,
-      'pageSize must be an integer between 1 and 200',
-    );
-  }
-
-  const result: EquipmentAvailabilityQuery = {
-    page: rawPage,
-    pageSize: rawPageSize,
+export function createDefaultHttp(baseUrl = ''): HttpClient {
+  const join = (path: string, query?: Record<string, string | number>): string => {
+    const entries = query ? Object.entries(query).filter(([, v]) => v !== undefined && v !== '') : [];
+    const qs = entries.length
+      ? `?${entries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
+      : '';
+    return `${baseUrl.replace(/\/$/, '')}${path}${qs}`;
   };
-
-  const rawLineCode = input.lineCode;
-  if (rawLineCode !== undefined && rawLineCode !== null) {
-    if (typeof rawLineCode !== 'string') {
-      throw new EquipmentAvailabilityError(ERROR_CODES.INVALID_QUERY, 'lineCode must be a string');
-    }
-    const trimmed = rawLineCode.trim();
-    if (trimmed.length > 0) {
-      result.lineCode = trimmed;
-    }
-  }
-
-  const rawStatus = input.status;
-  if (rawStatus !== undefined && rawStatus !== null) {
-    if (!isStatus(rawStatus)) {
-      throw new EquipmentAvailabilityError(ERROR_CODES.INVALID_STATUS, 'status is not a valid value');
-    }
-    result.status = rawStatus;
-  }
-
-  return result;
-}
-
-export function buildRequestKey(query: EquipmentAvailabilityQuery): string {
-  const lineCode = query.lineCode ?? '';
-  const status = query.status ?? '';
-  return `${lineCode}|${status}|${query.page}|${query.pageSize}`;
-}
-
-export interface AvailabilityService {
-  fetchAvailability(query: EquipmentAvailabilityQuery): Promise<EquipmentAvailabilityPage>;
-}
-
-function isAvailabilityItem(value: unknown): value is EquipmentAvailabilityItem {
-  if (!isRecord(value)) {
-    return false;
-  }
-  return (
-    typeof value.equipmentId === 'string' &&
-    typeof value.equipmentName === 'string' &&
-    typeof value.lineCode === 'string' &&
-    isStatus(value.status) &&
-    typeof value.availabilityRate === 'number' &&
-    typeof value.updatedAt === 'string'
-  );
-}
-
-function parsePage(raw: unknown, query: EquipmentAvailabilityQuery): EquipmentAvailabilityPage {
-  if (!isRecord(raw)) {
-    throw new EquipmentAvailabilityError(ERROR_CODES.INVALID_RESPONSE, 'response is not an object');
-  }
-  const rawItems = raw.items;
-  if (!Array.isArray(rawItems)) {
-    throw new EquipmentAvailabilityError(ERROR_CODES.INVALID_RESPONSE, 'response.items is not an array');
-  }
-  const items: EquipmentAvailabilityItem[] = [];
-  for (const entry of rawItems) {
-    if (!isAvailabilityItem(entry)) {
-      throw new EquipmentAvailabilityError(ERROR_CODES.INVALID_RESPONSE, 'response contains invalid item');
-    }
-    items.push(entry);
-  }
-  const total = typeof raw.total === 'number' ? raw.total : items.length;
-  const page = typeof raw.page === 'number' ? raw.page : query.page;
-  const pageSize = typeof raw.pageSize === 'number' ? raw.pageSize : query.pageSize;
-  return { items, total, page, pageSize };
-}
-
-export function createAvailabilityService(client: ApiClientLike): AvailabilityService {
   return {
-    async fetchAvailability(query: EquipmentAvailabilityQuery): Promise<EquipmentAvailabilityPage> {
-      const validated = validateQuery(query);
-      const params: Record<string, unknown> = {
-        page: validated.page,
-        pageSize: validated.pageSize,
-      };
-      if (validated.lineCode !== undefined) {
-        params.lineCode = validated.lineCode;
-      }
-      if (validated.status !== undefined) {
-        params.status = validated.status;
-      }
-      let raw: unknown;
-      try {
-        raw = await client.get<unknown>(EQUIPMENT_AVAILABILITY_ENDPOINT, params);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'failed to fetch availability';
-        throw new EquipmentAvailabilityError(ERROR_CODES.FETCH_FAILED, message);
-      }
-      return parsePage(raw, validated);
+    async get<T>(path: string, query?: Record<string, string | number>): Promise<T> {
+      const res = await fetch(join(path, query), { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
+    },
+    async post<T>(path: string, body: unknown): Promise<T> {
+      const res = await fetch(join(path), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
     },
   };
 }
 
-export interface EquipmentAvailabilityPageProps {
-  client: ApiClientLike;
-  initialQuery?: Partial<EquipmentAvailabilityQuery>;
+function normalizeError(err: unknown): ApiErrorShape {
+  if (err && typeof err === 'object') {
+    const m = err as { code?: unknown; message?: unknown };
+    if (typeof m.code === 'string' && typeof m.message === 'string') {
+      return { code: m.code, message: m.message };
+    }
+    if (typeof m.message === 'string') return { code: ErrorCodes.NETWORK, message: m.message };
+  }
+  return { code: ErrorCodes.NETWORK, message: '网络请求失败，请稍后重试' };
 }
 
-const STATUS_LABELS: Record<EquipmentAvailabilityItem['status'], string> = {
-  RUNNING: '运行',
-  IDLE: '空闲',
-  MAINTENANCE: '维护',
-  FAULT: '故障',
-};
+const PAGE_SIZE = 20;
 
-function formatRate(rate: number): string {
-  return `${(rate * 100).toFixed(1)}%`;
+export interface EquipmentAvailabilityPageProps {
+  http?: HttpClient;
 }
 
 export function EquipmentAvailabilityPage(props: EquipmentAvailabilityPageProps): React.ReactElement {
-  const { client, initialQuery } = props;
-  const [query, setQuery] = React.useState<EquipmentAvailabilityQuery>(() => ({
-    page: initialQuery?.page ?? 1,
-    pageSize: initialQuery?.pageSize ?? 20,
-    lineCode: initialQuery?.lineCode,
-    status: initialQuery?.status,
-  }));
-  const [data, setData] = React.useState<EquipmentAvailabilityPage | null>(null);
-  const [error, setError] = React.useState<ApiErrorShape | null>(null);
-  const [loading, setLoading] = React.useState<boolean>(false);
-  const requestKey = buildRequestKey(query);
+  const http = useMemo<HttpClient>(() => props.http ?? createDefaultHttp(''), [props.http]);
 
-  React.useEffect(() => {
-    let cancelled = false;
-    const service = createAvailabilityService(client);
-    setLoading(true);
-    setError(null);
-    service
-      .fetchAvailability(query)
-      .then((page) => {
-        if (!cancelled) {
-          setData(page);
-        }
-      })
-      .catch((err: unknown) => {
-        if (cancelled) {
-          return;
-        }
-        if (err instanceof EquipmentAvailabilityError) {
-          setError({ code: err.code, message: err.message });
-        } else {
-          const message = err instanceof Error ? err.message : 'unknown error';
-          setError({ code: ERROR_CODES.FETCH_FAILED, message });
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [client, requestKey]);
+  const [rows, setRows] = useState<EquipmentRow[]>([]);
+  const [total, setTotal] = useState<number>(0);
+  const [summary, setSummary] = useState<EquipmentSummary | null>(null);
+  const [deptStats, setDeptStats] = useState<DeptStat[]>([]);
+  const [abnormal, setAbnormal] = useState<Array<{ code: string; name: string; careDays: number }>>([]);
+  const [note, setNote] = useState<string>('');
+  const [page, setPage] = useState<number>(1);
+  const [view, setView] = useState<string>('all');
+  const [keyword, setKeyword] = useState<string>('');
+  const [applied, setApplied] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<ApiErrorShape | null>(null);
 
-  const handleStatusChange = (event: React.ChangeEvent<HTMLSelectElement>): void => {
-    const value = event.target.value;
-    setQuery((prev) => {
-      const next: EquipmentAvailabilityQuery = { ...prev, page: 1 };
-      if (value === '') {
-        delete next.status;
-      } else if (isStatus(value)) {
-        next.status = value;
+  const load = useCallback(
+    async (targetPage: number, targetView: string, kw: string): Promise<void> => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await http.get<EquipmentListResponse>(ENDPOINT, {
+          page: targetPage,
+          pageSize: PAGE_SIZE,
+          view: targetView,
+          ...(kw ? { keyword: kw } : {}),
+        });
+        setRows(res.items ?? []);
+        setTotal(res.total ?? 0);
+        setSummary(res.summary ?? null);
+        setDeptStats(res.deptStats ?? []);
+        setAbnormal(res.careAbnormalItems ?? []);
+        setNote(res.note ?? '');
+      } catch (err) {
+        setError(normalizeError(err));
+        setRows([]);
+        setTotal(0);
+      } finally {
+        setLoading(false);
       }
-      return next;
-    });
-  };
+    },
+    [http],
+  );
 
-  const handleLineCodeChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
-    const value = event.target.value;
-    setQuery((prev) => {
-      const next: EquipmentAvailabilityQuery = { ...prev, page: 1 };
-      if (value.trim() === '') {
-        delete next.lineCode;
-      } else {
-        next.lineCode = value.trim();
-      }
-      return next;
-    });
-  };
+  useEffect(() => {
+    void load(page, view, applied);
+  }, [load, page, view, applied]);
 
-  const handlePrev = (): void => {
-    setQuery((prev) => (prev.page > 1 ? { ...prev, page: prev.page - 1 } : prev));
-  };
-
-  const handleNext = (): void => {
-    setQuery((prev) => {
-      if (data !== null && prev.page * prev.pageSize >= data.total) {
-        return prev;
-      }
-      return { ...prev, page: prev.page + 1 };
-    });
-  };
-
-  const items = data?.items ?? [];
-  const total = data?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const activeView = VIEWS.find((v) => v.id === view) ?? VIEWS[0];
+  const maxDept = Math.max(1, ...deptStats.map((d) => d.count));
 
   return (
-    <div className="equipment-availability-page" data-testid="equipment-availability-page">
-      <header className="equipment-availability-header">
-        <h1>设备可用率</h1>
+    <div className="equipment-ledger-page" data-testid="equipment-availability-page">
+      <header>
+        <h1>设备台账与部门分布</h1>
+        <p className="subtle">
+          设备主数据 <code>pubsbxx</code> 共 {summary?.rows ?? 0} 行，其中{' '}
+          <strong>{summary?.equipment ?? 0} 台是生产设备</strong>、
+          {summary?.vendors ?? 0} 行是外协厂（无部门）。这页回答：设备都在哪个科室、有没有保养周期、
+          哪些设备挂了工序。
+        </p>
       </header>
-      <section className="equipment-availability-filters">
-        <label>
-          产线
-          <input
-            type="text"
-            value={query.lineCode ?? ''}
-            onChange={handleLineCodeChange}
-            placeholder="lineCode"
-            data-testid="line-code-input"
-          />
-        </label>
-        <label>
-          状态
-          <select value={query.status ?? ''} onChange={handleStatusChange} data-testid="status-select">
-            <option value="">全部</option>
-            {VALID_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {STATUS_LABELS[status]}
-              </option>
-            ))}
-          </select>
-        </label>
-      </section>
-      {loading ? <div data-testid="loading">加载中…</div> : null}
-      {error !== null ? (
-        <div className="equipment-availability-error" data-testid="error">
+
+      <div className="status-line">
+        <span>
+          <i className="dot green" />
+          生产设备 {summary?.equipment ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          外协厂 {summary?.vendors ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          部门 {deptStats.length} 个
+        </span>
+        <span>
+          <i className="dot amber" />
+          未设保养 {summary?.careMissing ?? 0}
+        </span>
+        <span>
+          <i className="dot amber" />
+          保养异常 {summary?.careAbnormal ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          挂工序 {summary?.processLinkedDevices ?? 0} 台 / {summary?.processCount ?? 0} 个工序
+        </span>
+      </div>
+
+      <form
+        className="toolbar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setPage(1);
+          setApplied(keyword.trim());
+        }}
+      >
+        {VIEWS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            className={v.id === view ? undefined : 'ghost'}
+            aria-pressed={v.id === view}
+            onClick={() => {
+              setView(v.id);
+              setPage(1);
+            }}
+          >
+            {v.label}
+          </button>
+        ))}
+        <label htmlFor="eq-kw">搜索</label>
+        <input
+          id="eq-kw"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder="设备代码 / 名称"
+          autoComplete="off"
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? '查询中…' : '查询'}
+        </button>
+        {applied && (
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              setKeyword('');
+              setApplied('');
+              setPage(1);
+            }}
+          >
+            清除
+          </button>
+        )}
+      </form>
+
+      {error && (
+        <div className="notice" role="alert" data-testid="error">
           [{error.code}] {error.message}
         </div>
-      ) : null}
-      <table className="equipment-availability-table">
-        <thead>
-          <tr>
-            <th>设备编号</th>
-            <th>设备名称</th>
-            <th>产线</th>
-            <th>状态</th>
-            <th>可用率</th>
-            <th>更新时间</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.length === 0 ? (
-            <tr>
-              <td colSpan={6} data-testid="empty">
-                暂无数据
-              </td>
-            </tr>
-          ) : (
-            items.map((item) => (
-              <tr key={item.equipmentId} data-testid={`row-${item.equipmentId}`}>
-                <td>{item.equipmentId}</td>
-                <td>{item.equipmentName}</td>
-                <td>{item.lineCode}</td>
-                <td>{STATUS_LABELS[item.status]}</td>
-                <td>{formatRate(item.availabilityRate)}</td>
-                <td>{item.updatedAt}</td>
+      )}
+
+      <section>
+        <h2>部门分布</h2>
+        <p className="subtle">按 <code>bmdm</code> 统计，只含有部门的 {summary?.equipment ?? 0} 台。</p>
+        <div className="table-scroll">
+          <table data-testid="dept-table" data-no-pager>
+            <thead>
+              <tr>
+                <th>部门代码</th>
+                <th>部门</th>
+                <th className="number">设备数</th>
+                <th>分布</th>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-      <footer className="equipment-availability-pager">
-        <button type="button" onClick={handlePrev} disabled={query.page <= 1} data-testid="prev">
-          上一页
-        </button>
-        <span data-testid="page-info">
-          第 {query.page} 页 / 共 {total} 条
-        </span>
-        <button
-          type="button"
-          onClick={handleNext}
-          disabled={data !== null && query.page * query.pageSize >= total}
-          data-testid="next"
-        >
-          下一页
-        </button>
-      </footer>
+            </thead>
+            <tbody>
+              {deptStats.length > 0 ? (
+                deptStats.map((d) => (
+                  <tr key={d.code}>
+                    <td>{d.code}</td>
+                    <td>{d.name}</td>
+                    <td className="number">{d.count}</td>
+                    <td>
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          display: 'inline-block',
+                          height: 10,
+                          width: `${Math.round((d.count / maxDept) * 180)}px`,
+                          background: 'var(--accent, #2f6feb)',
+                          borderRadius: 2,
+                        }}
+                      />
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={4} className="subtle">
+                    {loading ? '正在读取…' : '没有部门数据'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        {abnormal.length > 0 && (
+          <div className="notice">
+            保养周期异常 {abnormal.length} 行：
+            {abnormal.map((a) => `${a.code} ${a.name}（${a.careDays} 天）`).join('、')}
+            —— 9999 天以上不是"很久保养一次"，而是把"不保养"填成了天数。
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2>设备清单 · {activeView.label}</h2>
+        <p className="subtle">{activeView.note}</p>
+
+        <div className="table-scroll">
+          <table data-testid="equipment-table">
+            <thead>
+              <tr>
+                <th>代码</th>
+                <th>名称</th>
+                <th>规格</th>
+                <th>部门</th>
+                <th>保养周期</th>
+                <th>挂工序</th>
+                <th>状态原值</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.length > 0 ? (
+                rows.map((r) => (
+                  <tr key={r.id} data-testid={`equipment-row-${r.equipmentCode}`}>
+                    <td>{r.equipmentCode}</td>
+                    <td>
+                      {r.equipmentName}
+                      {r.isVendor && looksLikeVendor(r.equipmentName) && (
+                        <span className="subtle">（外协厂）</span>
+                      )}
+                    </td>
+                    <td>{r.spec || '—'}</td>
+                    <td>{r.deptName || <span className="subtle">无部门</span>}</td>
+                    <td>{careLabel(r)}</td>
+                    <td>
+                      {r.processCount > 0 ? (
+                        <span>
+                          {r.processCount} 个（{r.processes.join('/')}）
+                        </span>
+                      ) : (
+                        <span className="subtle">未挂</span>
+                      )}
+                    </td>
+                    <td>{r.statusRaw || '—'}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={7} className="subtle">
+                    {loading ? '正在读取…' : '没有匹配的设备'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="pager" role="group" aria-label="设备分页">
+          <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            上一页
+          </button>
+          <span className="pager-page">
+            第 {page} / {totalPages} 页
+          </span>
+          <button
+            type="button"
+            className="pager-step"
+            disabled={page >= totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            下一页
+          </button>
+          <span className="pager-meta">
+            共 {total} 行 · 每页 {PAGE_SIZE} 行
+          </span>
+        </div>
+      </section>
+
+      <section>
+        <h2>这页为什么不算「可用性」</h2>
+        <dl className="kv">
+          <dt>状态字段没有区分度</dt>
+          <dd>
+            <code>pubsbxx.syzt</code>（使用状态）<strong>100 行全是 01</strong>，
+            老库没有码值字典。没有"停用/维修中"可读，算出来的"可用性"永远是 100%，
+            没有管理意义。所以这页不做可用率，只陈列台账事实。
+          </dd>
+          <dt>设备表里混着外协厂</dt>
+          <dd>
+            100 行里有 4 行没有部门、名称是厂名：1001 林骏、1002 龙翔铝型材、1003 凯捷新铝业、
+            JD01 俊德。它们出现在设备表里，会让"设备总数"虚高 4 台，
+            按部门统计时也会莫名少 4 台。页面把这 4 行单独标出来。
+          </dd>
+          <dt>保养周期 82 台没设</dt>
+          <dd>
+            只有 18 台填了 <code>careDays</code>，其余 82 台为 0 —— 没有周期就算不出"该保养了"。
+            另外 3 行填的是 9999 / 36500 天（27 年 / 100 年），实质是把"不保养"写成了大数字，
+            不能当成正常周期。
+          </dd>
+          <dt>设备本身不带工序</dt>
+          <dd>
+            <code>pubsbxx.gydm</code> <strong>0/100 有值</strong>，设备与工序的关系在
+            <code>pubsbGy</code>（35 条 / 25 台 / 13 个工序）。所以"这台设备能做什么"
+            要去 <code>pubsbGy</code> 查，不是读设备表。
+          </dd>
+        </dl>
+        {note && <p className="subtle">{note}</p>}
+      </section>
     </div>
   );
 }

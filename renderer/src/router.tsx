@@ -59,6 +59,7 @@ import { InvoicingPage } from './pages/d/invoicing/invoicing.js';
 import { CustomerCreditPage } from './pages/d/customerCredit/customerCredit.js';
 import { PeriodReopenPage } from './pages/d/periodReopen/periodReopen.js';
 import { ToolingJourneyPage } from './pages/d/toolingJourney/toolingJourney.js';
+import { EquipmentAvailabilityPage } from './pages/d/equipmentAvailability/equipmentAvailability.js';
 import { TaxComparisonPage } from './pages/d/taxComparison/taxComparison.js';
 import { FundPlanPreview } from './pages/w/fundPlanPreview/fundPlanPreview.js';
 
@@ -216,6 +217,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="设备保养旅程">
         <MaintenanceJourney api={httpApis.maintenanceJourney} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/equipment/ledger',
+    title: '设备台账与部门分布',
+    render: () => (
+      <PageShell title="设备台账与部门分布">
+        <EquipmentAvailabilityPage />
       </PageShell>
     ),
   },

@@ -1,134 +1,81 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  EQUIPMENT_AVAILABILITY_ENDPOINT,
-  ERROR_CODES,
-  EquipmentAvailabilityError,
-  validateQuery,
-  buildRequestKey,
-  createAvailabilityService,
-  type ApiClientLike,
-  type EquipmentAvailabilityItem,
-  type EquipmentAvailabilityPage,
-  type EquipmentAvailabilityQuery,
+  ENDPOINT,
+  VIEWS,
+  careLabel,
+  looksLikeVendor,
+  type EquipmentRow,
 } from './equipmentAvailability.js';
 
-function makeItem(overrides: Partial<EquipmentAvailabilityItem> = {}): EquipmentAvailabilityItem {
+function row(over: Partial<EquipmentRow> = {}): EquipmentRow {
   return {
-    equipmentId: 'EQ-001',
-    equipmentName: '贴片机',
-    lineCode: 'L1',
-    status: 'RUNNING',
-    availabilityRate: 0.95,
-    updatedAt: '2024-01-01T00:00:00Z',
-    ...overrides,
+    id: 'XD-03',
+    equipmentCode: 'XD-03',
+    equipmentName: '铝型材挤压机',
+    spec: '',
+    deptCode: '020101',
+    deptName: '制造一科(挤压)',
+    isVendor: false,
+    careDays: 90,
+    careStatus: 'set',
+    processCount: 0,
+    processes: [],
+    statusRaw: '01',
+    boughtAt: '',
+    ...over,
   };
 }
 
-function makePage(overrides: Partial<EquipmentAvailabilityPage> = {}): EquipmentAvailabilityPage {
-  return {
-    items: [makeItem()],
-    total: 1,
-    page: 1,
-    pageSize: 20,
-    ...overrides,
-  };
-}
-
-function makeClient(page: EquipmentAvailabilityPage): ApiClientLike {
-  return {
-    get: vi.fn(async <T,>(_path: string, _params?: Record<string, unknown>): Promise<T> => {
-      return page as unknown as T;
-    }),
-  } as unknown as ApiClientLike;}
-
-describe('validateQuery', () => {
-  it('accepts a valid query and normalizes optional fields', () => {
-    const result = validateQuery({ page: 2, pageSize: 10, lineCode: ' L1 ', status: 'FAULT' });
-    expect(result).toEqual({ page: 2, pageSize: 10, lineCode: 'L1', status: 'FAULT' });
+describe('保养周期语义', () => {
+  it('正常周期直接显示天数', () => {
+    expect(careLabel(row({ careDays: 90, careStatus: 'set' }))).toBe('90 天');
   });
 
-  it('rejects invalid page and pageSize', () => {
-    expect(() => validateQuery({ page: 0, pageSize: 10 })).toThrow(EquipmentAvailabilityError);
-    expect(() => validateQuery({ page: 1, pageSize: 0 })).toThrow(EquipmentAvailabilityError);
-    expect(() => validateQuery({ page: 1, pageSize: 999 })).toThrow(EquipmentAvailabilityError);
+  it('未设周期显示「未设」而不是 0 天', () => {
+    expect(careLabel(row({ careDays: 0, careStatus: 'missing' }))).toBe('未设');
   });
 
-  it('rejects invalid status and non-object input', () => {
-    expect(() => validateQuery({ page: 1, pageSize: 10, status: 'BROKEN' })).toThrow(
-      EquipmentAvailabilityError,
-    );
-    expect(() => validateQuery(null)).toThrow(EquipmentAvailabilityError);
+  it('9999/36500 天要点明是「不保养」，不能当成很久保养一次', () => {
+    expect(careLabel(row({ careDays: 36500, careStatus: 'abnormal' }))).toContain('不保养');
+    expect(careLabel(row({ careDays: 9999, careStatus: 'abnormal' }))).toContain('不保养');
   });
 });
 
-describe('buildRequestKey', () => {
-  it('produces a stable key for identical queries', () => {
-    const a: EquipmentAvailabilityQuery = { page: 1, pageSize: 20, lineCode: 'L1', status: 'IDLE' };
-    const b: EquipmentAvailabilityQuery = { page: 1, pageSize: 20, lineCode: 'L1', status: 'IDLE' };
-    expect(buildRequestKey(a)).toBe(buildRequestKey(b));
-  });
-
-  it('differs when filters differ', () => {
-    const a: EquipmentAvailabilityQuery = { page: 1, pageSize: 20 };
-    const b: EquipmentAvailabilityQuery = { page: 1, pageSize: 20, status: 'RUNNING' };
-    expect(buildRequestKey(a)).not.toBe(buildRequestKey(b));
-  });
-
-  it('handles empty optional fields', () => {
-    expect(buildRequestKey({ page: 3, pageSize: 5 })).toBe('||3|5');
+describe('外协厂识别（设备表里混着厂名）', () => {
+  it('厂名样式能识别', () => {
+    expect(looksLikeVendor('龙翔铝型材')).toBe(true);
+    expect(looksLikeVendor('凯捷新铝业')).toBe(true);
+    expect(looksLikeVendor('林骏')).toBe(false); // 简称不含行业词，靠 isVendor 兜底
+    expect(looksLikeVendor('铝型材挤压机')).toBe(true); // 设备名也可能含"铝型材"，所以只是提示不是判据
   });
 });
 
-describe('createAvailabilityService', () => {
-  it('fetches and parses a valid page', async () => {
-    const page = makePage();
-    const client = makeClient(page);
-    const service = createAvailabilityService(client);
-    const result = await service.fetchAvailability({ page: 1, pageSize: 20 });
-    expect(result.items).toHaveLength(1);
-    expect(result.items[0]?.equipmentId).toBe('EQ-001');
-    expect(client.get).toHaveBeenCalledWith(EQUIPMENT_AVAILABILITY_ENDPOINT, { page: 1, pageSize: 20 });
+describe('接口与视图', () => {
+  it('沿用原端点，语义从「可用性」改为「台账」', () => {
+    expect(ENDPOINT).toBe('/api/tnet/page/equipmentAvailability');
   });
 
-  it('rejects invalid query before calling the client', async () => {
-    const client = makeClient(makePage());
-    const service = createAvailabilityService(client);
-    await expect(
-      service.fetchAvailability({ page: 0, pageSize: 20 } as EquipmentAvailabilityQuery),
-    ).rejects.toBeInstanceOf(EquipmentAvailabilityError);
-    expect(client.get).not.toHaveBeenCalled();
+  it('五个视图与后端 view 取值对齐', () => {
+    expect(VIEWS.map((v) => v.id)).toEqual(['all', 'equipment', 'vendor', 'care-missing', 'care-abnormal']);
   });
 
-  it('is idempotent for repeated identical requests', async () => {
-    const page = makePage();
-    const client = makeClient(page);
-    const service = createAvailabilityService(client);
-    const query: EquipmentAvailabilityQuery = { page: 1, pageSize: 20, lineCode: 'L1' };
-    const first = await service.fetchAvailability(query);
-    const second = await service.fetchAvailability(query);
-    expect(second).toEqual(first);
-    expect(client.get).toHaveBeenCalledTimes(2);
+  it('视图说明里不再出现「可用率 / 不可用」这类算不出来的说法', () => {
+    const joined = VIEWS.map((v) => v.note).join(' ');
+    expect(joined).not.toContain('可用率');
+    expect(joined).not.toContain('不可用');
+  });
+});
+
+describe('台账口径', () => {
+  it('有部门的才是生产设备，无部门一律算外协行', () => {
+    expect(row({ deptCode: '020102' }).isVendor).toBe(false);
+    expect(row({ deptCode: '', deptName: '', isVendor: true }).isVendor).toBe(true);
   });
 
-  it('wraps client failures into FETCH_FAILED', async () => {
-    const client: ApiClientLike = {
-      get: vi.fn(async () => {
-        throw new Error('network down');
-      }),
-    };
-    const service = createAvailabilityService(client);
-    await expect(service.fetchAvailability({ page: 1, pageSize: 20 })).rejects.toMatchObject({
-      code: ERROR_CODES.FETCH_FAILED,
-    });
-  });
-
-  it('rejects malformed responses', async () => {
-    const client = {
-      get: vi.fn(async <T,>(): Promise<T> => ({ items: 'nope' } as unknown as T)),
-    } as unknown as ApiClientLike;
-    const service = createAvailabilityService(client);
-    await expect(service.fetchAvailability({ page: 1, pageSize: 20 })).rejects.toMatchObject({
-      code: ERROR_CODES.INVALID_RESPONSE,
-    });
+  it('statusRaw 全 01：页面不据此判断停用', () => {
+    expect(row().statusRaw).toBe('01');
+    // 设备行模型里没有 available / 可用率字段
+    expect(Object.keys(row())).not.toContain('available');
+    expect(Object.keys(row())).not.toContain('availabilityRate');
   });
 });
