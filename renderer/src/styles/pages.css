@@ -941,6 +941,16 @@ header[class$='-header'] form label {
   margin: 0;
 }
 
+/* ---- 说明型表格允许换行 ----
+ * 全局 table 是 white-space: nowrap（视觉稿口径，列表类表格靠它保持单行）。
+ * 但「口径说明 / 规则解释」这类表格放的是整段文字，不换行会把整页撑出横向滚动条。
+ * 加 .wrap-cells 表示这张表按内容换行。 */
+.router-shell table.wrap-cells td,
+.router-shell table.wrap-cells th {
+  white-space: normal;
+  line-height: 1.7;
+}
+
 /* ---- 表格：卡片内的表格不再自带外边距 ---- */
 .router-shell section table,
 .router-shell section .pager {

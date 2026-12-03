@@ -324,6 +324,8 @@ export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): Reac
             {SEGMENTS.find((x) => x.key === applied.segment)?.label ?? '全部'}订单
             {applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}
           </h2>
+          {/* 12 列在 1440 宽下会撑出 358px，用视觉稿的 .table-scroll 横向滚动，不改成隐藏列 */}
+          <div className="table-scroll">
           <table>
             <thead>
               <tr>
@@ -381,6 +383,7 @@ export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): Reac
               )}
             </tbody>
           </table>
+          </div>
 
           <div className="pager" role="group" aria-label="订单分页">
             <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
@@ -406,7 +409,8 @@ export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): Reac
 
       <section>
         <h2>口径说明</h2>
-        <table>
+        {/* 这张表是长说明文字，必须允许换行：全局 table 是 nowrap，不换行会把页面撑到 1682px */}
+        <table className="wrap-cells">
           <thead>
             <tr>
               <th>为什么这么算</th>
