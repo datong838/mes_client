@@ -731,3 +731,81 @@ table td a.button {
     display: inline;
   }
 }
+
+/* ---------- 与原型对齐的基元（surface / section-heading / badge / inline-note） ---------- */
+.page-shell__nav {
+  display: none; /* 外壳已有面包屑，页面内旧返回条不再显示 */
+}
+
+.surface,
+[class$='-surface'] {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+[class$='-section-heading'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  min-height: 0;
+}
+
+[class$='-section-heading'] h2 {
+  font-size: 17px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #788baf;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-size: 10.5px;
+  color: #b67c20;
+  background: #fff9ee;
+  border: 1px solid #ffe3ae;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.badge.success {
+  color: var(--success);
+  background: #effbf5;
+  border-color: #cbeadb;
+}
+
+.badge.danger {
+  color: var(--danger);
+  background: #fdf1ef;
+  border-color: #f0cec7;
+}
+
+.inline-note,
+[class$='-note'] {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: #556d95;
+  background: #f5f8ff;
+  border: 1px solid #dfe7fb;
+  border-radius: 6px;
+}
+
+/* 表格直接放在 section 里时补一个外框，和 .table-wrap 视觉一致 */
+section[class$='-table'] > table {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}

@@ -1,0 +1,414 @@
+/*
+ * 逐页视觉层（对齐 docs/产品视觉交互设计 的原型基元）
+ *
+ * 产品页类名有两套写法：kebab（purchase-journey-table）与 BEM（page-master-imports__table），
+ * 先前 app.css 只覆盖了 kebab 后缀，这里把 BEM 后缀补齐，并补各页特有布局。
+ * 只写视觉，不动结构、不改类名。
+ */
+
+/* ========== 后缀归一化：BEM 写法补齐 ========== */
+[class*='__header'] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+[class*='__header'] h1 {
+  margin: 0;
+}
+
+[class*='__subtitle'],
+[class*='__hint'],
+[class*='__note'] {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+[class*='__filters'],
+[class*='__form'],
+[class*='__selectors'],
+[class*='-controls'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+[class*='__table'],
+[class*='__list'] {
+  overflow: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+[class*='__table'] > table,
+[class*='__list'] > table {
+  border: none;
+  border-radius: 0;
+}
+
+[class*='__summary'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+[class*='__error'] {
+  padding: 8px 12px;
+  margin: 8px 0;
+  color: var(--danger);
+  background: #fdf1ef;
+  border: 1px solid #f0cec7;
+  border-radius: var(--radius);
+}
+
+/* 表格内的空态行不要撑出边框 */
+tbody td[colspan],
+tbody td[colSpan] {
+  text-align: center;
+  color: var(--muted);
+  padding: 24px 12px;
+}
+
+/* ========== 采购到货跟进 ========== */
+.purchase-journey-table-wrap,
+.finance-task-route-table {
+  max-height: calc(100vh - 320px);
+}
+
+/* ========== 主数据导入（两段表单 + 批次表） ========== */
+.page-master-imports {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.page-master-imports__draft,
+.page-master-imports__retire {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+.page-master-imports__draft h2,
+.page-master-imports__retire h2 {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.page-master-imports__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: #556d95;
+  background: var(--blue-soft);
+  border: 1px solid var(--blue-line);
+  border-radius: var(--radius);
+}
+
+.page-master-imports textarea {
+  min-width: 320px;
+  min-height: 72px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+/* ========== 设备保养旅程（条目卡） ========== */
+.maintenance-journey__header {
+  margin-bottom: 12px;
+}
+
+.mj-item__title {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.mj-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.mj-item__asset {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.mj-item__note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #556d95;
+}
+
+/* ========== 文档旅程（步骤条） ========== */
+.document-journey__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-left: 8px;
+}
+
+.document-journey__step-title {
+  position: relative;
+  padding-left: 18px;
+  font-weight: 600;
+}
+
+.document-journey__step-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.document-journey__step-at,
+.document-journey__step-status,
+.document-journey__step-note {
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.document-journey__tasks {
+  margin-top: 12px;
+}
+
+/* ========== 薪资计算（调整行 / 期间条 / 结果区） ========== */
+.period-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.adjust-section,
+.result-section {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.adjust-row {
+  display: grid;
+  grid-template-columns: 160px 140px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.history-adjust {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.page-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background: var(--blue-soft);
+  border: 1px solid var(--blue-line);
+  border-radius: var(--radius);
+}
+
+/* ========== 锁价平仓（行情 + 平仓两张表） ========== */
+.page-hedge-closing {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.prices,
+.closings {
+  margin-bottom: 12px;
+}
+
+.prices-table,
+.closings-table {
+  max-height: 320px;
+}
+
+.closing-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.notice {
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: #556d95;
+  background: #f5f8ff;
+  border: 1px solid #dfe7fb;
+  border-radius: 6px;
+}
+
+.note-text {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ========== 设备任务路线 / 分批排产（汇总条 + 工具条） ========== */
+.summary-bar,
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: #4a5c7c;
+  background: var(--blue-soft);
+  border: 1px solid var(--blue-line);
+  border-radius: var(--radius);
+}
+
+.actions,
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.task-table,
+.batch-table,
+.payroll-table {
+  max-height: calc(100vh - 330px);
+}
+
+/* ========== 数量单位核对 / 权限浏览（表单 + 列表） ========== */
+.quantity-unit-review-page__note,
+.review-role-browse__notice {
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: #556d95;
+  background: #f5f8ff;
+  border: 1px solid #dfe7fb;
+  border-radius: 6px;
+}
+
+/* ========== 弹窗 ========== */
+[class$='-dialog'] {
+  padding: 16px 18px;
+  margin: 12px 0;
+  background: #fff;
+  border: 1px solid var(--blue-line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(20, 33, 61, 0.12);
+}
+
+[class$='-dialog-actions'] {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* 页头内嵌查询表单（文档旅程 / 版本对照这类「标题+一行查询」写法） */
+[class*='__header'] form,
+header[class$='-header'] form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+[class*='__header'] form label,
+header[class$='-header'] form label {
+  gap: 2px;
+}
+
+/* 页头与首行查询合并成一条时，标题占满整行 */
+[class*='__header'] {
+  row-gap: 6px;
+}
+
+/* 无数据时的留白：给内容区一个浅底提示块，避免大片空白显得像坏了 */
+[class*='-page'][data-testid$='-page']:empty::after,
+[class$='__table']:empty::after {
+  content: '暂无数据';
+  display: block;
+  padding: 40px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* 无类名的裸表单（文档任务派发这类）：收成一张窄卡片，按钮不再横贯整屏 */
+.app-content form:not([class]) {
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.app-content form:not([class]) label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.app-content form:not([class]) input,
+.app-content form:not([class]) select,
+.app-content form:not([class]) textarea {
+  width: 100%;
+}
+
+.app-content form:not([class]) button {
+  justify-self: start;
+  min-width: 120px;
+}
