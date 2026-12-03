@@ -1,0 +1,187 @@
+/**
+ * 订单主线穿透
+ *
+ * 用途：给一条订单号，把「订单 → 生产 → 发货 → 结算」四个环节的实到量并排看，
+ * 用来验收主线是否真的串起来（不是看单页有没有数据）。
+ *
+ * 数据来源：GET /api/tnet/page/orderTrace?orderNo=xxx（服务端按真实外键聚合）。
+ * 缺口显示纪律：某一环是 0 就直接显示 0 并标注原因，不藏、不用「—」模糊掉。
+ *
+ * 命名注意（坑 161）：类名不要出现 tag/chip/badge/pill/stat/kpi 这些子串——
+ * concepts.css 用 [class*='tag'] 之类做通用徽章样式，`.trace-stage` 里正好含 "tag"，
+ * 结果四张卡片被套成米黄色小标签。这里统一改成 ot-* 前缀规避。
+ */
+import React from 'react';
+
+interface TracePayload {
+  orderNo: string;
+  order: {
+    orderNo: string;
+    orderedOn: string;
+    dueOn: string;
+    status: string;
+    customerCode: string;
+    customerName: string;
+    customerMissing: boolean;
+  };
+  lines: { count: number; qty: number; priced: number };
+  production: { orders: number; operations: number; plannedQty: number };
+  delivery: { deliveries: number; lines: number; weightKg: number };
+  settlement: { count: number };
+  notes?: string[];
+}
+
+const n = (v: number, d = 2): string => v.toLocaleString('zh-CN', { maximumFractionDigits: d });
+
+export const OrderTracePage: React.FC = () => {
+  const [input, setInput] = React.useState('2025040314');
+  const [query, setQuery] = React.useState('2025040314');
+  const [data, setData] = React.useState<TracePayload | null>(null);
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState('');
+
+  React.useEffect(() => {
+    if (!query) return;
+    let alive = true;
+    setLoading(true);
+    setError('');
+    fetch(`/api/tnet/page/orderTrace?orderNo=${encodeURIComponent(query)}`, {
+      headers: { Accept: 'application/json' },
+    })
+      .then(async (r) => {
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(body?.message || `HTTP ${r.status}`);
+        return body as TracePayload;
+      })
+      .then((b) => alive && setData(b))
+      .catch((e: Error) => alive && (setData(null), setError(e.message)))
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
+  }, [query]);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const v = input.trim();
+    if (v) setQuery(v);
+  };
+
+  const stages = data
+    ? [
+        {
+          key: 'order',
+          title: '订单',
+          value: `${n(data.lines.count, 0)} 行`,
+          sub: `订货 ${n(data.lines.qty, 2)} · 有价 ${n(data.lines.priced, 0)} 行`,
+          ok: data.lines.count > 0,
+        },
+        {
+          key: 'prod',
+          title: '生产',
+          value: `${n(data.production.orders, 0)} 张工单`,
+          sub: `${n(data.production.operations, 0)} 道作业 · 计划 ${n(data.production.plannedQty, 2)}`,
+          ok: data.production.orders > 0,
+        },
+        {
+          key: 'delivery',
+          title: '发货',
+          value: `${n(data.delivery.deliveries, 0)} 张发货单`,
+          sub: `${n(data.delivery.lines, 0)} 行明细 · 计重 ${n(data.delivery.weightKg, 3)} kg`,
+          ok: data.delivery.deliveries > 0,
+        },
+        {
+          key: 'settle',
+          title: '结算',
+          value: `${n(data.settlement.count, 0)} 笔`,
+          sub: data.settlement.count === 0 ? '老系统结算未承接（trade_settlement 空表）' : '已承接',
+          ok: data.settlement.count > 0,
+        },
+      ]
+    : [];
+
+  return (
+    <div className="ot-page">
+      <header className="ot-page__header">
+        <h1>订单主线穿透</h1>
+        <p className="ot-page__subtitle">
+          输入订单号，一次看全「订单 → 生产 → 发货 → 结算」。数字来自真实外键聚合，缺哪一环会直接标出来。
+        </p>
+      </header>
+
+      <form className="ot-page__search" onSubmit={submit}>
+        <label>
+          订单号
+          <input
+            type="text"
+            value={input}
+            placeholder="如 2025040314"
+            onChange={(e) => setInput(e.target.value)}
+          />
+        </label>
+        <button type="submit" disabled={loading}>
+          {loading ? '查询中…' : '穿透'}
+        </button>
+        <span className="ot-page__hint">示例：2025040314（26 行 / 1 工单 / 31 发货单）</span>
+      </form>
+
+      {error ? (
+        <div className="error-banner" role="alert">
+          {error}
+        </div>
+      ) : null}
+
+      {data ? (
+        <>
+          <section className="ot-head">
+            <div className="ot-head__main">
+              <h2>{data.order.orderNo}</h2>
+              <div className="ot-head__meta">
+                <span>
+                  客户：
+                  {data.order.customerMissing ? (
+                    <em className="ot-warn">未承接（占位客户）</em>
+                  ) : (
+                    `${data.order.customerCode} · ${data.order.customerName}`
+                  )}
+                </span>
+                <span>下单：{data.order.orderedOn || '—'}</span>
+                <span>交期：{data.order.dueOn || '—'}</span>
+                <span>状态：{data.order.status}</span>
+              </div>
+            </div>
+          </section>
+
+          <section className="ot-lanes">
+            {stages.map((s, i) => (
+              <React.Fragment key={s.key}>
+                <div className={s.ok ? 'ot-node is-ok' : 'ot-node'}>
+                  <span className="ot-node__title">{s.title}</span>
+                  <strong className="ot-node__value">{s.value}</strong>
+                  <span className="ot-node__sub">{s.sub}</span>
+                </div>
+                {i < stages.length - 1 ? <span className="ot-arrow">→</span> : null}
+              </React.Fragment>
+            ))}
+          </section>
+
+          <section className="ot-links">
+            <a href="#/purchase/journeys">采购到货跟进</a>
+            <a href="#/stock/warehouse-task-route">仓储任务</a>
+            <a href="#/stock/warehouse-journey">成品库存</a>
+            <a href="#/finance/settlement-source">结算来源</a>
+            <a href="#/planning/order-batch-planning">分批排产</a>
+          </section>
+
+          {data.notes?.length ? (
+            <ul className="ot-notes">
+              {data.notes.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          ) : null}
+        </>
+      ) : null}
+    </div>
+  );
+};

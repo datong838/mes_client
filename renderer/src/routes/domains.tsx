@@ -13,6 +13,7 @@
  */
 import React from 'react';
 import { liveClient } from '../lib/liveClient.js';
+import { OrderTracePage } from '../pages/trace/orderTrace.js';
 
 import { WarehouseJourney } from '../pages/d/warehouseJourney/warehouseJourney.js';
 import { SubcontractMaterialsPage } from '../pages/d/subcontractMaterials/subcontractMaterials.js';
@@ -147,5 +148,10 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/equipment/tooling',
     title: '模具台账',
     render: () => <ToolingOverviewLivePage />,
+  },
+  {
+    path: '/trace/order',
+    title: '订单主线穿透',
+    render: () => <OrderTracePage />,
   },
 ];
