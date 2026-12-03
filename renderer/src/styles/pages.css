@@ -762,3 +762,80 @@ header[class$='-header'] form label {
 .ot-notes li {
   margin: 0;
 }
+
+/* ---------- 首页数据概览条 ---------- */
+.sys-overview {
+  margin: 0 0 18px;
+}
+
+.sys-overview__grid {
+  display: grid;
+  /* 9 张卡：宽屏一行排满，中屏 5 列、窄屏 3 列；用 auto-fit 会剩 1 张孤儿卡，很难看 */
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 1320px) {
+  .sys-overview__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .sys-overview__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.sys-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.sys-card:hover {
+  border-color: var(--blue-line);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
+}
+
+.sys-card__label {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.sys-card__value {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.3px;
+}
+
+.sys-card.is-loading {
+  min-height: 62px;
+  background: linear-gradient(90deg, #f4f7fc 25%, #eef3fb 37%, #f4f7fc 63%);
+  background-size: 400% 100%;
+  animation: sys-shimmer 1.4s ease infinite;
+}
+
+@keyframes sys-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+.sys-overview__note {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* 首页提示语要弱于模块名，避免抢视线 */
+.workbench .workbench__placeholder {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--muted);
+}

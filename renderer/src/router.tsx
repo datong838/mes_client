@@ -1,5 +1,6 @@
 import React from 'react';
 import { AppShell } from './components/AppShell.js';
+import { SystemOverview } from './components/SystemOverview.js';
 import { GENERATED_ROUTES } from './routes/generated.js';
 import { DOMAIN_ROUTES } from './routes/domains.js';
 import { GENERATED_CLIENT_ROUTES } from './routes/generatedClient.js';
@@ -74,7 +75,8 @@ function WorkbenchRoute(): React.ReactElement {
         <h1 className="workbench__title">MES Workbench</h1>
       </header>
       <main className="workbench__body" data-testid="workbench-body">
-        <p className="workbench__placeholder">Select a module to begin.</p>
+        <SystemOverview />
+        <p className="workbench__placeholder">从左侧选择业务模块，或点上方的数据卡直达对应页面。</p>
         <ul className="workbench__links" data-testid="workbench-links">
           {WORKBENCH_LINKS.map((l) => (
             <li key={l.path}>
