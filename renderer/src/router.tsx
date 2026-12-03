@@ -33,6 +33,7 @@ import { OrderBatchPlanningPage } from './pages/d/orderBatchPlanning/orderBatchP
 import { CalendarPage } from './pages/d/calendar/calendar.js';
 import { AluminiumPricePage, createHttpAluminiumPriceApi } from './pages/d/aluminiumPrice/aluminiumPrice.js';
 import { OutputHistory, createHttpOutputHistoryApi } from './pages/d/outputHistory/outputHistory.js';
+import { ProductionShortageReview } from './pages/w/productionShortageReview/productionShortageReview.js';
 import { InvoicingPage } from './pages/d/invoicing/invoicing.js';
 import { FundPlanPreview } from './pages/w/fundPlanPreview/fundPlanPreview.js';
 
@@ -325,6 +326,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="税票登记与期间审核">
         <InvoicingPage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/production/shortage-review',
+    title: '生产备料缺口',
+    render: () => (
+      <PageShell title="生产备料缺口">
+        <ProductionShortageReview />
       </PageShell>
     ),
   },

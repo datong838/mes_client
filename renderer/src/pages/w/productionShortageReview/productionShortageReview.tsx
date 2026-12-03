@@ -1,44 +1,49 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * W.page.productionShortageReview
- * 生产准备缺口（Production Shortage Review）页面。
+ * W.page.productionShortageReview —— 生产备料缺口审阅
  *
- * 数据来源：真实 HTTP API（不 mock）。
- *  - GET  /api/tnet/production/shortage-review?workOrderNo=&lineCode=&status=
- *  - POST /api/tnet/production/shortage-review/:id/ack   （确认缺口）
+ * 业务位置：排产落地前最后一道「料够不够」的关口。计划把订单推给车间前，
+ * 这页按物料列出「已批未买的物料需求 vs 可用量」，缺口为正的行必须先有人确认（备料/替代/改期），
+ * 否则开工就停线。缺口确认记在新台账，不回写老库。
  *
- * 分层：
- *  - handler：入参校验 + 编排（本文件内 validateQuery / validateAck）
- *  - service：业务规则（buildQuery / normalizeRow / computeSummary）
- *  - repo：数据访问（httpGet / httpPost，基于 fetch）
+ * 数据契约（服务端 review-shop.page.ts 已核实）：
+ *  - GET  /api/tnet/production/shortage-review?page&pageSize
+ *        返回 items: materialCode / materialName / spec / grade / requiredAt / workOrderNo /
+ *                    requiredQty / availableQty / shortageQty / status(open|acked|closed)
+ *        summary: total / openCount / ackedCount / closedCount / totalShortageQty（全量口径，非当前页）
+ *        口径：需求 = materialNeedDetails(iState=05 且 hasBuyFlag≠1) 的 auditQuantity 汇总；
+ *              可用 = 入库(clrkdnr) − 出库(clckdnr)，与需求物料码同体系
+ *  - POST /api/tnet/production/shortage-review/{materialCode}/ack  body: { note? }
+ *
+ * 说明：服务端不支持按工单/产线过滤（缺口是按物料聚合的），所以页面不做假筛选，只做分页与刷新。
  */
 
-// ---------------------------------------------------------------------------
-// 类型定义
-// ---------------------------------------------------------------------------
-
-export type ShortageStatus = 'OPEN' | 'ACKED' | 'CLOSED';
+export type ShortageStatus = 'open' | 'acked' | 'closed';
 
 export interface ShortageRow {
   id: string;
-  workOrderNo: string;
-  lineCode: string;
+  /** 缺货物料码 */
   materialCode: string;
+  /** 物料名称（能对上 wlmz 才有，对不上留空，不编） */
   materialName: string;
+  /** 规格（老库 wlgg） */
+  spec: string;
+  /** 牌号（老库 ph） */
+  grade: string;
+  /** 需求量 */
   requiredQty: number;
+  /** 可用量（入库 − 出库） */
   availableQty: number;
+  /** 缺口 = max(0, 需求 − 可用) */
   shortageQty: number;
-  unit: string;
-  status: ShortageStatus;
+  /** 需求日期（老库 needDate 最早一条） */
   requiredAt: string;
-  updatedAt: string;
-}
-
-export interface ShortageQuery {
-  workOrderNo?: string;
-  lineCode?: string;
-  status?: ShortageStatus;
+  /** 关联订单（老库 bindWfddbh） */
+  boundOrderNo: string;
+  /** 该物料累计几条未买需求（老库「已批未买」标记不跟随时会堆到几十条） */
+  demandLineCount: number;
+  status: ShortageStatus;
 }
 
 export interface ShortageSummary {
@@ -47,6 +52,10 @@ export interface ShortageSummary {
   ackedCount: number;
   closedCount: number;
   totalShortageQty: number;
+  /** 不加时间窗时的全量物料数，用于提示「还有多少历史行没看」 */
+  allTimeTotal?: number;
+  /** 当前窗口起点（YYYY-MM-DD） */
+  cutoff?: string;
 }
 
 export interface ApiError {
@@ -55,10 +64,6 @@ export interface ApiError {
 }
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
-
-// ---------------------------------------------------------------------------
-// 错误码
-// ---------------------------------------------------------------------------
 
 export const ErrorCodes = {
   INVALID_QUERY: 'E_INVALID_QUERY',
@@ -71,13 +76,18 @@ export const ErrorCodes = {
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
 
-// ---------------------------------------------------------------------------
-// repo：数据访问层（真实 HTTP）
-// ---------------------------------------------------------------------------
-
+/** 注入客户端的最小接口：get/post 可能返回信封，也可能直接返回 JSON（两种都兼容） */
 export interface HttpClient {
-  get<T>(path: string, query?: Record<string, string | undefined>): Promise<ApiResult<T>>;
-  post<T>(path: string, body?: unknown): Promise<ApiResult<T>>;
+  get<T>(path: string, query?: Record<string, string | undefined>): Promise<unknown>;
+  post<T>(path: string, body?: unknown): Promise<unknown>;
+}
+
+/** 把「信封 {ok,data}」与「裸 JSON」统一成 ApiResult */
+function asResult<T>(raw: unknown): ApiResult<T> {
+  if (raw !== null && typeof raw === 'object' && typeof (raw as { ok?: unknown }).ok === 'boolean') {
+    return raw as ApiResult<T>;
+  }
+  return { ok: true, data: raw as T };
 }
 
 function buildUrl(path: string, query?: Record<string, string | undefined>): string {
@@ -91,329 +101,297 @@ function buildUrl(path: string, query?: Record<string, string | undefined>): str
 }
 
 export function createHttpClient(baseUrl = ''): HttpClient {
-  const doFetch = async <T,>(url: string, init?: RequestInit): Promise<ApiResult<T>> => {
-    let res: Response;
-    try {
-      res = await fetch(url, {
-        ...init,
-        headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
-      });
-    } catch (e) {
-      return {
-        ok: false,
-        error: { code: ErrorCodes.NETWORK, message: e instanceof Error ? e.message : 'network error' },
-      };
-    }
+  const doFetch = async (url: string, init?: RequestInit): Promise<unknown> => {
+    const res = await fetch(url, {
+      ...init,
+      headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    });
     if (!res.ok) {
-      return {
-        ok: false,
-        error: { code: ErrorCodes.HTTP, message: `HTTP ${res.status}` },
-      };
+      throw Object.assign(new Error(`HTTP ${res.status}`), { code: ErrorCodes.HTTP });
     }
-    try {
-      const data = (await res.json()) as T;
-      return { ok: true, data };
-    } catch (e) {
-      return {
-        ok: false,
-        error: { code: ErrorCodes.BAD_PAYLOAD, message: e instanceof Error ? e.message : 'bad payload' },
-      };
-    }
+    return res.json();
   };
-
   return {
-    get: <T,>(path: string, query?: Record<string, string | undefined>) =>
-      doFetch<T>(buildUrl(`${baseUrl}${path}`, query), { method: 'GET' }),
-    post: <T,>(path: string, body?: unknown) =>
-      doFetch<T>(`${baseUrl}${path}`, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) }),
+    get: (path, query) => doFetch(`${baseUrl}${buildUrl(path, query)}`),
+    post: (path, body) =>
+      doFetch(`${baseUrl}${path}`, { method: 'POST', body: JSON.stringify(body ?? {}) }),
   };
 }
 
-// ---------------------------------------------------------------------------
-// handler：入参校验
-// ---------------------------------------------------------------------------
-
-export function validateQuery(input: ShortageQuery): ApiResult<ShortageQuery> {
-  const out: ShortageQuery = {};
-  if (input.workOrderNo !== undefined) {
-    const v = input.workOrderNo.trim();
-    if (v.length > 64) {
-      return { ok: false, error: { code: ErrorCodes.INVALID_QUERY, message: 'workOrderNo 过长（>64）' } };
-    }
-    if (v) out.workOrderNo = v;
-  }
-  if (input.lineCode !== undefined) {
-    const v = input.lineCode.trim();
-    if (v.length > 32) {
-      return { ok: false, error: { code: ErrorCodes.INVALID_QUERY, message: 'lineCode 过长（>32）' } };
-    }
-    if (v) out.lineCode = v;
-  }
-  if (input.status !== undefined) {
-    const allowed: ShortageStatus[] = ['OPEN', 'ACKED', 'CLOSED'];
-    if (!allowed.includes(input.status)) {
-      return { ok: false, error: { code: ErrorCodes.INVALID_QUERY, message: `status 非法：${String(input.status)}` } };
-    }
-    out.status = input.status;
-  }
-  return { ok: true, data: out };
+function num(v: unknown): number {
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? n : 0;
 }
 
-export function validateAckId(id: string): ApiResult<string> {
-  const v = (id ?? '').trim();
-  if (!v) {
-    return { ok: false, error: { code: ErrorCodes.INVALID_ID, message: 'id 不能为空' } };
-  }
-  if (!/^[A-Za-z0-9_-]{1,64}$/.test(v)) {
-    return { ok: false, error: { code: ErrorCodes.INVALID_ID, message: 'id 格式非法' } };
-  }
-  return { ok: true, data: v };
+function text(v: unknown): string {
+  return v === undefined || v === null ? '' : String(v);
 }
 
-// ---------------------------------------------------------------------------
-// service：业务规则
-// ---------------------------------------------------------------------------
+const STATUS_SET: ReadonlySet<string> = new Set(['open', 'acked', 'closed']);
 
-export function normalizeRow(raw: Partial<ShortageRow> & { id: string }): ShortageRow {
-  const requiredQty = Number(raw.requiredQty ?? 0);
-  const availableQty = Number(raw.availableQty ?? 0);
-  const shortageQty = Number.isFinite(Number(raw.shortageQty))
-    ? Number(raw.shortageQty)
-    : Math.max(0, requiredQty - availableQty);
-  const status: ShortageStatus =
-    raw.status === 'ACKED' || raw.status === 'CLOSED' || raw.status === 'OPEN' ? raw.status : 'OPEN';
+/** 归一化一行；服务端状态是小写 open/acked/closed，大写老数据也兼容 */
+export function normalizeRow(raw: unknown): ShortageRow {
+  const r = (raw ?? {}) as Record<string, unknown>;
+  const rawStatus = String(r['status'] ?? '').toLowerCase();
+  const status: ShortageStatus = STATUS_SET.has(rawStatus) ? (rawStatus as ShortageStatus) : 'open';
+  const requiredQty = num(r['requiredQty']);
+  const availableQty = num(r['availableQty']);
+  const shortageQty = r['shortageQty'] === undefined
+    ? Math.max(0, requiredQty - availableQty)
+    : num(r['shortageQty']);
   return {
-    id: raw.id,
-    workOrderNo: raw.workOrderNo ?? '',
-    lineCode: raw.lineCode ?? '',
-    materialCode: raw.materialCode ?? '',
-    materialName: raw.materialName ?? '',
+    id: text(r['id']) || text(r['materialCode']),
+    materialCode: text(r['materialCode']),
+    materialName: text(r['materialName']),
+    spec: text(r['spec']),
+    grade: text(r['grade']),
     requiredQty,
     availableQty,
     shortageQty,
-    unit: raw.unit ?? '',
+    requiredAt: text(r['requiredAt']),
+    boundOrderNo: text(r['workOrderNo']),
+    demandLineCount: num(r['demandLineCount']),
     status,
-    requiredAt: raw.requiredAt ?? '',
-    updatedAt: raw.updatedAt ?? '',
   };
 }
 
-export function computeSummary(rows: ShortageRow[]): ShortageSummary {
-  let openCount = 0;
-  let ackedCount = 0;
-  let closedCount = 0;
-  let totalShortageQty = 0;
-  for (const r of rows) {
-    if (r.status === 'OPEN') openCount += 1;
-    else if (r.status === 'ACKED') ackedCount += 1;
-    else closedCount += 1;
-    totalShortageQty += r.shortageQty;
-  }
-  return { total: rows.length, openCount, ackedCount, closedCount, totalShortageQty };
+export interface ShortagePage {
+  items: ShortageRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  summary: ShortageSummary;
+  note?: string;
 }
 
-// ---------------------------------------------------------------------------
-// 页面组件
-// ---------------------------------------------------------------------------
+export function parsePage(raw: unknown): ShortagePage {
+  const o = (raw ?? {}) as Record<string, unknown>;
+  if (!Array.isArray(o['items'])) {
+    throw Object.assign(new Error('响应缺少 items'), { code: ErrorCodes.BAD_PAYLOAD });
+  }
+  const items = o['items'].map(normalizeRow);
+  const s = (o['summary'] ?? {}) as Record<string, unknown>;
+  const summary: ShortageSummary = {
+    total: num(s['total']) || items.length,
+    openCount: num(s['openCount']),
+    ackedCount: num(s['ackedCount']),
+    closedCount: num(s['closedCount']),
+    totalShortageQty: num(s['totalShortageQty']),
+    allTimeTotal: s['allTimeTotal'] === undefined ? undefined : num(s['allTimeTotal']),
+    cutoff: typeof s['cutoff'] === 'string' ? s['cutoff'] : undefined,
+  };
+  return {
+    items,
+    total: num(o['total']) || items.length,
+    page: num(o['page']) || 1,
+    pageSize: num(o['pageSize']) || items.length,
+    summary,
+    note: typeof o['note'] === 'string' ? o['note'] : undefined,
+  };
+}
+
+const STATUS_LABEL: Record<ShortageStatus, string> = {
+  open: '待确认',
+  acked: '已确认备料',
+  closed: '已满足',
+};
+
+const STATUS_COLOR: Record<ShortageStatus, string> = {
+  open: '#d93025',
+  acked: '#d48806',
+  closed: '#188038',
+};
 
 export interface ProductionShortageReviewProps {
   client?: HttpClient;
   baseUrl?: string;
 }
 
-const STATUS_LABEL: Record<ShortageStatus, string> = {
-  OPEN: '待处理',
-  ACKED: '已确认',
-  CLOSED: '已关闭',
-};
-
-const STATUS_COLOR: Record<ShortageStatus, string> = {
-  OPEN: '#d4380d',
-  ACKED: '#d48806',
-  CLOSED: '#389e0d',
-};
+// 类名刻意避开 "shortage"：它含子串 tag，会被 concepts.css 的 [class*='tag'] 当成徽章
+// 套上 inline-flex + 奶油底色（实测过一次，整页布局塌掉）
+const PAGE_SIZE = 20;
 
 export function ProductionShortageReview(props: ProductionShortageReviewProps): JSX.Element {
-  const client = useMemo(() => props.client ?? createHttpClient(props.baseUrl ?? ''), [props.client, props.baseUrl]);
+  const client = useMemo(
+    () => props.client ?? createHttpClient(props.baseUrl ?? ''),
+    [props.client, props.baseUrl],
+  );
 
-  const [workOrderNo, setWorkOrderNo] = useState('');
-  const [lineCode, setLineCode] = useState('');
-  const [status, setStatus] = useState<ShortageStatus | ''>('');
-
-  const [rows, setRows] = useState<ShortageRow[]>([]);
+  const [page, setPage] = useState(1);
+  const [includeHistory, setIncludeHistory] = useState(false);
+  const [data, setData] = useState<ShortagePage | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [ackingId, setAckingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState('');
 
   const load = useCallback(async () => {
-    const queryInput: ShortageQuery = {
-      workOrderNo: workOrderNo || undefined,
-      lineCode: lineCode || undefined,
-      status: status || undefined,
-    };
-    const validated = validateQuery(queryInput);
-    if (!validated.ok) {
-      setError(validated.error);
-      return;
-    }
     setLoading(true);
     setError(null);
-    const res = await client.get<{ items: Array<Partial<ShortageRow> & { id: string }> }>(
-      '/api/tnet/production/shortage-review',
-      {
-        workOrderNo: validated.data.workOrderNo,
-        lineCode: validated.data.lineCode,
-        status: validated.data.status,
-      },
-    );
-    setLoading(false);
-    if (!res.ok) {
-      setError(res.error);
-      setRows([]);
-      return;
+    try {
+      const raw = await client.get('/api/tnet/production/shortage-review', {
+        page: String(page),
+        pageSize: String(PAGE_SIZE),
+        includeHistory: includeHistory ? '1' : '',
+      });
+      const res = asResult<unknown>(raw);
+      if (!res.ok) {
+        setError(res.error);
+        setData(null);
+        return;
+      }
+      setData(parsePage(res.data));
+    } catch (e) {
+      const err = e as { code?: string; message?: string };
+      setError({ code: err.code ?? ErrorCodes.NETWORK, message: err.message ?? '加载失败' });
+      setData(null);
+    } finally {
+      setLoading(false);
     }
-    const items = Array.isArray(res.data?.items) ? res.data.items : [];
-    setRows(items.map((it) => normalizeRow(it)));
-  }, [client, workOrderNo, lineCode, status]);
+  }, [client, page, includeHistory]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
   const onAck = useCallback(
-    async (id: string) => {
-      const validated = validateAckId(id);
-      if (!validated.ok) {
-        setError(validated.error);
-        return;
-      }
-      const target = rows.find((r) => r.id === validated.data);
-      if (target && target.status !== 'OPEN') {
+    async (row: ShortageRow) => {
+      if (row.status !== 'open') {
         setError({ code: ErrorCodes.DUPLICATE_ACK, message: '该缺口已确认，无需重复提交' });
         return;
       }
-      setAckingId(validated.data);
+      setAckingId(row.id);
       setError(null);
-      const res = await client.post<{ id: string; status: ShortageStatus }>(
-        `/api/tnet/production/shortage-review/${encodeURIComponent(validated.data)}/ack`,
-        { id: validated.data },
-      );
-      setAckingId(null);
-      if (!res.ok) {
-        setError(res.error);
-        return;
+      setNotice('');
+      try {
+        const raw = await client.post(
+          `/api/tnet/production/shortage-review/${encodeURIComponent(row.id)}/ack`,
+          { note: '' },
+        );
+        const res = asResult<Record<string, unknown>>(raw);
+        if (!res.ok) {
+          setError(res.error);
+          return;
+        }
+        setNotice(`物料 ${row.materialCode} 缺口已确认${res.data?.['replayed'] ? '（幂等重放，未重复写入）' : ''}`);
+        await load();
+      } catch (e) {
+        const err = e as { code?: string; message?: string };
+        setError({ code: err.code ?? ErrorCodes.NETWORK, message: err.message ?? '提交失败' });
+      } finally {
+        setAckingId(null);
       }
-      setRows((prev) =>
-        prev.map((r) => (r.id === validated.data ? { ...r, status: res.data.status ?? 'ACKED' } : r)),
-      );
     },
-    [client, rows],
+    [client, load],
   );
 
-  const summary = useMemo(() => computeSummary(rows), [rows]);
+  const rows = data?.items ?? [];
+  const summary = data?.summary ?? {
+    total: 0,
+    openCount: 0,
+    ackedCount: 0,
+    closedCount: 0,
+    totalShortageQty: 0,
+  };
+  const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / (data?.pageSize || PAGE_SIZE)));
 
   return (
-    <div className="page-production-shortage-review" style={{ padding: 16, fontFamily: 'system-ui, sans-serif' }}>
-      <header style={{ marginBottom: 12 }}>
-        <h2 style={{ margin: 0 }}>生产准备缺口</h2>
-        <div style={{ color: '#888', fontSize: 12 }}>Production Shortage Review · TNET</div>
+    <div className="material-gap-page" data-testid="material-gap-page">
+      <header className="page-header">
+        <h1>生产备料缺口</h1>
+        <p className="page-desc">
+          已批未买的物料需求与可用量的差额：需求取物料需求明细（iState=05 且未采购），
+          可用 = 入库 − 出库。缺口为正的行需要有人确认备料方案后才能开工；确认记录写新台账，不回写老库。
+        </p>
+        <div className="toolbar">
+          <button type="button" onClick={() => void load()} disabled={loading} data-testid="refresh">
+            {loading ? '加载中…' : '刷新'}
+          </button>
+        </div>
       </header>
 
-      <section
-        className="filters"
-        style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}
-      >
-        <input
-          aria-label="工单号"
-          placeholder="工单号"
-          value={workOrderNo}
-          onChange={(e) => setWorkOrderNo(e.target.value)}
-          style={{ padding: '4px 8px' }}
-        />
-        <input
-          aria-label="产线"
-          placeholder="产线编码"
-          value={lineCode}
-          onChange={(e) => setLineCode(e.target.value)}
-          style={{ padding: '4px 8px' }}
-        />
-        <select
-          aria-label="状态"
-          value={status}
-          onChange={(e) => setStatus(e.target.value as ShortageStatus | '')}
-          style={{ padding: '4px 8px' }}
-        >
-          <option value="">全部状态</option>
-          <option value="OPEN">待处理</option>
-          <option value="ACKED">已确认</option>
-          <option value="CLOSED">已关闭</option>
-        </select>
-        <button type="button" onClick={() => void load()} disabled={loading}>
-          {loading ? '查询中…' : '查询'}
-        </button>
-      </section>
-
-      <section className="summary" style={{ display: 'flex', gap: 16, marginBottom: 12, fontSize: 13 }}>
-        <span>总计：{summary.total}</span>
-        <span style={{ color: STATUS_COLOR.OPEN }}>待处理：{summary.openCount}</span>
-        <span style={{ color: STATUS_COLOR.ACKED }}>已确认：{summary.ackedCount}</span>
-        <span style={{ color: STATUS_COLOR.CLOSED }}>已关闭：{summary.closedCount}</span>
-        <span>缺口总量：{summary.totalShortageQty}</span>
+      <section className="summary" data-testid="summary">
+        <span>物料 {summary.total}</span>
+        <span style={{ color: STATUS_COLOR.open }}>待确认 {summary.openCount}</span>
+        <span style={{ color: STATUS_COLOR.acked }}>已确认 {summary.ackedCount}</span>
+        <span style={{ color: STATUS_COLOR.closed }}>已满足 {summary.closedCount}</span>
+        <span>缺口合计 {summary.totalShortageQty.toLocaleString('en-US')}</span>
+        {summary.allTimeTotal !== undefined && summary.allTimeTotal > summary.total ? (
+          <span style={{ color: '#7a8aa3' }}>
+            另有 {summary.allTimeTotal - summary.total} 个物料只有历史需求（窗口外）
+          </span>
+        ) : null}
+        <label style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <input
+            type="checkbox"
+            checked={includeHistory}
+            onChange={(e) => {
+              setIncludeHistory(e.target.checked);
+              setPage(1);
+            }}
+            data-testid="include-history"
+          />
+          含历史需求
+        </label>
       </section>
 
       {error ? (
-        <div role="alert" style={{ color: '#cf1322', marginBottom: 12 }}>
+        <div className="error-banner" role="alert" data-testid="error-banner">
           [{error.code}] {error.message}
         </div>
       ) : null}
+      {notice ? (
+        <div className="notice" data-testid="notice">
+          {notice}
+        </div>
+      ) : null}
 
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+      <table className="material-gap-table" data-testid="shortage-table">
         <thead>
-          <tr style={{ background: '#fafafa', textAlign: 'left' }}>
-            <th style={{ border: '1px solid #eee', padding: 6 }}>工单号</th>
-            <th style={{ border: '1px solid #eee', padding: 6 }}>产线</th>
-            <th style={{ border: '1px solid #eee', padding: 6 }}>物料</th>
-            <th style={{ border: '1px solid #eee', padding: 6 }}>需求</th>
-            <th style={{ border: '1px solid #eee', padding: 6 }}>可用</th>
-            <th style={{ border: '1px solid #eee', padding: 6 }}>缺口</th>
-            <th style={{ border: '1px solid #eee', padding: 6 }}>需求时间</th>
-            <th style={{ border: '1px solid #eee', padding: 6 }}>状态</th>
-            <th style={{ border: '1px solid #eee', padding: 6 }}>操作</th>
+          <tr>
+            <th>物料编码</th>
+            <th>物料名称</th>
+            <th>规格</th>
+            <th>牌号</th>
+            <th className="number">需求量</th>
+            <th className="number">可用量</th>
+            <th className="number">缺口</th>
+            <th>需求日期</th>
+            <th>关联订单</th>
+            <th className="number">需求行数</th>
+            <th>状态</th>
+            <th>操作</th>
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={9} style={{ border: '1px solid #eee', padding: 12, textAlign: 'center', color: '#999' }}>
-                {loading ? '加载中…' : '暂无缺口数据'}
+              <td colSpan={12} data-testid="empty-row">
+                {loading ? '加载中…' : '暂无缺口'}
               </td>
             </tr>
           ) : (
             rows.map((r) => (
-              <tr key={r.id}>
-                <td style={{ border: '1px solid #eee', padding: 6 }}>{r.workOrderNo}</td>
-                <td style={{ border: '1px solid #eee', padding: 6 }}>{r.lineCode}</td>
-                <td style={{ border: '1px solid #eee', padding: 6 }}>
-                  {r.materialCode} {r.materialName}
+              <tr key={r.id} data-testid={`row-${r.id}`}>
+                <td>{r.materialCode || '—'}</td>
+                <td>{r.materialName || '—'}</td>
+                <td>{r.spec || '—'}</td>
+                <td>{r.grade || '—'}</td>
+                <td className="number">{r.requiredQty}</td>
+                <td className="number">{r.availableQty}</td>
+                <td className="number" style={{ color: STATUS_COLOR.open }}>
+                  {r.shortageQty}
                 </td>
-                <td style={{ border: '1px solid #eee', padding: 6 }}>
-                  {r.requiredQty} {r.unit}
-                </td>
-                <td style={{ border: '1px solid #eee', padding: 6 }}>
-                  {r.availableQty} {r.unit}
-                </td>
-                <td style={{ border: '1px solid #eee', padding: 6, color: STATUS_COLOR.OPEN }}>
-                  {r.shortageQty} {r.unit}
-                </td>
-                <td style={{ border: '1px solid #eee', padding: 6 }}>{r.requiredAt}</td>
-                <td style={{ border: '1px solid #eee', padding: 6, color: STATUS_COLOR[r.status] }}>
-                  {STATUS_LABEL[r.status]}
-                </td>
-                <td style={{ border: '1px solid #eee', padding: 6 }}>
+                <td>{r.requiredAt || '—'}</td>
+                <td>{r.boundOrderNo || '—'}</td>
+                <td className="number">{r.demandLineCount || '—'}</td>
+                <td style={{ color: STATUS_COLOR[r.status] }}>{STATUS_LABEL[r.status]}</td>
+                <td>
                   <button
                     type="button"
-                    disabled={r.status !== 'OPEN' || ackingId === r.id}
-                    onClick={() => void onAck(r.id)}
+                    disabled={r.status !== 'open' || ackingId === r.id}
+                    onClick={() => void onAck(r)}
+                    data-testid={`ack-${r.id}`}
                   >
                     {ackingId === r.id ? '提交中…' : '确认缺口'}
                   </button>
@@ -423,6 +401,28 @@ export function ProductionShortageReview(props: ProductionShortageReviewProps): 
           )}
         </tbody>
       </table>
+
+      <footer className="pager">
+        <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+          上一页
+        </button>
+        <span>
+          第 {page} / {totalPages} 页，共 {data?.total ?? 0} 个物料
+        </span>
+        <button
+          type="button"
+          disabled={page >= totalPages || loading}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          下一页
+        </button>
+      </footer>
+
+      {data?.note ? (
+        <p className="page-note" data-testid="note">
+          口径：{data.note}
+        </p>
+      ) : null}
     </div>
   );
 }

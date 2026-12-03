@@ -1,135 +1,114 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  computeSummary,
-  createHttpClient,
   ErrorCodes,
+  createHttpClient,
   normalizeRow,
-  validateAckId,
-  validateQuery,
+  parsePage,
   type HttpClient,
-  type ShortageRow,
 } from './productionShortageReview.js';
 
-function makeRow(over: Partial<ShortageRow> & { id: string }): ShortageRow {
-  return normalizeRow(over);
-}
+/** 服务端 production/shortage-review 的真实行（状态小写，规格/牌号/需求日期都已带上） */
+const serverRow = {
+  id: '050831',
+  workOrderNo: '2026110199',
+  lineCode: '',
+  materialCode: '050831',
+  materialName: '',
+  spec: 'φ180*150',
+  grade: '6063-T5',
+  requiredAt: '2026-11-20',
+  requiredQty: 120,
+  availableQty: 0,
+  shortageQty: 120,
+  status: 'open',
+};
 
-describe('validateQuery', () => {
-  it('正常路径：合法查询参数被 trim 并保留', () => {
-    const res = validateQuery({ workOrderNo: ' WO-001 ', lineCode: ' L1 ', status: 'OPEN' });
-    expect(res.ok).toBe(true);
-    if (res.ok) {
-      expect(res.data).toEqual({ workOrderNo: 'WO-001', lineCode: 'L1', status: 'OPEN' });
+describe('normalizeRow', () => {
+  it('正常路径：小写状态被识别为 open，不会全变待确认', () => {
+    const row = normalizeRow(serverRow);
+    expect(row.status).toBe('open');
+    expect(row.materialCode).toBe('050831');
+    expect(row.spec).toBe('φ180*150');
+    expect(row.grade).toBe('6063-T5');
+    expect(row.requiredAt).toBe('2026-11-20');
+    expect(row.boundOrderNo).toBe('2026110199');
+  });
+
+  it('状态 acked / closed 正确识别', () => {
+    expect(normalizeRow({ ...serverRow, status: 'acked' }).status).toBe('acked');
+    expect(normalizeRow({ ...serverRow, status: 'closed' }).status).toBe('closed');
+  });
+
+  it('大写老数据也兼容', () => {
+    expect(normalizeRow({ ...serverRow, status: 'ACKED' }).status).toBe('acked');
+  });
+
+  it('未知状态退回 open（宁可提示待确认，不假装已处理）', () => {
+    expect(normalizeRow({ ...serverRow, status: 'weird' }).status).toBe('open');
+    expect(normalizeRow({ ...serverRow, status: undefined }).status).toBe('open');
+  });
+
+  it('缺 shortageQty 时按 需求−可用 计算，负值不收', () => {
+    const r = normalizeRow({ ...serverRow, shortageQty: undefined, requiredQty: 10, availableQty: 3 });
+    expect(r.shortageQty).toBe(7);
+    const neg = normalizeRow({ ...serverRow, shortageQty: undefined, requiredQty: 3, availableQty: 10 });
+    expect(neg.shortageQty).toBe(0);
+  });
+});
+
+describe('parsePage', () => {
+  const payload = {
+    items: [serverRow],
+    total: 2599,
+    page: 1,
+    pageSize: 20,
+    summary: { total: 2599, openCount: 2590, ackedCount: 9, closedCount: 0, totalShortageQty: 12345.6 },
+    note: '可用量 = 入库 - 出库',
+  };
+
+  it('正常路径：用服务端 summary（全量口径），不按当前页重算', () => {
+    const page = parsePage(payload);
+    expect(page.items).toHaveLength(1);
+    expect(page.total).toBe(2599);
+    expect(page.summary.openCount).toBe(2590);
+    expect(page.summary.totalShortageQty).toBe(12345.6);
+    expect(page.note).toContain('入库');
+  });
+
+  it('参数非法：缺 items 抛 BAD_PAYLOAD', () => {
+    try {
+      parsePage({ total: 0 });
+      throw new Error('should not reach');
+    } catch (e) {
+      expect((e as { code?: string }).code).toBe(ErrorCodes.BAD_PAYLOAD);
+    }
+  });
+});
+
+describe('createHttpClient', () => {
+  it('把裸 JSON 交给调用方（由 asResult 统一成信封语义）', async () => {
+    const fake = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ items: [] }) });
+    const original = globalThis.fetch;
+    globalThis.fetch = fake as unknown as typeof fetch;
+    try {
+      const client: HttpClient = createHttpClient('');
+      const raw = await client.get('/api/tnet/production/shortage-review', { page: '1' });
+      expect(raw).toEqual({ items: [] });
+      expect(String(fake.mock.calls[0]?.[0])).toContain('page=1');
+    } finally {
+      globalThis.fetch = original;
     }
   });
 
-  it('参数非法：status 不在枚举内返回错误码', () => {
-    const res = validateQuery({ status: 'BAD' as unknown as 'OPEN' });
-    expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error.code).toBe(ErrorCodes.INVALID_QUERY);
-  });
-
-  it('参数非法：workOrderNo 超长返回错误码', () => {
-    const res = validateQuery({ workOrderNo: 'x'.repeat(65) });
-    expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error.code).toBe(ErrorCodes.INVALID_QUERY);
-  });
-
-  it('重复提交：空字符串字段被忽略，不产生重复键', () => {
-    const res = validateQuery({ workOrderNo: '   ', lineCode: '' });
-    expect(res.ok).toBe(true);
-    if (res.ok) expect(res.data).toEqual({});
-  });
-});
-
-describe('validateAckId', () => {
-  it('正常路径：合法 id 通过', () => {
-    const res = validateAckId('SR-1001');
-    expect(res.ok).toBe(true);
-    if (res.ok) expect(res.data).toBe('SR-1001');
-  });
-
-  it('参数非法：空 id 返回错误码', () => {
-    const res = validateAckId('   ');
-    expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error.code).toBe(ErrorCodes.INVALID_ID);
-  });
-
-  it('参数非法：含非法字符的 id 返回错误码', () => {
-    const res = validateAckId('SR/1001?x=1');
-    expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error.code).toBe(ErrorCodes.INVALID_ID);
-  });
-});
-
-describe('normalizeRow / computeSummary', () => {
-  it('正常路径：缺口量按需求-可用推导', () => {
-    const row = makeRow({ id: 'a', requiredQty: 10, availableQty: 4 });
-    expect(row.shortageQty).toBe(6);
-    expect(row.status).toBe('OPEN');
-  });
-
-  it('参数非法：未知状态回落为 OPEN', () => {
-    const row = makeRow({ id: 'b', status: 'UNKNOWN' as unknown as 'OPEN' });
-    expect(row.status).toBe('OPEN');
-  });
-
-  it('重复提交：汇总统计按状态计数且缺口量累加', () => {
-    const rows = [
-      makeRow({ id: '1', requiredQty: 5, availableQty: 1, status: 'OPEN' }),
-      makeRow({ id: '2', requiredQty: 5, availableQty: 5, status: 'ACKED' }),
-      makeRow({ id: '3', requiredQty: 3, availableQty: 0, status: 'CLOSED' }),
-    ];
-    const s = computeSummary(rows);
-    expect(s.total).toBe(3);
-    expect(s.openCount).toBe(1);
-    expect(s.ackedCount).toBe(1);
-    expect(s.closedCount).toBe(1);
-    expect(s.totalShortageQty).toBe(4 + 0 + 3);
-  });
-});
-
-describe('createHttpClient（真实 HTTP 语义，不 mock 业务）', () => {
-  it('正常路径：GET 拼接查询串并解析 JSON', async () => {
-    const fetchMock = vi.fn(async (url: string) => {
-      expect(url).toBe('/api/tnet/production/shortage-review?workOrderNo=WO-1&status=OPEN');
-      return new Response(JSON.stringify({ items: [{ id: 'x', requiredQty: 2, availableQty: 0 }] }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    });
-    vi.stubGlobal('fetch', fetchMock);
-    const client: HttpClient = createHttpClient('');
-    const res = await client.get<{ items: Array<{ id: string }> }>('/api/tnet/production/shortage-review', {
-      workOrderNo: 'WO-1',
-      status: 'OPEN',
-      lineCode: undefined,
-    });
-    expect(res.ok).toBe(true);
-    if (res.ok) expect(res.data.items[0]?.id).toBe('x');
-    vi.unstubAllGlobals();
-  });
-
-  it('参数非法：HTTP 非 2xx 返回 E_HTTP', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('nope', { status: 500 })));
-    const client = createHttpClient('');
-    const res = await client.post('/api/tnet/production/shortage-review/x/ack', { id: 'x' });
-    expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error.code).toBe(ErrorCodes.HTTP);
-    vi.unstubAllGlobals();
-  });
-
-  it('重复提交：网络异常返回 E_NETWORK 且不抛异常', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => {
-        throw new Error('boom');
-      }),
-    );
-    const client = createHttpClient('');
-    const res = await client.post('/api/tnet/production/shortage-review/x/ack', { id: 'x' });
-    expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error.code).toBe(ErrorCodes.NETWORK);
-    vi.unstubAllGlobals();
+  it('HTTP 失败抛带 code 的错误', async () => {
+    const fake = vi.fn().mockResolvedValue({ ok: false, status: 500 });
+    const original = globalThis.fetch;
+    globalThis.fetch = fake as unknown as typeof fetch;
+    try {
+      const client = createHttpClient('');
+      await expect(client.get('/x')).rejects.toMatchObject({ code: ErrorCodes.HTTP });
+    } finally {
+      globalThis.fetch = original;
+    }
   });
 });
