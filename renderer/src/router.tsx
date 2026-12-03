@@ -35,6 +35,7 @@ import { AluminiumPricePage, createHttpAluminiumPriceApi } from './pages/d/alumi
 import { OutputHistory, createHttpOutputHistoryApi } from './pages/d/outputHistory/outputHistory.js';
 import { ProductionShortageReview } from './pages/w/productionShortageReview/productionShortageReview.js';
 import { TaskPreparationPage } from './pages/d/taskPreparation/taskPreparation.js';
+import { ActualObservationPage } from './pages/d/actualObservation/actualObservation.js';
 import { InvoicingPage } from './pages/d/invoicing/invoicing.js';
 import { FundPlanPreview } from './pages/w/fundPlanPreview/fundPlanPreview.js';
 
@@ -327,6 +328,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="税票登记与期间审核">
         <InvoicingPage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/production/actual-observation',
+    title: '现场观察与班次交接',
+    render: () => (
+      <PageShell title="现场观察与班次交接">
+        <ActualObservationPage />
       </PageShell>
     ),
   },

@@ -295,9 +295,33 @@ const initialForm: FormState = {
   handoverNote: '',
 };
 
-export const ActualObservationPage: React.FC<ActualObservationPageProps> = ({ handler }) => {
+/**
+ * 产出观察（GET /api/tnet/actual-observation，643 行）
+ *
+ * 与「巡场观察记录」不是一回事：这是报工汇总出来的「产品 × 工序 实际产出」，
+ * 用来对照巡场记录看现场到底产了多少。老库没有巡场记录表，所以这一块才是本页的活数据。
+ */
+export interface OutputObservationRow {
+  id: string;
+  productCode: string;
+  processCode: string;
+  observedKg: number;
+  observedPcs: number;
+  recordCount: number;
+  observedAt: string;
+}
+
+const OUTPUT_OBSERVATION_API = '/api/tnet/actual-observation';
+
+export function ActualObservationPage(props: ActualObservationPageProps): JSX.Element {
+  return <ActualObservationInner {...props} />;
+}
+
+const ActualObservationInner: React.FC<ActualObservationPageProps> = ({ handler }) => {
   const h = useMemo<ObservationHandler>(() => handler ?? defaultHandler(), [handler]);
   const [items, setItems] = useState<ObservationItem[]>([]);
+  const [outputs, setOutputs] = useState<OutputObservationRow[]>([]);
+  const [outputsError, setOutputsError] = useState('');
   const [form, setForm] = useState<FormState>(initialForm);
   const [requestId, setRequestId] = useState<string>(() => newRequestId());
   const [error, setError] = useState<string>('');
@@ -347,11 +371,32 @@ export const ActualObservationPage: React.FC<ActualObservationPageProps> = ({ ha
     [form, h, refresh, requestId],
   );
 
+  React.useEffect(() => {
+    let alive = true;
+    fetch(OUTPUT_OBSERVATION_API, { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((b: { items?: OutputObservationRow[] }) => {
+        if (!alive) return;
+        setOutputs(Array.isArray(b.items) ? b.items : []);
+      })
+      .catch((e: Error) => {
+        if (alive) setOutputsError(e.message);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   return (
     <div className="page-actual-observation" data-testid="page-actual-observation">
       <header className="page-header">
         <h1>现场观察与班次交接</h1>
-        <button type="button" onClick={() => void refresh()} disabled={loading}>
+        <button
+          type="button"
+          onClick={() => void refresh()}
+          disabled={loading}
+          style={{ width: 'auto', alignSelf: 'flex-start' }}
+        >
           {loading ? '刷新中…' : '刷新'}
         </button>
       </header>
@@ -361,6 +406,49 @@ export const ActualObservationPage: React.FC<ActualObservationPageProps> = ({ ha
           {error}
         </div>
       ) : null}
+
+      <section className="observation-outputs">
+        <h2>按产品×工序的累计产出</h2>
+        <p className="page-desc" style={{ marginBottom: 8 }}>
+          来自报工汇总（produceFinishDetails）：同一产品同一工序的<strong>全历史累计</strong>产出重量与支数，
+          最后一列是该组合最近一次完工日期（不是当日产量）。
+        </p>
+        {outputsError ? (
+          <p className="page-error" role="alert">
+            {outputsError}
+          </p>
+        ) : outputs.length === 0 ? (
+          <p data-testid="outputs-empty">暂无产出观察</p>
+        ) : (
+          <table data-testid="outputs-table">
+            <thead>
+              <tr>
+                <th>产品编码</th>
+                <th>工序</th>
+                <th className="number">累计产出(kg)</th>
+                <th className="number">累计支数</th>
+                <th className="number">报工条数</th>
+                <th>最近完工</th>
+              </tr>
+            </thead>
+            <tbody>
+              {outputs.slice(0, 20).map((o) => (
+                <tr key={o.id}>
+                  <td>{o.productCode || '—'}</td>
+                  <td>{o.processCode || '—'}</td>
+                  <td className="number">{o.observedKg}</td>
+                  <td className="number">{o.observedPcs}</td>
+                  <td className="number">{o.recordCount}</td>
+                  <td>{String(o.observedAt).slice(0, 10) || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {outputs.length > 20 ? (
+          <p className="page-note">共 {outputs.length} 组产品×工序，仅显示前 20 组</p>
+        ) : null}
+      </section>
 
       <section className="observation-form">
         <h2>新增观察记录</h2>
@@ -438,7 +526,9 @@ export const ActualObservationPage: React.FC<ActualObservationPageProps> = ({ ha
       <section className="observation-list">
         <h2>观察记录</h2>
         {items.length === 0 ? (
-          <p data-testid="empty-hint">暂无记录</p>
+          <p data-testid="empty-hint">
+            暂无巡场记录（老库没有巡场表，这是新台账；上方表单录入后即出现）
+          </p>
         ) : (
           <table>
             <thead>
