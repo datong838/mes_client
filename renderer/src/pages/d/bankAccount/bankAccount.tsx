@@ -115,6 +115,13 @@ export const PAY_USE_LABEL: Record<PayUse, string> = {
   BOTH: '收付两用',
 };
 
+/** 服务端回的老状态原值（active/disabled…）→ 中文；认不出的仍按原值展示 */
+export const RAW_STATUS_LABEL: Record<string, string> = {
+  active: '启用',
+  disabled: '停用',
+  closed: '停用',
+};
+
 export const STATUS_LABEL: Record<BankAccountStatus, string> = {
   PENDING: '待验证',
   VERIFIED: '已验证',
@@ -286,8 +293,13 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
                 <td>{maskAccountNo(item.accountNo)}</td>
                 <td>{item.bankName}</td>
                 <td>{item.branchName}</td>
-                <td>{PAY_USE_LABEL[item.payUse]}</td>
-                <td>{STATUS_LABEL[item.status]}</td>
+                <td>{PAY_USE_LABEL[item.payUse] ?? (item.payUse ? String(item.payUse) : '—')}</td>
+                {/* 服务端回的是老系统状态原值（active 等），不在新枚举里就按原值显示，不吞成空白 */}
+                <td>
+                  {STATUS_LABEL[item.status as BankAccountStatus]
+                    ?? RAW_STATUS_LABEL[String(item.status)]?.replace('启用', '启用')
+                    ?? (item.status ? String(item.status) : '—')}
+                </td>
                 <td>
                   {item.status === 'PENDING' ? (
                     <button type="button" onClick={() => void onActivate(item.id)}>

@@ -38,3 +38,37 @@
   letter-spacing: -0.3px;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---- 无类名的裸表单（银行账户、任务派发等页面） ----
+ * 这些页面直接 <form> 不带 class，被通用规则收成 150px 单列，挤在左下角。
+ * 统一成「一列、宽度撑满到 760px、字段占满一行」。 */
+.app-content form:not([class]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 760px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.app-content form:not([class]) label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  width: 100%;
+}
+
+.app-content form:not([class]) input,
+.app-content form:not([class]) select,
+.app-content form:not([class]) textarea {
+  width: 100%;
+  min-width: 0;
+}
+
+.app-content form:not([class]) button {
+  justify-self: start;
+  min-width: 120px;
+}

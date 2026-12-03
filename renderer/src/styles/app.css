@@ -220,35 +220,55 @@ button.secondary:hover:not(:disabled) {
   box-shadow: var(--shadow-card);
 }
 
+/* 表格：数值口径取自视觉稿 styles.css（th 底色 #f5f8fd / 单元格 14px 10px / 右侧分隔线），
+ * 只额外保留「表头吸顶」——真实列表 20 行以上，滚动时不吸顶会看不清列名。 */
 table {
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 12.5px;
+  border-collapse: collapse;
+  font-size: 12px;
   white-space: nowrap;
   text-align: left;
+  font-variant-numeric: tabular-nums;
 }
 
 table thead th {
   position: sticky;
   top: 0;
   z-index: 2;
-  padding: 8px 12px;
+  height: 44px;
+  padding: 0 10px;
   font-size: 12px;
-  font-weight: 600;
-  color: #4a5c7c;
-  background: var(--blue-soft);
+  font-weight: 550;
+  color: #617392;
+  background: #f5f8fd;
+  border-top: 1px solid var(--line);
+  border-right: 1px solid #e9eef7;
   border-bottom: 1px solid var(--line);
 }
 
+table thead th:last-child {
+  border-right: 0;
+}
+
 table tbody td {
-  padding: 7px 12px;
-  color: #22314f;
-  border-bottom: 1px solid #eef2f9;
+  padding: 12px 10px;
+  line-height: 1.8;
+  color: #27395a;
+  border-top: 1px solid var(--line);
+  border-right: 1px solid #e9eef7;
+}
+
+table tbody td:last-child {
+  border-right: 0;
+}
+
+table th:first-child,
+table td:first-child {
+  padding-left: 16px;
 }
 
 table tbody tr:last-child td {
-  border-bottom: none;
+  border-bottom: 1px solid var(--line);
 }
 
 table tbody tr:hover td {
