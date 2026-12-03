@@ -87,11 +87,21 @@ export function buildSubmissionKey(input: {
 }
 
 export interface QuantityUnitReviewPageProps {
-  api: QuantityUnitReviewApi;
+  api?: QuantityUnitReviewApi;
+  client?: unknown;
+  http?: unknown;
+  baseUrl?: string;
 }
 
 export function QuantityUnitReviewPage(props: QuantityUnitReviewPageProps): JSX.Element {
-  const { api } = props;
+  // 路由层注入的是 get/post 客户端；只有业务 api 不存在时才自己用适配器包一层，
+  // 否则 api.list 不存在 → 页面永远空且报 "api.list is not a function"。
+  const api = React.useMemo<QuantityUnitReviewApi>(() => {
+    if (props.api && typeof props.api.list === 'function') {
+      return props.api;
+    }
+    return createHttpQuantityUnitReviewApi({ baseUrl: props.baseUrl ?? '' });
+  }, [props.api, props.baseUrl]);
   const [items, setItems] = useState<QuantityUnitReviewItem[]>([]);
   const [materialCode, setMaterialCode] = useState<string>('');
   const [perBoxCount, setPerBoxCount] = useState<string>('');
@@ -309,7 +319,12 @@ export function createHttpQuantityUnitReviewApi(
   }
 
   const toItem = (r: Record<string, unknown>): QuantityUnitReviewItem => {
-    const decision = r.decision == null ? null : String(r.decision);
+    // 服务端把审核结论放在 item.review 子对象里（review: null 表示未审），
+    // 提交接口则直接返回扁平字段；两种都认，避免「审过了仍显示未审」。
+    const rev = (r.review && typeof r.review === 'object' ? r.review : {}) as Record<string, unknown>;
+    const raw = r.decision ?? rev.decision;
+    const decision = raw == null ? null : String(raw);
+    const reviewedAt = r.reviewedAt ?? rev.reviewedAt ?? rev.createdAt;
     return {
       id: String(r.id ?? r.materialCode ?? ''),
       materialCode: String(r.materialCode ?? r.id ?? ''),
@@ -318,7 +333,7 @@ export function createHttpQuantityUnitReviewApi(
       missingUnits: Array.isArray(r.missingUnits) ? r.missingUnits.map(String) : [],
       decision: decision === 'approve' || decision === 'reject' ? decision : null,
       reviewed: Boolean(r.reviewed) || decision !== null,
-      updatedAt: r.reviewedAt == null ? null : String(r.reviewedAt),
+      updatedAt: reviewedAt == null ? null : String(reviewedAt),
     };
   };
 

@@ -1,150 +1,167 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   ApiError,
   createArrivalDifferenceService,
-  validateBatchNo,
+  validateQuery,
   validateResolvePayload,
   type ArrivalDifferenceRow,
+  type DifferencePage,
   type HttpClientLike,
-  type ResolveDifferenceResult,
 } from './purchaseArrivalDifferenceWorkspace.js';
 
-function createMockHttp(overrides?: Partial<HttpClientLike>): HttpClientLike {
-  return {
-    get: vi.fn(async () => ({ items: [] as ArrivalDifferenceRow[] })),
-    post: vi.fn(async () => ({ diffId: 'D1', status: 'RESOLVED', resolvedAt: '2024-01-01T00:00:00Z' })),
-    ...overrides,
-  } as unknown as HttpClientLike;
-}
+/** 服务端 purchase/arrival-difference 的真实返回样本（字段名逐一对照过） */
+const sampleRow: ArrivalDifferenceRow = {
+  diffId: 'CG2026110101-1',
+  batchNo: '6063-T5',
+  purchaseOrderNo: 'CG2026110101',
+  materialCode: 'XD-01-0367',
+  materialName: 'φ180*150',
+  unit: 'KG',
+  expectedQty: 1000,
+  arrivedQty: 1120,
+  differenceQty: 120,
+  differenceRate: 12,
+  supplierCode: '03',
+  status: 'OVER',
+  resolution: null,
+};
 
-describe('validateBatchNo', () => {
-  it('正常路径：合法批次号通过校验', () => {
-    expect(validateBatchNo('BATCH_2024-01')).toEqual({ ok: true });
+const samplePage: DifferencePage = {
+  items: [sampleRow],
+  total: 1,
+  page: 1,
+  pageSize: 20,
+};
+
+describe('validateQuery', () => {
+  it('正常路径：默认 ALL + 第 1 页 20 条', () => {
+    expect(validateQuery({}).ok).toBe(true);
   });
 
-  it('参数非法：空批次号被拒绝', () => {
-    const r = validateBatchNo('   ');
+  it('参数非法：状态不在 ALL/OVER/SHORT/RESOLVED 内被拒', () => {
+    const r = validateQuery({ status: 'PENDING' as never });
     expect(r.ok).toBe(false);
-    expect(r.code).toBe('INVALID_BATCH_NO');
+    expect(r.code).toBe('INVALID_STATUS');
   });
 
-  it('参数非法：含非法字符被拒绝', () => {
-    const r = validateBatchNo('批次#01');
-    expect(r.ok).toBe(false);
-    expect(r.code).toBe('INVALID_BATCH_NO');
+  it('参数非法：page/pageSize 越界被拒', () => {
+    expect(validateQuery({ page: 0 }).code).toBe('INVALID_PAGE');
+    expect(validateQuery({ pageSize: 500 }).code).toBe('INVALID_PAGE_SIZE');
   });
 });
 
 describe('validateResolvePayload', () => {
-  it('正常路径：合法载荷通过', () => {
-    expect(
-      validateResolvePayload({ diffId: 'D1', batchNo: 'B1', resolution: 'ACCEPT' }),
-    ).toEqual({ ok: true });
+  it('正常路径：accept/return/replenish/writeoff 均通过', () => {
+    for (const resolution of ['accept', 'return', 'replenish', 'writeoff'] as const) {
+      expect(validateResolvePayload({ diffId: 'X-1', resolution }).ok).toBe(true);
+    }
   });
 
   it('参数非法：缺少 diffId', () => {
-    const r = validateResolvePayload({ diffId: '', batchNo: 'B1', resolution: 'ACCEPT' });
-    expect(r.ok).toBe(false);
-    expect(r.code).toBe('INVALID_DIFF_ID');
+    expect(validateResolvePayload({ diffId: '  ', resolution: 'accept' }).code).toBe(
+      'INVALID_DIFF_ID',
+    );
   });
 
-  it('参数非法：非法 resolution', () => {
-    const r = validateResolvePayload({
-      diffId: 'D1',
-      batchNo: 'B1',
-      resolution: 'UNKNOWN' as unknown as 'ACCEPT',
-    });
-    expect(r.ok).toBe(false);
-    expect(r.code).toBe('INVALID_RESOLUTION');
+  it('参数非法：大写 ACCEPT/REJECT/PARTIAL 不再被接受（服务端只认小写四值）', () => {
+    expect(validateResolvePayload({ diffId: 'X-1', resolution: 'ACCEPT' as never }).code).toBe(
+      'INVALID_RESOLUTION',
+    );
+    expect(validateResolvePayload({ diffId: 'X-1', resolution: 'REJECT' as never }).code).toBe(
+      'INVALID_RESOLUTION',
+    );
+  });
+
+  it('参数非法：备注超 500 字被拒', () => {
+    expect(
+      validateResolvePayload({ diffId: 'X-1', resolution: 'accept', remark: 'x'.repeat(501) }).code,
+    ).toBe('INVALID_REMARK');
   });
 });
 
 describe('createArrivalDifferenceService.fetchDifferences', () => {
-  it('正常路径：返回差异列表', async () => {
-    const rows: ArrivalDifferenceRow[] = [
-      {
-        diffId: 'D1',
-        batchNo: 'B1',
-        purchaseOrderNo: 'PO1',
-        materialCode: 'M1',
-        materialName: '螺丝',
-        unit: '个',
-        expectedQty: 100,
-        arrivedQty: 98,
-        differenceQty: -2,
-        status: 'PENDING',
-      },
-    ];
-    const http = createMockHttp({ get: vi.fn(async () => ({ items: rows })) } as unknown as Parameters<typeof createMockHttp>[0]);
+  it('正常路径：把状态/关键字/分页透传给真接口', async () => {
+    const get = vi.fn().mockResolvedValue(samplePage);
+    const http: HttpClientLike = { get, post: vi.fn() };
     const service = createArrivalDifferenceService(http);
-    const result = await service.fetchDifferences('B1');
-    expect(result).toHaveLength(1);
-    expect(result[0]?.diffId).toBe('D1');
-    expect(http.get).toHaveBeenCalledWith('/api/tnet/purchase/arrival-difference', { batchNo: 'B1' });
+    const result = await service.fetchDifferences({
+      status: 'OVER',
+      keyword: 'CG2026',
+      page: 2,
+      pageSize: 50,
+    });
+    expect(result.total).toBe(1);
+    expect(result.items[0]?.status).toBe('OVER');
+    expect(get).toHaveBeenCalledWith('/api/tnet/purchase/arrival-difference', {
+      status: 'OVER',
+      keyword: 'CG2026',
+      page: '2',
+      pageSize: '50',
+    });
   });
 
-  it('参数非法：空批次号抛 ApiError 且不发起请求', async () => {
-    const http = createMockHttp();
-    const service = createArrivalDifferenceService(http);
-    await expect(service.fetchDifferences('')).rejects.toBeInstanceOf(ApiError);
-    expect(http.get).not.toHaveBeenCalled();
+  it('默认不传状态时按 ALL 查询（不再要求先输批次号）', async () => {
+    const get = vi.fn().mockResolvedValue(samplePage);
+    const service = createArrivalDifferenceService({ get, post: vi.fn() });
+    await service.fetchDifferences({});
+    expect(get).toHaveBeenCalledWith('/api/tnet/purchase/arrival-difference', {
+      status: 'ALL',
+      keyword: '',
+      page: '1',
+      pageSize: '20',
+    });
   });
 
-  it('重复提交/幂等：相同批次号重复查询结果一致', async () => {
-    const http = createMockHttp({ get: vi.fn(async () => ({ items: [] })) } as unknown as Parameters<typeof createMockHttp>[0]);
-    const service = createArrivalDifferenceService(http);
-    const a = await service.fetchDifferences('B1');
-    const b = await service.fetchDifferences('B1');
-    expect(a).toEqual(b);
-    expect(http.get).toHaveBeenCalledTimes(2);
+  it('参数非法：状态非法时抛 ApiError 且不发请求', async () => {
+    const get = vi.fn();
+    const service = createArrivalDifferenceService({ get, post: vi.fn() });
+    await expect(service.fetchDifferences({ status: 'X' as never })).rejects.toBeInstanceOf(
+      ApiError,
+    );
+    expect(get).not.toHaveBeenCalled();
   });
 });
 
 describe('createArrivalDifferenceService.resolveDifference', () => {
-  it('正常路径：提交处理结论成功', async () => {
-    const result: ResolveDifferenceResult = {
-      diffId: 'D1',
-      status: 'RESOLVED',
-      resolvedAt: '2024-01-01T00:00:00Z',
-    } as unknown as ResolveDifferenceResult;
-    const http = createMockHttp({ post: vi.fn(async () => result) } as unknown as Parameters<typeof createMockHttp>[0]);
-    const service = createArrivalDifferenceService(http);
-    const r = await service.resolveDifference({ diffId: 'D1', batchNo: 'B1', resolution: 'ACCEPT' });
-    expect(r.status).toBe('RESOLVED');
-    expect(http.post).toHaveBeenCalledWith('/api/tnet/purchase/arrival-difference/resolve', {
-      diffId: 'D1',
-      batchNo: 'B1',
-      resolution: 'ACCEPT',
+  it('正常路径：提交小写 resolution 并返回处理结果', async () => {
+    const post = vi.fn().mockResolvedValue({
+      diffId: sampleRow.diffId,
+      resolution: 'accept',
+      status: 'resolved',
+      resolvedAt: '2026-12-03T12:00:00.000Z',
+    });
+    const service = createArrivalDifferenceService({ get: vi.fn(), post });
+    const r = await service.resolveDifference({ diffId: sampleRow.diffId, resolution: 'accept' });
+    expect(r.status).toBe('resolved');
+    expect(post).toHaveBeenCalledWith('/api/tnet/purchase/arrival-difference/resolve', {
+      diffId: sampleRow.diffId,
+      resolution: 'accept',
       remark: '',
     });
   });
 
-  it('参数非法：非法 resolution 抛 ApiError 且不发起请求', async () => {
-    const http = createMockHttp();
-    const service = createArrivalDifferenceService(http);
+  it('参数非法：非法结论抛 ApiError 且不写库', async () => {
+    const post = vi.fn();
+    const service = createArrivalDifferenceService({ get: vi.fn(), post });
     await expect(
-      service.resolveDifference({
-        diffId: 'D1',
-        batchNo: 'B1',
-        resolution: 'BAD' as unknown as 'ACCEPT',
-      }),
+      service.resolveDifference({ diffId: 'X-1', resolution: 'REJECT' as never }),
     ).rejects.toBeInstanceOf(ApiError);
-    expect(http.post).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
   });
 
-  it('重复提交（幂等）：同一 diffId 重复提交返回一致结果', async () => {
-    const result: ResolveDifferenceResult = {
-      diffId: 'D1',
-      status: 'RESOLVED',
-      resolvedAt: '2024-01-01T00:00:00Z',
-    } as unknown as ResolveDifferenceResult;
-    const post = vi.fn(async () => result);
-    const http = createMockHttp({ post } as unknown as Parameters<typeof createMockHttp>[0]);
-    const service = createArrivalDifferenceService(http);
-    const payload = { diffId: 'D1', batchNo: 'B1', resolution: 'ACCEPT' as const };
-    const first = await service.resolveDifference(payload);
-    const second = await service.resolveDifference(payload);
-    expect(first).toEqual(second);
-    expect(post).toHaveBeenCalledTimes(2);
+  it('幂等：同一 diffId 同结论重复提交，服务端返回 replayed 时如实透出', async () => {
+    const post = vi.fn().mockResolvedValue({
+      diffId: sampleRow.diffId,
+      resolution: 'writeoff',
+      status: 'resolved',
+      replayed: true,
+    });
+    const service = createArrivalDifferenceService({ get: vi.fn(), post });
+    const r = await service.resolveDifference({
+      diffId: sampleRow.diffId,
+      resolution: 'writeoff',
+    });
+    expect(r.replayed).toBe(true);
+    expect(post).toHaveBeenCalledTimes(1);
   });
 });

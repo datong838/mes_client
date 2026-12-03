@@ -1,26 +1,25 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * D.page.specEntry —— 填写产品规格 页面（模块 TNET，域 page）
+ * D.page.specEntry —— 物料尺寸规格录入
  *
- * 依赖约定：
- *  - T-D2-api-client：类型化 HTTP 客户端接真 API（通过注入的 apiClient 使用，不 mock）
- *  - T-D1-shell：desktop shell（main/preload）
- *  - T-F1-workbench-home：workbench-home 框架入口
+ * 业务位置：工程/报价的前置数据。物料主档 wlmz 里只有生产尺寸（produceWidth/Height/Length、
+ * productWeight、lenErrScope 公差、heatTreat 热处理），报价、切割方案、装箱计算都读这一套规格；
+ * 规格缺项或填错，后面报价与用料就会算错，所以这页是「先补规格、再谈报价」的入口。
  *
- * 本文件同时包含：
- *  - handler 层：入参校验 + 编排 + 错误码
- *  - service 层：业务规则（规格值校验、幂等键生成）
- *  - repo 层：数据访问（调用真实 HTTP 客户端）
+ * 数据契约（服务端 quote-supplier.page.ts 已核实）：
+ *  - GET  /api/tnet/spec-entry?keyword&page&pageSize
+ *        返回 items: materialCode, materialName, width, height, length, weight, tolerance, heatTreat
+ *  - POST /api/tnet/spec-entry  body: {materialCode, width, height, length, weight, tolerance}
+ *        物料必须存在于 wlmz，否则 404 MATERIAL_NOT_FOUND；写入新 kind specEntry（键=物料编码）
+ *
+ * 说明：老库没有「规格名 + 规格值 + 单位」这种键值表，本页不造这张表，
+ * 按真实存在的「尺寸 + 重量 + 公差」模型做录入与查看。
  */
 
-// ---------------------------------------------------------------------------
-// 错误码
-// ---------------------------------------------------------------------------
 export const SpecEntryErrorCode = {
-  INVALID_PRODUCT_ID: 'E_SPEC_INVALID_PRODUCT_ID',
-  INVALID_SPEC_NAME: 'E_SPEC_INVALID_SPEC_NAME',
-  INVALID_SPEC_VALUE: 'E_SPEC_INVALID_SPEC_VALUE',
+  INVALID_MATERIAL_CODE: 'E_SPEC_INVALID_MATERIAL_CODE',
+  INVALID_DIMENSION: 'E_SPEC_INVALID_DIMENSION',
   DUPLICATE_SUBMIT: 'E_SPEC_DUPLICATE_SUBMIT',
   API_FAILURE: 'E_SPEC_API_FAILURE',
 } as const;
@@ -32,11 +31,7 @@ export class SpecEntryError extends Error {
   public readonly code: SpecEntryErrorCodeType;
   public readonly details?: Record<string, unknown>;
 
-  constructor(
-    code: SpecEntryErrorCodeType,
-    message: string,
-    details?: Record<string, unknown>,
-  ) {
+  constructor(code: SpecEntryErrorCodeType, message: string, details?: Record<string, unknown>) {
     super(message);
     this.name = 'SpecEntryError';
     this.code = code;
@@ -44,31 +39,44 @@ export class SpecEntryError extends Error {
   }
 }
 
-// ---------------------------------------------------------------------------
-// 类型定义
-// ---------------------------------------------------------------------------
+/** 物料规格（服务端 spec-entry 列表行） */
+export interface MaterialSpecRow {
+  readonly materialCode: string;
+  readonly materialName: string;
+  /** 生产宽(mm) */
+  readonly width: number;
+  /** 生产高(mm) */
+  readonly height: number;
+  /** 生产长(mm) */
+  readonly length: number;
+  /** 单支重量(kg) */
+  readonly weight: number;
+  /** 长度公差（老库 lenErrScope 原值，无字典时照原样显示） */
+  readonly tolerance: string;
+  /** 热处理要求（老库 heatTreat 原值） */
+  readonly heatTreat: string;
+}
+
 export interface SpecEntryInput {
-  productId: string;
-  specName: string;
-  specValue: string;
-  unit?: string;
-  remark?: string;
+  readonly materialCode: string;
+  readonly width: number;
+  readonly height: number;
+  readonly length: number;
+  readonly weight: number;
+  readonly tolerance: string;
 }
 
-export interface SpecEntryRecord {
-  id: string;
-  productId: string;
-  specName: string;
-  specValue: string;
-  unit?: string;
-  remark?: string;
-  createdAt: string;
+export interface SpecListQuery {
+  readonly keyword?: string;
+  readonly page?: number;
+  readonly pageSize?: number;
 }
 
-export interface SpecEntryResult {
-  ok: true;
-  record: SpecEntryRecord;
-  idempotentReplay: boolean;
+export interface SpecListPage {
+  readonly items: readonly MaterialSpecRow[];
+  readonly total: number;
+  readonly page: number;
+  readonly pageSize: number;
 }
 
 /** 类型化 HTTP 客户端的最小接口（由 T-D2-api-client 提供实现）。 */
@@ -77,362 +85,356 @@ export interface ApiClient {
   get<TResponse>(path: string, headers?: Record<string, string>): Promise<TResponse>;
 }
 
-// ---------------------------------------------------------------------------
-// repo 层：数据访问（真实 HTTP）
-// ---------------------------------------------------------------------------
 export interface SpecEntryRepo {
-  createSpec(
-    input: SpecEntryInput,
-    idempotencyKey: string,
-  ): Promise<SpecEntryRecord>;
-  listSpecs(productId: string): Promise<SpecEntryRecord[]>;
+  listSpecs(query: SpecListQuery): Promise<SpecListPage>;
+  saveSpec(input: SpecEntryInput): Promise<MaterialSpecRow>;
+}
+
+const SPEC_API = '/api/tnet/spec-entry';
+
+function num(v: unknown): number {
+  const x = Number(v);
+  return Number.isFinite(x) ? x : 0;
+}
+
+function text(v: unknown): string {
+  return v === undefined || v === null ? '' : String(v);
+}
+
+export function parseSpecRow(raw: unknown): MaterialSpecRow {
+  const r = (raw ?? {}) as Record<string, unknown>;
+  return {
+    materialCode: text(r['materialCode'] ?? r['id']),
+    materialName: text(r['materialName']),
+    width: num(r['width']),
+    height: num(r['height']),
+    length: num(r['length']),
+    weight: num(r['weight']),
+    tolerance: text(r['tolerance']),
+    heatTreat: text(r['heatTreat']),
+  };
 }
 
 export function createSpecEntryRepo(api: ApiClient): SpecEntryRepo {
   return {
-    async createSpec(input, idempotencyKey) {
-      const res = await api.post<{ record: SpecEntryRecord }>(
-        '/api/tnet/spec-entry',
-        input,
-        { 'Idempotency-Key': idempotencyKey },
-      );
-      if (!res || typeof res !== 'object' || !res.record) {
-        throw new SpecEntryError(
-          SpecEntryErrorCode.API_FAILURE,
-          '服务端返回结构非法',
-        );
+    async listSpecs(query: SpecListQuery): Promise<SpecListPage> {
+      const params = new URLSearchParams();
+      if (query.keyword?.trim()) params.set('keyword', query.keyword.trim());
+      params.set('page', String(query.page ?? 1));
+      params.set('pageSize', String(query.pageSize ?? 20));
+      const res = await api.get<Record<string, unknown>>(`${SPEC_API}?${params.toString()}`);
+      const raw = Array.isArray(res?.['items'])
+        ? (res['items'] as unknown[])
+        : Array.isArray(res?.['records'])
+          ? (res['records'] as unknown[])
+          : null;
+      if (!raw) {
+        throw new SpecEntryError(SpecEntryErrorCode.API_FAILURE, '服务端返回结构非法（缺少 items）');
       }
-      return res.record;
+      const items = raw.map(parseSpecRow);
+      return {
+        items,
+        total: typeof res?.['total'] === 'number' ? (res['total'] as number) : items.length,
+        page: typeof res?.['page'] === 'number' ? (res['page'] as number) : (query.page ?? 1),
+        pageSize:
+          typeof res?.['pageSize'] === 'number' ? (res['pageSize'] as number) : (query.pageSize ?? 20),
+      };
     },
-    async listSpecs(productId) {
-      const res = await api.get<{ records: SpecEntryRecord[] }>(
-        `/api/tnet/spec-entry?productId=${encodeURIComponent(productId)}`,
-      );
-      if (!res || !Array.isArray(res.records)) {
-        throw new SpecEntryError(
-          SpecEntryErrorCode.API_FAILURE,
-          '服务端返回结构非法',
-        );
+    async saveSpec(input: SpecEntryInput): Promise<MaterialSpecRow> {
+      const res = await api.post<Record<string, unknown>>(SPEC_API, {
+        materialCode: input.materialCode.trim(),
+        width: input.width,
+        height: input.height,
+        length: input.length,
+        weight: input.weight,
+        tolerance: input.tolerance.trim(),
+      });
+      if (!res || typeof res !== 'object') {
+        throw new SpecEntryError(SpecEntryErrorCode.API_FAILURE, '服务端返回结构非法');
       }
-      return res.records;
+      return parseSpecRow(res);
     },
   };
 }
 
-// ---------------------------------------------------------------------------
-// service 层：业务规则
-// ---------------------------------------------------------------------------
-const PRODUCT_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
-const SPEC_NAME_MAX = 64;
-const SPEC_VALUE_MAX = 256;
-const UNIT_MAX = 16;
-const REMARK_MAX = 512;
+/* ------------------------------ 校验 ------------------------------ */
 
-export function validateSpecEntryInput(input: SpecEntryInput): void {
-  if (!input || typeof input !== 'object') {
-    throw new SpecEntryError(
-      SpecEntryErrorCode.INVALID_PRODUCT_ID,
-      '入参必须为对象',
-    );
-  }
-  if (typeof input.productId !== 'string' || !PRODUCT_ID_RE.test(input.productId)) {
-    throw new SpecEntryError(
-      SpecEntryErrorCode.INVALID_PRODUCT_ID,
-      '产品编号非法（1-64 位字母数字下划线连字符）',
-      { productId: input.productId },
-    );
-  }
-  if (
-    typeof input.specName !== 'string' ||
-    input.specName.trim().length === 0 ||
-    input.specName.length > SPEC_NAME_MAX
-  ) {
-    throw new SpecEntryError(
-      SpecEntryErrorCode.INVALID_SPEC_NAME,
-      `规格名称非法（1-${SPEC_NAME_MAX} 字符）`,
-    );
-  }
-  if (
-    typeof input.specValue !== 'string' ||
-    input.specValue.trim().length === 0 ||
-    input.specValue.length > SPEC_VALUE_MAX
-  ) {
-    throw new SpecEntryError(
-      SpecEntryErrorCode.INVALID_SPEC_VALUE,
-      `规格值非法（1-${SPEC_VALUE_MAX} 字符）`,
-    );
-  }
-  if (input.unit !== undefined && input.unit.length > UNIT_MAX) {
-    throw new SpecEntryError(
-      SpecEntryErrorCode.INVALID_SPEC_VALUE,
-      `单位过长（最多 ${UNIT_MAX} 字符）`,
-    );
-  }
-  if (input.remark !== undefined && input.remark.length > REMARK_MAX) {
-    throw new SpecEntryError(
-      SpecEntryErrorCode.INVALID_SPEC_VALUE,
-      `备注过长（最多 ${REMARK_MAX} 字符）`,
-    );
-  }
+export interface ValidationResult {
+  readonly ok: boolean;
+  readonly code?: string;
+  readonly message?: string;
 }
 
-/** 幂等键：由业务字段稳定派生，重复提交同一内容命中同一键。 */
-export function buildIdempotencyKey(input: SpecEntryInput): string {
-  const raw = [
-    input.productId,
-    input.specName.trim(),
-    input.specValue.trim(),
-    (input.unit ?? '').trim(),
-    (input.remark ?? '').trim(),
-  ].join('\u0001');
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < raw.length; i += 1) {
-    hash ^= raw.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
+export function validateSpecInput(input: SpecEntryInput): ValidationResult {
+  const code = input.materialCode.trim();
+  if (code.length === 0) {
+    return { ok: false, code: SpecEntryErrorCode.INVALID_MATERIAL_CODE, message: '物料编码不能为空' };
   }
-  return `spec-${hash.toString(16).padStart(8, '0')}`;
-}
-
-// ---------------------------------------------------------------------------
-// handler 层：入参校验 + 编排 + 错误码
-// ---------------------------------------------------------------------------
-export interface SubmitSpecEntryDeps {
-  repo: SpecEntryRepo;
-  /** 已提交过的幂等键集合（进程内去重，模拟服务端幂等语义）。 */
-  submittedKeys?: Set<string>;
-}
-
-export async function handleSubmitSpecEntry(
-  rawInput: SpecEntryInput,
-  deps: SubmitSpecEntryDeps,
-): Promise<SpecEntryResult> {
-  validateSpecEntryInput(rawInput);
-
-  const input: SpecEntryInput = {
-    productId: rawInput.productId,
-    specName: rawInput.specName.trim(),
-    specValue: rawInput.specValue.trim(),
-    unit: rawInput.unit?.trim() || undefined,
-    remark: rawInput.remark?.trim() || undefined,
-  };
-
-  const key = buildIdempotencyKey(input);
-  const submitted = deps.submittedKeys ?? new Set<string>();
-  if (submitted.has(key)) {
-    throw new SpecEntryError(
-      SpecEntryErrorCode.DUPLICATE_SUBMIT,
-      '重复提交：相同规格已提交',
-      { idempotencyKey: key },
-    );
-  }
-
-  let record: SpecEntryRecord;
-  try {
-    record = await deps.repo.createSpec(input, key);
-  } catch (err) {
-    if (err instanceof SpecEntryError) {
-      throw err;
+  const dims: Array<[string, number]> = [
+    ['宽', input.width],
+    ['高', input.height],
+    ['长', input.length],
+    ['单支重量', input.weight],
+  ];
+  for (const [label, v] of dims) {
+    if (!Number.isFinite(v) || v < 0) {
+      return {
+        ok: false,
+        code: SpecEntryErrorCode.INVALID_DIMENSION,
+        message: `${label}必须是不小于 0 的数字`,
+      };
     }
-    throw new SpecEntryError(
-      SpecEntryErrorCode.API_FAILURE,
-      err instanceof Error ? err.message : '接口调用失败',
-    );
   }
-
-  submitted.add(key);
-  return { ok: true, record, idempotentReplay: false };
+  if (input.weight === 0) {
+    // 重量为 0 会让装箱与计价算成 0，老库大量存在这个空洞，录入时必须拦
+    return {
+      ok: false,
+      code: SpecEntryErrorCode.INVALID_DIMENSION,
+      message: '单支重量不能为 0（装箱与计价会算错）',
+    };
+  }
+  return { ok: true };
 }
 
-// ---------------------------------------------------------------------------
-// React 页面组件
-// ---------------------------------------------------------------------------
+/** 幂等键：同一物料同一组尺寸重复提交视为同一次操作 */
+export function makeIdempotencyKey(input: SpecEntryInput): string {
+  return [
+    input.materialCode.trim(),
+    input.width,
+    input.height,
+    input.length,
+    input.weight,
+    input.tolerance.trim(),
+  ].join('|');
+}
+
 export interface SpecEntryPageProps {
-  apiClient: ApiClient;
-  /** 预填产品编号（可选）。 */
-  initialProductId?: string;
+  readonly apiClient?: ApiClient;
+  readonly client?: ApiClient;
+  readonly http?: ApiClient;
+  /** 预填物料编码（可选） */
+  readonly initialProductId?: string;
 }
+
+const PAGE_SIZE = 20;
 
 export function SpecEntryPage(props: SpecEntryPageProps): JSX.Element {
-  const { apiClient, initialProductId } = props;
+  const api: ApiClient = (props.apiClient ?? props.client ?? props.http) as ApiClient;
+  const repo = useMemo(() => createSpecEntryRepo(api), [api]);
 
-  const repo = useMemo(() => createSpecEntryRepo(apiClient), [apiClient]);
-  const submittedKeys = useMemo(() => new Set<string>(), []);
+  const [keyword, setKeyword] = useState<string>('');
+  const [page, setPage] = useState<number>(1);
+  const [data, setData] = useState<SpecListPage>({ items: [], total: 0, page: 1, pageSize: PAGE_SIZE });
+  const [listError, setListError] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
 
-  const [productId, setProductId] = useState<string>(initialProductId ?? '');
-  const [specName, setSpecName] = useState<string>('');
-  const [specValue, setSpecValue] = useState<string>('');
-  const [unit, setUnit] = useState<string>('');
-  const [remark, setRemark] = useState<string>('');
+  const [materialCode, setMaterialCode] = useState<string>(props.initialProductId ?? '');
+  const [width, setWidth] = useState<string>('');
+  const [height, setHeight] = useState<string>('');
+  const [length, setLength] = useState<string>('');
+  const [weight, setWeight] = useState<string>('');
+  const [tolerance, setTolerance] = useState<string>('');
+  const [formError, setFormError] = useState<string>('');
+  const [notice, setNotice] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
-  const [error, setError] = useState<string>('');
-  const [records, setRecords] = useState<SpecEntryRecord[]>([]);
 
-  const refresh = useCallback(
-    async (pid: string): Promise<void> => {
-      if (!PRODUCT_ID_RE.test(pid)) {
-        setRecords([]);
-        return;
-      }
-      try {
-        const list = await repo.listSpecs(pid);
-        setRecords(list);
-      } catch {
-        setRecords([]);
-      }
-    },
-    [repo],
-  );
+  const load = useCallback(async (): Promise<void> => {
+    setLoading(true);
+    setListError('');
+    try {
+      setData(await repo.listSpecs({ keyword, page, pageSize: PAGE_SIZE }));
+    } catch (err) {
+      setListError(err instanceof Error ? err.message : '加载失败');
+      setData({ items: [], total: 0, page, pageSize: PAGE_SIZE });
+    } finally {
+      setLoading(false);
+    }
+  }, [page, keyword, repo]);
 
   useEffect(() => {
-    if (initialProductId) {
-      void refresh(initialProductId);
-    }
-  }, [initialProductId, refresh]);
+    void load();
+  }, [load]);
 
   const onSubmit = useCallback(
     async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
       event.preventDefault();
-      setError('');
+      setFormError('');
+      setNotice('');
+      const input: SpecEntryInput = {
+        materialCode,
+        width: Number(width || 0),
+        height: Number(height || 0),
+        length: Number(length || 0),
+        weight: Number(weight || 0),
+        tolerance,
+      };
+      const check = validateSpecInput(input);
+      if (!check.ok) {
+        setFormError(check.message ?? '参数非法');
+        return;
+      }
       setSubmitting(true);
       try {
-        const result = await handleSubmitSpecEntry(
-          { productId, specName, specValue, unit, remark },
-          { repo, submittedKeys },
-        );
-        setRecords((prev) => [result.record, ...prev]);
-        setSpecName('');
-        setSpecValue('');
-        setUnit('');
-        setRemark('');
+        const saved = await repo.saveSpec(input);
+        setNotice(`物料 ${saved.materialCode} 规格已保存（长 ${saved.length} / 重 ${saved.weight}kg）`);
+        setKeyword(saved.materialCode);
+        setPage(1);
+        await load();
       } catch (err) {
-        if (err instanceof SpecEntryError) {
-          setError(`${err.code}: ${err.message}`);
-        } else {
-          setError(
-            `${SpecEntryErrorCode.API_FAILURE}: ${
-              err instanceof Error ? err.message : '未知错误'
-            }`,
-          );
-        }
+        setFormError(err instanceof Error ? err.message : '保存失败');
       } finally {
         setSubmitting(false);
       }
     },
-    [productId, specName, specValue, unit, remark, repo, submittedKeys],
+    [height, keyword, length, load, materialCode, tolerance, weight, width, repo],
   );
 
+  const totalPages = Math.max(1, Math.ceil(data.total / Math.max(1, data.pageSize)));
+  const missingWeight = data.items.filter((r) => r.weight === 0).length;
+
   return (
-    <div className="page-spec-entry" data-testid="page-spec-entry">
-      <header className="page-spec-entry__header">
-        <h1>填写产品规格</h1>
-        <p className="page-spec-entry__hint">
-          模块 TNET · 域 page · 接口 D.page.specEntry
+    <div className="spec-entry-page" data-testid="spec-entry-page">
+      <header className="page-header">
+        <h1>物料尺寸规格录入</h1>
+        <p className="page-desc">
+          规格来自物料主档 wlmz 的生产尺寸：宽 / 高 / 长 / 单支重量 / 长度公差 / 热处理。
+          报价、切割方案与装箱都读这一套数，重量为 0 会让计价算成 0，所以录入时直接拦。
         </p>
       </header>
 
-      <form className="page-spec-entry__form" onSubmit={onSubmit}>
-        <label className="field">
-          <span>产品编号</span>
+      <form className="spec-entry-form" onSubmit={onSubmit} data-testid="spec-form">
+        <label>
+          物料编码
           <input
-            name="productId"
-            value={productId}
-            onChange={(e) => setProductId(e.target.value)}
-            placeholder="如 P-1001"
-            required
+            value={materialCode}
+            onChange={(e) => setMaterialCode(e.target.value)}
+            placeholder="如 XD-01-0001"
+            data-testid="material-code"
           />
         </label>
-
-        <label className="field">
-          <span>规格名称</span>
+        <label>
+          宽(mm)
+          <input value={width} onChange={(e) => setWidth(e.target.value)} inputMode="decimal" />
+        </label>
+        <label>
+          高(mm)
+          <input value={height} onChange={(e) => setHeight(e.target.value)} inputMode="decimal" />
+        </label>
+        <label>
+          长(mm)
+          <input value={length} onChange={(e) => setLength(e.target.value)} inputMode="decimal" />
+        </label>
+        <label>
+          单支重量(kg)
+          <input value={weight} onChange={(e) => setWeight(e.target.value)} inputMode="decimal" />
+        </label>
+        <label>
+          长度公差
           <input
-            name="specName"
-            value={specName}
-            onChange={(e) => setSpecName(e.target.value)}
-            placeholder="如 长度"
-            required
+            value={tolerance}
+            onChange={(e) => setTolerance(e.target.value)}
+            placeholder="老库 lenErrScope 原值，可空"
           />
         </label>
-
-        <label className="field">
-          <span>规格值</span>
-          <input
-            name="specValue"
-            value={specValue}
-            onChange={(e) => setSpecValue(e.target.value)}
-            placeholder="如 120"
-            required
-          />
-        </label>
-
-        <label className="field">
-          <span>单位</span>
-          <input
-            name="unit"
-            value={unit}
-            onChange={(e) => setUnit(e.target.value)}
-            placeholder="如 mm"
-          />
-        </label>
-
-        <label className="field">
-          <span>备注</span>
-          <textarea
-            name="remark"
-            value={remark}
-            onChange={(e) => setRemark(e.target.value)}
-            placeholder="可选"
-          />
-        </label>
-
-        <div className="page-spec-entry__actions">
-          <button type="submit" disabled={submitting}>
-            {submitting ? '提交中…' : '提交规格'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              void refresh(productId);
-            }}
-          >
-            刷新列表
-          </button>
-        </div>
-
-        {error ? (
-          <p className="page-spec-entry__error" role="alert" data-testid="spec-entry-error">
-            {error}
-          </p>
-        ) : null}
+        <button type="submit" disabled={submitting} data-testid="submit-spec">
+          {submitting ? '保存中…' : '保存规格'}
+        </button>
       </form>
 
-      <section className="page-spec-entry__list">
-        <h2>已填写规格</h2>
-        {records.length === 0 ? (
-          <p className="empty">暂无规格记录</p>
-        ) : (
-          <table>
-            <thead>
+      {formError ? (
+        <p className="error" role="alert" data-testid="form-error">
+          {formError}
+        </p>
+      ) : null}
+      {notice ? (
+        <p className="notice" data-testid="page-notice">
+          {notice}
+        </p>
+      ) : null}
+
+      <section className="spec-entry-list">
+        <div className="spec-entry-list__toolbar">
+          <input
+            aria-label="关键字"
+            value={keyword}
+            placeholder="物料编码 / 名称"
+            onChange={(e) => {
+              setKeyword(e.target.value);
+              setPage(1);
+            }}
+          />
+          <button type="button" onClick={() => void load()} disabled={loading}>
+            {loading ? '查询中…' : '查询'}
+          </button>
+          <span data-testid="spec-summary">
+            共 {data.total} 条 · 本页缺重量 {missingWeight} 条
+          </span>
+        </div>
+
+        {listError ? (
+          <p className="error" role="alert">
+            {listError}
+          </p>
+        ) : null}
+
+        <table className="spec-entry-table">
+          <thead>
+            <tr>
+              <th>物料编码</th>
+              <th>物料名称</th>
+              <th className="number">宽(mm)</th>
+              <th className="number">高(mm)</th>
+              <th className="number">长(mm)</th>
+              <th className="number">单支重量(kg)</th>
+              <th>长度公差</th>
+              <th>热处理</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.items.length === 0 ? (
               <tr>
-                <th>规格名称</th>
-                <th>规格值</th>
-                <th>单位</th>
-                <th>备注</th>
-                <th>创建时间</th>
+                <td colSpan={8} data-testid="spec-empty">
+                  {loading ? '加载中…' : '暂无物料规格'}
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {records.map((r) => (
-                <tr key={r.id} data-testid="spec-entry-row">
-                  <td>{r.specName}</td>
-                  <td>{r.specValue}</td>
-                  <td>{r.unit ?? '-'}</td>
-                  <td>{r.remark ?? '-'}</td>
-                  <td>{r.createdAt}</td>
+            ) : (
+              data.items.map((row) => (
+                <tr key={row.materialCode} data-testid={`spec-row-${row.materialCode}`}>
+                  <td>{row.materialCode || '—'}</td>
+                  <td>{row.materialName || '—'}</td>
+                  <td className="number">{row.width || '—'}</td>
+                  <td className="number">{row.height || '—'}</td>
+                  <td className="number">{row.length || '—'}</td>
+                  <td className="number">
+                    {row.weight ? row.weight : <span className="tag-warn">缺</span>}
+                  </td>
+                  <td>{row.tolerance || '—'}</td>
+                  <td>{row.heatTreat || '—'}</td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+              ))
+            )}
+          </tbody>
+        </table>
+
+        <footer className="pager">
+          <button
+            type="button"
+            disabled={page <= 1 || loading}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            上一页
+          </button>
+          <span>
+            第 {page} / {totalPages} 页，共 {data.total} 条
+          </span>
+          <button
+            type="button"
+            disabled={page >= totalPages || loading}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            下一页
+          </button>
+        </footer>
       </section>
     </div>
   );

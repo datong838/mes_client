@@ -51,8 +51,61 @@ export type LoadState =
   | { kind: 'ready'; rows: MasterImportRow[] }
   | { kind: 'error'; code: string; message: string };
 
+/**
+ * 页面入参：可直接给业务 api，也可只给 http 客户端（路由层统一注入的就是后者）。
+ * 只给客户端时用本文件末尾的 createHttpMasterImportApi 建一层——
+ * 否则 api.list 不存在，页面永远停在 E_LIST_FAILED: api.list is not a function。
+ */
 export interface MasterImportsPageProps {
-  api: MasterImportApi;
+  api?: MasterImportApi;
+  client?: unknown;
+  http?: unknown;
+  baseUrl?: string;
+}
+
+export interface HttpClientLike {
+  get<T>(path: string, params?: Record<string, string | number | undefined>): Promise<T>;
+  post<T>(path: string, body: unknown): Promise<T>;
+}
+
+/** 用统一的 http 客户端（get/post）实现业务 api */
+export function createMasterImportApiFromHttp(http: HttpClientLike): MasterImportApi {
+  const toRow = (r: Record<string, unknown>): MasterImportRow => ({
+    id: String(r.draftId ?? r.retirementId ?? r.id ?? ''),
+    batchNo: String(r.draftId ?? r.retirementId ?? r.id ?? ''),
+    masterType: String(r.label ?? r.type ?? r.entityType ?? ''),
+    source: String(r.table ?? r.entityCode ?? ''),
+    rowCount: typeof r.rowCount === 'number' ? r.rowCount : Number(r.rowCount ?? 0),
+    status: String(r.status ?? 'staged') as MasterImportRow['status'],
+    updatedAt: r.createdAt == null ? null : String(r.createdAt),
+  });
+  return {
+    async list(): Promise<MasterImportRow[]> {
+      const data = await http.get<Record<string, unknown>>('/api/tnet/page/masterImports');
+      const raw = Array.isArray(data?.['items']) ? (data['items'] as Array<Record<string, unknown>>) : [];
+      return raw.map((r) => toRow({ ...r, updatedAt: null }));
+    },
+    async createDraft(input: MasterImportDraftInput): Promise<MasterImportRow> {
+      if (!Array.isArray(input.rows) || input.rows.length === 0) {
+        throw new Error('导入草稿不能为空（服务端要求 rows 非空）');
+      }
+      const data = await http.post<Record<string, unknown>>('/api/tnet/page/masterImports/draft', {
+        type: input.type,
+        rows: input.rows,
+      });
+      return toRow({ status: 'draft', ...data });
+    },
+    async applyRetirement(input: MasterRetirementInput): Promise<MasterImportRow> {
+      const invalid = validateRetirementInput(input);
+      if (invalid) throw new Error(invalid);
+      const data = await http.post<Record<string, unknown>>('/api/tnet/page/masterImports/retirement', {
+        entityType: input.entityType,
+        entityCode: input.entityCode,
+        reason: input.reason,
+      });
+      return toRow({ ...data, status: 'retired' });
+    },
+  };
 }
 
 export const IMPORT_TYPES: ReadonlyArray<{ value: ImportType; label: string }> = [
@@ -103,7 +156,17 @@ export function validateRetirementInput(input: { entityType: string; entityCode:
   return null;
 }
 
-export function MasterImportsPage({ api }: MasterImportsPageProps): React.ReactElement {
+export function MasterImportsPage(props: MasterImportsPageProps): React.ReactElement {
+  const api = useMemo<MasterImportApi>(() => {
+    if (props.api && typeof props.api.list === 'function') {
+      return props.api;
+    }
+    const http = (props.client ?? props.http) as HttpClientLike | undefined;
+    if (http && typeof http.get === 'function') {
+      return createMasterImportApiFromHttp(http);
+    }
+    return createHttpMasterImportApi({ baseUrl: props.baseUrl ?? '' });
+  }, [props.api, props.client, props.http, props.baseUrl]);
   const [state, setState] = useState<LoadState>({ kind: 'idle' });
   const [importType, setImportType] = useState<ImportType>('order');
   const [rowsText, setRowsText] = useState<string>('');
@@ -191,6 +254,9 @@ export function MasterImportsPage({ api }: MasterImportsPageProps): React.ReactE
     <section className="page-master-imports" data-testid="page-master-imports">
       <header className="page-master-imports__header">
         <h1>主数据导入与退役</h1>
+        <p className="page-master-imports__desc">
+          四个导入源对应老库 temp_* 暂存表，行数是暂存表实际行数；导入草稿与退役申请写入新实体，老库不动。
+        </p>
         <p className="page-master-imports__summary" data-testid="summary">
           暂存批次 {summary.total} 个 / staged {summary.staged} / 合计 {summary.rows} 行
         </p>
@@ -264,7 +330,7 @@ export function MasterImportsPage({ api }: MasterImportsPageProps): React.ReactE
         <table className="page-master-imports__table" data-testid="batch-table">
           <thead>
             <tr>
-              <th>批次号</th>
+              <th>来源标识</th>
               <th>主数据类型</th>
               <th>来源表</th>
               <th>行数</th>

@@ -69,11 +69,15 @@ export interface JobRecord {
   createdAt?: string;
 }
 
+/**
+ * 生成产出批次（服务端 /api/tnet/output/createJob 的真实契约）
+ *
+ * 老系统的「报工」是先把当日完工明细（produceFinishDetails）落库，
+ * 再由产出任务按日期汇总成一个批次；所以这里只需要日期，不需要工单号/操作员。
+ */
 export interface CreateJobInput {
-  workOrderNo: string;
-  productCode: string;
-  quantity: number;
-  operator: string;
+  /** 产出日期 YYYY-MM-DD */
+  date: string;
 }
 
 export interface ReportingListQuery {
@@ -156,15 +160,21 @@ export function createReportingRepo(api: ApiClient): ReportingRepo {
     },
 
     async create(input: CreateJobInput): Promise<JobRecord> {
+      // 服务端直接返回 { jobId, date, recordCount, status }；注入的客户端可能已包成 { ok, data }，
+      // 也可能原样透出，两种都认，避免「生成成功却被判失败」。
       const res = await api.post<JobRecord>('/api/tnet/output/createJob', input);
-      if (!res.ok || !res.data) {
-        const code =
-          res.status === 409
-            ? ReportingErrorCode.DUPLICATE_SUBMIT
-            : ReportingErrorCode.SERVER_ERROR;
-        throw new ReportingError(code, res.error?.message ?? '创建报工任务失败', res.error);
+      const wrapped = res as unknown as { ok?: boolean; data?: JobRecord; error?: { message?: string } };
+      if (typeof wrapped?.ok === 'boolean') {
+        if (!wrapped.ok || !wrapped.data) {
+          throw new ReportingError(
+            ReportingErrorCode.SERVER_ERROR,
+            wrapped.error?.message ?? '生成产出任务失败',
+            wrapped.error,
+          );
+        }
+        return wrapped.data;
       }
-      return res.data;
+      return res as unknown as JobRecord;
     },
   };
 }
@@ -185,35 +195,14 @@ export function validateCreateJobInput(input: unknown): CreateJobInput {
   }
   const raw = input as Record<string, unknown>;
 
-  const workOrderNo = typeof raw.workOrderNo === 'string' ? raw.workOrderNo.trim() : '';
-  if (workOrderNo.length === 0) {
-    throw new ReportingError(ReportingErrorCode.INVALID_INPUT, '工单号不能为空', {
-      field: 'workOrderNo',
+  const date = typeof raw.date === 'string' ? raw.date.trim() : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw new ReportingError(ReportingErrorCode.INVALID_INPUT, '产出日期需为 YYYY-MM-DD', {
+      field: 'date',
     });
   }
 
-  const productCode = typeof raw.productCode === 'string' ? raw.productCode.trim() : '';
-  if (productCode.length === 0) {
-    throw new ReportingError(ReportingErrorCode.INVALID_INPUT, '产品编码不能为空', {
-      field: 'productCode',
-    });
-  }
-
-  const quantity = typeof raw.quantity === 'number' ? raw.quantity : Number(raw.quantity);
-  if (!Number.isFinite(quantity) || !Number.isInteger(quantity) || quantity <= 0) {
-    throw new ReportingError(ReportingErrorCode.INVALID_INPUT, '报工数量必须为正整数', {
-      field: 'quantity',
-    });
-  }
-
-  const operator = typeof raw.operator === 'string' ? raw.operator.trim() : '';
-  if (operator.length === 0) {
-    throw new ReportingError(ReportingErrorCode.INVALID_INPUT, '操作员不能为空', {
-      field: 'operator',
-    });
-  }
-
-  return { workOrderNo, productCode, quantity, operator };
+  return { date };
 }
 
 export function validateListQuery(query: unknown): ReportingListQuery {
@@ -254,7 +243,7 @@ export function validateListQuery(query: unknown): ReportingListQuery {
 }
 
 function idempotencyKey(input: CreateJobInput): string {
-  return [input.workOrderNo, input.productCode, input.quantity, input.operator].join('|');
+  return input.date;
 }
 
 export function createReportingService(repo: ReportingRepo): ReportingService {
@@ -330,12 +319,9 @@ const STATUS_LABEL: Record<JobStatus, string> = {
   failed: '失败',
 };
 
-const EMPTY_FORM: CreateJobInput = {
-  workOrderNo: '',
-  productCode: '',
-  quantity: 1,
-  operator: '',
-};
+const today = (): string => new Date().toISOString().slice(0, 10);
+
+const EMPTY_FORM: CreateJobInput = { date: '' };
 
 export function ReportingPage({ apiClient }: ReportingPageProps): React.ReactElement {
   const handler = useMemo<ReportingHandler>(() => {
@@ -348,7 +334,7 @@ export function ReportingPage({ apiClient }: ReportingPageProps): React.ReactEle
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
-  const [form, setForm] = useState<CreateJobInput>(EMPTY_FORM);
+  const [form, setForm] = useState<CreateJobInput>(() => ({ date: today() }));
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const refresh = useCallback(async (): Promise<void> => {
@@ -398,45 +384,20 @@ export function ReportingPage({ apiClient }: ReportingPageProps): React.ReactEle
 
       <form className="tnet-reporting-form" onSubmit={(e) => void onSubmit(e)}>
         <label>
-          工单号
+          产出日期
           <input
-            data-testid="input-workOrderNo"
-            value={form.workOrderNo}
-            onChange={(e) => setForm({ ...form, workOrderNo: e.target.value })}
-            placeholder="如 WO-20240101-001"
-          />
-        </label>
-        <label>
-          产品编码
-          <input
-            data-testid="input-productCode"
-            value={form.productCode}
-            onChange={(e) => setForm({ ...form, productCode: e.target.value })}
-            placeholder="如 P-1001"
-          />
-        </label>
-        <label>
-          数量
-          <input
-            data-testid="input-quantity"
-            type="number"
-            min={1}
-            value={form.quantity}
-            onChange={(e) => setForm({ ...form, quantity: Number(e.target.value) })}
-          />
-        </label>
-        <label>
-          操作员
-          <input
-            data-testid="input-operator"
-            value={form.operator}
-            onChange={(e) => setForm({ ...form, operator: e.target.value })}
-            placeholder="如 张三"
+            data-testid="input-date"
+            type="date"
+            value={form.date}
+            onChange={(e) => setForm({ ...form, date: e.target.value })}
           />
         </label>
         <button type="submit" data-testid="btn-submit" disabled={submitting}>
-          {submitting ? '提交中…' : '提交报工'}
+          {submitting ? '生成中…' : '生成产出批次'}
         </button>
+        <span className="tnet-reporting-form__hint">
+          按日期把当日完工明细汇总为一个产出批次（服务端按 produceFinishDetails 的 finishDate 聚合计件与重量）
+        </span>
       </form>
 
       {error ? (

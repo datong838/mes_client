@@ -2,160 +2,135 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   SpecEntryError,
   SpecEntryErrorCode,
-  buildIdempotencyKey,
   createSpecEntryRepo,
-  handleSubmitSpecEntry,
-  validateSpecEntryInput,
+  makeIdempotencyKey,
+  parseSpecRow,
+  validateSpecInput,
   type ApiClient,
   type SpecEntryInput,
-  type SpecEntryRecord,
-  type SpecEntryRepo,
 } from './specEntry.js';
 
-function makeRecord(input: SpecEntryInput, id: string): SpecEntryRecord {
-  return {
-    id,
-    productId: input.productId,
-    specName: input.specName,
-    specValue: input.specValue,
-    unit: input.unit,
-    remark: input.remark,
-    createdAt: '2024-01-01T00:00:00.000Z',
-  };
-}
-
-function makeRepo(): SpecEntryRepo {
-  let seq = 0;
-  return {
-    async createSpec(input: SpecEntryInput) {
-      seq += 1;
-      return makeRecord(input, `rec-${seq}`);
-    },
-    async listSpecs() {
-      return [];
-    },
-  } as unknown as SpecEntryRepo;
-}
-
-const validInput: SpecEntryInput = {
-  productId: 'P-1001',
-  specName: '长度',
-  specValue: '120',
-  unit: 'mm',
-  remark: '首件',
+/** 服务端 spec-entry 的真实行样本（wlmz 生产尺寸） */
+const serverRow = {
+  id: 'XD-01-0001',
+  materialCode: 'XD-01-0001',
+  materialName: 'RK124A(CH011)内管',
+  width: 0,
+  height: 0,
+  length: 1193.5,
+  weight: 0.165,
+  tolerance: '',
+  heatTreat: '',
 };
 
-describe('validateSpecEntryInput', () => {
-  it('正常路径：合法入参不抛错', () => {
-    expect(() => validateSpecEntryInput(validInput)).not.toThrow();
+const validInput: SpecEntryInput = {
+  materialCode: 'XD-01-0001',
+  width: 0,
+  height: 0,
+  length: 1193.5,
+  weight: 0.165,
+  tolerance: '',
+};
+
+describe('validateSpecInput', () => {
+  it('正常路径：物料编码 + 非零重量通过', () => {
+    expect(validateSpecInput(validInput).ok).toBe(true);
   });
 
-  it('参数非法：产品编号为空抛 INVALID_PRODUCT_ID', () => {
-    try {
-      validateSpecEntryInput({ ...validInput, productId: '' });
-      throw new Error('should have thrown');
-    } catch (err) {
-      expect(err).toBeInstanceOf(SpecEntryError);
-      expect((err as SpecEntryError).code).toBe(
-        SpecEntryErrorCode.INVALID_PRODUCT_ID,
-      );
-    }
-  });
-
-  it('参数非法：规格值为空白抛 INVALID_SPEC_VALUE', () => {
-    try {
-      validateSpecEntryInput({ ...validInput, specValue: '   ' });
-      throw new Error('should have thrown');
-    } catch (err) {
-      expect(err).toBeInstanceOf(SpecEntryError);
-      expect((err as SpecEntryError).code).toBe(
-        SpecEntryErrorCode.INVALID_SPEC_VALUE,
-      );
-    }
-  });
-});
-
-describe('handleSubmitSpecEntry', () => {
-  it('正常路径：提交成功并返回记录', async () => {
-    const repo = makeRepo();
-    const result = await handleSubmitSpecEntry(validInput, { repo });
-    expect(result.ok).toBe(true);
-    expect(result.record.productId).toBe('P-1001');
-    expect(result.record.specName).toBe('长度');
-    expect(result.idempotentReplay).toBe(false);
-  });
-
-  it('参数非法：规格名称为空抛 INVALID_SPEC_NAME', async () => {
-    const repo = makeRepo();
-    await expect(
-      handleSubmitSpecEntry({ ...validInput, specName: '' }, { repo }),
-    ).rejects.toMatchObject({ code: SpecEntryErrorCode.INVALID_SPEC_NAME });
-  });
-
-  it('重复提交：相同内容第二次抛 DUPLICATE_SUBMIT', async () => {
-    const repo = makeRepo();
-    const submittedKeys = new Set<string>();
-    await handleSubmitSpecEntry(validInput, { repo, submittedKeys });
-    await expect(
-      handleSubmitSpecEntry(validInput, { repo, submittedKeys }),
-    ).rejects.toMatchObject({ code: SpecEntryErrorCode.DUPLICATE_SUBMIT });
-  });
-});
-
-describe('buildIdempotencyKey', () => {
-  it('正常路径：相同内容生成相同键', () => {
-    expect(buildIdempotencyKey(validInput)).toBe(buildIdempotencyKey({ ...validInput }));
-  });
-
-  it('参数非法：不同内容生成不同键', () => {
-    expect(buildIdempotencyKey(validInput)).not.toBe(
-      buildIdempotencyKey({ ...validInput, specValue: '121' }),
+  it('参数非法：物料编码为空', () => {
+    expect(validateSpecInput({ ...validInput, materialCode: '  ' }).code).toBe(
+      SpecEntryErrorCode.INVALID_MATERIAL_CODE,
     );
   });
 
-  it('重复提交：键稳定且带前缀', () => {
-    const key = buildIdempotencyKey(validInput);
-    expect(key.startsWith('spec-')).toBe(true);
-    expect(key).toBe(buildIdempotencyKey(validInput));
+  it('参数非法：尺寸为负', () => {
+    expect(validateSpecInput({ ...validInput, length: -1 }).code).toBe(
+      SpecEntryErrorCode.INVALID_DIMENSION,
+    );
+  });
+
+  it('参数非法：单支重量为 0（会让计价算成 0）', () => {
+    const r = validateSpecInput({ ...validInput, weight: 0 });
+    expect(r.ok).toBe(false);
+    expect(r.code).toBe(SpecEntryErrorCode.INVALID_DIMENSION);
+    expect(r.message).toContain('重量');
+  });
+});
+
+describe('makeIdempotencyKey', () => {
+  it('同一物料同一尺寸得到同一键', () => {
+    expect(makeIdempotencyKey(validInput)).toBe(makeIdempotencyKey({ ...validInput }));
+  });
+
+  it('尺寸变化即不同键', () => {
+    expect(makeIdempotencyKey(validInput)).not.toBe(
+      makeIdempotencyKey({ ...validInput, length: 1200 }),
+    );
+  });
+});
+
+describe('parseSpecRow', () => {
+  it('正常路径：解析服务端字段', () => {
+    const row = parseSpecRow(serverRow);
+    expect(row.materialCode).toBe('XD-01-0001');
+    expect(row.length).toBe(1193.5);
+    expect(row.weight).toBe(0.165);
+  });
+
+  it('缺字段时按 0 / 空串兜底，不抛错', () => {
+    const row = parseSpecRow({ id: 'X-1' });
+    expect(row.materialCode).toBe('X-1');
+    expect(row.weight).toBe(0);
+    expect(row.tolerance).toBe('');
   });
 });
 
 describe('createSpecEntryRepo', () => {
-  it('正常路径：调用真实 HTTP 客户端并返回记录', async () => {
-    const post = vi.fn(async () => ({ record: makeRecord(validInput, 'rec-http') }));
-    const get = vi.fn(async () => ({ records: [] }));
-    const api: ApiClient = { post, get } as unknown as ApiClient;
+  it('listSpecs：读 items 并带上 keyword/page/pageSize', async () => {
+    const get = vi.fn().mockResolvedValue({ items: [serverRow], total: 905, page: 1, pageSize: 20 });
+    const api: ApiClient = { get, post: vi.fn() };
     const repo = createSpecEntryRepo(api);
-    const record = await repo.createSpec(validInput, 'spec-abc');
-    expect(record.id).toBe('rec-http');
-    expect(post).toHaveBeenCalledWith(
-      '/api/tnet/spec-entry',
-      validInput,
-      { 'Idempotency-Key': 'spec-abc' },
+    const page = await repo.listSpecs({ keyword: 'XD-01', page: 1, pageSize: 20 });
+    expect(page.total).toBe(905);
+    expect(page.items[0]?.materialName).toBe('RK124A(CH011)内管');
+    expect(String(get.mock.calls[0]?.[0])).toBe(
+      '/api/tnet/spec-entry?keyword=XD-01&page=1&pageSize=20',
     );
   });
 
-  it('参数非法：服务端返回结构非法抛 API_FAILURE', async () => {
-    const api = {
-      post: async () => ({}) as never,
-      get: async () => ({ records: [] }),
-    } as unknown as ApiClient;
-    const repo = createSpecEntryRepo(api);
-    await expect(repo.createSpec(validInput, 'k')).rejects.toMatchObject({
-      code: SpecEntryErrorCode.API_FAILURE,
+  it('listSpecs：服务端给 records 也能读（老形状兼容）', async () => {
+    const get = vi.fn().mockResolvedValue({ records: [serverRow] });
+    const repo = createSpecEntryRepo({ get, post: vi.fn() });
+    const page = await repo.listSpecs({});
+    expect(page.items).toHaveLength(1);
+    expect(page.total).toBe(1);
+  });
+
+  it('listSpecs：既无 items 也无 records 时抛 API_FAILURE', async () => {
+    const repo = createSpecEntryRepo({ get: vi.fn().mockResolvedValue({}), post: vi.fn() });
+    await expect(repo.listSpecs({})).rejects.toBeInstanceOf(SpecEntryError);
+  });
+
+  it('saveSpec：提交服务端要的六个字段', async () => {
+    const post = vi.fn().mockResolvedValue(serverRow);
+    const repo = createSpecEntryRepo({ get: vi.fn(), post });
+    const saved = await repo.saveSpec(validInput);
+    expect(saved.materialCode).toBe('XD-01-0001');
+    expect(post).toHaveBeenCalledWith('/api/tnet/spec-entry', {
+      materialCode: 'XD-01-0001',
+      width: 0,
+      height: 0,
+      length: 1193.5,
+      weight: 0.165,
+      tolerance: '',
     });
   });
 
-  it('重复提交：同一幂等键透传给 HTTP 客户端', async () => {
-    const post = vi.fn(async () => ({ record: makeRecord(validInput, 'rec-1') }));
-    const api: ApiClient = { post, get: async () => ({ records: [] }) } as unknown as ApiClient;
-    const repo = createSpecEntryRepo(api);
-    const key = buildIdempotencyKey(validInput);
-    await repo.createSpec(validInput, key);
-    await repo.createSpec(validInput, key);
-    const calls = post.mock.calls as unknown as Array<[string, unknown, Record<string, string>]>;
-    expect(calls).toHaveLength(2);
-    expect(calls[0]?.[2]?.['Idempotency-Key']).toBe(key);
-    expect(calls[1]?.[2]?.['Idempotency-Key']).toBe(key);
+  it('saveSpec：物料不存在时把服务端错误原样透出', async () => {
+    const post = vi.fn().mockRejectedValue(new Error('物料模具 X-9 不存在'));
+    const repo = createSpecEntryRepo({ get: vi.fn(), post });
+    await expect(repo.saveSpec({ ...validInput, materialCode: 'X-9' })).rejects.toThrow(
+      '物料模具 X-9 不存在',
+    );
   });
 });

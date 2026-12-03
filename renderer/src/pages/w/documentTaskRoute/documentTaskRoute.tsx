@@ -40,7 +40,10 @@ export interface DocumentTaskRouteApi {
 }
 
 export interface DocumentTaskRouteProps {
-  api: DocumentTaskRouteApi;
+  api?: DocumentTaskRouteApi;
+  client?: unknown;
+  http?: unknown;
+  baseUrl?: string;
 }
 
 export type LoadState =
@@ -110,7 +113,12 @@ export function draftKey(values: DraftFormValues): string {
 }
 
 export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactElement {
-  const { api } = props;
+  const api = React.useMemo<DocumentTaskRouteApi>(() => {
+    if (props.api && typeof props.api.list === 'function') {
+      return props.api;
+    }
+    return createHttpDocumentTaskRouteApi({ baseUrl: props.baseUrl ?? '' });
+  }, [props.api, props.baseUrl]);
   const [state, setState] = useState<LoadState>({ kind: 'idle' });
   const [form, setForm] = useState<DraftFormValues>(EMPTY_FORM);
   const [submitting, setSubmitting] = useState<boolean>(false);
