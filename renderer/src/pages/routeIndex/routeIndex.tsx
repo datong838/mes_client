@@ -1,0 +1,100 @@
+/**
+ * 全部页面索引
+ *
+ * 背景：路由已经过百（手工接线 + 自动生成 + 分域 Live），侧栏放不下。
+ * 这里按「业务域」把全部路由列出来，带关键字过滤，点进去即可。
+ *
+ * 数据由 router.tsx 传入（避免页面反向 import router 造成循环依赖）。
+ */
+import React from 'react';
+
+export interface RouteEntry {
+  path: string;
+  title: string;
+  group?: string;
+}
+
+export interface RouteIndexPageProps {
+  entries: RouteEntry[];
+}
+
+const GROUP_ORDER = ['计划', '采购', '库存', '工程', '质量', '车间', '设备', '财务', '文档', '主数据', '协同', '生成页面', '其它'];
+
+/** 路径 → 业务域（用于分组，未知的一律进「生成页面」） */
+function groupOf(path: string): string {
+  if (path.startsWith('/stock/')) return '库存';
+  if (path.startsWith('/finance/')) return '财务';
+  if (path.startsWith('/equipment/')) return '设备';
+  if (path.startsWith('/more/shift') || path.startsWith('/more/shop') || path.startsWith('/x/shop')) return '车间';
+  if (path.startsWith('/page/')) return '生成页面';
+  return '其它';
+}
+
+export const RouteIndexPage: React.FC<RouteIndexPageProps> = ({ entries }) => {
+  const [keyword, setKeyword] = React.useState('');
+
+  const filtered = React.useMemo(() => {
+    const k = keyword.trim().toLowerCase();
+    if (!k) return entries;
+    return entries.filter((e) => e.path.toLowerCase().includes(k) || e.title.toLowerCase().includes(k));
+  }, [entries, keyword]);
+
+  const grouped = React.useMemo(() => {
+    const map = new Map<string, RouteEntry[]>();
+    for (const e of filtered) {
+      const g = e.group ?? groupOf(e.path);
+      if (!map.has(g)) map.set(g, []);
+      map.get(g)!.push(e);
+    }
+    const order = [...GROUP_ORDER, ...[...map.keys()].filter((g) => !GROUP_ORDER.includes(g))];
+    return order.filter((g) => map.has(g)).map((g) => [g, map.get(g)!] as const);
+  }, [filtered]);
+
+  return (
+    <div className="route-index">
+      <header className="route-index__header">
+        <h1>全部页面</h1>
+        <p className="route-index__subtitle">
+          共 {entries.length} 条路由，当前筛选出 {filtered.length} 条。按业务域分组，可直接点开。
+        </p>
+      </header>
+
+      <div className="route-index__search">
+        <label>
+          关键字
+          <input
+            type="search"
+            value={keyword}
+            placeholder="按页面名或路径过滤，如 库存 / payroll / stock"
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+        </label>
+        {keyword ? (
+          <button type="button" onClick={() => setKeyword('')}>
+            清空
+          </button>
+        ) : null}
+      </div>
+
+      {grouped.length === 0 ? (
+        <div className="inline-note">没有匹配的页面。</div>
+      ) : (
+        grouped.map(([group, list]) => (
+          <section key={group} className="route-index__group">
+            <h2 className="route-index__group-title">
+              {group} <span className="route-index__count">{list.length}</span>
+            </h2>
+            <ul className="route-index__list">
+              {list.map((e) => (
+                <li key={e.path}>
+                  <a href={`#${e.path}`}>{e.title}</a>
+                  <code>{e.path}</code>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      )}
+    </div>
+  );
+};

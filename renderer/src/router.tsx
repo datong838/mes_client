@@ -2,6 +2,8 @@ import React from 'react';
 import { AppShell } from './components/AppShell.js';
 import { GENERATED_ROUTES } from './routes/generated.js';
 import { DOMAIN_ROUTES } from './routes/domains.js';
+import { GENERATED_CLIENT_ROUTES } from './routes/generatedClient.js';
+import { RouteIndexPage } from './pages/routeIndex/routeIndex.js';
 import { ShopMaterialUseLivePage } from './pages/h/shopMaterialUse/shopMaterialUse.js';
 import { ShiftHandoffLivePage } from './pages/h/shiftHandoff/shiftHandoff.js';
 import { ShiftTaskProgressLivePage } from './pages/h/shiftTaskProgress/shiftTaskProgress.js';
@@ -362,6 +364,24 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     ),
   },
   ...DOMAIN_ROUTES,
+  ...GENERATED_CLIENT_ROUTES,
+  {
+    // 索引页必须放在其他路由之后声明：它读的是上面几张表，不参与自身列表
+    path: '/pages',
+    title: '全部页面',
+    render: () => (
+      <PageShell title="全部页面">
+        <RouteIndexPage
+          entries={[
+            ...DOMAIN_ROUTES.map((r) => ({ path: r.path, title: r.title })),
+            ...GENERATED_ROUTES.map((r) => ({ path: r.path, title: r.title })),
+            ...GENERATED_CLIENT_ROUTES.map((r) => ({ path: r.path, title: r.title })),
+            ...WORKBENCH_LINKS.map((l) => ({ path: l.path, title: l.label })),
+          ]}
+        />
+      </PageShell>
+    ),
+  },
   ...GENERATED_ROUTES,
 ];
 

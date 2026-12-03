@@ -47,6 +47,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/equipment/mold-trial', label: '试模记录', group: '设备' },
   { path: '/equipment/mold-retirement', label: '报废评估', group: '设备' },
 
+  { path: '/pages', label: '全部页面', group: '扩展' },
   { path: '/stock/inventory', label: '库存总览', group: '库存' },
   { path: '/stock/theoretical', label: '理论库存', group: '库存' },
   { path: '/stock/material-consumption', label: '物料耗用', group: '库存' },
