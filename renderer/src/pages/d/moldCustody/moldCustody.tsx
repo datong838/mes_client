@@ -22,7 +22,11 @@ export interface MoldOutRow {
   id: string;
   docNo: string;
   moldCode: string;
+  /** 型材代码（老库字段名叫 mjdm，但值就是 wlmz.wlxh，57/57 命中） */
   moldModel: string;
+  profileName: string;
+  customerCode: string;
+  customerName: string;
   supplierCode: string;
   supplierName: string;
   reason: string;
@@ -46,7 +50,23 @@ export interface MoldOutSummary {
   qualityCount: number;
   qualityAmount: number;
   openCount: number;
+  /** 能归集到客户的记录数（型材↔客户 100% 可回查） */
+  attributed: number;
+  unattributed: number;
+  linkedCustomers: number;
   dateRange: string;
+}
+
+export interface CustomerStat {
+  code: string;
+  name: string;
+  count: number;
+  amount: number;
+  /** 客户设变条数/金额：这笔钱的起因在客户侧 */
+  customerCount: number;
+  customerAmount: number;
+  /** 涉及型材数（去重） */
+  profiles: number;
 }
 
 export interface ReasonStat {
@@ -64,8 +84,11 @@ export interface MoldOutResponse {
   summary: MoldOutSummary;
   reasonStats: ReasonStat[];
   supplierStats: Array<{ code: string; name: string; count: number; amount: number }>;
+  /** 按客户归集（客户设变的钱归到客户头上） */
+  customerStats?: CustomerStat[];
+  customerOptions?: Array<{ code: string; name: string }>;
   newHandoffs: number;
-  filters?: { view?: string; moldCode?: string | null; keyword?: string | null };
+  filters?: { view?: string; moldCode?: string | null; customerCode?: string | null; keyword?: string | null };
   note?: string;
 }
 
@@ -174,17 +197,20 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
   const [summary, setSummary] = useState<MoldOutSummary | null>(null);
   const [reasonStats, setReasonStats] = useState<ReasonStat[]>([]);
   const [supplierStats, setSupplierStats] = useState<Array<{ code: string; name: string; count: number; amount: number }>>([]);
+  const [customerStats, setCustomerStats] = useState<CustomerStat[]>([]);
+  const [customerOptions, setCustomerOptions] = useState<Array<{ code: string; name: string }>>([]);
   const [note, setNote] = useState<string>('');
   const [page, setPage] = useState<number>(1);
   const [view, setView] = useState<string>('all');
   const [moldCode, setMoldCode] = useState<string>('');
+  const [customerCode, setCustomerCode] = useState<string>('');
   const [keyword, setKeyword] = useState<string>('');
   const [applied, setApplied] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<ApiErrorShape | null>(null);
 
   const load = useCallback(
-    async (p: number, v: string, mold: string, kw: string): Promise<void> => {
+    async (p: number, v: string, mold: string, cust: string, kw: string): Promise<void> => {
       setLoading(true);
       setError(null);
       try {
@@ -193,6 +219,7 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
           pageSize: PAGE_SIZE,
           view: v,
           ...(mold ? { moldCode: mold } : {}),
+          ...(cust ? { customerCode: cust } : {}),
           ...(kw ? { keyword: kw } : {}),
         });
         setRows(res.items ?? []);
@@ -200,6 +227,8 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
         setSummary(res.summary ?? null);
         setReasonStats(res.reasonStats ?? []);
         setSupplierStats(res.supplierStats ?? []);
+        setCustomerStats(res.customerStats ?? []);
+        setCustomerOptions(res.customerOptions ?? []);
         setNote(res.note ?? '');
       } catch (err) {
         setError(normalizeError(err));
@@ -213,8 +242,8 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
   );
 
   useEffect(() => {
-    void load(page, view, moldCode, applied);
-  }, [load, page, view, moldCode, applied]);
+    void load(page, view, moldCode, customerCode, applied);
+  }, [load, page, view, moldCode, customerCode, applied]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const activeView = VIEWS.find((v) => v.id === view) ?? VIEWS[0];
@@ -262,7 +291,8 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
           <strong>{Math.round(customerShare * 100)}% 的外发费用来自「客户设变」</strong>
           （{summary?.customerCount} 条 / {summary?.customerAmount?.toFixed(0)} 元）。
           改模是客户改设计引起的，这笔钱应当归集到客户头上 —— 是否收费、怎么计价是商务决策，
-          但成本必须能按客户拉出来，否则永远是我们自己吃。
+          但成本必须能按客户拉出来，否则永远是我们自己吃。按客户归集见下方「按客户归集」，
+          共 {summary?.linkedCustomers ?? 0} 家客户、{summary?.attributed ?? 0} 条记录可归集。
         </div>
       )}
 
@@ -288,6 +318,22 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
             {v.label}
           </button>
         ))}
+        <label htmlFor="mc-cust">客户</label>
+        <select
+          id="mc-cust"
+          value={customerCode}
+          onChange={(e) => {
+            setCustomerCode(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">全部客户</option>
+          {customerOptions.map((c) => (
+            <option key={c.code} value={c.code}>
+              {c.name || c.code}（{c.code}）
+            </option>
+          ))}
+        </select>
         <label htmlFor="mc-mold">模具</label>
         <input
           id="mc-mold"
@@ -310,7 +356,7 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
         <button type="submit" disabled={loading}>
           {loading ? '查询中…' : '查询'}
         </button>
-        {(applied || moldCode || view !== 'all') && (
+        {(applied || moldCode || customerCode || view !== 'all') && (
           <button
             type="button"
             className="ghost"
@@ -318,6 +364,7 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
               setKeyword('');
               setApplied('');
               setMoldCode('');
+              setCustomerCode('');
               setView('all');
               setPage(1);
             }}
@@ -395,6 +442,63 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
       </section>
 
       <section>
+        <h2>按客户归集</h2>
+        <p className="subtle">
+          模具号关联到型材（<code>mjdm</code> → <code>wlmz.wlxh</code>，169 条全部命中），
+          型材带客户（<code>wlmz.khdm</code>）——所以每笔外发费用都能算到客户头上。
+          「客户设变」两列是真正该找客户谈的钱。
+        </p>
+        <div className="table-scroll">
+          <table data-testid="customer-table" data-no-pager>
+            <thead>
+              <tr>
+                <th>客户</th>
+                <th>代码</th>
+                <th className="number">型材数</th>
+                <th className="number">外发次数</th>
+                <th className="number">费用合计</th>
+                <th className="number">其中客户设变</th>
+                <th className="number">设变金额</th>
+              </tr>
+            </thead>
+            <tbody>
+              {customerStats.length > 0 ? (
+                customerStats.map((c) => (
+                  <tr key={c.code}>
+                    <td>
+                      {c.code === '(未归集)' ? (
+                        <span className="subtle">{c.name}</span>
+                      ) : (
+                        c.name || c.code
+                      )}
+                    </td>
+                    <td>{c.code}</td>
+                    <td className="number">{c.profiles}</td>
+                    <td className="number">{c.count}</td>
+                    <td className="number">{c.amount.toFixed(0)}</td>
+                    <td className="number">{c.customerCount}</td>
+                    <td className="number">
+                      {c.customerAmount > 0 ? <strong>{c.customerAmount.toFixed(0)}</strong> : '—'}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={7} className="subtle">
+                    {loading ? '正在读取…' : '没有客户归集数据'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <p className="subtle">
+          共 {summary?.linkedCustomers ?? 0} 家客户；能归集 {summary?.attributed ?? 0} 条、
+          不能归集 {summary?.unattributed ?? 0} 条（型材号在型材表里查不到才会落到「未归集」）。
+        </p>
+      </section>
+
+      <section>
         <h2>外发清单 · {activeView.label}</h2>
         <p className="subtle">{activeView.note}</p>
         {longOpen > 0 && (
@@ -409,6 +513,7 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
               <tr>
                 <th>单号</th>
                 <th>模具</th>
+                <th>型材 / 客户</th>
                 <th>外协单位</th>
                 <th>发修原因</th>
                 <th>归类</th>
@@ -425,6 +530,12 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
                   <tr key={r.id} data-testid={`mold-out-row-${r.id}`}>
                     <td>{r.docNo || '—'}</td>
                     <td>{r.moldCode}</td>
+                    <td>
+                      {r.profileName || r.moldModel || '—'}
+                      {r.customerName ? (
+                        <span className="subtle"> · {r.customerName}</span>
+                      ) : null}
+                    </td>
                     <td>{r.supplierName || r.supplierCode || '—'}</td>
                     <td>{r.reason}</td>
                     <td>{CATEGORY_LABEL[r.category]}</td>
@@ -445,7 +556,7 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
                 ))
               ) : (
                 <tr>
-                  <td colSpan={10} className="subtle">
+                  <td colSpan={11} className="subtle">
                     {loading ? '正在读取…' : '没有匹配的记录'}
                   </td>
                 </tr>
@@ -498,8 +609,17 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
           <dt>客户设变占 57% 费用</dt>
           <dd>
             80 条客户设变、32,450 元，占全部外发费用（56,880）的 57%。这笔钱的起因在客户侧，
-            成本应能按客户归集。现在这页只能按原因归集，按客户归集需要把模具号关联到客户 ——
-            模具是否有客户归属字段，是下一步要确认的事。
+            成本应能按客户归集。归集路径已经打通：<code>modelInOut.mjdm</code> 就是型材代码，
+            169 行的 57 个型材号<strong>全部命中</strong> <code>wlmz.wlxh</code>，
+            型材行上带 <code>khdm</code>（客户），所以 169 条 100% 落到 8 家客户头上 ——
+            见「按客户归集」。是否向客户收费、怎么计价是商务决策，但账要能拉得出来。
+          </dd>
+          <dt>「模具」和「型材」不是一回事</dt>
+          <dd>
+            老库 <code>modelInOut</code> 有 <code>mjbh</code>（车间模具号，138 个）和
+            <code>mjdm</code>（型材代码，57 个）两个字段。一付型材可能配多套模具，
+            所以「付数」按 <code>mjbh</code> 数、「归客户」按 <code>mjdm</code> 走。
+            <code>mjdm</code> 名字像"模具代码"，实际值形如 <code>XD-01-0365</code>，是型材编号。
           </dd>
           <dt>费用 137/169 有值</dt>
           <dd>

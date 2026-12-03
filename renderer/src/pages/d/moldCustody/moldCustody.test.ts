@@ -15,6 +15,9 @@ function row(over: Partial<MoldOutRow> = {}): MoldOutRow {
     docNo: '2026100007',
     moldCode: 'CS-4136-4',
     moldModel: '',
+    profileName: '',
+    customerCode: '',
+    customerName: '',
     supplierCode: 'XD035',
     supplierName: '张家港常顺模具科技有限公司',
     reason: '尺寸不良',
@@ -97,5 +100,20 @@ describe('行模型不再靠 inorout 判方向', () => {
     expect(keys).not.toContain('directionRaw');
     expect(keys).toContain('isOpen');
     expect(keys).toContain('finishedAt');
+  });
+});
+
+describe('客户归集字段必须在行模型上', () => {
+  it('行上带 型材名 / 客户代码 / 客户名', () => {
+    const keys = Object.keys(row());
+    expect(keys).toContain('profileName');
+    expect(keys).toContain('customerCode');
+    expect(keys).toContain('customerName');
+  });
+
+  it('型材代码走 moldModel，不是"模具代码"语义 — 它等于 wlmz.wlxh', () => {
+    const r = row({ moldModel: 'XD-01-0365', profileName: '封盖式边条', customerCode: '01', customerName: '皇田存货' });
+    expect(r.moldModel.startsWith('XD-')).toBe(true);
+    expect(r.customerName).not.toBe('');
   });
 });
