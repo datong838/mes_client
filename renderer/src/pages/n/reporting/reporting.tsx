@@ -111,15 +111,24 @@ export function createReportingRepo(api: ApiClient): ReportingRepo {
       if (query.status) params.status = query.status;
       if (query.keyword) params.keyword = query.keyword;
 
-      const res = await api.get<ReportingListResult>('/api/tnet/output/jobs', params);
-      if (!res.ok || !res.data) {
-        throw new ReportingError(
-          ReportingErrorCode.SERVER_ERROR,
-          res.error?.message ?? '加载报工列表失败',
-          res.error,
-        );
+      // 服务端返回裸信封 { items, total }；老写法假设客户端包了 { ok, data }，
+      // 拿不到 res.ok 就直接判失败，页面于是永远「共 0 条」。两种形状都认。
+      const body = await api.get<ReportingListResult | { ok?: boolean; data?: ReportingListResult; error?: { message?: string } }>(
+        '/api/tnet/output/jobs',
+        params,
+      );
+      if (body && typeof (body as { ok?: boolean }).ok === 'boolean') {
+        const wrapped = body as { ok: boolean; data?: ReportingListResult; error?: { message?: string } };
+        if (!wrapped.ok || !wrapped.data) {
+          throw new ReportingError(
+            ReportingErrorCode.SERVER_ERROR,
+            wrapped.error?.message ?? '加载报工列表失败',
+            wrapped.error,
+          );
+        }
+        return wrapped.data;
       }
-      return res.data;
+      return body as unknown as ReportingListResult;
     },
 
     async create(input: CreateJobInput): Promise<JobRecord> {

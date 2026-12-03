@@ -1,36 +1,45 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * D.page.unstartedDemand
- * 未产订单型材与棒量 页面（模块 TNET，域 page）
+ * 未启动需求（未批物料需求明细）
  *
- * 页面职责：
- *  - 展示「未产订单」的型材（profile）与棒量（bar quantity）汇总
- *  - 通过类型化 HTTP 客户端调用真实 API（不 mock）
- *  - 提供筛选（客户、日期区间）与刷新
+ * 业务位置：生产准备的前置环节——物料需求「已提出、未审批」（iState=01），
+ * 还没进入采购/领用，属于「该备还没备」的清单，用来盯排产前的缺口。
+ *
+ * 数据口径（2026-12-03 与服务端对齐，同步改了服务端 endpoint）：
+ *   老库 legacy.full.materialNeedDetails 里，未批 = iState=01，实测 25 行、11 个申请单号。
+ *   服务端原来按申请单号聚合，把「哪个型材、多少棒、什么规格」全压掉了；现在返回明细行：
+ *     id / demandNo 申请单号 / materialCode 物料编码 / spec 规格 / grade 牌号 /
+ *     category 材料类别 / barCount 棒数 / needQty 需求量 / needDate 需求日期 /
+ *     reason 用途 / boundOrderNo 绑定未完成单号 / status
+ *   页面不再提供「客户 / 日期区间」筛选——该端点没有这两列，硬筛只会得到空表。
  */
 
 export interface UnstartedDemandRow {
-  orderNo: string;
-  customerName: string;
-  profileCode: string;
-  profileName: string;
-  material: string;
-  barQuantity: number;
-  weightKg: number;
-  deliveryDate: string;
+  id: string;
+  demandNo: string;
+  materialCode: string;
+  spec: string;
+  grade: string;
+  category: string;
+  barCount: number;
+  needQty: number;
+  needDate: string;
+  reason: string;
+  boundOrderNo: string;
+  status: string;
 }
 
 export interface UnstartedDemandQuery {
-  customerName?: string;
-  dateFrom?: string;
-  dateTo?: string;
+  page: number;
+  pageSize: number;
 }
 
 export interface UnstartedDemandResponse {
   rows: UnstartedDemandRow[];
-  totalBarQuantity: number;
-  totalWeightKg: number;
+  total: number;
+  totalBarCount: number;
+  totalNeedQty: number;
 }
 
 export interface HttpClientLike {
@@ -38,10 +47,8 @@ export interface HttpClientLike {
 }
 
 export interface UnstartedDemandPageProps {
-  /** 类型化 HTTP 客户端（来自 T-D2-api-client），必须接真 API */
   httpClient: HttpClientLike;
-  /** 可选：初始筛选条件 */
-  initialQuery?: UnstartedDemandQuery;
+  pageSize?: number;
 }
 
 export const UNSTARTED_DEMAND_API_PATH = '/api/tnet/page/unstartedDemand';
@@ -55,92 +62,87 @@ export class UnstartedDemandValidationError extends Error {
   }
 }
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
-/** 入参校验：handler 层职责，非法参数抛带错误码的异常 */
-export function validateQuery(query: UnstartedDemandQuery): UnstartedDemandQuery {
-  const normalized: UnstartedDemandQuery = {};
-  if (query.customerName !== undefined && query.customerName !== null) {
-    const name = String(query.customerName).trim();
-    if (name.length > 100) {
-      throw new UnstartedDemandValidationError('E_PARAM_CUSTOMER_TOO_LONG', '客户名称长度不能超过 100');
-    }
-    if (name.length > 0) {
-      normalized.customerName = name;
-    }
-  }
-  if (query.dateFrom !== undefined && query.dateFrom !== null && String(query.dateFrom).length > 0) {
-    const from = String(query.dateFrom).trim();
-    if (!DATE_PATTERN.test(from)) {
-      throw new UnstartedDemandValidationError('E_PARAM_DATE_FROM', '开始日期格式必须为 YYYY-MM-DD');
-    }
-    normalized.dateFrom = from;
-  }
-  if (query.dateTo !== undefined && query.dateTo !== null && String(query.dateTo).length > 0) {
-    const to = String(query.dateTo).trim();
-    if (!DATE_PATTERN.test(to)) {
-      throw new UnstartedDemandValidationError('E_PARAM_DATE_TO', '结束日期格式必须为 YYYY-MM-DD');
-    }
-    normalized.dateTo = to;
-  }
-  if (normalized.dateFrom && normalized.dateTo && normalized.dateFrom > normalized.dateTo) {
-    throw new UnstartedDemandValidationError('E_PARAM_DATE_RANGE', '开始日期不能晚于结束日期');
-  }
-  return normalized;
+interface RawRow {
+  id?: string;
+  demandNo?: string;
+  materialCode?: string;
+  spec?: string;
+  grade?: string;
+  category?: string;
+  barCount?: number;
+  needQty?: number;
+  needDate?: string;
+  reason?: string;
+  boundOrderNo?: string;
+  status?: string;
 }
 
-/** service 层：调用真实 API 并做响应结构校验 */
+/** 取数：服务端返回 { items, total, note }，这里归一成页面的行模型 */
 export async function fetchUnstartedDemand(
   httpClient: HttpClientLike,
   query: UnstartedDemandQuery,
 ): Promise<UnstartedDemandResponse> {
-  const validQuery = validateQuery(query);
-  const params: Record<string, string | number | undefined> = {};
-  if (validQuery.customerName) params.customerName = validQuery.customerName;
-  if (validQuery.dateFrom) params.dateFrom = validQuery.dateFrom;
-  if (validQuery.dateTo) params.dateTo = validQuery.dateTo;
-
-  const raw = await httpClient.get<UnstartedDemandResponse>(UNSTARTED_DEMAND_API_PATH, params);
-  if (!raw || !Array.isArray(raw.rows)) {
+  if (!Number.isInteger(query.page) || query.page < 1) {
+    throw new UnstartedDemandValidationError('INVALID_PAGE', 'page 必须为大于等于 1 的整数');
+  }
+  if (!Number.isInteger(query.pageSize) || query.pageSize < 1 || query.pageSize > 200) {
+    throw new UnstartedDemandValidationError('INVALID_PAGE_SIZE', 'pageSize 必须为 1-200 的整数');
+  }
+  const raw = await httpClient.get<{ items?: RawRow[]; total?: number } | RawRow[]>(
+    UNSTARTED_DEMAND_API_PATH,
+    { page: query.page, pageSize: query.pageSize },
+  );
+  const items = Array.isArray(raw) ? raw : raw?.items;
+  if (!Array.isArray(items)) {
     throw new UnstartedDemandValidationError('E_RESPONSE_INVALID', '服务端返回数据结构非法');
   }
-  const rows = raw.rows.map((row) => ({
-    orderNo: String(row.orderNo ?? ''),
-    customerName: String(row.customerName ?? ''),
-    profileCode: String(row.profileCode ?? ''),
-    profileName: String(row.profileName ?? ''),
-    material: String(row.material ?? ''),
-    barQuantity: Number(row.barQuantity ?? 0),
-    weightKg: Number(row.weightKg ?? 0),
-    deliveryDate: String(row.deliveryDate ?? ''),
+  const rows = items.map((r, i) => ({
+    id: String(r.id ?? `${r.demandNo ?? ''}-${i}`),
+    demandNo: String(r.demandNo ?? ''),
+    materialCode: String(r.materialCode ?? ''),
+    spec: String(r.spec ?? ''),
+    grade: String(r.grade ?? ''),
+    category: String(r.category ?? ''),
+    barCount: Number(r.barCount ?? 0),
+    needQty: Number(r.needQty ?? 0),
+    needDate: String(r.needDate ?? ''),
+    reason: String(r.reason ?? ''),
+    boundOrderNo: String(r.boundOrderNo ?? ''),
+    status: String(r.status ?? 'not_started'),
   }));
-  const totalBarQuantity = rows.reduce((sum, r) => sum + r.barQuantity, 0);
-  const totalWeightKg = rows.reduce((sum, r) => sum + r.weightKg, 0);
-  return { rows, totalBarQuantity, totalWeightKg };
+  const totalBarCount = Math.round(rows.reduce((s, r) => s + r.barCount, 0) * 100) / 100;
+  const totalNeedQty = Math.round(rows.reduce((s, r) => s + r.needQty, 0) * 100) / 100;
+  return {
+    rows,
+    total: Number((Array.isArray(raw) ? rows.length : raw?.total) ?? rows.length),
+    totalBarCount,
+    totalNeedQty,
+  };
 }
 
+const STATUS_LABEL: Record<string, string> = {
+  not_started: '未审批',
+};
+
 export function UnstartedDemandPage(props: UnstartedDemandPageProps): React.ReactElement {
-  const { httpClient, initialQuery } = props;
-  const [customerName, setCustomerName] = useState<string>(initialQuery?.customerName ?? '');
-  const [dateFrom, setDateFrom] = useState<string>(initialQuery?.dateFrom ?? '');
-  const [dateTo, setDateTo] = useState<string>(initialQuery?.dateTo ?? '');
-  const [data, setData] = useState<UnstartedDemandResponse>({ rows: [], totalBarQuantity: 0, totalWeightKg: 0 });
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string>('');
+  const { httpClient, pageSize: initialPageSize = 20 } = props;
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<UnstartedDemandResponse>({ rows: [], total: 0, totalBarCount: 0, totalNeedQty: 0 });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const result = await fetchUnstartedDemand(httpClient, { customerName, dateFrom, dateTo });
-      setData(result);
+      setData(await fetchUnstartedDemand(httpClient, { page, pageSize: initialPageSize }));
     } catch (e) {
       const err = e as { code?: string; message?: string };
       setError(err.code ? `${err.code}: ${err.message ?? ''}` : err.message ?? '加载失败');
     } finally {
       setLoading(false);
     }
-  }, [httpClient, customerName, dateFrom, dateTo]);
+  }, [httpClient, page, initialPageSize]);
 
   useEffect(() => {
     void load();
@@ -148,47 +150,27 @@ export function UnstartedDemandPage(props: UnstartedDemandPageProps): React.Reac
 
   const summary = useMemo(
     () => ({
-      rowCount: data.rows.length,
-      totalBarQuantity: data.totalBarQuantity,
-      totalWeightKg: data.totalWeightKg,
+      lineCount: data.rows.length,
+      total: data.total,
+      totalBarCount: data.totalBarCount,
+      totalNeedQty: data.totalNeedQty,
     }),
     [data],
   );
 
+  const totalPages = Math.max(1, Math.ceil(data.total / initialPageSize));
+
   return (
     <div className="page-unstarted-demand" data-testid="page-unstarted-demand">
       <header className="page-header">
-        <h1>未产订单型材与棒量</h1>
+        <h1>未启动需求</h1>
+        <p className="page-desc">
+          已提出但未审批的物料需求（老库 iState=01），排产前最该盯的备料缺口。
+          实测 25 行里只有 6 行是型材（有规格/牌号/棒数），其余为普通物料，只按需求量口径，规格与棒数显示「—」。
+        </p>
       </header>
 
       <section className="filters" data-testid="filters">
-        <label>
-          客户名称
-          <input
-            data-testid="filter-customer"
-            value={customerName}
-            onChange={(e) => setCustomerName(e.target.value)}
-            placeholder="请输入客户名称"
-          />
-        </label>
-        <label>
-          开始日期
-          <input
-            data-testid="filter-date-from"
-            type="date"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
-          />
-        </label>
-        <label>
-          结束日期
-          <input
-            data-testid="filter-date-to"
-            type="date"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
-          />
-        </label>
         <button type="button" data-testid="btn-refresh" onClick={() => void load()} disabled={loading}>
           {loading ? '加载中…' : '刷新'}
         </button>
@@ -201,47 +183,66 @@ export function UnstartedDemandPage(props: UnstartedDemandPageProps): React.Reac
       ) : null}
 
       <section className="summary" data-testid="summary">
-        <span>订单行数：{summary.rowCount}</span>
-        <span>棒量合计：{summary.totalBarQuantity}</span>
-        <span>重量合计(kg)：{summary.totalWeightKg.toFixed(2)}</span>
+        <span>本页行数：{summary.lineCount}</span>
+        <span>合计：{summary.total} 行</span>
+        <span>棒数合计：{summary.totalBarCount}</span>
+        <span>需求量合计：{summary.totalNeedQty}</span>
       </section>
 
       <table className="grid" data-testid="grid">
         <thead>
           <tr>
-            <th>订单号</th>
-            <th>客户</th>
-            <th>型材编码</th>
-            <th>型材名称</th>
-            <th>材质</th>
-            <th>棒量</th>
-            <th>重量(kg)</th>
-            <th>交期</th>
+            <th>申请单号</th>
+            <th>物料编码</th>
+            <th>规格</th>
+            <th>牌号</th>
+            <th className="number">棒数</th>
+            <th className="number">需求量</th>
+            <th>需求日期</th>
+            <th>用途</th>
+            <th>状态</th>
           </tr>
         </thead>
         <tbody>
           {data.rows.length === 0 ? (
             <tr>
-              <td colSpan={8} data-testid="empty">
-                暂无未产订单数据
+              <td colSpan={9} data-testid="empty">
+                暂无未启动需求
               </td>
             </tr>
           ) : (
-            data.rows.map((row, idx) => (
-              <tr key={`${row.orderNo}-${row.profileCode}-${idx}`} data-testid="row">
-                <td>{row.orderNo}</td>
-                <td>{row.customerName}</td>
-                <td>{row.profileCode}</td>
-                <td>{row.profileName}</td>
-                <td>{row.material}</td>
-                <td>{row.barQuantity}</td>
-                <td>{row.weightKg.toFixed(2)}</td>
-                <td>{row.deliveryDate}</td>
+            data.rows.map((row) => (
+              <tr key={row.id} data-testid="row">
+                <td>{row.demandNo}</td>
+                <td>{row.materialCode}</td>
+                <td>{row.spec}</td>
+                <td>{row.grade || '—'}</td>
+                <td className="number">{row.barCount}</td>
+                <td className="number">{row.needQty}</td>
+                <td>{row.needDate}</td>
+                <td>{row.reason || '—'}</td>
+                <td>{STATUS_LABEL[row.status] ?? row.status}</td>
               </tr>
             ))
           )}
         </tbody>
       </table>
+
+      <footer className="pager">
+        <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+          上一页
+        </button>
+        <span>
+          第 {page} / {totalPages} 页
+        </span>
+        <button
+          type="button"
+          disabled={page >= totalPages || loading}
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+        >
+          下一页
+        </button>
+      </footer>
     </div>
   );
 }

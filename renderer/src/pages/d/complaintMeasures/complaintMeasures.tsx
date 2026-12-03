@@ -84,12 +84,17 @@ export interface HttpClient {
 /** 默认客户端：基于 fetch，指向真实后端 API 基址 */
 export function createFetchHttpClient(baseUrl: string): HttpClient {
   const join = (path: string, query?: Record<string, string | number | undefined>): string => {
-    const url = new URL(path.replace(/^\//, ''), baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`);
+    // baseUrl 为空时走相对路径（vite 代理 / Electron 主进程转发），此时不能 new URL(path, '')
+    const search = new URLSearchParams();
     if (query) {
       for (const [k, v] of Object.entries(query)) {
-        if (v !== undefined && v !== '') url.searchParams.set(k, String(v));
+        if (v !== undefined && v !== '') search.set(k, String(v));
       }
     }
+    const qs = search.toString();
+    if (!baseUrl) return qs ? `${path}${path.includes('?') ? '&' : '?'}${qs}` : path;
+    const url = new URL(path.replace(/^\//, ''), baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`);
+    if (qs) url.search = qs;
     return url.toString();
   };
 
@@ -290,7 +295,9 @@ export function createComplaintMeasureHandler(service: ComplaintMeasureService):
 
 export function resolveApiBaseUrl(): string {
   const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
-  return env?.TNET_API_BASE_URL ?? 'http://127.0.0.1:8080';
+  // 默认走相对路径：开发时由 vite 代理转发，生产由 Electron 主进程转发。
+  // 写死 http://127.0.0.1:8080 会绕过代理，在浏览器里直接被 CORS 拦掉（页面表现为「一直空」）。
+  return env?.TNET_API_BASE_URL ?? '';
 }
 
 export function createDefaultHandler(): ComplaintMeasureHandler {

@@ -69,9 +69,11 @@ export function createHttpStocktakeVarianceApi(
       if (!response.ok) {
         throw new Error(`stocktake variance request failed: ${response.status}`);
       }
-      const payload = (await response.json()) as Partial<StocktakeVariancePage>;
+      // 服务端返回 { items, total }；老写法只认 rows，接口一改就静默成空表
+      const payload = (await response.json()) as Partial<StocktakeVariancePage> & { items?: StocktakeVarianceRow[] };
+      const list = Array.isArray(payload.rows) ? payload.rows : Array.isArray(payload.items) ? payload.items : [];
       return {
-        rows: Array.isArray(payload.rows) ? payload.rows : [],
+        rows: list,
         total: typeof payload.total === 'number' ? payload.total : 0,
         page: typeof payload.page === 'number' ? payload.page : query.page,
         pageSize: typeof payload.pageSize === 'number' ? payload.pageSize : query.pageSize,

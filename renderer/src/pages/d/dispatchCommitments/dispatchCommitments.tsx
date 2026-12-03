@@ -120,7 +120,9 @@ export const API_BASE = '/api/tnet/dispatch-commitments';
 
 export async function fetchCommitments(client: TypedHttpClient): Promise<ApiResult<DispatchCommitment[]>> {
   try {
-    const data = await client.get<DispatchCommitment[]>(API_BASE);
+    // 服务端返回 { items, total, note }；老写法按裸数组取，items 变成 undefined 后调用方 .reduce 直接崩
+    const body = await client.get<DispatchCommitment[] | { items?: DispatchCommitment[] }>(API_BASE);
+    const data = Array.isArray(body) ? body : (body?.items ?? []);
     return { ok: true, data };
   } catch (err) {
     return { ok: false, error: { code: ErrorCodes.NETWORK_ERROR, message: toMessage(err) } };
@@ -221,8 +223,9 @@ export function DispatchCommitmentsPage({ client }: DispatchCommitmentsPageProps
     [client, form, reload],
   );
 
+  // 累加浮点数会掉出 79835060.97000001 这种尾数，合计按 2 位小数收口
   const totalQuantity = useMemo(
-    () => items.reduce((sum, it) => sum + (Number.isFinite(it.quantity) ? it.quantity : 0), 0),
+    () => Math.round(items.reduce((sum, it) => sum + (Number.isFinite(it.quantity) ? it.quantity : 0), 0) * 100) / 100,
     [items],
   );
 

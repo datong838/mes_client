@@ -166,10 +166,13 @@ export function ShiftHandoffPage({ apiClient }: ShiftHandoffPageProps): React.Re
     setLoading(true);
     setError(null);
     try {
-      const res = await apiClient.get<ShiftHandoffListResponse>('/api/tnet/shift-handoff', {
-        shiftDate,
-      });
-      setRecords(Array.isArray(res.records) ? res.records : []);
+      const res = await apiClient.get<ShiftHandoffListResponse & { items?: ShiftHandoffRecord[] }>(
+        '/api/tnet/shift-handoff',
+        { shiftDate },
+      );
+      // 服务端返回 { items, total, note }；老写法只认 records，接口一对齐就静默成空表
+      const list = Array.isArray(res.records) ? res.records : Array.isArray(res.items) ? res.items : [];
+      setRecords(list);
     } catch (e) {
       setError({ code: 'API_ERROR', message: e instanceof Error ? e.message : '加载交接记录失败' });
     } finally {

@@ -1,105 +1,95 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
-  validateQuery,
   fetchUnstartedDemand,
   UnstartedDemandValidationError,
   UNSTARTED_DEMAND_API_PATH,
   type HttpClientLike,
-  type UnstartedDemandResponse,
 } from './unstartedDemand.js';
 
-function makeClient(response: UnstartedDemandResponse): HttpClientLike & { get: ReturnType<typeof vi.fn> } {
-  const get = vi.fn(async () => response);
+function makeClient(payload: unknown): HttpClientLike & { get: ReturnType<typeof vi.fn> } {
+  const get = vi.fn(async () => payload);
   return { get } as unknown as HttpClientLike & { get: ReturnType<typeof vi.fn> };
 }
 
-const sampleResponse: UnstartedDemandResponse = {
-  rows: [
+const serverPayload = {
+  items: [
     {
-      orderNo: 'SO-001',
-      customerName: '客户A',
-      profileCode: 'P-100',
-      profileName: '型材100',
-      material: '6063',
-      barQuantity: 12,
-      weightKg: 34.5,
-      deliveryDate: '2025-01-10',
+      id: 'materialNeedDetails#1',
+      demandNo: '2026110199',
+      materialCode: 'XD-01-0367',
+      spec: 'φ180*150',
+      grade: 'YX-208A-2',
+      category: '07042',
+      barCount: 1,
+      needQty: 1,
+      needDate: '2026-12-03',
+      reason: '日常消耗',
+      boundOrderNo: '',
+      status: 'not_started',
     },
     {
-      orderNo: 'SO-002',
-      customerName: '客户B',
-      profileCode: 'P-200',
-      profileName: '型材200',
-      material: '6061',
-      barQuantity: 8,
-      weightKg: 20.25,
-      deliveryDate: '2025-01-12',
+      id: 'materialNeedDetails#2',
+      demandNo: '2026110202',
+      materialCode: 'XD-01-0402',
+      spec: 'φ120*80',
+      grade: '',
+      category: '07042',
+      barCount: 2,
+      needQty: 3,
+      needDate: '2026-12-05',
+      reason: '挤压备模',
+      boundOrderNo: '2026111001',
+      status: 'not_started',
     },
   ],
-  totalBarQuantity: 20,
-  totalWeightKg: 54.75,
+  total: 25,
+  page: 1,
+  pageSize: 20,
+  note: '未启动 = 物料需求 iState=01（未批）',
 };
 
-describe('validateQuery', () => {
-  it('正常路径：合法参数被规范化', () => {
-    const result = validateQuery({ customerName: '  客户A  ', dateFrom: '2025-01-01', dateTo: '2025-01-31' });
-    expect(result).toEqual({ customerName: '客户A', dateFrom: '2025-01-01', dateTo: '2025-01-31' });
-  });
-
-  it('参数非法：日期格式错误抛错误码', () => {
-    expect(() => validateQuery({ dateFrom: '2025/01/01' })).toThrowError(UnstartedDemandValidationError);
-    try {
-      validateQuery({ dateFrom: '2025/01/01' });
-    } catch (e) {
-      expect((e as UnstartedDemandValidationError).code).toBe('E_PARAM_DATE_FROM');
-    }
-  });
-
-  it('参数非法：开始日期晚于结束日期', () => {
-    try {
-      validateQuery({ dateFrom: '2025-02-01', dateTo: '2025-01-01' });
-      throw new Error('should not reach');
-    } catch (e) {
-      expect((e as UnstartedDemandValidationError).code).toBe('E_PARAM_DATE_RANGE');
-    }
-  });
-});
-
 describe('fetchUnstartedDemand', () => {
-  it('正常路径：调用真实 API 路径并汇总棒量与重量', async () => {
-    const client = makeClient(sampleResponse);
-    const result = await fetchUnstartedDemand(client, { customerName: '客户A' });
-    expect(client.get).toHaveBeenCalledTimes(1);
-    expect(client.get).toHaveBeenCalledWith(UNSTARTED_DEMAND_API_PATH, { customerName: '客户A' });
-    expect(result.rows).toHaveLength(2);
-    expect(result.totalBarQuantity).toBe(20);
-    expect(result.totalWeightKg).toBeCloseTo(54.75, 2);
+  it('正常路径：按明细行归一，合计棒数与需求量', async () => {
+    const client = makeClient(serverPayload);
+    const res = await fetchUnstartedDemand(client, { page: 1, pageSize: 20 });
+    expect(client.get).toHaveBeenCalledWith(UNSTARTED_DEMAND_API_PATH, { page: 1, pageSize: 20 });
+    expect(res.rows).toHaveLength(2);
+    expect(res.rows[0]?.demandNo).toBe('2026110199');
+    expect(res.rows[1]?.spec).toBe('φ120*80');
+    expect(res.totalBarCount).toBe(3);
+    expect(res.totalNeedQty).toBe(4);
+    expect(res.total).toBe(25);
   });
 
-  it('参数非法：不发起请求直接抛错', async () => {
-    const client = makeClient(sampleResponse);
-    await expect(fetchUnstartedDemand(client, { dateTo: 'bad-date' })).rejects.toMatchObject({
-      code: 'E_PARAM_DATE_TO',
-    });
+  it('兼容裸数组响应：total 取行数', async () => {
+    const client = makeClient([serverPayload.items[0]]);
+    const res = await fetchUnstartedDemand(client, { page: 1, pageSize: 20 });
+    expect(res.rows).toHaveLength(1);
+    expect(res.total).toBe(1);
+  });
+
+  it('参数非法：page/pageSize 越界直接抛错且不发起请求', async () => {
+    const client = makeClient(serverPayload);
+    await expect(fetchUnstartedDemand(client, { page: 0, pageSize: 20 })).rejects.toBeInstanceOf(
+      UnstartedDemandValidationError,
+    );
+    await expect(fetchUnstartedDemand(client, { page: 1, pageSize: 999 })).rejects.toBeInstanceOf(
+      UnstartedDemandValidationError,
+    );
     expect(client.get).not.toHaveBeenCalled();
   });
 
-  it('重复提交（幂等）：相同查询多次调用结果一致且请求参数稳定', async () => {
-    const client = makeClient(sampleResponse);
-    const q = { customerName: '客户A', dateFrom: '2025-01-01', dateTo: '2025-01-31' };
-    const first = await fetchUnstartedDemand(client, q);
-    const second = await fetchUnstartedDemand(client, q);
-    expect(second).toEqual(first);
-    expect(client.get).toHaveBeenCalledTimes(2);
-    const firstArgs = client.get.mock.calls[0];
-    const secondArgs = client.get.mock.calls[1];
-    expect(secondArgs).toEqual(firstArgs);
+  it('响应结构非法：抛 E_RESPONSE_INVALID', async () => {
+    const client = makeClient({ total: 0 });
+    await expect(fetchUnstartedDemand(client, { page: 1, pageSize: 20 })).rejects.toThrowError(
+      /E_RESPONSE_INVALID|服务端返回数据结构非法/,
+    );
   });
 
-  it('响应结构非法：抛 E_RESPONSE_INVALID', async () => {
-    const badClient: HttpClientLike = {
-      get: async <T,>() => ({ rows: null } as unknown as T),
-    };
-    await expect(fetchUnstartedDemand(badClient, {})).rejects.toMatchObject({ code: 'E_RESPONSE_INVALID' });
+  it('幂等：相同入参多次调用结果一致', async () => {
+    const client = makeClient(serverPayload);
+    const a = await fetchUnstartedDemand(client, { page: 1, pageSize: 20 });
+    const b = await fetchUnstartedDemand(client, { page: 1, pageSize: 20 });
+    expect(a).toEqual(b);
   });
 });
