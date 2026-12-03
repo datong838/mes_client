@@ -1,59 +1,76 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * D.page.supplierDeliveryFollowupWorkspace
- * 模块 TNET / 域 page
- * 跟进供应商交期工作台页面。
+ * 采购交期跟进（供应商未到货跟催）
  *
- * 数据来源：真实 HTTP API（不 mock）。
- *  - GET  /api/tnet/delivery/supplier-followup?status=&keyword=&page=&pageSize=
- *  - POST /api/tnet/delivery/supplier-followup/:id/followup  { note, promisedDate }
+ * 位置：采购下单之后、入库之前。这页回答「哪些采购行该到没到、催了几次、供应商承诺什么时候给」。
+ * 上游是采购单明细 `cljhcgdnr`（订货量 cgsl / 收货量 shsl / 需求日 cgqx），
+ * 下游是入库单 `clrkdml`。
+ *
+ * 数据事实（2026-12-04 实测）：
+ *   · 未收满行 **688 条 / 74 家供应商**，**全部处于逾期**，最长逾期 **717 天**，
+ *     未到量合计 **385,318.73**。
+ *   · 逾期分档：0-7 天 15 条、8-30 天 62 条、31-90 天 74 条、**90 天以上 537 条（78%）**。
+ *     也就是说这不是"正常在途跟单"，而是**一大批长期僵尸未到货**，先要判断是漏关单还是真缺货。
+ *   · 材料名在原表上没有（`cljhcgdnr` 只有规格 `wlgg`），已按 `cldm` 从 `pubclxx.clmc` 补，
+ *     补上 8,282/9,209。
+ *
+ * 写通道：`POST delivery/supplier-followup/{id}/followup`（id 形如 采购单号#行号），
+ * 记「承诺交期 + 跟进备注」，带 history（最多留 50 条）。这是真实写通道，不是摆设。
  */
 
-export type FollowupStatus = 'PENDING' | 'FOLLOWING' | 'CONFIRMED' | 'DELAYED' | 'CLOSED';
-
-export interface SupplierDeliveryFollowupItem {
+export interface FollowupItem {
   id: string;
   supplierCode: string;
   supplierName: string;
+  nameMissing: boolean;
   poNo: string;
   materialCode: string;
   materialName: string;
+  spec: string;
   qty: number;
+  receivedQty: number;
+  openQty: number;
   unit: string;
+  unitPrice: number;
   requiredDate: string;
   promisedDate: string | null;
-  status: FollowupStatus;
-  delayDays: number;
   lastFollowupAt: string | null;
-  lastFollowupNote: string | null;
+  lastNote: string | null;
+  delayDays: number;
+  status: 'overdue' | 'promised' | 'pending';
+  source: string;
 }
 
-export interface FollowupListQuery {
-  status?: FollowupStatus | 'ALL';
-  keyword?: string;
-  page: number;
-  pageSize: number;
+export interface FollowupStats {
+  overdue: number;
+  promised: number;
+  pending: number;
+  suppliers: number;
+  totalLines: number;
+  totalOpenQty: number;
+  buckets: { d7: number; d30: number; d90: number; over90: number };
+  maxDelayDays: number;
 }
 
 export interface FollowupListResult {
-  items: SupplierDeliveryFollowupItem[];
+  items: FollowupItem[];
   total: number;
   page: number;
   pageSize: number;
-}
-
-export interface SubmitFollowupInput {
-  id: string;
-  note: string;
-  promisedDate: string;
+  asOf: string;
+  stats: FollowupStats;
+  supplierOptions: Array<{ code: string; name: string; lines: number }>;
+  dirtyDates: number;
+  filters?: { status?: string | null; supplierCode?: string | null; keyword?: string | null };
+  note?: string;
 }
 
 export interface SubmitFollowupResult {
+  ok: boolean;
   id: string;
-  status: FollowupStatus;
-  promisedDate: string;
-  lastFollowupAt: string;
+  promisedDate?: string | null;
+  followedAt?: string;
 }
 
 export interface ApiErrorShape {
@@ -61,441 +78,571 @@ export interface ApiErrorShape {
   message: string;
 }
 
-export class ApiError extends Error {
-  public readonly code: string;
-  public readonly httpStatus: number;
-  constructor(code: string, message: string, httpStatus: number) {
-    super(message);
-    this.name = 'ApiError';
-    this.code = code;
-    this.httpStatus = httpStatus;
-  }
-}
-
 export interface HttpClientLike {
-  get<T>(path: string, query?: Record<string, string | number | undefined>): Promise<T>;
+  get<T>(path: string, query?: Record<string, string | number>): Promise<T>;
   post<T>(path: string, body: unknown): Promise<T>;
 }
 
-const API_BASE = '/api/tnet/delivery/supplier-followup';
+export const ENDPOINT = '/api/tnet/delivery/supplier-followup';
 
-function buildQueryString(query: Record<string, string | number | undefined>): string {
-  const parts: string[] = [];
-  for (const [k, v] of Object.entries(query)) {
-    if (v === undefined || v === null || v === '') continue;
-    parts.push(`${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`);
-  }
-  return parts.length > 0 ? `?${parts.join('&')}` : '';
-}
+export const ErrorCodes = {
+  INVALID_ID: 'E_INVALID_ID',
+  INVALID_NOTE: 'E_INVALID_NOTE',
+  INVALID_DATE: 'E_INVALID_DATE',
+  NETWORK: 'E_NETWORK',
+} as const;
 
-async function parseError(res: Response): Promise<ApiError> {
-  let code = `HTTP_${res.status}`;
-  let message = res.statusText || 'request failed';
-  try {
-    const body = (await res.json()) as Partial<ApiErrorShape>;
-    if (typeof body.code === 'string' && body.code.length > 0) code = body.code;
-    if (typeof body.message === 'string' && body.message.length > 0) message = body.message;
-  } catch {
-    // ignore non-json body
-  }
-  return new ApiError(code, message, res.status);
-}
-
-/** 默认 fetch 实现，接真 API。 */
-export const defaultHttpClient: HttpClientLike = {
-  async get<T>(path: string, query?: Record<string, string | number | undefined>): Promise<T> {
-    const url = `${path}${query ? buildQueryString(query) : ''}`;
-    const res = await fetch(url, { method: 'GET', headers: { Accept: 'application/json' } });
-    if (!res.ok) throw await parseError(res);
-    return (await res.json()) as T;
-  },
-  async post<T>(path: string, body: unknown): Promise<T> {
-    const res = await fetch(path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) throw await parseError(res);
-    return (await res.json()) as T;
-  },
-};
-
-/** 入参校验：列表查询 */
-export function validateListQuery(q: FollowupListQuery): ApiErrorShape | null {
-  if (!Number.isInteger(q.page) || q.page < 1) {
-    return { code: 'INVALID_PAGE', message: 'page 必须为 >=1 的整数' };
-  }
-  if (!Number.isInteger(q.pageSize) || q.pageSize < 1 || q.pageSize > 200) {
-    return { code: 'INVALID_PAGE_SIZE', message: 'pageSize 必须为 1..200 的整数' };
-  }
-  if (q.keyword !== undefined && q.keyword.length > 100) {
-    return { code: 'INVALID_KEYWORD', message: 'keyword 长度不能超过 100' };
-  }
-  return null;
-}
-
-/** 入参校验：提交跟进 */
-export function validateSubmitInput(input: SubmitFollowupInput): ApiErrorShape | null {
-  if (!input.id || input.id.trim().length === 0) {
-    return { code: 'INVALID_ID', message: 'id 不能为空' };
-  }
-  const note = input.note.trim();
-  if (note.length === 0) {
-    return { code: 'INVALID_NOTE', message: '跟进备注不能为空' };
-  }
-  if (note.length > 500) {
-    return { code: 'INVALID_NOTE', message: '跟进备注不能超过 500 字' };
-  }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.promisedDate)) {
-    return { code: 'INVALID_PROMISED_DATE', message: '承诺交期格式必须为 YYYY-MM-DD' };
-  }
-  return null;
-}
-
-/** service 层：拉取列表 */
-export async function fetchFollowupList(
-  client: HttpClientLike,
-  query: FollowupListQuery,
-): Promise<FollowupListResult> {
-  const err = validateListQuery(query);
-  if (err) throw new ApiError(err.code, err.message, 400);
-  return client.get<FollowupListResult>(API_BASE, {
-    status: query.status && query.status !== 'ALL' ? query.status : undefined,
-    keyword: query.keyword && query.keyword.trim().length > 0 ? query.keyword.trim() : undefined,
-    page: query.page,
-    pageSize: query.pageSize,
-  });
-}
-
-/** service 层：提交跟进（幂等由后端按 id+promisedDate+note 去重，前端做重复点击保护） */
-export async function submitFollowup(
-  client: HttpClientLike,
-  input: SubmitFollowupInput,
-): Promise<SubmitFollowupResult> {
-  const err = validateSubmitInput(input);
-  if (err) throw new ApiError(err.code, err.message, 400);
-  return client.post<SubmitFollowupResult>(`${API_BASE}/${encodeURIComponent(input.id)}/followup`, {
-    note: input.note.trim(),
-    promisedDate: input.promisedDate,
-  });
-}
-
-const STATUS_LABEL: Record<FollowupStatus, string> = {
-  PENDING: '待跟进',
-  FOLLOWING: '跟进中',
-  CONFIRMED: '已确认',
-  DELAYED: '已延期',
-  CLOSED: '已关闭',
-};
-
-const STATUS_COLOR: Record<FollowupStatus, string> = {
-  PENDING: '#8c8c8c',
-  FOLLOWING: '#1677ff',
-  CONFIRMED: '#52c41a',
-  DELAYED: '#fa541c',
-  CLOSED: '#595959',
-};
-
-const STATUS_OPTIONS: Array<{ value: FollowupStatus | 'ALL'; label: string }> = [
-  { value: 'ALL', label: '全部' },
-  { value: 'PENDING', label: '待跟进' },
-  { value: 'FOLLOWING', label: '跟进中' },
-  { value: 'CONFIRMED', label: '已确认' },
-  { value: 'DELAYED', label: '已延期' },
-  { value: 'CLOSED', label: '已关闭' },
+export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
+  { id: '', label: '全部未收满', note: '688 条采购行收不满（shsl < cgsl），按需求日升序' },
+  { id: 'overdue', label: '已逾期', note: '需求日已过且供应商还没给承诺交期' },
+  { id: 'promised', label: '已承诺', note: '已登记供应商承诺交期，等下一次跟进' },
+  { id: 'pending', label: '未到期', note: '需求日还没到' },
 ];
 
+/** 逾期分档语义：超过 90 天基本不是"在途"，要判断是否漏关单。 */
+export function delayLevel(days: number): 'ok' | 'warn' | 'danger' | 'stale' {
+  if (days <= 0) return 'ok';
+  if (days <= 30) return 'warn';
+  if (days <= 90) return 'danger';
+  return 'stale';
+}
+
+export function delayLabel(days: number): string {
+  if (days <= 0) return '未到期';
+  const lvl = delayLevel(days);
+  if (lvl === 'stale') return `${days} 天（僵尸未到货）`;
+  return `${days} 天`;
+}
+
+/**
+ * 本地日期 YYYY-MM-DD。
+ * 不能用 toISOString().slice(0,10)：那是 UTC 日期，东八区早上 8 点前会差一天，
+ * 导致"今天"被算成昨天、承诺交期校验放行一个已经过去的日期。
+ */
+export function localToday(now = new Date()): string {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/** 跟进登记入参校验：note 必填；承诺交期若填必须 YYYY-MM-DD 且不早于今天。 */
+export function validateFollowup(
+  id: string,
+  note: string,
+  promisedDate: string,
+  today = localToday(),
+): ApiErrorShape | null {
+  if (!id || !/^.+#.+$/.test(id)) {
+    return { code: ErrorCodes.INVALID_ID, message: '跟进对象 id 需形如 采购单号#行号' };
+  }
+  if (!note.trim()) {
+    return { code: ErrorCodes.INVALID_NOTE, message: '请填写跟进内容（联系了谁、说了什么）' };
+  }
+  if (note.trim().length > 200) {
+    return { code: ErrorCodes.INVALID_NOTE, message: '跟进内容不要超过 200 字' };
+  }
+  if (promisedDate) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(promisedDate)) {
+      return { code: ErrorCodes.INVALID_DATE, message: '承诺交期格式应为 YYYY-MM-DD' };
+    }
+    if (promisedDate < today) {
+      return { code: ErrorCodes.INVALID_DATE, message: `承诺交期不能早于今天（${today}）` };
+    }
+  }
+  return null;
+}
+
+export function createDefaultHttp(baseUrl = ''): HttpClientLike {
+  const join = (path: string, query?: Record<string, string | number>): string => {
+    const entries = query ? Object.entries(query).filter(([, v]) => v !== undefined && v !== '') : [];
+    const qs = entries.length
+      ? `?${entries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
+      : '';
+    return `${baseUrl.replace(/\/$/, '')}${path}${qs}`;
+  };
+  return {
+    async get<T>(path: string, query?: Record<string, string | number>): Promise<T> {
+      const res = await fetch(join(path, query), { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
+    },
+    async post<T>(path: string, body: unknown): Promise<T> {
+      const res = await fetch(join(path), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
+    },
+  };
+}
+
+function normalizeError(err: unknown): ApiErrorShape {
+  if (err && typeof err === 'object') {
+    const m = err as { code?: unknown; message?: unknown };
+    if (typeof m.code === 'string' && typeof m.message === 'string') {
+      return { code: m.code, message: m.message };
+    }
+    if (typeof m.message === 'string') return { code: ErrorCodes.NETWORK, message: m.message };
+  }
+  return { code: ErrorCodes.NETWORK, message: '网络请求失败，请稍后重试' };
+}
+
+function fmtQty(v: number): string {
+  if (!Number.isFinite(v)) return '—';
+  if (Math.abs(v) >= 1e4) return `${(v / 1e4).toFixed(1)} 万`;
+  return v.toFixed(2);
+}
+
+const PAGE_SIZE = 20;
+
 export interface SupplierDeliveryFollowupWorkspaceProps {
-  client?: HttpClientLike;
-  initialPageSize?: number;
+  http?: HttpClientLike;
+  initialSupplierCode?: string;
 }
 
 export function SupplierDeliveryFollowupWorkspace(
   props: SupplierDeliveryFollowupWorkspaceProps,
-): JSX.Element {
-  const client = props.client ?? defaultHttpClient;
-  const pageSize = props.initialPageSize ?? 20;
+): React.ReactElement {
+  const http = useMemo<HttpClientLike>(() => props.http ?? createDefaultHttp(''), [props.http]);
 
-  const [status, setStatus] = useState<FollowupStatus | 'ALL'>('ALL');
-  const [keyword, setKeyword] = useState<string>('');
-  const [page, setPage] = useState<number>(1);
-  const [items, setItems] = useState<SupplierDeliveryFollowupItem[]>([]);
+  const [rows, setRows] = useState<FollowupItem[]>([]);
   const [total, setTotal] = useState<number>(0);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [stats, setStats] = useState<FollowupStats | null>(null);
+  const [supplierOptions, setSupplierOptions] = useState<Array<{ code: string; name: string; lines: number }>>([]);
+  const [asOf, setAsOf] = useState<string>('');
+  const [dirtyDates, setDirtyDates] = useState<number>(0);
   const [note, setNote] = useState<string>('');
-  const [promisedDate, setPromisedDate] = useState<string>('');
-  const [submitting, setSubmitting] = useState<boolean>(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submitOk, setSubmitOk] = useState<string | null>(null);
+  const [page, setPage] = useState<number>(1);
+  const [status, setStatus] = useState<string>('');
+  const [supplierCode, setSupplierCode] = useState<string>(props.initialSupplierCode ?? '');
+  const [keyword, setKeyword] = useState<string>('');
+  const [applied, setApplied] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<ApiErrorShape | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await fetchFollowupList(client, { status, keyword, page, pageSize });
-      setItems(result.items);
-      setTotal(result.total);
-    } catch (e) {
-      const msg = e instanceof ApiError ? `${e.code}: ${e.message}` : String(e);
-      setError(msg);
-      setItems([]);
-      setTotal(0);
-    } finally {
-      setLoading(false);
-    }
-  }, [client, status, keyword, page, pageSize]);
+  const [target, setTarget] = useState<FollowupItem | null>(null);
+  const [formNote, setFormNote] = useState<string>('');
+  const [formDate, setFormDate] = useState<string>('');
+  const [saving, setSaving] = useState<boolean>(false);
+  const [formError, setFormError] = useState<ApiErrorShape | null>(null);
+  const [msg, setMsg] = useState<string>('');
+
+  const load = useCallback(
+    async (p: number, st: string, sup: string, kw: string): Promise<void> => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await http.get<FollowupListResult>(ENDPOINT, {
+          page: p,
+          pageSize: PAGE_SIZE,
+          ...(st ? { status: st } : {}),
+          ...(sup ? { supplierCode: sup } : {}),
+          ...(kw ? { keyword: kw } : {}),
+        });
+        setRows(res.items ?? []);
+        setTotal(res.total ?? 0);
+        setStats(res.stats ?? null);
+        setSupplierOptions(res.supplierOptions ?? []);
+        setAsOf(res.asOf ?? '');
+        setDirtyDates(res.dirtyDates ?? 0);
+        setNote(res.note ?? '');
+      } catch (err) {
+        setError(normalizeError(err));
+        setRows([]);
+        setTotal(0);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [http],
+  );
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void load(page, status, supplierCode, applied);
+  }, [load, page, status, supplierCode, applied]);
 
-  const totalPages = useMemo(() => Math.max(1, Math.ceil(total / pageSize)), [total, pageSize]);
+  const openForm = (item: FollowupItem): void => {
+    setTarget(item);
+    setFormNote('');
+    setFormDate(item.promisedDate ?? '');
+    setFormError(null);
+    setMsg('');
+  };
 
-  const openFollowup = useCallback((item: SupplierDeliveryFollowupItem) => {
-    setActiveId(item.id);
-    setNote(item.lastFollowupNote ?? '');
-    setPromisedDate(item.promisedDate ?? item.requiredDate);
-    setSubmitError(null);
-    setSubmitOk(null);
-  }, []);
-
-  const closeFollowup = useCallback(() => {
-    setActiveId(null);
-    setNote('');
-    setPromisedDate('');
-    setSubmitError(null);
-    setSubmitOk(null);
-  }, []);
-
-  const handleSubmit = useCallback(async () => {
-    if (activeId === null) return;
-    if (submitting) return; // 重复提交保护
-    const input: SubmitFollowupInput = { id: activeId, note, promisedDate };
-    const invalid = validateSubmitInput(input);
-    if (invalid) {
-      setSubmitError(`${invalid.code}: ${invalid.message}`);
+  const submit = useCallback(async (): Promise<void> => {
+    if (!target) return;
+    setFormError(null);
+    setMsg('');
+    const bad = validateFollowup(target.id, formNote, formDate);
+    if (bad) {
+      setFormError(bad);
       return;
     }
-    setSubmitting(true);
-    setSubmitError(null);
-    setSubmitOk(null);
+    setSaving(true);
     try {
-      const result = await submitFollowup(client, input);
-      setSubmitOk(`已提交，状态：${STATUS_LABEL[result.status]}`);
-      setItems((prev) =>
-        prev.map((it) =>
-          it.id === result.id
-            ? {
-                ...it,
-                status: result.status,
-                promisedDate: result.promisedDate,
-                lastFollowupAt: result.lastFollowupAt,
-                lastFollowupNote: input.note.trim(),
-              }
-            : it,
-        ),
+      await http.post<SubmitFollowupResult>(
+        `${ENDPOINT}/${encodeURIComponent(target.id)}/followup`,
+        { note: formNote.trim(), ...(formDate ? { promisedDate: formDate } : {}) },
       );
-    } catch (e) {
-      const msg = e instanceof ApiError ? `${e.code}: ${e.message}` : String(e);
-      setSubmitError(msg);
+      setMsg(`已登记跟进：${target.poNo}#${target.id.split('#')[1]}`);
+      setTarget(null);
+      await load(page, status, supplierCode, applied);
+    } catch (err) {
+      setFormError(normalizeError(err));
     } finally {
-      setSubmitting(false);
+      setSaving(false);
     }
-  }, [activeId, client, note, promisedDate, submitting]);
+  }, [http, target, formNote, formDate, load, page, status, supplierCode, applied]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const activeView = VIEWS.find((v) => v.id === status) ?? VIEWS[0];
+  const staleRatio = stats && stats.totalLines > 0 ? stats.buckets.over90 / stats.totalLines : 0;
 
   return (
-    <div className="supplier-delivery-followup-workspace" data-testid="supplier-delivery-followup-workspace">
-      <header className="sdfw-header">
-        <h1>供应商交期跟进</h1>
-        <p className="sdfw-subtitle">跟进采购订单的供应商承诺交期，记录沟通结果并更新状态。</p>
+    <div className="supplier-followup-page" data-testid="supplier-followup-page">
+      <header>
+        <h1>采购交期跟进</h1>
+        <p className="subtle">
+          采购行下过单但没收满（收货量 &lt; 订货量）的都在这里，按需求日从早到晚排。
+          共 <strong>{stats?.totalLines ?? 0}</strong> 条、{stats?.suppliers ?? 0} 家供应商、
+          未到量合计 <strong>{fmtQty(stats?.totalOpenQty ?? 0)}</strong>，基准日 {asOf || '—'}。
+        </p>
       </header>
 
-      <section className="sdfw-toolbar" aria-label="筛选条件">
-        <label>
-          状态
-          <select
-            data-testid="sdfw-status-filter"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as FollowupStatus | 'ALL');
+      <div className="status-line">
+        <span>
+          <i className="dot amber" />
+          已逾期 {stats?.overdue ?? 0}
+        </span>
+        <span>
+          <i className="dot green" />
+          已承诺 {stats?.promised ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          未到期 {stats?.pending ?? 0}
+        </span>
+        <span>
+          <i className="dot amber" />
+          90 天以上 {stats?.buckets.over90 ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          最长逾期 {stats?.maxDelayDays ?? 0} 天
+        </span>
+        {dirtyDates > 0 && (
+          <span>
+            <i className="dot" />
+            脏日期剔除 {dirtyDates} 行
+          </span>
+        )}
+      </div>
+
+      {staleRatio >= 0.5 && (
+        <div className="notice">
+          <strong>{Math.round(staleRatio * 100)}% 的未收满行逾期超过 90 天</strong>
+          （{stats?.buckets.over90} / {stats?.totalLines}）。这不是"在途跟单"，
+          大部分是历史采购行从未关闭 —— 先判断是漏关单还是真缺货，再决定继续催还是关单。
+        </div>
+      )}
+
+      <form
+        className="toolbar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setPage(1);
+          setApplied(keyword.trim());
+        }}
+      >
+        {VIEWS.map((v) => (
+          <button
+            key={v.id || 'all'}
+            type="button"
+            className={v.id === status ? undefined : 'ghost'}
+            aria-pressed={v.id === status}
+            onClick={() => {
+              setStatus(v.id);
               setPage(1);
             }}
           >
-            {STATUS_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          关键字
-          <input
-            data-testid="sdfw-keyword-input"
-            type="text"
-            value={keyword}
-            placeholder="供应商 / PO / 物料"
-            onChange={(e) => {
-              setKeyword(e.target.value);
+            {v.label}
+          </button>
+        ))}
+        <label htmlFor="sf-supplier">供应商</label>
+        <select
+          id="sf-supplier"
+          value={supplierCode}
+          onChange={(e) => {
+            setSupplierCode(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">全部供应商</option>
+          {supplierOptions.map((s) => (
+            <option key={s.code} value={s.code}>
+              {s.name || s.code}（{s.lines} 行）
+            </option>
+          ))}
+        </select>
+        <label htmlFor="sf-kw">搜索</label>
+        <input
+          id="sf-kw"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder="采购单号 / 物料 / 材料名"
+          autoComplete="off"
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? '查询中…' : '查询'}
+        </button>
+        {(applied || supplierCode || status) && (
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              setKeyword('');
+              setApplied('');
+              setSupplierCode('');
+              setStatus('');
               setPage(1);
             }}
-          />
-        </label>
-        <button type="button" data-testid="sdfw-refresh" onClick={() => void load()} disabled={loading}>
-          {loading ? '加载中…' : '刷新'}
-        </button>
-      </section>
+          >
+            清除
+          </button>
+        )}
+      </form>
 
-      {error !== null && (
-        <div className="sdfw-error" role="alert" data-testid="sdfw-error">
-          {error}
+      {error && (
+        <div className="notice" role="alert" data-testid="error">
+          [{error.code}] {error.message}
         </div>
       )}
 
-      <section className="sdfw-table-wrap">
-        <table className="sdfw-table" data-testid="sdfw-table">
-          <thead>
-            <tr>
-              <th>供应商</th>
-              <th>PO 号</th>
-              <th>物料</th>
-              <th>数量</th>
-              <th>需求日期</th>
-              <th>承诺交期</th>
-              <th>延期(天)</th>
-              <th>状态</th>
-              <th>最近跟进</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.length === 0 && !loading && (
+      <section>
+        <h2>未收满清单 · {activeView.label}</h2>
+        <p className="subtle">{activeView.note}</p>
+
+        <div className="table-scroll">
+          <table data-testid="followup-table">
+            <thead>
               <tr>
-                <td colSpan={10} className="sdfw-empty">
-                  暂无数据
-                </td>
+                <th>采购单</th>
+                <th>供应商</th>
+                <th>材料</th>
+                <th>规格</th>
+                <th className="number">订货</th>
+                <th className="number">已收</th>
+                <th className="number">未到</th>
+                <th>需求日</th>
+                <th className="number">逾期</th>
+                <th>承诺交期</th>
+                <th>最近跟进</th>
+                <th>操作</th>
               </tr>
-            )}
-            {items.map((item) => (
-              <tr key={item.id} data-testid={`sdfw-row-${item.id}`}>
-                <td>
-                  <div className="sdfw-supplier-name">{item.supplierName}</div>
-                  <div className="sdfw-supplier-code">{item.supplierCode}</div>
-                </td>
-                <td>{item.poNo}</td>
-                <td>
-                  <div>{item.materialName}</div>
-                  <div className="sdfw-material-code">{item.materialCode}</div>
-                </td>
-                <td>
-                  {item.qty} {item.unit}
-                </td>
-                <td>{item.requiredDate}</td>
-                <td>{item.promisedDate ?? '-'}</td>
-                <td className={item.delayDays > 0 ? 'sdfw-delay' : ''}>{item.delayDays}</td>
-                <td>
-                  <span
-                    className="sdfw-status"
-                    style={{ color: STATUS_COLOR[item.status] }}
-                    data-testid={`sdfw-status-${item.id}`}
-                  >
-                    {STATUS_LABEL[item.status]}
-                  </span>
-                </td>
-                <td>
-                  <div>{item.lastFollowupAt ?? '-'}</div>
-                  <div className="sdfw-note">{item.lastFollowupNote ?? ''}</div>
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    data-testid={`sdfw-followup-${item.id}`}
-                    onClick={() => openFollowup(item)}
-                  >
-                    跟进
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.length > 0 ? (
+                rows.map((r) => (
+                  <tr key={r.id} data-testid={`followup-row-${r.id}`}>
+                    <td>{r.poNo}</td>
+                    <td>
+                      {r.supplierCode ? (
+                        <>
+                          {r.supplierName || r.supplierCode}
+                          {r.nameMissing && <span className="subtle">（名称查不到）</span>}
+                        </>
+                      ) : (
+                        <span className="subtle">未填供应商</span>
+                      )}
+                    </td>
+                    <td>{r.materialName || <span className="subtle">{r.materialCode}</span>}</td>
+                    <td>{r.spec || '—'}</td>
+                    <td className="number">
+                      {r.qty} {r.unit}
+                    </td>
+                    <td className="number">{r.receivedQty}</td>
+                    <td className="number">
+                      <strong>{r.openQty}</strong>
+                    </td>
+                    <td>{r.requiredDate || '—'}</td>
+                    <td className="number">
+                      {r.status === 'promised' ? (
+                        <span className="subtle">已承诺</span>
+                      ) : (
+                        delayLabel(r.delayDays)
+                      )}
+                    </td>
+                    <td>{r.promisedDate || <span className="subtle">未承诺</span>}</td>
+                    <td>
+                      {r.lastFollowupAt ? (
+                        <span>
+                          {r.lastFollowupAt.slice(0, 10)}
+                          {r.lastNote && <span className="subtle"> · {r.lastNote}</span>}
+                        </span>
+                      ) : (
+                        <span className="subtle">从未跟进</span>
+                      )}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className={target?.id === r.id ? undefined : 'ghost'}
+                        onClick={() => openForm(r)}
+                      >
+                        跟进
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={12} className="subtle">
+                    {loading ? '正在读取…' : '没有匹配的采购行'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="pager" role="group" aria-label="采购行分页">
+          <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            上一页
+          </button>
+          <span className="pager-page">
+            第 {page} / {totalPages} 页
+          </span>
+          <button
+            type="button"
+            className="pager-step"
+            disabled={page >= totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            下一页
+          </button>
+          <span className="pager-meta">
+            共 {total} 条 · 每页 {PAGE_SIZE} 条
+          </span>
+        </div>
       </section>
 
-      <footer className="sdfw-pager">
-        <span data-testid="sdfw-total">共 {total} 条</span>
-        <button
-          type="button"
-          data-testid="sdfw-prev"
-          disabled={page <= 1 || loading}
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
-        >
-          上一页
-        </button>
-        <span data-testid="sdfw-page-indicator">
-          {page} / {totalPages}
-        </span>
-        <button
-          type="button"
-          data-testid="sdfw-next"
-          disabled={page >= totalPages || loading}
-          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-        >
-          下一页
-        </button>
-      </footer>
-
-      {activeId !== null && (
-        <div className="sdfw-dialog-mask" role="dialog" aria-modal="true" data-testid="sdfw-dialog">
-          <div className="sdfw-dialog">
-            <h2>跟进交期</h2>
-            <label>
-              承诺交期
+      <section>
+        <h2>登记跟进{target ? ` · ${target.poNo}` : ''}</h2>
+        {target ? (
+          <>
+            <p className="subtle">
+              {target.supplierName || target.supplierCode}｜{target.materialName || target.materialCode}{' '}
+              {target.spec}｜订货 {target.qty} {target.unit} / 已收 {target.receivedQty} / 未到{' '}
+              <strong>{target.openQty}</strong>｜需求日 {target.requiredDate}｜逾期 {target.delayDays} 天
+            </p>
+            <form
+              className="toolbar"
+              data-testid="followup-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void submit();
+              }}
+            >
+              <label htmlFor="sf-note">跟进内容</label>
               <input
-                data-testid="sdfw-promised-date"
+                id="sf-note"
+                value={formNote}
+                onChange={(e) => {
+                  setFormNote(e.target.value);
+                  setFormError(null);
+                }}
+                placeholder="例如 电话联系张工，答复本周五发货"
+                autoComplete="off"
+              />
+              <label htmlFor="sf-date">承诺交期</label>
+              <input
+                id="sf-date"
                 type="date"
-                value={promisedDate}
-                onChange={(e) => setPromisedDate(e.target.value)}
+                value={formDate}
+                onChange={(e) => {
+                  setFormDate(e.target.value);
+                  setFormError(null);
+                }}
               />
-            </label>
-            <label>
-              跟进备注
-              <textarea
-                data-testid="sdfw-note"
-                value={note}
-                maxLength={500}
-                rows={4}
-                onChange={(e) => setNote(e.target.value)}
-              />
-            </label>
-            {submitError !== null && (
-              <div className="sdfw-error" role="alert" data-testid="sdfw-submit-error">
-                {submitError}
-              </div>
-            )}
-            {submitOk !== null && (
-              <div className="sdfw-ok" data-testid="sdfw-submit-ok">
-                {submitOk}
-              </div>
-            )}
-            <div className="sdfw-dialog-actions">
-              <button type="button" data-testid="sdfw-cancel" onClick={closeFollowup} disabled={submitting}>
-                取消
+              <button type="submit" disabled={saving}>
+                {saving ? '提交中…' : '保存跟进'}
               </button>
               <button
                 type="button"
-                data-testid="sdfw-submit"
-                onClick={() => void handleSubmit()}
-                disabled={submitting}
+                className="ghost"
+                onClick={() => {
+                  setTarget(null);
+                  setFormError(null);
+                }}
               >
-                {submitting ? '提交中…' : '提交'}
+                取消
               </button>
-            </div>
+            </form>
+          </>
+        ) : (
+          <p className="subtle">先在上面的清单里点某一行的「跟进」。</p>
+        )}
+
+        {formError && (
+          <div className="notice" role="alert" data-testid="form-error">
+            [{formError.code}] {formError.message}
           </div>
-        </div>
-      )}
+        )}
+        {msg && (
+          <p className="subtle" data-testid="form-msg">
+            {msg}
+          </p>
+        )}
+        <p className="subtle">
+          跟进记录写新实体（带 history，最多留 50 条），不改老库采购单。
+          登记后该行的状态会从「已逾期」变成「已承诺」。
+        </p>
+      </section>
+
+      <section>
+        <h2>这页的口径</h2>
+        <dl className="kv">
+          <dt>只列未收满行</dt>
+          <dd>
+            筛选条件是 <code>shsl &lt; cgsl</code>（收货数量小于采购数量）。
+            已收满的行不进这页 —— 它们该去入库台账看。
+          </dd>
+          <dt>供应商代码取 khdm</dt>
+          <dd>
+            <code>cljhcgdnr.khdm</code> 在字典里标的是"客户代码"（通用写法），
+            但实测 9,097 行全是 <code>khlb=02</code>（纯供应商）、74 行是 <code>03</code>（兼有），
+            没有一行是纯客户 —— 所以它在采购明细上装的就是供应商。
+            <code>gydm</code>（工序）在采购行上实测全空，不能用。
+          </dd>
+          <dt>有 18 行没填供应商</dt>
+          <dd>
+            688 条未收满行里有 18 条 <code>khdm</code> 为空 —— 不是名字查不到，是采购行本身没填供应商。
+            客户主数据 <code>pubkhxx</code> 的简称/全称覆盖是 572/572，所以只要有代码就一定查得到名字。
+            这 18 行显示「未填供应商」，需要回老系统补录。
+          </dd>
+          <dt>材料名是补出来的</dt>
+          <dd>
+            采购明细只有规格 <code>wlgg</code>（如 125mm、R2*4*8*50 2F），没有材料名称。
+            名称按 <code>cldm</code> 从 <code>pubclxx.clmc</code> 补，命中 8,282/9,209。
+            补不到的显示物料代码，不猜。
+          </dd>
+          <dt>为什么 78% 逾期超 90 天</dt>
+          <dd>
+            688 条里 537 条逾期超过 90 天，最长 717 天。这说明这批不是"在途货物"，
+            而是历史采购行从未关闭或从未到货。先判断是漏关单（应关单）还是真缺货（应继续催），
+            不要一上来就逐条打电话。
+          </dd>
+          <dt>承诺交期不能填过去</dt>
+          <dd>
+            登记跟进时可以填供应商承诺的交期，但不能早于今天 —— 填一个过去的日期等于承认
+            "承诺了但已经又逾期了"，会让状态从"已逾期"变成"已承诺"而掩盖问题。
+          </dd>
+        </dl>
+        {note && <p className="subtle">{note}</p>}
+      </section>
     </div>
   );
 }

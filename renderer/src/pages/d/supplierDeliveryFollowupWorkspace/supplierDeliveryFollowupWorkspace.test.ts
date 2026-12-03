@@ -1,136 +1,96 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  ApiError,
-  fetchFollowupList,
-  submitFollowup,
-  validateListQuery,
-  validateSubmitInput,
-  type HttpClientLike,
-  type FollowupListResult,
-  type SubmitFollowupResult,
+  ENDPOINT,
+  VIEWS,
+  delayLabel,
+  delayLevel,
+  localToday,
+  validateFollowup,
 } from './supplierDeliveryFollowupWorkspace.js';
 
-function makeClient(overrides: Partial<HttpClientLike> = {}): HttpClientLike {
-  return {
-    get: vi.fn(async () => ({ items: [], total: 0, page: 1, pageSize: 20 })),
-    post: vi.fn(async () => ({
-      id: 'x',
-      status: 'FOLLOWING',
-      promisedDate: '2025-01-01',
-      lastFollowupAt: '2025-01-01T00:00:00Z',
-    })),
-    ...overrides,
-  } as unknown as HttpClientLike;
-}
-
-describe('validateListQuery', () => {
-  it('正常参数返回 null', () => {
-    expect(validateListQuery({ status: 'ALL', keyword: 'abc', page: 1, pageSize: 20 })).toBeNull();
+describe('逾期分档', () => {
+  it('未到期 / 30 天内 / 90 天内 / 超 90 天四档', () => {
+    expect(delayLevel(0)).toBe('ok');
+    expect(delayLevel(-5)).toBe('ok');
+    expect(delayLevel(1)).toBe('warn');
+    expect(delayLevel(30)).toBe('warn');
+    expect(delayLevel(31)).toBe('danger');
+    expect(delayLevel(90)).toBe('danger');
+    expect(delayLevel(91)).toBe('stale');
+    expect(delayLevel(717)).toBe('stale');
   });
 
-  it('非法 page 返回错误码', () => {
-    const err = validateListQuery({ page: 0, pageSize: 20 });
-    expect(err?.code).toBe('INVALID_PAGE');
-  });
-
-  it('非法 pageSize 返回错误码', () => {
-    const err = validateListQuery({ page: 1, pageSize: 999 });
-    expect(err?.code).toBe('INVALID_PAGE_SIZE');
+  it('超 90 天明确标「僵尸未到货」，不能和普通逾期混为一谈', () => {
+    expect(delayLabel(717)).toContain('僵尸未到货');
+    expect(delayLabel(15)).toBe('15 天');
+    expect(delayLabel(0)).toBe('未到期');
   });
 });
 
-describe('validateSubmitInput', () => {
-  it('正常输入返回 null', () => {
-    expect(validateSubmitInput({ id: 'a1', note: '已电话确认', promisedDate: '2025-02-01' })).toBeNull();
+describe('跟进登记校验', () => {
+  const id = '2024120026#2';
+  const today = '2026-12-04';
+
+  it('id 必须形如 采购单号#行号', () => {
+    expect(validateFollowup('2024120026', 'x', '', today)?.code).toBe('E_INVALID_ID');
+    expect(validateFollowup('', 'x', '', today)?.code).toBe('E_INVALID_ID');
+    expect(validateFollowup(id, 'x', '', today)).toBeNull();
   });
 
-  it('空备注返回 INVALID_NOTE', () => {
-    const err = validateSubmitInput({ id: 'a1', note: '   ', promisedDate: '2025-02-01' });
-    expect(err?.code).toBe('INVALID_NOTE');
+  it('跟进内容必填', () => {
+    expect(validateFollowup(id, '   ', '', today)?.code).toBe('E_INVALID_NOTE');
   });
 
-  it('非法日期返回 INVALID_PROMISED_DATE', () => {
-    const err = validateSubmitInput({ id: 'a1', note: 'ok', promisedDate: '2025/02/01' });
-    expect(err?.code).toBe('INVALID_PROMISED_DATE');
-  });
-});
-
-describe('fetchFollowupList', () => {
-  it('正常路径调用 client.get 并透传查询参数', async () => {
-    const result: FollowupListResult = { items: [], total: 0, page: 1, pageSize: 20 } as unknown as FollowupListResult;
-    const get = vi.fn(async () => result);
-    const client = makeClient({ get } as unknown as Parameters<typeof makeClient>[0]);
-    const out = await fetchFollowupList(client, { status: 'PENDING', keyword: '  ACME  ', page: 1, pageSize: 20 });
-    expect(out).toBe(result);
-    expect(get).toHaveBeenCalledTimes(1);
-    const [path, query] = get.mock.calls[0] as unknown as [string, Record<string, unknown>];
-    expect(path).toBe('/api/tnet/delivery/supplier-followup');
-    expect(query.status).toBe('PENDING');
-    expect(query.keyword).toBe('ACME');
-    expect(query.page).toBe(1);
-    expect(query.pageSize).toBe(20);
+  it('跟进内容不超过 200 字', () => {
+    expect(validateFollowup(id, 'a'.repeat(201), '', today)?.code).toBe('E_INVALID_NOTE');
+    expect(validateFollowup(id, 'a'.repeat(200), '', today)).toBeNull();
   });
 
-  it('参数非法时抛 ApiError 且不调用 client', async () => {
-    const get = vi.fn(async () => ({ items: [], total: 0, page: 1, pageSize: 20 }));
-    const client = makeClient({ get } as unknown as Parameters<typeof makeClient>[0]);
-    await expect(fetchFollowupList(client, { page: -1, pageSize: 20 })).rejects.toBeInstanceOf(ApiError);
-    expect(get).not.toHaveBeenCalled();
+  it('承诺交期格式必须 YYYY-MM-DD', () => {
+    expect(validateFollowup(id, 'ok', '2026/12/10', today)?.code).toBe('E_INVALID_DATE');
+    expect(validateFollowup(id, 'ok', '2026-12-10', today)).toBeNull();
   });
 
-  it('重复提交同一查询（幂等读取）结果一致', async () => {
-    const result: FollowupListResult = { items: [], total: 0, page: 1, pageSize: 20 } as unknown as FollowupListResult;
-    const get = vi.fn(async () => result);
-    const client = makeClient({ get } as unknown as Parameters<typeof makeClient>[0]);
-    const q = { status: 'ALL' as const, keyword: '', page: 1, pageSize: 20 };
-    const a = await fetchFollowupList(client, q);
-    const b = await fetchFollowupList(client, q);
-    expect(a).toEqual(b);
-    expect(get).toHaveBeenCalledTimes(2);
+  it('承诺交期不能早于今天 —— 否则会把逾期掩盖成"已承诺"', () => {
+    const err = validateFollowup(id, 'ok', '2026-12-03', today);
+    expect(err?.code).toBe('E_INVALID_DATE');
+    expect(err?.message).toContain('不能早于今天');
+  });
+
+  it('不填承诺交期是允许的（只记沟通内容）', () => {
+    expect(validateFollowup(id, '已电话联系，未给交期', '', today)).toBeNull();
   });
 });
 
-describe('submitFollowup', () => {
-  it('正常路径调用 client.post 并返回结果', async () => {
-    const result: SubmitFollowupResult = {
-      id: 'po-1',
-      status: 'CONFIRMED',
-      promisedDate: '2025-03-01',
-      lastFollowupAt: '2025-02-10T08:00:00Z',
-    } as unknown as SubmitFollowupResult;
-    const post = vi.fn(async () => result);
-    const client = makeClient({ post } as unknown as Parameters<typeof makeClient>[0]);
-    const out = await submitFollowup(client, { id: 'po-1', note: ' 已确认 ', promisedDate: '2025-03-01' });
-    expect(out).toBe(result);
-    expect(post).toHaveBeenCalledTimes(1);
-    const [path, body] = post.mock.calls[0] as unknown as [string, Record<string, unknown>];
-    expect(path).toBe('/api/tnet/delivery/supplier-followup/po-1/followup');
-    expect(body.note).toBe('已确认');
-    expect(body.promisedDate).toBe('2025-03-01');
+describe('本地日期（不能用 UTC，东八区早上会差一天）', () => {
+  it('取本地年月日', () => {
+    const d = new Date(2026, 11, 4, 6, 5, 0); // 2026-12-04 06:05 本地
+    expect(localToday(d)).toBe('2026-12-04');
   });
 
-  it('参数非法时抛 ApiError 且不调用 client', async () => {
-    const post = vi.fn(async () => ({}));
-    const client = makeClient({ post } as unknown as Parameters<typeof makeClient>[0]);
-    await expect(
-      submitFollowup(client, { id: '', note: 'x', promisedDate: '2025-03-01' }),
-    ).rejects.toBeInstanceOf(ApiError);
-    expect(post).not.toHaveBeenCalled();
+  it('UTC 会算成前一天，本地不会', () => {
+    const d = new Date(2026, 11, 4, 6, 5, 0);
+    // UTC 在东八区同一时刻是 2026-12-03 22:05
+    expect(d.toISOString().slice(0, 10)).toBe('2026-12-03');
+    expect(localToday(d)).toBe('2026-12-04');
   });
 
-  it('重复提交相同内容时后端幂等返回同一结果', async () => {
-    const result: SubmitFollowupResult = {
-      id: 'po-2',
-      status: 'FOLLOWING',
-      promisedDate: '2025-04-01',
-      lastFollowupAt: '2025-02-11T08:00:00Z',
-    } as unknown as SubmitFollowupResult;
-    const post = vi.fn(async () => result);
-    const client = makeClient({ post } as unknown as Parameters<typeof makeClient>[0]);
-    const input = { id: 'po-2', note: '重复提交', promisedDate: '2025-04-01' };
-    const a = await submitFollowup(client, input);
-    const b = await submitFollowup(client, input);
-    expect(a).toEqual(b);
-    expect(post).toHaveBeenCalledTimes(2);
+  it('月日补零', () => {
+    expect(localToday(new Date(2026, 0, 5))).toBe('2026-01-05');
+  });
+});
+
+describe('接口与视图', () => {
+  it('列表走 supplier-followup，跟进写同端点/id/followup', () => {
+    expect(ENDPOINT).toBe('/api/tnet/delivery/supplier-followup');
+  });
+
+  it('四个视图对应后端 status 取值（空=全部）', () => {
+    expect(VIEWS.map((v) => v.id)).toEqual(['', 'overdue', 'promised', 'pending']);
+  });
+
+  it('视图说明里不出现「可用率」这类算不出来的词', () => {
+    const joined = VIEWS.map((v) => v.note).join(' ');
+    expect(joined).not.toContain('可用率');
   });
 });
