@@ -3,145 +3,86 @@ import {
   SALES_RISK_OVERVIEW_ENDPOINT,
   SalesRiskOverviewError,
   fetchSalesRiskOverview,
+  formatMetric,
   parseSalesRiskOverview,
-  validateQuery,
   type ApiClient,
-  type SalesRiskOverviewData,
 } from './salesRiskOverview.js';
 
-function makeValidPayload(): SalesRiskOverviewData {
+/** 服务端 page/salesRiskOverview 的真实返回（3 条指标 + source） */
+function makePayload() {
   return {
-    generatedAt: '2024-06-01T08:00:00Z',
-    totalOrders: 3,
-    highRiskCount: 1,
-    mediumRiskCount: 1,
-    lowRiskCount: 1,
-    orders: [
-      {
-        orderId: 'SO-001',
-        customerName: '客户甲',
-        amount: 12000.5,
-        currency: 'CNY',
-        riskLevel: 'high',
-        riskReason: '交付延期',
-        deliveryDate: '2024-06-10',
-        owner: '张三',
-      },
-      {
-        orderId: 'SO-002',
-        customerName: '客户乙',
-        amount: 800,
-        currency: 'CNY',
-        riskLevel: 'medium',
-        riskReason: '回款逾期',
-        deliveryDate: '2024-06-15',
-        owner: '李四',
-      },
-      {
-        orderId: 'SO-003',
-        customerName: '客户丙',
-        amount: 300,
-        currency: 'CNY',
-        riskLevel: 'low',
-        riskReason: '正常',
-        deliveryDate: '2024-06-20',
-        owner: '王五',
-      },
+    items: [
+      { id: 'UNDELIVERED', metric: '未交付量(kg)', value: 1333819.36, level: 'normal' },
+      { id: 'RETURN-RATE', metric: '退货单占比(%)', value: 11.01, level: 'normal' },
+      { id: 'ORDER-COUNT', metric: '订单数', value: 11149, level: 'normal' },
     ],
-    handovers: [
-      {
-        handoverId: 'HO-001',
-        orderId: 'SO-001',
-        fromOwner: '张三',
-        toOwner: '李四',
-        handoverAt: '2024-06-02T10:00:00Z',
-        note: '客户要求换人跟进',
-      },
-    ],
+    total: 3,
+    page: 1,
+    pageSize: 20,
+    source: ['legacy.full.khddnr', 'legacy.full.xsfhdml'],
   };
 }
 
-function makeClient(payload: unknown): ApiClient {
-  return {
-    get: vi.fn(async () => payload),
-  } as unknown as ApiClient;
-}
-
 describe('parseSalesRiskOverview', () => {
-  it('正常路径：解析合法响应', () => {
-    const data = parseSalesRiskOverview(makeValidPayload());
-    expect(data.totalOrders).toBe(3);
-    expect(data.orders).toHaveLength(3);
-    expect(data.orders[0]?.riskLevel).toBe('high');
-    expect(data.handovers[0]?.handoverId).toBe('HO-001');
+  it('正常路径：解析三条指标与来源', () => {
+    const data = parseSalesRiskOverview(makePayload());
+    expect(data.metrics).toHaveLength(3);
+    expect(data.metrics[0]?.id).toBe('UNDELIVERED');
+    expect(data.metrics[0]?.value).toBe(1333819.36);
+    expect(data.source).toEqual(['legacy.full.khddnr', 'legacy.full.xsfhdml']);
   });
 
-  it('参数非法：riskLevel 非法抛 E_SCHEMA', () => {
-    const bad = makeValidPayload() as unknown as Record<string, unknown>;
-    const orders = (bad.orders as Array<Record<string, unknown>>).slice();
-    orders[0] = { ...orders[0], riskLevel: 'critical' };
-    bad.orders = orders;
-    expect(() => parseSalesRiskOverview(bad)).toThrowError(SalesRiskOverviewError);
+  it('参数非法：缺 items 抛 E_SCHEMA', () => {
     try {
-      parseSalesRiskOverview(bad);
+      parseSalesRiskOverview({ total: 3 });
+      throw new Error('should not reach');
     } catch (err) {
+      expect(err).toBeInstanceOf(SalesRiskOverviewError);
       expect((err as SalesRiskOverviewError).code).toBe('E_SCHEMA');
     }
   });
 
-  it('重复提交（幂等）：同一响应多次解析结果一致', () => {
-    const payload = makeValidPayload();
-    const a = parseSalesRiskOverview(payload);
-    const b = parseSalesRiskOverview(payload);
-    expect(a).toEqual(b);
-  });
-});
-
-describe('validateQuery', () => {
-  it('正常路径：合法 riskLevel 透传', () => {
-    expect(validateQuery({ riskLevel: 'high' })).toEqual({ riskLevel: 'high' });
-    expect(validateQuery({})).toEqual({ riskLevel: undefined });
+  it('参数非法：level 不在 high/medium/low/normal 内抛 E_SCHEMA', () => {
+    const bad = makePayload();
+    bad.items[0]!.level = 'weird';
+    expect(() => parseSalesRiskOverview(bad)).toThrowError(SalesRiskOverviewError);
   });
 
-  it('参数非法：非法 riskLevel 抛 E_INVALID_PARAM', () => {
-    expect(() => validateQuery({ riskLevel: 'urgent' as never })).toThrowError(SalesRiskOverviewError);
-    try {
-      validateQuery({ riskLevel: 'urgent' as never });
-    } catch (err) {
-      expect((err as SalesRiskOverviewError).code).toBe('E_INVALID_PARAM');
-    }
-  });
-
-  it('重复提交（幂等）：相同入参校验结果稳定', () => {
-    const q = { riskLevel: 'medium' as const };
-    expect(validateQuery(q)).toEqual(validateQuery(q));
+  it('参数非法：value 不是数字抛 E_SCHEMA', () => {
+    const bad = makePayload();
+    (bad.items[0] as unknown as Record<string, unknown>).value = 'abc';
+    expect(() => parseSalesRiskOverview(bad)).toThrowError(SalesRiskOverviewError);
   });
 });
 
 describe('fetchSalesRiskOverview', () => {
-  it('正常路径：调用真 API 端点并返回解析数据', async () => {
-    const payload = makeValidPayload();
-    const client = makeClient(payload);
-    const data = await fetchSalesRiskOverview(client, { riskLevel: 'high' });
-    expect(data.orders).toHaveLength(3);
-    expect(client.get).toHaveBeenCalledTimes(1);
-    expect(client.get).toHaveBeenCalledWith(SALES_RISK_OVERVIEW_ENDPOINT, { riskLevel: 'high' });
+  it('正常路径：请求真接口', async () => {
+    const get = vi.fn().mockResolvedValue(makePayload());
+    const client = { get } as unknown as ApiClient;
+    const data = await fetchSalesRiskOverview(client);
+    expect(data.metrics[1]?.metric).toBe('退货单占比(%)');
+    expect(get).toHaveBeenCalledWith(SALES_RISK_OVERVIEW_ENDPOINT);
   });
 
-  it('参数非法：非法 riskLevel 不发起请求', async () => {
-    const client = makeClient(makeValidPayload());
-    await expect(fetchSalesRiskOverview(client, { riskLevel: 'bad' as never })).rejects.toMatchObject({
-      code: 'E_INVALID_PARAM',
-    });
-    expect(client.get).not.toHaveBeenCalled();
+  it('重复查询（幂等）：多次调用结果一致', async () => {
+    const client = { get: vi.fn().mockResolvedValue(makePayload()) } as unknown as ApiClient;
+    const a = await fetchSalesRiskOverview(client);
+    const b = await fetchSalesRiskOverview(client);
+    expect(b).toEqual(a);
+  });
+});
+
+describe('formatMetric', () => {
+  it('按指标名里的括号取单位', () => {
+    expect(formatMetric({ id: 'UNDELIVERED', metric: '未交付量(kg)', value: 1333819.36, level: 'normal' })).toBe(
+      '1,333,819.36 kg',
+    );
+    expect(formatMetric({ id: 'RETURN-RATE', metric: '退货单占比(%)', value: 11.01, level: 'normal' })).toBe(
+      '11.01 %',
+    );
   });
 
-  it('重复提交（幂等）：多次调用结果一致且每次仅一次请求', async () => {
-    const payload = makeValidPayload();
-    const client = makeClient(payload);
-    const first = await fetchSalesRiskOverview(client);
-    const second = await fetchSalesRiskOverview(client);
-    expect(first).toEqual(second);
-    expect(client.get).toHaveBeenCalledTimes(2);
+  it('订单数按整数 + 单位「单」', () => {
+    expect(formatMetric({ id: 'ORDER-COUNT', metric: '订单数', value: 11149, level: 'normal' })).toBe('11,149 单');
   });
 });

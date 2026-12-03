@@ -66,12 +66,36 @@ export function computeSummary(items: FinanceWalkthroughItem[]): FinanceWalkthro
   return { totalAmount, pendingCount, approvedCount, rejectedCount };
 }
 
+/**
+ * 页面入参：可直接给业务 api，也可只给 http 客户端 / baseUrl。
+ * 路由层统一注入的是 get/post 客户端（没有 fetchWalkthrough），
+ * 直接当 api 用会得到 `api.fetchWalkthrough is not a function`，页面永远打不开。
+ */
+function formatMoney(amount: number, currency: string): string {
+  const value = amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return currency === 'CNY' ? `¥${value}` : `${value} ${currency}`;
+}
+
+const STATUS_LABEL: Record<'pending' | 'approved' | 'rejected', string> = {
+  pending: '待审批',
+  approved: '已通过',
+  rejected: '已驳回',
+};
+
 export interface ReviewFinanceWalkthroughProps {
-  api: ReviewFinanceWalkthroughApi;
+  api?: ReviewFinanceWalkthroughApi;
+  client?: unknown;
+  http?: unknown;
+  baseUrl?: string;
 }
 
 export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): JSX.Element {
-  const { api } = props;
+  const api = React.useMemo<ReviewFinanceWalkthroughApi>(() => {
+    if (props.api && typeof props.api.fetchWalkthrough === 'function') {
+      return props.api;
+    }
+    return createHttpReviewFinanceWalkthroughApi({ baseUrl: props.baseUrl ?? '' });
+  }, [props.api, props.baseUrl]);
   const [items, setItems] = useState<FinanceWalkthroughItem[]>([]);
   const [summaryState, setSummaryState] = useState<FinanceWalkthroughSummary | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -138,7 +162,12 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
     <section className="review-finance-walkthrough" data-testid="review-finance-walkthrough">
       <header className="review-finance-walkthrough__header">
         <h1>资金流水审批（财务走查）</h1>
-        <button type="button" onClick={() => void load()} disabled={loading}>
+        <button
+          type="button"
+          onClick={() => void load()}
+          disabled={loading}
+          style={{ width: 'auto', alignSelf: 'flex-start' }}
+        >
           刷新
         </button>
       </header>
@@ -149,7 +178,7 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
       </p>
 
       <div className="review-finance-walkthrough__summary" data-testid="summary">
-        <span data-testid="summary-total">合计：{summary.totalAmount}</span>
+        <span data-testid="summary-total">合计：{formatMoney(summary.totalAmount, 'CNY')}</span>
         <span data-testid="summary-pending">待处理：{summary.pendingCount}</span>
         <span data-testid="summary-approved">已通过：{summary.approvedCount}</span>
         <span data-testid="summary-rejected">已驳回：{summary.rejectedCount}</span>
@@ -168,7 +197,7 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
           <thead>
             <tr>
               <th>标题</th>
-              <th>金额</th>
+              <th className="number">金额</th>
               <th>提交人</th>
               <th>提交时间</th>
               <th>状态</th>
@@ -179,12 +208,10 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
             {items.map((item) => (
               <tr key={item.id} data-testid={`row-${item.id}`}>
                 <td>{item.title}</td>
-                <td>
-                  {item.amount} {item.currency}
-                </td>
+                <td className="number">{formatMoney(item.amount, item.currency)}</td>
                 <td>{item.submittedBy}</td>
                 <td>{item.submittedAt}</td>
-                <td>{item.status}</td>
+                <td>{STATUS_LABEL[item.status]}</td>
                 <td>
                   <button
                     type="button"

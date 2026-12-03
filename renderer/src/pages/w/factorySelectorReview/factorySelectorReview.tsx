@@ -37,10 +37,16 @@ export const ERR_NO_SELECTION = 'E_NO_SELECTION';
 export const ERR_DUPLICATE_SUBMIT = 'E_DUPLICATE_SUBMIT';
 
 export function validateFactoryList(raw: unknown): Factory[] {
-  if (!Array.isArray(raw)) {
+  // 服务端 factories 返回 { items, total, page, pageSize, note }；裸数组也兼容
+  const list = Array.isArray(raw)
+    ? raw
+    : raw !== null && typeof raw === 'object' && Array.isArray((raw as { items?: unknown }).items)
+      ? ((raw as { items: unknown[] }).items)
+      : null;
+  if (list === null) {
     throw new Error(ERR_INVALID_RESPONSE);
   }
-  return raw.map((item, idx) => {
+  return list.map((item, idx) => {
     if (typeof item !== 'object' || item === null) {
       throw new Error(`${ERR_INVALID_RESPONSE}: item[${idx}] not object`);
     }
@@ -128,7 +134,13 @@ export function FactorySelectorReview(props: FactorySelectorReviewProps): React.
     setSubmitting(true);
     setSubmitError(null);
     try {
-      await apiClient.post<unknown>(FACTORY_REVIEW_PATH, { factoryId: factory.id });
+      // 服务端 POST factories/review 要 { targetId, requestId }（requestId 作幂等键），
+      // targetId 必须存在于 pubbmxx；原写 { factoryId } 会被 400 拒掉
+      await apiClient.post<unknown>(FACTORY_REVIEW_PATH, {
+        targetId: factory.id,
+        requestId: `FACTORY-REVIEW-${factory.id}-${Date.now()}`,
+        kind: 'department',
+      });
       setSubmitted(true);
       if (onConfirm) {
         onConfirm(factory);
@@ -148,8 +160,10 @@ export function FactorySelectorReview(props: FactorySelectorReviewProps): React.
   return (
     <div className="factory-selector-review" data-testid="factory-selector-review">
       <header className="factory-selector-review__header">
-        <h1>选择工厂</h1>
-        <p className="factory-selector-review__subtitle">请选择需要审核的工厂</p>
+        <h1>选择部门（厂区归属）</h1>
+        <p className="factory-selector-review__subtitle">
+          老库没有「厂区」表，厂区归属用部门层级（pubbmxx 26 行）表达；选中即提交一条归属审核记录。
+        </p>
       </header>
 
       {state.kind === 'loading' && (
@@ -168,40 +182,56 @@ export function FactorySelectorReview(props: FactorySelectorReviewProps): React.
       )}
 
       {state.kind === 'ready' && (
-        <ul className="factory-selector-review__list" data-testid="factory-list">
-          {factories.length === 0 && (
-            <li className="factory-selector-review__empty" data-testid="empty">
-              暂无可用工厂
-            </li>
-          )}
-          {factories.map((factory) => (
-            <li
-              key={factory.id}
-              className={
-                'factory-selector-review__item' +
-                (factory.id === selectedId ? ' factory-selector-review__item--selected' : '')
-              }
-              data-testid={`factory-item-${factory.id}`}
-            >
-              <label>
-                <input
-                  type="radio"
-                  name="factory"
-                  value={factory.id}
-                  checked={factory.id === selectedId}
-                  onChange={() => handleSelect(factory.id)}
-                  disabled={factory.status === 'inactive'}
-                />
-                <span className="factory-selector-review__name">{factory.name}</span>
-                <span className="factory-selector-review__code">{factory.code}</span>
-                <span className="factory-selector-review__region">{factory.region}</span>
-                <span className="factory-selector-review__status">
-                  {factory.status === 'active' ? '启用' : '停用'}
-                </span>
-              </label>
-            </li>
-          ))}
-        </ul>
+        <table className="factory-selector-review__table" data-testid="factory-list">
+          <thead>
+            <tr>
+              <th style={{ width: 48 }}>选择</th>
+              <th>部门编码</th>
+              <th>部门名称</th>
+              <th>区域</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            {factories.length === 0 && (
+              <tr>
+                <td colSpan={5} className="factory-selector-review__empty" data-testid="empty">
+                  暂无可用部门
+                </td>
+              </tr>
+            )}
+            {factories.map((factory) => (
+              <tr
+                key={factory.id}
+                className={
+                  'factory-selector-review__item' +
+                  (factory.id === selectedId ? ' factory-selector-review__item--selected' : '')
+                }
+                data-testid={`factory-item-${factory.id}`}
+                onClick={() => {
+                  if (factory.status === 'active') handleSelect(factory.id);
+                }}
+                style={{ cursor: factory.status === 'active' ? 'pointer' : 'not-allowed' }}
+              >
+                <td>
+                  <input
+                    type="radio"
+                    name="factory"
+                    value={factory.id}
+                    aria-label={`选择 ${factory.name}`}
+                    checked={factory.id === selectedId}
+                    onChange={() => handleSelect(factory.id)}
+                    disabled={factory.status === 'inactive'}
+                  />
+                </td>
+                <td>{factory.code}</td>
+                <td>{factory.name}</td>
+                <td>{factory.region || '—'}</td>
+                <td>{factory.status === 'active' ? '启用' : '停用'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
 
       <footer className="factory-selector-review__footer">
