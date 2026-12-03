@@ -1,11 +1,33 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+/**
+ * D.page.spotBalance —— 现货（在制结存）余额
+ *
+ * 业务位置：这是「资金与库存」的交叉点——把车间在制结存按物料折成钱，
+ * 用来回答「现在压了多少料、值多少钱」。采购/资金计划判断要不要补料、要不要套保，都看这一页。
+ *
+ * 老库事实（服务端 route-aliases.page.ts 已核实）：
+ *  - 数据源 wlGyStore（在制结存），按物料 wlxh 汇总 quantity(kg)
+ *  - 估值 = 结存kg / 1000 × 最新铝价（cjAlPrice 最新一条的 downPrice，元/吨）
+ *  - **没有冻结/占用字段**，frozen 恒 0，不编造占用数
+ *  - 不支持按日期回溯（没有历史快照表），只按 sku 过滤；页面的「日期」筛选是假的，已换成物料关键字
+ */
+
 export interface SpotBalanceRow {
+  /** 物料编码（老库 wlxh） */
   symbol: string;
+  /** 币种（估值币种，固定 CNY） */
   currency: string;
+  /** 结存(kg) */
   available: number;
+  /** 冻结(kg)：老库无该字段，恒 0 */
   frozen: number;
+  /** 合计(kg) */
   total: number;
+  /** 估值(元) = 结存kg/1000 × 铝价 */
+  estimatedValue: number;
+  /** 取价日期（cjAlPrice 最新一条的 iDate） */
+  priceDate: string;
   updatedAt: string;
 }
 
@@ -14,19 +36,17 @@ export interface SpotBalanceSummary {
   totalFrozen: number;
   totalBalance: number;
   currencyCount: number;
+  /** 最新铝价（元/吨） */
+  latestAlPrice: number;
 }
 
 export interface SpotBalanceResponse {
-  date: string;
   rows: SpotBalanceRow[];
   summary: SpotBalanceSummary;
+  note?: string;
 }
 
-export type SpotBalanceErrorCode =
-  | 'INVALID_DATE'
-  | 'NETWORK_ERROR'
-  | 'HTTP_ERROR'
-  | 'INVALID_RESPONSE';
+export type SpotBalanceErrorCode = 'NETWORK_ERROR' | 'HTTP_ERROR' | 'INVALID_RESPONSE';
 
 export interface SpotBalanceError {
   code: SpotBalanceErrorCode;
@@ -40,28 +60,17 @@ export interface SpotBalanceClient {
 
 export interface SpotBalancePageProps {
   client: SpotBalanceClient;
-  initialDate?: string;
-}
-
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
-export function isValidDate(value: string): boolean {
-  if (!DATE_PATTERN.test(value)) {
-    return false;
-  }
-  const parsed = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime())) {
-    return false;
-  }
-  return parsed.toISOString().slice(0, 10) === value;
-}
-
-export function todayUtc(): string {
-  return new Date().toISOString().slice(0, 10);
+  /** 初始物料关键字（旧参数名保留，语义是 sku 过滤） */
+  initialSku?: string;
 }
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
+}
+
+function num(value: unknown): number {
+  const n = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(n) ? n : 0;
 }
 
 export function validateResponse(payload: unknown): SpotBalanceResponse {
@@ -69,34 +78,26 @@ export function validateResponse(payload: unknown): SpotBalanceResponse {
     throw { code: 'INVALID_RESPONSE', message: '响应不是对象' } as SpotBalanceError;
   }
   const record = payload as Record<string, unknown>;
-  if (typeof record.date !== 'string' || !isValidDate(record.date)) {
-    throw { code: 'INVALID_RESPONSE', message: '响应缺少合法 date' } as SpotBalanceError;
+  if (!Array.isArray(record.items)) {
+    throw { code: 'INVALID_RESPONSE', message: '响应缺少 items 数组' } as SpotBalanceError;
   }
-  if (!Array.isArray(record.rows)) {
-    throw { code: 'INVALID_RESPONSE', message: '响应缺少 rows 数组' } as SpotBalanceError;
-  }
-  const rows: SpotBalanceRow[] = record.rows.map((item, index) => {
+  const rows: SpotBalanceRow[] = record.items.map((item, index) => {
     if (typeof item !== 'object' || item === null) {
-      throw { code: 'INVALID_RESPONSE', message: `rows[${index}] 非法` } as SpotBalanceError;
+      throw { code: 'INVALID_RESPONSE', message: `items[${index}] 非法` } as SpotBalanceError;
     }
     const row = item as Record<string, unknown>;
-    if (
-      typeof row.symbol !== 'string' ||
-      typeof row.currency !== 'string' ||
-      !isFiniteNumber(row.available) ||
-      !isFiniteNumber(row.frozen) ||
-      !isFiniteNumber(row.total) ||
-      typeof row.updatedAt !== 'string'
-    ) {
-      throw { code: 'INVALID_RESPONSE', message: `rows[${index}] 字段非法` } as SpotBalanceError;
+    if (typeof row.symbol !== 'string') {
+      throw { code: 'INVALID_RESPONSE', message: `items[${index}] 缺少物料编码` } as SpotBalanceError;
     }
     return {
       symbol: row.symbol,
-      currency: row.currency,
-      available: row.available,
-      frozen: row.frozen,
-      total: row.total,
-      updatedAt: row.updatedAt,
+      currency: typeof row.currency === 'string' ? row.currency : 'CNY',
+      available: num(row.available),
+      frozen: num(row.frozen),
+      total: num(row.total),
+      estimatedValue: num(row.estimatedValue),
+      priceDate: typeof row.priceDate === 'string' ? row.priceDate : '',
+      updatedAt: typeof row.updatedAt === 'string' ? row.updatedAt : '',
     };
   });
   const summaryRaw = record.summary;
@@ -104,36 +105,29 @@ export function validateResponse(payload: unknown): SpotBalanceResponse {
     throw { code: 'INVALID_RESPONSE', message: '响应缺少 summary' } as SpotBalanceError;
   }
   const summary = summaryRaw as Record<string, unknown>;
-  if (
-    !isFiniteNumber(summary.totalAvailable) ||
-    !isFiniteNumber(summary.totalFrozen) ||
-    !isFiniteNumber(summary.totalBalance) ||
-    !isFiniteNumber(summary.currencyCount)
-  ) {
+  if (!isFiniteNumber(summary.totalAvailable) || !isFiniteNumber(summary.totalBalance)) {
     throw { code: 'INVALID_RESPONSE', message: 'summary 字段非法' } as SpotBalanceError;
   }
   return {
-    date: record.date,
     rows,
     summary: {
-      totalAvailable: summary.totalAvailable,
-      totalFrozen: summary.totalFrozen,
-      totalBalance: summary.totalBalance,
-      currencyCount: summary.currencyCount,
+      totalAvailable: num(summary.totalAvailable),
+      totalFrozen: num(summary.totalFrozen),
+      totalBalance: num(summary.totalBalance),
+      currencyCount: num(summary.currencyCount),
+      latestAlPrice: num(summary.latestAlPrice),
     },
+    note: typeof record.note === 'string' ? record.note : undefined,
   };
 }
 
 export async function fetchSpotBalance(
   client: SpotBalanceClient,
-  date: string,
+  sku?: string,
 ): Promise<SpotBalanceResponse> {
-  if (!isValidDate(date)) {
-    throw { code: 'INVALID_DATE', message: `非法日期: ${date}` } as SpotBalanceError;
-  }
   let payload: unknown;
   try {
-    payload = await client.get<unknown>('/api/tnet/spot-balance', { date });
+    payload = await client.get<unknown>('/api/tnet/spot-balance', sku ? { sku } : {});
   } catch (error) {
     const err = error as { status?: number; message?: string };
     throw {
@@ -148,29 +142,24 @@ export async function fetchSpotBalance(
 function formatAmount(value: number): string {
   return value.toLocaleString('en-US', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 8,
+    maximumFractionDigits: 2,
   });
 }
 
 export function SpotBalancePage(props: SpotBalancePageProps): React.ReactElement {
-  const { client, initialDate } = props;
-  const [date, setDate] = useState<string>(initialDate ?? todayUtc());
+  const { client } = props;
+  const [sku, setSku] = useState<string>(props.initialSku ?? '');
+  const [appliedSku, setAppliedSku] = useState<string>(props.initialSku ?? '');
   const [data, setData] = useState<SpotBalanceResponse | null>(null);
   const [error, setError] = useState<SpotBalanceError | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
 
   const load = useCallback(
-    async (targetDate: string) => {
-      if (!isValidDate(targetDate)) {
-        setError({ code: 'INVALID_DATE', message: `非法日期: ${targetDate}` });
-        setData(null);
-        return;
-      }
+    async (targetSku: string) => {
       setLoading(true);
       setError(null);
       try {
-        const result = await fetchSpotBalance(client, targetDate);
-        setData(result);
+        setData(await fetchSpotBalance(client, targetSku.trim() || undefined));
       } catch (caught) {
         const err = caught as SpotBalanceError;
         setError({
@@ -187,31 +176,36 @@ export function SpotBalancePage(props: SpotBalancePageProps): React.ReactElement
   );
 
   useEffect(() => {
-    void load(date);
-  }, [load, date]);
+    void load(appliedSku);
+  }, [load, appliedSku]);
 
   const rows = useMemo(() => data?.rows ?? [], [data]);
+  const totalValue = useMemo(() => rows.reduce((s, r) => s + r.estimatedValue, 0), [rows]);
+  const priceDate = useMemo(() => rows.find((r) => r.priceDate)?.priceDate ?? '', [rows]);
 
   return (
     <div className="spot-balance-page" data-testid="spot-balance-page">
       <header className="spot-balance-header">
-        <h1>现货平衡（当日）</h1>
+        <h1>在制结存与现货估值</h1>
+        <p className="page-desc">
+          按物料汇总车间在制结存（老库 wlGyStore，单位 kg），并按最新铝价折算成占用资金。
+          冻结字段老库不存在，恒为 0；老库没有历史快照，所以只能看当前时点，不能按日期回溯。
+        </p>
         <div className="spot-balance-filter">
-          <label htmlFor="spot-balance-date">日期</label>
+          <label htmlFor="spot-balance-sku">物料编码</label>
           <input
-            id="spot-balance-date"
-            data-testid="date-input"
-            type="date"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
+            id="spot-balance-sku"
+            data-testid="sku-input"
+            type="text"
+            placeholder="留空=全部物料"
+            value={sku}
+            onChange={(event) => setSku(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') setAppliedSku(sku);
+            }}
           />
-          <button
-            type="button"
-            data-testid="refresh-button"
-            onClick={() => void load(date)}
-            disabled={loading}
-          >
-            {loading ? '加载中…' : '刷新'}
+          <button type="button" data-testid="refresh-button" onClick={() => setAppliedSku(sku)} disabled={loading}>
+            {loading ? '加载中…' : '查询'}
           </button>
         </div>
       </header>
@@ -225,27 +219,33 @@ export function SpotBalancePage(props: SpotBalancePageProps): React.ReactElement
       {data ? (
         <section className="spot-balance-summary" data-testid="summary">
           <div className="summary-item">
-            <span className="summary-label">可用合计</span>
+            <span className="summary-label">结存合计(kg)</span>
             <span className="summary-value" data-testid="summary-available">
               {formatAmount(data.summary.totalAvailable)}
             </span>
           </div>
           <div className="summary-item">
-            <span className="summary-label">冻结合计</span>
-            <span className="summary-value" data-testid="summary-frozen">
-              {formatAmount(data.summary.totalFrozen)}
+            <span className="summary-label">占用资金(元)</span>
+            <span className="summary-value" data-testid="summary-value">
+              {formatAmount(totalValue)}
             </span>
           </div>
           <div className="summary-item">
-            <span className="summary-label">总余额</span>
-            <span className="summary-value" data-testid="summary-total">
-              {formatAmount(data.summary.totalBalance)}
-            </span>
-          </div>
-          <div className="summary-item">
-            <span className="summary-label">币种数</span>
+            <span className="summary-label">本页物料数</span>
             <span className="summary-value" data-testid="summary-count">
-              {data.summary.currencyCount}
+              {rows.length}
+            </span>
+          </div>
+          <div className="summary-item">
+            <span className="summary-label">最新铝价(元/吨)</span>
+            <span className="summary-value" data-testid="summary-price">
+              {data.summary.latestAlPrice > 0 ? formatAmount(data.summary.latestAlPrice) : '—'}
+            </span>
+          </div>
+          <div className="summary-item">
+            <span className="summary-label">取价日期</span>
+            <span className="summary-value" data-testid="summary-price-date">
+              {priceDate || '—'}
             </span>
           </div>
         </section>
@@ -254,30 +254,30 @@ export function SpotBalancePage(props: SpotBalancePageProps): React.ReactElement
       <table className="spot-balance-table" data-testid="balance-table">
         <thead>
           <tr>
-            <th>交易对</th>
+            <th>物料编码</th>
             <th>币种</th>
-            <th>可用</th>
-            <th>冻结</th>
-            <th>合计</th>
-            <th>更新时间</th>
+            <th className="number">结存(kg)</th>
+            <th className="number">冻结(kg)</th>
+            <th className="number">估值(元)</th>
+            <th>取价日期</th>
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 ? (
             <tr>
               <td colSpan={6} data-testid="empty-row">
-                {loading ? '加载中…' : '暂无数据'}
+                {loading ? '加载中…' : '暂无在制结存'}
               </td>
             </tr>
           ) : (
             rows.map((row) => (
               <tr key={`${row.symbol}-${row.currency}`} data-testid={`row-${row.symbol}`}>
-                <td>{row.symbol}</td>
+                <td>{row.symbol || '—'}</td>
                 <td>{row.currency}</td>
-                <td>{formatAmount(row.available)}</td>
-                <td>{formatAmount(row.frozen)}</td>
-                <td>{formatAmount(row.total)}</td>
-                <td>{row.updatedAt}</td>
+                <td className="number">{formatAmount(row.available)}</td>
+                <td className="number">{row.frozen === 0 ? '—' : formatAmount(row.frozen)}</td>
+                <td className="number">{formatAmount(row.estimatedValue)}</td>
+                <td>{row.priceDate || '—'}</td>
               </tr>
             ))
           )}

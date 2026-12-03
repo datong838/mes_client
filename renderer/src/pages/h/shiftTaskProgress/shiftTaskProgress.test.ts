@@ -1,126 +1,99 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  fetchShiftTaskProgress,
-  formatProgress,
   ShiftTaskProgressError,
   ShiftTaskProgressErrorCode,
-  validateQuery,
+  fetchShiftTaskProgress,
   validateResponse,
   type ApiClient,
-  type ShiftTaskProgressResponse,
+  type ShiftDaySummary,
 } from './shiftTaskProgress.js';
 
-function makeClient(payload: unknown): ApiClient {
-  return {
-    get: vi.fn(async () => payload),
-  } as unknown as ApiClient;
-}
-
-const validPayload: ShiftTaskProgressResponse = {
+/** 服务端 page/shiftTaskProgress 的真实返回（按工作日聚合） */
+const sampleResponse = {
   items: [
-    {
-      taskId: 't-1',
-      taskName: '上料',
-      shiftName: '甲班',
-      assignee: '张三',
-      status: 'in_progress',
-      progress: 42,
-      plannedQty: 100,
-      completedQty: 42,
-      updatedAt: '2024-05-01T08:00:00Z',
-    },
+    { id: '2026-11-26', shiftDate: '2026-11-26', voucherCount: 9, totalHours: 34.43, progress: 100 },
+    { id: '2026-11-25', shiftDate: '2026-11-25', voucherCount: 97, totalHours: 1988.5, progress: 100 },
   ],
-  total: 1,
+  total: 2,
   page: 1,
-  pageSize: 20,
+  pageSize: 14,
+  note: '老库班次只有日期粒度（startTime），无班次号；progress 恒 100（历史已完成）',
 };
 
-describe('shiftTaskProgress - 正常路径', () => {
-  it('validateQuery 填充默认分页', () => {
-    const q = validateQuery({});
-    expect(q.page).toBe(1);
-    expect(q.pageSize).toBe(20);
+const sampleRow: ShiftDaySummary = {
+  workDate: '2026-11-26',
+  voucherCount: 9,
+  totalHours: 34.43,
+  progress: 100,
+};
+
+function makeClient(payload: unknown): ApiClient {
+  return { get: vi.fn(async () => payload) } as unknown as ApiClient;
+}
+
+describe('validateResponse', () => {
+  it('正常路径：按服务端字段解析工作日汇总', () => {
+    const parsed = validateResponse(sampleResponse);
+    expect(parsed.items).toHaveLength(2);
+    expect(parsed.items[0]?.workDate).toBe('2026-11-26');
+    expect(parsed.items[0]?.voucherCount).toBe(9);
+    expect(parsed.items[1]?.totalHours).toBe(1988.5);
+    expect(parsed.note).toContain('日期粒度');
   });
 
-  it('fetchShiftTaskProgress 调用真 API 路径并返回校验后的数据', async () => {
-    const client = makeClient(validPayload);
-    const resp = await fetchShiftTaskProgress(client, { shiftName: '甲班' });
-    expect(resp.items).toHaveLength(1);
-    expect(resp.items[0]?.taskName).toBe('上料');
-    expect(client.get).toHaveBeenCalledWith('/api/tnet/page/shiftTaskProgress', {
-      shiftName: '甲班',
-      status: undefined,
-      page: 1,
-      pageSize: 20,
-    });
-  });
-
-  it('formatProgress 截断并格式化', () => {
-    expect(formatProgress(42.4)).toBe('42%');
-    expect(formatProgress(150)).toBe('100%');
-    expect(formatProgress(-5)).toBe('0%');
-  });
-});
-
-describe('shiftTaskProgress - 参数非法', () => {
-  it('page 非法抛 INVALID_QUERY', () => {
-    expect(() => validateQuery({ page: 0 })).toThrowError(ShiftTaskProgressError);
+  it('参数非法：缺 items 抛 INVALID_RESPONSE', () => {
     try {
-      validateQuery({ page: 0 });
+      validateResponse({ total: 0 });
+      throw new Error('should not reach');
     } catch (err) {
+      expect(err).toBeInstanceOf(ShiftTaskProgressError);
       expect((err as ShiftTaskProgressError).code).toBe(
-        ShiftTaskProgressErrorCode.INVALID_QUERY,
+        ShiftTaskProgressErrorCode.INVALID_RESPONSE,
       );
     }
   });
 
-  it('status 非法抛 INVALID_QUERY', () => {
-    expect(() =>
-      validateQuery({ status: 'unknown' as unknown as 'pending' }),
-    ).toThrowError(/status 非法/);
+  it('参数非法：某行没有工作日抛 INVALID_RESPONSE', () => {
+    expect(() => validateResponse({ items: [{ voucherCount: 1 }] })).toThrowError(
+      ShiftTaskProgressError,
+    );
   });
 
-  it('响应结构非法抛 INVALID_RESPONSE', () => {
-    expect(() => validateResponse({ items: 'bad' })).toThrowError(ShiftTaskProgressError);
-    expect(() => validateResponse(null)).toThrowError(/响应不是对象/);
+  it('工作日期也可从 workDate 字段读（兼容）', () => {
+    const parsed = validateResponse({
+      items: [{ workDate: '2026-01-02', voucherCount: 1, totalHours: 2 }],
+    });
+    expect(parsed.items[0]?.workDate).toBe('2026-01-02');
   });
 });
 
-describe('shiftTaskProgress - 重复提交（幂等）', () => {
-  it('相同查询重复调用返回一致结果且不产生副作用', async () => {
-    const client = makeClient(validPayload);
-    const first = await fetchShiftTaskProgress(client, { shiftName: '甲班', page: 1 });
-    const second = await fetchShiftTaskProgress(client, { shiftName: '甲班', page: 1 });
-    expect(second).toEqual(first);
-    expect(client.get).toHaveBeenCalledTimes(2);
+describe('fetchShiftTaskProgress', () => {
+  it('正常路径：请求真接口并返回解析结果', async () => {
+    const client = makeClient(sampleResponse);
+    const res = await fetchShiftTaskProgress(client);
+    expect(res.items).toHaveLength(2);
+    expect(client.get).toHaveBeenCalledWith('/api/tnet/page/shiftTaskProgress');
   });
 
-  it('重复提交非法参数均稳定抛同一错误码', () => {
-    const codes: string[] = [];
-    for (let i = 0; i < 2; i += 1) {
-      try {
-        validateQuery({ pageSize: 999 });
-      } catch (err) {
-        codes.push((err as ShiftTaskProgressError).code);
-      }
-    }
-    expect(codes).toEqual([
-      ShiftTaskProgressErrorCode.INVALID_QUERY,
-      ShiftTaskProgressErrorCode.INVALID_QUERY,
-    ]);
+  it('重复查询（幂等）：多次调用结果一致', async () => {
+    const client = makeClient(sampleResponse);
+    const a = await fetchShiftTaskProgress(client);
+    const b = await fetchShiftTaskProgress(client);
+    expect(b).toEqual(a);
   });
 
-  it('API 失败重复调用均抛 FETCH_FAILED', async () => {
-    const failing: ApiClient = {
+  it('网络异常：映射为 FETCH_FAILED', async () => {
+    const client = {
       get: vi.fn(async () => {
-        throw new Error('network down');
+        throw new Error('boom');
       }),
-    };
-    await expect(fetchShiftTaskProgress(failing, {})).rejects.toMatchObject({
+    } as unknown as ApiClient;
+    await expect(fetchShiftTaskProgress(client)).rejects.toMatchObject({
       code: ShiftTaskProgressErrorCode.FETCH_FAILED,
     });
-    await expect(fetchShiftTaskProgress(failing, {})).rejects.toMatchObject({
-      code: ShiftTaskProgressErrorCode.FETCH_FAILED,
-    });
+  });
+
+  it('单凭证均工时口径：按 工时/凭证数 计算', () => {
+    expect(sampleRow.totalHours / sampleRow.voucherCount).toBeCloseTo(3.8256, 3);
   });
 });

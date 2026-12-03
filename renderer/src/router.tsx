@@ -402,9 +402,9 @@ export const routes: ReadonlyArray<RouteDefinition> = [
   },
   {
     path: '/more/shift-task-progress',
-    title: '班次任务进度',
+    title: '班组产出与工时',
     render: () => (
-      <PageShell title="班次任务进度">
+      <PageShell title="班组产出与工时">
         <ShiftTaskProgressLivePage />
       </PageShell>
     ),
