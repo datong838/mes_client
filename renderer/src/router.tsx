@@ -35,6 +35,8 @@ import { StocktakeVariancePage, createHttpStocktakeVarianceApi } from './pages/d
 import { OrderJourneyPage, createHttpOrderJourneyApi } from './pages/d/orderJourney/orderJourney.js';
 import { ToolingPage, createHttpToolingApi } from './pages/d/tooling/tooling.js';
 import { EngineeringTaskRoutePage } from './pages/d/engineeringTaskRoute/engineeringTaskRoute.js';
+import { DesignVersions } from './pages/d/designVersions/designVersions.js';
+import { CustomerEngineeringPage } from './pages/d/customerEngineering/customerEngineering.js';
 import { ReviewFinanceWalkthrough, createHttpReviewFinanceWalkthroughApi } from './pages/w/reviewFinanceWalkthrough/reviewFinanceWalkthrough.js';
 import { OrderOutcomePage } from './pages/d/orderOutcome/orderOutcome.js';
 import { OrderBatchPlanningPage } from './pages/d/orderBatchPlanning/orderBatchPlanning.js';
@@ -306,6 +308,24 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="用户与权限浏览">
         <ReviewRoleBrowse api={httpApis.reviewRoleBrowse} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/engineering/customer-products',
+    title: '客户产品工程档案',
+    render: () => (
+      <PageShell title="客户产品工程档案">
+        <CustomerEngineeringPage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/engineering/design-versions',
+    title: '排模号版本',
+    render: () => (
+      <PageShell title="排模号版本">
+        <DesignVersions />
       </PageShell>
     ),
   },

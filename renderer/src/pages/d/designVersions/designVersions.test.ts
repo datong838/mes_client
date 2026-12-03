@@ -1,103 +1,127 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
-  fetchDesignVersions,
-  validateQuery,
-  DesignVersionsError,
-  type HttpClient,
-  type DesignVersionsPage,
+  cleanProductCode,
+  createHttpPmVersionApi,
+  fileState,
+  normalizeRow,
+  versionKindLabel,
+  VIEWS,
 } from './designVersions.js';
 
-function makeClient(impl: (path: string, query?: Record<string, string | number | undefined>) => Promise<unknown>): HttpClient {
-  return {
-    get: vi.fn(impl) as unknown as HttpClient['get'],
-  };
-}
-
-const samplePage: DesignVersionsPage = {
-  items: [
-    {
-      id: 'v1',
-      productId: 'p-1',
-      version: '1.0.0',
-      status: 'released',
-      author: 'alice',
-      createdAt: '2024-01-01T00:00:00Z',
-      updatedAt: '2024-01-02T00:00:00Z',
-      note: 'first release',
-    },
-  ],
-  total: 1,
-  page: 1,
-  pageSize: 20,
+/** 服务端 page/designVersions 的真实一行（默认排模号记录） */
+const serverRow = {
+  id: ':XD-01-0444:normalPmno',
+  productCode: ':XD-01-0444',
+  version: 'normalPmno',
+  isDefault: true,
+  customerCode: '01',
+  customerName: '皇田存货',
+  customerProduct: '封盖式边条',
+  customerPartNo: '26113A0****-01AA',
+  fixLength: 713,
+  bestLength: 3000,
+  weight: 0.321,
+  material: '6063',
+  heatTreat: 'T6',
+  cutFlag: 0,
+  status: 'ACTIVE',
+  wlPmCount: 0,
+  hasPmFile: false,
+  hasChangeFile: false,
 };
 
-describe('validateQuery', () => {
-  it('正常路径：合法入参返回规范化结果', () => {
-    const q = validateQuery({ productId: '  p-1  ', page: 2, pageSize: 10, status: 'draft' });
-    expect(q.productId).toBe('p-1');
-    expect(q.page).toBe(2);
-    expect(q.pageSize).toBe(10);
-    expect(q.status).toBe('draft');
+describe('normalizeRow', () => {
+  it('真实一行原样映射', () => {
+    const r = normalizeRow(serverRow);
+    expect(r.productCode).toBe(':XD-01-0444');
+    expect(r.version).toBe('normalPmno');
+    expect(r.isDefault).toBe(true);
+    expect(r.customerName).toBe('皇田存货');
+    expect(r.fixLength).toBe(713);
+    expect(r.wlPmCount).toBe(0);
   });
 
-  it('参数非法：productId 为空抛 INVALID_PRODUCT_ID', () => {
-    expect(() => validateQuery({ productId: '   ' })).toThrowError(DesignVersionsError);
-    try {
-      validateQuery({ productId: '' });
-    } catch (e) {
-      expect((e as DesignVersionsError).code).toBe('INVALID_PRODUCT_ID');
-    }
+  it('缺字段给安全默认，不抛错', () => {
+    const r = normalizeRow({ productCode: 'X' });
+    expect(r.version).toBe('');
+    expect(r.fixLength).toBe(0);
+    expect(r.status).toBe('ACTIVE');
+    expect(r.id).toBe('X:');
   });
 
-  it('参数非法：pageSize 越界抛 INVALID_PAGE_SIZE', () => {
-    try {
-      validateQuery({ productId: 'p-1', pageSize: 999 });
-      throw new Error('should throw');
-    } catch (e) {
-      expect(e).toBeInstanceOf(DesignVersionsError);
-      expect((e as DesignVersionsError).code).toBe('INVALID_PAGE_SIZE');
-    }
+  it('id 缺失时用 productCode:version 兜底', () => {
+    expect(normalizeRow({ productCode: 'XD-1', version: '0101' }).id).toBe('XD-1:0101');
   });
 });
 
-describe('fetchDesignVersions', () => {
-  it('正常路径：调用真 API 并返回分页数据', async () => {
-    const client = makeClient(async () => samplePage);
-    const res = await fetchDesignVersions(client, { productId: 'p-1' });
-    expect(res.total).toBe(1);
-    expect(res.items[0]?.version).toBe('1.0.0');
-    expect(client.get).toHaveBeenCalledWith('/api/tnet/page/designVersions', {
-      productId: 'p-1',
-      page: 1,
-      pageSize: 20,
+describe('cleanProductCode', () => {
+  it('去掉前导冒号（老库两种导入写法留下的）', () => {
+    expect(cleanProductCode(':XD-01-0444')).toBe('XD-01-0444');
+    expect(cleanProductCode('::XD-1')).toBe('XD-1');
+    expect(cleanProductCode('XD-01-0001')).toBe('XD-01-0001');
+    expect(cleanProductCode('')).toBe('');
+  });
+});
+
+describe('versionKindLabel', () => {
+  it('默认 vs 具体排模号', () => {
+    expect(versionKindLabel(true)).toBe('默认');
+    expect(versionKindLabel(false)).toBe('具体排模号');
+  });
+});
+
+describe('fileState', () => {
+  it('四种组合', () => {
+    expect(fileState({ hasPmFile: true, hasChangeFile: true })).toBe('型材文件 + 变更文件');
+    expect(fileState({ hasPmFile: true, hasChangeFile: false })).toBe('仅型材文件');
+    expect(fileState({ hasPmFile: false, hasChangeFile: true })).toBe('仅变更文件');
+    expect(fileState({ hasPmFile: false, hasChangeFile: false })).toBe('无附件');
+  });
+});
+
+describe('VIEWS', () => {
+  it('四个视图与后端 view 参数一致', () => {
+    expect(VIEWS.map((v) => v.key)).toEqual(['all', 'pm-only', 'multi', 'stopped']);
+  });
+});
+
+describe('createHttpPmVersionApi', () => {
+  it('分页/view/关键词都带上，summary 透传', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        items: [serverRow],
+        total: 1430,
+        page: 1,
+        pageSize: 20,
+        summary: {
+          rows: 1430,
+          products: 905,
+          realPmRows: 525,
+          multiPmProducts: 155,
+          stoppedRows: 143,
+          rowsWithFile: 0,
+        },
+        filters: { view: 'all', keyword: null },
+      }),
     });
+    vi.stubGlobal('fetch', fetchMock);
+    const api = createHttpPmVersionApi('');
+    const res = await api.list({ page: 2, pageSize: 20, view: 'pm-only', keyword: 'XD-01 0444' });
+    const url = String(fetchMock.mock.calls[0][0]);
+    expect(url).toContain('/api/tnet/page/designVersions?');
+    expect(url).toContain('view=pm-only');
+    expect(url).toContain('page=2');
+    expect(url).toContain('keyword=XD-01+0444');
+    expect(res.summary.products).toBe(905);
+    expect(res.summary.rowsWithFile).toBe(0);
+    vi.unstubAllGlobals();
   });
 
-  it('参数非法：不发起请求直接抛错', async () => {
-    const client = makeClient(async () => samplePage);
-    await expect(fetchDesignVersions(client, { productId: '' })).rejects.toMatchObject({
-      code: 'INVALID_PRODUCT_ID',
-    });
-    expect(client.get).not.toHaveBeenCalled();
-  });
-
-  it('重复提交（幂等）：相同入参多次调用结果一致且请求参数相同', async () => {
-    const client = makeClient(async () => samplePage);
-    const q = { productId: 'p-1', page: 1, pageSize: 20 } as const;
-    const r1 = await fetchDesignVersions(client, q);
-    const r2 = await fetchDesignVersions(client, q);
-    expect(r1).toEqual(r2);
-    const calls = (client.get as unknown as { mock: { calls: unknown[][] } }).mock.calls;
-    expect(calls.length).toBe(2);
-    expect(calls[0]).toEqual(calls[1]);
-  });
-
-  it('网络错误：包装为 NETWORK_ERROR', async () => {
-    const client = makeClient(async () => {
-      throw new Error('boom');
-    });
-    await expect(fetchDesignVersions(client, { productId: 'p-1' })).rejects.toMatchObject({
-      code: 'NETWORK_ERROR',
-    });
+  it('HTTP 非 200 抛错，不当空列表', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({}) }));
+    const api = createHttpPmVersionApi('');
+    await expect(api.list({ page: 1, pageSize: 20, view: 'all' })).rejects.toThrow('HTTP 500');
+    vi.unstubAllGlobals();
   });
 });

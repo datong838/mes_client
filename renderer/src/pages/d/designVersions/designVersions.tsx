@@ -1,263 +1,449 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * T-D-designVersions
- * API: D.page.designVersions (module TNET, domain page)
+ * D.page.designVersions —— 排模号版本
  *
- * 页面：查看产品规格版本（Design Versions）
- * 通过类型化 HTTP 客户端接真 API，不 mock。
+ * 业务位置：工程链的**型材排模环节**。上游是客户工程档案（wlmz：客户/产品/客户模具编号），
+ * 下游是工艺路线与切割（wlPmNo 上的定尺、最优投产长度直接决定切法）。
+ *
+ * 数据事实（2026-12-04 实测 wlPmNo 1,430 行）：
+ *   ① 1,430 行只覆盖 **905 个型材** —— 每个型材都有一条 `pmNO = 'normalPmno'` 的默认记录（905 条），
+ *      真实排模号只有 51 个不同值（0101/0102/A/B…），共 525 条。
+ *      「1,430 个版本」是假象，真实是「905 个型材，其中 155 个有多套排模号」。
+ *   ② pmFileName（型材文件）与 pmChangeFileName（设计变更文件）**实测全为 0 条**，一条附件都没有。
+ *      页面如实标「无附件」，不拿 wlmz 的 pdf/pic 顶替（那是产品档案附件，不是排模号的）。
+ *   ③ pmStopFlag=1 有 143 条，是唯一能判断"版本失效"的字段。
+ *
+ * 与相邻页的分工：
+ *   · 客户工程档案（customerEngineering）看「客户 → 客户产品 → 客户模具编号」，是 wlmz 视角；
+ *   · 本页看「型材 → 排模号」，是 wlPmNo 视角；
+ *   · 尺寸规格录入（specEntry）看几何参数（宽/高/长/重/公差）。
  */
 
-export interface DesignVersion {
+// ---------------------------------------------------------------------------
+// 类型
+// ---------------------------------------------------------------------------
+
+export type VersionView = 'all' | 'pm-only' | 'multi' | 'stopped';
+
+export interface PmVersionRow {
   id: string;
-  productId: string;
+  productCode: string;
   version: string;
-  status: 'draft' | 'review' | 'released' | 'archived';
-  author: string;
-  createdAt: string;
-  updatedAt: string;
-  note?: string;
+  isDefault: boolean;
+  customerCode: string;
+  customerName: string;
+  customerProduct: string;
+  customerPartNo: string;
+  fixLength: number;
+  bestLength: number;
+  weight: number;
+  material: string;
+  heatTreat: string;
+  cutFlag: number;
+  status: string;
+  wlPmCount: number;
+  hasPmFile: boolean;
+  hasChangeFile: boolean;
 }
 
-export interface DesignVersionsPage {
-  items: DesignVersion[];
+export interface VersionSummary {
+  rows: number;
+  products: number;
+  realPmRows: number;
+  multiPmProducts: number;
+  stoppedRows: number;
+  rowsWithFile: number;
+}
+
+export interface PmVersionPage {
+  items: PmVersionRow[];
   total: number;
   page: number;
   pageSize: number;
+  summary: VersionSummary;
+  filters: { view: string; keyword: string | null };
+  note?: string;
 }
 
-export interface DesignVersionsQuery {
-  productId: string;
-  page?: number;
-  pageSize?: number;
-  status?: DesignVersion['status'];
+export interface PmVersionApi {
+  list(params: { page: number; pageSize: number; view: VersionView; keyword?: string }): Promise<PmVersionPage>;
 }
 
-/** 类型化 HTTP 客户端最小接口（由 T-D2-api-client 提供实现） */
-export interface HttpClient {
-  get<T>(path: string, query?: Record<string, string | number | undefined>): Promise<T>;
+// ---------------------------------------------------------------------------
+// 纯逻辑（可单测）
+// ---------------------------------------------------------------------------
+
+const n = (v: unknown): number => {
+  const x = Number(v);
+  return Number.isFinite(x) ? x : 0;
+};
+
+export function normalizeRow(raw: Record<string, unknown>): PmVersionRow {
+  return {
+    id: String(raw.id ?? `${String(raw.productCode ?? '')}:${String(raw.version ?? '')}`),
+    productCode: String(raw.productCode ?? raw.productId ?? ''),
+    version: String(raw.version ?? ''),
+    isDefault: Boolean(raw.isDefault),
+    customerCode: String(raw.customerCode ?? ''),
+    customerName: String(raw.customerName ?? ''),
+    customerProduct: String(raw.customerProduct ?? ''),
+    customerPartNo: String(raw.customerPartNo ?? ''),
+    fixLength: n(raw.fixLength),
+    bestLength: n(raw.bestLength),
+    weight: n(raw.weight),
+    material: String(raw.material ?? ''),
+    heatTreat: String(raw.heatTreat ?? ''),
+    cutFlag: n(raw.cutFlag),
+    status: String(raw.status ?? 'ACTIVE'),
+    wlPmCount: n(raw.wlPmCount),
+    hasPmFile: Boolean(raw.hasPmFile),
+    hasChangeFile: Boolean(raw.hasChangeFile),
+  };
 }
 
-export type ErrorCode =
-  | 'INVALID_PRODUCT_ID'
-  | 'INVALID_PAGE'
-  | 'INVALID_PAGE_SIZE'
-  | 'INVALID_STATUS'
-  | 'NETWORK_ERROR'
-  | 'SERVER_ERROR';
-
-export class DesignVersionsError extends Error {
-  public readonly code: ErrorCode;
-  constructor(code: ErrorCode, message: string) {
-    super(message);
-    this.name = 'DesignVersionsError';
-    this.code = code;
-  }
+export function versionKindLabel(isDefault: boolean): string {
+  return isDefault ? '默认' : '具体排模号';
 }
 
-const VALID_STATUSES: ReadonlyArray<DesignVersion['status']> = [
-  'draft',
-  'review',
-  'released',
-  'archived',
+/**
+ * 老库型材型号有脏值：部分记录带冒号前缀（`:XD-01-0444`），
+ * 是同一条数据被两种写法导入留下的。显示时去掉前导冒号，但落库值不改。
+ */
+export function cleanProductCode(code: string): string {
+  return code.replace(/^:+/, '');
+}
+
+/** 附件状态：两列都空就是"无"。不把 wlmz 的 pdf/pic 混进来。 */
+export function fileState(row: Pick<PmVersionRow, 'hasPmFile' | 'hasChangeFile'>): string {
+  if (row.hasPmFile && row.hasChangeFile) return '型材文件 + 变更文件';
+  if (row.hasPmFile) return '仅型材文件';
+  if (row.hasChangeFile) return '仅变更文件';
+  return '无附件';
+}
+
+export const VIEWS: Array<{ key: VersionView; label: string }> = [
+  { key: 'all', label: '全部记录' },
+  { key: 'pm-only', label: '具体排模号' },
+  { key: 'multi', label: '多排模型材' },
+  { key: 'stopped', label: '已停用' },
 ];
 
-const DEFAULT_PAGE_SIZE = 20;
-const MAX_PAGE_SIZE = 100;
+// ---------------------------------------------------------------------------
+// repo
+// ---------------------------------------------------------------------------
 
-export function validateQuery(input: DesignVersionsQuery): Required<DesignVersionsQuery> {
-  if (typeof input.productId !== 'string' || input.productId.trim().length === 0) {
-    throw new DesignVersionsError('INVALID_PRODUCT_ID', 'productId 不能为空');
-  }
-  const page = input.page ?? 1;
-  if (!Number.isInteger(page) || page < 1) {
-    throw new DesignVersionsError('INVALID_PAGE', 'page 必须为 >=1 的整数');
-  }
-  const pageSize = input.pageSize ?? DEFAULT_PAGE_SIZE;
-  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
-    throw new DesignVersionsError(
-      'INVALID_PAGE_SIZE',
-      `pageSize 必须为 1..${MAX_PAGE_SIZE} 的整数`,
-    );
-  }
-  const status = input.status;
-  if (status !== undefined && !VALID_STATUSES.includes(status)) {
-    throw new DesignVersionsError('INVALID_STATUS', `非法 status: ${String(status)}`);
-  }
+export function createHttpPmVersionApi(baseUrl = ''): PmVersionApi {
+  const root = baseUrl.replace(/\/$/, '');
   return {
-    productId: input.productId.trim(),
-    page,
-    pageSize,
-    status: status as DesignVersion['status'],
+    async list(params) {
+      const qs = new URLSearchParams();
+      qs.set('page', String(params.page));
+      qs.set('pageSize', String(params.pageSize));
+      qs.set('view', params.view);
+      if (params.keyword) qs.set('keyword', params.keyword);
+      const res = await fetch(`${root}/api/tnet/page/designVersions?${qs.toString()}`, {
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const raw = (await res.json()) as Record<string, unknown>;
+      const items = Array.isArray(raw.items) ? (raw.items as Record<string, unknown>[]) : [];
+      const sm = (raw.summary ?? {}) as Record<string, unknown>;
+      return {
+        items: items.map(normalizeRow),
+        total: n(raw.total),
+        page: n(raw.page) || params.page,
+        pageSize: n(raw.pageSize) || params.pageSize,
+        summary: {
+          rows: n(sm.rows),
+          products: n(sm.products),
+          realPmRows: n(sm.realPmRows),
+          multiPmProducts: n(sm.multiPmProducts),
+          stoppedRows: n(sm.stoppedRows),
+          rowsWithFile: n(sm.rowsWithFile),
+        },
+        filters: (raw.filters ?? { view: params.view, keyword: null }) as PmVersionPage['filters'],
+        note: typeof raw.note === 'string' ? raw.note : undefined,
+      };
+    },
   };
 }
 
-/** service 层：调用真 API 拉取设计版本列表 */
-export async function fetchDesignVersions(
-  client: HttpClient,
-  query: DesignVersionsQuery,
-): Promise<DesignVersionsPage> {
-  const q = validateQuery(query);
-  const params: Record<string, string | number | undefined> = {
-    productId: q.productId,
-    page: q.page,
-    pageSize: q.pageSize,
-  };
-  if (q.status !== undefined) {
-    params.status = q.status;
-  }
-  try {
-    const res = await client.get<DesignVersionsPage>('/api/tnet/page/designVersions', params);
-    if (!res || !Array.isArray(res.items)) {
-      throw new DesignVersionsError('SERVER_ERROR', '响应格式非法');
-    }
-    return res;
-  } catch (err) {
-    if (err instanceof DesignVersionsError) {
-      throw err;
-    }
-    const message = err instanceof Error ? err.message : String(err);
-    throw new DesignVersionsError('NETWORK_ERROR', `请求失败: ${message}`);
-  }
-}
+// ---------------------------------------------------------------------------
+// 组件
+// ---------------------------------------------------------------------------
+
+const PAGE_SIZE = 20;
 
 export interface DesignVersionsProps {
-  client: HttpClient;
-  productId: string;
-  initialPageSize?: number;
+  api?: PmVersionApi;
 }
 
-export function DesignVersions(props: DesignVersionsProps): JSX.Element {
-  const { client, productId, initialPageSize } = props;
-  const [page, setPage] = useState<number>(1);
-  const [pageSize] = useState<number>(initialPageSize ?? DEFAULT_PAGE_SIZE);
-  const [status, setStatus] = useState<DesignVersion['status'] | ''>('');
-  const [data, setData] = useState<DesignVersionsPage | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<{ code: ErrorCode; message: string } | null>(null);
+export function DesignVersions(props: DesignVersionsProps): React.ReactElement {
+  const api = useMemo<PmVersionApi>(() => props.api ?? createHttpPmVersionApi(''), [props.api]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const query: DesignVersionsQuery = { productId, page, pageSize };
-      if (status !== '') {
-        query.status = status;
+  const [view, setView] = useState<VersionView>('all');
+  const [keyword, setKeyword] = useState('');
+  const [applied, setApplied] = useState<{ view: VersionView; keyword: string }>({ view: 'all', keyword: '' });
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<PmVersionPage | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(
+    async (targetPage: number, filter: { view: VersionView; keyword: string }): Promise<void> => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await api.list({
+          page: targetPage,
+          pageSize: PAGE_SIZE,
+          view: filter.view,
+          keyword: filter.keyword || undefined,
+        });
+        setData(res);
+      } catch (err) {
+        setData(null);
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setLoading(false);
       }
-      const res = await fetchDesignVersions(client, query);
-      setData(res);
-    } catch (err) {
-      if (err instanceof DesignVersionsError) {
-        setError({ code: err.code, message: err.message });
-      } else {
-        setError({ code: 'SERVER_ERROR', message: String(err) });
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [client, productId, page, pageSize, status]);
+    },
+    [api],
+  );
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void load(page, applied);
+  }, [load, page, applied]);
 
-  const totalPages = useMemo(() => {
-    if (!data || data.pageSize <= 0) return 1;
-    return Math.max(1, Math.ceil(data.total / data.pageSize));
-  }, [data]);
+  const submit = (e: React.FormEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+    setPage(1);
+    setApplied({ view, keyword: keyword.trim() });
+  };
+
+  const pickView = (key: VersionView): void => {
+    setView(key);
+    setPage(1);
+    setApplied({ view: key, keyword: applied.keyword });
+  };
+
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
+  const sm = data?.summary;
+  const viewCount = (key: VersionView): number => {
+    if (!sm) return 0;
+    if (key === 'pm-only') return sm.realPmRows;
+    if (key === 'multi') return sm.multiPmProducts;
+    if (key === 'stopped') return sm.stoppedRows;
+    return sm.rows;
+  };
 
   return (
-    <div className="design-versions-page" data-testid="design-versions-page">
-      <header className="design-versions-header">
-        <h1>产品规格版本</h1>
-        <div className="design-versions-toolbar">
-          <label>
-            状态筛选：
-            <select
-              data-testid="status-filter"
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value as DesignVersion['status'] | '');
-                setPage(1);
-              }}
-            >
-              <option value="">全部</option>
-              <option value="draft">草稿</option>
-              <option value="review">评审中</option>
-              <option value="released">已发布</option>
-              <option value="archived">已归档</option>
-            </select>
-          </label>
-          <button type="button" data-testid="refresh" onClick={() => void load()} disabled={loading}>
-            刷新
-          </button>
-        </div>
+    <div className="design-versions">
+      <header>
+        <h1>排模号版本</h1>
+        <p className="subtle">
+          型材对应的排模号清单。每个型材都有一条 normalPmno 默认记录，其余是具体排模号；
+          定尺与最优投产长度直接决定后面怎么切。
+        </p>
       </header>
 
-      {loading && <div data-testid="loading">加载中…</div>}
+      <div className="status-line">
+        <span>
+          <i className="dot blue" />
+          型材 {sm?.products ?? 0} 个
+        </span>
+        <span>
+          <i className="dot" />
+          排模号记录 {sm?.rows ?? 0} 条
+        </span>
+        <span>
+          <i className="dot" />
+          具体排模号 {sm?.realPmRows ?? 0} 条
+        </span>
+        <span>
+          <i className="dot" />
+          多排模型材 {sm?.multiPmProducts ?? 0} 个
+        </span>
+        <span>
+          <i className={(sm?.stoppedRows ?? 0) > 0 ? 'dot amber' : 'dot green'} />
+          已停用 {sm?.stoppedRows ?? 0} 条
+        </span>
+        <span>
+          <i className={(sm?.rowsWithFile ?? 0) === 0 ? 'dot amber' : 'dot green'} />
+          有附件 {sm?.rowsWithFile ?? 0} 条
+        </span>
+      </div>
+
+      <div className="toolbar">
+        {VIEWS.map((v) => (
+          <button
+            key={v.key}
+            type="button"
+            className={applied.view === v.key ? 'primary' : undefined}
+            onClick={() => pickView(v.key)}
+          >
+            {v.label}（{viewCount(v.key)}）
+          </button>
+        ))}
+      </div>
+
+      <form className="toolbar" onSubmit={submit}>
+        <label htmlFor="dv-kw">查型材</label>
+        <input
+          id="dv-kw"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder="型材型号 / 排模号 / 客户产品"
+          autoComplete="off"
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? '查询中…' : '查询'}
+        </button>
+        {applied.keyword && (
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              setKeyword('');
+              setApplied({ view: applied.view, keyword: '' });
+              setPage(1);
+            }}
+          >
+            清除关键词
+          </button>
+        )}
+      </form>
 
       {error && (
-        <div className="design-versions-error" data-testid="error" role="alert">
-          错误[{error.code}]：{error.message}
+        <div className="notice" role="alert">
+          读取失败：{error}
         </div>
       )}
 
-      {!loading && !error && data && (
-        <table className="design-versions-table" data-testid="design-versions-table">
+      {data && (
+        <section>
+          <h2>
+            {VIEWS.find((v) => v.key === applied.view)?.label ?? '全部记录'}
+            {applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}
+          </h2>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>型材型号</th>
+                  <th>排模号</th>
+                  <th>类型</th>
+                  <th>客户</th>
+                  <th>客户产品</th>
+                  <th>客户料号</th>
+                  <th className="number">定尺</th>
+                  <th className="number">最优投产长度</th>
+                  <th className="number">支重</th>
+                  <th>材质</th>
+                  <th>热处理</th>
+                  <th className="number">该型材排模数</th>
+                  <th>状态</th>
+                  <th>附件</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.length > 0 ? (
+                  data.items.map((r) => (
+                    <tr key={r.id}>
+                      <td>{cleanProductCode(r.productCode)}</td>
+                      <td>{r.version}</td>
+                      <td>
+                        <span className={r.isDefault ? 'badge' : 'badge success'}>
+                          <i className="dot" />
+                          {versionKindLabel(r.isDefault)}
+                        </span>
+                      </td>
+                      <td>{r.customerName || r.customerCode || '—'}</td>
+                      <td>{r.customerProduct || '—'}</td>
+                      <td>{r.customerPartNo || '—'}</td>
+                      <td className="number">{r.fixLength ? r.fixLength.toFixed(2) : '—'}</td>
+                      <td className="number">{r.bestLength ? r.bestLength.toFixed(2) : '—'}</td>
+                      <td className="number">{r.weight ? r.weight.toFixed(3) : '—'}</td>
+                      <td>{r.material || '—'}</td>
+                      <td>{r.heatTreat || '—'}</td>
+                      <td className="number">{r.wlPmCount}</td>
+                      <td>{r.status === 'STOPPED' ? '已停用' : '正常'}</td>
+                      <td>{fileState(r)}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={14} className="subtle">
+                      该筛选下没有排模号记录
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="pager" role="group" aria-label="排模号分页">
+            <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              上一页
+            </button>
+            <span className="pager-page">
+              第 {page} / {totalPages} 页
+            </span>
+            <button
+              type="button"
+              className="pager-step"
+              disabled={page >= totalPages}
+              onClick={() => setPage(page + 1)}
+            >
+              下一页
+            </button>
+            <span className="pager-meta">
+              共 {data.total} 条 · 每页 {PAGE_SIZE} 条
+            </span>
+          </div>
+        </section>
+      )}
+
+      <section>
+        <h2>口径说明</h2>
+        <table className="wrap-cells">
           <thead>
             <tr>
-              <th>版本</th>
-              <th>状态</th>
-              <th>作者</th>
-              <th>创建时间</th>
-              <th>更新时间</th>
-              <th>备注</th>
+              <th>为什么这么算</th>
+              <th>实测依据</th>
             </tr>
           </thead>
           <tbody>
-            {data.items.length === 0 ? (
-              <tr>
-                <td colSpan={6} data-testid="empty">
-                  暂无版本
-                </td>
-              </tr>
-            ) : (
-              data.items.map((v) => (
-                <tr key={v.id} data-testid={`row-${v.id}`}>
-                  <td>{v.version}</td>
-                  <td>{v.status}</td>
-                  <td>{v.author}</td>
-                  <td>{v.createdAt}</td>
-                  <td>{v.updatedAt}</td>
-                  <td>{v.note ?? '-'}</td>
-                </tr>
-              ))
-            )}
+            <tr>
+              <td>1,430 不等于 1,430 个版本</td>
+              <td>
+                wlPmNo 1,430 行只覆盖 905 个型材：每个型材都有一条 `pmNO='normalPmno'` 的默认记录（905 条），
+                其余 525 条才是具体排模号，且只有 51 个不同写法（0101/0102/A/B…）。
+              </td>
+            </tr>
+            <tr>
+              <td>附件全空，如实标注</td>
+              <td>
+                `pmFileName`（型材文件）与 `pmChangeFileName`（设计变更文件）实测 0 条。
+                不拿客户工程档案（wlmz）里的 PDF/图片顶替——那是产品附件，不是排模号附件。
+              </td>
+            </tr>
+            <tr>
+              <td>状态只有「正常 / 已停用」</td>
+              <td>老库唯一可判断失效的字段是 `pmStopFlag=1`（143 条），没有生效/作废/草稿这类状态机。</td>
+            </tr>
+            <tr>
+              <td>型号前导冒号</td>
+              <td>
+                部分记录型材型号带冒号前缀（`:XD-01-0444`），是同一数据两种导入写法留下的；
+                页面显示时去掉，落库值不动。
+              </td>
+            </tr>
           </tbody>
         </table>
-      )}
-
-      <footer className="design-versions-pager">
-        <button
-          type="button"
-          data-testid="prev"
-          disabled={loading || page <= 1}
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
-        >
-          上一页
-        </button>
-        <span data-testid="page-info">
-          第 {page} / {totalPages} 页，共 {data?.total ?? 0} 条
-        </span>
-        <button
-          type="button"
-          data-testid="next"
-          disabled={loading || page >= totalPages}
-          onClick={() => setPage((p) => p + 1)}
-        >
-          下一页
-        </button>
-      </footer>
+        {data?.note && <p className="subtle">{data.note}</p>}
+      </section>
     </div>
   );
 }
