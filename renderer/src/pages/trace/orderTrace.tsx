@@ -72,6 +72,7 @@ export const OrderTracePage: React.FC = () => {
         {
           key: 'order',
           title: '订单',
+          href: '#/planning/order-outcome',
           value: `${n(data.lines.count, 0)} 行`,
           sub: `订货 ${n(data.lines.qty, 2)} · 有价 ${n(data.lines.priced, 0)} 行`,
           ok: data.lines.count > 0,
@@ -79,6 +80,7 @@ export const OrderTracePage: React.FC = () => {
         {
           key: 'prod',
           title: '生产',
+          href: '#/x/shop-floor',
           value: `${n(data.production.orders, 0)} 张工单`,
           sub: `${n(data.production.operations, 0)} 道作业 · 计划 ${n(data.production.plannedQty, 2)}`,
           ok: data.production.orders > 0,
@@ -86,6 +88,7 @@ export const OrderTracePage: React.FC = () => {
         {
           key: 'delivery',
           title: '发货',
+          href: '#/stock/warehouse-journey',
           value: `${n(data.delivery.deliveries, 0)} 张发货单`,
           sub: `${n(data.delivery.lines, 0)} 行明细 · 计重 ${n(data.delivery.weightKg, 3)} kg`,
           ok: data.delivery.deliveries > 0,
@@ -93,6 +96,7 @@ export const OrderTracePage: React.FC = () => {
         {
           key: 'settle',
           title: '结算',
+          href: '#/finance/settlement-source',
           value: `${n(data.settlement.count, 0)} 笔`,
           sub: data.settlement.count === 0 ? '老系统结算未承接（trade_settlement 空表）' : '已承接',
           ok: data.settlement.count > 0,
@@ -155,21 +159,24 @@ export const OrderTracePage: React.FC = () => {
           <section className="ot-lanes">
             {stages.map((s, i) => (
               <React.Fragment key={s.key}>
-                <div className={s.ok ? 'ot-node is-ok' : 'ot-node'}>
+                <a
+                  className={s.ok ? 'ot-node is-ok' : 'ot-node'}
+                  href={s.href}
+                  title={`打开${s.title}相关页面`}
+                >
                   <span className="ot-node__title">{s.title}</span>
                   <strong className="ot-node__value">{s.value}</strong>
                   <span className="ot-node__sub">{s.sub}</span>
-                </div>
+                </a>
                 {i < stages.length - 1 ? <span className="ot-arrow">→</span> : null}
               </React.Fragment>
             ))}
           </section>
 
           <section className="ot-links">
+            <span className="ot-links__label">相关主线：</span>
             <a href="#/purchase/journeys">采购到货跟进</a>
             <a href="#/stock/warehouse-task-route">仓储任务</a>
-            <a href="#/stock/warehouse-journey">成品库存</a>
-            <a href="#/finance/settlement-source">结算来源</a>
             <a href="#/planning/order-batch-planning">分批排产</a>
           </section>
 
