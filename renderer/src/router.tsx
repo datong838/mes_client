@@ -63,6 +63,7 @@ import { PeriodReopenPage } from './pages/d/periodReopen/periodReopen.js';
 import { ToolingJourneyPage } from './pages/d/toolingJourney/toolingJourney.js';
 import { MoldCustodyPage } from './pages/d/moldCustody/moldCustody.js';
 import { MaterialFlowPage } from './pages/d/materialStats/materialStats.js';
+import { ShippingLedgerPage } from './pages/d/shipping/shipping.js';
 import { EquipmentAvailabilityPage } from './pages/d/equipmentAvailability/equipmentAvailability.js';
 import { QuotationPage } from './pages/d/quotation/quotation.js';
 import { TaxComparisonPage } from './pages/d/taxComparison/taxComparison.js';
@@ -357,6 +358,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="材料入库台账">
         <InventoryPage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/delivery/shipping',
+    title: '发货台账',
+    render: () => (
+      <PageShell title="发货台账">
+        <ShippingLedgerPage />
       </PageShell>
     ),
   },

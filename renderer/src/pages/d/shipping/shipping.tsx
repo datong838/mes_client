@@ -1,264 +1,710 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
-export interface ShipmentLine {
-  sku: string;
-  name: string;
-  plannedQty: number;
-  shippedQty: number;
-}
+/**
+ * 发货台账（销售发货单 · 实际出库）
+ *
+ * 位置：交付链的「实际出库」环节。订单 → **发货单** → 拣配批次 → 客户签收。
+ * 这页回答：哪天发了什么给谁、发了多少支多少吨、对应哪些订单、是不是退货、拣了哪些批次。
+ *
+ * 为什么不是「发货通知 + 确认出库」：
+ * 老库没有带状态的通知单（设计稿的 DRAFT/CONFIRMED/SHIPPED 三态无处可落），
+ * 只有已经发生的发货事实：`xsfhdml` 7,359 单 + `xsfhdnr` 31,661 行 + `xsfhdFlow` 44,176 行。
+ * 所以这页做成**台账 + 明细 + 批次**，不做假的"确认发货"按钮。
+ *
+ * 数量口径（实测，容易搞反）：
+ *   `hssl` = 换算数量 = **支数**（31,661 行 0 行小数）
+ *   `fhsl` = 发货数量 = **重量 kg**（29,586 行带小数；单支重 0.001~63.4kg，均值 0.395kg）
+ *
+ * 三个必须如实呈现的缺口：
+ *   ① 退货 810 单（数量占 1.0%），誉球 413、皇田 226 两家占 79%；
+ *   ② 1,459 单（20%）整单没有订单号 —— 手工发货留下的洞，标「未关联订单」；
+ *   ③ 50 单没有拣配记录；另有 1,157 单有拣配但批号为空 —— 能追库位、追不到批号。
+ */
 
-export interface ShipmentNotice {
-  id: string;
-  noticeNo: string;
-  orderNo: string;
+export interface ShippingRow {
+  docNo: string;
+  shipDate: string;
+  customerCode: string;
   customerName: string;
-  status: 'DRAFT' | 'CONFIRMED' | 'SHIPPED' | 'CANCELLED';
-  createdAt: string;
-  lines: ShipmentLine[];
+  carNo: string;
+  isReturn: boolean;
+  deptCode: string;
+  handler: string;
+  lineCount: number;
+  /** 支数（hssl） */
+  qty: number;
+  /** 重量 kg（fhsl） */
+  weightKg: number;
+  orderCount: number;
+  /** 有效批号数 */
+  batchCount: number;
+  /** 是否有拣配记录 */
+  hasFlow: boolean;
+  /** 整单没有关联订单号 */
+  noOrder: boolean;
 }
 
-export interface ShippingApi {
-  listNotices(): Promise<ShipmentNotice[]>;
-  confirmShipment(noticeId: string, lines: Array<{ sku: string; shippedQty: number }>): Promise<ShipmentNotice>;
+export interface ShippingSummary {
+  documents: number;
+  lines: number;
+  customers: number;
+  qty: number;
+  weightKg: number;
+  returnDocs: number;
+  noOrderDocs: number;
+  noFlowDocs: number;
+  noBatchNoPhDocs: number;
+  dateFrom: string;
+  dateTo: string;
+}
+
+export interface ShippingMonthStat {
+  month: string;
+  documents: number;
+  qty: number;
+  weightKg: number;
+}
+
+export interface ShippingCustomerStat {
+  code: string;
+  name: string;
+  documents: number;
+  qty: number;
+  weightKg: number;
+  returnDocs: number;
+}
+
+export interface ShippingResponse {
+  items: ShippingRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  summary: ShippingSummary;
+  monthStats?: ShippingMonthStat[];
+  /** 客户下拉全集（不随筛选收缩） */
+  customerOptions?: Array<{ code: string; name: string }>;
+  /** 客户分布（随筛选变化） */
+  customerStats?: ShippingCustomerStat[];
+  filters?: { view?: string; customerCode?: string | null; keyword?: string | null; from?: string | null; to?: string | null };
+  note?: string;
+}
+
+export interface ShippingLine {
+  materialCode: string;
+  materialName: string;
+  color: string;
+  length: number;
+  qty: number;
+  weightKg: number;
+  orderNo: string;
+}
+
+export interface ShippingBatch {
+  batchNo: string;
+  storePosition: string;
+  qty: number;
+}
+
+export interface ShippingDocDetail {
+  docNo: string;
+  shipDate: string;
+  customerCode: string;
+  carNo: string;
+  isReturn: boolean;
+  deptCode: string;
+  handler: string;
+  items: ShippingLine[];
+  batches: ShippingBatch[];
+  note?: string;
+}
+
+export interface HttpClientLike {
+  get<T>(path: string, query?: Record<string, string | number>): Promise<T>;
+}
+
+export interface ApiErrorShape {
+  code: string;
+  message: string;
+}
+
+export const ENDPOINT = '/api/tnet/page/shipping';
+export const LINES_ENDPOINT = '/api/tnet/page/shipping/lines';
+export const ErrorCodes = { NETWORK: 'E_NETWORK' } as const;
+
+const PAGE_SIZE = 20;
+
+export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
+  { id: 'all', label: '全部发货', note: '7,359 张销售发货单，按发货日期倒序' },
+  { id: 'return', label: '退货', note: 'thbs=1 的退货单：810 单，数量占全部发货 1.0%' },
+  { id: 'noOrder', label: '未关联订单', note: '整单没有订单号的手工发货：1,459 单（20%）' },
+  { id: 'batchMissing', label: '无拣配记录', note: '在 xsfhdFlow 里找不到拣配批次的单：50 单' },
+];
+
+export function createDefaultHttp(baseUrl = ''): HttpClientLike {
+  const join = (path: string, query?: Record<string, string | number>): string => {
+    const entries = query ? Object.entries(query).filter(([, v]) => v !== undefined && v !== '') : [];
+    const qs = entries.length
+      ? `?${entries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
+      : '';
+    return `${baseUrl.replace(/\/$/, '')}${path}${qs}`;
+  };
+  return {
+    async get<T>(path: string, query?: Record<string, string | number>): Promise<T> {
+      const res = await fetch(join(path, query), { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
+    },
+  };
+}
+
+function normalizeError(err: unknown): ApiErrorShape {
+  if (err && typeof err === 'object') {
+    const m = err as { code?: unknown; message?: unknown };
+    if (typeof m.code === 'string' && typeof m.message === 'string') {
+      return { code: m.code, message: m.message };
+    }
+    if (typeof m.message === 'string') return { code: ErrorCodes.NETWORK, message: m.message };
+  }
+  return { code: ErrorCodes.NETWORK, message: '网络请求失败，请稍后重试' };
+}
+
+/* ── 格式化 ─────────────────────────────────────────────── */
+
+/** 支数带千分位 */
+export function pcs(v: number): string {
+  if (!Number.isFinite(v)) return '—';
+  return Math.round(v).toLocaleString('zh-CN');
+}
+
+/** 重量按吨，保留 2 位（5,734,151 kg → 5,734.15 吨） */
+export function tons(kg: number): string {
+  if (!Number.isFinite(kg)) return '—';
+  return (kg / 1000).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/** 单支重量 kg，保留 3 位（0.001 也要看得见） */
+export function perPiece(kg: number, qty: number): string {
+  if (!Number.isFinite(kg) || !Number.isFinite(qty) || qty <= 0) return '—';
+  return (kg / qty).toFixed(3);
+}
+
+/** 「2026-11」原样返回，空值显示 — */
+export function monthLabel(m: string): string {
+  return /^\d{4}-\d{2}$/.test(m) ? m : m || '—';
 }
 
 export interface ShippingPageProps {
-  api: ShippingApi;
-  onNavigate?: (path: string) => void;
+  http?: HttpClientLike;
 }
 
-export type LoadState =
-  | { kind: 'loading' }
-  | { kind: 'error'; code: string; message: string }
-  | { kind: 'ready'; notices: ShipmentNotice[] };
+export function ShippingLedgerPage(props: ShippingPageProps): React.ReactElement {
+  const http = useMemo<HttpClientLike>(() => props.http ?? createDefaultHttp(''), [props.http]);
 
-export const SHIPPING_ERROR_CODES = {
-  INVALID_NOTICE_ID: 'SHIPPING_INVALID_NOTICE_ID',
-  INVALID_QTY: 'SHIPPING_INVALID_QTY',
-  EMPTY_LINES: 'SHIPPING_EMPTY_LINES',
-  DUPLICATE_SUBMIT: 'SHIPPING_DUPLICATE_SUBMIT',
-  LOAD_FAILED: 'SHIPPING_LOAD_FAILED',
-  SUBMIT_FAILED: 'SHIPPING_SUBMIT_FAILED',
-} as const;
+  const [rows, setRows] = useState<ShippingRow[]>([]);
+  const [total, setTotal] = useState<number>(0);
+  const [summary, setSummary] = useState<ShippingSummary | null>(null);
+  const [monthStats, setMonthStats] = useState<ShippingMonthStat[]>([]);
+  const [customerStats, setCustomerStats] = useState<ShippingCustomerStat[]>([]);
+  const [customerOptions, setCustomerOptions] = useState<Array<{ code: string; name: string }>>([]);
+  const [note, setNote] = useState<string>('');
+  const [page, setPage] = useState<number>(1);
+  const [view, setView] = useState<string>('all');
+  const [customerCode, setCustomerCode] = useState<string>('');
+  const [keyword, setKeyword] = useState<string>('');
+  const [applied, setApplied] = useState<string>('');
+  const [from, setFrom] = useState<string>('');
+  const [to, setTo] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<ApiErrorShape | null>(null);
 
-export interface ValidationResult {
-  ok: boolean;
-  code?: string;
-  message?: string;
-}
+  const [activeDoc, setActiveDoc] = useState<string>('');
+  const [detail, setDetail] = useState<ShippingDocDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState<boolean>(false);
+  const [detailError, setDetailError] = useState<ApiErrorShape | null>(null);
 
-export function validateNoticeId(noticeId: unknown): ValidationResult {
-  if (typeof noticeId !== 'string' || noticeId.trim().length === 0) {
-    return { ok: false, code: SHIPPING_ERROR_CODES.INVALID_NOTICE_ID, message: '发货通知单号不能为空' };
-  }
-  return { ok: true };
-}
-
-export function validateShipmentLines(
-  lines: Array<{ sku: string; shippedQty: number }>,
-): ValidationResult {
-  if (!Array.isArray(lines) || lines.length === 0) {
-    return { ok: false, code: SHIPPING_ERROR_CODES.EMPTY_LINES, message: '至少需要一条出库明细' };
-  }
-  for (const line of lines) {
-    if (typeof line.sku !== 'string' || line.sku.trim().length === 0) {
-      return { ok: false, code: SHIPPING_ERROR_CODES.INVALID_QTY, message: '明细 SKU 不能为空' };
-    }
-    if (typeof line.shippedQty !== 'number' || !Number.isFinite(line.shippedQty) || line.shippedQty <= 0) {
-      return { ok: false, code: SHIPPING_ERROR_CODES.INVALID_QTY, message: '出库数量必须为正数' };
-    }
-  }
-  return { ok: true };
-}
-
-export function buildShipmentPayload(
-  notice: ShipmentNotice,
-  shippedQtyBySku: Record<string, number>,
-): Array<{ sku: string; shippedQty: number }> {
-  return notice.lines.map((line) => ({
-    sku: line.sku,
-    shippedQty: shippedQtyBySku[line.sku] ?? line.plannedQty,
-  }));
-}
-
-export function ShippingPage({ api, onNavigate }: ShippingPageProps): JSX.Element {
-  const [state, setState] = useState<LoadState>({ kind: 'loading' });
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [qtyDraft, setQtyDraft] = useState<Record<string, number>>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submittedIds, setSubmittedIds] = useState<Record<string, true>>({});
-
-  const load = useCallback(async () => {
-    setState({ kind: 'loading' });
-    try {
-      const notices = await api.listNotices();
-      setState({ kind: 'ready', notices });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : '加载发货通知失败';
-      setState({ kind: 'error', code: SHIPPING_ERROR_CODES.LOAD_FAILED, message });
-    }
-  }, [api]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const notices = state.kind === 'ready' ? state.notices : [];
-  const selected = useMemo(
-    () => notices.find((n) => n.id === selectedId) ?? null,
-    [notices, selectedId],
+  const load = useCallback(
+    async (p: number, v: string, cust: string, kw: string, f: string, t: string): Promise<void> => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await http.get<ShippingResponse>(ENDPOINT, {
+          page: p,
+          pageSize: PAGE_SIZE,
+          view: v,
+          ...(cust ? { customerCode: cust } : {}),
+          ...(kw ? { keyword: kw } : {}),
+          ...(f ? { from: f } : {}),
+          ...(t ? { to: t } : {}),
+        });
+        setRows(res.items ?? []);
+        setTotal(res.total ?? 0);
+        setSummary(res.summary ?? null);
+        setMonthStats(res.monthStats ?? []);
+        setCustomerStats(res.customerStats ?? []);
+        setCustomerOptions(res.customerOptions ?? []);
+        setNote(res.note ?? '');
+      } catch (err) {
+        setError(normalizeError(err));
+        setRows([]);
+        setTotal(0);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [http],
   );
 
-  const handleSelect = useCallback((notice: ShipmentNotice) => {
-    setSelectedId(notice.id);
-    setSubmitError(null);
-    const draft: Record<string, number> = {};
-    for (const line of notice.lines) {
-      draft[line.sku] = line.plannedQty;
-    }
-    setQtyDraft(draft);
-  }, []);
+  useEffect(() => {
+    void load(page, view, customerCode, applied, from, to);
+  }, [load, page, view, customerCode, applied, from, to]);
 
-  const handleQtyChange = useCallback((sku: string, raw: string) => {
-    const parsed = Number(raw);
-    setQtyDraft((prev) => ({ ...prev, [sku]: Number.isFinite(parsed) ? parsed : 0 }));
-  }, []);
+  const openDoc = useCallback(
+    async (docNo: string): Promise<void> => {
+      setActiveDoc(docNo);
+      setDetail(null);
+      setDetailError(null);
+      setDetailLoading(true);
+      try {
+        const res = await http.get<ShippingDocDetail>(LINES_ENDPOINT, { docNo });
+        setDetail(res);
+      } catch (err) {
+        setDetailError(normalizeError(err));
+      } finally {
+        setDetailLoading(false);
+      }
+    },
+    [http],
+  );
 
-  const handleConfirm = useCallback(async () => {
-    if (!selected) {
-      setSubmitError(SHIPPING_ERROR_CODES.INVALID_NOTICE_ID);
-      return;
-    }
-    const idCheck = validateNoticeId(selected.id);
-    if (!idCheck.ok) {
-      setSubmitError(idCheck.code ?? SHIPPING_ERROR_CODES.INVALID_NOTICE_ID);
-      return;
-    }
-    if (submittedIds[selected.id] || submitting) {
-      setSubmitError(SHIPPING_ERROR_CODES.DUPLICATE_SUBMIT);
-      return;
-    }
-    const payload = buildShipmentPayload(selected, qtyDraft);
-    const lineCheck = validateShipmentLines(payload);
-    if (!lineCheck.ok) {
-      setSubmitError(lineCheck.code ?? SHIPPING_ERROR_CODES.INVALID_QTY);
-      return;
-    }
-    setSubmitting(true);
-    setSubmitError(null);
-    try {
-      const updated = await api.confirmShipment(selected.id, payload);
-      setSubmittedIds((prev) => ({ ...prev, [selected.id]: true }));
-      setState((prev) => {
-        if (prev.kind !== 'ready') return prev;
-        return {
-          kind: 'ready',
-          notices: prev.notices.map((n) => (n.id === updated.id ? updated : n)),
-        };
-      });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : '确认出库失败';
-      setSubmitError(`${SHIPPING_ERROR_CODES.SUBMIT_FAILED}: ${message}`);
-    } finally {
-      setSubmitting(false);
-    }
-  }, [api, qtyDraft, selected, submittedIds, submitting]);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const activeView = VIEWS.find((v) => v.id === view) ?? VIEWS[0];
+  const noOrderShare = summary && summary.documents > 0 ? summary.noOrderDocs / summary.documents : 0;
 
   return (
-    <div className="shipping-page" data-testid="shipping-page">
-      <header className="shipping-page__header">
-        <h1>发货通知与实际出库</h1>
-        <button type="button" onClick={() => void load()} data-testid="shipping-reload">
-          刷新
-        </button>
+    <div className="ship-ledger-page" data-testid="shipping-page">
+      <header>
+        <h1>发货台账</h1>
+        <p className="subtle">
+          销售发货单的实际出库记录：
+          {summary?.documents ?? 0} 单 / {summary?.lines ?? 0} 行明细 / {summary?.customers ?? 0} 家客户，
+          期间 {summary?.dateFrom || '—'} ~ {summary?.dateTo || '—'}。
+        </p>
       </header>
 
-      {state.kind === 'loading' && <p data-testid="shipping-loading">加载中…</p>}
-      {state.kind === 'error' && (
-        <p className="shipping-page__error" data-testid="shipping-load-error">
-          {state.code}: {state.message}
-        </p>
-      )}
+      <div className="status-line">
+        <span>
+          <i className="dot" />
+          发货单 {summary?.documents ?? 0}
+        </span>
+        <span>
+          <i className="dot" />
+          发货量 {pcs(summary?.qty ?? 0)} 支 / {tons(summary?.weightKg ?? 0)} 吨
+        </span>
+        <span>
+          <i className="dot amber" />
+          退货 {pcs(summary?.returnDocs ?? 0)} 单
+        </span>
+        <span>
+          <i className="dot amber" />
+          未关联订单 {pcs(summary?.noOrderDocs ?? 0)} 单
+        </span>
+        <span>
+          <i className="dot" />
+          无拣配 {summary?.noFlowDocs ?? 0} 单
+        </span>
+      </div>
 
-      {state.kind === 'ready' && (
-        <div className="shipping-page__body">
-          <ul className="shipping-page__list" data-testid="shipping-notice-list">
-            {notices.map((notice) => (
-              <li key={notice.id}>
-                <button
-                  type="button"
-                  className={notice.id === selectedId ? 'is-active' : ''}
-                  onClick={() => handleSelect(notice)}
-                  data-testid={`shipping-notice-${notice.id}`}
-                >
-                  {notice.noticeNo} / {notice.orderNo} / {notice.customerName} / {notice.status}
-                </button>
-              </li>
-            ))}
-            {notices.length === 0 && <li data-testid="shipping-empty">暂无发货通知</li>}
-          </ul>
-
-          {selected && (
-            <section className="shipping-page__detail" data-testid="shipping-detail">
-              <h2>{selected.noticeNo}</h2>
-              <table>
-                <thead>
-                  <tr>
-                    <th>SKU</th>
-                    <th>品名</th>
-                    <th>计划数量</th>
-                    <th>已出库</th>
-                    <th>本次出库</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {selected.lines.map((line) => (
-                    <tr key={line.sku}>
-                      <td>{line.sku}</td>
-                      <td>{line.name}</td>
-                      <td>{line.plannedQty}</td>
-                      <td>{line.shippedQty}</td>
-                      <td>
-                        <input
-                          type="number"
-                          min={1}
-                          value={qtyDraft[line.sku] ?? line.plannedQty}
-                          onChange={(e) => handleQtyChange(line.sku, e.target.value)}
-                          data-testid={`shipping-qty-${line.sku}`}
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <button
-                type="button"
-                disabled={submitting || Boolean(submittedIds[selected.id])}
-                onClick={() => void handleConfirm()}
-                data-testid="shipping-confirm"
-              >
-                {submitting ? '提交中…' : '确认出库'}
-              </button>
-              {submitError && (
-                <p className="shipping-page__error" data-testid="shipping-submit-error">
-                  {submitError}
-                </p>
-              )}
-            </section>
-          )}
+      {noOrderShare >= 0.1 && (
+        <div className="notice">
+          <strong>
+            {Math.round(noOrderShare * 100)}% 的发货单（{summary?.noOrderDocs} 单）整单没有订单号。
+          </strong>
+          这些是手工发货留下的缺口：货已出、账在，但回指不到订单，交期与结算都无法自动勾对。
+          另有 {summary?.noBatchNoPhDocs ?? 0} 单有拣配记录但批号为空 —— 能追到库位，追不到批号。
         </div>
       )}
 
-      {onNavigate && (
-        <footer className="shipping-page__footer">
-          <button type="button" onClick={() => onNavigate('/d/shipping')} data-testid="shipping-self-link">
-            当前页
+      <form
+        className="toolbar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setPage(1);
+          setApplied(keyword.trim());
+        }}
+      >
+        {VIEWS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            className={v.id === view ? undefined : 'ghost'}
+            aria-pressed={v.id === view}
+            onClick={() => {
+              setView(v.id);
+              setPage(1);
+            }}
+          >
+            {v.label}
           </button>
-        </footer>
+        ))}
+        <label htmlFor="sh-cust">客户</label>
+        <select
+          id="sh-cust"
+          value={customerCode}
+          onChange={(e) => {
+            setCustomerCode(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">全部客户</option>
+          {customerOptions.map((c) => (
+            <option key={c.code} value={c.code}>
+              {c.name || c.code}（{c.code}）
+            </option>
+          ))}
+        </select>
+        <label htmlFor="sh-from">期间</label>
+        <input
+          id="sh-from"
+          type="date"
+          value={from}
+          onChange={(e) => {
+            setFrom(e.target.value);
+            setPage(1);
+          }}
+        />
+        <span className="subtle">至</span>
+        <input
+          type="date"
+          aria-label="结束日期"
+          value={to}
+          onChange={(e) => {
+            setTo(e.target.value);
+            setPage(1);
+          }}
+        />
+        <label htmlFor="sh-kw">搜索</label>
+        <input
+          id="sh-kw"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder="单号 / 客户 / 车牌 / 订单号"
+          autoComplete="off"
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? '查询中…' : '查询'}
+        </button>
+        {(applied || customerCode || view !== 'all' || from || to) && (
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              setKeyword('');
+              setApplied('');
+              setCustomerCode('');
+              setView('all');
+              setFrom('');
+              setTo('');
+              setPage(1);
+            }}
+          >
+            清除
+          </button>
+        )}
+      </form>
+
+      {error && (
+        <div className="notice" role="alert" data-testid="error">
+          [{error.code}] {error.message}
+        </div>
       )}
+
+      <section>
+        <h2>发货单 · {activeView.label}</h2>
+        <p className="subtle">{activeView.note}　点单号看明细与拣配批次。</p>
+
+        <div className="table-scroll">
+          <table data-testid="shipping-table">
+            <thead>
+              <tr>
+                <th>单号</th>
+                <th>发货日</th>
+                <th>客户</th>
+                <th>车牌 / 承运</th>
+                <th className="number">支数</th>
+                <th className="number">重量(吨)</th>
+                <th className="number">行数</th>
+                <th className="number">订单数</th>
+                <th className="number">批号数</th>
+                <th>标记</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.length > 0 ? (
+                rows.map((r) => (
+                  <tr key={r.docNo} data-testid={`ship-row-${r.docNo}`}>
+                    <td>
+                      <button type="button" className="ghost" onClick={() => void openDoc(r.docNo)}>
+                        {r.docNo}
+                      </button>
+                    </td>
+                    <td>{r.shipDate || '—'}</td>
+                    <td>{r.customerName || r.customerCode || '—'}</td>
+                    <td>{r.carNo || '—'}</td>
+                    <td className="number">{pcs(r.qty)}</td>
+                    <td className="number">{tons(r.weightKg)}</td>
+                    <td className="number">{r.lineCount}</td>
+                    <td className="number">{r.orderCount > 0 ? r.orderCount : '—'}</td>
+                    <td className="number">{r.batchCount > 0 ? r.batchCount : '—'}</td>
+                    <td className="subtle">
+                      {[
+                        r.isReturn ? '退货' : '',
+                        r.noOrder ? '未关联订单' : '',
+                        r.hasFlow ? '' : '无拣配',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ') || '—'}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={10} className="subtle">
+                    {loading ? '正在读取…' : '没有匹配的发货单'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="pager" role="group" aria-label="发货单分页">
+          <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            上一页
+          </button>
+          <span className="pager-page">
+            第 {page} / {totalPages} 页
+          </span>
+          <button
+            type="button"
+            className="pager-step"
+            disabled={page >= totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            下一页
+          </button>
+          <span className="pager-meta">
+            共 {total} 单 · 每页 {PAGE_SIZE} 条
+          </span>
+        </div>
+      </section>
+
+      {activeDoc && (
+        <section data-testid="ship-detail">
+          <h2>发货明细 · {activeDoc}</h2>
+          {detailLoading && <p className="subtle">正在读取明细…</p>}
+          {detailError && (
+            <div className="notice" role="alert">
+              [{detailError.code}] {detailError.message}
+            </div>
+          )}
+          {detail && (
+            <>
+              <p className="subtle">
+                发货日 {detail.shipDate || '—'} · 客户 {detail.customerCode || '—'} · 车牌 {detail.carNo || '—'}
+                {detail.isReturn ? ' · 退货单' : ''}
+              </p>
+
+              <div className="table-scroll">
+                <table data-testid="line-table" data-no-pager>
+                  <thead>
+                    <tr>
+                      <th>型材</th>
+                      <th>名称</th>
+                      <th>颜色</th>
+                      <th className="number">长度(mm)</th>
+                      <th className="number">支数</th>
+                      <th className="number">重量(吨)</th>
+                      <th className="number">单支(kg)</th>
+                      <th>订单号</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {detail.items.length > 0 ? (
+                      detail.items.map((l, i) => (
+                        <tr key={`${l.materialCode}-${l.orderNo}-${i}`}>
+                          <td>{l.materialCode || '—'}</td>
+                          <td>{l.materialName || '—'}</td>
+                          <td>{l.color || '—'}</td>
+                          <td className="number">{l.length || '—'}</td>
+                          <td className="number">{pcs(l.qty)}</td>
+                          <td className="number">{tons(l.weightKg)}</td>
+                          <td className="number">{perPiece(l.weightKg, l.qty)}</td>
+                          <td>{l.orderNo || <span className="subtle">未关联</span>}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={8} className="subtle">
+                          该单没有明细行
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              <h2>拣配批次</h2>
+              <div className="table-scroll">
+                <table data-testid="batch-table" data-no-pager>
+                  <thead>
+                    <tr>
+                      <th>批号</th>
+                      <th>库位</th>
+                      <th className="number">支数</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {detail.batches.length > 0 ? (
+                      detail.batches.map((b, i) => (
+                        <tr key={`${b.batchNo}-${b.storePosition}-${i}`}>
+                          <td>{b.batchNo || <span className="subtle">无批号</span>}</td>
+                          <td>{b.storePosition || '—'}</td>
+                          <td className="number">{pcs(b.qty)}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={3} className="subtle">
+                          该单没有拣配记录
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              {detail.note && <p className="subtle">{detail.note}</p>}
+            </>
+          )}
+        </section>
+      )}
+
+      <section>
+        <h2>月度发货</h2>
+        <p className="subtle">按发货日期归月，看量是涨还是落（近 24 个月）。</p>
+        <div className="table-scroll">
+          <table data-testid="month-table" data-no-pager>
+            <thead>
+              <tr>
+                <th>月份</th>
+                <th className="number">发货单</th>
+                <th className="number">支数</th>
+                <th className="number">重量(吨)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {monthStats.length > 0 ? (
+                monthStats.map((m) => (
+                  <tr key={m.month}>
+                    <td>{monthLabel(m.month)}</td>
+                    <td className="number">{m.documents}</td>
+                    <td className="number">{pcs(m.qty)}</td>
+                    <td className="number">{tons(m.weightKg)}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={4} className="subtle">
+                    {loading ? '正在读取…' : '没有月度数据'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>客户发货分布</h2>
+        <p className="subtle">32 家客户；「退货」列是这家客户名下的退货单数。</p>
+        <div className="table-scroll">
+          <table data-testid="customer-table" data-no-pager>
+            <thead>
+              <tr>
+                <th>客户</th>
+                <th>代码</th>
+                <th className="number">发货单</th>
+                <th className="number">支数</th>
+                <th className="number">重量(吨)</th>
+                <th className="number">退货</th>
+              </tr>
+            </thead>
+            <tbody>
+              {customerStats.length > 0 ? (
+                customerStats.map((c) => (
+                  <tr key={c.code}>
+                    <td>{c.name || c.code}</td>
+                    <td>{c.code}</td>
+                    <td className="number">{c.documents}</td>
+                    <td className="number">{pcs(c.qty)}</td>
+                    <td className="number">{tons(c.weightKg)}</td>
+                    <td className="number">{c.returnDocs > 0 ? c.returnDocs : '—'}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={6} className="subtle">
+                    {loading ? '正在读取…' : '没有客户数据'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>这页的口径</h2>
+        <dl className="kv">
+          <dt>为什么不是「发货通知 + 确认出库」</dt>
+          <dd>
+            设计稿的发货通知有 DRAFT / CONFIRMED / SHIPPED 三态，但老库没有带状态的通知单 ——
+            只有已经发生的发货事实。做「确认发货」按钮等于编一个不存在的流程，所以这页只做
+            <strong>台账 + 明细 + 拣配批次</strong>。
+          </dd>
+          <dt>数量为什么有两个</dt>
+          <dd>
+            <code>hssl</code> 是<strong>支数</strong>（31,661 行没有一行带小数）；
+            <code>fhsl</code> 是<strong>重量 kg</strong>（29,586 行带小数，单支重 0.001~63.4kg、均值 0.395kg）。
+            两者都对，但绝不能互换：支数回答「发了几支」，重量回答「发了多少铝」。
+          </dd>
+          <dt>老库有两套发货单，这页只用 xsfhd</dt>
+          <dd>
+            另一套 <code>fhdml/fhdnr</code> 有 20,823 单，订单号 100% 齐、还有「实际发货数」，
+            但车牌全空、没有拣配批次，单数约为 xsfhd 的 3 倍 —— 那是<strong>一车拆多单</strong>的订单级执行行。
+            两套单号重叠 7,119、覆盖订单几乎相同（10,233 vs 10,109，交集 10,109）。
+            拿 fhd 的 20,823 当「发货单数」会翻 3 倍，这是个很常见的口径坑。
+          </dd>
+          <dt>退货 {pcs(summary?.returnDocs ?? 0)} 单</dt>
+          <dd>
+            <code>thbs=1</code> 标记的退货单，数量占全部发货 1.0%。客户集中在誉球 413 单、皇田 226 单，
+            两家占 79%。退货单在明细里是正数记录，不能与正常发货直接相减算净发货。
+          </dd>
+          <dt>未关联订单 {pcs(summary?.noOrderDocs ?? 0)} 单</dt>
+          <dd>
+            整单明细的 <code>ddbh</code> 全空 —— 手工发货留下的洞。页面标「未关联订单」，不做推断，
+            也不按产品编码去「猜」订单（猜错比空着更糟）。
+          </dd>
+          <dt>拣配要看两层</dt>
+          <dd>
+            {summary?.noFlowDocs ?? 0} 单在 <code>xsfhdFlow</code> 里完全没有拣配记录；
+            另有 {summary?.noBatchNoPhDocs ?? 0} 单有拣配、但批号 <code>ph</code> 全空。
+            后者能追到库位（如「初始-N」），追不到批号，质量追溯到这里会断。
+          </dd>
+        </dl>
+        {note && <p className="subtle">{note}</p>}
+      </section>
     </div>
   );
 }
 
-export default ShippingPage;
+export default ShippingLedgerPage;
