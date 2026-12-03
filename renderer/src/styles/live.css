@@ -72,3 +72,61 @@
   justify-self: start;
   min-width: 120px;
 }
+
+/* ---- 页面标题与按钮：对齐视觉稿（h1 28px/650、button 43px 高、主色 #27489c） ---- */
+.live-list__header h1,
+.ot-page__header h1,
+.route-index__header h1,
+.trace-page__header h1 {
+  font-size: 28px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+.live-list__subtitle,
+.ot-page__subtitle,
+.route-index__subtitle,
+.trace-page__subtitle {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+
+/* 按钮：视觉稿 .button —— 43px 高、5px 圆角、13px 字号；主按钮蓝底白字 */
+.app-content button:not(.pager-step):not(.live-tab):not(.icon-button):not([class*='nav-item']) {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid #d9e3f3;
+  border-radius: 5px;
+  background: #fff;
+  color: #223453;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+.app-content button:not(.pager-step):not(.live-tab):not(.icon-button):not([class*='nav-item']):hover {
+  background: #f0f4ff;
+  border-color: #bdcfff;
+}
+
+.app-content button.primary,
+.app-content button[type='submit'] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.app-content button.primary:hover,
+.app-content button[type='submit']:hover {
+  background: var(--blue-dark);
+  border-color: var(--blue-dark);
+}
+
+.app-content button:disabled {
+  opacity: 0.55;
+}
