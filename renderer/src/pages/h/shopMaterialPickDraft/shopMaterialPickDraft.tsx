@@ -48,6 +48,29 @@ export interface ApiError {
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
+/** 台账行：新系统领料草稿（kind=ours）与老库材料出库单（kind=legacy）共用这一形态 */
+export interface PickLedgerRow {
+  id: string;
+  kind: 'ours' | 'legacy';
+  draftId: string;
+  workOrderNo: string;
+  picker: string;
+  status: string;
+  lineCount: number;
+  totalKg: number;
+  updatedAt: string;
+  /** 老库出库单带行业工序（hygxdm：素材打包/打磨/去毛刺…），新系统草稿没有 */
+  processName?: string;
+}
+
+export interface PickLedgerPage {
+  items: PickLedgerRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  note?: string;
+}
+
 // ---------------------------------------------------------------------------
 // 错误码
 // ---------------------------------------------------------------------------
@@ -107,6 +130,8 @@ export interface DraftRepo {
   fetchDraft(draftId: string): Promise<MaterialPickDraft>;
   saveDraft(draft: MaterialPickDraft): Promise<MaterialPickDraft>;
   submitDraft(draft: MaterialPickDraft): Promise<MaterialPickDraft>;
+  /** 台账（新系统草稿 + 老库材料出库单） */
+  listDrafts(page: number, pageSize: number): Promise<PickLedgerPage>;
 }
 
 export function createDraftRepo(client: HttpClient): DraftRepo {
@@ -119,6 +144,11 @@ export function createDraftRepo(client: HttpClient): DraftRepo {
     },
     submitDraft(draft: MaterialPickDraft): Promise<MaterialPickDraft> {
       return client.post<MaterialPickDraft>('/api/tnet/shop-material-pick-drafts/submit', draft);
+    },
+    listDrafts(page: number, pageSize: number): Promise<PickLedgerPage> {
+      return client.get<PickLedgerPage>(
+        `/api/tnet/shop-material-pick-drafts?page=${page}&pageSize=${pageSize}`,
+      );
     },
   };
 }
@@ -220,6 +250,18 @@ export async function submitDraft(
   }
 }
 
+/** 台账状态口径：老库出库单是既成事实（已出库）；新系统草稿按自身状态 */
+export function ledgerStatusLabel(kind: PickLedgerRow['kind'], status: string): string {
+  if (kind === 'legacy') return '已出库';
+  if (status === 'submitted') return '已提交';
+  if (status === 'draft') return '草稿';
+  return status || '—';
+}
+
+export function ledgerSourceLabel(kind: PickLedgerRow['kind']): string {
+  return kind === 'legacy' ? '老库出库单' : '本系统草稿';
+}
+
 // ---------------------------------------------------------------------------
 // React 页面组件
 // ---------------------------------------------------------------------------
@@ -233,7 +275,10 @@ export interface ShopMaterialPickDraftPageProps {
   baseUrl?: string;
 }
 
-const DEFAULT_BASE_URL = '/api';
+// baseUrl 必须为空串：请求路径本身已含 /api/tnet，再拼一次会变成 /api/api/... →
+// 服务端 404（本页 2026-12-04 实测踩过，台账一直是"读取失败 HTTP 404"）。
+// 空串走相对路径，由 vite 代理或 Electron 主进程转发。
+const DEFAULT_BASE_URL = '';
 
 export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps): React.ReactElement {
   const repo = useMemo<DraftRepo>(() => {
@@ -241,36 +286,42 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
     return createDraftRepo(createFetchClient(props.baseUrl ?? DEFAULT_BASE_URL));
   }, [props.repo, props.baseUrl]);
 
-  const [draftId] = useState<string>(props.initialDraftId ?? `draft-${Date.now()}`);
+  const [draftId, setDraftId] = useState<string>(props.initialDraftId ?? `PICK-${Date.now()}`);
   const [workOrderNo, setWorkOrderNo] = useState<string>('');
   const [picker, setPicker] = useState<string>('');
   const [lines, setLines] = useState<MaterialPickLine[]>([]);
   const [materialCode, setMaterialCode] = useState<string>('');
   const [materialName, setMaterialName] = useState<string>('');
   const [quantity, setQuantity] = useState<string>('1');
-  const [unit, setUnit] = useState<string>('PCS');
+  const [unit, setUnit] = useState<string>('kg');
   const [message, setMessage] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
   const submitStateRef = React.useRef<SubmitState>({ submitted: false, draft: null });
 
+  // 台账
+  const [ledger, setLedger] = useState<PickLedgerPage | null>(null);
+  const [ledgerError, setLedgerError] = useState<string>('');
+  const [page, setPage] = useState<number>(1);
+  const [pageSize] = useState<number>(20);
+
+  const loadLedger = useCallback(
+    async (target: number): Promise<void> => {
+      try {
+        const res = await repo.listDrafts(target, pageSize);
+        setLedger(res);
+        setLedgerError('');
+      } catch (err) {
+        setLedger(null);
+        setLedgerError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [repo, pageSize],
+  );
+
   useEffect(() => {
-    let cancelled = false;
-    repo
-      .fetchDraft(draftId)
-      .then((draft) => {
-        if (cancelled) return;
-        setWorkOrderNo(draft.workOrderNo);
-        setPicker(draft.picker);
-        setLines(draft.lines);
-      })
-      .catch(() => {
-        // 草稿不存在时忽略，保持空白新建态
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [repo, draftId]);
+    void loadLedger(page);
+  }, [loadLedger, page]);
 
   const handleAddLine = useCallback((): void => {
     setError('');
@@ -287,7 +338,7 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
       materialCode: materialCode.trim(),
       materialName: materialName.trim() || materialCode.trim(),
       quantity: qty,
-      unit: unit.trim() || 'PCS',
+      unit: unit.trim() || 'kg',
     };
     setLines((prev) => mergeDraftLine(prev, next));
     setMaterialCode('');
@@ -307,118 +358,221 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
     setSubmitting(false);
     if (result.ok) {
       setMessage(`草稿已提交：${result.data.draftId}`);
+      setLines([]);
+      submitStateRef.current = { submitted: false, draft: null };
+      setDraftId(`PICK-${Date.now()}`);
+      setPage(1);
+      void loadLedger(1);
     } else {
       setError(`${result.error.code}: ${result.error.message}`);
     }
-  }, [repo, draftId, workOrderNo, picker, lines]);
+  }, [repo, draftId, workOrderNo, picker, lines, loadLedger]);
+
+  const totalPages = ledger ? Math.max(1, Math.ceil(ledger.total / pageSize)) : 1;
+  const totalLines = ledger?.items.reduce((s, r) => s + r.lineCount, 0) ?? 0;
+  const totalKg = ledger?.items.reduce((s, r) => s + r.totalKg, 0) ?? 0;
+  const oursCount = ledger?.items.filter((r) => r.kind === 'ours').length ?? 0;
 
   return (
     <div className="page-shop-material-pick-draft" data-testid="shop-material-pick-draft-page">
-      <header className="page-header">
-        <h1>现场领料草稿</h1>
-        <span className="draft-id">草稿号：{draftId}</span>
+      <header>
+        <h1>现场领料与材料出库</h1>
+        <p className="subtle">
+          车间领料的执行台账：本系统提交的领料草稿在前，老库材料出库单按单号聚合在后（领用人取 clckdnr.lyrdm 映射姓名，工序取 hygxdm）。下方可直接提交新的领料草稿。
+        </p>
       </header>
 
-      <section className="draft-form">
-        <label>
-          工单号
+      <div className="status-line">
+        <span>
+          <i className="dot blue" />
+          领料单 {ledger?.total ?? 0} 张
+        </span>
+        <span>
+          <i className="dot" />
+          本页明细 {totalLines} 行
+        </span>
+        <span>
+          <i className="dot green" />
+          本页出库 {totalKg.toFixed(2)} kg
+        </span>
+        <span>
+          <i className={oursCount > 0 ? 'dot green' : 'dot amber'} />
+          本系统草稿 {oursCount} 张
+        </span>
+      </div>
+
+      <section>
+        <h2>领料单台账</h2>
+        {ledgerError && (
+          <div className="notice" role="alert">
+            台账读取失败：{ledgerError}
+          </div>
+        )}
+        <table data-testid="ledger-table">
+          <thead>
+            <tr>
+              <th>领料单号</th>
+              <th>来源</th>
+              <th>工单号</th>
+              <th>领料人</th>
+              <th>工序</th>
+              <th className="number">明细行</th>
+              <th className="number">重量(kg)</th>
+              <th>状态</th>
+              <th>最后领用</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ledger && ledger.items.length > 0 ? (
+              ledger.items.map((r) => (
+                <tr key={r.id}>
+                  <td>{r.draftId || r.id}</td>
+                  <td>{ledgerSourceLabel(r.kind)}</td>
+                  <td>{r.workOrderNo || '—'}</td>
+                  <td>{r.picker || '—'}</td>
+                  <td>{r.processName || '—'}</td>
+                  <td className="number">{r.lineCount}</td>
+                  <td className="number">{r.totalKg.toFixed(2)}</td>
+                  <td>{ledgerStatusLabel(r.kind, r.status)}</td>
+                  <td>{r.updatedAt ? r.updatedAt.slice(0, 10) : '—'}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={9} className="subtle">
+                  {ledger ? '没有领料记录' : '正在读取…'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+
+        <div className="pager" role="group" aria-label="领料单分页">
+          <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            上一页
+          </button>
+          <span className="pager-page">
+            第 {page} / {totalPages} 页
+          </span>
+          <button
+            type="button"
+            className="pager-step"
+            disabled={page >= totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            下一页
+          </button>
+          <span className="pager-meta">
+            共 {ledger?.total ?? 0} 张 · 每页 {pageSize} 张
+          </span>
+        </div>
+        {ledger?.note && <p className="subtle">{ledger.note}</p>}
+      </section>
+
+      <section>
+        <h2>新建领料草稿</h2>
+        <p className="subtle">
+          草稿号 <code>{draftId}</code>。提交前服务端会校验物料是否存在于材料主数据（pubclxx），不存在会被拒。
+        </p>
+
+        <div className="toolbar">
+          <label htmlFor="pick-work-order">工单号</label>
           <input
+            id="pick-work-order"
             data-testid="input-work-order"
             value={workOrderNo}
             onChange={(e) => setWorkOrderNo(e.target.value)}
             placeholder="请输入工单号"
           />
-        </label>
-        <label>
-          领料人
+          <label htmlFor="pick-picker">领料人</label>
           <input
+            id="pick-picker"
             data-testid="input-picker"
             value={picker}
             onChange={(e) => setPicker(e.target.value)}
             placeholder="请输入领料人"
           />
-        </label>
-      </section>
+        </div>
 
-      <section className="line-editor">
-        <label>
-          物料编码
+        <h3>领料明细</h3>
+        <div className="toolbar">
+          <label htmlFor="pick-material-code">物料编码</label>
           <input
+            id="pick-material-code"
             data-testid="input-material-code"
             value={materialCode}
             onChange={(e) => setMaterialCode(e.target.value)}
+            placeholder="例如 050831"
           />
-        </label>
-        <label>
-          物料名称
+          <label htmlFor="pick-material-name">物料名称</label>
           <input
+            id="pick-material-name"
             data-testid="input-material-name"
             value={materialName}
             onChange={(e) => setMaterialName(e.target.value)}
           />
-        </label>
-        <label>
-          数量
+          <label htmlFor="pick-quantity">数量</label>
           <input
+            id="pick-quantity"
             data-testid="input-quantity"
             type="number"
             min="0"
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
           />
-        </label>
-        <label>
-          单位
-          <input data-testid="input-unit" value={unit} onChange={(e) => setUnit(e.target.value)} />
-        </label>
-        <button type="button" data-testid="btn-add-line" onClick={handleAddLine}>
-          添加明细
-        </button>
-      </section>
+          <label htmlFor="pick-unit">单位</label>
+          <input id="pick-unit" data-testid="input-unit" value={unit} onChange={(e) => setUnit(e.target.value)} />
+          <button type="button" data-testid="btn-add-line" onClick={handleAddLine}>
+            添加明细
+          </button>
+        </div>
 
-      <table className="line-table" data-testid="line-table">
-        <thead>
-          <tr>
-            <th>物料编码</th>
-            <th>物料名称</th>
-            <th>数量</th>
-            <th>单位</th>
-          </tr>
-        </thead>
-        <tbody>
-          {lines.length === 0 ? (
+        <table className="line-table" data-testid="line-table">
+          <thead>
             <tr>
-              <td colSpan={4}>暂无明细</td>
+              <th>物料编码</th>
+              <th>物料名称</th>
+              <th className="number">数量</th>
+              <th>单位</th>
             </tr>
-          ) : (
-            lines.map((line) => (
-              <tr key={line.materialCode}>
-                <td>{line.materialCode}</td>
-                <td>{line.materialName}</td>
-                <td>{line.quantity}</td>
-                <td>{line.unit}</td>
+          </thead>
+          <tbody>
+            {lines.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="subtle">
+                  暂无明细
+                </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ) : (
+              lines.map((line) => (
+                <tr key={line.materialCode}>
+                  <td>{line.materialCode}</td>
+                  <td>{line.materialName}</td>
+                  <td className="number">{line.quantity}</td>
+                  <td>{line.unit}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
 
-      <footer className="actions">
-        <button type="button" data-testid="btn-submit" disabled={submitting} onClick={() => void handleSubmit()}>
-          {submitting ? '提交中…' : '提交草稿'}
-        </button>
-      </footer>
+        <div className="toolbar">
+          <button type="button" data-testid="btn-submit" disabled={submitting} onClick={() => void handleSubmit()}>
+            {submitting ? '提交中…' : '提交草稿'}
+          </button>
+        </div>
 
-      {message ? (
-        <p className="message" data-testid="msg-success">
-          {message}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="error" data-testid="msg-error">
-          {error}
-        </p>
-      ) : null}
+        {message ? (
+          <p className="notice positive" data-testid="msg-success">
+            {message}
+          </p>
+        ) : null}
+        {error ? (
+          <p className="notice" data-testid="msg-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </section>
     </div>
   );
 }

@@ -3,6 +3,8 @@ import {
   buildDraftPayload,
   createDraftRepo,
   ErrorCodes,
+  ledgerSourceLabel,
+  ledgerStatusLabel,
   mergeDraftLine,
   submitDraft,
   validateDraftInput,
@@ -142,6 +144,37 @@ describe('shopMaterialPickDraft - 重复提交幂等', () => {
     expect(client.post).toHaveBeenCalledWith(
       '/api/tnet/shop-material-pick-drafts/submit',
       expect.objectContaining({ draftId: 'draft-001' }),
+    );
+  });
+});
+
+describe('台账口径', () => {
+  it('老库出库单是既成事实，一律已出库；不看 status 字段', () => {
+    expect(ledgerStatusLabel('legacy', 'closed')).toBe('已出库');
+    expect(ledgerStatusLabel('legacy', '')).toBe('已出库');
+  });
+
+  it('本系统草稿按自身状态翻译，未知状态原样返回', () => {
+    expect(ledgerStatusLabel('ours', 'submitted')).toBe('已提交');
+    expect(ledgerStatusLabel('ours', 'draft')).toBe('草稿');
+    expect(ledgerStatusLabel('ours', '')).toBe('—');
+    expect(ledgerStatusLabel('ours', 'weird')).toBe('weird');
+  });
+
+  it('来源标签区分两段', () => {
+    expect(ledgerSourceLabel('legacy')).toBe('老库出库单');
+    expect(ledgerSourceLabel('ours')).toBe('本系统草稿');
+  });
+
+  it('listDrafts 带真分页参数', async () => {
+    const client: HttpClient = {
+      get: vi.fn(async () => ({ items: [], total: 0, page: 2, pageSize: 20 })),
+      post: vi.fn(),
+    } as unknown as HttpClient;
+    const repo = createDraftRepo(client);
+    await repo.listDrafts(2, 20);
+    expect(client.get).toHaveBeenCalledWith(
+      '/api/tnet/shop-material-pick-drafts?page=2&pageSize=20',
     );
   });
 });

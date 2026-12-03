@@ -1,17 +1,27 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * W.page.peopleReviewWalkthrough (module TNET, domain page)
+ * W.page.peopleReviewWalkthrough —— 人事发薪前的「人 / 岗 / 薪」走查
  *
- * 页面：从人员资料到工资核对。
- * 分层：
- *  - handler: 入参校验 + 编排（validateXxx / loadWalkthrough）
- *  - service: 业务规则（buildReviewSteps / computeReviewSummary）
- *  - repo:    数据访问（fetchPeople / fetchPayrollChecks），走类型化 HTTP 客户端接真 API
+ * 业务位置：人事链的**发薪前关口**。上游是人员主数据（pubygxx 1,026 人），
+ *   本页把「本期工资单」与「人事基数」逐人对上，回答三件事：
+ *     ① 在册 1,026 人里，本期到底有多少人进了工资单（覆盖不到的就是漏发/新入职/离职）；
+ *     ② 进了工资单的人，工资单基数与人事基数是否一致（不一致 = 有人被错发或少发）；
+ *     ③ 哪个部门的人没进工资单（按部门看缺口）。
+ *
+ * 2026-12-04 修正（原实现与真实接口不符，四处硬伤）：
+ *   ① 部门筛选用 `department`（部门名称）发给服务端 → 服务端只认 `departmentCode`（bmdm），
+ *      筛选恒不生效。改为从 master/department 拉 26 个部门做下拉，传代码。
+ *   ② payroll-checks 的 status 服务端返回 `MATCH` / `MISMATCH`（大写），
+ *      页面按 `matched` 小写比较 → 全部落到"未知"。改为大小写归一。
+ *   ③ people 不带分页参数 → 服务端默认 pageSize=20，页面却当成 1,026 人。
+ *      改为服务端分页 + 真实翻页。
+ *   ④ payroll-checks 传 personIds → 服务端根本没实现这个过滤（静默忽略），
+ *      拿到的是别的期间/别的部门的人。改为不传，按期间全量分页拉取后本地按 personId 关联。
  */
 
 // ---------------------------------------------------------------------------
-// 类型定义
+// 类型
 // ---------------------------------------------------------------------------
 
 export interface PersonProfile {
@@ -21,58 +31,148 @@ export interface PersonProfile {
   position: string;
   hireDate: string;
   baseSalary: number;
+  /** 在职标记（pubygxx.yesornotinjob = 1） */
+  inJob: boolean;
 }
+
+/** 服务端原始状态是大写 MATCH / MISMATCH，统一转成小写枚举 */
+export type CheckStatus = 'matched' | 'mismatched' | 'pending';
 
 export interface PayrollCheck {
   personId: string;
+  personName: string;
   period: string;
   expectedAmount: number;
   actualAmount: number;
-  status: 'matched' | 'mismatched' | 'pending';
+  difference: number;
+  status: CheckStatus;
+  statusRaw: string;
 }
 
-export interface ReviewStep {
-  key: string;
-  title: string;
-  description: string;
-  done: boolean;
+export interface DepartmentOption {
+  code: string;
+  name: string;
+}
+
+export interface PeoplePage {
+  items: PersonProfile[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
 export interface ReviewSummary {
+  /** 在册人员总数（服务端 total，不是当前页） */
   totalPeople: number;
+  /** 本期工资单人记录数（全量） */
+  payrollCount: number;
+  /** 一致 / 不一致 / 待核对（全量） */
   matchedCount: number;
   mismatchedCount: number;
   pendingCount: number;
   totalExpected: number;
   totalActual: number;
   diffAmount: number;
+  /** 在册但本期没有工资数据的人数 */
+  withoutPayroll: number;
 }
 
-export interface WalkthroughData {
-  people: PersonProfile[];
-  checks: PayrollCheck[];
-  steps: ReviewStep[];
-  summary: ReviewSummary;
-}
-
-export type ErrorCode =
-  | 'INVALID_PERIOD'
-  | 'INVALID_DEPARTMENT'
-  | 'NETWORK_ERROR'
-  | 'BAD_RESPONSE';
+export type ErrorCode = 'INVALID_PERIOD' | 'INVALID_DEPARTMENT' | 'NETWORK_ERROR' | 'BAD_RESPONSE';
 
 export interface PageError {
   code: ErrorCode;
   message: string;
 }
 
-export interface WalkthroughQuery {
-  period: string;
-  department?: string;
+// ---------------------------------------------------------------------------
+// 纯逻辑（可单测）
+// ---------------------------------------------------------------------------
+
+const PERIOD_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export function normalizeCheckStatus(raw: unknown): CheckStatus {
+  const s = String(raw ?? '').trim().toLowerCase();
+  if (s === 'match' || s === 'matched' || s === 'ok' || s === '一致') return 'matched';
+  if (s === 'mismatch' || s === 'mismatched' || s === 'diff' || s === '不一致') return 'mismatched';
+  return 'pending';
+}
+
+export function statusLabel(status: CheckStatus): string {
+  if (status === 'matched') return '一致';
+  if (status === 'mismatched') return '不一致';
+  return '待核对';
+}
+
+export function validateQuery(
+  input: unknown,
+): { ok: true; value: { period: string; departmentCode?: string } } | { ok: false; error: PageError } {
+  if (typeof input !== 'object' || input === null) {
+    return { ok: false, error: { code: 'INVALID_PERIOD', message: '查询参数必须为对象' } };
+  }
+  const raw = input as Record<string, unknown>;
+  if (typeof raw.period !== 'string' || !PERIOD_RE.test(raw.period)) {
+    return { ok: false, error: { code: 'INVALID_PERIOD', message: '期间必须为 YYYY-MM 格式' } };
+  }
+  if (raw.departmentCode !== undefined && typeof raw.departmentCode !== 'string') {
+    return { ok: false, error: { code: 'INVALID_DEPARTMENT', message: '部门代码必须为字符串' } };
+  }
+  const value: { period: string; departmentCode?: string } = { period: raw.period };
+  const code = typeof raw.departmentCode === 'string' ? raw.departmentCode.trim() : '';
+  if (code) value.departmentCode = code;
+  return { ok: true, value };
+}
+
+export function computeSummary(totalPeople: number, checks: PayrollCheck[]): ReviewSummary {
+  let matchedCount = 0;
+  let mismatchedCount = 0;
+  let pendingCount = 0;
+  let totalExpected = 0;
+  let totalActual = 0;
+  for (const c of checks) {
+    if (c.status === 'matched') matchedCount += 1;
+    else if (c.status === 'mismatched') mismatchedCount += 1;
+    else pendingCount += 1;
+    totalExpected += c.expectedAmount;
+    totalActual += c.actualAmount;
+  }
+  return {
+    totalPeople,
+    payrollCount: checks.length,
+    matchedCount,
+    mismatchedCount,
+    pendingCount,
+    totalExpected,
+    totalActual,
+    diffAmount: totalActual - totalExpected,
+    withoutPayroll: Math.max(0, totalPeople - checks.length),
+  };
+}
+
+/** 按部门统计「在册人数 / 本期有工资人数 / 缺口」，用于看哪个部门漏了人 */
+export interface DepartmentGap {
+  department: string;
+  peopleCount: number;
+  withPayroll: number;
+  missing: number;
+}
+
+export function computeDepartmentGaps(people: PersonProfile[], checks: PayrollCheck[]): DepartmentGap[] {
+  const withPayroll = new Set(checks.map((c) => c.personId));
+  const map = new Map<string, DepartmentGap>();
+  for (const p of people) {
+    const key = p.department || '(未分配部门)';
+    const cur = map.get(key) ?? { department: key, peopleCount: 0, withPayroll: 0, missing: 0 };
+    cur.peopleCount += 1;
+    if (withPayroll.has(p.id)) cur.withPayroll += 1;
+    map.set(key, cur);
+  }
+  const rows = [...map.values()];
+  for (const r of rows) r.missing = Math.max(0, r.peopleCount - r.withPayroll);
+  return rows.sort((a, b) => b.peopleCount - a.peopleCount);
 }
 
 // ---------------------------------------------------------------------------
-// 类型化 HTTP 客户端（接真 API，不 mock）
+// 类型化 HTTP 客户端
 // ---------------------------------------------------------------------------
 
 export interface HttpClient {
@@ -88,354 +188,540 @@ function buildQueryString(query?: Record<string, string>): string {
   return `?${usp.toString()}`;
 }
 
-/** 默认客户端：基于全局 fetch，指向真实后端 API。 */
-export function createFetchHttpClient(baseUrl: string): HttpClient {
+/** baseUrl 用空串：path 自带 /api/tnet，再拼一次会变 /api/api */
+export function createFetchHttpClient(baseUrl = ''): HttpClient {
   return {
     async get<T>(path: string, query?: Record<string, string>): Promise<T> {
       const url = `${baseUrl.replace(/\/$/, '')}${path}${buildQueryString(query)}`;
-      const res = await fetch(url, {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-      });
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status} for ${url}`);
-      }
+      const res = await fetch(url, { method: 'GET', headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
       return (await res.json()) as T;
     },
   };
 }
 
 // ---------------------------------------------------------------------------
-// handler: 入参校验
-// ---------------------------------------------------------------------------
-
-const PERIOD_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
-
-export function validateQuery(input: unknown): { ok: true; value: WalkthroughQuery } | { ok: false; error: PageError } {
-  if (typeof input !== 'object' || input === null) {
-    return { ok: false, error: { code: 'INVALID_PERIOD', message: '查询参数必须为对象' } };
-  }
-  const raw = input as Record<string, unknown>;
-  const period = raw.period;
-  if (typeof period !== 'string' || !PERIOD_RE.test(period)) {
-    return { ok: false, error: { code: 'INVALID_PERIOD', message: 'period 必须为 YYYY-MM 格式' } };
-  }
-  const department = raw.department;
-  if (department !== undefined && typeof department !== 'string') {
-    return { ok: false, error: { code: 'INVALID_DEPARTMENT', message: 'department 必须为字符串' } };
-  }
-  const value: WalkthroughQuery = { period };
-  if (typeof department === 'string' && department.trim() !== '') {
-    value.department = department.trim();
-  }
-  return { ok: true, value };
-}
-
-// ---------------------------------------------------------------------------
-// repo: 数据访问
+// repo：数据访问
 // ---------------------------------------------------------------------------
 
 export interface PeopleRepo {
-  fetchPeople(department?: string): Promise<PersonProfile[]>;
-  fetchPayrollChecks(period: string, personIds: string[]): Promise<PayrollCheck[]>;
+  listPeople(page: number, pageSize: number, departmentCode?: string): Promise<PeoplePage>;
+  listDepartments(): Promise<DepartmentOption[]>;
+  /** 该期间的工资单人记录，内部按页拉全量（454 条量级） */
+  listAllPayrollChecks(period: string): Promise<PayrollCheck[]>;
+  /** 有工资单的期间列表（降序），用于筛选下拉 */
+  listPeriods(): Promise<string[]>;
 }
+
+interface RawPeopleItem {
+  id?: unknown;
+  name?: unknown;
+  department?: unknown;
+  position?: unknown;
+  hireDate?: unknown;
+  baseSalary?: unknown;
+  inJob?: unknown;
+}
+
+interface RawCheckItem {
+  personId?: unknown;
+  personName?: unknown;
+  period?: unknown;
+  expectedAmount?: unknown;
+  actualAmount?: unknown;
+  difference?: unknown;
+  status?: unknown;
+}
+
+const n = (v: unknown): number => {
+  const x = Number(v);
+  return Number.isFinite(x) ? x : 0;
+};
 
 export function createPeopleRepo(http: HttpClient): PeopleRepo {
   return {
-    async fetchPeople(department?: string): Promise<PersonProfile[]> {
-      const query: Record<string, string> = {};
-      if (department) query.department = department;
-      const data = await http.get<{ items: PersonProfile[] }>('/api/tnet/people', query);
-      if (!data || !Array.isArray(data.items)) {
-        throw new Error('BAD_RESPONSE: people');
-      }
-      return data.items;
-    },
-    async fetchPayrollChecks(period: string, personIds: string[]): Promise<PayrollCheck[]> {
-      const data = await http.get<{ items: PayrollCheck[] }>('/api/tnet/payroll-checks', {
-        period,
-        personIds: personIds.join(','),
+    async listPeople(page, pageSize, departmentCode) {
+      const data = await http.get<{ items?: RawPeopleItem[]; total?: number }>('/api/tnet/people', {
+        page: String(page),
+        pageSize: String(pageSize),
+        departmentCode: departmentCode ?? '',
       });
-      if (!data || !Array.isArray(data.items)) {
-        throw new Error('BAD_RESPONSE: payroll-checks');
+      if (!data || !Array.isArray(data.items)) throw new Error('BAD_RESPONSE: people');
+      return {
+        items: data.items.map((p) => ({
+          id: String(p.id ?? ''),
+          name: String(p.name ?? ''),
+          department: String(p.department ?? ''),
+          position: String(p.position ?? ''),
+          hireDate: String(p.hireDate ?? '').slice(0, 10),
+          baseSalary: n(p.baseSalary),
+          inJob: p.inJob !== false,
+        })),
+        total: n(data.total),
+        page,
+        pageSize,
+      };
+    },
+
+    async listDepartments() {
+      const data = await http.get<{
+        items?: Array<{ bmdm?: unknown; bmmc?: unknown }>;
+      }>('/api/tnet/master/department', { page: '1', pageSize: '200' });
+      if (!data || !Array.isArray(data.items)) throw new Error('BAD_RESPONSE: department');
+      return data.items
+        .map((d) => ({ code: String(d.bmdm ?? ''), name: String(d.bmmc ?? '') }))
+        .filter((d) => d.code !== '');
+    },
+
+    async listAllPayrollChecks(period) {
+      const pageSize = 200;
+      const all: PayrollCheck[] = [];
+      let page = 1;
+      let total = Number.POSITIVE_INFINITY;
+      // 服务端 pageSize 上限 200，按 total 循环拉；最多 20 页防御性上限
+      while (all.length < total && page <= 20) {
+        const data = await http.get<{ items?: RawCheckItem[]; total?: number }>(
+          '/api/tnet/payroll-checks',
+          { period, page: String(page), pageSize: String(pageSize) },
+        );
+        if (!data || !Array.isArray(data.items)) throw new Error('BAD_RESPONSE: payroll-checks');
+        total = n(data.total);
+        for (const c of data.items) {
+          all.push({
+            personId: String(c.personId ?? ''),
+            personName: String(c.personName ?? ''),
+            period: String(c.period ?? ''),
+            expectedAmount: n(c.expectedAmount),
+            actualAmount: n(c.actualAmount),
+            difference: n(c.difference),
+            status: normalizeCheckStatus(c.status),
+            statusRaw: String(c.status ?? ''),
+          });
+        }
+        if (data.items.length === 0) break;
+        page += 1;
       }
-      return data.items;
+      return all;
+    },
+
+    async listPeriods() {
+      const data = await http.get<{ items?: Array<{ period?: unknown }> }>('/api/tnet/payroll/variance');
+      if (!data || !Array.isArray(data.items)) return [];
+      const set = new Set<string>();
+      for (const it of data.items) {
+        const p = String(it.period ?? '').trim();
+        if (PERIOD_RE.test(p)) set.add(p);
+      }
+      return [...set].sort().reverse();
     },
   };
 }
 
 // ---------------------------------------------------------------------------
-// service: 业务规则
-// ---------------------------------------------------------------------------
-
-export function buildReviewSteps(people: PersonProfile[], checks: PayrollCheck[]): ReviewStep[] {
-  const hasPeople = people.length > 0;
-  const allHaveChecks = hasPeople && people.every((p) => checks.some((c) => c.personId === p.id));
-  const allResolved = checks.length > 0 && checks.every((c) => c.status !== 'pending');
-  const allMatched = checks.length > 0 && checks.every((c) => c.status === 'matched');
-  return [
-    {
-      key: 'profile',
-      title: '人员资料',
-      description: hasPeople ? `已加载 ${people.length} 名人员资料` : '暂无人员资料',
-      done: hasPeople,
-    },
-    {
-      key: 'payroll',
-      title: '工资数据',
-      description: allHaveChecks ? '工资数据已关联到全部人员' : '部分人员缺少工资数据',
-      done: allHaveChecks,
-    },
-    {
-      key: 'review',
-      title: '工资核对',
-      description: allResolved ? '全部工资已核对' : '存在待核对工资',
-      done: allResolved,
-    },
-    {
-      key: 'confirm',
-      title: '结果确认',
-      description: allMatched ? '全部工资一致，可确认' : '存在差异或待处理项',
-      done: allMatched,
-    },
-  ];
-}
-
-export function computeReviewSummary(people: PersonProfile[], checks: PayrollCheck[]): ReviewSummary {
-  let matchedCount = 0;
-  let mismatchedCount = 0;
-  let pendingCount = 0;
-  let totalExpected = 0;
-  let totalActual = 0;
-  for (const c of checks) {
-    if (c.status === 'matched') matchedCount += 1;
-    else if (c.status === 'mismatched') mismatchedCount += 1;
-    else pendingCount += 1;
-    totalExpected += c.expectedAmount;
-    totalActual += c.actualAmount;
-  }
-  return {
-    totalPeople: people.length,
-    matchedCount,
-    mismatchedCount,
-    pendingCount,
-    totalExpected,
-    totalActual,
-    diffAmount: totalActual - totalExpected,
-  };
-}
-
-// ---------------------------------------------------------------------------
-// handler: 编排
-// ---------------------------------------------------------------------------
-
-export async function loadWalkthrough(
-  repo: PeopleRepo,
-  input: unknown,
-): Promise<{ ok: true; data: WalkthroughData } | { ok: false; error: PageError }> {
-  const validated = validateQuery(input);
-  if (!validated.ok) return validated;
-  const { period, department } = validated.value;
-  try {
-    const people = await repo.fetchPeople(department);
-    const personIds = people.map((p) => p.id);
-    const checks = personIds.length > 0 ? await repo.fetchPayrollChecks(period, personIds) : [];
-    const steps = buildReviewSteps(people, checks);
-    const summary = computeReviewSummary(people, checks);
-    return { ok: true, data: { people, checks, steps, summary } };
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    if (message.startsWith('BAD_RESPONSE')) {
-      return { ok: false, error: { code: 'BAD_RESPONSE', message } };
-    }
-    return { ok: false, error: { code: 'NETWORK_ERROR', message } };
-  }
-}
-
-// ---------------------------------------------------------------------------
-// 幂等：同一查询的并发请求合并
-// ---------------------------------------------------------------------------
-
-const inflight = new Map<string, Promise<{ ok: true; data: WalkthroughData } | { ok: false; error: PageError }>>();
-
-export function loadWalkthroughIdempotent(
-  repo: PeopleRepo,
-  input: unknown,
-): Promise<{ ok: true; data: WalkthroughData } | { ok: false; error: PageError }> {
-  const validated = validateQuery(input);
-  if (!validated.ok) return Promise.resolve(validated);
-  const key = `${validated.value.period}::${validated.value.department ?? ''}`;
-  const existing = inflight.get(key);
-  if (existing) return existing;
-  const p = loadWalkthrough(repo, validated.value).finally(() => {
-    inflight.delete(key);
-  });
-  inflight.set(key, p);
-  return p;
-}
-
-// ---------------------------------------------------------------------------
-// React 页面组件
+// 组件
 // ---------------------------------------------------------------------------
 
 export interface PeopleReviewWalkthroughProps {
-  repo: PeopleRepo;
+  repo?: PeopleRepo;
   initialPeriod?: string;
-  initialDepartment?: string;
+  initialDepartmentCode?: string;
 }
 
-export function PeopleReviewWalkthrough(props: PeopleReviewWalkthroughProps): JSX.Element {
-  const { repo, initialPeriod, initialDepartment } = props;
-  const [period, setPeriod] = useState<string>(initialPeriod ?? defaultPeriod());
-  const [department, setDepartment] = useState<string>(initialDepartment ?? '');
-  const [data, setData] = useState<WalkthroughData | null>(null);
-  const [error, setError] = useState<PageError | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
-
-  const run = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    const query: WalkthroughQuery = { period };
-    if (department.trim() !== '') query.department = department.trim();
-    const result = await loadWalkthroughIdempotent(repo, query);
-    if (result.ok) {
-      setData(result.data);
-    } else {
-      setError(result.error);
-      setData(null);
-    }
-    setLoading(false);
-  }, [repo, period, department]);
-
-  useEffect(() => {
-    void run();
-  }, [run]);
-
-  const checkByPerson = useMemo(() => {
-    const map = new Map<string, PayrollCheck>();
-    if (data) for (const c of data.checks) map.set(c.personId, c);
-    return map;
-  }, [data]);
-
-  return (
-    <div className="people-review-walkthrough" data-testid="people-review-walkthrough">
-      <header className="prw-header">
-        <h1>从人员资料到工资核对</h1>
-        <div className="prw-filters">
-          <label>
-            工资期间
-            <input
-              type="text"
-              value={period}
-              placeholder="YYYY-MM"
-              onChange={(e) => setPeriod(e.target.value)}
-              data-testid="prw-period"
-            />
-          </label>
-          <label>
-            部门
-            <input
-              type="text"
-              value={department}
-              placeholder="全部部门"
-              onChange={(e) => setDepartment(e.target.value)}
-              data-testid="prw-department"
-            />
-          </label>
-          <button type="button" onClick={() => void run()} disabled={loading} data-testid="prw-refresh">
-            {loading ? '加载中…' : '刷新'}
-          </button>
-        </div>
-      </header>
-
-      {error ? (
-        <div className="prw-error" role="alert" data-testid="prw-error">
-          [{error.code}] {error.message}
-        </div>
-      ) : null}
-
-      {data ? (
-        <>
-          <section className="prw-steps" data-testid="prw-steps">
-            <h2>核对流程</h2>
-            <ol>
-              {data.steps.map((s) => (
-                <li key={s.key} className={s.done ? 'done' : 'pending'} data-testid={`prw-step-${s.key}`}>
-                  <strong>{s.title}</strong> — {s.description}
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className="prw-summary" data-testid="prw-summary">
-            <h2>核对汇总</h2>
-            <ul>
-              <li>人员总数：{data.summary.totalPeople}</li>
-              <li>一致：{data.summary.matchedCount}</li>
-              <li>不一致：{data.summary.mismatchedCount}</li>
-              <li>待核对：{data.summary.pendingCount}</li>
-              <li>应发合计：{data.summary.totalExpected.toFixed(2)}</li>
-              <li>实发合计：{data.summary.totalActual.toFixed(2)}</li>
-              <li>差额：{data.summary.diffAmount.toFixed(2)}</li>
-            </ul>
-          </section>
-
-          <section className="prw-table" data-testid="prw-table">
-            <h2>人员与工资明细</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>姓名</th>
-                  <th>部门</th>
-                  <th>岗位</th>
-                  <th>入职日期</th>
-                  <th>应发</th>
-                  <th>实发</th>
-                  <th>状态</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.people.map((p) => {
-                  const check = checkByPerson.get(p.id);
-                  return (
-                    <tr key={p.id} data-testid={`prw-row-${p.id}`}>
-                      <td>{p.name}</td>
-                      <td>{p.department}</td>
-                      <td>{p.position}</td>
-                      <td>{p.hireDate}</td>
-                      <td>{check ? check.expectedAmount.toFixed(2) : '-'}</td>
-                      <td>{check ? check.actualAmount.toFixed(2) : '-'}</td>
-                      <td>{check ? statusLabel(check.status) : '无工资数据'}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </section>
-        </>
-      ) : null}
-    </div>
-  );
-}
-
-function statusLabel(status: PayrollCheck['status']): string {
-  switch (status) {
-    case 'matched':
-      return '一致';
-    case 'mismatched':
-      return '不一致';
-    case 'pending':
-      return '待核对';
-    default:
-      return '未知';
-  }
-}
+const PAGE_SIZE = 20;
+const CHECK_PAGE_SIZE = 20;
 
 function defaultPeriod(): string {
   const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  return `${y}-${m}`;
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+export function PeopleReviewWalkthrough(props: PeopleReviewWalkthroughProps): JSX.Element {
+  const repo = useMemo<PeopleRepo>(
+    () => props.repo ?? createPeopleRepo(createFetchHttpClient('')),
+    [props.repo],
+  );
+
+  const [period, setPeriod] = useState<string>(props.initialPeriod ?? defaultPeriod());
+  const [appliedPeriod, setAppliedPeriod] = useState<string>(props.initialPeriod ?? defaultPeriod());
+  const [periods, setPeriods] = useState<string[]>([]);
+  const [departmentCode, setDepartmentCode] = useState<string>(props.initialDepartmentCode ?? '');
+  const [departments, setDepartments] = useState<DepartmentOption[]>([]);
+
+  const [peoplePage, setPeoplePage] = useState<PeoplePage | null>(null);
+  const [checks, setChecks] = useState<PayrollCheck[]>([]);
+  const [page, setPage] = useState(1);
+  const [checkPage, setCheckPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<PageError | null>(null);
+
+  // 部门下拉：26 个，一次拉全
+  useEffect(() => {
+    let alive = true;
+    repo
+      .listDepartments()
+      .then((d) => {
+        if (alive) setDepartments(d);
+      })
+      .catch(() => {
+        if (alive) setDepartments([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [repo]);
+
+  // 期间下拉：取有工资单的期间，默认最新一期（否则默认当月会出现"0 人工资单"的假空）
+  useEffect(() => {
+    let alive = true;
+    repo
+      .listPeriods()
+      .then((list) => {
+        if (!alive) return;
+        setPeriods(list);
+        if (list.length > 0 && !props.initialPeriod) {
+          setPeriod(list[0]);
+          setAppliedPeriod(list[0]);
+        }
+      })
+      .catch(() => {
+        if (alive) setPeriods([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [repo, props.initialPeriod]);
+
+  // 人员（服务端分页，随部门/页码变）
+  const loadPeople = useCallback(
+    async (targetPage: number, deptCode: string): Promise<void> => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await repo.listPeople(targetPage, PAGE_SIZE, deptCode || undefined);
+        setPeoplePage(res);
+      } catch (err) {
+        setPeoplePage(null);
+        setError({ code: 'NETWORK_ERROR', message: err instanceof Error ? err.message : String(err) });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [repo],
+  );
+
+  // 工资（按期间全量拉，本地关联）
+  const loadChecks = useCallback(
+    async (targetPeriod: string): Promise<void> => {
+      try {
+        const all = await repo.listAllPayrollChecks(targetPeriod);
+        setChecks(all);
+      } catch (err) {
+        setChecks([]);
+        setError({ code: 'NETWORK_ERROR', message: err instanceof Error ? err.message : String(err) });
+      }
+    },
+    [repo],
+  );
+
+  useEffect(() => {
+    void loadPeople(page, departmentCode);
+  }, [loadPeople, page, departmentCode]);
+
+  useEffect(() => {
+    void loadChecks(appliedPeriod);
+  }, [loadChecks, appliedPeriod]);
+
+  const checkByPerson = useMemo(() => {
+    const map = new Map<string, PayrollCheck>();
+    for (const c of checks) map.set(c.personId, c);
+    return map;
+  }, [checks]);
+
+  const summary = useMemo(
+    () => computeSummary(peoplePage?.total ?? 0, checks),
+    [peoplePage?.total, checks],
+  );
+
+  const gaps = useMemo(
+    () => computeDepartmentGaps(peoplePage?.items ?? [], checks),
+    [peoplePage, checks],
+  );
+
+  const apply = (): void => {
+    const v = period.trim();
+    if (!PERIOD_RE.test(v)) {
+      setError({ code: 'INVALID_PERIOD', message: '期间必须为 YYYY-MM 格式' });
+      return;
+    }
+    setError(null);
+    setPage(1);
+    setCheckPage(1);
+    setAppliedPeriod(v);
+    void loadPeople(1, departmentCode);
+  };
+
+  const totalPeoplePages = peoplePage ? Math.max(1, Math.ceil(peoplePage.total / PAGE_SIZE)) : 1;
+  const totalCheckPages = Math.max(1, Math.ceil(checks.length / CHECK_PAGE_SIZE));
+  const checkRows = checks.slice((checkPage - 1) * CHECK_PAGE_SIZE, checkPage * CHECK_PAGE_SIZE);
+  const coverage =
+    summary.totalPeople > 0 ? ((summary.payrollCount / summary.totalPeople) * 100).toFixed(1) : '0.0';
+
+  return (
+    <div className="people-review-walkthrough" data-testid="people-review-walkthrough">
+      <header>
+        <h1>人事发薪前走查</h1>
+        <p className="subtle">
+          在册人员与本期工资单逐人对上：谁没进工资单、进了的人基数对不对、哪个部门漏人。
+        </p>
+      </header>
+
+      <div className="toolbar">
+        <label htmlFor="prw-period">工资期间</label>
+        <select
+          id="prw-period"
+          value={period}
+          onChange={(e) => setPeriod(e.target.value)}
+          data-testid="prw-period"
+        >
+          {periods.length === 0 && <option value={period}>{period}</option>}
+          {periods.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+        <label htmlFor="prw-department">部门</label>
+        <select
+          id="prw-department"
+          value={departmentCode}
+          onChange={(e) => {
+            setDepartmentCode(e.target.value);
+            setPage(1);
+          }}
+          data-testid="prw-department"
+        >
+          <option value="">全部部门</option>
+          {departments.map((d) => (
+            <option key={d.code} value={d.code}>
+              {d.name}（{d.code}）
+            </option>
+          ))}
+        </select>
+        <button type="button" onClick={apply} disabled={loading} data-testid="prw-refresh">
+          {loading ? '加载中…' : '刷新'}
+        </button>
+      </div>
+
+      {error && (
+        <div className="notice" role="alert" data-testid="prw-error">
+          [{error.code}] {error.message}
+        </div>
+      )}
+
+      <div className="status-line">
+        <span>
+          <i className="dot blue" />
+          在册人员 {summary.totalPeople} 人
+        </span>
+        <span>
+          <i className="dot" />
+          本期工资单 {summary.payrollCount} 人（覆盖 {coverage}%）
+        </span>
+        <span>
+          <i className={summary.withoutPayroll > 0 ? 'dot amber' : 'dot green'} />
+          无工资数据 {summary.withoutPayroll} 人
+        </span>
+        <span>
+          <i className={summary.mismatchedCount > 0 ? 'dot amber' : 'dot green'} />
+          基数不一致 {summary.mismatchedCount} 人
+        </span>
+      </div>
+
+      <section>
+        <h2>人员台账（{departmentCode ? '已按部门筛选' : '全部部门'}）</h2>
+        <table data-testid="prw-table">
+          <thead>
+            <tr>
+              <th>工号</th>
+              <th>姓名</th>
+              <th>部门</th>
+              <th>岗位</th>
+              <th>入职日期</th>
+              <th>人事基数</th>
+              <th className="number">本期应发</th>
+              <th className="number">本期实发</th>
+              <th>核对</th>
+            </tr>
+          </thead>
+          <tbody>
+            {peoplePage && peoplePage.items.length > 0 ? (
+              peoplePage.items.map((p) => {
+                const check = checkByPerson.get(p.id);
+                return (
+                  <tr key={p.id} data-testid={`prw-row-${p.id}`}>
+                    <td>{p.id}</td>
+                    <td>
+                      {p.name}
+                      {!p.inJob && <span className="subtle">（离职）</span>}
+                    </td>
+                    <td>{p.department || '—'}</td>
+                    <td>{p.position || '—'}</td>
+                    <td>{p.hireDate || '—'}</td>
+                    <td className="number">{p.baseSalary.toFixed(2)}</td>
+                    <td className="number">{check ? check.expectedAmount.toFixed(2) : '—'}</td>
+                    <td className="number">{check ? check.actualAmount.toFixed(2) : '—'}</td>
+                    <td>{check ? statusLabel(check.status) : '无工资数据'}</td>
+                  </tr>
+                );
+              })
+            ) : (
+              <tr>
+                <td colSpan={9} className="subtle">
+                  {loading ? '正在读取…' : '该筛选下没有人员'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+
+        <div className="pager" role="group" aria-label="人员分页">
+          <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            上一页
+          </button>
+          <span className="pager-page">
+            第 {page} / {totalPeoplePages} 页
+          </span>
+          <button
+            type="button"
+            className="pager-step"
+            disabled={page >= totalPeoplePages}
+            onClick={() => setPage(page + 1)}
+          >
+            下一页
+          </button>
+          <span className="pager-meta">
+            共 {peoplePage?.total ?? 0} 人 · 每页 {PAGE_SIZE} 人
+          </span>
+        </div>
+      </section>
+
+      <section>
+        <h2>本页人员的部门缺口</h2>
+        {gaps.length === 0 ? (
+          <p className="subtle">本页没有可统计的部门。</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>部门</th>
+                <th className="number">本页人数</th>
+                <th className="number">本期有工资</th>
+                <th className="number">缺口</th>
+              </tr>
+            </thead>
+            <tbody>
+              {gaps.map((g) => (
+                <tr key={g.department}>
+                  <td>{g.department}</td>
+                  <td className="number">{g.peopleCount}</td>
+                  <td className="number">{g.withPayroll}</td>
+                  <td className="number">{g.missing}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section>
+        <h2>
+          本期工资核对明细（{appliedPeriod}，共 {checks.length} 条）
+        </h2>
+        <div className="status-line">
+          <span>
+            <i className="dot green" />
+            一致 {summary.matchedCount}
+          </span>
+          <span>
+            <i className={summary.mismatchedCount > 0 ? 'dot amber' : 'dot green'} />
+            不一致 {summary.mismatchedCount}
+          </span>
+          <span>
+            <i className="dot" />
+            应发合计 {summary.totalExpected.toFixed(2)}
+          </span>
+          <span>
+            <i className="dot" />
+            实发合计 {summary.totalActual.toFixed(2)}
+          </span>
+          <span>
+            <i className="dot" />
+            差额 {summary.diffAmount.toFixed(2)}
+          </span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>工号</th>
+              <th>姓名</th>
+              <th className="number">人事基数</th>
+              <th className="number">工资单基数</th>
+              <th className="number">差额</th>
+              <th>核对</th>
+            </tr>
+          </thead>
+          <tbody>
+            {checkRows.length > 0 ? (
+              checkRows.map((c) => (
+                <tr key={`${c.personId}-${c.period}`}>
+                  <td>{c.personId}</td>
+                  <td>{c.personName || '—'}</td>
+                  <td className="number">{c.expectedAmount.toFixed(2)}</td>
+                  <td className="number">{c.actualAmount.toFixed(2)}</td>
+                  <td className="number">{c.difference.toFixed(2)}</td>
+                  <td>{statusLabel(c.status)}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={6} className="subtle">
+                  {appliedPeriod} 没有工资单记录
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        <div className="pager" role="group" aria-label="工资核对分页">
+          <button
+            type="button"
+            className="pager-step"
+            disabled={checkPage <= 1}
+            onClick={() => setCheckPage(checkPage - 1)}
+          >
+            上一页
+          </button>
+          <span className="pager-page">
+            第 {checkPage} / {totalCheckPages} 页
+          </span>
+          <button
+            type="button"
+            className="pager-step"
+            disabled={checkPage >= totalCheckPages}
+            onClick={() => setCheckPage(checkPage + 1)}
+          >
+            下一页
+          </button>
+          <span className="pager-meta">
+            共 {checks.length} 条 · 每页 {CHECK_PAGE_SIZE} 条
+          </span>
+        </div>
+        <p className="subtle">
+          口径：工资单基数取 payrollRun 行上的 baseWages，人事基数取 pubygxx.baseWages；
+          差额 = 工资单 − 人事。老库无考勤/时薪台账，这里只做单内一致性，不做应发重算。
+        </p>
+      </section>
+    </div>
+  );
 }
 
 export default PeopleReviewWalkthrough;

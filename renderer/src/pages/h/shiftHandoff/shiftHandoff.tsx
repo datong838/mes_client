@@ -62,7 +62,8 @@ export interface ShiftHandoffError {
 }
 
 export interface ShiftHandoffPageProps {
-  apiClient: ApiClientLike;
+  /** 旧明细编辑器需要注入的客户端；真数据版（默认导出）不依赖它 */
+  apiClient?: ApiClientLike;
 }
 
 const SHIFT_OPTIONS = ['早班', '中班', '夜班'] as const;
@@ -147,7 +148,24 @@ export function buildIdempotencyKey(payload: ShiftHandoffCreatePayload): string 
   return `${payload.shiftDate}#${payload.fromShift}->${payload.toShift}#${payload.operator}#${items}`;
 }
 
-export function ShiftHandoffPage({ apiClient }: ShiftHandoffPageProps): React.ReactElement {
+/**
+ * 旧「交接单明细编辑器」。
+ *
+ * 2026-12-04：老库没有「交接明细条目」这张表，`/api/tnet/shift-handoff` 只返回
+ * 按班次聚合的 { shiftDate, recordCount, totalHours, voucherCount, status }。
+ * 这个组件按 `items[]` 建模，渲染时读 `r.items.length` 会直接抛
+ * TypeError（/page/shift-handoff 白屏变成"本页暂时打不开"就是这么来的）。
+ * 已从路由上摘除，仅供留存参考；正式入口用下方 ShiftHandoffLivePage（按班次汇总）。
+ */
+export function ShiftHandoffDraftEditor({ apiClient }: ShiftHandoffPageProps): React.ReactElement {
+  if (!apiClient) {
+    // 路由已不再注入客户端；真数据版见 ShiftHandoffLivePage。这里给出可读提示而不是崩页面。
+    return (
+      <div className="shift-handoff-page">
+        <p className="subtle">该编辑器需要注入 API 客户端；正式入口请用「班次交接（按班次汇总）」。</p>
+      </div>
+    );
+  }
   const [records, setRecords] = useState<ShiftHandoffRecord[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<ShiftHandoffError | null>(null);
@@ -418,7 +436,7 @@ export function ShiftHandoffPage({ apiClient }: ShiftHandoffPageProps): React.Re
                   {r.shiftDate} {r.fromShift} → {r.toShift}
                 </strong>
                 <span> 交接人：{r.operator}</span>
-                <span> 任务数：{r.items.length}</span>
+                <span> 任务数：{r.items?.length ?? 0}</span>
               </li>
             ))}
           </ul>
@@ -428,7 +446,7 @@ export function ShiftHandoffPage({ apiClient }: ShiftHandoffPageProps): React.Re
   );
 }
 
-export default ShiftHandoffPage;
+/* 默认导出留给路由/懒加载用，指向真数据版（见文件末尾定义）。 */
 
 /* ---------------------------------------------------------------------------
  * 真数据版：班次交接按「班次汇总」展示
@@ -500,3 +518,14 @@ export const ShiftHandoffLivePage: React.FC = () => {
     </div>
   );
 };
+
+/**
+ * /page/shift-handoff 与 /more/shift-handoff 一起指向「按班次汇总」的真数据视图。
+ * 两个路由原本一个用旧明细编辑器（会崩）、一个用汇总版，现在统一到同一个组件，
+ * 避免同一个业务页两个入口两种表现。
+ */
+export function ShiftHandoffPage(_props?: ShiftHandoffPageProps): React.ReactElement {
+  return <ShiftHandoffLivePage />;
+}
+
+export default ShiftHandoffPage;

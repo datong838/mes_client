@@ -1,132 +1,98 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  createTaxComparisonHandler,
-  createTaxComparisonRepo,
-  createTaxComparisonService,
-  type ApiClient,
-  type TaxComparisonPayload,
+  buildIssues,
+  createHttpTaxComparisonApi,
+  taxLabelOf,
+  type TaxComparisonSummary,
+  type TaxFlagGroup,
 } from './taxComparison.js';
 
-function buildPayload(overrides?: Partial<TaxComparisonPayload>): TaxComparisonPayload {
-  return {
-    quotationNo: 'Q2024001',
-    currency: 'CNY',
-    lines: [
-      {
-        lineNo: 1,
-        itemName: '服务器',
-        quantity: 2,
-        unitPriceExclTax: 1000,
-        taxRate: 0.13,
-        amountExclTax: 2000,
-        taxAmount: 260,
-        amountInclTax: 2260,
-      },
-      {
-        lineNo: 2,
-        itemName: '实施服务',
-        quantity: 1,
-        unitPriceExclTax: 500,
-        taxRate: 0.06,
-        amountExclTax: 500,
-        taxAmount: 30,
-        amountInclTax: 530,
-      },
-    ],
-    ...overrides,
-  } as unknown as TaxComparisonPayload;
-}
+const realSummary: TaxComparisonSummary = {
+  lineCount: 74,
+  orderCount: 13,
+  customerCount: 11,
+  pricePeriodSetRows: 0,
+  componentFeeRows: 0,
+  draftRows: 2,
+};
 
-function buildHandler(payload: TaxComparisonPayload | Error) {
-  const get = vi.fn(async () => {
-    if (payload instanceof Error) {
-      throw payload;
-    }
-    return payload;
+const realGroups: TaxFlagGroup[] = [
+  { taxFlag: '0', taxLabel: '不含税', lineCount: 26, feeTotal: 181.84, feeAvg: 6.994, feeMin: 2, feeMax: 12.067 },
+  { taxFlag: '1', taxLabel: '含税', lineCount: 48, feeTotal: 371.92, feeAvg: 7.748, feeMin: 3.3, feeMax: 36.499 },
+];
+
+describe('taxLabelOf', () => {
+  it('只有 0/1 两态，空值和未知都给未标', () => {
+    expect(taxLabelOf('0')).toBe('不含税');
+    expect(taxLabelOf('1')).toBe('含税');
+    expect(taxLabelOf('')).toBe('未标');
+    expect(taxLabelOf('9')).toBe('未标');
   });
-  const client: ApiClient = { get } as unknown as ApiClient;
-  const handler = createTaxComparisonHandler({
-    repo: createTaxComparisonRepo(client),
-    service: createTaxComparisonService(),
-  });
-  return { handler, get };
-}
+});
 
-describe('taxComparison handler', () => {
-  it('正常路径：返回核对结果且合计正确', async () => {
-    const { handler, get } = buildHandler(buildPayload());
-    const outcome = await handler.handle('Q2024001');
-
-    expect(get).toHaveBeenCalledTimes(1);
-    expect(outcome.ok).toBe(true);
-    if (!outcome.ok) return;
-
-    expect(outcome.data.consistent).toBe(true);
-    expect(outcome.data.mismatchedLines).toEqual([]);
-    expect(outcome.data.totals.amountExclTax).toBe(2500);
-    expect(outcome.data.totals.taxAmount).toBe(290);
-    expect(outcome.data.totals.amountInclTax).toBe(2790);
+describe('buildIssues', () => {
+  it('真实画像：价期未设 + 分项未拆 → 两条 warn，含税混标与待审 → 两条 info', () => {
+    const issues = buildIssues(realSummary, realGroups);
+    expect(issues.map((i) => i.key)).toEqual(['price-period', 'component-fee', 'mixed-tax', 'draft']);
+    expect(issues.filter((i) => i.severity === 'warn')).toHaveLength(2);
+    expect(issues[2].text).toContain('含税 48 行');
+    expect(issues[2].text).toContain('不含税 26 行');
   });
 
-  it('参数非法：报价单号格式错误时返回 INVALID_QUOTATION_NO 且不发起请求', async () => {
-    const { handler, get } = buildHandler(buildPayload());
-    const outcome = await handler.handle('!!');
-
-    expect(outcome.ok).toBe(false);
-    if (outcome.ok) return;
-    expect(outcome.error.code).toBe('INVALID_QUOTATION_NO');
-    expect(get).not.toHaveBeenCalled();
+  it('没有数据时不硬造问题', () => {
+    const issues = buildIssues(
+      { lineCount: 0, orderCount: 0, customerCount: 0, pricePeriodSetRows: 0, componentFeeRows: 0, draftRows: 0 },
+      [],
+    );
+    expect(issues).toEqual([]);
   });
 
-  it('重复提交（幂等）：相同入参多次调用结果一致且每次均走真 API', async () => {
-    const { handler, get } = buildHandler(buildPayload());
-    const first = await handler.handle('Q2024001');
-    const second = await handler.handle('Q2024001');
-
-    expect(get).toHaveBeenCalledTimes(2);
-    expect(first).toEqual(second);
-    expect(first.ok).toBe(true);
+  it('只有含税一种标记时不报混标', () => {
+    const issues = buildIssues(
+      { ...realSummary, draftRows: 0 },
+      [{ taxFlag: '1', taxLabel: '含税', lineCount: 5, feeTotal: 10, feeAvg: 2, feeMin: 1, feeMax: 3 }],
+    );
+    expect(issues.some((i) => i.key === 'mixed-tax')).toBe(false);
   });
 
-  it('业务核对：金额与税率不一致时标记不一致行', async () => {
-    const payload = buildPayload({
-      lines: [
-        {
-          lineNo: 1,
-          itemName: '服务器',
-          quantity: 2,
-          unitPriceExclTax: 1000,
-          taxRate: 0.13,
-          amountExclTax: 2000,
-          taxAmount: 200,
-          amountInclTax: 2200,
-        },
-      ],
+  it('价期已设、分项已拆时不报这两条 warn', () => {
+    const issues = buildIssues(
+      { ...realSummary, pricePeriodSetRows: 74, componentFeeRows: 74, draftRows: 0 },
+      realGroups,
+    );
+    expect(issues.map((i) => i.key)).toEqual(['mixed-tax']);
+  });
+});
+
+describe('createHttpTaxComparisonApi', () => {
+  it('不传物料时不带查询串', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ items: [], summary: realSummary, duplicateSkus: [], filters: { sku: null }, total: 0 }),
     });
-    const { handler } = buildHandler(payload);
-    const outcome = await handler.handle('Q2024001');
-
-    expect(outcome.ok).toBe(true);
-    if (!outcome.ok) return;
-    expect(outcome.data.consistent).toBe(false);
-    expect(outcome.data.mismatchedLines).toEqual([1]);
+    vi.stubGlobal('fetch', fetchMock);
+    const api = createHttpTaxComparisonApi('');
+    await api.load();
+    expect(fetchMock).toHaveBeenCalledWith('/api/tnet/quotation/tax-comparison', expect.any(Object));
+    vi.unstubAllGlobals();
   });
 
-  it('网络异常：repo 抛错时返回 NETWORK_ERROR', async () => {
-    const { handler } = buildHandler(new Error('boom'));
-    const outcome = await handler.handle('Q2024001');
-
-    expect(outcome.ok).toBe(false);
-    if (outcome.ok) return;
-    expect(outcome.error.code).toBe('NETWORK_ERROR');
+  it('物料代码做 URL 编码，避免特殊字符打断查询', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ items: [], summary: realSummary, duplicateSkus: [], filters: { sku: 'XD 03' }, total: 0 }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const api = createHttpTaxComparisonApi('');
+    await api.load('XD 03');
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/tnet/quotation/tax-comparison?sku=XD%2003');
+    vi.unstubAllGlobals();
   });
 
-  it('空明细：返回 EMPTY_LINES', async () => {
-    const { handler } = buildHandler(buildPayload({ lines: [] }));
-    const outcome = await handler.handle('Q2024001');
-
-    expect(outcome.ok).toBe(false);
-    if (outcome.ok) return;
-    expect(outcome.error.code).toBe('EMPTY_LINES');
+  it('HTTP 非 200 直接抛错，不当成空数据', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({}) }));
+    const api = createHttpTaxComparisonApi('');
+    await expect(api.load()).rejects.toThrow('HTTP 500');
+    vi.unstubAllGlobals();
   });
 });

@@ -7,6 +7,7 @@ import { DOMAIN_ROUTES } from './routes/domains.js';
 import { GENERATED_CLIENT_ROUTES } from './routes/generatedClient.js';
 import { RouteIndexPage } from './pages/routeIndex/routeIndex.js';
 import { ShopMaterialUseLivePage } from './pages/h/shopMaterialUse/shopMaterialUse.js';
+import { ShopMaterialPickDraftPage } from './pages/h/shopMaterialPickDraft/shopMaterialPickDraft.js';
 import { ShiftHandoffLivePage } from './pages/h/shiftHandoff/shiftHandoff.js';
 import { ShiftTaskProgressLivePage } from './pages/h/shiftTaskProgress/shiftTaskProgress.js';
 import { PurchaseJourneyPage, createHttpPurchaseJourneyApi } from './pages/d/purchaseJourney/purchaseJourney.js';
@@ -16,9 +17,15 @@ import { MaintenanceJourney, createHttpMaintenanceJourneyApi } from './pages/d/m
 import { EquipmentTaskRoutePage, createHttpEquipmentTaskRouteApi } from './pages/d/equipmentTaskRoute/equipmentTaskRoute.js';
 import { QuantityUnitReviewPage, createHttpQuantityUnitReviewApi } from './pages/w/quantityUnitReview/quantityUnitReview.js';
 import { PayrollCalculationPage, createHttpPayrollCalculationApi } from './pages/d/payrollCalculation/payrollCalculation.js';
+import {
+  PeopleReviewWalkthrough,
+  createPeopleRepo,
+  createFetchHttpClient,
+} from './pages/w/peopleReviewWalkthrough/peopleReviewWalkthrough.js';
 import { PayrollSettlementPage, createHttpPayrollSettlementApi } from './pages/d/payrollSettlement/payrollSettlement.js';
 import { HedgeClosingPage, createHttpHedgeClosingApi } from './pages/d/hedgeClosing/hedgeClosing.js';
 import { DocumentTaskRoute, createHttpDocumentTaskRouteApi } from './pages/w/documentTaskRoute/documentTaskRoute.js';
+import { WikiDraftPage } from './pages/w/wikiDraft/wikiDraft.js';
 import { DocumentJourney, createHttpDocumentJourneyApi } from './pages/w/documentJourney/documentJourney.js';
 import { ProductVersionComparison, createHttpProductVersionComparisonApi } from './pages/d/productVersionComparison/productVersionComparison.js';
 import { ReviewRoleBrowse, createHttpReviewRoleBrowseApi } from './pages/w/reviewRoleBrowse/reviewRoleBrowse.js';
@@ -39,6 +46,7 @@ import { ActualObservationPage } from './pages/d/actualObservation/actualObserva
 import { ProductionJourney } from './pages/d/productionJourney/productionJourney.js';
 import { ShopStartCheckPage } from './pages/h/shopStartCheck/shopStartCheck.js';
 import { InvoicingPage } from './pages/d/invoicing/invoicing.js';
+import { TaxComparisonPage } from './pages/d/taxComparison/taxComparison.js';
 import { FundPlanPreview } from './pages/w/fundPlanPreview/fundPlanPreview.js';
 
 export interface RouteDefinition {
@@ -208,6 +216,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     ),
   },
   {
+    path: '/finance/people-review-walkthrough',
+    title: '人事发薪前走查',
+    render: () => (
+      <PageShell title="人事发薪前走查">
+        <PeopleReviewWalkthrough repo={createPeopleRepo(createFetchHttpClient(''))} />
+      </PageShell>
+    ),
+  },
+  {
     path: '/finance/payroll-calculation',
     title: '薪资计算',
     render: () => (
@@ -249,6 +266,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="文档旅程">
         <DocumentJourney api={httpApis.documentJourney} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/documents/knowledge',
+    title: '知识文档清单',
+    render: () => (
+      <PageShell title="知识文档清单">
+        <WikiDraftPage />
       </PageShell>
     ),
   },
@@ -388,6 +414,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     ),
   },
   {
+    path: '/quotation/tax-comparison',
+    title: '报价加工价的价税口径核对',
+    render: () => (
+      <PageShell title="报价加工价的价税口径核对">
+        <TaxComparisonPage />
+      </PageShell>
+    ),
+  },
+  {
     path: '/planning/calendar',
     title: '生产日历',
     render: () => (
@@ -438,6 +473,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="现场用料">
         <ShopMaterialUseLivePage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/more/shop-material-pick',
+    title: '现场领料与材料出库',
+    render: () => (
+      <PageShell title="现场领料与材料出库">
+        <ShopMaterialPickDraftPage />
       </PageShell>
     ),
   },
@@ -494,6 +538,7 @@ export const WORKBENCH_LINKS: ReadonlyArray<{ path: string; label: string; note:
   { path: '/finance/hedge-closing', label: '锁价平仓', note: '铝价快照+平仓登记（写通道已验证）' },
   { path: '/documents/task-route', label: '文档任务派发', note: '按文档建任务（写通道已验证）' },
   { path: '/documents/journey', label: '文档旅程', note: '版本链+任务列表' },
+  { path: '/documents/knowledge', label: '知识文档清单', note: '22 份文档文件，按状态/关键字查' },
   { path: '/master/version-comparison', label: '产品版本对照', note: '模号摊平+工艺参数对照' },
   { path: '/system/role-browse', label: '用户与权限浏览', note: '435 个操作员，权限名无字典' },
   { path: '/engineering/task-route', label: '工程任务路线', note: '19,959 订单行真实数据' },

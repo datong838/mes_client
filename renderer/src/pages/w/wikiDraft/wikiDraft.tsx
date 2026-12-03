@@ -1,330 +1,329 @@
-import * as React from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * T-W-wikiDraft — 编辑车间知识草稿 页面
+ * W.page.wikiDraft —— 知识文档清单（wiki 承接页）
  *
- * 依赖约定：
- *  - T-D2-api-client: 类型化 HTTP 客户端接真 API（本页通过注入的 apiClient 调用，不 mock）
- *  - T-W1-shell: client/renderer/src/shell/w/shell.tsx
- *  - T-F1-workbench-home: client/renderer/src/framework/workbench-home/index.ts
+ * 业务位置：文档域的**文档本体**一端。上游是文档任务（task-route 派任务），
+ *   下游是文档旅程（journey 看版本链）。本页回答：现在库里有哪些文档文件、
+ *   什么状态、哪个流程、谁发布、什么时候传的。
  *
- * 说明：为避免在编译期强耦合尚未稳定的上游模块，这里以结构化类型（duck typing）
- * 声明所需的最小接口，运行时由 shell / workbench-home 注入真实实现。
+ * 2026-12-04 重定数据源（原实现接错了表，四处问题）：
+ *   ① 原页面读写 `page/wiki-drafts`，该接口是 `documentTask` 的投影 ——
+ *      而 documentTask 全库只有 1 条，内容写着"联调验证"，是造的数据。
+ *   ② 该接口只有 GET，没有 PUT/POST，页面上的"保存草稿"能力根本不存在。
+ *   ③ 老库真正的文档数据在 `legacy.full.docFileDetails`（22 行：标题/版本/状态/文件名/发布人/上传时间）。
+ *   ④ 该数据已由 `page/knowledgeScope` 提供（带 fileState 分组与关键字检索），
+ *      本页改为接它；分类树 `docCata` 实测 0 行，因此不提供"按分类浏览"，不编造分类。
  */
 
-/** 类型化 HTTP 客户端的最小接口（来自 T-D2-api-client） */
-export interface ApiClient {
-  get<T>(path: string): Promise<T>;
-  post<T>(path: string, body?: unknown): Promise<T>;
-  put<T>(path: string, body?: unknown): Promise<T>;
-}
+// ---------------------------------------------------------------------------
+// 类型
+// ---------------------------------------------------------------------------
 
-/** 草稿实体 */
-export interface WikiDraft {
+export interface KnowledgeDoc {
   id: string;
-  title: string;
-  content: string;
-  updatedAt: string;
-  version: number;
+  flowId: string;
+  caption: string;
+  version: string;
+  state: string;
+  fileName: string;
+  publishedBy: string;
+  uploadedAt: string;
+  keyword: string;
 }
 
-/** 保存请求体 */
-export interface SaveWikiDraftInput {
-  id: string;
-  title: string;
-  content: string;
-  version: number;
+export interface StateFacet {
+  state: string;
+  count: number;
 }
 
-/** 保存结果 */
-export interface SaveWikiDraftResult {
-  draft: WikiDraft;
-  /** 幂等键回显，便于前端去重 */
-  idempotencyKey: string;
+export interface KnowledgeScopePage {
+  items: KnowledgeDoc[];
+  total: number;
+  page: number;
+  pageSize: number;
+  facets: StateFacet[];
+  note?: string;
 }
 
-/** 页面 props */
+export interface KnowledgeScopeApi {
+  list(params: { page: number; pageSize: number; fileState?: string; keyword?: string }): Promise<KnowledgeScopePage>;
+}
+
 export interface WikiDraftPageProps {
-  apiClient: ApiClient;
-  /** 草稿 id，缺省时由页面自行创建新草稿 */
-  draftId?: string;
-  /** 幂等键生成器，默认使用内置实现 */
-  makeIdempotencyKey?: () => string;
+  api?: KnowledgeScopeApi;
 }
 
-/** 错误码 */
-export const WikiDraftErrorCode = {
-  INVALID_TITLE: 'WIKI_DRAFT_INVALID_TITLE',
-  INVALID_CONTENT: 'WIKI_DRAFT_INVALID_CONTENT',
-  INVALID_ID: 'WIKI_DRAFT_INVALID_ID',
-  INVALID_VERSION: 'WIKI_DRAFT_INVALID_VERSION',
-  DUPLICATE_SUBMIT: 'WIKI_DRAFT_DUPLICATE_SUBMIT',
-  LOAD_FAILED: 'WIKI_DRAFT_LOAD_FAILED',
-  SAVE_FAILED: 'WIKI_DRAFT_SAVE_FAILED',
-} as const;
+// ---------------------------------------------------------------------------
+// 纯逻辑（可单测）
+// ---------------------------------------------------------------------------
 
-export type WikiDraftErrorCodeValue =
-  (typeof WikiDraftErrorCode)[keyof typeof WikiDraftErrorCode];
+const n = (v: unknown): number => {
+  const x = Number(v);
+  return Number.isFinite(x) ? x : 0;
+};
 
-/** 业务错误 */
-export class WikiDraftError extends Error {
-  public readonly code: WikiDraftErrorCodeValue;
-  constructor(code: WikiDraftErrorCodeValue, message: string) {
-    super(message);
-    this.name = 'WikiDraftError';
-    this.code = code;
-  }
-}
-
-/** 默认幂等键生成器 */
-export function defaultMakeIdempotencyKey(): string {
-  const rand = Math.random().toString(36).slice(2, 10);
-  return `wiki-draft-${Date.now().toString(36)}-${rand}`;
-}
-
-/** 输入校验：标题 */
-export function validateTitle(title: unknown): string {
-  if (typeof title !== 'string') {
-    throw new WikiDraftError(WikiDraftErrorCode.INVALID_TITLE, '标题必须是字符串');
-  }
-  const trimmed = title.trim();
-  if (trimmed.length === 0) {
-    throw new WikiDraftError(WikiDraftErrorCode.INVALID_TITLE, '标题不能为空');
-  }
-  if (trimmed.length > 120) {
-    throw new WikiDraftError(WikiDraftErrorCode.INVALID_TITLE, '标题长度不能超过 120');
-  }
-  return trimmed;
-}
-
-/** 输入校验：正文 */
-export function validateContent(content: unknown): string {
-  if (typeof content !== 'string') {
-    throw new WikiDraftError(WikiDraftErrorCode.INVALID_CONTENT, '正文必须是字符串');
-  }
-  if (content.length > 20000) {
-    throw new WikiDraftError(WikiDraftErrorCode.INVALID_CONTENT, '正文长度不能超过 20000');
-  }
-  return content;
-}
-
-/** 输入校验：id */
-export function validateId(id: unknown): string {
-  if (typeof id !== 'string' || id.trim().length === 0) {
-    throw new WikiDraftError(WikiDraftErrorCode.INVALID_ID, '草稿 id 非法');
-  }
-  return id.trim();
-}
-
-/** 输入校验：版本号 */
-export function validateVersion(version: unknown): number {
-  if (typeof version !== 'number' || !Number.isInteger(version) || version < 0) {
-    throw new WikiDraftError(WikiDraftErrorCode.INVALID_VERSION, '版本号非法');
-  }
-  return version;
-}
-
-/** 组装并校验保存入参 */
-export function buildSaveInput(
-  draftId: string,
-  title: string,
-  content: string,
-  version: number,
-): SaveWikiDraftInput {
+/** 服务端 items 归一：缺字段给空串，不编默认值 */
+export function normalizeDoc(raw: Record<string, unknown>): KnowledgeDoc {
   return {
-    id: validateId(draftId),
-    title: validateTitle(title),
-    content: validateContent(content),
-    version: validateVersion(version),
+    id: String(raw.id ?? ''),
+    flowId: String(raw.flowId ?? ''),
+    caption: String(raw.caption ?? ''),
+    version: String(raw.version ?? ''),
+    state: String(raw.state ?? ''),
+    fileName: String(raw.fileName ?? ''),
+    publishedBy: String(raw.publishedBy ?? ''),
+    uploadedAt: String(raw.uploadedAt ?? ''),
+    keyword: String(raw.keyword ?? ''),
   };
 }
 
-/** 幂等提交器：同一幂等键只允许提交一次 */
-export class IdempotentSubmitter {
-  private readonly seen = new Set<string>();
-
-  public has(key: string): boolean {
-    return this.seen.has(key);
-  }
-
-  public mark(key: string): void {
-    this.seen.add(key);
-  }
-
-  public reset(): void {
-    this.seen.clear();
-  }
+/** facets → 状态选项（已审 4 / 待审 18 这类），按数量降序 */
+export function buildStateOptions(facets: unknown): StateFacet[] {
+  if (!Array.isArray(facets)) return [];
+  return facets
+    .map((f) => {
+      const rec = (f ?? {}) as Record<string, unknown>;
+      return { state: String(rec.state ?? ''), count: n(rec.count) };
+    })
+    .filter((f) => f.state !== '')
+    .sort((a, b) => b.count - a.count);
 }
 
-/** 加载草稿（service 层，接真 API） */
-export async function loadWikiDraft(
-  apiClient: ApiClient,
-  draftId: string,
-): Promise<WikiDraft> {
-  const id = validateId(draftId);
-  try {
-    const draft = await apiClient.get<WikiDraft>(`/api/tnet/page/wiki-drafts/${encodeURIComponent(id)}`);
-    if (!draft || typeof draft.id !== 'string') {
-      throw new WikiDraftError(WikiDraftErrorCode.LOAD_FAILED, '草稿数据格式非法');
-    }
-    return draft;
-  } catch (err) {
-    if (err instanceof WikiDraftError) {
-      throw err;
-    }
-    const msg = err instanceof Error ? err.message : String(err);
-    throw new WikiDraftError(WikiDraftErrorCode.LOAD_FAILED, `加载草稿失败: ${msg}`);
-  }
+/** 状态徽标色：待审=琥珀、已审=绿、其他=中性 */
+export function stateTone(state: string): 'warn' | 'ok' | 'plain' {
+  if (state.includes('待审') || state.includes('草稿')) return 'warn';
+  if (state.includes('已审') || state.includes('发布')) return 'ok';
+  return 'plain';
 }
 
-/** 保存草稿（service 层，接真 API，带幂等） */
-export async function saveWikiDraft(
-  apiClient: ApiClient,
-  input: SaveWikiDraftInput,
-  idempotencyKey: string,
-  submitter: IdempotentSubmitter,
-): Promise<SaveWikiDraftResult> {
-  const validated = buildSaveInput(input.id, input.title, input.content, input.version);
-  if (typeof idempotencyKey !== 'string' || idempotencyKey.trim().length === 0) {
-    throw new WikiDraftError(WikiDraftErrorCode.DUPLICATE_SUBMIT, '幂等键非法');
-  }
-  if (submitter.has(idempotencyKey)) {
-    throw new WikiDraftError(WikiDraftErrorCode.DUPLICATE_SUBMIT, '重复提交，已忽略');
-  }
-  submitter.mark(idempotencyKey);
-  try {
-    const result = await apiClient.put<SaveWikiDraftResult>(
-      `/api/tnet/page/wiki-drafts/${encodeURIComponent(validated.id)}`,
-      { ...validated, idempotencyKey },
-    );
-    if (!result || !result.draft) {
-      throw new WikiDraftError(WikiDraftErrorCode.SAVE_FAILED, '保存返回格式非法');
-    }
-    return result;
-  } catch (err) {
-    if (err instanceof WikiDraftError) {
-      throw err;
-    }
-    const msg = err instanceof Error ? err.message : String(err);
-    throw new WikiDraftError(WikiDraftErrorCode.SAVE_FAILED, `保存草稿失败: ${msg}`);
-  }
+// ---------------------------------------------------------------------------
+// repo
+// ---------------------------------------------------------------------------
+
+export function createHttpKnowledgeScopeApi(baseUrl = ''): KnowledgeScopeApi {
+  return {
+    async list(params) {
+      const qs = new URLSearchParams();
+      qs.set('page', String(params.page));
+      qs.set('pageSize', String(params.pageSize));
+      if (params.fileState) qs.set('fileState', params.fileState);
+      if (params.keyword) qs.set('keyword', params.keyword);
+      const res = await fetch(
+        `${baseUrl.replace(/\/$/, '')}/api/tnet/page/knowledgeScope?${qs.toString()}`,
+        { headers: { Accept: 'application/json' } },
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const raw = (await res.json()) as Record<string, unknown>;
+      const items = Array.isArray(raw.items) ? (raw.items as Record<string, unknown>[]) : [];
+      return {
+        items: items.map(normalizeDoc),
+        total: n(raw.total),
+        page: n(raw.page) || params.page,
+        pageSize: n(raw.pageSize) || params.pageSize,
+        facets: buildStateOptions(raw.facets),
+        note: typeof raw.note === 'string' ? raw.note : undefined,
+      };
+    },
+  };
 }
 
-/** 页面组件：编辑车间知识草稿 */
+// ---------------------------------------------------------------------------
+// 组件
+// ---------------------------------------------------------------------------
+
+const PAGE_SIZE = 20;
+
 export function WikiDraftPage(props: WikiDraftPageProps): React.ReactElement {
-  const { apiClient, draftId, makeIdempotencyKey } = props;
-  const [title, setTitle] = React.useState<string>('');
-  const [content, setContent] = React.useState<string>('');
-  const [version, setVersion] = React.useState<number>(0);
-  const [loading, setLoading] = React.useState<boolean>(false);
-  const [saving, setSaving] = React.useState<boolean>(false);
-  const [message, setMessage] = React.useState<string>('');
-  const [error, setError] = React.useState<string>('');
-  const submitterRef = React.useRef<IdempotentSubmitter>(new IdempotentSubmitter());
-  const keyFactory = makeIdempotencyKey ?? defaultMakeIdempotencyKey;
+  const api = useMemo<KnowledgeScopeApi>(() => props.api ?? createHttpKnowledgeScopeApi(''), [props.api]);
 
-  React.useEffect(() => {
-    if (!draftId) {
-      return;
-    }
-    let cancelled = false;
-    setLoading(true);
-    setError('');
-    loadWikiDraft(apiClient, draftId)
-      .then((draft) => {
-        if (cancelled) {
-          return;
-        }
-        setTitle(draft.title);
-        setContent(draft.content);
-        setVersion(draft.version);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) {
-          return;
-        }
+  const [state, setState] = useState('');
+  const [keyword, setKeyword] = useState('');
+  const [applied, setApplied] = useState<{ state: string; keyword: string }>({ state: '', keyword: '' });
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<KnowledgeScopePage | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(
+    async (targetPage: number, filter: { state: string; keyword: string }): Promise<void> => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await api.list({
+          page: targetPage,
+          pageSize: PAGE_SIZE,
+          fileState: filter.state || undefined,
+          keyword: filter.keyword || undefined,
+        });
+        setData(res);
+      } catch (err) {
+        setData(null);
         setError(err instanceof Error ? err.message : String(err));
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [apiClient, draftId]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [api],
+  );
 
-  const handleSave = React.useCallback(async (): Promise<void> => {
-    setError('');
-    setMessage('');
-    setSaving(true);
-    try {
-      const id = draftId ?? `draft-${Date.now().toString(36)}`;
-      const input = buildSaveInput(id, title, content, version);
-      const key = keyFactory();
-      const result = await saveWikiDraft(apiClient, input, key, submitterRef.current);
-      setVersion(result.draft.version);
-      setMessage(`已保存（版本 ${result.draft.version}）`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setSaving(false);
-    }
-  }, [apiClient, content, draftId, keyFactory, title, version]);
+  useEffect(() => {
+    void load(page, applied);
+  }, [load, page, applied]);
+
+  const submit = (e: React.FormEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+    setPage(1);
+    setApplied({ state, keyword: keyword.trim() });
+  };
+
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
+  const facets = data?.facets ?? [];
+  const pending = facets.find((f) => f.state.includes('待审'))?.count ?? 0;
+  const approved = facets.find((f) => f.state.includes('已审'))?.count ?? 0;
 
   return (
-    <section className="wiki-draft-page" data-testid="wiki-draft-page">
-      <header className="wiki-draft-page__header">
-        <h1>编辑车间知识草稿</h1>
-        <span className="wiki-draft-page__version" data-testid="wiki-draft-version">
-          v{version}
-        </span>
+    <div className="wiki-doc-page">
+      <header>
+        <h1>知识文档清单</h1>
+        <p className="subtle">
+          库里现有的文档文件（老库 docFileDetails）：按状态与关键字查，看标题、版本、发布人和上传时间。
+          分类树（docCata）老库为空，所以这里不提供按分类浏览。
+        </p>
       </header>
-      {loading ? <p data-testid="wiki-draft-loading">加载中…</p> : null}
-      <label className="wiki-draft-page__field">
-        <span>标题</span>
+
+      <form className="toolbar" onSubmit={submit}>
+        <label htmlFor="doc-state">文件状态</label>
+        <select id="doc-state" value={state} onChange={(e) => setState(e.target.value)}>
+          <option value="">全部状态</option>
+          {facets.map((f) => (
+            <option key={f.state} value={f.state}>
+              {f.state}（{f.count}）
+            </option>
+          ))}
+        </select>
+        <label htmlFor="doc-keyword">关键字</label>
         <input
-          type="text"
-          data-testid="wiki-draft-title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="请输入草稿标题"
+          id="doc-keyword"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder="标题 / 文件名 / 摘要 / 关键词"
+          autoComplete="off"
         />
-      </label>
-      <label className="wiki-draft-page__field">
-        <span>正文</span>
-        <textarea
-          data-testid="wiki-draft-content"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          rows={12}
-          placeholder="请输入车间知识内容"
-        />
-      </label>
-      <div className="wiki-draft-page__actions">
-        <button
-          type="button"
-          data-testid="wiki-draft-save"
-          disabled={saving}
-          onClick={() => {
-            void handleSave();
-          }}
-        >
-          {saving ? '保存中…' : '保存草稿'}
+        <button type="submit" disabled={loading}>
+          {loading ? '查询中…' : '查询'}
         </button>
-      </div>
-      {message ? (
-        <p className="wiki-draft-page__message" data-testid="wiki-draft-message">
-          {message}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="wiki-draft-page__error" data-testid="wiki-draft-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </section>
+        {(applied.state || applied.keyword) && (
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              setState('');
+              setKeyword('');
+              setApplied({ state: '', keyword: '' });
+              setPage(1);
+            }}
+          >
+            清除筛选
+          </button>
+        )}
+      </form>
+
+      {error && (
+        <div className="notice" role="alert">
+          读取失败：{error}
+        </div>
+      )}
+
+      {data && (
+        <>
+          <div className="status-line">
+            <span>
+              <i className="dot blue" />
+              文档 {data.total} 份
+            </span>
+            <span>
+              <i className="dot amber" />
+              待审 {pending} 份
+            </span>
+            <span>
+              <i className="dot green" />
+              已审 {approved} 份
+            </span>
+            <span>
+              <i className="dot" />
+              {applied.state || applied.keyword ? '已筛选' : '全部状态'}
+            </span>
+          </div>
+
+          <section>
+            <h2>文档列表</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>文档流程</th>
+                  <th>标题</th>
+                  <th>版本</th>
+                  <th>状态</th>
+                  <th>文件名</th>
+                  <th>发布人</th>
+                  <th>上传时间</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.length > 0 ? (
+                  data.items.map((d) => (
+                    <tr key={d.id}>
+                      <td>{d.flowId || '—'}</td>
+                      <td>{d.caption || '—'}</td>
+                      <td>{d.version || '—'}</td>
+                      <td>
+                        <span className={stateTone(d.state) === 'ok' ? 'badge success' : 'badge'}>
+                          <i className="dot" />
+                          {d.state || '未标'}
+                        </span>
+                      </td>
+                      <td>{d.fileName || '—'}</td>
+                      <td>{d.publishedBy || '—'}</td>
+                      <td>{d.uploadedAt || '—'}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={7} className="subtle">
+                      该筛选下没有文档
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+
+            <div className="pager" role="group" aria-label="文档分页">
+              <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                上一页
+              </button>
+              <span className="pager-page">
+                第 {page} / {totalPages} 页
+              </span>
+              <button
+                type="button"
+                className="pager-step"
+                disabled={page >= totalPages}
+                onClick={() => setPage(page + 1)}
+              >
+                下一页
+              </button>
+              <span className="pager-meta">
+                共 {data.total} 份 · 每页 {PAGE_SIZE} 份
+              </span>
+            </div>
+            {data.note && <p className="subtle">{data.note}</p>}
+          </section>
+        </>
+      )}
+
+      {!data && !loading && !error && <p className="subtle">正在读取文档清单…</p>}
+    </div>
   );
 }
 

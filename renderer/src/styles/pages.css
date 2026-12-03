@@ -952,6 +952,28 @@ header[class$='-header'] form label {
   margin-top: 12px;
 }
 
+/* ---- 状态行：视觉稿 .status-line 是横排一行圆点+文字 ----
+ * 必须定向覆盖：concepts.css 的 [class*='stat'] 把 ".status-line" 当指标块命中
+ * （stat 是 status 的子串），改成 flex-column，整行会竖着堆起来。
+ * 这是子串误伤的第三次（前两次：shor-tag-e / route-error）。
+ * 这里用 (0,2,0) 拿回横排，不改概念层——概念层要覆盖 366 个页面，动它风险更大。 */
+.router-shell .status-line {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 21px;
+  margin: 0 0 18px;
+}
+
+.router-shell .status-line > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #33475f;
+}
+
 /* ---- 定义列表（模具身份、单据详情这类 dl 明细）---- */
 .router-shell dl {
   display: grid;
