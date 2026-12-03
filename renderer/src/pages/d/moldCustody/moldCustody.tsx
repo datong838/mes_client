@@ -1,378 +1,516 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
-export interface MoldCustodyRecord {
+/**
+ * 模具外发加工台账（mold-custody）
+ *
+ * 这页原来叫「模具保管交接」，按"谁交给谁"建模，但老库 `modelInOut` 没有交接人字段 ——
+ * 只有 `khdm`（外协单位）和 `jsr`（接收人代码）。核实后改定为**外发加工台账**：
+ * 哪付模具、发给哪家外协、为什么发、花了多少、什么时候回来。
+ *
+ * 数据事实（2026-12-04 实测 169 行 / 138 付模具 / 4 家外协）：
+ *   · 「客户设变」类 **80 条、32,450 元**，占条数 47%、金额 57% ——
+ *     这是可以归集去向客户收取的改模成本，是本页最值钱的一条结论。
+ *   · 「质量返修」类 10 条、4,370 元（尺寸不良/下模不良/工头断裂/模具磨损）。
+ *   · 2 付模具发出后至今未回厂（2026-01-20 与 2026-06-23 发出）。
+ *   · `inorout` 169 行全是 1、值域无字典 —— 不能用来判"出/入"，原实现把全部标成 OUT。
+ *
+ * 分类规则（按文本归，不是字典结论）：原因含「客户」→ 客户设变；
+ * 含 不良/断裂/磨损/维修/返修 → 质量返修；其余 → 其他变更。
+ */
+
+export interface MoldOutRow {
   id: string;
+  docNo: string;
   moldCode: string;
-  moldName: string;
-  fromUser: string;
-  toUser: string;
-  fromDept: string;
-  toDept: string;
-  handoverAt: string;
-  status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
-  remark: string;
+  moldModel: string;
+  supplierCode: string;
+  supplierName: string;
+  reason: string;
+  category: 'customer' | 'quality' | 'other';
+  sentAt: string;
+  finishedAt: string;
+  isOpen: boolean;
+  amount: number;
+  receiver: string;
+  maker: string;
+  source: string;
 }
 
-export interface MoldCustodyQuery {
-  moldCode?: string;
-  status?: MoldCustodyRecord['status'] | '';
-  page: number;
-  pageSize: number;
+export interface MoldOutSummary {
+  total: number;
+  molds: number;
+  parties: number;
+  amountTotal: number;
+  customerCount: number;
+  customerAmount: number;
+  qualityCount: number;
+  qualityAmount: number;
+  openCount: number;
+  dateRange: string;
 }
 
-export interface MoldCustodyPage {
-  items: MoldCustodyRecord[];
+export interface ReasonStat {
+  reason: string;
+  count: number;
+  amount: number;
+  category: string;
+}
+
+export interface MoldOutResponse {
+  items: MoldOutRow[];
   total: number;
   page: number;
   pageSize: number;
+  summary: MoldOutSummary;
+  reasonStats: ReasonStat[];
+  supplierStats: Array<{ code: string; name: string; count: number; amount: number }>;
+  newHandoffs: number;
+  filters?: { view?: string; moldCode?: string | null; keyword?: string | null };
+  note?: string;
 }
 
-export type ApiErrorCode =
-  | 'INVALID_QUERY'
-  | 'NETWORK_ERROR'
-  | 'HTTP_ERROR'
-  | 'INVALID_RESPONSE';
-
-export class MoldCustodyApiError extends Error {
-  readonly code: ApiErrorCode;
-  readonly status?: number;
-
-  constructor(code: ApiErrorCode, message: string, status?: number) {
-    super(message);
-    this.name = 'MoldCustodyApiError';
-    this.code = code;
-    this.status = status;
-  }
+export interface ApiErrorShape {
+  code: string;
+  message: string;
 }
 
 export interface HttpClientLike {
-  get<T>(url: string, params?: Record<string, string | number | undefined>): Promise<T>;
+  get<T>(path: string, query?: Record<string, string | number>): Promise<T>;
+  post<T>(path: string, body: unknown): Promise<T>;
 }
 
-const STATUS_VALUES: ReadonlyArray<MoldCustodyRecord['status']> = [
-  'PENDING',
-  'ACCEPTED',
-  'REJECTED',
+export const ENDPOINT = '/api/tnet/mold-custody';
+
+export const ErrorCodes = {
+  NETWORK: 'E_NETWORK',
+} as const;
+
+export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
+  { id: 'all', label: '全部外发', note: '169 条模具外发记录，按发出日期倒序' },
+  { id: 'customer', label: '客户设变', note: '原因含「客户」：设变、改模、截面变更、开口加大等' },
+  { id: 'quality', label: '质量返修', note: '原因含 不良/断裂/磨损/维修/返修' },
+  { id: 'open', label: '未回厂', note: '没有完成日期的模具：发出去还没回来' },
 ];
 
-function isMoldCustodyStatus(value: unknown): value is MoldCustodyRecord['status'] {
-  return typeof value === 'string' && (STATUS_VALUES as ReadonlyArray<string>).includes(value);
+export const CATEGORY_LABEL: Record<MoldOutRow['category'], string> = {
+  customer: '客户设变',
+  quality: '质量返修',
+  other: '其他变更',
+};
+
+/** 在外天数：未回厂的模具从发出日算到今天。 */
+export function daysOut(row: MoldOutRow, today = localToday()): number {
+  if (!row.sentAt) return 0;
+  const from = new Date(`${row.sentAt}T00:00:00`);
+  const to = new Date(`${today}T00:00:00`);
+  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return 0;
+  return Math.max(0, Math.floor((to.getTime() - from.getTime()) / 86400000));
 }
 
-export function validateQuery(q: MoldCustodyQuery): void {
-  if (q == null || typeof q !== 'object') {
-    throw new MoldCustodyApiError('INVALID_QUERY', 'query 不能为空');
-  }
-  if (!Number.isInteger(q.page) || q.page < 1) {
-    throw new MoldCustodyApiError('INVALID_QUERY', 'page 必须是 >= 1 的整数');
-  }
-  if (!Number.isInteger(q.pageSize) || q.pageSize < 1 || q.pageSize > 200) {
-    throw new MoldCustodyApiError('INVALID_QUERY', 'pageSize 必须是 1~200 的整数');
-  }
-  if (q.moldCode != null && typeof q.moldCode !== 'string') {
-    throw new MoldCustodyApiError('INVALID_QUERY', 'moldCode 必须是字符串');
-  }
-  if (q.status != null && q.status !== '' && !isMoldCustodyStatus(q.status)) {
-    throw new MoldCustodyApiError('INVALID_QUERY', 'status 取值非法');
-  }
+/**
+ * 本地日期。不能用 toISOString().slice(0,10)：那是 UTC，
+ * 东八区早上 8 点前会算成昨天，导致"在外天数"多一天。
+ */
+export function localToday(now = new Date()): string {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
-export function createFetchHttpClient(): HttpClientLike {
+/** 未回厂超过 90 天要提示：模具长期在外，资产与管理都有风险。 */
+export function isLongOverdue(row: MoldOutRow, today = localToday()): boolean {
+  return row.isOpen && daysOut(row, today) > 90;
+}
+
+export function createDefaultHttp(baseUrl = ''): HttpClientLike {
+  const join = (path: string, query?: Record<string, string | number>): string => {
+    const entries = query ? Object.entries(query).filter(([, v]) => v !== undefined && v !== '') : [];
+    const qs = entries.length
+      ? `?${entries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
+      : '';
+    return `${baseUrl.replace(/\/$/, '')}${path}${qs}`;
+  };
   return {
-    async get<T>(url: string, params?: Record<string, string | number | undefined>): Promise<T> {
-      const search = new URLSearchParams();
-      if (params) {
-        for (const [key, value] of Object.entries(params)) {
-          if (value !== undefined && value !== '') {
-            search.set(key, String(value));
-          }
-        }
-      }
-      const qs = search.toString();
-      const fullUrl = qs.length > 0 ? `${url}?${qs}` : url;
-      let res: Response;
-      try {
-        res = await fetch(fullUrl, {
-          method: 'GET',
-          headers: { Accept: 'application/json' },
-        });
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        throw new MoldCustodyApiError('NETWORK_ERROR', `网络请求失败: ${msg}`);
-      }
-      if (!res.ok) {
-        throw new MoldCustodyApiError('HTTP_ERROR', `HTTP ${res.status}`, res.status);
-      }
-      try {
-        return (await res.json()) as T;
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        throw new MoldCustodyApiError('INVALID_RESPONSE', `响应解析失败: ${msg}`);
-      }
+    async get<T>(path: string, query?: Record<string, string | number>): Promise<T> {
+      const res = await fetch(join(path, query), { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
+    },
+    async post<T>(path: string, body: unknown): Promise<T> {
+      const res = await fetch(join(path), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
     },
   };
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
+function normalizeError(err: unknown): ApiErrorShape {
+  if (err && typeof err === 'object') {
+    const m = err as { code?: unknown; message?: unknown };
+    if (typeof m.code === 'string' && typeof m.message === 'string') {
+      return { code: m.code, message: m.message };
+    }
+    if (typeof m.message === 'string') return { code: ErrorCodes.NETWORK, message: m.message };
+  }
+  return { code: ErrorCodes.NETWORK, message: '网络请求失败，请稍后重试' };
 }
 
-function toRecord(raw: unknown): MoldCustodyRecord {
-  if (!isRecord(raw)) {
-    throw new MoldCustodyApiError('INVALID_RESPONSE', '记录格式非法');
-  }
-  const status = raw.status;
-  if (!isMoldCustodyStatus(status)) {
-    throw new MoldCustodyApiError('INVALID_RESPONSE', '记录 status 非法');
-  }
-  const id = raw.id;
-  const moldCode = raw.moldCode;
-  const moldName = raw.moldName;
-  const fromUser = raw.fromUser;
-  const toUser = raw.toUser;
-  const fromDept = raw.fromDept;
-  const toDept = raw.toDept;
-  const handoverAt = raw.handoverAt;
-  const remark = raw.remark;
-  if (
-    typeof id !== 'string' ||
-    typeof moldCode !== 'string' ||
-    typeof moldName !== 'string' ||
-    typeof fromUser !== 'string' ||
-    typeof toUser !== 'string' ||
-    typeof fromDept !== 'string' ||
-    typeof toDept !== 'string' ||
-    typeof handoverAt !== 'string'
-  ) {
-    throw new MoldCustodyApiError('INVALID_RESPONSE', '记录字段缺失或类型非法');
-  }
-  return {
-    id,
-    moldCode,
-    moldName,
-    fromUser,
-    toUser,
-    fromDept,
-    toDept,
-    handoverAt,
-    status,
-    remark: typeof remark === 'string' ? remark : '',
-  };
-}
-
-function toPage(raw: unknown, query: MoldCustodyQuery): MoldCustodyPage {
-  if (!isRecord(raw)) {
-    throw new MoldCustodyApiError('INVALID_RESPONSE', '分页响应格式非法');
-  }
-  const rawItems = raw.items;
-  if (!Array.isArray(rawItems)) {
-    throw new MoldCustodyApiError('INVALID_RESPONSE', 'items 必须是数组');
-  }
-  const items = rawItems.map((item: unknown) => toRecord(item));
-  const total = typeof raw.total === 'number' ? raw.total : items.length;
-  const page = typeof raw.page === 'number' ? raw.page : query.page;
-  const pageSize = typeof raw.pageSize === 'number' ? raw.pageSize : query.pageSize;
-  return { items, total, page, pageSize };
-}
-
-export async function fetchMoldCustodyPage(
-  client: HttpClientLike,
-  query: MoldCustodyQuery,
-): Promise<MoldCustodyPage> {
-  validateQuery(query);
-  const params: Record<string, string | number | undefined> = {
-    page: query.page,
-    pageSize: query.pageSize,
-  };
-  if (query.moldCode != null && query.moldCode !== '') {
-    params.moldCode = query.moldCode;
-  }
-  if (query.status != null && query.status !== '') {
-    params.status = query.status;
-  }
-  const raw = await client.get<unknown>('/api/tnet/mold-custody', params);
-  return toPage(raw, query);
-}
+const PAGE_SIZE = 20;
 
 export interface MoldCustodyPageProps {
-  client?: HttpClientLike;
-  initialQuery?: Partial<MoldCustodyQuery>;
+  http?: HttpClientLike;
 }
 
-const STATUS_LABEL: Record<MoldCustodyRecord['status'], string> = {
-  PENDING: '待接收',
-  ACCEPTED: '已接收',
-  REJECTED: '已拒绝',
-};
+export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement {
+  const http = useMemo<HttpClientLike>(() => props.http ?? createDefaultHttp(''), [props.http]);
 
-const STATUS_COLOR: Record<MoldCustodyRecord['status'], string> = {
-  PENDING: '#d48806',
-  ACCEPTED: '#389e0d',
-  REJECTED: '#cf1322',
-};
-
-const DEFAULT_PAGE_SIZE = 10;
-
-export default function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement {
-  const client = useMemo<HttpClientLike>(() => props.client ?? createFetchHttpClient(), [props.client]);
-
-  const [moldCode, setMoldCode] = useState<string>(props.initialQuery?.moldCode ?? '');
-  const [status, setStatus] = useState<MoldCustodyRecord['status'] | ''>(
-    props.initialQuery?.status ?? '',
-  );
-  const [page, setPage] = useState<number>(props.initialQuery?.page ?? 1);
-  const [pageSize] = useState<number>(props.initialQuery?.pageSize ?? DEFAULT_PAGE_SIZE);
-
-  const [data, setData] = useState<MoldCustodyPage | null>(null);
+  const [rows, setRows] = useState<MoldOutRow[]>([]);
+  const [total, setTotal] = useState<number>(0);
+  const [summary, setSummary] = useState<MoldOutSummary | null>(null);
+  const [reasonStats, setReasonStats] = useState<ReasonStat[]>([]);
+  const [supplierStats, setSupplierStats] = useState<Array<{ code: string; name: string; count: number; amount: number }>>([]);
+  const [note, setNote] = useState<string>('');
+  const [page, setPage] = useState<number>(1);
+  const [view, setView] = useState<string>('all');
+  const [moldCode, setMoldCode] = useState<string>('');
+  const [keyword, setKeyword] = useState<string>('');
+  const [applied, setApplied] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string>('');
+  const [error, setError] = useState<ApiErrorShape | null>(null);
 
   const load = useCallback(
-    async (query: MoldCustodyQuery): Promise<void> => {
+    async (p: number, v: string, mold: string, kw: string): Promise<void> => {
       setLoading(true);
-      setError('');
+      setError(null);
       try {
-        const result = await fetchMoldCustodyPage(client, query);
-        setData(result);
+        const res = await http.get<MoldOutResponse>(ENDPOINT, {
+          page: p,
+          pageSize: PAGE_SIZE,
+          view: v,
+          ...(mold ? { moldCode: mold } : {}),
+          ...(kw ? { keyword: kw } : {}),
+        });
+        setRows(res.items ?? []);
+        setTotal(res.total ?? 0);
+        setSummary(res.summary ?? null);
+        setReasonStats(res.reasonStats ?? []);
+        setSupplierStats(res.supplierStats ?? []);
+        setNote(res.note ?? '');
       } catch (err) {
-        if (err instanceof MoldCustodyApiError) {
-          setError(`${err.code}: ${err.message}`);
-        } else {
-          const msg = err instanceof Error ? err.message : String(err);
-          setError(msg);
-        }
-        setData(null);
+        setError(normalizeError(err));
+        setRows([]);
+        setTotal(0);
       } finally {
         setLoading(false);
       }
     },
-    [client],
+    [http],
   );
 
   useEffect(() => {
-    const query: MoldCustodyQuery = {
-      page,
-      pageSize,
-      moldCode: moldCode.trim() === '' ? undefined : moldCode.trim(),
-      status: status === '' ? '' : status,
-    };
-    void load(query);
-  }, [load, page, pageSize, moldCode, status]);
+    void load(page, view, moldCode, applied);
+  }, [load, page, view, moldCode, applied]);
 
-  const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
-
-  const onSearch = useCallback((): void => {
-    setPage(1);
-  }, []);
-
-  const onReset = useCallback((): void => {
-    setMoldCode('');
-    setStatus('');
-    setPage(1);
-  }, []);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const activeView = VIEWS.find((v) => v.id === view) ?? VIEWS[0];
+  const customerShare =
+    summary && summary.amountTotal > 0 ? summary.customerAmount / summary.amountTotal : 0;
+  const longOpen = rows.filter((r) => isLongOverdue(r)).length;
 
   return (
-    <div style={{ padding: 16, fontFamily: 'system-ui, sans-serif' }}>
-      <h2 style={{ margin: '0 0 12px' }}>模具交接查看</h2>
+    <div className="mold-out-page" data-testid="mold-custody-page">
+      <header>
+        <h1>模具外发加工台账</h1>
+        <p className="subtle">
+          模具有改模、设变、返修需求时发给外协加工的记录：
+          {summary?.total ?? 0} 条 / {summary?.molds ?? 0} 付模具 / {summary?.parties ?? 0} 家外协，
+          费用合计 <strong>{summary?.amountTotal?.toFixed(0) ?? 0}</strong> 元
+          （{summary?.dateRange || '—'}）。
+        </p>
+      </header>
 
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
-        <input
-          aria-label="模具编号"
-          placeholder="模具编号"
-          value={moldCode}
-          onChange={(e) => setMoldCode(e.target.value)}
-          style={{ padding: '4px 8px', width: 180 }}
-        />
-        <select
-          aria-label="交接状态"
-          value={status}
-          onChange={(e) => {
-            const v = e.target.value;
-            setStatus(isMoldCustodyStatus(v) ? v : '');
-          }}
-          style={{ padding: '4px 8px' }}
-        >
-          <option value="">全部状态</option>
-          <option value="PENDING">待接收</option>
-          <option value="ACCEPTED">已接收</option>
-          <option value="REJECTED">已拒绝</option>
-        </select>
-        <button type="button" onClick={onSearch}>
-          查询
-        </button>
-        <button type="button" onClick={onReset}>
-          重置
-        </button>
-      </div>
-
-      {loading ? <div>加载中…</div> : null}
-      {error !== '' ? <div style={{ color: '#cf1322', marginBottom: 8 }}>{error}</div> : null}
-
-      {!loading && error === '' && data ? (
-        <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-          <thead>
-            <tr>
-              {['模具编号', '模具名称', '交出人', '接收人', '交出部门', '接收部门', '交接时间', '状态', '备注'].map(
-                (h) => (
-                  <th
-                    key={h}
-                    style={{ border: '1px solid #d9d9d9', padding: '6px 8px', background: '#fafafa' }}
-                  >
-                    {h}
-                  </th>
-                ),
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {data.items.length === 0 ? (
-              <tr>
-                <td colSpan={9} style={{ border: '1px solid #d9d9d9', padding: 12, textAlign: 'center' }}>
-                  暂无数据
-                </td>
-              </tr>
-            ) : (
-              data.items.map((row) => (
-                <tr key={row.id}>
-                  <td style={{ border: '1px solid #d9d9d9', padding: '6px 8px' }}>{row.moldCode}</td>
-                  <td style={{ border: '1px solid #d9d9d9', padding: '6px 8px' }}>{row.moldName}</td>
-                  <td style={{ border: '1px solid #d9d9d9', padding: '6px 8px' }}>{row.fromUser}</td>
-                  <td style={{ border: '1px solid #d9d9d9', padding: '6px 8px' }}>{row.toUser}</td>
-                  <td style={{ border: '1px solid #d9d9d9', padding: '6px 8px' }}>{row.fromDept}</td>
-                  <td style={{ border: '1px solid #d9d9d9', padding: '6px 8px' }}>{row.toDept}</td>
-                  <td style={{ border: '1px solid #d9d9d9', padding: '6px 8px' }}>{row.handoverAt}</td>
-                  <td
-                    style={{
-                      border: '1px solid #d9d9d9',
-                      padding: '6px 8px',
-                      color: STATUS_COLOR[row.status],
-                    }}
-                  >
-                    {STATUS_LABEL[row.status]}
-                  </td>
-                  <td style={{ border: '1px solid #d9d9d9', padding: '6px 8px' }}>{row.remark}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      ) : null}
-
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 12 }}>
-        <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-          上一页
-        </button>
+      <div className="status-line">
         <span>
-          第 {data ? data.page : page} / {totalPages} 页，共 {data ? data.total : 0} 条
+          <i className="dot" />
+          外发记录 {summary?.total ?? 0}
         </span>
-        <button
-          type="button"
-          disabled={loading || page >= totalPages}
-          onClick={() => setPage((p) => p + 1)}
-        >
-          下一页
-        </button>
+        <span>
+          <i className="dot" />
+          涉及模具 {summary?.molds ?? 0}
+        </span>
+        <span>
+          <i className="dot amber" />
+          客户设变 {summary?.customerCount ?? 0} 条 / {summary?.customerAmount?.toFixed(0) ?? 0} 元
+        </span>
+        <span>
+          <i className="dot" />
+          质量返修 {summary?.qualityCount ?? 0} 条 / {summary?.qualityAmount?.toFixed(0) ?? 0} 元
+        </span>
+        <span>
+          <i className="dot amber" />
+          未回厂 {summary?.openCount ?? 0}
+        </span>
       </div>
+
+      {customerShare >= 0.4 && (
+        <div className="notice">
+          <strong>{Math.round(customerShare * 100)}% 的外发费用来自「客户设变」</strong>
+          （{summary?.customerCount} 条 / {summary?.customerAmount?.toFixed(0)} 元）。
+          改模是客户改设计引起的，这笔钱应当归集到客户头上 —— 是否收费、怎么计价是商务决策，
+          但成本必须能按客户拉出来，否则永远是我们自己吃。
+        </div>
+      )}
+
+      <form
+        className="toolbar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setPage(1);
+          setApplied(keyword.trim());
+        }}
+      >
+        {VIEWS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            className={v.id === view ? undefined : 'ghost'}
+            aria-pressed={v.id === view}
+            onClick={() => {
+              setView(v.id);
+              setPage(1);
+            }}
+          >
+            {v.label}
+          </button>
+        ))}
+        <label htmlFor="mc-mold">模具</label>
+        <input
+          id="mc-mold"
+          value={moldCode}
+          onChange={(e) => {
+            setMoldCode(e.target.value.trim());
+            setPage(1);
+          }}
+          placeholder="精确模具编号"
+          autoComplete="off"
+        />
+        <label htmlFor="mc-kw">搜索</label>
+        <input
+          id="mc-kw"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder="模具 / 外协 / 原因 / 单号"
+          autoComplete="off"
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? '查询中…' : '查询'}
+        </button>
+        {(applied || moldCode || view !== 'all') && (
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              setKeyword('');
+              setApplied('');
+              setMoldCode('');
+              setView('all');
+              setPage(1);
+            }}
+          >
+            清除
+          </button>
+        )}
+      </form>
+
+      {error && (
+        <div className="notice" role="alert" data-testid="error">
+          [{error.code}] {error.message}
+        </div>
+      )}
+
+      <section>
+        <h2>原因分布</h2>
+        <p className="subtle">按发修原因分组，看哪些原因最费钱。</p>
+        <div className="table-scroll">
+          <table data-testid="reason-table" data-no-pager>
+            <thead>
+              <tr>
+                <th>发修原因</th>
+                <th>归类</th>
+                <th className="number">次数</th>
+                <th className="number">费用合计</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reasonStats.length > 0 ? (
+                reasonStats.map((r) => (
+                  <tr key={r.reason}>
+                    <td>{r.reason}</td>
+                    <td>{CATEGORY_LABEL[r.category as MoldOutRow['category']] ?? r.category}</td>
+                    <td className="number">{r.count}</td>
+                    <td className="number">{r.amount.toFixed(0)}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={4} className="subtle">
+                    {loading ? '正在读取…' : '没有原因数据'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>外协分布</h2>
+        <div className="table-scroll">
+          <table data-testid="supplier-table" data-no-pager>
+            <thead>
+              <tr>
+                <th>外协单位</th>
+                <th>代码</th>
+                <th className="number">外发次数</th>
+                <th className="number">费用合计</th>
+              </tr>
+            </thead>
+            <tbody>
+              {supplierStats.map((s) => (
+                <tr key={s.code}>
+                  <td>{s.name || s.code}</td>
+                  <td>{s.code}</td>
+                  <td className="number">{s.count}</td>
+                  <td className="number">{s.amount.toFixed(0)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>外发清单 · {activeView.label}</h2>
+        <p className="subtle">{activeView.note}</p>
+        {longOpen > 0 && (
+          <div className="notice">
+            本页有 {longOpen} 付模具发出超过 90 天仍未回厂，见「未回厂」视图。
+          </div>
+        )}
+
+        <div className="table-scroll">
+          <table data-testid="mold-out-table">
+            <thead>
+              <tr>
+                <th>单号</th>
+                <th>模具</th>
+                <th>外协单位</th>
+                <th>发修原因</th>
+                <th>归类</th>
+                <th>发出</th>
+                <th>完成</th>
+                <th className="number">在外天数</th>
+                <th className="number">费用</th>
+                <th>接收人</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.length > 0 ? (
+                rows.map((r) => (
+                  <tr key={r.id} data-testid={`mold-out-row-${r.id}`}>
+                    <td>{r.docNo || '—'}</td>
+                    <td>{r.moldCode}</td>
+                    <td>{r.supplierName || r.supplierCode || '—'}</td>
+                    <td>{r.reason}</td>
+                    <td>{CATEGORY_LABEL[r.category]}</td>
+                    <td>{r.sentAt || '—'}</td>
+                    <td>{r.finishedAt || <span className="subtle">未回</span>}</td>
+                    <td className="number">
+                      {isLongOverdue(r) ? (
+                        <strong>{daysOut(r)} 天（超 90 天）</strong>
+                      ) : r.isOpen ? (
+                        `${daysOut(r)} 天`
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td className="number">{r.amount > 0 ? r.amount.toFixed(0) : '—'}</td>
+                    <td>{r.receiver || '—'}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={10} className="subtle">
+                    {loading ? '正在读取…' : '没有匹配的记录'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="pager" role="group" aria-label="外发记录分页">
+          <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            上一页
+          </button>
+          <span className="pager-page">
+            第 {page} / {totalPages} 页
+          </span>
+          <button
+            type="button"
+            className="pager-step"
+            disabled={page >= totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            下一页
+          </button>
+          <span className="pager-meta">
+            共 {total} 条 · 每页 {PAGE_SIZE} 条
+          </span>
+        </div>
+      </section>
+
+      <section>
+        <h2>这页的口径</h2>
+        <dl className="kv">
+          <dt>原来为什么叫「保管交接」</dt>
+          <dd>
+            原设计按"谁交给谁"建模，但老库 <code>modelInOut</code> <strong>没有交接人字段</strong>，
+            只有 <code>khdm</code>（外协单位）和 <code>jsr</code>（接收人代码）。所以"交接双方"做不出来，
+            真实语义是"发出外协加工"。
+          </dd>
+          <dt>不判「出/入」</dt>
+          <dd>
+            <code>inorout</code> 169 行全是 1，老库没有值域字典。原实现据此把全部记录标成 OUT，
+            等于没有信息。现在改用 <code>finishDate</code>（完成日期）是否有值来判断是否回厂 ——
+            167/169 有完成日期，2 付仍在外。
+          </dd>
+          <dt>原因分类是按文本归的</dt>
+          <dd>
+            含「客户」→ 客户设变；含 不良/断裂/磨损/维修/返修 → 质量返修；其余 → 其他变更。
+            这是文本规则不是字典结论，明细里保留了原始原因文字，可自行复核。
+          </dd>
+          <dt>客户设变占 57% 费用</dt>
+          <dd>
+            80 条客户设变、32,450 元，占全部外发费用（56,880）的 57%。这笔钱的起因在客户侧，
+            成本应能按客户归集。现在这页只能按原因归集，按客户归集需要把模具号关联到客户 ——
+            模具是否有客户归属字段，是下一步要确认的事。
+          </dd>
+          <dt>费用 137/169 有值</dt>
+          <dd>
+            32 条外发没有填费用（多为客户设变里"不收钱"或内部调机）。这些显示「—」，
+            不计入合计，也不当作 0 元成本。
+          </dd>
+        </dl>
+        {note && <p className="subtle">{note}</p>}
+      </section>
     </div>
   );
 }
+
+export default MoldCustodyPage;

@@ -1,94 +1,101 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  MoldCustodyApiError,
-  fetchMoldCustodyPage,
-  validateQuery,
-  type HttpClientLike,
-  type MoldCustodyPage,
-  type MoldCustodyQuery,
+  CATEGORY_LABEL,
+  ENDPOINT,
+  VIEWS,
+  daysOut,
+  isLongOverdue,
+  localToday,
+  type MoldOutRow,
 } from './moldCustody.js';
 
-function makeClient(payload: unknown): HttpClientLike {
+function row(over: Partial<MoldOutRow> = {}): MoldOutRow {
   return {
-    get: vi.fn(async <T,>(_url: string, _params?: Record<string, string | number | undefined>): Promise<T> => {
-      return payload as T;
-    }),
-  } as unknown as HttpClientLike;}
+    id: 'x',
+    docNo: '2026100007',
+    moldCode: 'CS-4136-4',
+    moldModel: '',
+    supplierCode: 'XD035',
+    supplierName: '张家港常顺模具科技有限公司',
+    reason: '尺寸不良',
+    category: 'quality',
+    sentAt: '2026-10-27',
+    finishedAt: '2026-10-30',
+    isOpen: false,
+    amount: 200,
+    receiver: '140101001',
+    maker: '',
+    source: 'legacy.full.modelInOut',
+    ...over,
+  };
+}
 
-const baseQuery: MoldCustodyQuery = { page: 1, pageSize: 10 };
-
-const samplePayload = {
-  items: [
-    {
-      id: 'r1',
-      moldCode: 'M-001',
-      moldName: '前模',
-      fromUser: '张三',
-      toUser: '李四',
-      fromDept: '注塑一车间',
-      toDept: '注塑二车间',
-      handoverAt: '2024-05-01 10:00:00',
-      status: 'PENDING',
-      remark: '正常交接',
-    },
-  ],
-  total: 1,
-  page: 1,
-  pageSize: 10,
-};
-
-describe('fetchMoldCustodyPage', () => {
-  it('正常路径：返回解析后的分页数据', async () => {
-    const client = makeClient(samplePayload);
-    const result: MoldCustodyPage = await fetchMoldCustodyPage(client, {
-      ...baseQuery,
-      moldCode: 'M-001',
-      status: 'PENDING',
-    });
-    expect(result.total).toBe(1);
-    expect(result.items).toHaveLength(1);
-    expect(result.items[0].moldCode).toBe('M-001');
-    expect(result.items[0].status).toBe('PENDING');
-    expect(client.get).toHaveBeenCalledTimes(1);
-    const call = (client.get as unknown as { mock: { calls: unknown[][] } }).mock.calls[0];
-    expect(call[0]).toBe('/api/tnet/mold-custody');
-    expect(call[1]).toMatchObject({ page: 1, pageSize: 10, moldCode: 'M-001', status: 'PENDING' });
+describe('在外天数', () => {
+  it('从发出日算到指定日', () => {
+    expect(daysOut(row({ sentAt: '2026-10-01' }), '2026-12-04')).toBe(64);
   });
 
-  it('参数非法：page 非法时抛 INVALID_QUERY 且不发起请求', async () => {
-    const client = makeClient(samplePayload);
-    await expect(fetchMoldCustodyPage(client, { page: 0, pageSize: 10 })).rejects.toMatchObject({
-      code: 'INVALID_QUERY',
-    });
-    expect(client.get).not.toHaveBeenCalled();
+  it('同一天返回 0', () => {
+    expect(daysOut(row({ sentAt: '2026-12-04' }), '2026-12-04')).toBe(0);
   });
 
-  it('重复提交（幂等）：相同查询多次调用结果一致', async () => {
-    const client = makeClient(samplePayload);
-    const first = await fetchMoldCustodyPage(client, baseQuery);
-    const second = await fetchMoldCustodyPage(client, baseQuery);
-    expect(second).toEqual(first);
-    expect(client.get).toHaveBeenCalledTimes(2);
-  });
-
-  it('响应格式非法：items 非数组时抛 INVALID_RESPONSE', async () => {
-    const client = makeClient({ items: 'bad', total: 0, page: 1, pageSize: 10 });
-    await expect(fetchMoldCustodyPage(client, baseQuery)).rejects.toBeInstanceOf(MoldCustodyApiError);
+  it('日期为空或非法返回 0，不产生 NaN', () => {
+    expect(daysOut(row({ sentAt: '' }), '2026-12-04')).toBe(0);
+    expect(daysOut(row({ sentAt: 'bad' }), '2026-12-04')).toBe(0);
   });
 });
 
-describe('validateQuery', () => {
-  it('正常路径：合法查询不抛错', () => {
-    expect(() => validateQuery({ page: 1, pageSize: 20, status: 'ACCEPTED' })).not.toThrow();
+describe('长期在外判定', () => {
+  it('未回厂且超 90 天才算长期在外', () => {
+    expect(isLongOverdue(row({ isOpen: true, sentAt: '2026-01-20' }), '2026-12-04')).toBe(true);
+    expect(isLongOverdue(row({ isOpen: true, sentAt: '2026-11-20' }), '2026-12-04')).toBe(false);
   });
 
-  it('参数非法：pageSize 越界抛 INVALID_QUERY', () => {
-    expect(() => validateQuery({ page: 1, pageSize: 500 })).toThrowError(/pageSize/);
+  it('已回厂的不算 — 哪怕当初在外很久', () => {
+    expect(isLongOverdue(row({ isOpen: false, sentAt: '2025-01-01' }), '2026-12-04')).toBe(false);
+  });
+});
+
+describe('本地日期（UTC 会差一天）', () => {
+  it('取本地年月日', () => {
+    expect(localToday(new Date(2026, 11, 4, 6, 5))).toBe('2026-12-04');
   });
 
-  it('参数非法：status 非法值抛 INVALID_QUERY', () => {
-    expect(() =>
-      validateQuery({ page: 1, pageSize: 10, status: 'UNKNOWN' as MoldCustodyQuery['status'] }),
-    ).toThrowError(/status/);
+  it('同一时刻 UTC 是前一天，本地不是', () => {
+    const d = new Date(2026, 11, 4, 6, 5);
+    expect(d.toISOString().slice(0, 10)).toBe('2026-12-03');
+    expect(localToday(d)).toBe('2026-12-04');
+  });
+});
+
+describe('原因归类标签', () => {
+  it('三类都有中文名', () => {
+    expect(CATEGORY_LABEL.customer).toBe('客户设变');
+    expect(CATEGORY_LABEL.quality).toBe('质量返修');
+    expect(CATEGORY_LABEL.other).toBe('其他变更');
+  });
+});
+
+describe('接口与视图', () => {
+  it('沿用 mold-custody 端点', () => {
+    expect(ENDPOINT).toBe('/api/tnet/mold-custody');
+  });
+
+  it('四个视图与后端 view 取值对齐', () => {
+    expect(VIEWS.map((v) => v.id)).toEqual(['all', 'customer', 'quality', 'open']);
+  });
+
+  it('视图说明里不再出现「交接」这类做不出来的说法', () => {
+    const joined = VIEWS.map((v) => v.note).join(' ');
+    expect(joined).not.toContain('交接');
+  });
+});
+
+describe('行模型不再靠 inorout 判方向', () => {
+  it('没有 directionRaw / status=OUT 这类字段，改用 isOpen', () => {
+    const keys = Object.keys(row());
+    expect(keys).not.toContain('directionRaw');
+    expect(keys).toContain('isOpen');
+    expect(keys).toContain('finishedAt');
   });
 });
