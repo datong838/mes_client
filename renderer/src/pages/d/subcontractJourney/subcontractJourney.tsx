@@ -15,12 +15,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 // ---------------------------------------------------------------------------
 
 export type SubcontractDispatchStatus =
-  | 'DRAFT'
-  | 'DISPATCHED'
-  | 'IN_PROGRESS'
-  | 'QC_PENDING'
-  | 'COMPLETED'
-  | 'CANCELLED';
+  | 'dispatched'
+  | 'partial'
+  | 'received'
+  | 'closed';
 
 export interface SubcontractDispatchItem {
   readonly id: string;
@@ -88,12 +86,10 @@ export interface JourneyFilter {
 }
 
 const VALID_STATUSES: readonly SubcontractDispatchStatus[] = [
-  'DRAFT',
-  'DISPATCHED',
-  'IN_PROGRESS',
-  'QC_PENDING',
-  'COMPLETED',
-  'CANCELLED',
+  'dispatched',
+  'partial',
+  'received',
+  'closed',
 ];
 
 const MAX_PAGE_SIZE = 100;
@@ -152,13 +148,15 @@ export function validateFilter(input: JourneyFilterInput):
 // 状态流转规则（service 层职责）
 // ---------------------------------------------------------------------------
 
+/**
+ * 流转口径 = 服务端 POST /subcontract/dispatch/{id}/advance 的 ORDER：
+ * dispatched → partial → received → closed，只许前进、可提前关闭，不可回退。
+ */
 const TRANSITIONS: Readonly<Record<SubcontractDispatchStatus, readonly SubcontractDispatchStatus[]>> = {
-  DRAFT: ['DISPATCHED', 'CANCELLED'],
-  DISPATCHED: ['IN_PROGRESS', 'CANCELLED'],
-  IN_PROGRESS: ['QC_PENDING', 'CANCELLED'],
-  QC_PENDING: ['COMPLETED', 'IN_PROGRESS'],
-  COMPLETED: [],
-  CANCELLED: [],
+  dispatched: ['partial', 'closed'],
+  partial: ['received', 'closed'],
+  received: ['closed'],
+  closed: [],
 };
 
 export function canTransition(
@@ -179,7 +177,7 @@ export function validateAdvance(
       message: `不允许从 ${item.status} 流转到 ${targetStatus}`,
     };
   }
-  if (targetStatus === 'COMPLETED') {
+  if (targetStatus === 'received') {
     const qty = receivedQuantity ?? item.receivedQuantity;
     if (!Number.isInteger(qty) || qty < 0) {
       return { code: 'E_INVALID_TRANSITION', message: '收货数量必须为非负整数' };
@@ -240,12 +238,10 @@ export function makeIdempotencyKey(id: string, targetStatus: SubcontractDispatch
 // ---------------------------------------------------------------------------
 
 const STATUS_LABEL: Readonly<Record<SubcontractDispatchStatus, string>> = {
-  DRAFT: '草稿',
-  DISPATCHED: '已下发',
-  IN_PROGRESS: '加工中',
-  QC_PENDING: '待质检',
-  COMPLETED: '已完成',
-  CANCELLED: '已取消',
+  dispatched: '已发出',
+  partial: '部分回厂',
+  received: '已回齐',
+  closed: '已关闭',
 };
 
 export function statusLabel(status: SubcontractDispatchStatus): string {
@@ -321,7 +317,7 @@ export function SubcontractJourneyPage(props: SubcontractJourneyPageProps): Reac
       setError(null);
       try {
         const body: AdvanceDispatchRequest =
-          targetStatus === 'COMPLETED'
+          targetStatus === 'received'
             ? { targetStatus, receivedQuantity: item.receivedQuantity }
             : { targetStatus };
         const res = await repo.advance(item.id, body);

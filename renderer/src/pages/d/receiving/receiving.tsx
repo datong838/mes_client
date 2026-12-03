@@ -149,7 +149,8 @@ export class ReceivingRepo {
     const query: Record<string, string | number> = {};
     if (keyword && keyword.trim().length > 0) query.keyword = keyword.trim();
     try {
-      return await this.client.get<ReceivingListResponse>(`${RECEIVING_API_BASE}/list`, query);
+      // 列表就在基路径上（/list 子路由不存在，之前因此拿到别的返回体、lines 为 undefined 而崩）
+      return await this.client.get<ReceivingListResponse>(RECEIVING_API_BASE, query);
     } catch (err) {
       throw new ReceivingError(ReceivingErrorCode.API_FAILED, `加载收货单失败: ${(err as Error).message}`);
     }
@@ -158,7 +159,7 @@ export class ReceivingRepo {
   async submit(payload: ReceivingSubmitPayload): Promise<ReceivingSubmitResponse> {
     validateSubmitPayload(payload);
     try {
-      return await this.client.post<ReceivingSubmitResponse>(`${RECEIVING_API_BASE}/submit`, payload);
+      return await this.client.post<ReceivingSubmitResponse>(`${RECEIVING_API_BASE}/receive`, payload);
     } catch (err) {
       throw new ReceivingError(ReceivingErrorCode.API_FAILED, `提交收货失败: ${(err as Error).message}`);
     }
@@ -240,7 +241,7 @@ export function ReceivingPage({ client }: ReceivingPageProps): React.ReactElemen
 
   const totalCents = useMemo(() => {
     if (!selected) return 0;
-    return selected.lines.reduce(
+    return (selected.lines ?? []).reduce(
       (sum, line) => sum + computeLineAmountCents(effectiveQty(line), line.unitPriceCents),
       0,
     );
@@ -255,7 +256,7 @@ export function ReceivingPage({ client }: ReceivingPageProps): React.ReactElemen
     if (!selected) return;
     setError(null);
     setNotice(null);
-    const lines = selected.lines.map((l) => ({ lineId: l.lineId, receivedQty: effectiveQty(l) }));
+    const lines = (selected.lines ?? []).map((l) => ({ lineId: l.lineId, receivedQty: effectiveQty(l) }));
     const payload: ReceivingSubmitPayload = {
       orderId: selected.orderId,
       lines,
@@ -343,7 +344,7 @@ export function ReceivingPage({ client }: ReceivingPageProps): React.ReactElemen
                   </tr>
                 </thead>
                 <tbody>
-                  {selected.lines.map((line) => {
+                  {(selected.lines ?? []).map((line) => {
                     const qty = effectiveQty(line);
                     const amount = computeLineAmountCents(qty, line.unitPriceCents);
                     return (

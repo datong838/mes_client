@@ -1,28 +1,35 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * T-D-openingBalance
- * 客户期初应付 页面（模块 TNET / 域 page）
+ * 客户期初应付（往来期初 wlkqcye）
  *
- * 通过 T-D2-api-client 的类型化 HTTP 客户端访问真实 API：
- *   GET  /api/tnet/opening-balance?customerId=&page=&pageSize=
+ * 数据口径（2026-12-03 按服务端定版，之前这页读的是服务端不存在的字段）：
+ *   GET  /api/tnet/opening-balance?khdm=&page=&pageSize=
+ *        → items[i] = { id, customerCode, materialType, bookBalance 账面余额,
+ *                       unsettledBalance 未结余额, exchangeRate 汇率, remark,
+ *                       adjustedBalance 调整后余额|null, adjustReason|null }
  *   POST /api/tnet/opening-balance
+ *        → { customerCode, materialType, newBalance, reason } 把期初调到一个新余额，
+ *          调整写新 kind（arOpeningBalance），不改老库 wlkqcye。
  *
- * 页面不 mock 数据，所有数据均来自真实后端。
+ * 老库这张表只有 客户编号 + 物料类型 + 账面余额 + 未结余额 + 汇率 + 备注，
+ * 没有「客户名称」「币种」「期初日期」，所以页面不再显示这三列，也不允许按它们提交。
  */
 
 export interface OpeningBalanceRow {
   id: string;
-  customerId: string;
-  customerName: string;
-  currency: string;
-  openingAmount: number;
-  balanceDate: string;
-  remark?: string;
+  customerCode: string;
+  materialType: string;
+  bookBalance: number;
+  unsettledBalance: number;
+  exchangeRate: number;
+  remark: string;
+  adjustedBalance: number | null;
+  adjustReason: string | null;
 }
 
 export interface OpeningBalanceQuery {
-  customerId?: string;
+  customerCode?: string;
   page: number;
   pageSize: number;
 }
@@ -32,15 +39,16 @@ export interface OpeningBalanceListResult {
   total: number;
   page: number;
   pageSize: number;
+  totalBookBalance?: number;
+  note?: string;
 }
 
-export interface CreateOpeningBalanceInput {
-  customerId: string;
-  customerName: string;
-  currency: string;
-  openingAmount: number;
-  balanceDate: string;
-  remark?: string;
+/** 期初调整入参（与 POST /opening-balance 一致）。 */
+export interface AdjustOpeningBalanceInput {
+  customerCode: string;
+  materialType: string;
+  newBalance: number;
+  reason: string;
 }
 
 export interface ApiErrorShape {
@@ -48,21 +56,23 @@ export interface ApiErrorShape {
   message: string;
 }
 
-/** 类型化 HTTP 客户端的最小接口（由 T-D2-api-client 提供实现）。 */
 export interface TypedHttpClient {
   get<T>(path: string, query?: Record<string, string | number | undefined>): Promise<T>;
   post<T>(path: string, body: unknown): Promise<T>;
 }
 
-export const OPENING_BALANCE_API = '/api/tnet/opening-balance';
+/**
+ * 走 finance 前缀这一条（唯一同时具备 GET 列表与 POST 调整的路径）。
+ * 别名 /api/tnet/opening-balance 只读、字段名也不同（openingBalance），
+ * 两边口径不一致时以能写的那条为准，避免「列表能看、调整 405」。
+ */
+export const OPENING_BALANCE_API = '/api/tnet/finance/opening-balance';
 
-/** 错误码定义（输入校验与后端错误码统一）。 */
 export const ErrorCodes = {
-  INVALID_CUSTOMER_ID: 'E_INVALID_CUSTOMER_ID',
-  INVALID_CUSTOMER_NAME: 'E_INVALID_CUSTOMER_NAME',
-  INVALID_CURRENCY: 'E_INVALID_CURRENCY',
+  INVALID_CUSTOMER_CODE: 'E_INVALID_CUSTOMER_CODE',
+  INVALID_MATERIAL_TYPE: 'E_INVALID_MATERIAL_TYPE',
   INVALID_AMOUNT: 'E_INVALID_AMOUNT',
-  INVALID_DATE: 'E_INVALID_DATE',
+  INVALID_REASON: 'E_INVALID_REASON',
   DUPLICATE_SUBMIT: 'E_DUPLICATE_SUBMIT',
   NETWORK: 'E_NETWORK',
 } as const;
@@ -78,49 +88,42 @@ export class OpeningBalanceError extends Error {
   }
 }
 
-const CURRENCY_RE = /^[A-Z]{3}$/;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MATERIAL_TYPE_RE = /^[A-Za-z0-9]{1,8}$/;
 
-/** 输入校验：返回规范化后的输入，非法则抛 OpeningBalanceError。 */
-export function validateCreateInput(raw: unknown): CreateOpeningBalanceInput {
+/** 输入校验：返回规范化后的调整入参，非法则抛 OpeningBalanceError。 */
+export function validateAdjustInput(raw: unknown): AdjustOpeningBalanceInput {
   if (typeof raw !== 'object' || raw === null) {
-    throw new OpeningBalanceError(ErrorCodes.INVALID_CUSTOMER_ID, '请求体必须为对象');
+    throw new OpeningBalanceError(ErrorCodes.INVALID_CUSTOMER_CODE, '请求体必须为对象');
   }
   const input = raw as Record<string, unknown>;
 
-  const customerId = typeof input.customerId === 'string' ? input.customerId.trim() : '';
-  if (customerId.length === 0) {
-    throw new OpeningBalanceError(ErrorCodes.INVALID_CUSTOMER_ID, '客户编号不能为空');
+  const customerCode = typeof input.customerCode === 'string' ? input.customerCode.trim() : '';
+  if (customerCode.length === 0) {
+    throw new OpeningBalanceError(ErrorCodes.INVALID_CUSTOMER_CODE, '客户编号不能为空');
   }
 
-  const customerName = typeof input.customerName === 'string' ? input.customerName.trim() : '';
-  if (customerName.length === 0) {
-    throw new OpeningBalanceError(ErrorCodes.INVALID_CUSTOMER_NAME, '客户名称不能为空');
+  const materialTypeRaw = typeof input.materialType === 'string' ? input.materialType.trim() : '';
+  const materialType = materialTypeRaw === '' ? '01' : materialTypeRaw;
+  if (!MATERIAL_TYPE_RE.test(materialType)) {
+    throw new OpeningBalanceError(ErrorCodes.INVALID_MATERIAL_TYPE, '物料类型必须为 1-8 位字母或数字');
   }
 
-  const currency = typeof input.currency === 'string' ? input.currency.trim().toUpperCase() : '';
-  if (!CURRENCY_RE.test(currency)) {
-    throw new OpeningBalanceError(ErrorCodes.INVALID_CURRENCY, '币种必须为 3 位大写字母');
+  const newBalance = typeof input.newBalance === 'number' ? input.newBalance : Number.NaN;
+  if (!Number.isFinite(newBalance)) {
+    throw new OpeningBalanceError(ErrorCodes.INVALID_AMOUNT, '调整后余额必须为有效数字');
   }
 
-  const openingAmount = typeof input.openingAmount === 'number' ? input.openingAmount : Number.NaN;
-  if (!Number.isFinite(openingAmount)) {
-    throw new OpeningBalanceError(ErrorCodes.INVALID_AMOUNT, '期初金额必须为有效数字');
+  const reason = typeof input.reason === 'string' ? input.reason.trim() : '';
+  if (reason.length === 0) {
+    throw new OpeningBalanceError(ErrorCodes.INVALID_REASON, '调整原因不能为空');
   }
 
-  const balanceDate = typeof input.balanceDate === 'string' ? input.balanceDate.trim() : '';
-  if (!DATE_RE.test(balanceDate) || Number.isNaN(Date.parse(balanceDate))) {
-    throw new OpeningBalanceError(ErrorCodes.INVALID_DATE, '期初日期格式必须为 YYYY-MM-DD');
-  }
-
-  const remark = typeof input.remark === 'string' ? input.remark.trim() : undefined;
-
-  return { customerId, customerName, currency, openingAmount, balanceDate, remark };
+  return { customerCode, materialType, newBalance, reason };
 }
 
-/** 幂等键：同一客户 + 币种 + 日期 视为同一笔期初应付。 */
-export function buildIdempotencyKey(input: CreateOpeningBalanceInput): string {
-  return `${input.customerId}|${input.currency}|${input.balanceDate}`;
+/** 幂等键：同一客户 + 物料类型 + 目标余额视为同一次调整。 */
+export function buildIdempotencyKey(input: AdjustOpeningBalanceInput): string {
+  return `${input.customerCode}|${input.materialType}|${input.newBalance}`;
 }
 
 /** 提交去重器：防止重复提交（幂等）。 */
@@ -130,7 +133,7 @@ export class SubmitGuard {
 
   public begin(key: string): void {
     if (this.inflight.has(key) || this.done.has(key)) {
-      throw new OpeningBalanceError(ErrorCodes.DUPLICATE_SUBMIT, '该期初应付已提交，请勿重复提交');
+      throw new OpeningBalanceError(ErrorCodes.DUPLICATE_SUBMIT, '该期初调整已提交，请勿重复提交');
     }
     this.inflight.add(key);
   }
@@ -162,7 +165,7 @@ export async function fetchOpeningBalances(
   }
   try {
     return await client.get<OpeningBalanceListResult>(OPENING_BALANCE_API, {
-      customerId: query.customerId,
+      khdm: query.customerCode,
       page: query.page,
       pageSize: query.pageSize,
     });
@@ -171,13 +174,13 @@ export async function fetchOpeningBalances(
   }
 }
 
-/** 服务层：创建期初应付（含校验 + 幂等）。 */
-export async function createOpeningBalance(
+/** 服务层：提交期初调整（含校验 + 幂等）。 */
+export async function adjustOpeningBalance(
   client: TypedHttpClient,
   raw: unknown,
   guard: SubmitGuard,
 ): Promise<OpeningBalanceRow> {
-  const input = validateCreateInput(raw);
+  const input = validateAdjustInput(raw);
   const key = buildIdempotencyKey(input);
   guard.begin(key);
   try {
@@ -210,7 +213,12 @@ export interface OpeningBalancePageProps {
 
 const PAGE_SIZE = 20;
 
-/** 页面组件：客户期初应付。 */
+function money(v: number | null | undefined): string {
+  if (v === null || v === undefined || !Number.isFinite(Number(v))) return '—';
+  return Number(v).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/** 页面组件：客户期初应付（含期初调整）。 */
 export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.ReactElement {
   const [rows, setRows] = useState<OpeningBalanceRow[]>([]);
   const [total, setTotal] = useState<number>(0);
@@ -218,13 +226,11 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
   const [customerFilter, setCustomerFilter] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
-  const [form, setForm] = useState<CreateOpeningBalanceInput>({
-    customerId: '',
-    customerName: '',
-    currency: 'CNY',
-    openingAmount: 0,
-    balanceDate: new Date().toISOString().slice(0, 10),
-    remark: '',
+  const [form, setForm] = useState<AdjustOpeningBalanceInput>({
+    customerCode: '',
+    materialType: '01',
+    newBalance: 0,
+    reason: '',
   });
   const guard = useMemo(() => new SubmitGuard(), []);
 
@@ -233,12 +239,12 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
     setError('');
     try {
       const result = await fetchOpeningBalances(client, {
-        customerId: customerFilter.trim() === '' ? undefined : customerFilter.trim(),
+        customerCode: customerFilter.trim() === '' ? undefined : customerFilter.trim(),
         page,
         pageSize: PAGE_SIZE,
       });
-      setRows(result.items);
-      setTotal(result.total);
+      setRows(result.items ?? []);
+      setTotal(result.total ?? 0);
     } catch (err) {
       const e = toOpeningBalanceError(err);
       setError(`${e.code}: ${e.message}`);
@@ -256,8 +262,8 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
       event.preventDefault();
       setError('');
       try {
-        await createOpeningBalance(client, form, guard);
-        setForm((prev) => ({ ...prev, customerId: '', customerName: '', openingAmount: 0, remark: '' }));
+        await adjustOpeningBalance(client, form, guard);
+        setForm((prev) => ({ ...prev, customerCode: '', newBalance: 0, reason: '' }));
         await load();
       } catch (err) {
         const e = toOpeningBalanceError(err);
@@ -273,9 +279,9 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
     <div className="tnet-opening-balance" data-testid="opening-balance-page">
       <header className="tnet-opening-balance__header">
         <h1>客户期初应付</h1>
-        <span className="tnet-opening-balance__total" data-testid="opening-balance-total">
-          共 {total} 条
-        </span>
+        <p className="tnet-opening-balance__desc">
+          往来期初（老库 wlkqcye）：客户编号 + 物料类型一行的账面余额与未结余额；调整写新台账，不改老库。
+        </p>
       </header>
 
       <section className="tnet-opening-balance__toolbar">
@@ -294,6 +300,9 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
         <button type="button" onClick={() => void load()} disabled={loading}>
           {loading ? '加载中…' : '查询'}
         </button>
+        <span className="tnet-opening-balance__total" data-testid="opening-balance-total">
+          共 {total} 条
+        </span>
       </section>
 
       {error !== '' && (
@@ -306,29 +315,31 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
         <thead>
           <tr>
             <th>客户编号</th>
-            <th>客户名称</th>
-            <th>币种</th>
-            <th>期初应付</th>
-            <th>期初日期</th>
+            <th>物料类型</th>
+            <th className="number">账面余额</th>
+            <th className="number">未结余额</th>
+            <th className="number">汇率</th>
+            <th className="number">调整后余额</th>
             <th>备注</th>
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={6} data-testid="opening-balance-empty">
+              <td colSpan={7} data-testid="opening-balance-empty">
                 暂无数据
               </td>
             </tr>
           ) : (
             rows.map((row) => (
               <tr key={row.id} data-testid={`opening-balance-row-${row.id}`}>
-                <td>{row.customerId}</td>
-                <td>{row.customerName}</td>
-                <td>{row.currency}</td>
-                <td>{row.openingAmount.toFixed(2)}</td>
-                <td>{row.balanceDate}</td>
-                <td>{row.remark ?? ''}</td>
+                <td>{row.customerCode}</td>
+                <td>{row.materialType}</td>
+                <td className="number">{money(row.bookBalance)}</td>
+                <td className="number">{money(row.unsettledBalance)}</td>
+                <td className="number">{Number(row.exchangeRate ?? 1).toFixed(4)}</td>
+                <td className="number">{row.adjustedBalance === null ? '—' : money(row.adjustedBalance)}</td>
+                <td>{row.adjustReason ?? row.remark ?? ''}</td>
               </tr>
             ))
           )}
@@ -352,64 +363,46 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
       </nav>
 
       <form className="tnet-opening-balance__form" onSubmit={(e) => void onSubmit(e)}>
-        <h2>新增期初应付</h2>
+        <h2>调整期初余额</h2>
         <label>
           客户编号
           <input
             type="text"
-            value={form.customerId}
-            data-testid="opening-balance-form-customer-id"
-            onChange={(e) => setForm((prev) => ({ ...prev, customerId: e.target.value }))}
+            value={form.customerCode}
+            data-testid="opening-balance-form-customer-code"
+            onChange={(e) => setForm((prev) => ({ ...prev, customerCode: e.target.value }))}
           />
         </label>
         <label>
-          客户名称
+          物料类型
           <input
             type="text"
-            value={form.customerName}
-            data-testid="opening-balance-form-customer-name"
-            onChange={(e) => setForm((prev) => ({ ...prev, customerName: e.target.value }))}
+            value={form.materialType}
+            data-testid="opening-balance-form-material-type"
+            onChange={(e) => setForm((prev) => ({ ...prev, materialType: e.target.value }))}
           />
         </label>
         <label>
-          币种
-          <input
-            type="text"
-            value={form.currency}
-            data-testid="opening-balance-form-currency"
-            onChange={(e) => setForm((prev) => ({ ...prev, currency: e.target.value }))}
-          />
-        </label>
-        <label>
-          期初应付
+          调整后余额
           <input
             type="number"
             step="0.01"
-            value={form.openingAmount}
+            value={form.newBalance}
             data-testid="opening-balance-form-amount"
-            onChange={(e) => setForm((prev) => ({ ...prev, openingAmount: Number(e.target.value) }))}
+            onChange={(e) => setForm((prev) => ({ ...prev, newBalance: Number(e.target.value) }))}
           />
         </label>
         <label>
-          期初日期
-          <input
-            type="date"
-            value={form.balanceDate}
-            data-testid="opening-balance-form-date"
-            onChange={(e) => setForm((prev) => ({ ...prev, balanceDate: e.target.value }))}
-          />
-        </label>
-        <label>
-          备注
+          调整原因
           <input
             type="text"
-            value={form.remark ?? ''}
-            data-testid="opening-balance-form-remark"
-            onChange={(e) => setForm((prev) => ({ ...prev, remark: e.target.value }))}
+            value={form.reason}
+            data-testid="opening-balance-form-reason"
+            onChange={(e) => setForm((prev) => ({ ...prev, reason: e.target.value }))}
           />
         </label>
         <button type="submit" data-testid="opening-balance-form-submit">
-          提交
+          提交调整
         </button>
       </form>
     </div>

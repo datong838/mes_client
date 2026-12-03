@@ -1,163 +1,89 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  createProcessRouteDraftHandler,
-  createProcessRouteDraftRepo,
-  draftKey,
-  validateCreateInput,
-  type CreateProcessRouteDraftInput,
+  ERROR_CODES,
+  PROCESS_ROUTE_API,
+  createProcessRouteHandler,
+  createProcessRouteRepo,
+  type ProcessRouteListResult,
+  type ProcessRouteRow,
   type HttpClient,
-  type ProcessRouteDraft,
-  type ProcessRouteDraftRepo,
 } from './processRouteDraft.js';
 
-function makeDraft(input: CreateProcessRouteDraftInput): ProcessRouteDraft {
+function makeRow(overrides: Partial<ProcessRouteRow> = {}): ProcessRouteRow {
   return {
-    id: `draft-${input.routeCode}`,
-    routeCode: input.routeCode,
-    routeName: input.routeName,
-    status: 'draft',
-    steps: input.steps,
-    updatedAt: '2024-01-01T00:00:00.000Z',
+    id: '86',
+    code: '86',
+    name: '磁力针',
+    alias: '',
+    order: 1,
+    category: '01',
+    costDays: 1,
+    deptGroup: '02',
+    stopped: false,
+    ...overrides,
   };
 }
 
-function makeRepo(): ProcessRouteDraftRepo {
-  const store: ProcessRouteDraft[] = [];
+function makeHttp(payload: ProcessRouteListResult): HttpClient & { get: ReturnType<typeof vi.fn> } {
   return {
-    async list() {
-      return store.slice();
-    },
-    async create(input: CreateProcessRouteDraftInput) {
-      const key = draftKey(input);
-      if (store.some((d) => draftKey(d) === key)) {
-        throw new Error('409 duplicate routeCode');
-      }
-      const created = makeDraft(input);
-      store.push(created);
-      return created;
-    },
-  } as unknown as ProcessRouteDraftRepo;
+    get: vi.fn(async () => payload),
+  } as unknown as HttpClient & { get: ReturnType<typeof vi.fn> };
 }
 
-const validInput: CreateProcessRouteDraftInput = {
-  routeCode: 'ROUTE_A01',
-  routeName: '主装配路线',
-  steps: [
-    { opNo: 'OP10', name: '下料', workCenter: 'WC01', standardMinutes: 5 },
-    { opNo: 'OP20', name: '装配', workCenter: 'WC02', standardMinutes: 12 },
-  ],
-};
-
-describe('processRouteDraft handler', () => {
-  it('正常路径：创建草稿并可在列表中查询', async () => {
-    const handler = createProcessRouteDraftHandler(makeRepo());
-    const created = await handler.create(validInput);
-    expect(created.ok).toBe(true);
-    if (created.ok) {
-      expect(created.value.routeCode).toBe('ROUTE_A01');
-      expect(created.value.steps).toHaveLength(2);
-    }
-    const list = await handler.load();
-    expect(list.ok).toBe(true);
-    if (list.ok) {
-      expect(list.value).toHaveLength(1);
-    }
+describe('processRouteRepo 正常路径', () => {
+  it('带分页参数拉清单，返回 items 与 total', async () => {
+    const http = makeHttp({ items: [makeRow()], total: 91 });
+    const repo = createProcessRouteRepo(http);
+    const result = await repo.list('');
+    expect(http.get).toHaveBeenCalledWith(PROCESS_ROUTE_API, { page: 1, pageSize: 200 });
+    expect(result.total).toBe(91);
+    expect(result.items[0]?.code).toBe('86');
   });
 
-  it('参数非法：返回 E_INVALID_INPUT 且不落库', async () => {
-    const handler = createProcessRouteDraftHandler(makeRepo());
-    const bad = await handler.create({
-      routeCode: 'bad code!',
-      routeName: '',
-      steps: [],
+  it('关键字非空时带 keyword', async () => {
+    const http = makeHttp({ items: [], total: 0 });
+    const repo = createProcessRouteRepo(http);
+    await repo.list('  磁力  ');
+    expect(http.get).toHaveBeenCalledWith(PROCESS_ROUTE_API, {
+      keyword: '磁力',
+      page: 1,
+      pageSize: 200,
     });
-    expect(bad.ok).toBe(false);
-    if (!bad.ok) {
-      expect(bad.error.code).toBe('E_INVALID_INPUT');
-    }
-    const list = await handler.load();
-    if (list.ok) {
-      expect(list.value).toHaveLength(0);
-    }
   });
 
-  it('重复提交（幂等）：同一 routeCode 返回 E_DUPLICATE_ROUTE_CODE', async () => {
-    const handler = createProcessRouteDraftHandler(makeRepo());
-    const first = await handler.create(validInput);
-    expect(first.ok).toBe(true);
-    const second = await handler.create(validInput);
-    expect(second.ok).toBe(false);
-    if (!second.ok) {
-      expect(second.error.code).toBe('E_DUPLICATE_ROUTE_CODE');
-    }
-    const list = await handler.load();
-    if (list.ok) {
-      expect(list.value).toHaveLength(1);
-    }
+  it('接口字段缺失时按空数组兜底，不抛错', async () => {
+    const http = makeHttp({ total: 0 } as ProcessRouteListResult);
+    const repo = createProcessRouteRepo(http);
+    const result = await repo.list('');
+    expect(result.items).toEqual([]);
   });
 });
 
-describe('validateCreateInput', () => {
-  it('合法入参返回 null', () => {
-    expect(validateCreateInput(validInput)).toBeNull();
+describe('processRouteHandler', () => {
+  it('正常路径：返回 ok + 清单', async () => {
+    const handler = createProcessRouteHandler(createProcessRouteRepo(makeHttp({ items: [makeRow()], total: 1 })));
+    const res = await handler.load('');
+    expect(res.ok).toBe(true);
+    if (res.ok) expect(res.value.items).toHaveLength(1);
   });
 
-  it('工序号重复返回 E_INVALID_INPUT', () => {
-    const err = validateCreateInput({
-      ...validInput,
-      steps: [
-        { opNo: 'OP10', name: 'a', workCenter: 'WC', standardMinutes: 1 },
-        { opNo: 'OP10', name: 'b', workCenter: 'WC', standardMinutes: 1 },
-      ],
-    });
-    expect(err?.code).toBe('E_INVALID_INPUT');
-  });
-
-  it('标准工时非正数返回 E_INVALID_INPUT', () => {
-    const err = validateCreateInput({
-      ...validInput,
-      steps: [{ opNo: 'OP10', name: 'a', workCenter: 'WC', standardMinutes: 0 }],
-    });
-    expect(err?.code).toBe('E_INVALID_INPUT');
-  });
-});
-
-describe('createProcessRouteDraftRepo', () => {
-  it('通过 HTTP 客户端调用真 API 路径', async () => {
-    const get = vi.fn(async () => ({ items: [makeDraft(validInput)] }));
-    const post = vi.fn(async () => makeDraft(validInput));
-    const http: HttpClient = { get, post } as unknown as HttpClient;
-    const repo = createProcessRouteDraftRepo(http, '/api/tnet/page/processRouteDraft');
-
-    const items = await repo.list();
-    expect(items).toHaveLength(1);
-    expect(get).toHaveBeenCalledWith('/api/tnet/page/processRouteDraft');
-
-    const created = await repo.create(validInput);
-    expect(created.routeCode).toBe('ROUTE_A01');
-    expect(post).toHaveBeenCalledWith('/api/tnet/page/processRouteDraft', validInput);
-  });
-
-  it('HTTP 失败时 handler 返回 E_NETWORK', async () => {
-    const http: HttpClient = {
-      async get() {
-        throw new Error('network down');
-      },
-      async post() {
-        throw new Error('network down');
-      },
-    };
-    const handler = createProcessRouteDraftHandler(
-      createProcessRouteDraftRepo(http),
-    );
-    const res = await handler.load();
+  it('HTTP 失败时返回 E_NETWORK', async () => {
+    const http = { get: vi.fn(async () => Promise.reject(new Error('HTTP 500'))) } as unknown as HttpClient;
+    const handler = createProcessRouteHandler(createProcessRouteRepo(http));
+    const res = await handler.load('');
     expect(res.ok).toBe(false);
     if (!res.ok) {
-      expect(res.error.code).toBe('E_NETWORK');
+      expect(res.error.code).toBe(ERROR_CODES.NETWORK);
+      expect(res.error.message).toContain('HTTP 500');
     }
   });
 
-  it('draftKey 归一化大小写与空白', () => {
-    expect(draftKey({ ...validInput, routeCode: ' route_a01 ' })).toBe('ROUTE_A01');
+  it('重复调用（幂等）：只读查询多次结果一致', async () => {
+    const http = makeHttp({ items: [makeRow()], total: 1 });
+    const handler = createProcessRouteHandler(createProcessRouteRepo(http));
+    const first = await handler.load('');
+    const second = await handler.load('');
+    expect(first).toEqual(second);
+    expect(http.get).toHaveBeenCalledTimes(2);
   });
 });

@@ -22,7 +22,7 @@ function makeItem(overrides: Partial<SubcontractDispatchItem> = {}): Subcontract
     productName: '法兰盘 A',
     quantity: 100,
     receivedQuantity: 0,
-    status: 'DISPATCHED',
+    status: 'dispatched',
     dispatchedAt: '2024-05-01T08:00:00Z',
     dueAt: '2024-05-20T08:00:00Z',
     ...overrides,
@@ -32,19 +32,19 @@ function makeItem(overrides: Partial<SubcontractDispatchItem> = {}): Subcontract
 function makeHttp(overrides: Partial<TypedHttpClient> = {}): TypedHttpClient {
   return {
     get: vi.fn(async () => ({ items: [], total: 0 })),
-    post: vi.fn(async () => ({ id: 'DSP-001', status: 'IN_PROGRESS', receivedQuantity: 0 })),
+    post: vi.fn(async () => ({ id: 'DSP-001', status: 'partial', receivedQuantity: 0 })),
     ...overrides,
   } as TypedHttpClient;
 }
 
 describe('validateFilter', () => {
   it('正常路径：合法入参返回规范化过滤条件', () => {
-    const result = validateFilter({ keyword: '  法兰  ', status: 'IN_PROGRESS', page: 2, pageSize: 50 });
+    const result = validateFilter({ keyword: '  法兰  ', status: 'partial', page: 2, pageSize: 50 });
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value).toEqual({
         keyword: '法兰',
-        status: 'IN_PROGRESS',
+        status: 'partial',
         page: 2,
         pageSize: 50,
       });
@@ -69,43 +69,43 @@ describe('validateFilter', () => {
   });
 
   it('重复提交：相同入参多次校验结果稳定且幂等键一致', () => {
-    const a = validateFilter({ keyword: '法兰', status: 'DISPATCHED' });
-    const b = validateFilter({ keyword: '法兰', status: 'DISPATCHED' });
+    const a = validateFilter({ keyword: '法兰', status: 'dispatched' });
+    const b = validateFilter({ keyword: '法兰', status: 'dispatched' });
     expect(a).toEqual(b);
-    expect(makeIdempotencyKey('DSP-001', 'IN_PROGRESS')).toBe(
-      makeIdempotencyKey('DSP-001', 'IN_PROGRESS'),
+    expect(makeIdempotencyKey('DSP-001', 'partial')).toBe(
+      makeIdempotencyKey('DSP-001', 'partial'),
     );
   });
 });
 
 describe('validateAdvance / canTransition', () => {
   it('正常路径：合法流转通过校验', () => {
-    const item = makeItem({ status: 'DISPATCHED' });
-    expect(canTransition('DISPATCHED', 'IN_PROGRESS')).toBe(true);
-    expect(validateAdvance(item, 'IN_PROGRESS')).toBeNull();
+    const item = makeItem({ status: 'dispatched' });
+    expect(canTransition('dispatched', 'partial')).toBe(true);
+    expect(validateAdvance(item, 'partial')).toBeNull();
 
-    const qcItem = makeItem({ status: 'QC_PENDING', receivedQuantity: 100 });
-    expect(validateAdvance(qcItem, 'COMPLETED', 100)).toBeNull();
+    const partialItem = makeItem({ status: 'partial', receivedQuantity: 100 });
+    expect(validateAdvance(partialItem, 'received', 100)).toBeNull();
   });
 
   it('参数非法：非法流转与超量收货返回 E_INVALID_TRANSITION', () => {
-    const item = makeItem({ status: 'DISPATCHED' });
-    const invalid = validateAdvance(item, 'COMPLETED');
+    const item = makeItem({ status: 'dispatched' });
+    const invalid = validateAdvance(item, 'received');
     expect(invalid?.code).toBe('E_INVALID_TRANSITION');
 
-    const qcItem = makeItem({ status: 'QC_PENDING', receivedQuantity: 10 });
-    const over = validateAdvance(qcItem, 'COMPLETED', 999);
+    const partialItem = makeItem({ status: 'partial', receivedQuantity: 10 });
+    const over = validateAdvance(partialItem, 'received', 999);
     expect(over?.code).toBe('E_INVALID_TRANSITION');
 
-    const negative = validateAdvance(qcItem, 'COMPLETED', -1);
+    const negative = validateAdvance(partialItem, 'received', -1);
     expect(negative?.code).toBe('E_INVALID_TRANSITION');
   });
 
   it('重复提交：终态不可再次流转', () => {
-    expect(canTransition('COMPLETED', 'COMPLETED')).toBe(false);
-    expect(canTransition('CANCELLED', 'IN_PROGRESS')).toBe(false);
-    const completed = makeItem({ status: 'COMPLETED', receivedQuantity: 100 });
-    expect(validateAdvance(completed, 'COMPLETED', 100)?.code).toBe('E_INVALID_TRANSITION');
+    expect(canTransition('received', 'received')).toBe(false);
+    expect(canTransition('closed', 'partial')).toBe(false);
+    const closedItem = makeItem({ status: 'closed', receivedQuantity: 100 });
+    expect(validateAdvance(closedItem, 'received', 100)?.code).toBe('E_INVALID_TRANSITION');
   });
 });
 
@@ -114,25 +114,25 @@ describe('createSubcontractJourneyRepo', () => {
     const listResponse: SubcontractDispatchListResponse = { items: [makeItem()], total: 1 };
     const advanceResponse: AdvanceDispatchResponse = {
       id: 'DSP-001',
-      status: 'IN_PROGRESS',
+      status: 'partial',
       receivedQuantity: 0,
     } as unknown as AdvanceDispatchResponse;
     const get = vi.fn(async () => listResponse);
     const post = vi.fn(async () => advanceResponse);
     const repo = createSubcontractJourneyRepo(makeHttp({ get, post } as unknown as Parameters<typeof makeHttp>[0]));
 
-    const listed = await repo.list({ keyword: '法兰', status: 'DISPATCHED', page: 1, pageSize: 20 });
+    const listed = await repo.list({ keyword: '法兰', status: 'dispatched', page: 1, pageSize: 20 });
     expect(listed.total).toBe(1);
     expect(get).toHaveBeenCalledWith('/api/tnet/subcontract/dispatch/list', {
       page: 1,
       pageSize: 20,
       keyword: '法兰',
-      status: 'DISPATCHED',
+      status: 'dispatched',
     });
 
-    const body: AdvanceDispatchRequest = { targetStatus: 'IN_PROGRESS' } as unknown as AdvanceDispatchRequest;
+    const body: AdvanceDispatchRequest = { targetStatus: 'partial' } as unknown as AdvanceDispatchRequest;
     const advanced = await repo.advance('DSP-001', body);
-    expect(advanced.status).toBe('IN_PROGRESS');
+    expect(advanced.status).toBe('partial');
     expect(post).toHaveBeenCalledWith(
       '/api/tnet/subcontract/dispatch/DSP-001/advance',
       body,
@@ -142,25 +142,25 @@ describe('createSubcontractJourneyRepo', () => {
   it('参数非法：id 含特殊字符时进行 URL 编码', async () => {
     const post = vi.fn(async () => ({
       id: 'A/B',
-      status: 'IN_PROGRESS',
+      status: 'partial',
       receivedQuantity: 0,
     }));
     const repo = createSubcontractJourneyRepo(makeHttp({ post } as unknown as Parameters<typeof makeHttp>[0]));
-    await repo.advance('A/B', { targetStatus: 'IN_PROGRESS' });
+    await repo.advance('A/B', { targetStatus: 'partial' });
     expect(post).toHaveBeenCalledWith(
       '/api/tnet/subcontract/dispatch/A%2FB/advance',
-      { targetStatus: 'IN_PROGRESS' },
+      { targetStatus: 'partial' },
     );
   });
 
   it('重复提交：相同请求重复调用产生相同调用参数（幂等键稳定）', async () => {
     const post = vi.fn(async () => ({
       id: 'DSP-001',
-      status: 'IN_PROGRESS',
+      status: 'partial',
       receivedQuantity: 0,
     }));
     const repo = createSubcontractJourneyRepo(makeHttp({ post } as unknown as Parameters<typeof makeHttp>[0]));
-    const body: AdvanceDispatchRequest = { targetStatus: 'IN_PROGRESS' };
+    const body: AdvanceDispatchRequest = { targetStatus: 'partial' };
     await repo.advance('DSP-001', body);
     await repo.advance('DSP-001', body);
     expect(post).toHaveBeenCalledTimes(2);
@@ -168,13 +168,13 @@ describe('createSubcontractJourneyRepo', () => {
     const secondCall = post.mock.calls[1] as unknown as [string, AdvanceDispatchRequest];
     expect(firstCall[0]).toBe(secondCall[0]);
     expect(firstCall[1]).toEqual(secondCall[1]);
-    expect(makeIdempotencyKey('DSP-001', 'IN_PROGRESS')).toBe('DSP-001::IN_PROGRESS');
+    expect(makeIdempotencyKey('DSP-001', 'partial')).toBe('DSP-001::partial');
   });
 });
 
 describe('展示辅助', () => {
   it('正常路径：状态标签与进度百分比正确', () => {
-    expect(statusLabel('IN_PROGRESS')).toBe('加工中');
+    expect(statusLabel('partial')).toBe('部分回厂');
     expect(progressPercent(makeItem({ quantity: 100, receivedQuantity: 40 }))).toBe(40);
   });
 

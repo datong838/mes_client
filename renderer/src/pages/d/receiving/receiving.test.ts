@@ -114,7 +114,7 @@ describe('ReceivingRepo 接真 API', () => {
     const repo = new ReceivingRepo(client);
     const list = await repo.list('NO-1');
     expect(list.total).toBe(1);
-    expect(client.get).toHaveBeenCalledWith('/api/tnet/d/page/receiving/list', { keyword: 'NO-1' });
+    expect(client.get).toHaveBeenCalledWith('/api/tnet/d/page/receiving', { keyword: 'NO-1' });
 
     const res = await repo.submit(makePayload());
     expect(res.status).toBe('received');
