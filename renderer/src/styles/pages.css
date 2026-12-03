@@ -1028,7 +1028,7 @@ header[class$='-header'] form label {
 }
 
 /* ================= 路由级错误页（单页渲染失败时兜住，不白屏） ================= */
-.app-content .route-error {
+.app-content .route-fail {
   max-width: 860px;
   padding: 22px 24px;
   background: #fff;
@@ -1037,21 +1037,21 @@ header[class$='-header'] form label {
   box-shadow: var(--shadow-card);
 }
 
-.app-content .route-error__head h1 {
+.app-content .route-fail__head h1 {
   margin: 0 0 8px;
   font-size: 24px;
   font-weight: 650;
   letter-spacing: -0.4px;
 }
 
-.app-content .route-error__head p {
+.app-content .route-fail__head p {
   margin: 0 0 14px;
   font-size: 13px;
   line-height: 1.8;
   color: var(--muted);
 }
 
-.app-content .route-error__detail {
+.app-content .route-fail__detail {
   max-height: 180px;
   margin: 0 0 16px;
   padding: 12px 14px;
@@ -1066,19 +1066,19 @@ header[class$='-header'] form label {
   white-space: pre-wrap;
 }
 
-.app-content .route-error__actions {
+.app-content .route-fail__actions {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.app-content .route-error__link {
+.app-content .route-fail__link {
   font-size: 13px;
   color: var(--blue);
   text-decoration: none;
 }
 
-.app-content .route-error__link:hover {
+.app-content .route-fail__link:hover {
   text-decoration: underline;
 }
 

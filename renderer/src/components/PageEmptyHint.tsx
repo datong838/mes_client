@@ -57,7 +57,7 @@ export function PageEmptyHint({ scope = '.app-content' }: { scope?: string }): n
     const apply = (): void => {
       const shell = root.querySelector('.router-shell');
       if (!shell) return;
-      if (shell.querySelector('.route-error') || shell.querySelector('.not-found')) {
+      if (shell.querySelector('.route-fail') || shell.querySelector('.not-found')) {
         remove();
         return;
       }

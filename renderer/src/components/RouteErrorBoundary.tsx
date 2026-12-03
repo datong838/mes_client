@@ -37,7 +37,7 @@ export class RouteErrorBoundary extends React.Component<RouteErrorBoundaryProps,
 
   componentDidCatch(error: Error): void {
     // 保留控制台可追溯（页面自身的问题仍要能被开发者看到），但不影响其它页面
-    console.error('[route-error]', error);
+    console.error('[route-fail]', error);
   }
 
   render(): React.ReactNode {
@@ -45,19 +45,19 @@ export class RouteErrorBoundary extends React.Component<RouteErrorBoundaryProps,
     if (!error) return this.props.children;
 
     return (
-      <section className="route-error" data-testid="route-error">
-        <header className="route-error__head">
+      <section className="route-fail" data-testid="route-fail">
+        <header className="route-fail__head">
           <h1>本页暂时打不开</h1>
           <p>
             页面在渲染时出错，其它页面不受影响。可先返回工作台继续办理，或把下面的错误原文交给开发定位。
           </p>
         </header>
-        <pre className="route-error__detail">{error.message || String(error)}</pre>
-        <div className="route-error__actions">
+        <pre className="route-fail__detail">{error.message || String(error)}</pre>
+        <div className="route-fail__actions">
           <button type="button" onClick={() => this.setState({ error: null })}>
             重试本页
           </button>
-          <a className="route-error__link" href="#/workbench">
+          <a className="route-fail__link" href="#/workbench">
             返回我的工作
           </a>
         </div>
