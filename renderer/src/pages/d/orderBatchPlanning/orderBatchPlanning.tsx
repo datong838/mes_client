@@ -1,3 +1,4 @@
+import { Pager, usePagedRows } from '../../../components/Pager.js';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
@@ -306,6 +307,7 @@ export function OrderBatchPlanningPage(props: OrderBatchPlanningPageProps): Reac
   const [maxBatchSize, setMaxBatchSize] = useState<number>(50);
   const [sku, setSku] = useState<string>('');
   const [plan, setPlan] = useState<BatchPlan | null>(null);
+  const paged = usePagedRows(plan ? plan.batches : [], 20);
   const [lines, setLines] = useState<OrderLine[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
@@ -401,7 +403,7 @@ export function OrderBatchPlanningPage(props: OrderBatchPlanningPageProps): Reac
           </thead>
           <tbody>
             {plan && plan.batches.length > 0 ? (
-              plan.batches.map((b) => (
+              paged.visible.map((b) => (
                 <tr key={b.batchNo} data-testid={`batch-row-${b.batchNo}`}>
                   <td>{b.batchNo}</td>
                   <td>{b.orderIds.join(', ')}</td>
@@ -418,6 +420,15 @@ export function OrderBatchPlanningPage(props: OrderBatchPlanningPageProps): Reac
             )}
           </tbody>
         </table>
+        <Pager
+          page={paged.page}
+          pages={paged.pages}
+          onChange={paged.setPage}
+          total={paged.total}
+          size={paged.size}
+          unit="批"
+          label="分批结果分页"
+        />
       </section>
     </div>
   );

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pager } from '../../../components/Pager.js';
 
 export interface EngineeringTaskRouteItem {
   id: string;
@@ -187,6 +188,7 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
   const [status, setStatus] = useState<EngineeringTaskRouteItem['status'] | ''>('');
   const [items, setItems] = useState<EngineeringTaskRouteItem[]>([]);
   const [total, setTotal] = useState<number>(0);
+  const [page, setPage] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
 
@@ -197,7 +199,7 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
       const result = await fetchEngineeringTaskRoutes(client, {
         keyword: keyword.length > 0 ? keyword : undefined,
         status: status === '' ? undefined : status,
-        page: 1,
+        page,
         pageSize: DEFAULT_PAGE_SIZE,
       });
       setItems(result.items);
@@ -213,7 +215,7 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
     } finally {
       setLoading(false);
     }
-  }, [client, keyword, status]);
+  }, [client, keyword, status, page]);
 
   useEffect(() => {
     void load();
@@ -266,7 +268,14 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
             ))}
           </select>
         </label>
-        <button type="button" onClick={() => void load()} disabled={loading}>
+        <button
+          type="button"
+          onClick={() => {
+            if (page !== 1) setPage(1);
+            else void load();
+          }}
+          disabled={loading}
+        >
           {loading ? '加载中…' : '查询'}
         </button>
       </section>
@@ -310,6 +319,14 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
             )}
           </tbody>
         </table>
+        <Pager
+          page={page}
+          pages={Math.max(1, Math.ceil(total / DEFAULT_PAGE_SIZE))}
+          onChange={setPage}
+          total={total}
+          size={DEFAULT_PAGE_SIZE}
+          label="工程任务路线分页"
+        />
         <footer className="engineering-task-route-page__footer">共 {total} 条</footer>
       </section>
     </div>

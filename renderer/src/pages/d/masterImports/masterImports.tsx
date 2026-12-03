@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pager, usePagedRows } from '../../../components/Pager.js';
 
 /**
  * D.page.masterImports —— 主数据导入批次
@@ -128,6 +129,7 @@ export function MasterImportsPage({ api }: MasterImportsPageProps): React.ReactE
   }, [reload]);
 
   const rows = useMemo<MasterImportRow[]>(() => (state.kind === 'ready' ? state.rows : []), [state]);
+  const pagedRows = usePagedRows(rows, 20);
   const summary = useMemo(() => ({
     total: rows.length,
     staged: rows.filter((r) => r.status === 'staged').length,
@@ -274,7 +276,7 @@ export function MasterImportsPage({ api }: MasterImportsPageProps): React.ReactE
             {rows.length === 0 ? (
               <tr><td colSpan={6} data-testid="empty">暂无批次</td></tr>
             ) : (
-              rows.map((r) => (
+              pagedRows.visible.map((r) => (
                 <tr key={r.id} data-testid={`row-${r.id}`}>
                   <td>{r.batchNo}</td>
                   <td>{r.masterType}</td>
@@ -287,6 +289,16 @@ export function MasterImportsPage({ api }: MasterImportsPageProps): React.ReactE
             )}
           </tbody>
         </table>
+      ) : null}
+      {state.kind === 'ready' ? (
+        <Pager
+          page={pagedRows.page}
+          pages={pagedRows.pages}
+          onChange={pagedRows.setPage}
+          total={pagedRows.total}
+          size={pagedRows.size}
+          label="导入批次分页"
+        />
       ) : null}
     </section>
   );

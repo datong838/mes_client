@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pager } from '../../../components/Pager.js';
 
 export interface PurchaseJourneyItem {
   id: string;
@@ -298,15 +299,14 @@ export function PurchaseJourneyPage(props: PurchaseJourneyPageProps): React.Reac
       </section>
 
       <footer className="purchase-journey-pager" data-testid="purchase-journey-pager">
-        <button type="button" onClick={handlePrev} disabled={page <= 1} data-testid="prev-button">
-          上一页
-        </button>
-        <span data-testid="page-indicator">
-          第 {page} / {totalPages} 页，共 {total} 条
-        </span>
-        <button type="button" onClick={handleNext} disabled={page >= totalPages} data-testid="next-button">
-          下一页
-        </button>
+        <Pager
+          page={page}
+          pages={totalPages}
+          onChange={setPage}
+          total={total}
+          size={pageSize}
+          label="采购到货跟进分页"
+        />
       </footer>
     </div>
   );

@@ -1,4 +1,5 @@
 import React from 'react';
+import { AppShell } from './components/AppShell.js';
 import { PurchaseJourneyPage, createHttpPurchaseJourneyApi } from './pages/d/purchaseJourney/purchaseJourney.js';
 import { FinanceTaskRoutePage, createHttpFinanceTaskRouteApi } from './pages/d/financeTaskRoute/financeTaskRoute.js';
 import { MasterImportsPage, createHttpMasterImportApi } from './pages/d/masterImports/masterImports.js';
@@ -361,9 +362,11 @@ export function RouterProvider({ initialPath }: RouterProviderProps): React.Reac
   const matched = resolveRoute(path);
 
   return (
-    <div className="router-shell" data-testid="router-shell" data-path={path}>
-      {matched ? matched.render() : <NotFoundRoute path={path} />}
-    </div>
+    <AppShell path={path}>
+      <div className="router-shell" data-testid="router-shell" data-path={path}>
+        {matched ? matched.render() : <NotFoundRoute path={path} />}
+      </div>
+    </AppShell>
   );
 }
 
