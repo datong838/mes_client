@@ -426,3 +426,74 @@ export function ShiftHandoffPage({ apiClient }: ShiftHandoffPageProps): React.Re
 }
 
 export default ShiftHandoffPage;
+
+/* ---------------------------------------------------------------------------
+ * 真数据版：班次交接按「班次汇总」展示
+ * 服务端 /api/tnet/shift-handoff 返回 { items: [{ id, shiftDate, recordCount, totalHours, voucherCount, status }] }
+ * 老库没有「交接明细条目」，只有按班次聚合的报工记录与工时，故按真实口径出列。
+ * ------------------------------------------------------------------------- */
+interface HandoffSummaryRow {
+  id: string;
+  shiftDate: string;
+  recordCount: number;
+  totalHours: number;
+  voucherCount: number;
+  status: string;
+}
+
+export const ShiftHandoffLivePage: React.FC = () => {
+  const [rows, setRows] = React.useState<HandoffSummaryRow[]>([]);
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState('');
+
+  React.useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    fetch('/api/tnet/shift-handoff?limit=60', { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((b: { items?: HandoffSummaryRow[] }) => alive && setRows(Array.isArray(b.items) ? b.items : []))
+      .catch((e: Error) => alive && setError(e.message))
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return (
+    <div className="h-shift-handoff">
+      <header className="h-shift-handoff__header">
+        <h1>班次交接（按班次汇总）</h1>
+        <p className="h-shift-handoff__subtitle">
+          数据口径：按班次聚合的报工记录数、工时与凭证数；老库没有逐条交接明细。
+        </p>
+      </header>
+      {error ? <div className="error-banner" role="alert">{error}</div> : null}
+      <table>
+        <thead>
+          <tr>
+            <th>班次日期</th>
+            <th>报工记录</th>
+            <th>工时(小时)</th>
+            <th>凭证数</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr><td colSpan={5}>{loading ? '加载中…' : '暂无班次数据'}</td></tr>
+          ) : (
+            rows.map((r) => (
+              <tr key={r.id}>
+                <td>{r.shiftDate}</td>
+                <td>{r.recordCount}</td>
+                <td>{r.totalHours ? r.totalHours.toFixed(2) : '—'}</td>
+                <td>{r.voucherCount}</td>
+                <td>{r.status === 'closed' ? '已交接' : r.status || '—'}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+};

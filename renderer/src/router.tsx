@@ -1,6 +1,9 @@
 import React from 'react';
 import { AppShell } from './components/AppShell.js';
 import { GENERATED_ROUTES } from './routes/generated.js';
+import { ShopMaterialUseLivePage } from './pages/h/shopMaterialUse/shopMaterialUse.js';
+import { ShiftHandoffLivePage } from './pages/h/shiftHandoff/shiftHandoff.js';
+import { ShiftTaskProgressLivePage } from './pages/h/shiftTaskProgress/shiftTaskProgress.js';
 import { PurchaseJourneyPage, createHttpPurchaseJourneyApi } from './pages/d/purchaseJourney/purchaseJourney.js';
 import { FinanceTaskRoutePage, createHttpFinanceTaskRouteApi } from './pages/d/financeTaskRoute/financeTaskRoute.js';
 import { MasterImportsPage, createHttpMasterImportApi } from './pages/d/masterImports/masterImports.js';
@@ -327,6 +330,33 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="模具台账">
         <ToolingPage api={createHttpToolingApi()} />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/more/shop-material-use',
+    title: '现场用料',
+    render: () => (
+      <PageShell title="现场用料">
+        <ShopMaterialUseLivePage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/more/shift-handoff',
+    title: '班次交接',
+    render: () => (
+      <PageShell title="班次交接">
+        <ShiftHandoffLivePage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/more/shift-task-progress',
+    title: '班次任务进度',
+    render: () => (
+      <PageShell title="班次任务进度">
+        <ShiftTaskProgressLivePage />
       </PageShell>
     ),
   },

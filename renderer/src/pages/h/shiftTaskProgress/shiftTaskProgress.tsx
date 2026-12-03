@@ -366,3 +366,71 @@ export function ShiftTaskProgressPage(props: ShiftTaskProgressPageProps): React.
 }
 
 export default ShiftTaskProgressPage;
+
+/* ---------------------------------------------------------------------------
+ * 真数据版：班次任务进度（按班次汇总）
+ * 服务端 /api/tnet/page/shiftTaskProgress 返回 { items: [{ id, shiftDate, voucherCount, totalHours, progress }] }
+ * 老库无「任务/责任人」粒度（work_operation 全 ready、无 assignee），按真实口径出列。
+ * ------------------------------------------------------------------------- */
+interface ShiftProgressRow {
+  id: string;
+  shiftDate: string;
+  voucherCount: number;
+  totalHours: number;
+  progress: number;
+}
+
+export const ShiftTaskProgressLivePage: React.FC = () => {
+  const [rows, setRows] = React.useState<ShiftProgressRow[]>([]);
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState('');
+
+  React.useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    fetch('/api/tnet/page/shiftTaskProgress?limit=60', { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((b: { items?: ShiftProgressRow[] }) => alive && setRows(Array.isArray(b.items) ? b.items : []))
+      .catch((e: Error) => alive && setError(e.message))
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return (
+    <div className="h-shift-task-progress">
+      <header className="h-shift-task-progress__header">
+        <h1>班次任务进度</h1>
+        <p className="h-shift-task-progress__subtitle">
+          数据口径：按班次统计凭证数与工时，进度为该班次已完工凭证占比；老库无任务/责任人粒度。
+        </p>
+      </header>
+      {error ? <div className="error-banner" role="alert">{error}</div> : null}
+      <table>
+        <thead>
+          <tr>
+            <th>班次日期</th>
+            <th>凭证数</th>
+            <th>工时(小时)</th>
+            <th>进度</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr><td colSpan={4}>{loading ? '加载中…' : '暂无班次进度'}</td></tr>
+          ) : (
+            rows.map((r) => (
+              <tr key={r.id}>
+                <td>{r.shiftDate}</td>
+                <td>{r.voucherCount}</td>
+                <td>{r.totalHours ? r.totalHours.toFixed(2) : '—'}</td>
+                <td>{r.progress}%</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+};

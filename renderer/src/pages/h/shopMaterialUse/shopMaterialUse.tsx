@@ -349,3 +349,110 @@ export const ShopMaterialUsePage: React.FC<ShopMaterialUsePageProps> = ({
 };
 
 export default ShopMaterialUsePage;
+
+/* ---------------------------------------------------------------------------
+ * 真数据版：现场用料按「物料级汇总」展示
+ *
+ * 口径说明（2026-12-03 对齐）：服务端 page/shopMaterialUse 返回
+ *   { items: [{ id, materialCode, usedKg, ticketCount, lastUsedAt }], total, page, pageSize }
+ * 数据源是 clckdnr（材料出库明细）按 cldm 汇总——老库没有「站点 + 日期」的用料维度，
+ * 原页面的 siteCode/useDate 是设计假设，因此这里按真实口径出列，不填假维度。
+ * ------------------------------------------------------------------------- */
+interface LiveRow {
+  id: string;
+  materialCode: string;
+  usedKg: number;
+  ticketCount: number;
+  lastUsedAt: string;
+}
+
+export const ShopMaterialUseLivePage: React.FC = () => {
+  const [rows, setRows] = React.useState<LiveRow[]>([]);
+  const [total, setTotal] = React.useState(0);
+  const [page, setPage] = React.useState(1);
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const pageSize = 20;
+
+  React.useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    setError('');
+    fetch(`/api/tnet/page/shopMaterialUse?page=${page}&pageSize=${pageSize}`, {
+      headers: { Accept: 'application/json' },
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((body: { items?: LiveRow[]; total?: number }) => {
+        if (!alive) return;
+        setRows(Array.isArray(body.items) ? body.items : []);
+        setTotal(typeof body.total === 'number' ? body.total : 0);
+      })
+      .catch((e: Error) => alive && setError(e.message))
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
+  }, [page]);
+
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+
+  return (
+    <div className="h-shop-material-use">
+      <header className="h-shop-material-use__header">
+        <h1>现场用料（按物料汇总）</h1>
+        <p className="h-shop-material-use__subtitle">
+          数据口径：材料出库明细（clckdnr）按物料汇总领用重量与出库次数；老库无站点/日期用料维度。
+        </p>
+      </header>
+
+      {error ? (
+        <div className="error-banner" role="alert">
+          {error}
+        </div>
+      ) : null}
+
+      <section className="summary-bar">
+        <span>物料数：{total}</span>
+        <span>本页：{rows.length}</span>
+      </section>
+
+      <table>
+        <thead>
+          <tr>
+            <th>物料编码</th>
+            <th>领用重量(kg)</th>
+            <th>出库次数</th>
+            <th>最近出库</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={4}>{loading ? '加载中…' : '暂无数据'}</td>
+            </tr>
+          ) : (
+            rows.map((r) => (
+              <tr key={r.id}>
+                <td>{r.materialCode}</td>
+                <td>{r.usedKg ? r.usedKg.toFixed(2) : '—'}</td>
+                <td>{r.ticketCount}</td>
+                <td>{r.lastUsedAt || '—'}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+
+      <div className="pager" role="group" aria-label="现场用料分页">
+        <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+          上一页
+        </button>
+        <span className="pager-page">第 {page} / {pages} 页</span>
+        <button type="button" className="pager-step" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+          下一页
+        </button>
+        <span className="pager-meta">共 {total} 个物料 · 每页 {pageSize} 个</span>
+      </div>
+    </div>
+  );
+};
