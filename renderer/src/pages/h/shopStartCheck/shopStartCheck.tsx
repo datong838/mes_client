@@ -1,219 +1,207 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**
- * T-H-shopStartCheck
- * API: H.page.shopStartCheck (module TNET, domain page)
+ * H.page.shopStartCheck —— 开工前基线核对
  *
- * 生产开工前核对页面。
- * 通过类型化 HTTP 客户端（T-D2-api-client）调用真实 API，不做 mock。
+ * 业务位置：车间开工前必须过的一道底线检查——设备能不能用、模具有没有在册、物料有没有被停用。
+ * 这页把三项底线做成一眼可见的结论（可开工 / 有注意项 / 不可开工）。
+ *
+ * 数据契约（服务端 review-shop.page.ts 已核实）：
+ *   GET /api/tnet/page/shopStartCheck
+ *   → items: [{ id: EQ|MOLD|MAT, name, status: pass|warn|fail, detail }]
+ *     ready: 全部 pass 才为 true
+ *     note: 三项来自 pubsbxx（设备）/ mjsyjl（模具）/ clxx（物料停用标记）的真实计数
+ *
+ * 重要口径：三项都是**全厂基线计数**，不是某张工单的准入判定。
+ * 原页面建模成「勾选 5 项（物料齐套/设备点检/安全防护/工艺文件/现场环境）并提交」，
+ * 服务端既没有这张勾选表、也没有提交 handler（只有 GET），所以不再摆一个必然失败的提交表单。
  */
 
-export interface ShopStartCheckItem {
+export type CheckStatus = 'pass' | 'warn' | 'fail';
+
+export interface StartCheckItem {
   id: string;
   name: string;
-  required: boolean;
-  checked: boolean;
-  remark?: string;
+  status: CheckStatus;
+  /** 判定依据，如「97/100 台未停用」 */
+  detail: string;
 }
 
-export interface ShopStartCheckPayload {
-  shopId: string;
-  workOrderNo: string;
-  operator: string;
-  items: ShopStartCheckItem[];
+export interface StartCheckResult {
+  items: StartCheckItem[];
+  /** 三项全 pass 才为 true */
+  ready: boolean;
+  note?: string;
 }
 
-export interface ShopStartCheckResult {
-  checkId: string;
-  passed: boolean;
-  submittedAt: string;
-  failedItems: string[];
-}
-
-export type ApiErrorCode =
-  | 'INVALID_PARAM'
-  | 'DUPLICATE_SUBMIT'
-  | 'NETWORK_ERROR'
-  | 'SERVER_ERROR';
-
-export interface ApiError {
-  code: ApiErrorCode;
-  message: string;
-}
-
-export interface HttpClient {
-  post<TReq, TRes>(path: string, body: TReq): Promise<TRes>;
+export interface ApiClient {
+  get<T>(path: string): Promise<T>;
 }
 
 export const SHOP_START_CHECK_API = '/api/tnet/page/shopStartCheck';
 
-export const DEFAULT_CHECK_ITEMS: ShopStartCheckItem[] = [
-  { id: 'material', name: '物料齐套', required: true, checked: false },
-  { id: 'equipment', name: '设备点检', required: true, checked: false },
-  { id: 'safety', name: '安全防护', required: true, checked: false },
-  { id: 'document', name: '工艺文件', required: true, checked: false },
-  { id: 'environment', name: '现场环境', required: false, checked: false },
-];
+export class StartCheckError extends Error {
+  readonly code: string;
+  constructor(code: string, message: string) {
+    super(message);
+    this.name = 'StartCheckError';
+    this.code = code;
+  }
+}
 
-/** 输入校验：返回错误码或 null。 */
-export function validatePayload(payload: ShopStartCheckPayload): ApiError | null {
-  if (!payload || typeof payload !== 'object') {
-    return { code: 'INVALID_PARAM', message: '请求体不能为空' };
+const STATUS_SET: ReadonlySet<string> = new Set(['pass', 'warn', 'fail']);
+
+export function parseStartCheck(raw: unknown): StartCheckResult {
+  const o = (raw ?? {}) as Record<string, unknown>;
+  if (!Array.isArray(o['items'])) {
+    throw new StartCheckError('E_SCHEMA', '响应缺少 items 数组');
   }
-  if (!payload.shopId || payload.shopId.trim().length === 0) {
-    return { code: 'INVALID_PARAM', message: 'shopId 不能为空' };
-  }
-  if (!payload.workOrderNo || payload.workOrderNo.trim().length === 0) {
-    return { code: 'INVALID_PARAM', message: 'workOrderNo 不能为空' };
-  }
-  if (!payload.operator || payload.operator.trim().length === 0) {
-    return { code: 'INVALID_PARAM', message: 'operator 不能为空' };
-  }
-  if (!Array.isArray(payload.items) || payload.items.length === 0) {
-    return { code: 'INVALID_PARAM', message: '核对项不能为空' };
-  }
-  const missingRequired = payload.items.filter((it) => it.required && !it.checked);
-  if (missingRequired.length > 0) {
+  const items: StartCheckItem[] = o['items'].map((it, i) => {
+    const r = (it ?? {}) as Record<string, unknown>;
+    const status = String(r['status'] ?? '');
+    if (!STATUS_SET.has(status)) {
+      throw new StartCheckError('E_SCHEMA', `items[${i}].status 非法：${status}`);
+    }
     return {
-      code: 'INVALID_PARAM',
-      message: `必检项未完成: ${missingRequired.map((it) => it.name).join(', ')}`,
+      id: String(r['id'] ?? ''),
+      name: String(r['name'] ?? ''),
+      status: status as CheckStatus,
+      detail: String(r['detail'] ?? ''),
     };
-  }
-  return null;
-}
-
-/** 幂等键：同一工单+门店+操作人视为同一次提交。 */
-export function buildIdempotencyKey(payload: ShopStartCheckPayload): string {
-  return `${payload.shopId}::${payload.workOrderNo}::${payload.operator}`;
-}
-
-export interface SubmitDeps {
-  http: HttpClient;
-  submittedKeys: Set<string>;
-}
-
-/** 业务编排：校验 -> 幂等 -> 调用真实 API。 */
-export async function submitShopStartCheck(
-  payload: ShopStartCheckPayload,
-  deps: SubmitDeps,
-): Promise<{ ok: true; data: ShopStartCheckResult } | { ok: false; error: ApiError }> {
-  const invalid = validatePayload(payload);
-  if (invalid) {
-    return { ok: false, error: invalid };
-  }
-  const key = buildIdempotencyKey(payload);
-  if (deps.submittedKeys.has(key)) {
-    return {
-      ok: false,
-      error: { code: 'DUPLICATE_SUBMIT', message: '该工单已提交过开工核对，请勿重复提交' },
-    };
-  }
-  try {
-    const data = await deps.http.post<ShopStartCheckPayload, ShopStartCheckResult>(
-      SHOP_START_CHECK_API,
-      payload,
-    );
-    deps.submittedKeys.add(key);
-    return { ok: true, data };
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    return { ok: false, error: { code: 'NETWORK_ERROR', message } };
-  }
+  });
+  return {
+    items,
+    ready: o['ready'] === true,
+    note: typeof o['note'] === 'string' ? o['note'] : undefined,
+  };
 }
 
 export interface ShopStartCheckPageProps {
-  http: HttpClient;
-  shopId: string;
-  workOrderNo: string;
-  operator: string;
-  initialItems?: ShopStartCheckItem[];
+  client?: ApiClient;
+  baseUrl?: string;
+}
+
+const STATUS_LABEL: Record<CheckStatus, string> = {
+  pass: '通过',
+  warn: '注意',
+  fail: '不通过',
+};
+
+const STATUS_COLOR: Record<CheckStatus, string> = {
+  pass: '#188038',
+  warn: '#e37400',
+  fail: '#d93025',
+};
+
+function createFetchClient(baseUrl = ''): ApiClient {
+  return {
+    async get<T>(path: string): Promise<T> {
+      const res = await fetch(`${baseUrl}${path}`, { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new StartCheckError('E_HTTP', `HTTP ${res.status}`);
+      return (await res.json()) as T;
+    },
+  };
 }
 
 export function ShopStartCheckPage(props: ShopStartCheckPageProps): React.ReactElement {
-  const { http, shopId, workOrderNo, operator } = props;
-  const [items, setItems] = useState<ShopStartCheckItem[]>(
-    props.initialItems ?? DEFAULT_CHECK_ITEMS,
+  const client = useMemo(
+    () => props.client ?? createFetchClient(props.baseUrl ?? ''),
+    [props.client, props.baseUrl],
   );
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<ApiError | null>(null);
-  const [result, setResult] = useState<ShopStartCheckResult | null>(null);
-  const submittedKeys = useMemo(() => new Set<string>(), []);
+  const [data, setData] = useState<StartCheckResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const toggle = useCallback((id: string) => {
-    setItems((prev) =>
-      prev.map((it) => (it.id === id ? { ...it, checked: !it.checked } : it)),
-    );
-  }, []);
-
-  const onSubmit = useCallback(async () => {
-    setSubmitting(true);
+  const load = useCallback(async () => {
+    setLoading(true);
     setError(null);
-    const payload: ShopStartCheckPayload = { shopId, workOrderNo, operator, items };
-    const res = await submitShopStartCheck(payload, { http, submittedKeys });
-    if (res.ok) {
-      setResult(res.data);
-    } else {
-      setError(res.error);
+    try {
+      setData(parseStartCheck(await client.get<unknown>(SHOP_START_CHECK_API)));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '加载失败');
+      setData(null);
+    } finally {
+      setLoading(false);
     }
-    setSubmitting(false);
-  }, [http, items, operator, shopId, submittedKeys, workOrderNo]);
+  }, [client]);
 
   useEffect(() => {
-    setItems(props.initialItems ?? DEFAULT_CHECK_ITEMS);
-  }, [props.initialItems]);
+    void load();
+  }, [load]);
 
-  const allRequiredDone = items.filter((it) => it.required).every((it) => it.checked);
+  const conclusion = data
+    ? data.items.some((x) => x.status === 'fail')
+      ? { text: '存在不通过项：不建议开工，先处理红项', color: STATUS_COLOR.fail }
+      : data.items.some((x) => x.status === 'warn')
+        ? { text: '基线检查有注意项：可开工，但需现场确认', color: STATUS_COLOR.warn }
+        : { text: '三项基线检查全部通过', color: STATUS_COLOR.pass }
+    : null;
 
   return (
-    <div className="shop-start-check-page" data-testid="shop-start-check-page">
-      <header className="shop-start-check-header">
-        <h1>生产开工前核对</h1>
-        <div className="meta">
-          <span>门店: {shopId}</span>
-          <span>工单: {workOrderNo}</span>
-          <span>操作人: {operator}</span>
+    <div className="start-check-page" data-testid="shop-start-check-page">
+      <header className="page-header">
+        <h1>开工前基线核对</h1>
+        <p className="page-desc">
+          开工前必须过的三项底线：设备是否在用、模具是否在册、物料是否被停用。
+          注意：这三项是<strong>全厂基线计数</strong>，不是某张工单的准入判定；工单级是否齐套请看「生产备料缺口」。
+        </p>
+        <div className="toolbar">
+          <button type="button" onClick={() => void load()} disabled={loading} data-testid="refresh">
+            {loading ? '加载中…' : '刷新'}
+          </button>
         </div>
       </header>
 
-      <ul className="check-list">
-        {items.map((it) => (
-          <li key={it.id} className={it.checked ? 'checked' : 'unchecked'}>
-            <label>
-              <input
-                type="checkbox"
-                checked={it.checked}
-                onChange={() => toggle(it.id)}
-                aria-label={it.name}
-              />
-              <span>{it.name}</span>
-              {it.required ? <em className="required">*</em> : null}
-            </label>
-          </li>
-        ))}
-      </ul>
-
       {error ? (
-        <div className="error" role="alert" data-testid="check-error">
-          [{error.code}] {error.message}
+        <div className="error-banner" role="alert" data-testid="error-banner">
+          {error}
         </div>
       ) : null}
 
-      {result ? (
-        <div className="result" data-testid="check-result">
-          核对完成：{result.passed ? '通过' : '未通过'}（单号 {result.checkId}）
-        </div>
-      ) : null}
-
-      <footer className="actions">
-        <button
-          type="button"
-          disabled={submitting || !allRequiredDone}
-          onClick={onSubmit}
-          data-testid="submit-btn"
+      {conclusion ? (
+        <p
+          className="start-check-conclusion"
+          data-testid="conclusion"
+          style={{ color: conclusion.color, fontWeight: 600, margin: '0 0 12px' }}
         >
-          {submitting ? '提交中…' : '提交核对'}
-        </button>
-      </footer>
+          {conclusion.text}
+        </p>
+      ) : null}
+
+      <table className="start-check-table" data-testid="start-check-table">
+        <thead>
+          <tr>
+            <th>检查项</th>
+            <th>结论</th>
+            <th>依据</th>
+          </tr>
+        </thead>
+        <tbody>
+          {!data || data.items.length === 0 ? (
+            <tr>
+              <td colSpan={3} data-testid="empty-row">
+                {loading ? '加载中…' : '暂无检查项'}
+              </td>
+            </tr>
+          ) : (
+            data.items.map((it) => (
+              <tr key={it.id} data-testid={`check-${it.id}`}>
+                <td>{it.name}</td>
+                <td style={{ color: STATUS_COLOR[it.status], fontWeight: 600 }}>
+                  {STATUS_LABEL[it.status]}
+                </td>
+                <td>{it.detail || '—'}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+
+      {data?.note ? (
+        <p className="page-note" data-testid="note">
+          口径：{data.note}
+        </p>
+      ) : null}
     </div>
   );
 }

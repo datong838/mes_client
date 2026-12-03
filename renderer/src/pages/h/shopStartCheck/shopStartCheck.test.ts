@@ -1,100 +1,73 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
-  DEFAULT_CHECK_ITEMS,
   SHOP_START_CHECK_API,
-  buildIdempotencyKey,
-  submitShopStartCheck,
-  validatePayload,
-  type HttpClient,
-  type ShopStartCheckItem,
-  type ShopStartCheckPayload,
-  type ShopStartCheckResult,
+  StartCheckError,
+  parseStartCheck,
+  type ApiClient,
 } from './shopStartCheck.js';
 
-function makeItems(checkedAll = true): ShopStartCheckItem[] {
-  return DEFAULT_CHECK_ITEMS.map((it) => ({ ...it, checked: checkedAll || !it.required }));
-}
-
-function makePayload(overrides: Partial<ShopStartCheckPayload> = {}): ShopStartCheckPayload {
-  return {
-    shopId: 'SHOP-001',
-    workOrderNo: 'WO-20240101-001',
-    operator: 'alice',
-    items: makeItems(true),
-    ...overrides,
-  };
-}
-
-function makeHttp(result: ShopStartCheckResult): HttpClient {
-  return {
-    post: vi.fn(async () => result),
-  } as unknown as HttpClient;
-}
-
-const OK_RESULT: ShopStartCheckResult = {
-  checkId: 'CHK-0001',
-  passed: true,
-  submittedAt: '2024-01-01T08:00:00.000Z',
-  failedItems: [],
+/** 服务端 page/shopStartCheck 的真实返回 */
+const serverPayload = {
+  items: [
+    { id: 'EQ', name: '设备可用', status: 'pass', detail: '97/100 台未停用' },
+    { id: 'MOLD', name: '模具在册', status: 'pass', detail: '6212 个模具' },
+    { id: 'MAT', name: '物料无停用', status: 'pass', detail: '0 个停用物料' },
+  ],
+  total: 3,
+  ready: true,
+  note: '三个检查项全部来自真实表计数：pubsbxx / mjsyjl / clxx',
 };
 
-describe('validatePayload', () => {
-  it('正常路径：合法 payload 返回 null', () => {
-    expect(validatePayload(makePayload())).toBeNull();
+describe('parseStartCheck', () => {
+  it('正常路径：三项都 pass 时 ready=true', () => {
+    const r = parseStartCheck(serverPayload);
+    expect(r.items).toHaveLength(3);
+    expect(r.items[0]?.detail).toBe('97/100 台未停用');
+    expect(r.ready).toBe(true);
+    expect(r.note).toContain('pubsbxx');
   });
 
-  it('参数非法：缺少 shopId 返回 INVALID_PARAM', () => {
-    const err = validatePayload(makePayload({ shopId: '  ' }));
-    expect(err).not.toBeNull();
-    expect(err?.code).toBe('INVALID_PARAM');
+  it('warn / fail 也能解析（结论由页面据此给）', () => {
+    const r = parseStartCheck({
+      items: [
+        { id: 'EQ', name: '设备可用', status: 'pass', detail: '97/100' },
+        { id: 'MAT', name: '物料无停用', status: 'warn', detail: '2 个停用物料' },
+      ],
+      ready: false,
+    });
+    expect(r.items[1]?.status).toBe('warn');
+    expect(r.ready).toBe(false);
   });
 
-  it('参数非法：必检项未完成返回 INVALID_PARAM', () => {
-    const err = validatePayload(makePayload({ items: makeItems(false) }));
-    expect(err?.code).toBe('INVALID_PARAM');
-    expect(err?.message).toContain('必检项未完成');
+  it('参数非法：缺 items 抛 E_SCHEMA', () => {
+    try {
+      parseStartCheck({ ready: true });
+      throw new Error('should not reach');
+    } catch (e) {
+      expect(e).toBeInstanceOf(StartCheckError);
+      expect((e as StartCheckError).code).toBe('E_SCHEMA');
+    }
+  });
+
+  it('参数非法：status 不在 pass/warn/fail 内抛 E_SCHEMA', () => {
+    expect(() =>
+      parseStartCheck({ items: [{ id: 'X', name: 'X', status: 'ok', detail: '' }] }),
+    ).toThrowError(StartCheckError);
   });
 });
 
-describe('submitShopStartCheck', () => {
-  it('正常路径：调用真实 API 并返回结果', async () => {
-    const http = makeHttp(OK_RESULT);
-    const submittedKeys = new Set<string>();
-    const res = await submitShopStartCheck(makePayload(), { http, submittedKeys });
-    expect(res.ok).toBe(true);
-    if (res.ok) {
-      expect(res.data.checkId).toBe('CHK-0001');
-    }
-    expect(http.post).toHaveBeenCalledWith(SHOP_START_CHECK_API, expect.any(Object));
-    expect(submittedKeys.size).toBe(1);
+describe('取数契约', () => {
+  it('请求真路径（GET，无参数）', async () => {
+    const get = vi.fn().mockResolvedValue(serverPayload);
+    const client = { get } as unknown as ApiClient;
+    const r = parseStartCheck(await client.get(SHOP_START_CHECK_API));
+    expect(r.items).toHaveLength(3);
+    expect(get).toHaveBeenCalledWith(SHOP_START_CHECK_API);
   });
 
-  it('参数非法：不调用 API 直接返回错误', async () => {
-    const http = makeHttp(OK_RESULT);
-    const submittedKeys = new Set<string>();
-    const res = await submitShopStartCheck(makePayload({ operator: '' }), {
-      http,
-      submittedKeys,
-    });
-    expect(res.ok).toBe(false);
-    if (!res.ok) {
-      expect(res.error.code).toBe('INVALID_PARAM');
-    }
-    expect(http.post).not.toHaveBeenCalled();
-  });
-
-  it('重复提交：第二次返回 DUPLICATE_SUBMIT 且不再调用 API', async () => {
-    const http = makeHttp(OK_RESULT);
-    const submittedKeys = new Set<string>();
-    const payload = makePayload();
-    const first = await submitShopStartCheck(payload, { http, submittedKeys });
-    expect(first.ok).toBe(true);
-    const second = await submitShopStartCheck(payload, { http, submittedKeys });
-    expect(second.ok).toBe(false);
-    if (!second.ok) {
-      expect(second.error.code).toBe('DUPLICATE_SUBMIT');
-    }
-    expect(http.post).toHaveBeenCalledTimes(1);
-    expect(buildIdempotencyKey(payload)).toBe('SHOP-001::WO-20240101-001::alice');
+  it('不再有提交动作：服务端只有 GET，原「勾选并提交」已移除', async () => {
+    const mod = await import('./shopStartCheck.js');
+    expect('submitShopStartCheck' in mod).toBe(false);
+    expect('DEFAULT_CHECK_ITEMS' in mod).toBe(false);
   });
 });

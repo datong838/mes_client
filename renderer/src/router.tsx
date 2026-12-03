@@ -36,6 +36,8 @@ import { OutputHistory, createHttpOutputHistoryApi } from './pages/d/outputHisto
 import { ProductionShortageReview } from './pages/w/productionShortageReview/productionShortageReview.js';
 import { TaskPreparationPage } from './pages/d/taskPreparation/taskPreparation.js';
 import { ActualObservationPage } from './pages/d/actualObservation/actualObservation.js';
+import { ProductionJourney } from './pages/d/productionJourney/productionJourney.js';
+import { ShopStartCheckPage } from './pages/h/shopStartCheck/shopStartCheck.js';
 import { InvoicingPage } from './pages/d/invoicing/invoicing.js';
 import { FundPlanPreview } from './pages/w/fundPlanPreview/fundPlanPreview.js';
 
@@ -328,6 +330,24 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="税票登记与期间审核">
         <InvoicingPage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/production/start-check',
+    title: '开工前基线核对',
+    render: () => (
+      <PageShell title="开工前基线核对">
+        <ShopStartCheckPage />
+      </PageShell>
+    ),
+  },
+  {
+    path: '/production/output-summary',
+    title: '生产产出汇总',
+    render: () => (
+      <PageShell title="生产产出汇总">
+        <ProductionJourney />
       </PageShell>
     ),
   },
