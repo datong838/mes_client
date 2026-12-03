@@ -4,65 +4,67 @@ export interface NavItem {
   path: string;
   label: string;
   group: string;
+  /** 收起态（68px）显示的两字短名；不填则取 label 前两个字 */
+  short?: string;
 }
 
 /** 侧栏导航：与路由表一一对应，按业务域分组（口径同视觉稿的工作区划分）。 */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { path: '/planning/calendar', label: '生产日历', group: '计划' },
-  { path: '/order/outcome', label: '订单交付结果', group: '计划' },
-  { path: '/order/batch-planning', label: '订单分批排产', group: '计划' },
+  { path: '/planning/calendar', short: '日历', label: '生产日历', group: '计划' },
+  { path: '/order/outcome', short: '交付', label: '订单交付结果', group: '计划' },
+  { path: '/order/batch-planning', short: '排产', label: '订单分批排产', group: '计划' },
 
   { path: '/purchase/journeys', label: '采购到货跟进', group: '采购' },
   { path: '/engineering/task-route', label: '工程任务路线', group: '工程' },
 
-  { path: '/quality/quantity-unit-review', label: '数量单位核对', group: '质量' },
+  { path: '/quality/quantity-unit-review', short: '核对', label: '数量单位核对', group: '质量' },
 
   { path: '/equipment/maintenance-journey', label: '设备保养旅程', group: '设备' },
   { path: '/equipment/task-route', label: '设备任务路线', group: '设备' },
 
   { path: '/finance/task-route', label: '资金收付任务', group: '财务' },
   { path: '/finance/review-walkthrough', label: '资金流水审批', group: '财务' },
-  { path: '/finance/payroll-calculation', label: '薪资计算', group: '财务' },
-  { path: '/finance/payroll-settlement', label: '工资结算', group: '财务' },
+  { path: '/finance/payroll-calculation', short: '算薪', label: '薪资计算', group: '财务' },
+  { path: '/finance/payroll-settlement', short: '发薪', label: '工资结算', group: '财务' },
   { path: '/finance/hedge-closing', label: '锁价平仓', group: '财务' },
-  { path: '/finance/customer-credit', label: '客户信用', group: '财务' },
-  { path: '/finance/bank-account', label: '银行账户', group: '财务' },
-  { path: '/finance/settlement-source', label: '结算来源', group: '财务' },
-  { path: '/finance/sales-fee-settlement', label: '销售费用结算', group: '财务' },
-  { path: '/finance/payroll-variance', label: '工资偏差', group: '财务' },
-  { path: '/finance/invoice-match', label: '发票匹配', group: '财务' },
+  { path: '/finance/customer-credit', short: '信用', label: '客户信用', group: '财务' },
+  { path: '/finance/bank-account', short: '账户', label: '银行账户', group: '财务' },
+  { path: '/finance/settlement-source', short: '结算', label: '结算来源', group: '财务' },
+  { path: '/finance/sales-fee-settlement', short: '销费', label: '销售费用结算', group: '财务' },
+  { path: '/finance/payroll-variance', short: '偏差', label: '工资偏差', group: '财务' },
+  { path: '/finance/invoice-match', short: '发票', label: '发票匹配', group: '财务' },
 
 
   { path: '/documents/task-route', label: '文档任务派发', group: '文档' },
   { path: '/documents/journey', label: '文档旅程', group: '文档' },
 
   { path: '/master/imports', label: '主数据导入', group: '主数据' },
-  { path: '/master/version-comparison', label: '产品版本对照', group: '主数据' },
+  { path: '/master/version-comparison', short: '对照', label: '产品版本对照', group: '主数据' },
   { path: '/system/role-browse', label: '用户与权限浏览', group: '主数据' },
   { path: '/more/mold-life', label: '模具寿命', group: '扩展' },
-  { path: '/equipment/availability', label: '设备可用性', group: '设备' },
-  { path: '/equipment/tooling', label: '模具台账', group: '设备' },
-  { path: '/equipment/tooling-lifecycle', label: '工装寿命', group: '设备' },
-  { path: '/equipment/mold-custody', label: '模具收发', group: '设备' },
-  { path: '/equipment/mold-trial', label: '试模记录', group: '设备' },
-  { path: '/equipment/mold-retirement', label: '报废评估', group: '设备' },
+  { path: '/equipment/availability', short: '可用', label: '设备可用性', group: '设备' },
+  { path: '/equipment/tooling', short: '台账', label: '模具台账', group: '设备' },
+  { path: '/equipment/tooling-lifecycle', short: '寿命', label: '工装寿命', group: '设备' },
+  { path: '/equipment/mold-custody', short: '收发', label: '模具收发', group: '设备' },
+  { path: '/equipment/mold-trial', short: '试模', label: '试模记录', group: '设备' },
+  { path: '/equipment/mold-retirement', short: '报废', label: '报废评估', group: '设备' },
 
-  { path: '/trace/order', label: '订单主线穿透', group: '计划' },
-  { path: '/pages', label: '全部页面', group: '扩展' },
+  { path: '/trace/order', short: '穿透', label: '订单主线穿透', group: '计划' },
+  { path: '/pages', short: '全部', label: '全部页面', group: '扩展' },
   { path: '/stock/inventory', label: '库存总览', group: '库存' },
   { path: '/stock/theoretical', label: '理论库存', group: '库存' },
-  { path: '/stock/material-consumption', label: '物料耗用', group: '库存' },
-  { path: '/stock/location-master', label: '库位主数据', group: '库存' },
-  { path: '/stock/subcontract-materials', label: '委外材料', group: '库存' },
-  { path: '/stock/warehouse-journey', label: '成品库存', group: '库存' },
-  { path: '/stock/warehouse-task-route', label: '仓储任务', group: '库存' },
-  { path: '/x/aux-material', label: '辅料领用', group: '库存' },
-  { path: '/more/shift-handoff', label: '班次交接', group: '车间' },
-  { path: '/more/shift-task-progress', label: '班次任务进度', group: '车间' },
-  { path: '/more/shop-material-use', label: '现场用料', group: '车间' },
+  { path: '/stock/material-consumption', short: '耗用', label: '物料耗用', group: '库存' },
+  { path: '/stock/location-master', short: '库位', label: '库位主数据', group: '库存' },
+  { path: '/stock/subcontract-materials', short: '委外', label: '委外材料', group: '库存' },
+  { path: '/stock/warehouse-journey', short: '成品', label: '成品库存', group: '库存' },
+  { path: '/stock/warehouse-task-route', short: '仓储', label: '仓储任务', group: '库存' },
+  { path: '/x/aux-material', short: '辅料', label: '辅料领用', group: '库存' },
+  { path: '/more/shift-handoff', short: '交接', label: '班次交接', group: '车间' },
+  { path: '/more/shift-task-progress', short: '班次', label: '班次任务进度', group: '车间' },
+  { path: '/more/shop-material-use', short: '用料', label: '现场用料', group: '车间' },
 
-  { path: '/more/stocktake-variance', label: '盘点差异', group: '扩展' },
-  { path: '/more/order-journey', label: '订单旅程', group: '扩展' },
+  { path: '/more/stocktake-variance', short: '盘点', label: '盘点差异', group: '扩展' },
+  { path: '/more/order-journey', short: '旅程', label: '订单旅程', group: '扩展' },
   { path: '/more/tooling', label: '模具台账', group: '扩展' },
 ];
 
@@ -107,64 +109,82 @@ export interface AppShellProps {
 export function AppShell({ path, title, children }: AppShellProps): React.ReactElement {
   const [expanded, setExpanded] = React.useState(false);
   const active = NAV_ITEMS.find((n) => n.path === path);
-  const groups = GROUP_ORDER.map((g) => [g, NAV_ITEMS.filter((n) => n.group === g)] as const)
-    .filter(([, items]) => items.length > 0);
+  const groups = GROUP_ORDER.map((g) => [g, NAV_ITEMS.filter((n) => n.group === g)] as const).filter(
+    ([, items]) => items.length > 0,
+  );
+  const short = (item: NavItem) => item.short ?? (item.label.length <= 2 ? item.label : item.label.slice(0, 2));
 
   return (
-    <div className={`app-shell${expanded ? ' nav-expanded' : ''}`} data-testid="app-shell">
-      <aside className="app-sidebar">
-        <div className="app-brand">
-          <span className="app-brand__mark">M</span>
-          <span className="app-brand__text">
-            <strong>旭德 MES</strong>
-            <small>制造执行 · 一厂</small>
+    <div className={`app-shell ${expanded ? 'nav-expanded' : 'nav-collapsed'}`} data-testid="app-shell">
+      {/* 结构照视觉稿 App.jsx：brand → nav-toggle → nav(nav-group-label + nav-item) → sidebar-bottom */}
+      <aside className="sidebar" aria-label="主导航">
+        <a className="brand" href="#/workbench" aria-label="旭德智造MES 我的工作">
+          <span className="brand-symbol" aria-hidden="true">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 21V9l6 4V9l6 4V4l3 2v15z" />
+              <path d="M3 21h18" />
+            </svg>
           </span>
-        </div>
-        <nav className="app-nav" aria-label="主导航">
-          <a
-            className={`app-nav__item${path === '/workbench' || path === '/' ? ' is-active' : ''}`}
-            href="#/workbench"
-            title="我的工作"
-          >
-            <span className="app-nav__icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-                <path d="M2 6.5L8 2l6 4.5V14H2zM6 14V9h4v5" />
-              </svg>
+          {expanded ? (
+            <span>
+              <strong>旭德智造MES</strong>
+              <small>制造协同工作空间</small>
             </span>
-            <span className="app-nav__label">我的工作</span>
-          </a>
+          ) : null}
+        </a>
+
+        <div className="nav-toggle">
+          <button
+            type="button"
+            className="icon-button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-label={expanded ? '收拢导航' : '展开导航'}
+            aria-expanded={expanded}
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <path d="M9 4v16" />
+            </svg>
+          </button>
+        </div>
+
+        <nav aria-label="业务工作区">
           {groups.map(([group, items]) => (
             <React.Fragment key={group}>
-              <div className="app-nav__group">{group}</div>
+              {expanded ? <div className="nav-group-label">{group}</div> : null}
               {items.map((item) => (
                 <a
                   key={item.path}
-                  className={`app-nav__item${item.path === path ? ' is-active' : ''}`}
                   href={`#${item.path}`}
+                  className={`nav-item${item.path === path ? ' active' : ''}`}
                   title={item.label}
+                  aria-label={item.label}
                   aria-current={item.path === path ? 'page' : undefined}
                 >
-                  <GroupIcon group={group} />
-                  <span className="app-nav__label">{item.label}</span>
+                  <svg width="23" height="23" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+                    {ICONS[group] ?? ICONS['主数据']}
+                  </svg>
+                  <span>{expanded ? item.label : short(item)}</span>
                 </a>
               ))}
             </React.Fragment>
           ))}
         </nav>
-        <div style={{ flex: 1 }} />
-        <button
-          type="button"
-          className="secondary"
-          style={{ width: '100%', fontSize: 11 }}
-          onClick={() => setExpanded((v) => !v)}
-          aria-label={expanded ? '收起导航' : '展开导航'}
-        >
-          {expanded ? '« 收起' : '»'}
-        </button>
+
+        <div className="sidebar-bottom">
+          <button type="button" className="nav-item" onClick={() => setExpanded((v) => !v)} title="显示与偏好">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+              <circle cx="12" cy="12" r="3.2" />
+              <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" />
+            </svg>
+            <span>{expanded ? '显示与偏好' : '设置'}</span>
+          </button>
+        </div>
       </aside>
-      <div className="app-main">
-        <header className="app-topbar">
-          <div className="app-crumbs">
+
+      <main className="workspace">
+        <div className="topbar">
+          <div className="breadcrumbs">
             <a href="#/workbench">我的工作</a>
             {active ? (
               <>
@@ -175,11 +195,14 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
               </>
             ) : null}
           </div>
-          <div className="app-topbar__spacer" />
-          <span className="app-topbar__meta">数据源：911 演练库 · 只读视图</span>
-        </header>
-        <main className="app-content">{children}</main>
-      </div>
+          <div className="account-area">
+            <span>数据源：911 演练库 · 只读视图</span>
+            <span className="account-divider" />
+            <span className="avatar" aria-hidden="true">旭</span>
+          </div>
+        </div>
+        <div className="app-content">{children}</div>
+      </main>
     </div>
   );
 }

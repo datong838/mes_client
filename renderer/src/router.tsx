@@ -71,8 +71,11 @@ export function normalizePath(raw: string | undefined | null): string {
 function WorkbenchRoute(): React.ReactElement {
   return (
     <section id="workbench" className="workbench" data-testid="workbench">
-      <header className="workbench__header">
-        <h1 className="workbench__title">MES Workbench</h1>
+      <header className="page-heading">
+        <div className="title-row">
+          <h1>我的工作</h1>
+        </div>
+        <p className="subtle">旭德智造 MES · 制造协同工作空间：先看数据，再进业务模块。</p>
       </header>
       <main className="workbench__body" data-testid="workbench-body">
         <SystemOverview />

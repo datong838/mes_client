@@ -2,6 +2,8 @@ import './theme/tokens.css';
 import './styles/app.css';
 import './styles/pages.css';
 import './styles/concepts.css';
+import './styles/prototype.css';
+import './styles/live.css';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';

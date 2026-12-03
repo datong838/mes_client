@@ -770,6 +770,7 @@ header[class$='-header'] form label {
 
 .sys-overview__grid {
   display: grid;
+  align-items: start;
   /* 9 张卡：宽屏一行排满，中屏 5 列、窄屏 3 列；用 auto-fit 会剩 1 张孤儿卡，很难看 */
   grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 10px;
@@ -783,11 +784,13 @@ header[class$='-header'] form label {
   .sys-overview__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-.sys-card {
+.ov-tile {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 14px 16px;
   text-decoration: none;
   background: #fff;
   border: 1px solid var(--line);
@@ -795,26 +798,29 @@ header[class$='-header'] form label {
   transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 
-.sys-card:hover {
+.ov-tile:hover {
   border-color: var(--blue-line);
   box-shadow: var(--shadow-card);
   transform: translateY(-1px);
 }
 
-.sys-card__label {
+.ov-tile__label {
   font-size: 11.5px;
+  line-height: 1.4;
   color: var(--muted);
+  white-space: nowrap;
 }
 
-.sys-card__value {
-  font-size: 19px;
+.ov-tile__value {
+  font-size: 20px;
+  line-height: 1.25;
   font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.3px;
 }
 
-.sys-card.is-loading {
+.ov-tile.is-loading {
   min-height: 62px;
   background: linear-gradient(90deg, #f4f7fc 25%, #eef3fb 37%, #f4f7fc 63%);
   background-size: 400% 100%;
@@ -827,8 +833,8 @@ header[class$='-header'] form label {
 }
 
 .sys-overview__note {
-  margin: 8px 0 0;
-  font-size: 11.5px;
+  margin: 10px 0 0;
+  font-size: 12px;
   color: var(--muted);
 }
 
