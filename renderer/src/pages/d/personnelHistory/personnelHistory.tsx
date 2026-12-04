@@ -1,4 +1,5 @@
 import React from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 export interface PersonnelHistoryRecord {
   id: string;
@@ -8,12 +9,23 @@ export interface PersonnelHistoryRecord {
   positionName: string;
   departmentName: string;
   qualificationCode: string;
-  qualificationName: string;
-  qualificationLevel: string;
-  startDate: string;
-  endDate: string | null;
-  status: 'ACTIVE' | 'EXPIRED' | 'PENDING' | 'REVOKED';
+  /**
+   * 2026-12-04 实测：后端 page/personnelHistory 返回的是**岗位调动历史**
+   * {fromDepartment, toDepartment, transDate, note}，
+   * 并没有 qualificationName / qualificationLevel / startDate / endDate / status。
+   * 下面资格类字段改为可选（若后端以后补上仍可显示），调动字段新增。
+   */
+  qualificationName?: string;
+  qualificationLevel?: string;
+  startDate?: string;
+  endDate?: string | null;
+  status?: 'ACTIVE' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   remark?: string;
+  /** 真实调动字段 */
+  fromDepartment?: string;
+  toDepartment?: string;
+  transDate?: string;
+  note?: string;
 }
 
 export interface PersonnelHistoryQuery {
@@ -154,31 +166,41 @@ function normalizeRecord(raw: unknown): PersonnelHistoryRecord {
   if (!isRecord(raw)) {
     throw new PersonnelHistoryApiError('INVALID_RESPONSE', '记录必须是对象');
   }
-  const endDateRaw = raw.endDate;
-  let endDate: string | null;
-  if (endDateRaw === undefined || endDateRaw === null) {
-    endDate = null;
-  } else {
-    endDate = asString(endDateRaw, 'endDate');
-  }
+  // 2026-12-04：真实接口是岗位调动历史，资格类字段不存在 → 只有三要素必填，其余宽松。
   const record: PersonnelHistoryRecord = {
     id: asString(raw.id, 'id'),
     employeeId: asString(raw.employeeId, 'employeeId'),
     employeeName: asString(raw.employeeName, 'employeeName'),
-    positionCode: asString(raw.positionCode, 'positionCode'),
-    positionName: asString(raw.positionName, 'positionName'),
-    departmentName: asString(raw.departmentName, 'departmentName'),
-    qualificationCode: asString(raw.qualificationCode, 'qualificationCode'),
-    qualificationName: asString(raw.qualificationName, 'qualificationName'),
-    qualificationLevel: asString(raw.qualificationLevel, 'qualificationLevel'),
-    startDate: asString(raw.startDate, 'startDate'),
-    endDate,
-    status: normalizeStatus(raw.status),
+    positionCode: asOptionalString(raw.positionCode, 'positionCode') ?? '',
+    positionName: asOptionalString(raw.positionName, 'positionName') ?? '',
+    departmentName: asOptionalString(raw.departmentName, 'departmentName') ?? '',
+    qualificationCode: asOptionalString(raw.qualificationCode, 'qualificationCode') ?? '',
   };
-  const remark = asOptionalString(raw.remark, 'remark');
-  if (remark !== undefined) {
-    record.remark = remark;
+  const qualName = asOptionalString(raw.qualificationName, 'qualificationName');
+  if (qualName !== undefined) record.qualificationName = qualName;
+  const qualLevel = asOptionalString(raw.qualificationLevel, 'qualificationLevel');
+  if (qualLevel !== undefined) record.qualificationLevel = qualLevel;
+  const startDate = asOptionalString(raw.startDate, 'startDate');
+  if (startDate !== undefined) record.startDate = startDate;
+  if (raw.endDate === undefined || raw.endDate === null) {
+    record.endDate = null;
+  } else {
+    record.endDate = asOptionalString(raw.endDate, 'endDate') ?? null;
   }
+  if (raw.status !== undefined && raw.status !== null) {
+    record.status = normalizeStatus(raw.status);
+  }
+  const remark = asOptionalString(raw.remark, 'remark');
+  if (remark !== undefined) record.remark = remark;
+  // 真实调动字段
+  const fromDepartment = asOptionalString(raw.fromDepartment, 'fromDepartment');
+  if (fromDepartment !== undefined) record.fromDepartment = fromDepartment;
+  const toDepartment = asOptionalString(raw.toDepartment, 'toDepartment');
+  if (toDepartment !== undefined) record.toDepartment = toDepartment;
+  const transDate = asOptionalString(raw.transDate, 'transDate');
+  if (transDate !== undefined) record.transDate = transDate;
+  const note = asOptionalString(raw.note, 'note');
+  if (note !== undefined) record.note = note;
   return record;
 }
 
@@ -234,7 +256,7 @@ export interface PersonnelHistoryPageProps {
   client: TypedHttpClient;
 }
 
-const STATUS_LABEL: Record<PersonnelHistoryRecord['status'], string> = {
+const STATUS_LABEL: Record<NonNullable<PersonnelHistoryRecord['status']>, string> = {
   ACTIVE: '在任',
   EXPIRED: '已过期',
   PENDING: '待生效',
@@ -296,20 +318,57 @@ export function PersonnelHistoryPageView(props: PersonnelHistoryPageProps): JSX.
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   return (
-    <div className="personnel-history-page" data-testid="personnel-history-page">
-      <header className="personnel-history-header">
-        <h1>任职与岗位资格</h1>
-      </header>
-
-      <section className="personnel-history-filters">
+    <div data-testid="personnel-history-page">
+      <ProtoPage
+        eyebrow="HR-07 / 岗位调动历史"
+        title="任职与岗位资格"
+        hint={
+          <>
+            老库记录的是岗位调动历史：谁在什么时间从哪个部门调到哪个部门。
+            这页没有「资格证书 + 有效期」这套表，要看资格准入去「岗位资格」页。
+          </>
+        }
+        tabs={[
+          { label: '任职历史（本步骤）', path: '/page/personnel-history', current: true },
+          { label: '任职资格', path: '/page/people-qualifications' },
+          { label: '岗位资格', path: '/page/employee-qualification' },
+          { label: '薪资跟进', path: '/page/people-journey' },
+        ]}
+        stepLabel={{ title: '人事链', note: '任职 → 资格 → 有效期 → 复审 → 离岗' }}
+        steps={[
+          { title: '任职登记', owner: '人事', state: 'done' },
+          { title: '资格取证', owner: '人事', state: 'done' },
+          { title: '有效期管理', owner: '人事', state: 'current' },
+          { title: '到期复审', owner: '人事 / 车间' },
+          { title: '离岗归档', owner: '人事' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '调动记录', value: `${total} 条` },
+              { label: '口径', value: '岗位调动历史', tone: 'blue' },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="任职调动历史"
+        meta={`共 ${total} 条`}
+        lead="老库记录的是**岗位调动**：谁在什么时间从哪个部门调到哪个部门。这里没有「资格证书 + 有效期」这套表，所以不出那几列——不摆假列。"
+      >
+      <div className="toolbar">
+        <label htmlFor="ph-kw">搜索</label>
         <input
+          id="ph-kw"
           type="text"
           placeholder="员工姓名 / 工号 / 岗位"
           value={keyword}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setKeyword(e.target.value)}
           data-testid="filter-keyword"
         />
+        <label htmlFor="ph-st">状态</label>
         <select
+          id="ph-st"
           value={status === undefined ? '' : status}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
             setStatus(e.target.value as PersonnelHistoryQuery['status'])
@@ -332,20 +391,21 @@ export function PersonnelHistoryPageView(props: PersonnelHistoryPageProps): JSX.
         >
           查询
         </button>
-      </section>
+      </div>
 
       {error ? (
-        <div className="personnel-history-error" role="alert" data-testid="error-banner">
-          [{error.code}] {error.message}
+        <div className="notice" role="alert" data-testid="error-banner">
+          <span>
+            [{error.code}] {error.message}
+          </span>
         </div>
       ) : null}
 
       {loading ? (
-        <div className="personnel-history-loading" data-testid="loading">
-          加载中…
-        </div>
+        <div data-testid="loading">加载中…</div>
       ) : null}
 
+      <div className="table-scroll">
       <table className="personnel-history-table" data-testid="history-table">
         <thead>
           <tr>
@@ -353,11 +413,10 @@ export function PersonnelHistoryPageView(props: PersonnelHistoryPageProps): JSX.
             <th>工号</th>
             <th>部门</th>
             <th>岗位</th>
-            <th>资格</th>
-            <th>等级</th>
-            <th>生效日期</th>
-            <th>失效日期</th>
-            <th>状态</th>
+            <th>原部门</th>
+            <th>新部门</th>
+            <th>调动日期</th>
+            <th>资格代码</th>
             <th>备注</th>
           </tr>
         </thead>
@@ -367,29 +426,28 @@ export function PersonnelHistoryPageView(props: PersonnelHistoryPageProps): JSX.
               <tr key={item.id} data-testid={`row-${item.id}`}>
                 <td>{item.employeeName}</td>
                 <td>{item.employeeId}</td>
-                <td>{item.departmentName}</td>
+                <td>{item.departmentName || '—'}</td>
                 <td>
-                  {item.positionName}（{item.positionCode}）
+                  {item.positionName || '—'}
+                  {item.positionCode ? `（${item.positionCode}）` : ''}
                 </td>
-                <td>
-                  {item.qualificationName}（{item.qualificationCode}）
-                </td>
-                <td>{item.qualificationLevel}</td>
-                <td>{item.startDate}</td>
-                <td>{item.endDate === null ? '—' : item.endDate}</td>
-                <td>{STATUS_LABEL[item.status]}</td>
-                <td>{item.remark === undefined ? '—' : item.remark}</td>
+                <td>{item.fromDepartment || '—'}</td>
+                <td>{item.toDepartment || '—'}</td>
+                <td>{item.transDate || '—'}</td>
+                <td>{item.qualificationCode || '—'}</td>
+                <td>{item.note || (item.remark === undefined ? '—' : item.remark)}</td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan={10} data-testid="empty-row">
+              <td colSpan={9} data-testid="empty-row">
                 {loading ? '加载中…' : '暂无数据'}
               </td>
             </tr>
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="personnel-history-pager">
         <span data-testid="total-count">共 {total} 条</span>
@@ -417,6 +475,17 @@ export function PersonnelHistoryPageView(props: PersonnelHistoryPageProps): JSX.
           下一页
         </button>
       </footer>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>这页是调动历史，不是资格证台账。</strong> 老库只有「从哪个部门调到哪个部门、哪天调的」，没有证书编号与有效期。要做资格准入，得看「岗位资格」页，或先补资格证表。
+        </p>
+        <p>
+          <strong>历史不能覆盖。</strong> 每次调动新增一条记录，不覆盖旧记录。要查「他当年在哪个岗」，靠的就是这些留痕。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

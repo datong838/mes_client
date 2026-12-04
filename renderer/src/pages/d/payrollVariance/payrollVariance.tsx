@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-payrollVariance
@@ -181,32 +182,67 @@ export function PayrollVariancePage(props: PayrollVariancePageProps): JSX.Elemen
   const totalVariance = state.status === 'success' ? state.data.totalVariance : 0;
 
   return (
-    <div className="payroll-variance-page" data-testid="payroll-variance-page">
-      <header className="payroll-variance-header">
-        <h1>工资草算差异核对</h1>
-      </header>
-
-      <section className="payroll-variance-filters" aria-label="筛选条件">
-        <label>
-          工资周期
-          <input
-            type="text"
-            data-testid="period-input"
-            value={period}
-            placeholder="YYYY-MM"
-            onChange={(e) => setPeriod(e.target.value)}
+    <div data-testid="payroll-variance-page">
+      <ProtoPage
+        eyebrow="HR-05 / 工资草算差异核对"
+        title="工资草算差异核对"
+        hint={
+          <>
+            比对工资草算与调整后金额的差异。差异要能说清原因——
+            「不知道为啥多了 200 块」的工资单，发下去就是隐患。
+          </>
+        }
+        tabs={[
+          { label: '差异核对（本步骤）', path: '/page/payroll-variance', current: true },
+          { label: '薪资计算', path: '/finance/payroll-calculation' },
+          { label: '工资结算', path: '/finance/payroll-settlement' },
+          { label: '薪资跟进', path: '/page/people-journey' },
+        ]}
+        stepLabel={{ title: '薪资链', note: '工时归集 → 草算 → 差异核对 → 确认 → 发薪' }}
+        steps={[
+          { title: '工时归集', owner: '车间 / 人事', state: 'done' },
+          { title: '工资草算', owner: '人事', state: 'done' },
+          { title: '差异核对', owner: '人事 / 财务', state: 'current' },
+          { title: '确认', owner: '人事 / 主管' },
+          { title: '发薪', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '记录', value: `${rows.length} 条` },
+              {
+                label: '差异合计',
+                value: `${formatCents(totalVariance)} 元`,
+                tone: totalVariance !== 0 ? 'amber' : 'green',
+              },
+            ]}
           />
-        </label>
-        <label>
-          部门
-          <input
-            type="text"
-            data-testid="department-input"
-            value={department}
-            placeholder="全部部门"
-            onChange={(e) => setDepartment(e.target.value)}
-          />
-        </label>
+        }
+      >
+      <ProtoSection
+        title="草算差异明细"
+        meta={`${rows.length} 条`}
+        lead="草算金额与调整后金额的差就是差异。每条差异都要有原因——没有原因的就是还没核清，不能直接发。"
+      >
+      <div className="toolbar">
+        <label htmlFor="pv-period">工资周期</label>
+        <input
+          id="pv-period"
+          type="text"
+          data-testid="period-input"
+          value={period}
+          placeholder="YYYY-MM"
+          onChange={(e) => setPeriod(e.target.value)}
+        />
+        <label htmlFor="pv-dept">部门</label>
+        <input
+          id="pv-dept"
+          type="text"
+          data-testid="department-input"
+          value={department}
+          placeholder="全部部门"
+          onChange={(e) => setDepartment(e.target.value)}
+        />
         <label>
           <input
             type="checkbox"
@@ -219,25 +255,26 @@ export function PayrollVariancePage(props: PayrollVariancePageProps): JSX.Elemen
         <button type="button" data-testid="refresh-button" onClick={() => void load()}>
           刷新
         </button>
-      </section>
+      </div>
 
       {state.status === 'loading' && (
-        <div className="payroll-variance-loading" data-testid="loading">
-          加载中…
-        </div>
+        <div data-testid="loading">加载中…</div>
       )}
 
       {state.status === 'error' && (
-        <div className="payroll-variance-error" data-testid="error" role="alert">
-          [{state.code}] {state.message}
+        <div className="notice" data-testid="error" role="alert">
+          <span>
+            [{state.code}] {state.message}
+          </span>
         </div>
       )}
 
       {state.status === 'success' && (
         <>
-          <div className="payroll-variance-summary" data-testid="summary">
+          <div className="subtle" data-testid="summary" style={{ marginBottom: 8 }}>
             周期 {state.data.period} · 共 {rows.length} 条 · 差异合计 {formatCents(totalVariance)} 元
           </div>
+          <div className="table-scroll">
           <table className="payroll-variance-table" data-testid="variance-table">
             <thead>
               <tr>
@@ -274,8 +311,20 @@ export function PayrollVariancePage(props: PayrollVariancePageProps): JSX.Elemen
               )}
             </tbody>
           </table>
+          </div>
         </>
       )}
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>差异必须有原因。</strong> 草算与调整后不一致，每条都要写清为什么（补贴、扣款、补发…）。没有原因的差异不能直接发薪。
+        </p>
+        <p>
+          <strong>核对在发薪之前。</strong> 这页是发薪前的最后一道：差异核清、确认后，才会进入工资发布。发出去的那一版不可变。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

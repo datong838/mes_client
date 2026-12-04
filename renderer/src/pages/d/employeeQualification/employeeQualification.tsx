@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-employeeQualification
@@ -155,11 +156,48 @@ export function EmployeeQualificationPage({ client }: EmployeeQualificationPageP
   };
 
   return (
-    <div className="employee-qualification-page" data-testid="employee-qualification-page">
-      <header className="employee-qualification-page__header">
-        <h1>员工任职与岗位资格</h1>
-      </header>
-
+    <div data-testid="employee-qualification-page">
+      <ProtoPage
+        eyebrow="HR-05 / 员工任职与岗位资格"
+        title="员工任职与岗位资格"
+        hint={
+          <>
+            按人看任职与岗位资格证书。资格有有效期——到期未续，这个人就不能再上那个岗。
+            资格到限是硬约束，不是提醒。
+          </>
+        }
+        tabs={[
+          { label: '岗位资格（本步骤）', path: '/page/employee-qualification', current: true },
+          { label: '人员任职与资格', path: '/page/people-qualifications' },
+          { label: '任职历史', path: '/page/personnel-history' },
+          { label: '人事发薪前走查', path: '/finance/people-review-walkthrough' },
+        ]}
+        stepLabel={{ title: '人事链', note: '任职登记 → 资格取证 → 到期复审 → 上岗 → 离岗' }}
+        steps={[
+          { title: '任职登记', owner: '人事', state: 'done' },
+          { title: '资格取证', owner: '人事 / 车间', state: 'current' },
+          { title: '到期复审', owner: '人事' },
+          { title: '上岗', owner: '车间' },
+          { title: '离岗', owner: '人事' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '资格记录', value: `${data?.total ?? 0} 条` },
+              {
+                label: '本页已过期',
+                value: `${(data?.items ?? []).filter((r) => r.status === 'expired').length} 条`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="员工资格清单"
+        meta={`共 ${data?.total ?? 0} 条`}
+        lead="资格名称、等级、颁发与到期日期。到期未续等于没有——排班时看的是资格是否在有效期内，不是有没有这条记录。"
+      >
       <form className="employee-qualification-page__filters" onSubmit={onSubmit}>
         <label>
           关键字
@@ -193,11 +231,12 @@ export function EmployeeQualificationPage({ client }: EmployeeQualificationPageP
       </form>
 
       {error ? (
-        <div className="employee-qualification-page__error" role="alert">
-          {error}
+        <div className="notice" role="alert">
+          <span>{error}</span>
         </div>
       ) : null}
 
+      <div className="table-scroll">
       <table className="employee-qualification-page__table">
         <thead>
           <tr>
@@ -234,6 +273,7 @@ export function EmployeeQualificationPage({ client }: EmployeeQualificationPageP
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="employee-qualification-page__pager">
         <button type="button" disabled={loading || page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -250,6 +290,17 @@ export function EmployeeQualificationPage({ client }: EmployeeQualificationPageP
           下一页
         </button>
       </footer>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>到期未续等于没有。</strong> 资格证书有有效期，过了到期日就不能再上对应岗位。排班看的是「资格是否在有效期内」，不是「有没有这条记录」。
+        </p>
+        <p>
+          <strong>等级决定能干什么。</strong> 同一资格有等级差异，等级不够不能顶高级岗。这里如实显示等级，不做「大概能用」的推断。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

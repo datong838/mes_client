@@ -12,6 +12,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /** 人员任职与资格行（对齐服务端 page/peopleQualifications 的真实字段） */
 export interface QualificationRecord {
@@ -223,17 +224,52 @@ export function PeopleQualificationsPage(props: PeopleQualificationsPageProps): 
   }, [data]);
 
   return (
-    <div className="people-qualifications-page" data-testid="people-qualifications-page">
-      <header className="page-header">
-        <h1>人员任职与资格</h1>
-        <p className="page-desc">
-          派工准入依据：部门 / 岗位 / 学历。老库没有资格证表（无证书编号与有效期），
-          学历为空的人标为「未登记」，需要补录后才能作为工序准入凭证。
-        </p>
-      </header>
-      <section className="filters">
+    <div data-testid="people-qualifications-page">
+      <ProtoPage
+        eyebrow="HR-06 / 人员任职与资格"
+        title="人员任职与资格"
+        hint={
+          <>
+            派工准入依据：部门 / 岗位 / 学历。老库没有资格证表（无证书编号与有效期），
+            学历为空的人标「未登记」——需要补录后才能作为工序准入凭证。
+          </>
+        }
+        tabs={[
+          { label: '任职资格（本步骤）', path: '/page/people-qualifications', current: true },
+          { label: '岗位资格', path: '/page/employee-qualification' },
+          { label: '任职历史', path: '/page/personnel-history' },
+          { label: '薪资跟进', path: '/page/people-journey' },
+        ]}
+        stepLabel={{ title: '人事链', note: '任职登记 → 资格登记 → 准入判定 → 派工 → 离岗' }}
+        steps={[
+          { title: '任职登记', owner: '人事', state: 'done' },
+          { title: '资格登记', owner: '人事', state: 'current' },
+          { title: '准入判定', owner: '车间 / 质量' },
+          { title: '派工', owner: '计划' },
+          { title: '离岗', owner: '人事' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '人员', value: `${data?.total ?? 0} 人` },
+              {
+                label: '本页未登记',
+                value: `${data?.missingQualification ?? 0} 人`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="任职与资格清单"
+        meta={`共 ${data?.total ?? 0} 人`}
+        lead="资格登记为「未登记」的人不能作为工序准入凭证。未登记 ≠ 不合格，是「还没资料」——要补录，不是直接判不合格。"
+      >
+      <div className="toolbar">
+        <label htmlFor="pq-kw">搜索</label>
         <input
-          aria-label="关键字"
+          id="pq-kw"
           placeholder="工号 / 姓名 / 岗位 / 学历"
           value={keyword}
           onChange={(e) => {
@@ -245,16 +281,17 @@ export function PeopleQualificationsPage(props: PeopleQualificationsPageProps): 
           {loading ? '查询中…' : '查询'}
         </button>
         {data ? (
-          <span className="filters__meta" data-testid="qualification-meta">
+          <span className="subtle" data-testid="qualification-meta">
             共 {data.total} 人 · 本页未登记 {data.missingQualification} 人
           </span>
         ) : null}
-      </section>
+      </div>
       {error ? (
-        <div className="error" role="alert">
-          {error}
+        <div className="notice" role="alert">
+          <span>{error}</span>
         </div>
       ) : null}
+      <div className="table-scroll">
       <table className="qualification-table">
         <thead>
           <tr>
@@ -287,6 +324,7 @@ export function PeopleQualificationsPage(props: PeopleQualificationsPageProps): 
           )}
         </tbody>
       </table>
+      </div>
       <footer className="pager">
         <button
           type="button"
@@ -306,6 +344,17 @@ export function PeopleQualificationsPage(props: PeopleQualificationsPageProps): 
           下一页
         </button>
       </footer>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>未登记不等于不合格。</strong> 学历为空的人标「未登记」，意思是「还没录」，不是「不合格」。要补录后再判定，不能直接拒。
+        </p>
+        <p>
+          <strong>老库没有资格证表。</strong> 这里只有学历与专业，没有证书编号与有效期。要做严格的证书准入，得先补这张表——不编「已持证」的假象。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

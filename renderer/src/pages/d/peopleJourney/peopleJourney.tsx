@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-peopleJourney
@@ -182,51 +183,90 @@ export function PeopleJourneyPage(props: PeopleJourneyPageProps): JSX.Element {
   const rows = useMemo(() => data?.items ?? [], [data]);
 
   return (
-    <div className="people-journey-page" data-testid="people-journey-page">
-      <header className="people-journey-header">
-        <h1>人员与薪资跟进</h1>
-        <div className="people-journey-filters">
-          <label>
-            部门
-            <input
-              type="text"
-              value={query.department ?? ''}
-              onChange={(e) =>
-                setQuery((q) => ({ ...q, department: e.target.value, page: 1 }))
-              }
-              placeholder="全部部门"
-            />
-          </label>
-          <label>
-            状态
-            <select
-              value={query.status ?? ''}
-              onChange={(e) =>
-                setQuery((q) => ({
-                  ...q,
-                  status: e.target.value === '' ? undefined : (e.target.value as PeopleJourneyRecord['status']),
-                  page: 1,
-                }))
-              }
-            >
-              <option value="">全部</option>
-              <option value="on_track">正常跟进</option>
-              <option value="at_risk">存在风险</option>
-              <option value="overdue">已逾期</option>
-            </select>
-          </label>
-          <button type="button" onClick={() => void load()} disabled={loading}>
-            {loading ? '加载中…' : '刷新'}
-          </button>
-        </div>
-      </header>
+    <div data-testid="people-journey-page">
+      <ProtoPage
+        eyebrow="HR-02 / 人员与薪资跟进"
+        title="人员与薪资跟进"
+        hint={
+          <>
+            按人看薪资档位、当前薪资与下次评估。薪资是敏感数据，这页只做跟进——
+            真正的发放与草算在工资计算与结算页，改了这里不改变已发布的工资单。
+          </>
+        }
+        tabs={[
+          { label: '薪资跟进（本步骤）', path: '/page/people-journey', current: true },
+          { label: '岗位资格', path: '/page/employee-qualification' },
+          { label: '薪资计算', path: '/finance/payroll-calculation' },
+          { label: '工资结算', path: '/finance/payroll-settlement' },
+        ]}
+        stepLabel={{ title: '人事链', note: '任职 → 资格 → 薪资档位 → 草算 → 发薪' }}
+        steps={[
+          { title: '任职', owner: '人事', state: 'done' },
+          { title: '资格', owner: '人事 / 车间', state: 'done' },
+          { title: '薪资跟进', owner: '人事', state: 'current' },
+          { title: '草算', owner: '人事 / 财务' },
+          { title: '发薪', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '人员', value: `${data?.total ?? 0} 人` },
+              {
+                label: '有风险',
+                value: `${rows.filter((r) => r.status === 'at_risk' || r.status === 'overdue').length} 人`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="薪资跟进清单"
+        meta={`共 ${data?.total ?? 0} 人`}
+        lead="薪资档位与当前薪资分列：档位是制度，当前是实际。有风险/逾期说明跟进没到位，与工资是否已发是两回事。"
+      >
+      <div className="toolbar">
+        <label htmlFor="pj-dept">部门</label>
+        <input
+          id="pj-dept"
+          type="text"
+          value={query.department ?? ''}
+          onChange={(e) =>
+            setQuery((q) => ({ ...q, department: e.target.value, page: 1 }))
+          }
+          placeholder="全部部门"
+        />
+        <label htmlFor="pj-st">状态</label>
+        <select
+          id="pj-st"
+          value={query.status ?? ''}
+          onChange={(e) =>
+            setQuery((q) => ({
+              ...q,
+              status: e.target.value === '' ? undefined : (e.target.value as PeopleJourneyRecord['status']),
+              page: 1,
+            }))
+          }
+        >
+          <option value="">全部</option>
+          <option value="on_track">正常跟进</option>
+          <option value="at_risk">存在风险</option>
+          <option value="overdue">已逾期</option>
+        </select>
+        <button type="button" onClick={() => void load()} disabled={loading}>
+          {loading ? '加载中…' : '刷新'}
+        </button>
+      </div>
 
       {error !== null && (
-        <div className="people-journey-error" role="alert" data-testid="people-journey-error">
-          [{error.code}] {error.message}
+        <div className="notice" role="alert" data-testid="people-journey-error">
+          <span>
+            [{error.code}] {error.message}
+          </span>
         </div>
       )}
 
+      <div className="table-scroll">
       <table className="people-journey-table">
         <thead>
           <tr>
@@ -261,10 +301,22 @@ export function PeopleJourneyPage(props: PeopleJourneyPageProps): JSX.Element {
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="people-journey-footer">
         共 {data?.total ?? 0} 条
       </footer>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>档位是制度，当前是实际。</strong> 薪资档位是岗位对应的标准区间，当前薪资是这个人的实际数。两者不一致是常态，不用它判断对错。
+        </p>
+        <p>
+          <strong>跟进状态与发薪是两回事。</strong> 「存在风险」说的是薪资评估跟进没到位，不代表工资没发。工资发没发，看工资结算页。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
