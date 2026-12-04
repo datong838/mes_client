@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.specEntry —— 物料尺寸规格录入
@@ -293,15 +294,44 @@ export function SpecEntryPage(props: SpecEntryPageProps): JSX.Element {
   const missingWeight = data.items.filter((r) => r.weight === 0).length;
 
   return (
-    <div className="spec-entry-page" data-testid="spec-entry-page">
-      <header className="page-header">
-        <h1>物料尺寸规格录入</h1>
-        <p className="page-desc">
-          规格来自物料主档 wlmz 的生产尺寸：宽 / 高 / 长 / 单支重量 / 长度公差 / 热处理。
-          报价、切割方案与装箱都读这一套数，重量为 0 会让计价算成 0，所以录入时直接拦。
-        </p>
-      </header>
-
+    <div data-testid="spec-entry-page">
+      <ProtoPage
+        eyebrow="ENG-06 / 物料尺寸规格录入"
+        title="物料尺寸规格录入"
+        hint={
+          <>
+            规格来自物料主档 wlmz 的生产尺寸：宽/高/长/单支重量/长度公差/热处理。
+            报价、切割方案与装箱都读这一套数——重量为 0 会让计价算成 0，所以录入时直接拦。
+          </>
+        }
+        tabs={[
+          { label: '尺寸规格（本步骤）', path: '/page/spec-entry', current: true },
+          { label: '产品规格', path: '/page/product-specification' },
+          { label: '工艺路线', path: '/page/process-route-draft' },
+          { label: '版本对照', path: '/master/version-comparison' },
+        ]}
+        stepLabel={{ title: '工程链', note: '设计 → 规格录入 → 校验 → 冻结 → 引用' }}
+        steps={[
+          { title: '设计定稿', owner: '工程', state: 'done' },
+          { title: '尺寸录入', owner: '工程 / 数据', state: 'current' },
+          { title: '重量校验', owner: '工程' },
+          { title: '规格冻结', owner: '工程' },
+          { title: '报价引用', owner: '销售 / 财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '物料', value: `${data.total} 条` },
+              { label: '本页缺重量', value: `${missingWeight} 条`, tone: missingWeight > 0 ? 'amber' : 'green' },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="录入规格"
+        bleed={false}
+        lead="按物料编码录入宽/高/长/单重/公差。单支重量是计价基准，为 0 保存会被拦——不然报价、切割、装箱全跟着算错。"
+      >
       <form className="spec-entry-form" onSubmit={onSubmit} data-testid="spec-form">
         <label>
           物料编码
@@ -340,11 +370,12 @@ export function SpecEntryPage(props: SpecEntryPageProps): JSX.Element {
           {submitting ? '保存中…' : '保存规格'}
         </button>
       </form>
+      </ProtoSection>
 
       {formError ? (
-        <p className="error" role="alert" data-testid="form-error">
-          {formError}
-        </p>
+        <div className="notice" role="alert" data-testid="form-error">
+          <span>{formError}</span>
+        </div>
       ) : null}
       {notice ? (
         <p className="notice" data-testid="page-notice">
@@ -352,7 +383,11 @@ export function SpecEntryPage(props: SpecEntryPageProps): JSX.Element {
         </p>
       ) : null}
 
-      <section className="spec-entry-list">
+      <ProtoSection
+        title="物料规格清单"
+        meta={`共 ${data.total} 条`}
+        lead="缺重量直接标「缺」，不填 0——0 会被当成真实重量一路算下去。这一列是数据治理的重点，不是页面装饰。"
+      >
         <div className="spec-entry-list__toolbar">
           <input
             aria-label="关键字"
@@ -372,11 +407,12 @@ export function SpecEntryPage(props: SpecEntryPageProps): JSX.Element {
         </div>
 
         {listError ? (
-          <p className="error" role="alert">
-            {listError}
-          </p>
+          <div className="notice" role="alert">
+            <span>{listError}</span>
+          </div>
         ) : null}
 
+        <div className="table-scroll">
         <table className="spec-entry-table">
           <thead>
             <tr>
@@ -400,7 +436,7 @@ export function SpecEntryPage(props: SpecEntryPageProps): JSX.Element {
             ) : (
               data.items.map((row) => (
                 <tr key={row.materialCode} data-testid={`spec-row-${row.materialCode}`}>
-                  <td>{row.materialCode || '—'}</td>
+                  <td>{(row.materialCode || '').replace(/^[:：]+/, '') || '—'}</td>
                   <td>{row.materialName || '—'}</td>
                   <td className="number">{row.width || '—'}</td>
                   <td className="number">{row.height || '—'}</td>
@@ -413,8 +449,9 @@ export function SpecEntryPage(props: SpecEntryPageProps): JSX.Element {
                 </tr>
               ))
             )}
-          </tbody>
+        </tbody>
         </table>
+        </div>
 
         <footer className="pager">
           <button
@@ -435,7 +472,17 @@ export function SpecEntryPage(props: SpecEntryPageProps): JSX.Element {
             下一页
           </button>
         </footer>
-      </section>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>重量为 0 拦在录入。</strong> 单支重量是报价、切割、装箱的计基。为 0 会让下游全部算成 0 元——所以保存时就拦，不等发现问题再补。
+        </p>
+        <p>
+          <strong>缺就标「缺」，不填 0。</strong> 清单里重量缺失标「缺」而不是 0。0 是「称过是 0」，缺是「没录」——两者含义不同，混了就没法治理数据。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

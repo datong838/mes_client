@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-configurationGovernance
@@ -325,21 +326,51 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
     issues.find((issue) => issue.field === field)?.message;
 
   return (
-    <section className="tnet-page tnet-configuration-governance" data-testid="configuration-governance-page">
-      <header className="tnet-page__header">
-        <h1>规则与验证能力管理</h1>
-        <p className="tnet-page__subtitle">
-          上半部分是老库主数据质量的真实违规统计（每条都能用 SQL 复核）；下半部分是新建的治理规则表
-          （老库没有规则表，规则需自建，当前服务端只提供查询与新建）。
-        </p>
-      </header>
-
+    <section data-testid="configuration-governance-page">
+      <ProtoPage
+        eyebrow="SYS-05 / 规则与验证能力管理"
+        title="规则与验证能力管理"
+        hint={
+          <>
+            上半部分是老库主数据质量的真实违规统计（每条都能用 SQL 复核）；下半部分是新建的治理规则表
+            （老库没有规则表，规则需自建，当前服务端只提供查询与新建）。
+          </>
+        }
+        tabs={[
+          { label: '治理规则（本步骤）', path: '/page/configuration-governance', current: true },
+          { label: '规则草稿', path: '/page/rule-drafts' },
+          { label: '规则对照', path: '/page/rule-comparison' },
+          { label: '全部页面', path: '/pages' },
+        ]}
+        stepLabel={{ title: '规则链', note: '检查违规 → 建规则 → 对照 → 生效 → 复核' }}
+        steps={[
+          { title: '违规检查', owner: '数据治理', state: 'current' },
+          { title: '新建规则', owner: '数据治理' },
+          { title: '前后对照', owner: '主管' },
+          { title: '规则生效', owner: '数据治理' },
+          { title: '复核', owner: '数据治理 / 质量' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '检查项', value: `${checks.length} 项` },
+              {
+                label: '违规行数',
+                value: checks.reduce((s, c) => s + (c.violations ?? 0), 0).toLocaleString('zh-CN'),
+                tone: 'amber',
+              },
+              { label: '治理规则', value: `${total} 条` },
+            ]}
+          />
+        }
+      >
       {checks.length > 0 ? (
-        <section className="tnet-governance__checks" data-testid="governance-checks">
-          <h2>主数据检查项</h2>
-          <p className="tnet-governance__checks-note">
-            违规数在每次查询时按当前库实时统计；{checksNote || '判定规则见下表'}。
-          </p>
+        <ProtoSection
+          title="主数据检查项"
+          meta={`${checks.length} 项`}
+          lead={`违规数在每次查询时按当前库实时统计；${checksNote || '判定规则见下表'}。每条都能用 SQL 复核，不是拍脑袋的评分。`}
+        >
+          <div className="table-scroll">
           <table className="tnet-governance__checks-table">
             <thead>
               <tr>
@@ -366,7 +397,8 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
               ))}
             </tbody>
           </table>
-        </section>
+          </div>
+        </ProtoSection>
       ) : null}
 
       <form
@@ -467,6 +499,11 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
         </div>
       ) : null}
 
+      <ProtoSection
+        title="治理规则表"
+        meta={`共 ${total} 条`}
+        lead={`新建的治理规则（老库本来没有这张表，规则需自建）。当前服务端只提供查询与新建${items.length === 0 && loadState === 'ready' ? '，还没有登记规则' : ''}。`}
+      >
       <div className="tnet-governance__summary" data-testid="governance-summary">
         共 {total} 条治理规则
         {loadState === 'loading' ? '（加载中…）' : ''}
@@ -476,6 +513,7 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
           : ''}
       </div>
 
+      <div className="table-scroll">
       <table className="tnet-table" data-testid="governance-table">
         <thead>
           <tr>
@@ -519,6 +557,18 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
           )}
         </tbody>
       </table>
+      </div>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>违规数可以 SQL 复核。</strong> 检查项的违规行数是按当前库实时统计的，每条都有明确的判定规则。它不是评分，是能拉出来对账的事实。
+        </p>
+        <p>
+          <strong>规则表是新建的，不是老库的。</strong> 老库没有「治理规则」这张表，这里的规则是自建实体。当前只有查询与新建，没有更复杂的写通道——不摆做不到的按钮。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </section>
   );
 }

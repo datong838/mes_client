@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-ruleDrafts — 企业规则草稿页面
@@ -277,20 +278,54 @@ export function RuleDraftsPage(props: RuleDraftsPageProps): React.ReactElement {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <div className="tnet-page tnet-rule-drafts" data-testid="rule-drafts-page">
-      <header className="tnet-page__header">
-        <h1>企业规则草稿</h1>
-        <span className="tnet-page__count" data-testid="rule-drafts-total">
-          共 {total} 条
-        </span>
-      </header>
-
+    <div data-testid="rule-drafts-page">
+      <ProtoPage
+        eyebrow="SYS-04 / 企业规则草稿"
+        title="企业规则草稿"
+        hint={
+          <>
+            规则的草稿层：规则键、标题、表达式。草稿不是生效规则——
+            保存只是留个底，要经过对照、审核、生效，才会真的影响计算。
+          </>
+        }
+        tabs={[
+          { label: '规则草稿（本步骤）', path: '/page/rule-drafts', current: true },
+          { label: '规则对照', path: '/page/rule-comparison' },
+          { label: '规则与验证能力', path: '/page/configuration-governance' },
+          { label: '全部页面', path: '/pages' },
+        ]}
+        stepLabel={{ title: '规则链', note: '草稿 → 对照 → 审核 → 生效 → 验证' }}
+        steps={[
+          { title: '规则草稿', owner: '配置岗', state: 'current' },
+          { title: '前后对照', owner: '主管 / 审核' },
+          { title: '审核', owner: '主管' },
+          { title: '生效', owner: '配置岗' },
+          { title: '能力验证', owner: '质量 / IT' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '草稿', value: `${total} 条` },
+              {
+                label: '已提交',
+                value: `${items.filter((i) => i.status !== 'draft').length} 条`,
+                tone: 'blue',
+              },
+            ]}
+          />
+        }
+      >
       {error ? (
-        <div className="tnet-alert tnet-alert--error" role="alert" data-testid="rule-drafts-error">
-          {error}
+        <div className="notice" role="alert" data-testid="rule-drafts-error">
+          <span>{error}</span>
         </div>
       ) : null}
 
+      <ProtoSection
+        title="新建规则草稿"
+        bleed={false}
+        lead="规则键是唯一标识（如 order.amount.limit），表达式决定判定。草稿保存后不生效——真正生效要在对照页审核通过。"
+      >
       <section className="tnet-rule-drafts__form" aria-label="新建规则草稿">
         <label>
           规则键
@@ -328,7 +363,10 @@ export function RuleDraftsPage(props: RuleDraftsPageProps): React.ReactElement {
           {submitting ? '提交中…' : '保存草稿'}
         </button>
       </section>
+      </ProtoSection>
 
+      <ProtoSection title="草稿清单" meta={`共 ${total} 条`} lead="按规则键看草稿、状态与版本。同一规则键的多个版本并存时，只有「已生效」的那一版影响计算。">
+      <div className="table-scroll">
       <table className="tnet-table" data-testid="rule-drafts-table">
         <thead>
           <tr>
@@ -365,6 +403,8 @@ export function RuleDraftsPage(props: RuleDraftsPageProps): React.ReactElement {
           )}
         </tbody>
       </table>
+      </div>
+      </ProtoSection>
 
       <footer className="tnet-pager">
         <button
@@ -387,6 +427,16 @@ export function RuleDraftsPage(props: RuleDraftsPageProps): React.ReactElement {
           下一页
         </button>
       </footer>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>草稿不生效。</strong> 保存草稿只是留底，不影响任何计算。要生效必须走对照与审核，别把「存了」当成「改了」。
+        </p>
+        <p>
+          <strong>同键多版本只有一版生效。</strong> 同一规则键可能有多个草稿版本；只有状态为「已生效」的那一版参与判定。看版本号不能判断哪版在跑。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

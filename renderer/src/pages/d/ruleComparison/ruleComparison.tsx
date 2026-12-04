@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.ruleComparison —— 规则调整对照页面
@@ -178,44 +179,84 @@ export function RuleComparisonPage({ client }: RuleComparisonPageProps): React.R
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   return (
-    <div className="rule-comparison-page" data-testid="rule-comparison-page">
-      <header className="rule-comparison-header">
-        <h1>规则调整对照</h1>
-        <div className="rule-comparison-filters">
-          <input
-            aria-label="关键字"
-            placeholder="规则名称 / 规则ID"
-            value={keyword}
-            onChange={(e) => {
-              setKeyword(e.target.value);
-              setPage(1);
-            }}
+    <div data-testid="rule-comparison-page">
+      <ProtoPage
+        eyebrow="SYS-03 / 规则调整对照"
+        title="规则调整对照"
+        hint={
+          <>
+            规则的调整前后对照：同一规则改了哪个值、谁改的、什么状态。
+            调整前与调整后必须并排留——只留新值，事后没人说得清「原来是怎么算的」。
+          </>
+        }
+        tabs={[
+          { label: '规则对照（本步骤）', path: '/page/rule-comparison', current: true },
+          { label: '规则草稿', path: '/page/rule-drafts' },
+          { label: '规则与验证能力', path: '/page/configuration-governance' },
+          { label: '全部页面', path: '/pages' },
+        ]}
+        stepLabel={{ title: '规则链', note: '规则草稿 → 调整 → 对照 → 生效 → 验证' }}
+        steps={[
+          { title: '规则草稿', owner: '配置岗', state: 'done' },
+          { title: '调整申请', owner: '配置岗', state: 'done' },
+          { title: '前后对照', owner: '主管 / 审核', state: 'current' },
+          { title: '生效', owner: '配置岗' },
+          { title: '能力验证', owner: '质量 / IT' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '规则', value: `${data?.total ?? 0} 条` },
+              {
+                label: '待生效',
+                value: `${(data?.items ?? []).filter((i) => i.status === 'pending').length} 条`,
+                tone: 'amber',
+              },
+            ]}
           />
-          <select
-            aria-label="状态"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as RuleComparisonQuery['status']);
-              setPage(1);
-            }}
-          >
-            <option value="all">全部</option>
-            <option value="pending">待生效</option>
-            <option value="applied">已生效</option>
-            <option value="rejected">已驳回</option>
-          </select>
-          <button type="button" onClick={() => void load()} disabled={loading}>
-            {loading ? '加载中…' : '刷新'}
-          </button>
-        </div>
-      </header>
+        }
+      >
+      <div className="toolbar">
+        <label htmlFor="rc-kw">搜索</label>
+        <input
+          id="rc-kw"
+          placeholder="规则名称 / 规则ID"
+          value={keyword}
+          onChange={(e) => {
+            setKeyword(e.target.value);
+            setPage(1);
+          }}
+        />
+        <label htmlFor="rc-st">状态</label>
+        <select
+          id="rc-st"
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value as RuleComparisonQuery['status']);
+            setPage(1);
+          }}
+        >
+          <option value="all">全部</option>
+          <option value="pending">待生效</option>
+          <option value="applied">已生效</option>
+          <option value="rejected">已驳回</option>
+        </select>
+        <button type="button" onClick={() => void load()} disabled={loading}>
+          {loading ? '加载中…' : '刷新'}
+        </button>
+      </div>
 
       {error ? (
-        <div className="rule-comparison-error" role="alert" data-testid="rule-comparison-error">
-          {error}
+        <div className="notice" role="alert" data-testid="rule-comparison-error">
+          <span>{error}</span>
         </div>
       ) : null}
 
+      <ProtoSection
+        title="规则与调整对照"
+        meta={`共 ${data?.total ?? 0} 条`}
+        lead="左侧选规则，右侧看调整前后。调整前与调整后并排——这是「改了什么」的唯一证据；待生效的调整还没影响计算。"
+      >
       <div className="rule-comparison-body">
         <aside className="rule-comparison-list" data-testid="rule-comparison-list">
           {data && data.items.length === 0 ? <p>暂无数据</p> : null}
@@ -278,6 +319,7 @@ export function RuleComparisonPage({ client }: RuleComparisonPageProps): React.R
           )}
         </section>
       </div>
+      </ProtoSection>
 
       <footer className="rule-comparison-pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -294,6 +336,16 @@ export function RuleComparisonPage({ client }: RuleComparisonPageProps): React.R
           下一页
         </button>
       </footer>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>调整前必须留。</strong> 每条对照都要有调整前与调整后两个值。只留新值，事后没人说得清原来怎么算的，也没法回滚。
+        </p>
+        <p>
+          <strong>待生效不影响当前计算。</strong> 状态是「待生效」的调整还没进计算。把它当成已生效，口径就会算错。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
