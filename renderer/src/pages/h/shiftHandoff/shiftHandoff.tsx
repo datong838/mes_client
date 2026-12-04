@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 export interface ShiftHandoffItem {
   id: string;
@@ -481,15 +482,56 @@ export const ShiftHandoffLivePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="h-shift-handoff">
-      <header className="h-shift-handoff__header">
-        <h1>班次交接（按班次汇总）</h1>
-        <p className="h-shift-handoff__subtitle">
-          数据口径：按班次聚合的报工记录数、工时与凭证数；老库没有逐条交接明细。
-        </p>
-      </header>
-      {error ? <div className="error-banner" role="alert">{error}</div> : null}
-      <table>
+    <div>
+      <ProtoPage
+        eyebrow="PROD-08 / 班次交接与现场观察"
+        title="班次交接"
+        hint={
+          <>
+            按班次聚合的报工记录、工时与凭证。交班要交代清楚设备到底占没占——
+            排程假设机器是空的，现场观察负责证明它到底空不空。
+          </>
+        }
+        tabs={[
+          { label: '班次交接（本步骤）', path: '/more/shift-handoff', current: true },
+          { label: '班组产出与工时', path: '/more/shift-task-progress' },
+          { label: '现场观察', path: '/production/actual-observation' },
+          { label: '生产日报', path: '/production/output-history' },
+        ]}
+        stepLabel={{ title: '生产链', note: '排程 → 开工 → 报工 → 观察 → 交班' }}
+        steps={[
+          { title: '排程与开工', owner: '计划 / 车间', state: 'done' },
+          { title: '现场执行', owner: '操作工', state: 'done' },
+          { title: '实际报工', owner: '操作工', state: 'done' },
+          { title: '现场观察', owner: '班组长', state: 'current' },
+          { title: '交班接力', owner: '交接双方' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '班次', value: `${rows.length} 班` },
+              { label: '数据口径', value: '按班次聚合报工' },
+              {
+                label: '逐条明细',
+                value: '来源缺失',
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+        {error ? (
+          <div className="notice" role="alert">
+            <span>{error}</span>
+          </div>
+        ) : null}
+        <ProtoSection
+          title="班次交接汇总"
+          meta={`${rows.length} 班`}
+          lead="按班次看报工记录数、工时与凭证——这是交接的数字底账。真实的交班还要交代设备占用与未完事项：上一班没说完，下一班就会以为机器是空的。"
+        >
+          <div className="table-scroll">
+          <table>
         <thead>
           <tr>
             <th>班次日期</th>
@@ -514,7 +556,22 @@ export const ShiftHandoffLivePage: React.FC = () => {
             ))
           )}
         </tbody>
-      </table>
+          </table>
+          </div>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+          <p>
+            <strong>设备占用交班前必须说清。</strong> 这台机还挂着上一单，不说，下一班以为机器是空的——排程的假设和现场的事实就对不上。
+          </p>
+          <p>
+            <strong>事实与判断分开记。</strong> 几点、什么现象、影响哪张单是事实；「轴承坏了」是判断，可以写，但要和观察分开。看不清的记「未知」，不猜。
+          </p>
+          <p>
+            <strong>交班的产出是下一班能接着干。</strong> 每一条交班事项都要有责任人和下一步，不是记完就算。逐条明细老库没有对应表，标「来源缺失」，不填 0。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 };

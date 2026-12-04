@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * H.page.shopMaterialPickDraft —— 现场领料草稿页面
@@ -374,35 +375,50 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
   const oursCount = ledger?.items.filter((r) => r.kind === 'ours').length ?? 0;
 
   return (
-    <div className="page-shop-material-pick-draft" data-testid="shop-material-pick-draft-page">
-      <header>
-        <h1>现场领料与材料出库</h1>
-        <p className="subtle">
-          车间领料的执行台账：本系统提交的领料草稿在前，老库材料出库单按单号聚合在后（领用人取 clckdnr.lyrdm 映射姓名，工序取 hygxdm）。下方可直接提交新的领料草稿。
-        </p>
-      </header>
-
-      <div className="status-line">
-        <span>
-          <i className="dot blue" />
-          领料单 {ledger?.total ?? 0} 张
-        </span>
-        <span>
-          <i className="dot" />
-          本页明细 {totalLines} 行
-        </span>
-        <span>
-          <i className="dot green" />
-          本页出库 {totalKg.toFixed(2)} kg
-        </span>
-        <span>
-          <i className={oursCount > 0 ? 'dot green' : 'dot amber'} />
-          本系统草稿 {oursCount} 张
-        </span>
-      </div>
-
-      <section>
-        <h2>领料单台账</h2>
+    <div data-testid="shop-material-pick-draft-page">
+      <ProtoPage
+        eyebrow="WH-03 / 领料出库与余料退库"
+        title="现场领料与材料出库"
+        hint={
+          <>
+            车间领料的执行台账：本系统草稿在前，老库出库单按单号聚合在后。领料单号要能反查原单——
+            余料退库退回哪张单，就改哪张单的实际耗用。
+          </>
+        }
+        tabs={[
+          { label: '领料出库（本步骤）', path: '/more/shop-material-pick', current: true },
+          { label: '现场用料', path: '/more/shop-material-use' },
+          { label: '材料入库', path: '/stock/receipts' },
+          { label: '收发平衡', path: '/stock/flow-balance' },
+        ]}
+        stepLabel={{ title: '库存链', note: '收 → 存 → 领 → 退 → 发；退料是把成本搬回去' }}
+        steps={[
+          { title: '收货暂收', owner: '收货岗', state: 'done' },
+          { title: '库存分状态', owner: '仓库', state: 'done' },
+          { title: '领料出库', owner: '车间 / 仓库', state: 'current' },
+          { title: '余料退库', owner: '车间 → 质量 / 仓库' },
+          { title: '发货出库', owner: '发运岗' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '领料单', value: `${ledger?.total ?? 0} 张` },
+              { label: '本页明细', value: `${totalLines} 行` },
+              { label: '本页出库', value: `${totalKg.toFixed(2)} kg` },
+              {
+                label: '本系统草稿',
+                value: `${oursCount} 张`,
+                tone: oursCount > 0 ? 'plain' : 'amber',
+              },
+            ]}
+          />
+        }
+      >
+        <ProtoSection
+          title="领料单台账"
+          meta={`共 ${ledger?.total ?? 0} 张 · 本页明细 ${totalLines} 行`}
+          lead="按领料单号聚合：本系统草稿在前，老库出库单在后（领用人取 clckdnr.lyrdm 映射姓名、工序取 hygxdm）。批次决定追溯——出了问题要能回到哪一炉、哪一车。"
+        >
         {ledgerError && (
           <div className="notice" role="alert">
             台账读取失败：{ledgerError}
@@ -467,13 +483,18 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
           </span>
         </div>
         {ledger?.note && <p className="subtle">{ledger.note}</p>}
-      </section>
+        </ProtoSection>
 
-      <section>
-        <h2>新建领料草稿</h2>
-        <p className="subtle">
-          草稿号 <code>{draftId}</code>。提交前服务端会校验物料是否存在于材料主数据（pubclxx），不存在会被拒。
-        </p>
+        <ProtoSection
+          title="新建领料草稿"
+          bleed={false}
+          lead={
+            <>
+              草稿号 <code>{draftId}</code>。提交前服务端会校验物料是否存在于材料主数据（pubclxx），不存在会被拒。
+              领料是计划内的用料出库，草稿提交后才成为正式领料依据。
+            </>
+          }
+        >
 
         <div className="toolbar">
           <label htmlFor="pick-work-order">工单号</label>
@@ -572,7 +593,20 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
             {error}
           </p>
         ) : null}
-      </section>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+          <p>
+            <strong>领料要能反查原单。</strong> 余料退回来记三件事：从哪张单退的、退多少、状态如何（可用 / 待检 / 报废）。退料不是把料搬回去，是把成本搬回去——不记，那张单的成本就虚高。
+          </p>
+          <p>
+            <strong>批次决定追溯。</strong> 一支料一个批次，出了问题要能回到哪一炉、哪一车；单号聚合在前，明细按批次在后。
+          </p>
+          <p>
+            <strong>领料是计划内出库。</strong> 本系统草稿在前、老库出库单在后，两边都按单号聚合在一起看，不混算口径。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

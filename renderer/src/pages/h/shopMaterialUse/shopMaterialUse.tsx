@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * H.page.shopMaterialUse —— 现场用料来源查看
@@ -397,26 +398,57 @@ export const ShopMaterialUseLivePage: React.FC = () => {
   const pages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <div className="h-shop-material-use">
-      <header className="h-shop-material-use__header">
-        <h1>现场用料（按物料汇总）</h1>
-        <p className="h-shop-material-use__subtitle">
-          数据口径：材料出库明细（clckdnr）按物料汇总领用重量与出库次数；老库无站点/日期用料维度。
-        </p>
-      </header>
+    <div>
+      <ProtoPage
+        eyebrow="WH-02 / 现场用料与批次追溯"
+        title="现场用料"
+        hint={
+          <>
+            材料出库明细（clckdnr）按物料汇总：领用重量与出库次数共 {total} 个物料。
+            用料看的是「实际领走多少」——一支料一个批次，批次决定追溯。
+          </>
+        }
+        tabs={[
+          { label: '现场用料（本步骤）', path: '/more/shop-material-use', current: true },
+          { label: '现场领料', path: '/more/shop-material-pick' },
+          { label: '物料收发统计', path: '/stock/material-flow' },
+          { label: '收发平衡', path: '/stock/flow-balance' },
+        ]}
+        stepLabel={{ title: '库存链', note: '收 → 存 → 领 → 用料 → 退；用料记实际领走' }}
+        steps={[
+          { title: '收货暂收', owner: '收货岗', state: 'done' },
+          { title: '库存分状态', owner: '仓库', state: 'done' },
+          { title: '领料出库', owner: '车间 / 仓库', state: 'done' },
+          { title: '现场用料', owner: '车间', state: 'current' },
+          { title: '余料退库', owner: '车间 → 质量 / 仓库' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '物料数', value: `${total} 个` },
+              { label: '本页', value: `${rows.length} 个` },
+              {
+                label: '数据口径',
+                value: 'clckdnr 按物料汇总',
+                tone: 'plain',
+              },
+            ]}
+          />
+        }
+      >
+        {error ? (
+          <div className="notice" role="alert">
+            <span>{error}</span>
+          </div>
+        ) : null}
 
-      {error ? (
-        <div className="error-banner" role="alert">
-          {error}
-        </div>
-      ) : null}
-
-      <section className="summary-bar">
-        <span>物料数：{total}</span>
-        <span>本页：{rows.length}</span>
-      </section>
-
-      <table>
+        <ProtoSection
+          title="用料汇总"
+          meta={`共 ${total} 个物料`}
+          lead="按物料编码汇总领用重量（kg）与出库次数。同一物料的实物、可用、占用、待检是四个量——这里记的是「实际领走」，看库存能不能再领要看「可用」，不是总数。"
+        >
+          <div className="table-scroll">
+          <table>
         <thead>
           <tr>
             <th>物料编码</th>
@@ -441,9 +473,23 @@ export const ShopMaterialUseLivePage: React.FC = () => {
             ))
           )}
         </tbody>
-      </table>
+          </table>
+          </div>
+        </ProtoSection>
 
-      <div className="pager" role="group" aria-label="现场用料分页">
+        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+          <p>
+            <strong>一支料一个批次。</strong> 批次决定追溯——用料记录要能回到哪一炉、哪一车，出了问题才查得清。本页先按物料汇总看总量，明细沿用出库单的批次。
+          </p>
+          <p>
+            <strong>实物 ≠ 可用。</strong> 实物 100 吨可能 30 吨被预约、10 吨待检，真正能动的是 60 吨。仓库说有货、计划说没料经常同时成立——说的是不同的量。
+          </p>
+          <p>
+            <strong>不填假维度。</strong> 老库没有「站点 + 日期」的用料维度，这里不摆出来；数据来自 clckdnr 按物料汇总，来源写清楚，不编一个看起来像真的筛选框。
+          </p>
+        </ProtoSection>
+
+        <div className="pager" role="group" aria-label="现场用料分页">
         <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
           上一页
         </button>
@@ -453,6 +499,7 @@ export const ShopMaterialUseLivePage: React.FC = () => {
         </button>
         <span className="pager-meta">共 {total} 个物料 · 每页 {pageSize} 个</span>
       </div>
+      </ProtoPage>
     </div>
   );
 };

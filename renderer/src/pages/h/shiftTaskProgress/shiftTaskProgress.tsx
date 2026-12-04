@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * H.page.shiftTaskProgress —— 班组产出与工时（按工作日）
@@ -155,34 +156,68 @@ export function ShiftTaskProgressPage(props: ShiftTaskProgressPageProps): React.
   const avgPerDay = rows.length > 0 ? totalHours / rows.length : 0;
 
   return (
-    <div className="shift-task-progress-page" data-testid="shift-task-progress-page">
-      <header className="shift-task-progress-header">
-        <h1>班组产出与工时</h1>
-        <p className="page-desc">
-          老库班组记录只有日期粒度（produceWorkers.startTime），没有班次号与任务明细，
-          因此按工作日汇总：完工凭证数（去重凭证号）+ 工时合计。用于工资草算与产能分析，最近 14 个工作日。
-        </p>
+    <div data-testid="shift-task-progress-page">
+      <ProtoPage
+        eyebrow="PROD-09 / 班组产出与工时"
+        title="班组产出与工时"
+        hint={
+          <>
+            按工作日汇总的完工凭证数与工时合计，用于工资草算与产能分析。
+            班组记录只有日期粒度，没有班次号与任务明细——照实按日汇总，不编班次。
+          </>
+        }
+        tabs={[
+          { label: '班组产出（本步骤）', path: '/more/shift-task-progress', current: true },
+          { label: '班次交接', path: '/more/shift-handoff' },
+          { label: '薪资计算', path: '/finance/payroll-calculation' },
+          { label: '生产日报', path: '/production/output-history' },
+        ]}
+        stepLabel={{ title: '生产链', note: '开工 → 报工 → 工时归集 → 草算 → 发薪' }}
+        steps={[
+          { title: '现场开工', owner: '操作工', state: 'done' },
+          { title: '实际报工', owner: '操作工', state: 'done' },
+          { title: '工时归集', owner: '车间 / 人事', state: 'current' },
+          { title: '工资草算', owner: '人事', state: 'todo' },
+          { title: '发布清偿', owner: '财务', state: 'todo' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '工作日', value: `${rows.length} 天` },
+              { label: '完工凭证', value: `${totalVouchers} 张` },
+              { label: '工时合计', value: `${formatHours(totalHours)} h` },
+              { label: '日均', value: `${formatHours(avgPerDay)} h` },
+            ]}
+          />
+        }
+      >
+      <div className="toolbar">
         <button type="button" onClick={() => void load()} disabled={loading} data-testid="refresh-button">
           {loading ? '加载中…' : '刷新'}
         </button>
-      </header>
-
+      </div>
       {error !== null ? (
-        <div className="error-banner" role="alert" data-testid="error-banner">
-          {error}
+        <div className="notice" role="alert" data-testid="error-banner">
+          <span>{error}</span>
         </div>
       ) : null}
 
       {data ? (
-        <section className="shift-task-progress-summary" data-testid="summary">
+        <div className="summary-bar" data-testid="summary">
           <span>工作日 {rows.length} 天</span>
           <span>完工凭证 {totalVouchers} 张</span>
           <span>工时合计 {formatHours(totalHours)} h</span>
           <span>日均 {formatHours(avgPerDay)} h</span>
-        </section>
+        </div>
       ) : null}
 
-      <table className="shift-task-progress-table" data-testid="shift-day-table">
+      <ProtoSection
+        title="按工作日汇总"
+        meta={`最近 ${rows.length || 14} 个工作日`}
+        lead="完工凭证数按凭证号去重、工时按天合计——这是工资草算的来源之一，不是产量结论。日报上的状态是「做完了没」，和「做了多少支」是两回事，不给完成率。"
+      >
+        <div className="table-scroll">
+        <table className="shift-task-progress-table" data-testid="shift-day-table">
         <thead>
           <tr>
             <th>工作日</th>
@@ -213,13 +248,27 @@ export function ShiftTaskProgressPage(props: ShiftTaskProgressPageProps): React.
             ))
           )}
         </tbody>
-      </table>
+        </table>
+        </div>
+        {data?.note ? (
+          <p className="shift-task-progress-note" data-testid="note">
+            {data.note}
+          </p>
+        ) : null}
+        </ProtoSection>
 
-      {data?.note ? (
-        <p className="shift-task-progress-note" data-testid="note">
-          {data.note}
-        </p>
-      ) : null}
+        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+          <p>
+            <strong>工时是草算来源，不是产量。</strong> 工资来源由任职、工时、计件、补贴扣款几块拼成；这里提供的工时合计只是其中一块，不单独下结论。
+          </p>
+          <p>
+            <strong>日报状态 ≠ 产量。</strong> 「已完工 / 进行中」说的是工序做没做完，完工量（kg）和计划量（支）不同口径，硬给完成率会算错。
+          </p>
+          <p>
+            <strong>没有班次号就不编班次。</strong> 老库班组记录只有日期粒度（produceWorkers.startTime），这里按工作日汇总，班次与任务明细标「来源缺失」。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
