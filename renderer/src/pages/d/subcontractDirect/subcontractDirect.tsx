@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * T-D-subcontractDirect
  * 页面：供应商直交加工方（TNET / page 域）
@@ -288,47 +290,89 @@ export function SubcontractDirectPage(props: SubcontractDirectPageProps): JSX.El
 
   return (
     <div className="subcontract-direct-page" data-testid="subcontract-direct-page">
-      <header className="subcontract-direct-page__header">
-        <h1>供应商直交加工方</h1>
-      </header>
-
-      <section className="subcontract-direct-page__filters">
-        <input
-          type="text"
-          placeholder="搜索直交单号 / 供应商 / 物料"
-          value={keyword}
-          onChange={(e) => {
-            setKeyword(e.target.value);
-            setPage(1);
-          }}
-          data-testid="subcontract-direct-keyword"
-        />
-        <select
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as SubcontractDirectRow['status'] | 'ALL');
-            setPage(1);
-          }}
-          data-testid="subcontract-direct-status"
-        >
-          <option value="ALL">全部状态</option>
-          {VALID_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {STATUS_LABEL[s]}
-            </option>
-          ))}
-        </select>
-        <button type="button" onClick={() => void load()} disabled={loading}>
-          {loading ? '加载中…' : '刷新'}
-        </button>
-      </section>
+      <ProtoPage
+        eyebrow="SUB-05 / 供应商直交加工方"
+        title="供应商直交加工方"
+        hint={
+          <>
+            供应商把料直接送到加工方、不进我们厂——<strong>货没进厂，责任还在我们账上</strong>。
+            直交是最容易被漏记的一环：不登记就等于这批料凭空消失。
+          </>
+        }
+        tabs={[
+          { label: '委外加工跟进', path: '/page/subcontract-journey' },
+          { label: '委外加工回收', path: '/page/subcontract-return' },
+          { label: '回收重量差异', path: '/page/subcontract-difference' },
+          { label: '供应商直交（本步骤）', path: '/page/subcontract-direct', current: true },
+        ]}
+        steps={[
+          { title: '委外派发', owner: '计划' },
+          { title: '在外加工', owner: '供应商' },
+          { title: '分次回收', owner: '收货岗', state: 'current' },
+          { title: '差异核对', owner: '委外岗' },
+          { title: '结算加工费', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '直交单', value: `${total} 条` },
+              {
+                label: '待下发',
+                value: `${rows.filter((r) => r.status === 'DRAFT').length} 条`,
+                tone: 'amber',
+              },
+              {
+                label: '已下发',
+                value: `${rows.filter((r) => r.status !== 'DRAFT').length} 条`,
+                tone: 'green',
+              },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
+          <input
+            type="text"
+            placeholder="搜索直交单号 / 供应商 / 物料"
+            value={keyword}
+            onChange={(e) => {
+              setKeyword(e.target.value);
+              setPage(1);
+            }}
+            data-testid="subcontract-direct-keyword"
+          />
+          <select
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value as SubcontractDirectRow['status'] | 'ALL');
+              setPage(1);
+            }}
+            data-testid="subcontract-direct-status"
+          >
+            <option value="ALL">全部状态</option>
+            {VALID_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {STATUS_LABEL[s]}
+              </option>
+            ))}
+          </select>
+          <button type="button" onClick={() => void load()} disabled={loading}>
+            {loading ? '加载中…' : '刷新'}
+          </button>
+        </div>
 
       {error !== null ? (
-        <div className="subcontract-direct-page__error" role="alert" data-testid="subcontract-direct-error">
-          {error}
+        <div className="notice" role="alert" data-testid="subcontract-direct-error">
+          <span>{error}</span>
         </div>
       ) : null}
 
+        <ProtoSection
+          title="直交清单"
+          meta={`共 ${total} 条`}
+          lead="只有「待下发」的能下发。下发之后责任就转到加工方——这一刻开始，料在外，但账在我们这边。"
+        >
+          <div className="table-scroll">
       <table className="subcontract-direct-page__table">
         <thead>
           <tr>
@@ -373,6 +417,7 @@ export function SubcontractDirectPage(props: SubcontractDirectPageProps): JSX.El
           )}
         </tbody>
       </table>
+          </div>
 
       <footer className="subcontract-direct-page__pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -389,6 +434,17 @@ export function SubcontractDirectPage(props: SubcontractDirectPageProps): JSX.El
           下一页
         </button>
       </footer>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>直交不等于不用管。</strong> 货没进我们厂，但责任在我们账上：材料成本、加工费、交期都在我们这边承担。所以结算和追责都要靠这张单。
+          </p>
+          <p>
+            <strong>下发是责任转移点。</strong> 只有「待下发」能下发；下发后料在加工方手里，这期间的损耗要在回收环节核，不能只凭加工方口头说。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

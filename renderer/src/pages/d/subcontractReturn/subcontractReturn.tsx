@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.subcontractReturn —— 委外加工回收页面（模块 TNET / 域 page）
  *
@@ -236,46 +238,83 @@ export function SubcontractReturnPage({ http }: SubcontractReturnPageProps): JSX
 
   return (
     <div className="page-subcontract-return" data-testid="page-subcontract-return">
-      <header className="page-header">
-        <h1>委外加工回收</h1>
-        <span className="page-total" data-testid="total">共 {total} 条</span>
-      </header>
-
-      <section className="filter-bar">
-        <label>
-          发料单号
-          <input
-            data-testid="filter-dispatch-no"
-            value={dispatchNo}
-            onChange={(e) => setDispatchNo(e.target.value)}
-            placeholder="如 DISP-0001"
+      <ProtoPage
+        eyebrow="SUB-02 / 委外加工回收"
+        title="委外加工回收"
+        hint={
+          <>
+            委外很少一次回完，<strong>每批单独记</strong>（哪天、多少、谁收、质量如何）。
+            每批的加工费和损耗分开算——三批合成一批记，结算时就算不清哪批超耗。
+          </>
+        }
+        tabs={[
+          { label: '委外加工跟进', path: '/page/subcontract-journey' },
+          { label: '委外加工回收（本步骤）', path: '/page/subcontract-return', current: true },
+          { label: '回收重量差异', path: '/page/subcontract-difference' },
+          { label: '辅料与在外保管', path: '/page/subcontract-materials' },
+        ]}
+        steps={[
+          { title: '委外派发', owner: '计划' },
+          { title: '在外加工', owner: '供应商' },
+          { title: '分次回收', owner: '收货岗', state: 'current' },
+          { title: '差异核对', owner: '委外岗' },
+          { title: '结算加工费', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '回收单', value: `${total} 条` },
+              {
+                label: '本页已确认',
+                value: `${items.filter((i) => i.status === 'CONFIRMED').length} 条`,
+                tone: 'green',
+              },
+              { label: '本页显示', value: `${items.length} 行` },
+            ]}
           />
-        </label>
-        <label>
-          状态
-          <select
-            data-testid="filter-status"
-            value={status}
-            onChange={(e) => setStatus(e.target.value as SubcontractReturnStatus | '')}
-          >
-            {statusOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="button" data-testid="btn-query" onClick={() => void load()} disabled={loading}>
-          {loading ? '查询中…' : '查询'}
-        </button>
-      </section>
+        }
+      >
+        <div className="toolbar">
+          <label>
+            发料单号
+            <input
+              data-testid="filter-dispatch-no"
+              value={dispatchNo}
+              onChange={(e) => setDispatchNo(e.target.value)}
+              placeholder="如 DISP-0001"
+            />
+          </label>
+          <label>
+            状态
+            <select
+              data-testid="filter-status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value as SubcontractReturnStatus | '')}
+            >
+              {statusOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" data-testid="btn-query" onClick={() => void load()} disabled={loading}>
+            {loading ? '查询中…' : '查询'}
+          </button>
+        </div>
 
       {error ? (
-        <div className="error-banner" data-testid="list-error">
-          {error}
+        <div className="notice" role="alert" data-testid="list-error">
+          <span>{error}</span>
         </div>
       ) : null}
 
+        <ProtoSection
+          title="回收记录"
+          meta={`共 ${total} 条`}
+          lead="一条回收记录对应一批实物。同一发料单可能有多条——这正是「分次回收」：每批单独记，结算时才能分清哪批超耗。"
+        >
+          <div className="table-scroll">
       <table className="data-table">
         <thead>
           <tr>
@@ -308,52 +347,63 @@ export function SubcontractReturnPage({ http }: SubcontractReturnPageProps): JSX
           )}
         </tbody>
       </table>
-
-      <section className="create-form">
-        <h2>新增回收单</h2>
-        <label>
-          发料单号
-          <input
-            data-testid="form-dispatch-no"
-            value={form.dispatchNo}
-            onChange={(e) => setForm((p) => ({ ...p, dispatchNo: e.target.value }))}
-          />
-        </label>
-        <label>
-          回收数量
-          <input
-            data-testid="form-return-qty"
-            type="number"
-            value={form.returnQty}
-            onChange={(e) => setForm((p) => ({ ...p, returnQty: Number(e.target.value) }))}
-          />
-        </label>
-        <label>
-          回收日期
-          <input
-            data-testid="form-return-date"
-            type="date"
-            value={form.returnDate}
-            onChange={(e) => setForm((p) => ({ ...p, returnDate: e.target.value }))}
-          />
-        </label>
-        <label>
-          备注
-          <input
-            data-testid="form-remark"
-            value={form.remark}
-            onChange={(e) => setForm((p) => ({ ...p, remark: e.target.value }))}
-          />
-        </label>
-        <button type="button" data-testid="btn-submit" onClick={() => void onSubmit()} disabled={submitting}>
-          {submitting ? '提交中…' : '提交'}
-        </button>
-        {formError ? (
-          <div className="error-banner" data-testid="form-error">
-            {formError}
           </div>
-        ) : null}
-      </section>
+        </ProtoSection>
+
+        <ProtoSection title="新增回收单" bleed={false} meta="登记本批回收">
+          <label>
+            发料单号
+            <input
+              data-testid="form-dispatch-no"
+              value={form.dispatchNo}
+              onChange={(e) => setForm((p) => ({ ...p, dispatchNo: e.target.value }))}
+            />
+          </label>
+          <label>
+            回收数量
+            <input
+              data-testid="form-return-qty"
+              type="number"
+              value={form.returnQty}
+              onChange={(e) => setForm((p) => ({ ...p, returnQty: Number(e.target.value) }))}
+            />
+          </label>
+          <label>
+            回收日期
+            <input
+              data-testid="form-return-date"
+              type="date"
+              value={form.returnDate}
+              onChange={(e) => setForm((p) => ({ ...p, returnDate: e.target.value }))}
+            />
+          </label>
+          <label>
+            备注
+            <input
+              data-testid="form-remark"
+              value={form.remark}
+              onChange={(e) => setForm((p) => ({ ...p, remark: e.target.value }))}
+            />
+          </label>
+          <button type="button" data-testid="btn-submit" onClick={() => void onSubmit()} disabled={submitting}>
+            {submitting ? '提交中…' : '提交'}
+          </button>
+          {formError ? (
+            <div className="notice" data-testid="form-error">
+              <span>{formError}</span>
+            </div>
+          ) : null}
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>回收数量按实际称重或点数记。</strong> 不按发料单的应回量倒填——倒填等于把损耗藏起来，差异页就再也查不出来。
+          </p>
+          <p>
+            <strong>日期是这批实物的到场日。</strong> 加工费、损耗、索赔的时效都按这个日期算；补记要写真实日期，不能写成录入当天。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

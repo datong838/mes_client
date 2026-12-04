@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * T-D-subcontractJourney
  * 委外加工跟进页面（模块 TNET / 域 page）。
@@ -357,43 +359,78 @@ export function SubcontractJourneyPage(props: SubcontractJourneyPageProps): Reac
 
   return (
     <div className="tnet-subcontract-journey" data-testid="subcontract-journey-page">
-      <header className="tnet-subcontract-journey__header">
-        <h1>委外加工跟进</h1>
-        <p className="tnet-subcontract-journey__desc">
-          发出单与回厂单按单号对账：回厂进度与状态按重量(kg)判定；数量列取自两单各自的数量字段，
-          来源不同，回厂数量可能大于委外数量。
-        </p>
-        <span className="tnet-subcontract-journey__total" data-testid="journey-total">
-          共 {total} 条
-        </span>
-      </header>
-
-      <section className="tnet-subcontract-journey__filters">
-        <input
-          aria-label="关键字"
-          placeholder="订单号 / 供应商 / 产品"
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-        />
-        <select aria-label="状态" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="ALL">全部状态</option>
-          {VALID_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {statusLabel(s)}
-            </option>
-          ))}
-        </select>
-        <button type="button" onClick={() => void load()} disabled={loading}>
-          {loading ? '加载中…' : '查询'}
-        </button>
-      </section>
+      <ProtoPage
+        eyebrow="SUB-01 / 委外加工跟进"
+        title="委外加工跟进"
+        hint={
+          <>
+            发出单与回厂单按单号对账：回厂进度与状态按重量(kg)判定；数量列取自两单各自的数量字段，
+            来源不同，回厂数量可能大于委外数量。
+          </>
+        }
+        tabs={[
+          { label: '委外加工跟进（本步骤）', path: '/page/subcontract-journey', current: true },
+          { label: '委外加工回收', path: '/page/subcontract-return' },
+          { label: '回收重量差异', path: '/page/subcontract-difference' },
+          { label: '辅料与在外保管', path: '/page/subcontract-materials' },
+        ]}
+        steps={[
+          { title: '委外派发', owner: '计划', state: 'current' },
+          { title: '在外加工', owner: '供应商' },
+          { title: '分次回收', owner: '收货岗' },
+          { title: '差异核对', owner: '委外岗' },
+          { title: '结算加工费', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '委外单', value: `${total} 条` },
+              {
+                label: '已回齐',
+                value: `${items.filter((i) => progressPercent(i) >= 100).length} 条`,
+                tone: 'green',
+              },
+              {
+                label: '在外未回',
+                value: `${items.filter((i) => progressPercent(i) < 100).length} 条`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
+          <input
+            aria-label="关键字"
+            placeholder="订单号 / 供应商 / 产品"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+          <select aria-label="状态" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="ALL">全部状态</option>
+            {VALID_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {statusLabel(s)}
+              </option>
+            ))}
+          </select>
+          <button type="button" onClick={() => void load()} disabled={loading}>
+            {loading ? '加载中…' : '查询'}
+          </button>
+        </div>
 
       {error !== null ? (
-        <div className="tnet-subcontract-journey__error" role="alert" data-testid="journey-error">
-          [{error.code}] {error.message}
+        <div className="notice" role="alert" data-testid="journey-error">
+          <span>{`[${error.code}] ${error.message}`}</span>
         </div>
       ) : null}
 
+        <ProtoSection
+          title="委外加工进度"
+          meta={`共 ${total} 条`}
+          lead="回厂进度按重量算，不按条数。进度不到 100% 的单，料还在别人车间——这部分要算进「在外量」，不能当库存用。"
+        >
+          <div className="table-scroll">
       <table className="tnet-subcontract-journey__table">
         <thead>
           <tr>
@@ -444,6 +481,18 @@ export function SubcontractJourneyPage(props: SubcontractJourneyPageProps): Reac
           ) : null}
         </tbody>
       </table>
+          </div>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>「在外量」是真实在途库存。</strong> 派出减已回就是在外量，这部分料不在我们仓库，但账上还有。算可用库存时必须扣掉，否则会重复下单。
+          </p>
+          <p>
+            <strong>状态推进要按事实。</strong> 只有真收到货才推进到「已收」；提前推进会让在外量凭空消失，对账时找不回来。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * T-D-subcontractMaterials
  * 页面：委外辅料与在外保管（模块 TNET，域 page）
@@ -231,8 +233,42 @@ export function SubcontractMaterialsPage(props: SubcontractMaterialsPageProps): 
 
   return (
     <div className="page-subcontract-materials" data-testid="page-subcontract-materials">
-      <header className="page-header">
-        <h1>委外辅料与在外保管</h1>
+      <ProtoPage
+        eyebrow="SUB-04 / 委外辅料与在外保管"
+        title="委外辅料与在外保管"
+        hint={
+          <>
+            发出去还没回来的辅料，按物料汇总「委外数量」与「在外保管数量」。
+            在外保管的料算我们的资产，但不在我们仓库——可用库存要扣掉，否则会重复采购。
+          </>
+        }
+        tabs={[
+          { label: '委外加工跟进', path: '/page/subcontract-journey' },
+          { label: '委外加工回收', path: '/page/subcontract-return' },
+          { label: '回收重量差异', path: '/page/subcontract-difference' },
+          { label: '辅料与在外保管（本步骤）', path: '/page/subcontract-materials', current: true },
+        ]}
+        steps={[
+          { title: '委外派发', owner: '计划' },
+          { title: '在外加工', owner: '供应商', state: 'current' },
+          { title: '分次回收', owner: '收货岗' },
+          { title: '差异核对', owner: '委外岗' },
+          { title: '结算加工费', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '辅料', value: `${data?.total ?? 0} 种` },
+              {
+                label: '仍有在外',
+                value: `${(data?.items ?? []).filter((i) => i.custodyQty > 0).length} 种`,
+                tone: 'amber',
+              },
+              { label: '本页显示', value: `${data?.items.length ?? 0} 行` },
+            ]}
+          />
+        }
+      >
         <div className="toolbar">
           <input
             type="text"
@@ -248,17 +284,47 @@ export function SubcontractMaterialsPage(props: SubcontractMaterialsPageProps): 
             {loading ? '加载中…' : '刷新'}
           </button>
         </div>
-      </header>
 
       {error ? (
-        <div className="error-banner" role="alert" data-testid="error-banner">
+        <div className="notice" role="alert" data-testid="error-banner">
           <span>[{error.code}] {error.message}</span>
           <button type="button" onClick={() => void load()}>重试</button>
         </div>
       ) : null}
 
-      <div className="content">
-        <section className="left-panel" aria-label="委外辅料清单">
+        <ProtoSection
+          title="委外辅料清单"
+          meta={`共 ${data?.total ?? 0} 条`}
+          lead="点一行看右侧明细。「在外保管」是发出去还没回的数量，这部分料在我们账上、在别人车间。"
+          aside={
+            <div data-testid="detail-panel">
+              <h3>在外保管明细</h3>
+              {selected ? (
+                <dl>
+                  <dt>物料编码</dt>
+                  <dd>{selected.materialCode}</dd>
+                  <dt>物料名称</dt>
+                  <dd>{selected.materialName}</dd>
+                  <dt>规格</dt>
+                  <dd>{selected.spec}</dd>
+                  <dt>单位</dt>
+                  <dd>{selected.unit}</dd>
+                  <dt>委外数量</dt>
+                  <dd>{selected.outsourceQty}</dd>
+                  <dt>在外保管数量</dt>
+                  <dd>{selected.custodyQty}</dd>
+                  <dt>供应商</dt>
+                  <dd>{selected.supplierName}</dd>
+                  <dt>最近更新</dt>
+                  <dd>{selected.updatedAt}</dd>
+                </dl>
+              ) : (
+                <p>请选择左侧物料查看明细</p>
+              )}
+            </div>
+          }
+        >
+          <div className="table-scroll">
           <table data-testid="materials-table">
             <thead>
               <tr>
@@ -298,6 +364,7 @@ export function SubcontractMaterialsPage(props: SubcontractMaterialsPageProps): 
               )}
             </tbody>
           </table>
+          </div>
           <footer className="pager">
             <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
               上一页
@@ -313,34 +380,17 @@ export function SubcontractMaterialsPage(props: SubcontractMaterialsPageProps): 
               下一页
             </button>
           </footer>
-        </section>
+        </ProtoSection>
 
-        <aside className="right-panel" aria-label="在外保管明细">
-          <h2>在外保管明细</h2>
-          {selected ? (
-            <dl data-testid="detail-panel">
-              <dt>物料编码</dt>
-              <dd>{selected.materialCode}</dd>
-              <dt>物料名称</dt>
-              <dd>{selected.materialName}</dd>
-              <dt>规格</dt>
-              <dd>{selected.spec}</dd>
-              <dt>单位</dt>
-              <dd>{selected.unit}</dd>
-              <dt>委外数量</dt>
-              <dd>{selected.outsourceQty}</dd>
-              <dt>在外保管数量</dt>
-              <dd>{selected.custodyQty}</dd>
-              <dt>供应商</dt>
-              <dd>{selected.supplierName}</dd>
-              <dt>最近更新</dt>
-              <dd>{selected.updatedAt}</dd>
-            </dl>
-          ) : (
-            <p className="empty">请选择左侧物料查看明细</p>
-          )}
-        </aside>
-      </div>
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>在外保管 ≠ 可用库存。</strong> 这些料在我们账上，但不在仓库里领不出来。算可用库存必须扣掉，否则会重复采购。
+          </p>
+          <p>
+            <strong>辅料也要核。</strong> 主料有重量差异，辅料（包装、扎带、油品）常被当成「消耗品不用核」——这正是最容易漏账的地方。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

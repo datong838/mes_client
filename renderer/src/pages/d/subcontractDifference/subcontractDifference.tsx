@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * T-D-subcontractDifference
  * 委外回收重量差异页面（模块 TNET / 域 page）
@@ -313,8 +315,41 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
 
   return (
     <div className="page-subcontract-difference" data-testid="subcontract-difference-page">
-      <header className="page-header">
-        <h1>委外回收重量差异</h1>
+      <ProtoPage
+        eyebrow="SUB-03 / 委外回收重量差异"
+        title="委外回收重量差异"
+        hint={
+          <>
+            委外三笔数要能对上：<strong>派出 = 已回 + 在外 + 已确认损耗</strong>。对不上说明有一笔没记——通常是「忘了记」，不是丢了。
+            总量层面的差异是可信的管理口径；单号级差异率要先确认两侧按同一口径填（单支重 vs 总重），否则只能当追查线索。
+          </>
+        }
+        tabs={[
+          { label: '委外加工跟进', path: '/page/subcontract-journey' },
+          { label: '委外加工回收', path: '/page/subcontract-return' },
+          { label: '回收重量差异（本步骤）', path: '/page/subcontract-difference', current: true },
+          { label: '辅料与在外保管', path: '/page/subcontract-materials' },
+        ]}
+        steps={[
+          { title: '委外派发', owner: '计划' },
+          { title: '在外加工', owner: '供应商', state: 'current' },
+          { title: '分次回收', owner: '收货岗' },
+          { title: '差异核对', owner: '委外岗' },
+          { title: '结算加工费', owner: '财务' },
+        ]}
+        status={
+          summary !== null ? (
+            <ProtoStatus
+              items={[
+                { label: '委外单', value: `${summary.orders} 张` },
+                { label: '可比', value: `${summary.comparableOrders} 张`, tone: 'green' },
+                { label: '口径不可比', value: `${summary.insufficientOrders} 张`, tone: 'amber' },
+                { label: '超 1% 异常', value: `${summary.abnormalOrders} 张`, tone: 'amber' },
+              ]}
+            />
+          ) : null
+        }
+      >
         <div className="toolbar">
           <input
             type="text"
@@ -330,44 +365,22 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
             刷新
           </button>
         </div>
-      </header>
-
-      {summary !== null ? (
-        <>
-        <div className="diff-summary" data-testid="diff-summary">
-          <span>委外单 {summary.orders}</span>
-          <span>可比 {summary.comparableOrders}</span>
-          <span>不可比 {summary.insufficientOrders}</span>
-          <span>超 1% 异常 {summary.abnormalOrders}</span>
-          <span>发出合计 {formatQty(summary.totalIssuedKg)} kg</span>
-          <span>回厂合计 {formatQty(summary.totalReceivedKg)} kg</span>
-          <span>差异合计 {formatQty(summary.totalDiffKg)} kg</span>
-          <span>
-            总量差异率{' '}
-            {summary.totalIssuedKg > 0
-              ? `${((summary.totalDiffKg / summary.totalIssuedKg) * 100).toFixed(2)}%`
-              : '—'}
-          </span>
-        </div>
-        <p className="diff-summary__note">
-          口径说明：总量层面（发出 {formatQty(summary.totalIssuedKg)} kg / 回厂{' '}
-          {formatQty(summary.totalReceivedKg)} kg）差异是可信的管理口径；
-          单号级差异率仅在两侧重量按同一口径填写时才成立——老库部分单据一侧填单支重、另一侧填总重，
-          会出现「发出 0.18kg / 回厂 1249kg」这类失真行，已单列「口径」提示，只能作追查线索，不能直接当对账结论。
-        </p>
-        </>
-      ) : null}
 
       {error !== null ? (
-        <div className="error-banner" role="alert" data-testid="error-banner">
-          {error}
+        <div className="notice" role="alert" data-testid="error-banner">
+          <span>{error}</span>
         </div>
       ) : null}
 
+        <ProtoSection
+          title="委外回收差异清单"
+          meta={`共 ${total} 条`}
+          lead="差异率只在两侧同口径时成立。老库有「发出 0.18kg / 回厂 1249kg」这类失真行（一侧填单支重、另一侧填总重），口径列已标出——这种行只能追查，不能当对账结论。"
+        >
       {loading ? (
-        <div className="loading" data-testid="loading">加载中…</div>
+        <div data-testid="loading">加载中…</div>
       ) : rows.length === 0 ? (
-        <div className="empty" data-testid="empty">暂无委外回收差异数据</div>
+        <div data-testid="empty">暂无委外回收差异数据</div>
       ) : (
         <div className="table-scroll">
         <table className="diff-table" data-testid="diff-table">
@@ -420,6 +433,17 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
           下一页
         </button>
       </footer>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>总量可信，单号要当心。</strong> 全库发出与回厂合计的差就是真实损耗+在外量，这个数能用于管理；单号级差异率受填报口径影响，先看「口径」列再下结论。
+          </p>
+          <p>
+            <strong>分次回收要分开记。</strong> 委外很少一次回完，每批单独记（哪天、多少、谁收、质量如何）。三批合成一批记，结算时就算不清哪批超耗。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
