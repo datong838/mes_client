@@ -2,39 +2,46 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
-export type OrderTransferStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'COMPLETED';
+/**
+ * D.page.orderTransfer —— 订单转移（单号变更 / 预订单关联）痕迹页
+ *
+ * 2026-12-04 按后端真实能力重写（原页面按「调拨单」建模：调出仓 / 调入仓 / 申请人 / 明细，
+ * 后端从来没有这四样，导致表格七列里五列恒空白，用户看到的是 4 行空壳）。
+ *
+ * 后端口径（page-aggregates.page.ts:504）：
+ *   老系统没有独立「订单转移」表。本页取 khddml 上两个真实痕迹字段：
+ *     · lastEditKhddbhDate  ≠ ''  → 客户单号被改过（改单，不是仓间搬货）
+ *     · relationAdvanceWfddbh ≠ '' → 关联了预订单（这才算「已转」）
+ *   筛选只支持 keyword（wl 单号 / 客户单号）；没有状态筛选，所以本页不放状态下拉。
+ */
 
-export interface OrderTransferLine {
-  lineId: string;
-  skuCode: string;
-  skuName: string;
-  fromWarehouse: string;
-  toWarehouse: string;
-  quantity: number;
-  unit: string;
-}
+export type OrderTransferState = 'TRANSFERRED' | 'NOT_TRANSFERRED';
 
-export interface OrderTransfer {
-  transferId: string;
-  transferNo: string;
-  status: OrderTransferStatus;
-  fromWarehouse: string;
-  toWarehouse: string;
-  applicant: string;
-  createdAt: string;
-  lines: OrderTransferLine[];
+export interface OrderTransferRow {
+  /** 我方订单号（khddml.wfddbh） */
+  orderNo: string;
+  /** 客户单号（khddml.khddbh），被改过时 lastEditKhddbhDate 有值 */
+  customerOrderNo: string;
+  customerCode: string;
+  /** 关联预订单号（khddml.relationAdvanceWfddbh），非空即「已转」 */
+  relatedAdvanceOrderNo: string;
+  transferred: boolean;
+  lastEditedAt: string;
 }
 
 export interface OrderTransferPageResult {
-  items: OrderTransfer[];
+  items: OrderTransferRow[];
   total: number;
   page: number;
   pageSize: number;
+  /** 后端给的口径说明，原样展示，避免前端自己编 */
+  note?: string;
 }
 
 export interface OrderTransferQuery {
   keyword?: string;
-  status?: OrderTransferStatus | '';
+  /** 前端侧过滤：后端只支持 keyword，转移状态用当前页过滤 */
+  transferState?: OrderTransferState | '';
   page: number;
   pageSize: number;
 }
@@ -73,14 +80,14 @@ export function validateQuery(input: unknown): OrderTransferQuery {
     throw new OrderTransferApiError('E_INVALID_PARAM', 'pageSize 必须为 1..200 的整数');
   }
   const keyword = typeof raw.keyword === 'string' ? raw.keyword.trim() : '';
-  const statusRaw = typeof raw.status === 'string' ? raw.status.trim() : '';
-  const allowed: OrderTransferStatus[] = ['DRAFT', 'PENDING', 'APPROVED', 'REJECTED', 'COMPLETED'];
-  if (statusRaw !== '' && !allowed.includes(statusRaw as OrderTransferStatus)) {
-    throw new OrderTransferApiError('E_INVALID_PARAM', `status 非法: ${statusRaw}`);
+  const stateRaw = typeof raw.transferState === 'string' ? raw.transferState.trim() : '';
+  const allowed: OrderTransferState[] = ['TRANSFERRED', 'NOT_TRANSFERRED'];
+  if (stateRaw !== '' && !allowed.includes(stateRaw as OrderTransferState)) {
+    throw new OrderTransferApiError('E_INVALID_PARAM', `transferState 非法: ${stateRaw}`);
   }
   return {
     keyword,
-    status: statusRaw === '' ? '' : (statusRaw as OrderTransferStatus),
+    transferState: stateRaw === '' ? '' : (stateRaw as OrderTransferState),
     page,
     pageSize,
   };
@@ -92,36 +99,20 @@ export function normalizePageResult(input: unknown): OrderTransferPageResult {
   }
   const raw = input as Record<string, unknown>;
   const itemsRaw = Array.isArray(raw.items) ? raw.items : [];
-  const items: OrderTransfer[] = itemsRaw.map((it, idx) => {
+  const items: OrderTransferRow[] = itemsRaw.map((it, idx) => {
     if (typeof it !== 'object' || it === null) {
       throw new OrderTransferApiError('E_BAD_RESPONSE', `items[${idx}] 非对象`);
     }
     const o = it as Record<string, unknown>;
-    const linesRaw = Array.isArray(o.lines) ? o.lines : [];
-    const lines: OrderTransferLine[] = linesRaw.map((ln, li) => {
-      if (typeof ln !== 'object' || ln === null) {
-        throw new OrderTransferApiError('E_BAD_RESPONSE', `lines[${li}] 非对象`);
-      }
-      const l = ln as Record<string, unknown>;
-      return {
-        lineId: String(l.lineId ?? ''),
-        skuCode: String(l.skuCode ?? ''),
-        skuName: String(l.skuName ?? ''),
-        fromWarehouse: String(l.fromWarehouse ?? ''),
-        toWarehouse: String(l.toWarehouse ?? ''),
-        quantity: Number(l.quantity ?? 0),
-        unit: String(l.unit ?? ''),
-      };
-    });
+    const related = String(o.relatedAdvanceOrderNo ?? '');
     return {
-      transferId: String(o.transferId ?? ''),
-      transferNo: String(o.transferNo ?? ''),
-      status: String(o.status ?? 'DRAFT') as OrderTransferStatus,
-      fromWarehouse: String(o.fromWarehouse ?? ''),
-      toWarehouse: String(o.toWarehouse ?? ''),
-      applicant: String(o.applicant ?? ''),
-      createdAt: String(o.createdAt ?? ''),
-      lines,
+      orderNo: String(o.orderNo ?? ''),
+      customerOrderNo: String(o.customerOrderNo ?? ''),
+      customerCode: String(o.customerCode ?? ''),
+      relatedAdvanceOrderNo: related,
+      // 后端给 transferred 就用它，没给则按「有没有关联预订单」判
+      transferred: o.transferred === undefined ? related !== '' : o.transferred === true,
+      lastEditedAt: String(o.lastEditedAt ?? ''),
     };
   });
   return {
@@ -129,6 +120,7 @@ export function normalizePageResult(input: unknown): OrderTransferPageResult {
     total: Number(raw.total ?? items.length),
     page: Number(raw.page ?? 1),
     pageSize: Number(raw.pageSize ?? items.length),
+    note: typeof raw.note === 'string' ? raw.note : undefined,
   };
 }
 
@@ -142,7 +134,7 @@ export async function fetchOrderTransferPage(
     pageSize: validated.pageSize,
   };
   if (validated.keyword) params.keyword = validated.keyword;
-  if (validated.status) params.status = validated.status;
+  // 后端没有状态筛选参数，transferState 只在页面内过滤，不发请求
   const data = await client.get<unknown>(ORDER_TRANSFER_API_PATH, params);
   return normalizePageResult(data);
 }
@@ -151,18 +143,15 @@ export interface OrderTransferPageProps {
   client: HttpClientLike;
 }
 
-const STATUS_LABEL: Record<OrderTransferStatus, string> = {
-  DRAFT: '草稿',
-  PENDING: '待审批',
-  APPROVED: '已审批',
-  REJECTED: '已驳回',
-  COMPLETED: '已完成',
+const STATE_LABEL: Record<OrderTransferState, string> = {
+  TRANSFERRED: '已关联预订单',
+  NOT_TRANSFERRED: '仅改过单号',
 };
 
 export function OrderTransferPage(props: OrderTransferPageProps): React.ReactElement {
   const { client } = props;
   const [keyword, setKeyword] = useState<string>('');
-  const [status, setStatus] = useState<OrderTransferStatus | ''>('');
+  const [transferState, setTransferState] = useState<OrderTransferState | ''>('');
   const [page, setPage] = useState<number>(1);
   const [pageSize] = useState<number>(20);
   const [data, setData] = useState<OrderTransferPageResult | null>(null);
@@ -173,7 +162,7 @@ export function OrderTransferPage(props: OrderTransferPageProps): React.ReactEle
     setLoading(true);
     setError(null);
     try {
-      const result = await fetchOrderTransferPage(client, { keyword, status, page, pageSize });
+      const result = await fetchOrderTransferPage(client, { keyword, page, pageSize });
       setData(result);
     } catch (e) {
       if (e instanceof OrderTransferApiError) {
@@ -184,7 +173,7 @@ export function OrderTransferPage(props: OrderTransferPageProps): React.ReactEle
     } finally {
       setLoading(false);
     }
-  }, [client, keyword, status, page, pageSize]);
+  }, [client, keyword, page, pageSize]);
 
   useEffect(() => {
     void load();
@@ -194,6 +183,17 @@ export function OrderTransferPage(props: OrderTransferPageProps): React.ReactEle
     if (!data || data.pageSize <= 0) return 1;
     return Math.max(1, Math.ceil(data.total / data.pageSize));
   }, [data]);
+
+  const rows = useMemo<OrderTransferRow[]>(() => {
+    const all = data?.items ?? [];
+    if (transferState === '') return all;
+    return all.filter((r) => (transferState === 'TRANSFERRED' ? r.transferred : !r.transferred));
+  }, [data, transferState]);
+
+  const transferredCount = useMemo(
+    () => (data?.items ?? []).filter((r) => r.transferred).length,
+    [data],
+  );
 
   const onSubmitSearch = useCallback(
     (e: React.FormEvent<HTMLFormElement>): void => {
@@ -207,149 +207,152 @@ export function OrderTransferPage(props: OrderTransferPageProps): React.ReactEle
   return (
     <div className="page-order-transfer" data-testid="page-order-transfer">
       <ProtoPage
-        eyebrow="WH-12 / 调拨订单"
-        title="调拨订单"
+        eyebrow="WH-12 / 订单转移痕迹"
+        title="订单转移痕迹"
         hint={
           <>
-            仓与仓之间搬货：调出仓减、调入仓加，<strong>总量不变</strong>。
-            调拨单走审批，是因为它决定「哪个仓少了一批料」——不审批就搬，盘点是查不出来的。
+            老系统没有独立的「调拨单」表。这页列出的是订单上<strong>真实存在的两种痕迹</strong>：
+            客户单号被改过、或者挂了预订单。后者才算「已经转过」，前者只是改单。
           </>
         }
         tabs={[
-          { label: '调拨订单（本步骤）', path: '/page/order-transfer', current: true },
+          { label: '订单转移（本步骤）', path: '/page/order-transfer', current: true },
           { label: '分批结算来源', path: '/page/settlement-source' },
           { label: '库位主数据', path: '/page/location-master' },
           { label: '收货管理', path: '/page/receiving' },
         ]}
         steps={[
-          { title: '到货暂收', owner: '收货岗' },
-          { title: '检验判定', owner: '质检' },
-          { title: '上架入库', owner: '仓库', state: 'current' },
-          { title: '领用出库', owner: '仓库' },
-          { title: '发货出库', owner: '仓库' },
+          { title: '接单', owner: '销售' },
+          { title: '改单 / 关联', owner: '销售', state: 'current' },
+          { title: '排产', owner: '计划' },
+          { title: '发货', owner: '仓库' },
+          { title: '结算', owner: '财务' },
         ]}
         status={
           <ProtoStatus
             items={[
-              { label: '调拨单', value: `${data?.total ?? 0} 张` },
+              { label: '转移候选订单', value: `${data?.total ?? 0} 张` },
+              { label: '本页已关联预订单', value: `${transferredCount} 张`, tone: 'green' },
               {
-                label: '待审批',
-                value: `${(data?.items ?? []).filter((i) => i.status === 'PENDING').length} 张`,
+                label: '本页仅改单号',
+                value: `${(data?.items ?? []).length - transferredCount} 张`,
                 tone: 'amber',
-              },
-              {
-                label: '已完成',
-                value: `${(data?.items ?? []).filter((i) => i.status === 'COMPLETED').length} 张`,
-                tone: 'green',
               },
             ]}
           />
         }
       >
         <form className="toolbar" onSubmit={onSubmitSearch}>
-        <input
-          type="text"
-          placeholder="单号 / 申请人"
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          data-testid="filter-keyword"
-        />
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value as OrderTransferStatus | '')}
-          data-testid="filter-status"
-        >
-          <option value="">全部状态</option>
-          <option value="DRAFT">草稿</option>
-          <option value="PENDING">待审批</option>
-          <option value="APPROVED">已审批</option>
-          <option value="REJECTED">已驳回</option>
-          <option value="COMPLETED">已完成</option>
-        </select>
-        <button type="submit" data-testid="filter-submit">
-          查询
-        </button>
-      </form>
+          <input
+            type="text"
+            placeholder="订单号 / 客户单号"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            data-testid="filter-keyword"
+          />
+          <select
+            value={transferState}
+            onChange={(e) => setTransferState(e.target.value as OrderTransferState | '')}
+            data-testid="filter-status"
+          >
+            <option value="">全部痕迹</option>
+            <option value="TRANSFERRED">已关联预订单</option>
+            <option value="NOT_TRANSFERRED">仅改过单号</option>
+          </select>
+          <button type="submit" data-testid="filter-submit">
+            查询
+          </button>
+        </form>
 
-      {error ? (
-        <div className="notice" data-testid="page-error">
-          <span>[{error.code}] {error.message}</span>
-        </div>
-      ) : null}
+        {error ? (
+          <div className="notice" data-testid="page-error">
+            <span>[{error.code}] {error.message}</span>
+          </div>
+        ) : null}
 
-      {loading ? <div data-testid="page-loading">加载中…</div> : null}
+        {loading ? <div data-testid="page-loading">加载中…</div> : null}
 
         <ProtoSection
-          title="调拨单清单"
+          title="转移痕迹清单"
           meta={`共 ${data?.total ?? 0} 张`}
-          lead="看调出仓与调入仓两端。「明细数」是这张单搬了几种料——明细为 0 的单要么是空单，要么明细没录进来。"
+          lead="「已关联预订单」是有预订单号的那一批，才算真的转过；「仅改过单号」是客户改单留下的痕迹，业务上不等于转移。筛选状态只作用于当前页——后端只支持按单号搜。"
         >
+          {data?.note ? (
+            <p className="source-missing-note" data-testid="api-note">
+              后端口径：{data.note}
+            </p>
+          ) : null}
           <div className="table-scroll">
-      <table className="page-order-transfer__table" data-testid="page-table">
-        <thead>
-          <tr>
-            <th>调拨单号</th>
-            <th>状态</th>
-            <th>调出仓</th>
-            <th>调入仓</th>
-            <th>申请人</th>
-            <th>创建时间</th>
-            <th>明细数</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data && data.items.length > 0 ? (
-            data.items.map((row) => (
-              <tr key={row.transferId} data-testid={`row-${row.transferId}`}>
-                <td>{row.transferNo}</td>
-                <td>{STATUS_LABEL[row.status] ?? row.status}</td>
-                <td>{row.fromWarehouse}</td>
-                <td>{row.toWarehouse}</td>
-                <td>{row.applicant}</td>
-                <td>{row.createdAt}</td>
-                <td>{row.lines.length}</td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={7} data-testid="page-empty">
-                {loading ? '' : '暂无数据'}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+            <table className="page-order-transfer__table" data-testid="page-table">
+              <thead>
+                <tr>
+                  <th>订单号</th>
+                  <th>客户单号</th>
+                  <th>客户编码</th>
+                  <th>关联预订单</th>
+                  <th>转移状态</th>
+                  <th>最后编辑</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length > 0 ? (
+                  rows.map((row) => (
+                    <tr key={row.orderNo} data-testid={`row-${row.orderNo}`}>
+                      <td>{row.orderNo || '来源缺失'}</td>
+                      <td>{row.customerOrderNo || '来源缺失'}</td>
+                      <td>{row.customerCode || '来源缺失'}</td>
+                      <td>{row.relatedAdvanceOrderNo || '—'}</td>
+                      <td>{STATE_LABEL[row.transferred ? 'TRANSFERRED' : 'NOT_TRANSFERRED']}</td>
+                      <td>{row.lastEditedAt || '—'}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={6} data-testid="page-empty">
+                      {loading ? '' : '当前页没有符合条件的数据'}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
 
-      <footer className="page-order-transfer__pager">
-        <button
-          type="button"
-          disabled={page <= 1 || loading}
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
-          data-testid="pager-prev"
-        >
-          上一页
-        </button>
-        <span data-testid="pager-info">
-          第 {page} / {totalPages} 页，共 {data ? data.total : 0} 条
-        </span>
-        <button
-          type="button"
-          disabled={page >= totalPages || loading}
-          onClick={() => setPage((p) => p + 1)}
-          data-testid="pager-next"
-        >
-          下一页
-        </button>
-      </footer>
+          <footer className="page-order-transfer__pager">
+            <button
+              type="button"
+              disabled={page <= 1 || loading}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              data-testid="pager-prev"
+            >
+              上一页
+            </button>
+            <span data-testid="pager-info">
+              第 {page} / {totalPages} 页，共 {data ? data.total : 0} 条
+            </span>
+            <button
+              type="button"
+              disabled={page >= totalPages || loading}
+              onClick={() => setPage((p) => p + 1)}
+              data-testid="pager-next"
+            >
+              下一页
+            </button>
+          </footer>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
           <p>
-            <strong>调拨不改变总量。</strong> 一个仓减、一个仓加，全公司库存不变。把调拨当成「新增入库」会让库存虚增。
+            <strong>没有「调拨单」这张表，所以没有调出仓/调入仓。</strong>
+            老系统只有订单主表 khddml；仓间搬货在库存流水里，不在订单上。硬造调拨单维度只会给出假数据。
           </p>
           <p>
-            <strong>审批前不动库存。</strong> 草稿与待审批的调拨单只是意向。货没搬、账就不该动——提前扣减会让调出仓出现假缺料。
+            <strong>改单号 ≠ 转移。</strong>
+            <code>lastEditKhddbhDate</code> 只说明客户单号被改过（客户改单或重新对账），
+            不代表货换了个仓。
+          </p>
+          <p>
+            <strong>只有挂了预订单才算转。</strong>
+            <code>relationAdvanceWfddbh</code> 非空 = 这张订单关联了预订单，是被转过的那一批。
           </p>
         </ProtoSection>
       </ProtoPage>
