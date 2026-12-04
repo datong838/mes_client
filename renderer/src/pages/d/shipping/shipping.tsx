@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * 发货台账（销售发货单 · 实际出库）
@@ -89,6 +90,41 @@ export interface ShippingResponse {
   note?: string;
 }
 
+export interface ShippingNotice {
+  docNo: string;
+  shipDate: string;
+  customerCode: string;
+  customerName: string;
+  lineCount: number;
+  orderCount: number;
+  /** 通知量 kg（fhdnr.fhsl） */
+  noticeQty: number;
+  /** 累计实发 kg（fhdnr.sjfhsl） */
+  shippedQty: number;
+  /** 待发 = 通知量 − 实发 */
+  pendingQty: number;
+  status: string;
+}
+
+export interface ShippingNoticeSummary {
+  documents: number;
+  noticeQty: number;
+  shippedQty: number;
+  pendingQty: number;
+  pendingDocs: number;
+  dateFrom: string;
+  dateTo: string;
+}
+
+export interface ShippingNoticeResponse {
+  items: ShippingNotice[];
+  total: number;
+  page: number;
+  pageSize: number;
+  summary: ShippingNoticeSummary;
+  note?: string;
+}
+
 export interface ShippingLine {
   materialCode: string;
   materialName: string;
@@ -129,6 +165,7 @@ export interface ApiErrorShape {
 
 export const ENDPOINT = '/api/tnet/page/shipping';
 export const LINES_ENDPOINT = '/api/tnet/page/shipping/lines';
+export const NOTICES_ENDPOINT = '/api/tnet/page/shipping/notices';
 export const ErrorCodes = { NETWORK: 'E_NETWORK' } as const;
 
 const PAGE_SIZE = 20;
@@ -217,6 +254,12 @@ export function ShippingLedgerPage(props: ShippingPageProps): React.ReactElement
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<ApiErrorShape | null>(null);
 
+  const [notices, setNotices] = useState<ShippingNotice[]>([]);
+  const [noticeSummary, setNoticeSummary] = useState<ShippingNoticeSummary | null>(null);
+  const [noticeTotal, setNoticeTotal] = useState<number>(0);
+  const [noticePage, setNoticePage] = useState<number>(1);
+  const [noticeView, setNoticeView] = useState<string>('pending');
+
   const [activeDoc, setActiveDoc] = useState<string>('');
   const [detail, setDetail] = useState<ShippingDocDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState<boolean>(false);
@@ -258,6 +301,30 @@ export function ShippingLedgerPage(props: ShippingPageProps): React.ReactElement
     void load(page, view, customerCode, applied, from, to);
   }, [load, page, view, customerCode, applied, from, to]);
 
+  const loadNotices = useCallback(
+    async (p: number, v: string, kw: string): Promise<void> => {
+      try {
+        const res = await http.get<ShippingNoticeResponse>(NOTICES_ENDPOINT, {
+          page: p,
+          pageSize: PAGE_SIZE,
+          view: v,
+          ...(kw ? { keyword: kw } : {}),
+        });
+        setNotices(res.items ?? []);
+        setNoticeTotal(res.total ?? 0);
+        setNoticeSummary(res.summary ?? null);
+      } catch {
+        setNotices([]);
+        setNoticeTotal(0);
+      }
+    },
+    [http],
+  );
+
+  useEffect(() => {
+    void loadNotices(noticePage, noticeView, applied);
+  }, [loadNotices, noticePage, noticeView, applied]);
+
   const openDoc = useCallback(
     async (docNo: string): Promise<void> => {
       setActiveDoc(docNo);
@@ -281,428 +348,592 @@ export function ShippingLedgerPage(props: ShippingPageProps): React.ReactElement
   const noOrderShare = summary && summary.documents > 0 ? summary.noOrderDocs / summary.documents : 0;
 
   return (
-    <div className="ship-ledger-page" data-testid="shipping-page">
-      <header>
-        <h1>发货台账</h1>
-        <p className="subtle">
-          销售发货单的实际出库记录：
-          {summary?.documents ?? 0} 单 / {summary?.lines ?? 0} 行明细 / {summary?.customers ?? 0} 家客户，
-          期间 {summary?.dateFrom || '—'} ~ {summary?.dateTo || '—'}。
-        </p>
-      </header>
-
-      <div className="status-line">
-        <span>
-          <i className="dot" />
-          发货单 {summary?.documents ?? 0}
-        </span>
-        <span>
-          <i className="dot" />
-          发货量 {pcs(summary?.qty ?? 0)} 支 / {tons(summary?.weightKg ?? 0)} 吨
-        </span>
-        <span>
-          <i className="dot amber" />
-          退货 {pcs(summary?.returnDocs ?? 0)} 单
-        </span>
-        <span>
-          <i className="dot amber" />
-          未关联订单 {pcs(summary?.noOrderDocs ?? 0)} 单
-        </span>
-        <span>
-          <i className="dot" />
-          无拣配 {summary?.noFlowDocs ?? 0} 单
-        </span>
-      </div>
-
-      {noOrderShare >= 0.1 && (
-        <div className="notice">
-          <strong>
-            {Math.round(noOrderShare * 100)}% 的发货单（{summary?.noOrderDocs} 单）整单没有订单号。
-          </strong>
-          这些是手工发货留下的缺口：货已出、账在，但回指不到订单，交期与结算都无法自动勾对。
-          另有 {summary?.noBatchNoPhDocs ?? 0} 单有拣配记录但批号为空 —— 能追到库位，追不到批号。
-        </div>
-      )}
-
-      <form
-        className="toolbar"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setPage(1);
-          setApplied(keyword.trim());
-        }}
+    <div data-testid="shipping-page">
+      <ProtoPage
+        eyebrow="WH-04 / 发货通知拣配与实际出库"
+        title="发货台账"
+        hint={
+          <>
+            销售发货单的实际出库记录：{summary?.documents ?? 0} 单 / {summary?.lines ?? 0} 行明细 /{' '}
+            {summary?.customers ?? 0} 家客户，期间 {summary?.dateFrom || '—'} ~ {summary?.dateTo || '—'}。
+          </>
+        }
+        tabs={[
+          { label: '发货台账（本步骤）', path: '/delivery/shipping', current: true },
+          { label: '交付风险', path: '/order/delivery-risk' },
+          { label: '订单穿透', path: '/trace/order' },
+          { label: '结算来源', path: '/finance/settlement-source' },
+        ]}
+        stepLabel={{ title: '交付链', note: '订单 → 通知 → 拣配 → 出库 → 签收 → 结算' }}
+        steps={[
+          { title: '发货通知', owner: '销售跟单', state: 'done' },
+          { title: '拣配核对', owner: '仓储发运', state: 'done' },
+          { title: '实际出库', owner: '获权发运岗', state: 'current' },
+          { title: '运输签收', owner: '物流 / 客户核验' },
+          { title: '商业结算', owner: '财务 / 跟单' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '发货单', value: summary?.documents ?? 0 },
+              { label: '发货量', value: `${pcs(summary?.qty ?? 0)} 支 / ${tons(summary?.weightKg ?? 0)} 吨` },
+              { label: '退货', value: `${pcs(summary?.returnDocs ?? 0)} 单`, tone: 'amber' },
+              { label: '未关联订单', value: `${pcs(summary?.noOrderDocs ?? 0)} 单`, tone: 'amber' },
+              { label: '无拣配', value: `${summary?.noFlowDocs ?? 0} 单` },
+            ]}
+          />
+        }
+        notice={
+          noOrderShare >= 0.1 ? (
+            <div className="notice">
+              <span>
+                <strong>
+                  {Math.round(noOrderShare * 100)}% 的发货单（{summary?.noOrderDocs} 单）整单没有订单号。
+                </strong>
+                这些是手工发货留下的缺口：货已出、账在，但回指不到订单，交期与结算都无法自动勾对。
+                另有 {summary?.noBatchNoPhDocs ?? 0} 单有拣配记录但批号为空 —— 能追到库位，追不到批号。
+              </span>
+            </div>
+          ) : null
+        }
       >
-        {VIEWS.map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            className={v.id === view ? undefined : 'ghost'}
-            aria-pressed={v.id === view}
-            onClick={() => {
-              setView(v.id);
-              setPage(1);
-            }}
-          >
-            {v.label}
-          </button>
-        ))}
-        <label htmlFor="sh-cust">客户</label>
-        <select
-          id="sh-cust"
-          value={customerCode}
-          onChange={(e) => {
-            setCustomerCode(e.target.value);
+        <form
+          className="toolbar"
+          onSubmit={(e) => {
+            e.preventDefault();
             setPage(1);
+            setApplied(keyword.trim());
           }}
         >
-          <option value="">全部客户</option>
-          {customerOptions.map((c) => (
-            <option key={c.code} value={c.code}>
-              {c.name || c.code}（{c.code}）
-            </option>
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              className={v.id === view ? undefined : 'ghost'}
+              aria-pressed={v.id === view}
+              onClick={() => {
+                setView(v.id);
+                setPage(1);
+              }}
+            >
+              {v.label}
+            </button>
           ))}
-        </select>
-        <label htmlFor="sh-from">期间</label>
-        <input
-          id="sh-from"
-          type="date"
-          value={from}
-          onChange={(e) => {
-            setFrom(e.target.value);
-            setPage(1);
-          }}
-        />
-        <span className="subtle">至</span>
-        <input
-          type="date"
-          aria-label="结束日期"
-          value={to}
-          onChange={(e) => {
-            setTo(e.target.value);
-            setPage(1);
-          }}
-        />
-        <label htmlFor="sh-kw">搜索</label>
-        <input
-          id="sh-kw"
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          placeholder="单号 / 客户 / 车牌 / 订单号"
-          autoComplete="off"
-        />
-        <button type="submit" disabled={loading}>
-          {loading ? '查询中…' : '查询'}
-        </button>
-        {(applied || customerCode || view !== 'all' || from || to) && (
-          <button
-            type="button"
-            className="ghost"
-            onClick={() => {
-              setKeyword('');
-              setApplied('');
-              setCustomerCode('');
-              setView('all');
-              setFrom('');
-              setTo('');
+          <label htmlFor="sh-cust">客户</label>
+          <select
+            id="sh-cust"
+            value={customerCode}
+            onChange={(e) => {
+              setCustomerCode(e.target.value);
               setPage(1);
             }}
           >
-            清除
+            <option value="">全部客户</option>
+            {customerOptions.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.name || c.code}（{c.code}）
+              </option>
+            ))}
+          </select>
+          <label htmlFor="sh-from">期间</label>
+          <input
+            id="sh-from"
+            type="date"
+            value={from}
+            onChange={(e) => {
+              setFrom(e.target.value);
+              setPage(1);
+            }}
+          />
+          <span className="subtle">至</span>
+          <input
+            type="date"
+            aria-label="结束日期"
+            value={to}
+            onChange={(e) => {
+              setTo(e.target.value);
+              setPage(1);
+            }}
+          />
+          <label htmlFor="sh-kw">搜索</label>
+          <input
+            id="sh-kw"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            placeholder="单号 / 客户 / 车牌 / 订单号"
+            autoComplete="off"
+          />
+          <button type="submit" disabled={loading}>
+            {loading ? '查询中…' : '查询'}
           </button>
+          {(applied || customerCode || view !== 'all' || from || to) && (
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => {
+                setKeyword('');
+                setApplied('');
+                setCustomerCode('');
+                setView('all');
+                setFrom('');
+                setTo('');
+                setPage(1);
+              }}
+            >
+              清除
+            </button>
+          )}
+        </form>
+
+        {error && (
+          <div className="notice" role="alert" data-testid="error">
+            <span>
+              [{error.code}] {error.message}
+            </span>
+          </div>
         )}
-      </form>
 
-      {error && (
-        <div className="notice" role="alert" data-testid="error">
-          [{error.code}] {error.message}
-        </div>
-      )}
-
-      <section>
-        <h2>发货单 · {activeView.label}</h2>
-        <p className="subtle">{activeView.note}　点单号看明细与拣配批次。</p>
-
-        <div className="table-scroll">
-          <table data-testid="shipping-table">
-            <thead>
-              <tr>
-                <th>单号</th>
-                <th>发货日</th>
-                <th>客户</th>
-                <th>车牌 / 承运</th>
-                <th className="number">支数</th>
-                <th className="number">重量(吨)</th>
-                <th className="number">行数</th>
-                <th className="number">订单数</th>
-                <th className="number">批号数</th>
-                <th>标记</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length > 0 ? (
-                rows.map((r) => (
-                  <tr key={r.docNo} data-testid={`ship-row-${r.docNo}`}>
-                    <td>
-                      <button type="button" className="ghost" onClick={() => void openDoc(r.docNo)}>
-                        {r.docNo}
-                      </button>
-                    </td>
-                    <td>{r.shipDate || '—'}</td>
-                    <td>{r.customerName || r.customerCode || '—'}</td>
-                    <td>{r.carNo || '—'}</td>
-                    <td className="number">{pcs(r.qty)}</td>
-                    <td className="number">{tons(r.weightKg)}</td>
-                    <td className="number">{r.lineCount}</td>
-                    <td className="number">{r.orderCount > 0 ? r.orderCount : '—'}</td>
-                    <td className="number">{r.batchCount > 0 ? r.batchCount : '—'}</td>
-                    <td className="subtle">
-                      {[
-                        r.isReturn ? '退货' : '',
-                        r.noOrder ? '未关联订单' : '',
-                        r.hasFlow ? '' : '无拣配',
-                      ]
-                        .filter(Boolean)
-                        .join(' · ') || '—'}
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={10} className="subtle">
-                    {loading ? '正在读取…' : '没有匹配的发货单'}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="pager" role="group" aria-label="发货单分页">
-          <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            上一页
-          </button>
-          <span className="pager-page">
-            第 {page} / {totalPages} 页
-          </span>
-          <button
-            type="button"
-            className="pager-step"
-            disabled={page >= totalPages}
-            onClick={() => setPage(page + 1)}
-          >
-            下一页
-          </button>
-          <span className="pager-meta">
-            共 {total} 单 · 每页 {PAGE_SIZE} 条
-          </span>
-        </div>
-      </section>
-
-      {activeDoc && (
-        <section data-testid="ship-detail">
-          <h2>发货明细 · {activeDoc}</h2>
-          {detailLoading && <p className="subtle">正在读取明细…</p>}
-          {detailError && (
-            <div className="notice" role="alert">
-              [{detailError.code}] {detailError.message}
-            </div>
-          )}
-          {detail && (
+        <ProtoSection
+          title="发货通知与待发量"
+          meta={`${noticeView === 'pending' ? '待发 ' : ''}${noticeTotal} 单`}
+          lead={
             <>
-              <p className="subtle">
-                发货日 {detail.shipDate || '—'} · 客户 {detail.customerCode || '—'} · 车牌 {detail.carNo || '—'}
-                {detail.isReturn ? ' · 退货单' : ''}
-              </p>
-
-              <div className="table-scroll">
-                <table data-testid="line-table" data-no-pager>
-                  <thead>
-                    <tr>
-                      <th>型材</th>
-                      <th>名称</th>
-                      <th>颜色</th>
-                      <th className="number">长度(mm)</th>
-                      <th className="number">支数</th>
-                      <th className="number">重量(吨)</th>
-                      <th className="number">单支(kg)</th>
-                      <th>订单号</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {detail.items.length > 0 ? (
-                      detail.items.map((l, i) => (
-                        <tr key={`${l.materialCode}-${l.orderNo}-${i}`}>
-                          <td>{l.materialCode || '—'}</td>
-                          <td>{l.materialName || '—'}</td>
-                          <td>{l.color || '—'}</td>
-                          <td className="number">{l.length || '—'}</td>
-                          <td className="number">{pcs(l.qty)}</td>
-                          <td className="number">{tons(l.weightKg)}</td>
-                          <td className="number">{perPiece(l.weightKg, l.qty)}</td>
-                          <td>{l.orderNo || <span className="subtle">未关联</span>}</td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan={8} className="subtle">
-                          该单没有明细行
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              <h2>拣配批次</h2>
-              <div className="table-scroll">
-                <table data-testid="batch-table" data-no-pager>
-                  <thead>
-                    <tr>
-                      <th>批号</th>
-                      <th>库位</th>
-                      <th className="number">支数</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {detail.batches.length > 0 ? (
-                      detail.batches.map((b, i) => (
-                        <tr key={`${b.batchNo}-${b.storePosition}-${i}`}>
-                          <td>{b.batchNo || <span className="subtle">无批号</span>}</td>
-                          <td>{b.storePosition || '—'}</td>
-                          <td className="number">{pcs(b.qty)}</td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan={3} className="subtle">
-                          该单没有拣配记录
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              {detail.note && <p className="subtle">{detail.note}</p>}
+              通知是<strong>许可</strong>，货还在账上；实发才扣账。通知量、实发量、待发量都按 kg 计
+              （<code>fhdnr.fhsl</code> / <code>sjfhsl</code>），同层同单位可直接相减。
+              {noticeSummary && (
+                <>
+                  {' '}本视图合计：通知{' '}
+                  {(noticeSummary.noticeQty / 1000).toLocaleString('zh-CN', { maximumFractionDigits: 0 })} 吨 / 实发{' '}
+                  {(noticeSummary.shippedQty / 1000).toLocaleString('zh-CN', { maximumFractionDigits: 0 })} 吨 / 待发{' '}
+                  <strong>{tons(noticeSummary.pendingQty)} 吨</strong>（{noticeSummary.pendingDocs} 单）。
+                </>
+              )}
             </>
-          )}
-        </section>
-      )}
-
-      <section>
-        <h2>月度发货</h2>
-        <p className="subtle">按发货日期归月，看量是涨还是落（近 24 个月）。</p>
-        <div className="table-scroll">
-          <table data-testid="month-table" data-no-pager>
-            <thead>
-              <tr>
-                <th>月份</th>
-                <th className="number">发货单</th>
-                <th className="number">支数</th>
-                <th className="number">重量(吨)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {monthStats.length > 0 ? (
-                monthStats.map((m) => (
-                  <tr key={m.month}>
-                    <td>{monthLabel(m.month)}</td>
-                    <td className="number">{m.documents}</td>
-                    <td className="number">{pcs(m.qty)}</td>
-                    <td className="number">{tons(m.weightKg)}</td>
-                  </tr>
-                ))
-              ) : (
+          }
+          aside={
+            <>
+              <small>下一步</small>
+              <strong>核对待发量与批次</strong>
+              <p>通知剩余、库存实物、原预约、合同可交是四个上限；本页只确认第一项，其余见口径。</p>
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  setNoticeView(noticeView === 'pending' ? 'all' : 'pending');
+                  setNoticePage(1);
+                }}
+              >
+                {noticeView === 'pending' ? '看全部通知' : '只看待发'}
+              </button>
+            </>
+          }
+        >
+          <div className="table-scroll">
+            <table data-testid="notice-table">
+              <thead>
                 <tr>
-                  <td colSpan={4} className="subtle">
-                    {loading ? '正在读取…' : '没有月度数据'}
-                  </td>
+                  <th>发货通知</th>
+                  <th>通知日期</th>
+                  <th>客户</th>
+                  <th className="number">通知量(吨)</th>
+                  <th className="number">累计实发(吨)</th>
+                  <th className="number">待发(吨)</th>
+                  <th className="number">订单数</th>
+                  <th>状态</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section>
-        <h2>客户发货分布</h2>
-        <p className="subtle">32 家客户；「退货」列是这家客户名下的退货单数。</p>
-        <div className="table-scroll">
-          <table data-testid="customer-table" data-no-pager>
-            <thead>
-              <tr>
-                <th>客户</th>
-                <th>代码</th>
-                <th className="number">发货单</th>
-                <th className="number">支数</th>
-                <th className="number">重量(吨)</th>
-                <th className="number">退货</th>
-              </tr>
-            </thead>
-            <tbody>
-              {customerStats.length > 0 ? (
-                customerStats.map((c) => (
-                  <tr key={c.code}>
-                    <td>{c.name || c.code}</td>
-                    <td>{c.code}</td>
-                    <td className="number">{c.documents}</td>
-                    <td className="number">{pcs(c.qty)}</td>
-                    <td className="number">{tons(c.weightKg)}</td>
-                    <td className="number">{c.returnDocs > 0 ? c.returnDocs : '—'}</td>
+              </thead>
+              <tbody>
+                {notices.length > 0 ? (
+                  notices.map((n) => (
+                    <tr key={n.docNo} data-testid={`notice-row-${n.docNo}`}>
+                      <td>{n.docNo}</td>
+                      <td>{n.shipDate || '—'}</td>
+                      <td>{n.customerName || n.customerCode || '—'}</td>
+                      <td className="number">{tons(n.noticeQty)}</td>
+                      <td className="number">{tons(n.shippedQty)}</td>
+                      <td className="number">
+                        {n.pendingQty > 0 ? <strong>{tons(n.pendingQty)}</strong> : '—'}
+                      </td>
+                      <td className="number">{n.orderCount || '—'}</td>
+                      <td className="subtle">{n.pendingQty > 0 ? '待发' : n.shippedQty > 0 ? '已发满' : '未发'}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={8} className="subtle">
+                      没有匹配的发货通知
+                    </td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={6} className="subtle">
-                    {loading ? '正在读取…' : '没有客户数据'}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <div className="pager" role="group" aria-label="发货通知分页">
+            <button
+              type="button"
+              className="pager-step"
+              disabled={noticePage <= 1}
+              onClick={() => setNoticePage(noticePage - 1)}
+            >
+              上一页
+            </button>
+            <span className="pager-page">
+              第 {noticePage} / {Math.max(1, Math.ceil(noticeTotal / PAGE_SIZE))} 页
+            </span>
+            <button
+              type="button"
+              className="pager-step"
+              disabled={noticePage >= Math.max(1, Math.ceil(noticeTotal / PAGE_SIZE))}
+              onClick={() => setNoticePage(noticePage + 1)}
+            >
+              下一页
+            </button>
+            <span className="pager-meta">
+              共 {noticeTotal} 单 · 每页 {PAGE_SIZE} 条
+            </span>
+          </div>
+        </ProtoSection>
 
-      <section>
-        <h2>这页的口径</h2>
-        <dl className="kv">
-          <dt>为什么不是「发货通知 + 确认出库」</dt>
-          <dd>
-            设计稿的发货通知有 DRAFT / CONFIRMED / SHIPPED 三态，但老库没有带状态的通知单 ——
-            只有已经发生的发货事实。做「确认发货」按钮等于编一个不存在的流程，所以这页只做
-            <strong>台账 + 明细 + 拣配批次</strong>。
-          </dd>
-          <dt>数量为什么有两个</dt>
-          <dd>
-            <code>hssl</code> 是<strong>支数</strong>（31,661 行没有一行带小数）；
-            <code>fhsl</code> 是<strong>重量 kg</strong>（29,586 行带小数，单支重 0.001~63.4kg、均值 0.395kg）。
-            两者都对，但绝不能互换：支数回答「发了几支」，重量回答「发了多少铝」。
-          </dd>
-          <dt>老库有两套发货单，这页只用 xsfhd</dt>
-          <dd>
-            另一套 <code>fhdml/fhdnr</code> 有 20,823 单，订单号 100% 齐、还有「实际发货数」，
-            但车牌全空、没有拣配批次，单数约为 xsfhd 的 3 倍 —— 那是<strong>一车拆多单</strong>的订单级执行行。
-            两套单号重叠 7,119、覆盖订单几乎相同（10,233 vs 10,109，交集 10,109）。
-            拿 fhd 的 20,823 当「发货单数」会翻 3 倍，这是个很常见的口径坑。
-          </dd>
-          <dt>退货 {pcs(summary?.returnDocs ?? 0)} 单</dt>
-          <dd>
-            <code>thbs=1</code> 标记的退货单，数量占全部发货 1.0%。客户集中在誉球 413 单、皇田 226 单，
-            两家占 79%。退货单在明细里是正数记录，不能与正常发货直接相减算净发货。
-          </dd>
-          <dt>未关联订单 {pcs(summary?.noOrderDocs ?? 0)} 单</dt>
-          <dd>
-            整单明细的 <code>ddbh</code> 全空 —— 手工发货留下的洞。页面标「未关联订单」，不做推断，
-            也不按产品编码去「猜」订单（猜错比空着更糟）。
-          </dd>
-          <dt>拣配要看两层</dt>
-          <dd>
-            {summary?.noFlowDocs ?? 0} 单在 <code>xsfhdFlow</code> 里完全没有拣配记录；
-            另有 {summary?.noBatchNoPhDocs ?? 0} 单有拣配、但批号 <code>ph</code> 全空。
-            后者能追到库位（如「初始-N」），追不到批号，质量追溯到这里会断。
-          </dd>
-        </dl>
-        {note && <p className="subtle">{note}</p>}
-      </section>
+        <ProtoSection
+          title={`发货单 · ${activeView.label}`}
+          meta={`${total} 单`}
+          lead={`${activeView.note}　点单号看明细与拣配批次。`}
+          aside={
+            <>
+              <small>下一步</small>
+              <strong>{rows[0] ? '核对明细与拣配批次' : '先选一张发货单'}</strong>
+              <p>通知、出库、签收与结算分别办理；本页只登记实际出库事实。</p>
+              <button
+                type="button"
+                className="button primary"
+                disabled={!rows[0]}
+                onClick={() => {
+                  if (rows[0]) void openDoc(rows[0].docNo);
+                }}
+              >
+                查看最近一单
+              </button>
+            </>
+          }
+        >
+          <div className="table-scroll">
+            <table data-testid="shipping-table">
+              <thead>
+                <tr>
+                  <th>单号</th>
+                  <th>发货日</th>
+                  <th>客户</th>
+                  <th>车牌 / 承运</th>
+                  <th className="number">支数</th>
+                  <th className="number">重量(吨)</th>
+                  <th className="number">行数</th>
+                  <th className="number">订单数</th>
+                  <th className="number">批号数</th>
+                  <th>标记</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length > 0 ? (
+                  rows.map((r) => (
+                    <tr key={r.docNo} data-testid={`ship-row-${r.docNo}`}>
+                      <td>
+                        <button type="button" className="table-id" onClick={() => void openDoc(r.docNo)}>
+                          {r.docNo}
+                        </button>
+                      </td>
+                      <td>{r.shipDate || '—'}</td>
+                      <td>{r.customerName || r.customerCode || '—'}</td>
+                      <td>{r.carNo || '—'}</td>
+                      <td className="number">{pcs(r.qty)}</td>
+                      <td className="number">{tons(r.weightKg)}</td>
+                      <td className="number">{r.lineCount}</td>
+                      <td className="number">{r.orderCount > 0 ? r.orderCount : '—'}</td>
+                      <td className="number">{r.batchCount > 0 ? r.batchCount : '—'}</td>
+                      <td className="subtle">
+                        {[
+                          r.isReturn ? '退货' : '',
+                          r.noOrder ? '未关联订单' : '',
+                          r.hasFlow ? '' : '无拣配',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ') || '—'}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={10} className="subtle">
+                      {loading ? '正在读取…' : '没有匹配的发货单'}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <div className="pager" role="group" aria-label="发货单分页">
+            <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              上一页
+            </button>
+            <span className="pager-page">
+              第 {page} / {totalPages} 页
+            </span>
+            <button
+              type="button"
+              className="pager-step"
+              disabled={page >= totalPages}
+              onClick={() => setPage(page + 1)}
+            >
+              下一页
+            </button>
+            <span className="pager-meta">
+              共 {total} 单 · 每页 {PAGE_SIZE} 条
+            </span>
+          </div>
+        </ProtoSection>
+
+        {activeDoc && (
+          <ProtoSection
+            title={`发货明细 · ${activeDoc}`}
+            meta={detail ? `${detail.items.length} 行 / ${detail.batches.length} 批` : '读取中'}
+            lead={
+              detail
+                ? `发货日 ${detail.shipDate || '—'} · 客户 ${detail.customerCode || '—'} · 车牌 ${detail.carNo || '—'}${
+                    detail.isReturn ? ' · 退货单' : ''
+                  }`
+                : ''
+            }
+          >
+            {detailLoading && <p className="subtle">正在读取明细…</p>}
+            {detailError && (
+              <div className="notice" role="alert">
+                <span>
+                  [{detailError.code}] {detailError.message}
+                </span>
+              </div>
+            )}
+            {detail && (
+              <>
+                <div className="table-scroll">
+                  <table data-testid="line-table" data-no-pager>
+                    <thead>
+                      <tr>
+                        <th>型材</th>
+                        <th>名称</th>
+                        <th>颜色</th>
+                        <th className="number">长度(mm)</th>
+                        <th className="number">支数</th>
+                        <th className="number">重量(吨)</th>
+                        <th className="number">单支(kg)</th>
+                        <th>订单号</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {detail.items.length > 0 ? (
+                        detail.items.map((l, i) => (
+                          <tr key={`${l.materialCode}-${l.orderNo}-${i}`}>
+                            <td>{l.materialCode || '—'}</td>
+                            <td>{l.materialName || '—'}</td>
+                            <td>{l.color || '—'}</td>
+                            <td className="number">{l.length || '—'}</td>
+                            <td className="number">{pcs(l.qty)}</td>
+                            <td className="number">{tons(l.weightKg)}</td>
+                            <td className="number">{perPiece(l.weightKg, l.qty)}</td>
+                            <td>{l.orderNo || <span className="subtle">未关联</span>}</td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={8} className="subtle">
+                            该单没有明细行
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="section-heading">
+                  <h2>拣配批次</h2>
+                  <span>{detail.batches.length} 批</span>
+                </div>
+                <div className="table-scroll">
+                  <table data-testid="batch-table" data-no-pager>
+                    <thead>
+                      <tr>
+                        <th>批号</th>
+                        <th>库位</th>
+                        <th className="number">支数</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {detail.batches.length > 0 ? (
+                        detail.batches.map((b, i) => (
+                          <tr key={`${b.batchNo}-${b.storePosition}-${i}`}>
+                            <td>{b.batchNo || <span className="subtle">无批号</span>}</td>
+                            <td>{b.storePosition || '—'}</td>
+                            <td className="number">{pcs(b.qty)}</td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={3} className="subtle">
+                            该单没有拣配记录
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                {detail.note && <p className="proto-lead">{detail.note}</p>}
+              </>
+            )}
+          </ProtoSection>
+        )}
+
+        <ProtoSection title="月度发货" meta={`${monthStats.length} 个月`} lead="按发货日期归月，看量是涨还是落（近 24 个月）。">
+          <div className="table-scroll">
+            <table data-testid="month-table" data-no-pager>
+              <thead>
+                <tr>
+                  <th>月份</th>
+                  <th className="number">发货单</th>
+                  <th className="number">支数</th>
+                  <th className="number">重量(吨)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {monthStats.length > 0 ? (
+                  monthStats.map((m) => (
+                    <tr key={m.month}>
+                      <td>{monthLabel(m.month)}</td>
+                      <td className="number">{m.documents}</td>
+                      <td className="number">{pcs(m.qty)}</td>
+                      <td className="number">{tons(m.weightKg)}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={4} className="subtle">
+                      {loading ? '正在读取…' : '没有月度数据'}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </ProtoSection>
+
+        <ProtoSection
+          title="客户发货分布"
+          meta={`${customerStats.length} 家`}
+          lead="「退货」列是这家客户名下的退货单数。"
+        >
+          <div className="table-scroll">
+            <table data-testid="customer-table" data-no-pager>
+              <thead>
+                <tr>
+                  <th>客户</th>
+                  <th>代码</th>
+                  <th className="number">发货单</th>
+                  <th className="number">支数</th>
+                  <th className="number">重量(吨)</th>
+                  <th className="number">退货</th>
+                </tr>
+              </thead>
+              <tbody>
+                {customerStats.length > 0 ? (
+                  customerStats.map((c) => (
+                    <tr key={c.code}>
+                      <td>{c.name || c.code}</td>
+                      <td>{c.code}</td>
+                      <td className="number">{c.documents}</td>
+                      <td className="number">{pcs(c.qty)}</td>
+                      <td className="number">{tons(c.weightKg)}</td>
+                      <td className="number">{c.returnDocs > 0 ? c.returnDocs : '—'}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={6} className="subtle">
+                      {loading ? '正在读取…' : '没有客户数据'}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </ProtoSection>
+
+        <ProtoSection
+          title="四个上限：通知剩余 / 库存实物 / 原预约 / 合同可交"
+          bleed={false}
+          meta="1 项可算 · 3 项缺源或另页"
+        >
+          <dl className="kv">
+            <dt>通知剩余（可算）</dt>
+            <dd>
+              <strong>{tons(noticeSummary?.pendingQty ?? 0)} 吨</strong>（{noticeSummary?.pendingDocs ?? 0} 单待发）——
+              <code>fhdnr</code> 通知量减实发量，同层同单位，可直接用。
+            </dd>
+            <dt>库存实物（另页可查）</dt>
+            <dd>
+              在制结存看 <code>wlGyStore</code>（<code>/stock/flow-balance</code>）；本页不二次汇总，
+              避免同一批货在两个页面出现两个数。
+            </dd>
+            <dt>原预约（缺源）</dt>
+            <dd>
+              老库<strong>没有预约表</strong>（<code>inventory_reservation</code> 接口 404，无对应实体）。
+              这里写「来源缺失」，不填 0 —— 填 0 等于宣称「没有预约」，那是编的。
+            </dd>
+            <dt>合同可交（另页按订单看）</dt>
+            <dd>
+              需要按订单把合同量与已发量配对（合同在 <code>khddnr</code>，发运在 <code>xsfhdnr</code>），
+              本页只做单/批次层，不跨层合并。
+            </dd>
+          </dl>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="4 条">
+          <dl className="kv">
+            <dt>为什么不是「发货通知 + 确认出库」</dt>
+            <dd>
+              设计稿的发货通知有 DRAFT / CONFIRMED / SHIPPED 三态，但老库没有带状态的通知单 ——
+              只有已经发生的发货事实。做「确认发货」按钮等于编一个不存在的流程，所以这页只做
+              <strong>台账 + 明细 + 拣配批次</strong>。
+            </dd>
+            <dt>数量为什么有两个</dt>
+            <dd>
+              <code>hssl</code> 是<strong>支数</strong>（31,661 行没有一行带小数）；
+              <code>fhsl</code> 是<strong>重量 kg</strong>（29,586 行带小数，单支重 0.001~63.4kg、均值 0.395kg）。
+              两者都对，但绝不能互换：支数回答「发了几支」，重量回答「发了多少铝」。
+            </dd>
+            <dt>老库有两套发货单，这页只用 xsfhd</dt>
+            <dd>
+              另一套 <code>fhdml/fhdnr</code> 有 20,823 单，订单号 100% 齐、还有「实际发货数」，
+              但车牌全空、没有拣配批次，单数约为 xsfhd 的 3 倍 —— 那是<strong>一车拆多单</strong>的订单级执行行。
+              两套单号重叠 7,119、覆盖订单几乎相同（10,233 vs 10,109，交集 10,109）。
+              拿 fhd 的 20,823 当「发货单数」会翻 3 倍，这是个很常见的口径坑。
+            </dd>
+            <dt>退货 {summary?.returnDocs ?? 0} 单</dt>
+            <dd>
+              <code>thbs=1</code> 标记的退货单，数量占全部发货 1.0%。客户集中在誉球 413 单、皇田 226 单，
+              两家占 79%。退货单在明细里是正数记录，不能与正常发货直接相减算净发货。
+            </dd>
+            <dt>未关联订单 {summary?.noOrderDocs ?? 0} 单</dt>
+            <dd>
+              整单明细的 <code>ddbh</code> 全空 —— 手工发货留下的洞。页面标「未关联订单」，不做推断，
+              也不按产品编码去「猜」订单（猜错比空着更糟）。
+            </dd>
+            <dt>拣配要看两层</dt>
+            <dd>
+              {summary?.noFlowDocs ?? 0} 单在 <code>xsfhdFlow</code> 里完全没有拣配记录；
+              另有 {summary?.noBatchNoPhDocs ?? 0} 单有拣配、但批号 <code>ph</code> 全空。
+              后者能追到库位（如「初始-N」），追不到批号，质量追溯到这里会断。
+            </dd>
+          </dl>
+          {note && <p className="subtle">{note}</p>}
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

@@ -891,16 +891,23 @@ header[class$='-header'] form label {
   color: var(--muted);
 }
 
-/* ---- 区块：页面根下的一级 section 统一成卡片（视觉稿 panel 口径） ----
- * 只到一级：再往里套会把「过滤条 + 明细」画成三层边框。 */
-.router-shell > div > section,
-.router-shell > section > section {
+/* ---- 区块：页面根下的一级 section 统一成卡片（视觉稿 .surface 口径） ----
+ * 只到一级：再往里套会把「过滤条 + 明细」画成三层边框。
+ *
+ * 2026-12-04 补第三代选择器：PageShell 原来用 <section class="page-shell"> 包了一层，
+ * 实际层级是 router-shell > section.page-shell > div(pageRoot) > section，
+ * 上面两条都打不中 —— 59 个走 PageShell 的页面因此完全没有卡片（radius 0 / border 0 / padding 0）。
+ * 现在 PageShell 根元素改成 div，这里把两种情况都显式写上，避免再被外壳层数影响。 */
+.router-shell > div > section:not(.proto-section),
+.router-shell > section > section:not(.proto-section),
+.router-shell > .page-shell > div > section:not(.proto-section) {
   padding: 16px 18px;
   margin: 0 0 14px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: var(--shadow-card);
+  /* 视觉稿 .surface 是 7px 圆角 + 纯边框无阴影；原来 10px + shadow 会显得"浮"，改回设计口径 */
+  border-radius: var(--radius);
+  box-shadow: none;
 }
 
 /* 卡片里再套 section 时不重复画边框，只留间距 */
@@ -1173,4 +1180,103 @@ header[class$='-header'] form label {
 
 .topbar .topbar-link:hover {
   text-decoration: underline;
+}
+
+/* ---- 视觉稿版式适配层（components/ProtoLayout.tsx） ----
+ * prototype.css 已经给了 .surface / .section-heading / .journey-strip / .workspace-sections
+ * 的完整样式；这里只补它没覆盖的三件事：卡片间距、贴边/内边距两种内容模式、右侧下一步栏。 */
+.proto-page {
+  max-width: 1360px;
+}
+
+.proto-page > .page-heading {
+  padding-bottom: 12px;
+}
+
+.proto-page .proto-hint {
+  max-width: 520px;
+  line-height: 1.7;
+}
+
+.proto-section {
+  margin: 0 0 20px;
+  min-width: 0;
+}
+
+/* 表格类内容贴边：visual稿表格撑满卡片，靠 .table-scroll 自己横向滚动 */
+.proto-section[data-bleed='true'] > .table-scroll,
+.proto-section[data-bleed='true'] > table {
+  margin: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* 文字类内容：给 17px 内边距（与 .section-heading 左右对齐） */
+.proto-section[data-bleed='false'] > :not(.section-heading) {
+  margin-left: 17px;
+  margin-right: 17px;
+}
+
+.proto-section[data-bleed='false'] > :last-child {
+  margin-bottom: 18px;
+}
+
+.proto-lead {
+  margin: -6px 17px 14px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* 卡片右侧「下一步」窄栏（视觉稿 ship-review 的 aside） */
+.proto-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  align-items: start;
+}
+
+.proto-main {
+  min-width: 0;
+}
+
+.proto-aside {
+  border-left: 1px solid var(--line);
+  padding: 16px 17px 18px;
+  background: #f9fbff;
+  min-height: 120px;
+}
+
+.proto-aside small {
+  display: block;
+  font-size: 11px;
+  color: #788baf;
+  letter-spacing: 1px;
+}
+
+.proto-aside strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  margin: 6px 0 8px;
+  color: var(--ink);
+}
+
+.proto-aside p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.proto-aside .button {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .proto-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .proto-aside {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
 }

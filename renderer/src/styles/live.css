@@ -97,7 +97,7 @@
 }
 
 /* 按钮：视觉稿 .button —— 43px 高、5px 圆角、13px 字号；主按钮蓝底白字 */
-.app-content button:not(.pager-step):not(.live-tab):not(.icon-button):not([class*='nav-item']) {
+.app-content button:not(.pager-step):not(.live-tab):not(.icon-button):not([class*='nav-item']):not(.table-id) {
   min-height: 40px;
   padding: 8px 16px;
   border: 1px solid #d9e3f3;

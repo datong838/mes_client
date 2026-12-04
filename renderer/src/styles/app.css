@@ -235,9 +235,11 @@ table thead th {
   position: sticky;
   top: 0;
   z-index: 2;
-  height: 44px;
-  padding: 0 10px;
-  font-size: 12px;
+  /* 视觉稿 styles.css：th 56px 高 / 13px / padding 14px 12px。
+   * 表头是吸顶的，纵向 padding 由固定高度承担，只留左右 12px。 */
+  height: 56px;
+  padding: 0 12px;
+  font-size: 13px;
   font-weight: 550;
   color: #617392;
   background: #f5f8fd;
@@ -251,7 +253,7 @@ table thead th:last-child {
 }
 
 table tbody td {
-  padding: 10px 10px;
+  padding: 14px 12px;
   line-height: 1.7;
   color: #27395a;
   border-top: 1px solid var(--line);
@@ -284,6 +286,21 @@ table td a.button {
   min-height: 26px;
   padding: 2px 10px;
   font-size: 12px;
+}
+
+/* 表格内的单号：视觉稿 .table-id（纯文字链接，不做成按钮块） */
+table td button.table-id {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--blue);
+}
+
+table td button.table-id:hover {
+  text-decoration: underline;
 }
 
 [class$='-empty'],

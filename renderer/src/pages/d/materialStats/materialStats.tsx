@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * 物料收发统计（material-stats）
@@ -248,44 +249,52 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
   const outYi = (summary?.outAmount ?? 0) / 1e8;
 
   return (
-    <div className="material-flow-page" data-testid="material-stats-page">
-      <header>
-        <h1>物料收发统计</h1>
-        <p className="subtle">
-          按物料看入库、出库、净变动与均价（除税）：
-          {summary?.materials ?? 0} 个物料 / 入库 {summary?.inDocs ?? 0} 单 / 出库 {summary?.outDocs ?? 0} 单，
-          期间 {periodLabel(summary?.periodFrom ?? '')} ~ {periodLabel(summary?.periodTo ?? '')}。
-        </p>
-      </header>
-
-      <div className="status-line">
-        <span>
-          <i className="dot" />
-          物料 {summary?.materials ?? 0}（期间内）
-        </span>
-        <span>
-          <i className="dot" />
-          入库 {inYi.toFixed(2)} 亿元 / {summary?.inDocs ?? 0} 单
-        </span>
-        <span>
-          <i className="dot" />
-          出库 {outYi.toFixed(2)} 亿元 / {summary?.outDocs ?? 0} 单
-        </span>
-        <span>
-          <i className="dot amber" />
-          净流入 {wan(summary?.netAmount ?? 0)} 万元
-        </span>
-        <span>
-          <i className="dot amber" />
-          单价离散 {summary?.spreadCount ?? 0}
-        </span>
-      </div>
-
-      <div className="notice">
-        <strong>不提供合计数量。</strong>
-        3,584 个物料的计量单位有 {summary?.unitCount ?? 0} 种（kg / 个 / 支 / 只 / 件 / 套…），
-        把 kg 和「个」加在一起没有意义。跨物料只比金额，数量只在同一物料内看。
-      </div>
+    <div data-testid="material-stats-page">
+      <ProtoPage
+        eyebrow="INV-02 / 物料收发与结存"
+        title="物料收发统计"
+        hint={
+          <>
+            按物料看入库、出库、净变动与均价（除税）：{summary?.materials ?? 0} 个物料 / 入库{' '}
+            {summary?.inDocs ?? 0} 单 / 出库 {summary?.outDocs ?? 0} 单，期间{' '}
+            {periodLabel(summary?.periodFrom ?? '')} ~ {periodLabel(summary?.periodTo ?? '')}。
+          </>
+        }
+        tabs={[
+          { label: '物料收发（本步骤）', path: '/stock/material-flow', current: true },
+          { label: '材料入库台账', path: '/stock/receipts' },
+          { label: '物料收发平衡', path: '/stock/flow-balance' },
+          { label: '现场领料', path: '/more/shop-material-pick' },
+        ]}
+        stepLabel={{ title: '库存链', note: '入库 → 领用出库 → 净变动 → 结存 → 盘点' }}
+        steps={[
+          { title: '采购入库', owner: '仓库 / 收货', state: 'done' },
+          { title: '领用出库', owner: '车间 / 仓储', state: 'done' },
+          { title: '物料净变动', owner: '物料核算', state: 'current' },
+          { title: '结存核对', owner: '仓库' },
+          { title: '盘点差异', owner: '仓储 / 财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '物料', value: `${summary?.materials ?? 0}（期间内）` },
+              { label: '入库', value: `${inYi.toFixed(2)} 亿元 / ${summary?.inDocs ?? 0} 单` },
+              { label: '出库', value: `${outYi.toFixed(2)} 亿元 / ${summary?.outDocs ?? 0} 单` },
+              { label: '净流入', value: `${wan(summary?.netAmount ?? 0)} 万元`, tone: 'amber' },
+              { label: '单价离散', value: summary?.spreadCount ?? 0, tone: 'amber' },
+            ]}
+          />
+        }
+        notice={
+          <div className="notice">
+            <span>
+              <strong>不提供合计数量。</strong>
+              3,584 个物料的计量单位有 {summary?.unitCount ?? 0} 种（kg / 个 / 支 / 只 / 件 / 套…），
+              把 kg 和「个」加在一起没有意义。跨物料只比金额，数量只在同一物料内看。
+            </span>
+          </div>
+        }
+      >
 
       <form
         className="toolbar"
@@ -366,11 +375,11 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
         </div>
       )}
 
-      <section>
-        <h2>按类别归集</h2>
-        <p className="subtle">
-          数量跨单位不可加，所以类别层只比金额。类别名取自物料类别表 <code>pubcllb</code>（65 条三级类别）。
-        </p>
+      <ProtoSection
+        title="按类别归集"
+        meta={`${categoryStats.length} 个类别`}
+        lead={<>数量跨单位不可加，所以类别层只比金额。类别名取自物料类别表 <code>pubcllb</code>（65 条三级类别）。</>}
+      >
         <div className="table-scroll">
           <table data-testid="category-table" data-no-pager>
             <thead>
@@ -405,15 +414,13 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
             </tbody>
           </table>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>单价离散 · 均价不可信的物料</h2>
-        <p className="subtle">
-          同一物料码下，逐行单价（单行除税金额 ÷ 单行数量）最大与最小相差 3 倍以上。
-          典型例子：某个标签 3,000 张共 24.35 元（0.008 元/张），另一张入库单 2 张 25.6 元（12.8 元/张）——
-          这种码的「均价」会被个别行带跑。成因可能是编码复用、按次计价或录入错，页内不判定对错。
-        </p>
+      <ProtoSection
+        title="单价离散 · 均价不可信的物料"
+        meta={`${spread.length} 个`}
+        lead={<>同一物料码下，逐行单价（单行除税金额 ÷ 单行数量）最大与最小相差 3 倍以上。典型例子：某个标签 3,000 张共 24.35 元（0.008 元/张），另一张入库单 2 张 25.6 元（12.8 元/张）—— 这种码的「均价」会被个别行带跑。成因可能是编码复用、按次计价或录入错，页内不判定对错。</>}
+      >
         <div className="table-scroll">
           <table data-testid="spread-table" data-no-pager>
             <thead>
@@ -454,14 +461,13 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
             </tbody>
           </table>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>物料收发明细</h2>
-        <p className="subtle">
-          按「入库金额 + 出库金额」倒序。净额 = 入库 − 出库，是期间净流入，<strong>不是库存余额</strong>（期初未含）。
-          上方汇总与类别表是<strong>期间内全库</strong>口径；本表再叠加类别与关键字筛选，故条数可能更少。
-        </p>
+      <ProtoSection
+        title="物料收发明细"
+        meta={`${total} 个物料`}
+        lead={<>按「入库金额 + 出库金额」倒序。净额 = 入库 − 出库，是期间净流入，<strong>不是库存余额</strong>（期初未含）。上方汇总与类别表是<strong>期间内全库</strong>口径；本表再叠加类别与关键字筛选，故条数可能更少。</>}
+      >
         <div className="table-scroll">
           <table data-testid="material-flow-table">
             <thead>
@@ -530,10 +536,9 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
             共 {total} 个物料 · 每页 {PAGE_SIZE} 条
           </span>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>这页的口径</h2>
+      <ProtoSection title="这页的口径" bleed={false} meta="6 条">
         <dl className="kv">
           <dt>单位从哪来</dt>
           <dd>
@@ -574,7 +579,8 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

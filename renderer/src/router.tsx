@@ -168,13 +168,13 @@ const httpApis = {
 
 function PageShell({ title, children }: { title: string; children: React.ReactNode }): React.ReactElement {
   return (
-    <section className="page-shell" data-testid="page-shell">
+    <div className="page-shell" data-testid="page-shell">
       <nav className="page-shell__nav">
         <a href="#workbench">← 工作台</a>
         <span className="page-shell__title">{title}</span>
       </nav>
       {children}
-    </section>
+    </div>
   );
 }
 

@@ -369,6 +369,7 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
       ) : rows.length === 0 ? (
         <div className="empty" data-testid="empty">暂无委外回收差异数据</div>
       ) : (
+        <div className="table-scroll">
         <table className="diff-table" data-testid="diff-table">
           <thead>
             <tr>
@@ -405,6 +406,7 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
             ))}
           </tbody>
         </table>
+        </div>
       )}
 
       <footer className="pager" data-testid="pager">
