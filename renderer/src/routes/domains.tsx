@@ -16,6 +16,11 @@ import { liveClient } from '../lib/liveClient.js';
 import { OrderTracePage } from '../pages/trace/orderTrace.js';
 // 2026-12-05 第十七节试点：模具试模记录（已按视觉稿骨架改造后挂载）
 import { MoldTrialPage } from '../pages/d/moldTrial/moldTrial.js';
+import { TaskSearchPage } from '../pages/d/taskSearch/taskSearch.js';
+import {
+  PurchaseDelayHandoffPage,
+  createDefaultHandler as createDelayHandler,
+} from '../pages/d/purchaseDelayHandoff/purchaseDelayHandoff.js';
 
 import { WarehouseJourney } from '../pages/d/warehouseJourney/warehouseJourney.js';
 import { SubcontractMaterialsPage } from '../pages/d/subcontractMaterials/subcontractMaterials.js';
@@ -164,6 +169,22 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
       <MoldTrialPage
         apiClient={liveClient as unknown as Parameters<typeof MoldTrialPage>[0]['apiClient']}
       />
+    ),
+  },
+  {
+    path: '/page/task-search',
+    title: '跨域搜索',
+    render: () => (
+      <TaskSearchPage client={liveClient as unknown as Parameters<typeof TaskSearchPage>[0]['client']} />
+    ),
+  },
+  {
+    path: '/purchase/delay-handoff',
+    title: '采购到货延迟交接',
+    render: () => (
+      // 页面默认 base 是 '/api'，而它的路径已自带 /api/tnet → 会变成 /api/api/tnet，
+      // 所以这里显式传空 base（vite 已把 /api 代理到 8080）
+      <PurchaseDelayHandoffPage handler={createDelayHandler('')} />
     ),
   },
 ];

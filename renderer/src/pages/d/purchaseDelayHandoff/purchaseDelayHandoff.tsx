@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * T-D-purchaseDelayHandoff
  * 采购到货延迟交接页面（模块 TNET / 域 page）
@@ -17,7 +19,12 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 // 类型定义
 // ---------------------------------------------------------------------------
 
-export type DelayStatus = 'PENDING' | 'HANDED_OFF' | 'CLOSED';
+/**
+ * 2026-12-05：真实接口 `purchase/delay/list` 688 行的 status 全是 `DELAYED`，
+ * 而页面枚举只有 PENDING/HANDED_OFF/CLOSED → `STATUS_LABEL[status]` 为 undefined，
+ * 状态列整列空白（第十节同类缺陷）。这里补 DELAYED 并等同「待交接」。
+ */
+export type DelayStatus = 'PENDING' | 'DELAYED' | 'HANDED_OFF' | 'CLOSED';
 
 export interface PurchaseDelayItem {
   orderId: string;
@@ -273,11 +280,18 @@ export interface PurchaseDelayHandoffPageProps {
   operator?: string;
 }
 
-const STATUS_LABEL: Record<DelayStatus, string> = {
+const STATUS_LABEL: Record<string, string> = {
   PENDING: '待交接',
+  DELAYED: '待交接',
   HANDED_OFF: '已交接',
   CLOSED: '已关闭',
 };
+
+/** 认不出的状态原样显示，绝不留白 */
+function statusText(status: unknown): string {
+  const key = String(status ?? '');
+  return STATUS_LABEL[key] ?? (key || '来源缺失');
+}
 
 export const PurchaseDelayHandoffPage: React.FC<PurchaseDelayHandoffPageProps> = ({
   handler,
@@ -344,11 +358,44 @@ export const PurchaseDelayHandoffPage: React.FC<PurchaseDelayHandoffPageProps> =
 
   return (
     <div className="page-purchase-delay-handoff" data-testid="purchase-delay-handoff-page">
-      <header className="page-header">
-        <h1>采购到货延迟交接</h1>
-        <p className="page-subtitle">TNET · 采购到货延迟订单交接下游处理</p>
-      </header>
-
+      <ProtoPage
+        eyebrow="PU-08 / 采购到货延迟交接"
+        title="采购到货延迟交接"
+        hint={
+          <>
+            延迟订单不能一直挂在采购手上：<strong>交接</strong>等于把它正式移交给下游（计划/生产）去处理。
+            交接只做一次，已经交接过的行按钮置灰——不是所有延迟单都能重复交。
+          </>
+        }
+        tabs={[
+          { label: '延迟交接（本步骤）', path: '/purchase/delay-handoff', current: true },
+          { label: '采购需求分配', path: '/page/purchase-demand-allocation' },
+          { label: '比价选商', path: '/purchase/supplier-comparison' },
+          { label: '采购订单', path: '/purchase/orders' },
+        ]}
+        stepLabel={{ title: '采购链', note: '需求 → 比价 → 下单 → 到货 → 延迟交接' }}
+        steps={[
+          { title: '需求汇总', owner: '计划' },
+          { title: '比价选商', owner: '采购' },
+          { title: '下单', owner: '采购' },
+          { title: '到货跟踪', owner: '采购' },
+          { title: '延迟交接', owner: '采购 / 计划', state: 'current' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '延迟订单', value: `${total} 条` },
+              { label: '本页待交接', value: `${items.filter((i) => i.status === 'PENDING' || i.status === 'DELAYED').length} 条`, tone: 'amber' },
+              { label: '本页已交接', value: `${items.filter((i) => i.status === 'HANDED_OFF').length} 条` },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="延迟订单清单"
+        meta={`共 ${total} 条`}
+        lead="按供应商与状态筛。延迟天数 = 今天 − 预计到货日，是算出来的不是填的；供应商名称老库多数为空，显示「来源缺失」而不是留白。"
+      >
       <section className="filters" data-testid="filters">
         <label>
           供应商ID
@@ -393,7 +440,8 @@ export const PurchaseDelayHandoffPage: React.FC<PurchaseDelayHandoffPageProps> =
         </div>
       )}
 
-      <table className="delay-table" data-testid="delay-table">
+      <div className="table-scroll">
+      <table className="delay-table data-table" data-testid="delay-table">
         <thead>
           <tr>
             <th>订单号</th>
@@ -415,10 +463,10 @@ export const PurchaseDelayHandoffPage: React.FC<PurchaseDelayHandoffPageProps> =
           {items.map((item) => (
             <tr key={item.orderId} data-testid={`row-${item.orderId}`}>
               <td>{item.orderNo}</td>
-              <td>{item.supplierName}</td>
+              <td>{item.supplierName || '来源缺失'}</td>
               <td>{item.expectedArrivalDate}</td>
               <td>{item.delayDays}</td>
-              <td>{STATUS_LABEL[item.status]}</td>
+              <td>{statusText(item.status)}</td>
               <td>
                 <button
                   type="button"
@@ -432,6 +480,7 @@ export const PurchaseDelayHandoffPage: React.FC<PurchaseDelayHandoffPageProps> =
           ))}
         </tbody>
       </table>
+      </div>
 
       <footer className="pager" data-testid="pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -448,6 +497,8 @@ export const PurchaseDelayHandoffPage: React.FC<PurchaseDelayHandoffPageProps> =
           下一页
         </button>
       </footer>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 };
