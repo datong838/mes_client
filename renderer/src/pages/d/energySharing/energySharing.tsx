@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-D-energySharing
@@ -326,7 +327,7 @@ export function EnergySharingPage(props: EnergySharingPageProps): JSX.Element {
                 <tr key={it.id} data-testid={`row-${it.id}`}>
                   <td>{it.siteName}</td>
                   <td>{it.energyKwh}</td>
-                  <td>{it.status}</td>
+                  <td>{statusLabel(it.status)}</td>
                   <td>{it.updatedAt}</td>
                   <td>
                     <input

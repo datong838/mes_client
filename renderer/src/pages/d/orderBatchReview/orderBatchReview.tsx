@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface OrderBatchLine {
   lineId: string;
@@ -311,7 +312,7 @@ export function OrderBatchReview(props: OrderBatchReviewProps): React.ReactEleme
                   <td>{batch.orderNo}</td>
                   <td>{batch.customerName}</td>
                   <td>{batch.plannedDeliveryDate}</td>
-                  <td>{batch.status}</td>
+                  <td>{statusLabel(batch.status)}</td>
                   <td>
                     <button type="button" onClick={() => toggleExpand(batch.batchId)}>
                       {expanded === batch.batchId ? '收起' : '展开'}

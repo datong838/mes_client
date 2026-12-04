@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * W.page.resourceSelectorReview (module TNET, domain page)
@@ -243,7 +244,7 @@ export function ResourceSelectorReview(
                     data-testid={`resource-${opt.id}`}
                   />
                   <span>{opt.name}</span>
-                  <span className="page-resource-selector-review__status">{opt.status}</span>
+                  <span className="page-resource-selector-review__status">{statusLabel(opt.status)}</span>
                   {opt.region ? (
                     <span className="page-resource-selector-review__region">{opt.region}</span>
                   ) : null}

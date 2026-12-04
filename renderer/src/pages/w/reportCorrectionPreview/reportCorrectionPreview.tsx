@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * W.page.reportCorrectionPreview (module TNET, domain page)
@@ -228,7 +229,7 @@ export function ReportCorrectionPreview(props: ReportCorrectionPreviewProps): Re
                   <td>{row.correctedQty}</td>
                   <td>{row.unit}</td>
                   <td>{row.reportedAt}</td>
-                  <td>{row.status}</td>
+                  <td>{statusLabel(row.status)}</td>
                 </tr>
               ))}
             </tbody>

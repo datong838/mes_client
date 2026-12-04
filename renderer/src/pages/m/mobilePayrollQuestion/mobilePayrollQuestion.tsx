@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface PayrollQuestion {
   id: string;
@@ -323,7 +324,7 @@ export function MobilePayrollQuestion(props: MobilePayrollQuestionProps): JSX.El
                 <div className="mpq-history-head">
                   <strong>{item.period}</strong>
                   <span>{CATEGORY_LABELS[item.category]}</span>
-                  <span className={`mpq-status mpq-status-${item.status}`}>{item.status}</span>
+                  <span className={`mpq-status mpq-status-${item.status}`}>{statusLabel(item.status)}</span>
                 </div>
                 <p>{item.content}</p>
                 {item.answer ? <p className="mpq-answer">答复：{item.answer}</p> : null}

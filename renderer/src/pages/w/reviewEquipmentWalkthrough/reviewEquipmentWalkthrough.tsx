@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface EquipmentWalkthroughItem {
   id: string;
@@ -183,7 +184,7 @@ export function ReviewEquipmentWalkthrough({ api }: ReviewEquipmentWalkthroughPr
               >
                 <span className="review-equipment-walkthrough__code">{it.equipmentCode}</span>
                 <span className="review-equipment-walkthrough__name">{it.equipmentName}</span>
-                <span className="review-equipment-walkthrough__status">{it.status}</span>
+                <span className="review-equipment-walkthrough__status">{statusLabel(it.status)}</span>
                 <span className="review-equipment-walkthrough__assignee">{it.assignee}</span>
               </li>
             ))}

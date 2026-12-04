@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.subcontractReturn —— 委外加工回收页面（模块 TNET / 域 page）
@@ -340,7 +341,7 @@ export function SubcontractReturnPage({ http }: SubcontractReturnPageProps): JSX
                 <td>{row.dispatchNo}</td>
                 <td>{row.returnQty}</td>
                 <td>{row.returnDate || '—'}</td>
-                <td>{row.status || '来源缺失'}</td>
+                <td>{row.status ? statusLabel(row.status) : '来源缺失'}</td>
                 <td>{row.remark}</td>
               </tr>
             ))

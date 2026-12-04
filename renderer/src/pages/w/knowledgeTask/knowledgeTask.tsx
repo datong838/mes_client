@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface KnowledgeTaskItem {
   id: string;
@@ -167,7 +168,7 @@ export function KnowledgeTaskPage(props: KnowledgeTaskPageProps): React.ReactEle
                 <tr key={item.id} data-testid={`task-row-${item.id}`}>
                   <td>{item.title}</td>
                   <td>{item.source}</td>
-                  <td>{item.status}</td>
+                  <td>{statusLabel(item.status)}</td>
                   <td>{item.updatedAt}</td>
                   <td>
                     <button

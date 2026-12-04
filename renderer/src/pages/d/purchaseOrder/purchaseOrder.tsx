@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.purchaseOrder — 采购单编制与签发页面（模块 TNET / 域 page）
@@ -481,7 +482,7 @@ export function PurchaseOrderPage({ http }: PurchaseOrderPageProps): React.React
               <tr key={order.id} data-testid={`po-row-${order.id}`}>
                 <td>{order.code}</td>
                 <td>{order.supplierName}</td>
-                <td>{order.status}</td>
+                <td>{statusLabel(order.status)}</td>
                 <td>
                   {order.totalAmount.toFixed(2)} {order.currency}
                 </td>

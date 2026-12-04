@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-D-periodClose
@@ -462,7 +463,7 @@ export function PeriodClosePage({ operator = 'system' }: PeriodClosePageProps): 
           <h2>期间详情：{selected.period}</h2>
           <dl>
             <dt>状态</dt>
-            <dd data-testid="period-status">{selected.status}</dd>
+            <dd data-testid="period-status">{statusLabel(selected.status)}</dd>
             <dt>结账时间</dt>
             <dd>{selected.closedAt ?? '-'}</dd>
             <dt>结账人</dt>
@@ -540,7 +541,7 @@ export function PeriodClosePage({ operator = 'system' }: PeriodClosePageProps): 
                     <td>{c.voucherNo}</td>
                     <td>{c.amount}</td>
                     <td>{c.reason}</td>
-                    <td>{c.status}</td>
+                    <td>{statusLabel(c.status)}</td>
                     <td>{c.createdAt}</td>
                   </tr>
                 ))}

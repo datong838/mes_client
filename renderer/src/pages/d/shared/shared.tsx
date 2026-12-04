@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.shared —— 恢复生产任务（共享页）
@@ -214,7 +215,7 @@ export function SharedPage(props: SharedPageProps): React.ReactElement {
           {tasks.map((task) => (
             <li key={task.id} data-task-id={task.id} data-status={task.status}>
               <span>{task.name}</span>
-              <span>{task.status}</span>
+              <span>{statusLabel(task.status)}</span>
               <span>{task.updatedAt}</span>
               <button type="button" onClick={() => void handleRestore(task.id)}>
                 恢复

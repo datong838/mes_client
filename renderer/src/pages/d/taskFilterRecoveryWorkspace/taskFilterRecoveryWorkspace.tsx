@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.taskFilterRecoveryWorkspace
@@ -286,7 +287,7 @@ export function TaskFilterRecoveryWorkspace(
           {visibleItems.map((item) => (
             <li key={item.id} data-testid={`task-item-${item.id}`}>
               <span className="task-filter-recovery-workspace__title">{item.title}</span>
-              <span className="task-filter-recovery-workspace__status">{item.status}</span>
+              <span className="task-filter-recovery-workspace__status">{statusLabel(item.status)}</span>
               <span className="task-filter-recovery-workspace__assignee">{item.assignee}</span>
               <span className="task-filter-recovery-workspace__updated">{item.updatedAt}</span>
             </li>

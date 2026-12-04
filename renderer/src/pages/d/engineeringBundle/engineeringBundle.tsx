@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.engineeringBundle (module TNET, domain page)
@@ -282,7 +283,7 @@ export function EngineeringBundlePage(props: EngineeringBundlePageProps): React.
               <dt>版本</dt>
               <dd>{state.data.revision.revision}</dd>
               <dt>状态</dt>
-              <dd>{state.data.revision.status}</dd>
+              <dd>{statusLabel(state.data.revision.status)}</dd>
               <dt>用料行数</dt>
               <dd>{state.data.totalMaterialLines}</dd>
               <dt>工序数</dt>

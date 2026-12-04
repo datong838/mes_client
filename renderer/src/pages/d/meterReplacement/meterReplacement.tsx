@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-D-meterReplacement
@@ -383,7 +384,7 @@ export function MeterReplacementPage({ service }: MeterReplacementPageProps): JS
                   <td>{order.customerName}</td>
                   <td>{order.address}</td>
                   <td>{order.plannedDate}</td>
-                  <td>{order.status}</td>
+                  <td>{statusLabel(order.status)}</td>
                   <td>
                     <button type="button" onClick={() => onPickOrder(order)}>
                       选择

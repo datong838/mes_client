@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.shippingPick — 发货拣配预览页面
@@ -262,7 +263,7 @@ export function ShippingPickPage(props: ShippingPickPageProps): JSX.Element {
                 <td>{line.locationCode}</td>
                 <td>{line.plannedQty}</td>
                 <td>{line.pickedQty}</td>
-                <td>{line.status}</td>
+                <td>{statusLabel(line.status)}</td>
               </tr>
             ))}
           </tbody>

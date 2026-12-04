@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * M.page.mobileCashHandoff (module TNET, domain page)
@@ -340,7 +341,7 @@ export function MobileCashHandoff(props: MobileCashHandoffProps): JSX.Element {
                 <span className="amount">
                   {r.amount} {r.currency}
                 </span>
-                <span className="status">{r.status}</span>
+                <span className="status">{statusLabel(r.status)}</span>
                 {r.note ? <span className="note">{r.note}</span> : null}
               </li>
             ))}

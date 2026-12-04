@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface VerificationDraftItem {
   id: string;
@@ -345,7 +346,7 @@ export function ImprovementVerificationDraftPage(props: ImprovementVerificationD
                   <td>{item.measureTitle}</td>
                   <td>{item.owner}</td>
                   <td>{item.dueDate}</td>
-                  <td>{item.status}</td>
+                  <td>{statusLabel(item.status)}</td>
                   <td>{item.verificationNote}</td>
                 </tr>
               ))}

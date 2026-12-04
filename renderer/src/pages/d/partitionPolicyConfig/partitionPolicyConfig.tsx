@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-D-partitionPolicyConfig
@@ -387,7 +388,7 @@ export function PartitionPolicyConfig(props: PartitionPolicyConfigProps): JSX.El
                   <td data-testid={`keys-${r.tableName}`}>{r.keyColumns.join(', ')}</td>
                   <td>{r.mode}</td>
                   <td>{r.effectiveFrom ?? '-'}</td>
-                  <td>{r.status}</td>
+                  <td>{statusLabel(r.status)}</td>
                   <td>
                     <select
                       aria-label={`${r.tableName} mode`}

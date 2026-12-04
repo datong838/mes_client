@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.incomingHandoffRoute
@@ -257,7 +258,7 @@ export function IncomingHandoffRoute({ client, station }: IncomingHandoffRoutePr
                 <td>{it.toStation}</td>
                 <td>{it.fromOperator}</td>
                 <td>{it.toOperator}</td>
-                <td>{it.status}</td>
+                <td>{statusLabel(it.status)}</td>
                 <td>
                   <button
                     type="button"

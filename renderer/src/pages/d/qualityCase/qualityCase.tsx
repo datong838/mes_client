@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.qualityCase (模块 TNET, 域 page)
@@ -229,7 +230,7 @@ export const QualityCasePage: React.FC<QualityCasePageProps> = ({
                   <td>{it.title}</td>
                   <td>{it.consumerName}</td>
                   <td>{it.severity}</td>
-                  <td>{it.status}</td>
+                  <td>{statusLabel(it.status)}</td>
                   <td>{it.createdAt}</td>
                 </tr>
               ))}
@@ -265,7 +266,7 @@ export const QualityCasePage: React.FC<QualityCasePageProps> = ({
             <p>编号：{selected.caseNo}</p>
             <p>标题：{selected.title}</p>
             <p>客户：{selected.consumerName}</p>
-            <p>状态：{selected.status}</p>
+            <p>状态：{statusLabel(selected.status)}</p>
             <p>创建时间：{selected.createdAt}</p>
             {selected.closedAt ? <p>关闭时间：{selected.closedAt}</p> : null}
             <label>

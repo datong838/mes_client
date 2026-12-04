@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.endpointOverview — 终端清单页面（模块 TNET，域 page）
@@ -249,7 +250,7 @@ export function EndpointOverview({ client, initialQuery }: EndpointOverviewProps
                   {item.host}:{item.port}
                 </td>
                 <td>{item.protocol}</td>
-                <td data-status={item.status}>{item.status}</td>
+                <td data-status={item.status}>{statusLabel(item.status)}</td>
                 <td>{item.lastSeenAt ?? '-'}</td>
               </tr>
             ))

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface ExpenseDraftLine {
   id: string;
@@ -224,7 +225,7 @@ export function MobileExpenseDraft({ draftId, api }: MobileExpenseDraftProps): J
     <div className="m-expense-draft" data-testid="mobile-expense-draft">
       <header className="m-expense-draft__header">
         <h1>{draft.title}</h1>
-        <span className="m-expense-draft__status">{draft.status}</span>
+        <span className="m-expense-draft__status">{statusLabel(draft.status)}</span>
       </header>
       <section className="m-expense-draft__meta">
         <div>申请人：{draft.applicant}</div>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-D-blindStocktake
@@ -330,7 +331,7 @@ export function BlindStocktakePage(props: BlindStocktakePageProps): React.ReactE
           <div className="page-blind-stocktake__meta">
             <span>单号：{order.orderNo}</span>
             <span>仓库：{order.warehouseCode}</span>
-            <span>状态：{order.status}</span>
+            <span>状态：{statusLabel(order.status)}</span>
           </div>
           <table className="page-blind-stocktake__table">
             <thead>

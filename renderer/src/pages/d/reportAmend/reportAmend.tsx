@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-D-reportAmend
@@ -294,7 +295,7 @@ export function ReportAmendPage(props: ReportAmendPageProps): React.ReactElement
             <dt>草稿编号</dt>
             <dd data-testid="draft-id">{draft.draftId}</dd>
             <dt>状态</dt>
-            <dd data-testid="draft-status">{draft.status}</dd>
+            <dd data-testid="draft-status">{statusLabel(draft.status)}</dd>
             <dt>创建时间</dt>
             <dd>{draft.createdAt}</dd>
             <dt>更新时间</dt>

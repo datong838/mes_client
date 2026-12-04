@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-U-terminalVersion
@@ -384,7 +385,7 @@ export function TerminalVersionPage(props: TerminalVersionPageProps): React.Reac
             <tr key={record.id} data-testid={`row-${record.id}`}>
               <td>{record.terminalId}</td>
               <td>{record.version}</td>
-              <td>{record.status}</td>
+              <td>{statusLabel(record.status)}</td>
               <td>{record.updatedAt}</td>
               <td>
                 <button

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.controlledOutput — 报表模板与受控输出 页面
@@ -350,7 +351,7 @@ export function ControlledOutputPage(props: ControlledOutputPageProps): JSX.Elem
                   <td>{o.id}</td>
                   <td>{o.templateName}</td>
                   <td>{o.format}</td>
-                  <td>{o.status}</td>
+                  <td>{statusLabel(o.status)}</td>
                   <td>{o.requestedBy}</td>
                   <td>{o.requestedAt}</td>
                 </tr>

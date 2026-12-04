@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
@@ -474,7 +475,7 @@ export function PayslipAppealPage(props: PayslipAppealPageProps): React.ReactEle
           <ul className="payslip-appeal-page__appeal-list" data-testid="appeal-list">
             {appeals.map((a) => (
               <li key={a.id}>
-                <span>{a.createdAt}</span> <span>{a.status}</span> <span>{a.reason}</span>
+                <span>{a.createdAt}</span> <span>{statusLabel(a.status)}</span> <span>{a.reason}</span>
               </li>
             ))}
           </ul>

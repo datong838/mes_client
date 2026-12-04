@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface BatchDetailLine {
   lineId: string;
@@ -164,7 +165,7 @@ export function OrderPreparationPage(props: OrderPreparationProps): React.ReactE
             <dt>客户</dt>
             <dd data-testid="customer-name">{detail.customerName}</dd>
             <dt>状态</dt>
-            <dd data-testid="batch-status">{detail.status}</dd>
+            <dd data-testid="batch-status">{statusLabel(detail.status)}</dd>
             <dt>计划发运日</dt>
             <dd data-testid="planned-ship-date">{detail.plannedShipDate}</dd>
             <dt>总数量</dt>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface FundPlanAdjustment {
   id: string;
@@ -154,7 +155,7 @@ export function FundPlanCompare({ api, initialPeriod }: FundPlanCompareProps): J
                   <td>{formatAmount(row.originalAmount, row.currency)}</td>
                   <td>{formatAmount(row.adjustedAmount, row.currency)}</td>
                   <td>{formatAmount(diffAmount(row), row.currency)}</td>
-                  <td>{row.status}</td>
+                  <td>{statusLabel(row.status)}</td>
                   <td>{row.updatedAt}</td>
                 </tr>
               ))}

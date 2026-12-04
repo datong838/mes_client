@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pager, usePagedRows } from '../../../components/Pager.js';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.masterImports —— 主数据导入批次
@@ -380,7 +381,7 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
                   <td>{r.masterType}</td>
                   <td>{r.source}</td>
                   <td>{r.rowCount}</td>
-                  <td>{r.status}</td>
+                  <td>{statusLabel(r.status)}</td>
                   <td>{r.updatedAt ?? '—'}</td>
                 </tr>
               ))

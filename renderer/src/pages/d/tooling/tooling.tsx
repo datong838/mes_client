@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 import { emptyText } from '../../../lib/emptyText.js';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.tooling — 模具身份 / 试模验收 / 适配 页面
@@ -330,7 +331,7 @@ export function ToolingPage({ api, initialMoldNo = '' }: ToolingPageProps): JSX.
             <dt>穴数</dt>
             <dd>{identity.cavityCount}</dd>
             <dt>状态</dt>
-            <dd>{identity.status}</dd>
+            <dd>{statusLabel(identity.status)}</dd>
             <dt>建档时间</dt>
             <dd>{identity.createdAt}</dd>
           </dl>

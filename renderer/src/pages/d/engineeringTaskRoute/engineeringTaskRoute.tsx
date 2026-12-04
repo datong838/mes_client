@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 import { Pager } from '../../../components/Pager.js';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface EngineeringTaskRouteItem {
   id: string;
@@ -341,7 +342,7 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
                   <td>{item.productSpec}</td>
                   <td>{item.processMaterial}</td>
                   <td>{item.routeName}</td>
-                  <td>{item.status}</td>
+                  <td>{statusLabel(item.status)}</td>
                   <td>{item.updatedAt || '—'}</td>
                 </tr>
               ))

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface ProductionRemainderRow {
   productionOrderNo: string;
@@ -367,7 +368,7 @@ export function ProductionRemainderPageView(props: ProductionRemainderProps): JS
                 <td className="number">{row.finishedQty}</td>
                 <td className="number">{row.remainderQty}</td>
                 <td>{row.unit}</td>
-                <td>{row.status}</td>
+                <td>{statusLabel(row.status)}</td>
                 <td>{row.updatedAt || '—'}</td>
               </tr>
             ))

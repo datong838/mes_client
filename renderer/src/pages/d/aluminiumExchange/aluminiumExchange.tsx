@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
@@ -353,7 +354,7 @@ export function AluminiumExchangePage(props: AluminiumExchangePageProps): React.
         {result ? (
           <div className="notice" data-testid="result">
             <span>
-              单据号：{result.orderNo}，铝棒重量：{result.rodWeightKg} kg，状态：{result.status}
+              单据号：{result.orderNo}，铝棒重量：{result.rodWeightKg} kg，状态：{statusLabel(result.status)}
             </span>
           </div>
         ) : null}

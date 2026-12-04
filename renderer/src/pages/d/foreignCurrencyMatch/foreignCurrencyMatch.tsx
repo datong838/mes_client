@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface ForeignCurrencyReceipt {
   id: string;
@@ -265,7 +266,7 @@ export function ForeignCurrencyMatchPage(props: ForeignCurrencyMatchPageProps): 
                   <td>{r.exchangeRate}</td>
                   <td>{formatMoney(r.baseAmount, 'CNY')}</td>
                   <td>{r.receiptDate}</td>
-                  <td>{r.status}</td>
+                  <td>{statusLabel(r.status)}</td>
                   <td>
                     <button type="button" onClick={() => handleSelectReceipt(r.id)}>
                       核销对照

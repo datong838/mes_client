@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface PurchaseStepFormApiClient {
   get<T>(path: string): Promise<T>;
@@ -261,7 +262,7 @@ export function PurchaseStepForm(props: PurchaseStepFormProps): JSX.Element {
             <dt>申请单号</dt>
             <dd>{submitted.requestNo}</dd>
             <dt>状态</dt>
-            <dd>{submitted.status}</dd>
+            <dd>{statusLabel(submitted.status)}</dd>
             <dt>合计金额</dt>
             <dd>{totalAmount.toFixed(2)}</dd>
           </dl>

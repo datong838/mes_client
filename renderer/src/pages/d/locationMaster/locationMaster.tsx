@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
@@ -432,7 +433,7 @@ export function LocationMasterPage(props: LocationMasterPageProps): JSX.Element 
                 <td>{record.name}</td>
                 <td>{record.warehouseCode || '来源缺失'}</td>
                 <td>{record.zoneCode || '来源缺失'}</td>
-                <td>{record.status}</td>
+                <td>{statusLabel(record.status)}</td>
                 <td>{record.updatedAt || '—'}</td>
                 <td>
                   <button

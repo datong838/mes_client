@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface PurchaseLine {
   id: string;
@@ -141,7 +142,7 @@ export function PurchaseTableInteraction({ api }: PurchaseTableInteractionProps)
               <td>{line.quantity}</td>
               <td>{line.unitPrice.toFixed(2)}</td>
               <td>{line.supplier}</td>
-              <td>{line.status}</td>
+              <td>{statusLabel(line.status)}</td>
               <td>
                 <button
                   type="button"

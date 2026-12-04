@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.orderDeliveryChangeDraft
@@ -239,7 +240,7 @@ export function OrderDeliveryChangeDraftPage(
             <dt>当前交期</dt>
             <dd data-testid="dcd-current-date">{info.currentDeliveryDate}</dd>
             <dt>状态</dt>
-            <dd data-testid="dcd-status">{info.status}</dd>
+            <dd data-testid="dcd-status">{statusLabel(info.status)}</dd>
           </dl>
         ) : null}
       </header>
@@ -296,7 +297,7 @@ export function OrderDeliveryChangeDraftPage(
           <h2>草稿已提交</h2>
           <p>草稿编号：{result.draftId}</p>
           <p>新交期：{result.newDeliveryDate}</p>
-          <p>状态：{result.status}</p>
+          <p>状态：{statusLabel(result.status)}</p>
         </section>
       ) : null}
     </div>

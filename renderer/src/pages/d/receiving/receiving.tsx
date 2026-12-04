@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
@@ -357,7 +358,7 @@ export function ReceivingPage({ client }: ReceivingPageProps): React.ReactElemen
                   >
                     <strong>{o.orderNo}</strong>
                     <span>{o.supplier}</span>
-                    <em>{o.status}</em>
+                    <em>{statusLabel(o.status)}</em>
                   </li>
                 ))}
               </ul>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
@@ -339,7 +340,7 @@ export function SalesFeeSettlementPage(props: SalesFeeSettlementPageProps): JSX.
                 <td>{row.customerName}</td>
                 <td>{row.feeType}</td>
                 <td>{formatAmount(row.amount, row.currency)}</td>
-                <td>{row.status}</td>
+                <td>{statusLabel(row.status)}</td>
                 <td>{row.createdAt}</td>
                 <td>
                   <button

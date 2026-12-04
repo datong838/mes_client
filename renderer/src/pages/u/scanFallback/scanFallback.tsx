@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-U-scanFallback
@@ -223,7 +224,7 @@ export function ScanFallbackPage(props: ScanFallbackPageProps): React.ReactEleme
           <dt>运单号</dt>
           <dd>{result.data.waybillNo}</dd>
           <dt>状态</dt>
-          <dd>{result.data.status}</dd>
+          <dd>{statusLabel(result.data.status)}</dd>
           <dt>始发地</dt>
           <dd>{result.data.origin}</dd>
           <dt>目的地</dt>

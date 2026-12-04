@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export type HandoffTaskStatus = 'pending' | 'in_progress' | 'done';
 
@@ -223,7 +224,7 @@ export function MobileTaskHandoffDraft(props: MobileTaskHandoffDraftProps): Reac
               <span className="meta">
                 {task.sourceStation} → {task.targetStation}
               </span>
-              <span className={`status status--${task.status}`}>{task.status}</span>
+              <span className={`status status--${task.status}`}>{statusLabel(task.status)}</span>
             </li>
           ))}
         </ul>

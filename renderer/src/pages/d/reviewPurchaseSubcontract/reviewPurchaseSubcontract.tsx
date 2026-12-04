@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.reviewPurchaseSubcontract
@@ -372,7 +373,7 @@ export function ReviewPurchaseSubcontractPage(
                   <td>
                     {order.totalAmount} {order.currency}
                   </td>
-                  <td>{order.status}</td>
+                  <td>{statusLabel(order.status)}</td>
                   <td>
                     <button type="button" onClick={() => handleSelect(order.id)}>
                       查看委外

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-D-equipmentMaintenance
@@ -280,7 +281,7 @@ export function EquipmentMaintenancePage({ http }: EquipmentMaintenancePageProps
                 <td>{o.orderNo}</td>
                 <td>{o.equipmentName}</td>
                 <td>{o.faultDesc}</td>
-                <td>{o.status}</td>
+                <td>{statusLabel(o.status)}</td>
                 <td>{o.assignee ?? '-'}</td>
                 <td>
                   <button type="button" onClick={() => setSelectedOrder(o.id)} data-testid={`select-${o.id}`}>

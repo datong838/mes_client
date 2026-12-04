@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.planningComparison
@@ -324,7 +325,7 @@ export function PlanningComparisonPage(props: PlanningComparisonPageProps): JSX.
                   >
                     {plan.name} (v{plan.version})
                   </button>
-                  <span className="planning-comparison-page__plan-status">{plan.status}</span>
+                  <span className="planning-comparison-page__plan-status">{statusLabel(plan.status)}</span>
                 </th>
               ))}
             </tr>

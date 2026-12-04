@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface KnowledgeArticleDraft {
   id: string;
@@ -268,7 +269,7 @@ export function KnowledgeArticleDraftPage(
             {drafts.map((d) => (
               <li key={d.id} data-testid={`draft-item-${d.id}`}>
                 <strong>{d.title}</strong>
-                <span className="status">{d.status}</span>
+                <span className="status">{statusLabel(d.status)}</span>
                 <p>{d.summary}</p>
                 {d.status === 'draft' ? (
                   <button type="button" onClick={() => void onAccept(d.id)}>

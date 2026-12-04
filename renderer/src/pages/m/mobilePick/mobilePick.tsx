@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * M.page.mobilePick —— 待拣批次（移动端拣货）页面
@@ -281,7 +282,7 @@ export function MobilePickPage({ api }: MobilePickPageProps): React.ReactElement
           >
             <span className="m-mobile-pick__batch-no">{batch.batchNo}</span>
             <span className="m-mobile-pick__batch-wave">波次 {batch.waveNo}</span>
-            <span className="m-mobile-pick__batch-status">{batch.status}</span>
+            <span className="m-mobile-pick__batch-status">{statusLabel(batch.status)}</span>
           </button>
         ))}
       </nav>

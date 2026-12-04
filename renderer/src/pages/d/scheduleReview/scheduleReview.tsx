@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.scheduleReview — 查看排程候选方案
@@ -375,7 +376,7 @@ export function ScheduleReviewPage(props: ScheduleReviewPageProps): React.ReactE
             <tr key={row.id} data-testid={`row-${row.id}`}>
               <td>{row.planName}</td>
               <td>{row.score.toFixed(2)}</td>
-              <td>{row.status}</td>
+              <td>{statusLabel(row.status)}</td>
               <td>{row.updatedAt}</td>
               <td>
                 <button

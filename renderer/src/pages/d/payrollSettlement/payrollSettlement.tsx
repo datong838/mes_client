@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.payrollSettlement —— 工资发布与清偿
@@ -277,7 +278,7 @@ export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.
               <td>{row.employeeCount}</td>
               <td>{formatAmount(row.totalGross)}</td>
               <td>{formatAmount(row.totalNet)}</td>
-              <td>{row.status}</td>
+              <td>{statusLabel(row.status)}</td>
               <td>{row.calculatedAt ?? '—'}</td>
               <td>{row.lineCount}</td>
             </tr>

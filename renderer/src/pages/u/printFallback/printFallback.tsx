@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export interface PrintFallbackRecord {
   id: string;
@@ -241,7 +242,7 @@ export function PrintFallbackPage(props: PrintFallbackPageProps): React.ReactEle
                   <td>{r.productName}</td>
                   <td>{r.plannedQty}</td>
                   <td>{r.actualQty}</td>
-                  <td>{r.status}</td>
+                  <td>{statusLabel(r.status)}</td>
                   <td>{r.fallbackReason}</td>
                 </tr>
               ))}

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-D-stocktake — 盘点与差额处理页面
@@ -392,7 +393,7 @@ export function StocktakePage(props: StocktakePageProps): React.ReactElement {
             <tr key={o.id} data-testid={`row-${o.id}`}>
               <td>{o.id}</td>
               <td>{o.warehouse}</td>
-              <td>{o.status}</td>
+              <td>{statusLabel(o.status)}</td>
               <td>{o.lines.length}</td>
               <td>
                 <button type="button" onClick={() => setSelectedId(o.id)} data-testid={`select-${o.id}`}>

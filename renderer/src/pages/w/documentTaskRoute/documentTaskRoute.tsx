@@ -76,6 +76,13 @@ export const TASK_TYPE_LABELS: Record<DocumentTaskType, string> = {
   publish: '发布',
 };
 
+/** 状态码翻中文：不把 open/done/cancelled 直接摆给用户看 */
+export const TASK_STATUS_LABELS: Record<DocumentTaskRouteItem['status'], string> = {
+  open: '进行中',
+  done: '已完成',
+  cancelled: '已取消',
+};
+
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export type ValidationResult =
@@ -300,7 +307,7 @@ export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactEle
                 {item.dueDate ? ` · 截止 ${item.dueDate}` : ''}
               </div>
               <div style={{ fontSize: 12, color: '#888' }}>
-                状态 {item.status} · 文档 {item.fileId}
+                状态 {TASK_STATUS_LABELS[item.status] ?? item.status} · 文档 {item.fileId}
                 {item.note ? ` · 备注 ${item.note}` : ''}
                 {item.updatedAt ? ` · 更新 ${item.updatedAt}` : ''}
               </div>

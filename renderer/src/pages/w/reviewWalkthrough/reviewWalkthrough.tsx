@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-W-reviewWalkthrough
@@ -380,7 +381,7 @@ export function ReviewWalkthroughPage(
           >
             <strong>{it.title}</strong>
             <span>{it.owner}</span>
-            <span>{it.status}</span>
+            <span>{statusLabel(it.status)}</span>
             <time>{it.updatedAt}</time>
           </li>
         ))}

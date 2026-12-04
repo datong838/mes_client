@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 export type StocktakeVarianceStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
@@ -284,7 +285,7 @@ export function StocktakeVariancePage(props: StocktakeVariancePageProps): JSX.El
                 <td className={`variance variance--${varianceTone(row.varianceQty)}`}>
                   {formatVarianceQty(row.varianceQty)}
                 </td>
-                <td>{row.status}</td>
+                <td>{statusLabel(row.status)}</td>
                 <td>{row.countedAt}</td>
               </tr>
             ))

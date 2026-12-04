@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * D.page.inspectionSamples
@@ -247,7 +248,7 @@ export const InspectionSamplesPage: React.FC<InspectionSamplesPageProps> = ({
               <span className="quantity">
                 {sample.quantity} {sample.unit}
               </span>
-              <span className={`status status-${sample.status}`}>{sample.status}</span>
+              <span className={`status status-${sample.status}`}>{statusLabel(sample.status)}</span>
             </li>
           ))}
         </ul>

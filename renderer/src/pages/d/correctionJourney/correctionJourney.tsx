@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-D-correctionJourney
@@ -298,7 +299,7 @@ export function CorrectionJourneyPage({ client }: CorrectionJourneyPageProps): J
                 <td>{record.actualQty}</td>
                 <td>{record.diffQty}</td>
                 <td>{record.diffReason}</td>
-                <td>{record.status}</td>
+                <td>{statusLabel(record.status)}</td>
                 <td>{record.owner}</td>
                 <td>{record.updatedAt}</td>
                 <td>

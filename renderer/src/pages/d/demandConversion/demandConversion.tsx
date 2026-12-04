@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-D-demandConversion
@@ -409,7 +410,7 @@ export function DemandConversionPage({ http }: DemandConversionPageProps): React
               <td>{item.forecastQty}</td>
               <td>{item.unit}</td>
               <td>{item.forecastDate}</td>
-              <td>{item.status}</td>
+              <td>{statusLabel(item.status)}</td>
             </tr>
           ))}
         </tbody>

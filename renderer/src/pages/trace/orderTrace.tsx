@@ -12,6 +12,7 @@
  * 结果四张卡片被套成米黄色小标签。这里统一改成 ot-* 前缀规避。
  */
 import React from 'react';
+import { statusLabel } from '../../lib/statusLabel.js';
 
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../components/ProtoLayout.js';
 
@@ -142,7 +143,7 @@ export const OrderTracePage: React.FC = () => {
             <ProtoStatus
               items={[
                 { label: '订单号', value: data.order.orderNo, tone: 'blue' },
-                { label: '状态', value: data.order.status },
+                { label: '状态', value: statusLabel(data.order.status) },
                 { label: '交期', value: data.order.dueOn || '—' },
                 { label: '问题提示', value: `${data.notes?.length ?? 0} 条`, tone: (data.notes?.length ?? 0) > 0 ? 'amber' : 'green' },
               ]}
@@ -190,7 +191,7 @@ export const OrderTracePage: React.FC = () => {
                 </span>
                 <span>下单：{data.order.orderedOn || '—'}</span>
                 <span>交期：{data.order.dueOn || '—'}</span>
-                <span>状态：{data.order.status}</span>
+                <span>状态：{statusLabel(data.order.status)}</span>
               </div>
             </div>
           </section>

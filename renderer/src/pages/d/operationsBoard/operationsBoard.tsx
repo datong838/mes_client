@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-D-operationsBoard
@@ -268,7 +269,7 @@ export function OperationsBoard({ client }: OperationsBoardProps): React.ReactEl
         <ul style={{ listStyle: 'none', padding: 0 }}>
           {data.productionStatus.map((bucket) => (
             <li key={bucket.status} style={{ marginBottom: 8 }}>
-              <span style={{ display: 'inline-block', width: 96 }}>{bucket.status}</span>
+              <span style={{ display: 'inline-block', width: 96 }}>{statusLabel(bucket.status)}</span>
               <span
                 aria-hidden="true"
                 style={{
@@ -304,7 +305,7 @@ export function OperationsBoard({ client }: OperationsBoardProps): React.ReactEl
                 <td style={{ padding: 8 }}>{order.orderNo}</td>
                 <td style={{ padding: 8 }}>{order.product}</td>
                 <td style={{ padding: 8, textAlign: 'right' }}>{order.quantity}</td>
-                <td style={{ padding: 8 }}>{order.status}</td>
+                <td style={{ padding: 8 }}>{statusLabel(order.status)}</td>
                 <td style={{ padding: 8 }}>{order.dueDate}</td>
               </tr>
             ))}
