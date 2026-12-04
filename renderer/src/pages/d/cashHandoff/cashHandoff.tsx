@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * T-D-cashHandoff
  * 现金交接核对页面（模块 TNET / 域 page）。
@@ -125,14 +127,20 @@ export interface CashHandoffRepo {
 export function createCashHandoffRepo(http: HttpClient): CashHandoffRepo {
   return {
     async listPending(): Promise<CashHandoffBatch[]> {
-      const data = await http.get<{ items: CashHandoffBatch[] }>('/tnet/cash-handoff/pending');
+      // 2026-12-05：原路径 `/tnet/cash-handoff/pending` 后端不存在（服务端注册名是复数 `cash-handoffs`）。
+      // 注意 base 默认 '/api'，这里只能用 `/tnet/...` 相对段，否则拼成 /api/api/tnet/…。
+      const data = await http.get<{ items: CashHandoffBatch[] }>('/tnet/cash-handoffs/pending');
       if (!data || !Array.isArray(data.items)) {
         throw new CashHandoffError('NETWORK_ERROR', '待交接列表响应格式非法');
       }
       return data.items;
     },
     async submit(input: CashHandoffSubmitInput): Promise<CashHandoffSubmitResult> {
-      return http.post<CashHandoffSubmitResult>('/tnet/cash-handoff/submit', input);
+      // 2026-12-05：真实契约是 POST cash-handoffs/{batchId}/submit（batchId 在路径里，不在 body）
+      return http.post<CashHandoffSubmitResult>(
+        `/tnet/cash-handoffs/${encodeURIComponent(input.batchId)}/submit`,
+        input,
+      );
     },
   };
 }
@@ -337,25 +345,61 @@ export function CashHandoffPage(props: CashHandoffPageProps): JSX.Element {
 
   return (
     <div className="tnet-cash-handoff" data-testid="cash-handoff-page">
-      <header className="tnet-cash-handoff__header">
-        <h1>现金交接核对</h1>
+      <ProtoPage
+        eyebrow="FI-05 / 现金交接核对"
+        title="现金交接核对"
+        hint={
+          <>
+            收银员交班时把<strong>账面应收</strong>与<strong>实点现金</strong>对一遍：差额为 0 才算平。
+            负数应收表示当日退款多于收款，不是录错——先看差额再定性。
+          </>
+        }
+        tabs={[
+          { label: '现金交接（本步骤）', path: '/finance/cash-handoff', current: true },
+          { label: '移动端现金交接', path: '/page/mobile-cash-handoff' },
+          { label: '班次交接', path: '/page/shift-handoff' },
+          { label: '结算来源', path: '/page/settlement-source' },
+        ]}
+        stepLabel={{ title: '资金链', note: '收款 → 交班 → 核对 → 上缴 → 对账' }}
+        steps={[
+          { title: '收款', owner: '收银' },
+          { title: '交班', owner: '收银', state: 'done' },
+          { title: '核对', owner: '收银 / 财务', state: 'current' },
+          { title: '上缴', owner: '出纳' },
+          { title: '对账', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '待交接批次', value: `${batches.length} 条` },
+              { label: '已选批次', value: selectedId || '未选', tone: 'amber' },
+              { label: '本次差额', value: difference === null ? '—' : difference.toFixed(2) },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="待交接批次"
+        meta={`${batches.length} 条`}
+        lead="选中一行再录入实点金额。同一批次重复提交按 requestId 幂等，不会重复入账——但差额要自己看清。"
+      >
+      <div className="toolbar">
         <button type="button" onClick={() => void refresh()} disabled={loading}>
           {loading ? '刷新中…' : '刷新'}
         </button>
-      </header>
+      </div>
 
       {error ? (
-        <div className="tnet-cash-handoff__error" role="alert" data-testid="cash-handoff-error">
-          {error}
+        <div className="notice" role="alert" data-testid="cash-handoff-error">
+          <span>{error}</span>
         </div>
       ) : null}
 
-      <section className="tnet-cash-handoff__list">
-        <h2>待交接批次</h2>
         {batches.length === 0 && !loading ? (
           <p data-testid="cash-handoff-empty">暂无待交接批次</p>
         ) : (
-          <table>
+          <div className="table-scroll">
+          <table className="data-table">
             <thead>
               <tr>
                 <th>批次号</th>
@@ -374,19 +418,23 @@ export function CashHandoffPage(props: CashHandoffPageProps): JSX.Element {
                   onClick={() => setSelectedId(b.batchId)}
                 >
                   <td>{b.batchId}</td>
-                  <td>{b.cashierName}</td>
-                  <td>{b.currency}</td>
+                  <td>{b.cashierName || b.cashierId || '来源缺失'}</td>
+                  <td>{b.currency || '来源缺失'}</td>
                   <td>{b.expectedAmount.toFixed(2)}</td>
-                  <td>{b.status}</td>
+                  <td>{b.status === 'PENDING' ? '待交接' : b.status === 'CONFIRMED' ? '已确认' : b.status === 'REJECTED' ? '已驳回' : (b.status || '来源缺失')}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
-      </section>
+      </ProtoSection>
 
-      <section className="tnet-cash-handoff__form">
-        <h2>核对录入</h2>
+      <ProtoSection
+        title="核对录入"
+        meta={selectedId ? `批次 ${selectedId}` : '未选批次'}
+        lead="实点金额填真实点到的钱；备注写清差异原因（如「找零备用金 200 未计入」），不要只写「差异」。"
+      >
         {selected ? (
           <form onSubmit={(e) => void onSubmit(e)}>
             <div>
@@ -429,7 +477,8 @@ export function CashHandoffPage(props: CashHandoffPageProps): JSX.Element {
             {lastResult.idempotentReplay ? '（重复提交已幂等忽略）' : ''}
           </div>
         ) : null}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

@@ -22,6 +22,7 @@ import { PlanningJourney } from '../pages/d/planningJourney/planningJourney.js';
 import { ReviewPortal } from '../pages/w/reviewPortal/reviewPortal.js';
 import { PriceRiskPlanPage } from '../pages/d/priceRiskPlan/priceRiskPlan.js';
 import { LaborEntryPage } from '../pages/d/laborEntry/laborEntry.js';
+import { CashHandoffPage } from '../pages/d/cashHandoff/cashHandoff.js';
 import {
   SupplierSelectorReview,
   createSupplierService,
@@ -252,5 +253,10 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
         apiClient={liveClient as unknown as Parameters<typeof LaborEntryPage>[0]['apiClient']}
       />
     ),
+  },
+  {
+    path: '/finance/cash-handoff',
+    title: '现金交接核对',
+    render: () => <CashHandoffPage />,
   },
 ];
