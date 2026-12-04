@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 export interface ResourceLoadQuery {
   /** 设备/资源标识，必填，非空字符串 */
@@ -254,8 +255,53 @@ export function ResourceLoadPage(props: ResourceLoadPageProps): React.ReactEleme
     };
 
   return (
-    <div className="resource-load-page" data-testid="resource-load-page">
-      <h1>设备日程与负荷</h1>
+    <div data-testid="resource-load-page">
+      <ProtoPage
+        eyebrow="PROD-05 / 设备日程与负荷"
+        title="设备日程与负荷"
+        hint={
+          <>
+            按资源（设备）和时段看任务占用与负荷率。
+            负荷是「这段时间被占了多少」——排程看它是为了知道还能不能塞活，不是为了考核设备。
+          </>
+        }
+        tabs={[
+          { label: '设备负荷（本步骤）', path: '/page/resource-load', current: true },
+          { label: '方案比较', path: '/page/planning-comparison' },
+          { label: '排程候选方案', path: '/page/schedule-review' },
+          { label: '生产日历', path: '/planning/calendar' },
+        ]}
+        stepLabel={{ title: '计划链', note: '排程 → 负荷核对 → 冻结 → 发布 → 执行' }}
+        steps={[
+          { title: '排程', owner: '计划', state: 'done' },
+          { title: '负荷核对', owner: '计划', state: 'current' },
+          { title: '冻结占资源', owner: '计划' },
+          { title: '发布', owner: '主管' },
+          { title: '执行', owner: '车间' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '任务数', value: state.status === 'ready' ? state.summary.totalTasks : '—' },
+              {
+                label: '平均负荷',
+                value: state.status === 'ready' ? `${state.summary.averageLoadPercent}%` : '—',
+                tone: 'blue',
+              },
+              {
+                label: '峰值负荷',
+                value: state.status === 'ready' ? `${state.summary.peakLoadPercent}%` : '—',
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="按资源查询负荷"
+        bleed={false}
+        lead="选定资源与时段查占用明细。同一时段占用率超过 100% 说明排重了——冻结前必须解决，否则就是两台活抢一台机。"
+      >
       <form onSubmit={onSubmit} className="resource-load-form">
         <label>
           资源标识
@@ -287,22 +333,22 @@ export function ResourceLoadPage(props: ResourceLoadPageProps): React.ReactEleme
         </label>
         <button type="submit">查询</button>
       </form>
+      </ProtoSection>
 
       {state.status === 'loading' ? <p data-testid="resource-load-loading">加载中…</p> : null}
       {state.status === 'error' ? (
-        <p data-testid="resource-load-error" role="alert">
-          {state.message}
-        </p>
+        <div className="notice" role="alert" data-testid="resource-load-error">
+          <span>{state.message}</span>
+        </div>
       ) : null}
 
       {state.status === 'ready' ? (
-        <section data-testid="resource-load-result">
-          <div className="resource-load-summary">
-            <span>任务数：{state.summary.totalTasks}</span>
-            <span>总时长(分钟)：{state.summary.totalMinutes}</span>
-            <span>平均负荷：{state.summary.averageLoadPercent}%</span>
-            <span>峰值负荷：{state.summary.peakLoadPercent}%</span>
-          </div>
+        <ProtoSection
+          title="负荷明细"
+          meta={`${state.data.items.length} 条`}
+          lead={`任务 ${state.summary.totalTasks} 个 / 总时长 ${state.summary.totalMinutes} 分钟。占用率是这一时段该资源被占的比例，超 100% 即排重。`}
+        >
+          <div className="table-scroll">
           <table className="resource-load-table">
             <thead>
               <tr>
@@ -323,8 +369,19 @@ export function ResourceLoadPage(props: ResourceLoadPageProps): React.ReactEleme
               ))}
             </tbody>
           </table>
-        </section>
+          </div>
+        </ProtoSection>
       ) : null}
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>负荷超 100% 就是排重。</strong> 同一资源同一时段被排了两份活，冻结前必须解决。带着排重去冻结，执行时必然有一单要等。
+        </p>
+        <p>
+          <strong>负荷不是考核指标。</strong> 负荷率说明「这段时间还能不能塞活」，不是评价设备好坏或人员绩效的依据。用它考核，数据就会被「优化」。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

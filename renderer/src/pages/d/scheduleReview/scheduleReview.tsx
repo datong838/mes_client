@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.scheduleReview — 查看排程候选方案
@@ -274,47 +275,84 @@ export function ScheduleReviewPage(props: ScheduleReviewPageProps): React.ReactE
   const rows = useMemo(() => data?.items ?? [], [data]);
 
   return (
-    <div className="schedule-review-page" data-testid="schedule-review-page">
-      <header className="schedule-review-header">
-        <h1>查看排程候选方案</h1>
-        <div className="schedule-review-filters">
-          <label>
-            状态
-            <select
-              data-testid="status-filter"
-              value={query.status}
-              onChange={(e) =>
-                setQuery((q) => ({ ...q, status: e.target.value as ScheduleReviewQuery['status'] & string, page: 1 }))
-              }
-            >
-              <option value="all">全部</option>
-              <option value="pending">待处理</option>
-              <option value="accepted">已接受</option>
-              <option value="rejected">已拒绝</option>
-            </select>
-          </label>
-          <label>
-            关键字
-            <input
-              data-testid="keyword-input"
-              type="text"
-              value={query.keyword}
-              onChange={(e) => setQuery((q) => ({ ...q, keyword: e.target.value, page: 1 }))}
-            />
-          </label>
-          <button type="button" data-testid="refresh-btn" onClick={() => void load()}>
-            刷新
-          </button>
-        </div>
-      </header>
+    <div data-testid="schedule-review-page">
+      <ProtoPage
+        eyebrow="PROD-03 / 排程候选方案审核"
+        title="查看排程候选方案"
+        hint={
+          <>
+            排程系统给出的候选方案，逐条接受或拒绝。评分只是参考——接受一个方案，
+            等于把它的资源占用与交期承诺都认下来。
+          </>
+        }
+        tabs={[
+          { label: '候选方案（本步骤）', path: '/page/schedule-review', current: true },
+          { label: '方案比较', path: '/page/planning-comparison' },
+          { label: '设备负荷', path: '/page/resource-load' },
+          { label: '生产日历', path: '/planning/calendar' },
+        ]}
+        stepLabel={{ title: '计划链', note: '排程出方案 → 审核接受 → 冻结 → 发布 → 执行' }}
+        steps={[
+          { title: '排程出方案', owner: '计划', state: 'done' },
+          { title: '审核接受', owner: '计划 / 主管', state: 'current' },
+          { title: '冻结', owner: '计划' },
+          { title: '发布', owner: '主管' },
+          { title: '执行', owner: '车间' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '候选方案', value: `${data?.total ?? 0} 个` },
+              {
+                label: '待处理',
+                value: `${rows.filter((r) => r.status === 'pending').length} 个`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <div className="toolbar">
+        <label htmlFor="sr-st">状态</label>
+        <select
+          id="sr-st"
+          data-testid="status-filter"
+          value={query.status}
+          onChange={(e) =>
+            setQuery((q) => ({ ...q, status: e.target.value as ScheduleReviewQuery['status'] & string, page: 1 }))
+          }
+        >
+          <option value="all">全部</option>
+          <option value="pending">待处理</option>
+          <option value="accepted">已接受</option>
+          <option value="rejected">已拒绝</option>
+        </select>
+        <label htmlFor="sr-kw">关键字</label>
+        <input
+          id="sr-kw"
+          data-testid="keyword-input"
+          type="text"
+          value={query.keyword}
+          onChange={(e) => setQuery((q) => ({ ...q, keyword: e.target.value, page: 1 }))}
+        />
+        <button type="button" data-testid="refresh-btn" onClick={() => void load()}>
+          刷新
+        </button>
+      </div>
 
       {loading ? <div data-testid="loading">加载中…</div> : null}
       {error ? (
-        <div data-testid="error" role="alert" className="schedule-review-error">
-          {error}
+        <div data-testid="error" role="alert" className="notice">
+          <span>{error}</span>
         </div>
       ) : null}
 
+      <ProtoSection
+        title="候选方案清单"
+        meta={`共 ${data?.total ?? 0} 个`}
+        lead="评分是排序参考，不是结论。接受即认下该方案的资源占用与交期；只有 pending 能接受/拒绝，已处理的不能再改。"
+      >
+      <div className="table-scroll">
       <table className="schedule-review-table">
         <thead>
           <tr>
@@ -361,6 +399,7 @@ export function ScheduleReviewPage(props: ScheduleReviewPageProps): React.ReactE
           ))}
         </tbody>
       </table>
+      </div>
 
       <footer className="schedule-review-pager">
         <button
@@ -383,6 +422,17 @@ export function ScheduleReviewPage(props: ScheduleReviewPageProps): React.ReactE
           下一页
         </button>
       </footer>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>接受就认账。</strong> 接受一个候选方案，等于认下它的资源占用与交期承诺。所以「接受」不是点一下而是决策，评分只帮你排序。
+        </p>
+        <p>
+          <strong>处理过的不能再改。</strong> 只有 pending 能接受/拒绝；已接受或已拒绝的不再变动。要改只能走新一轮排程——这是防止同一方案反复翻烧饼。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

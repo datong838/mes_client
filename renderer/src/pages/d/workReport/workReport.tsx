@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-workReport —— 填写本次报工 页面
@@ -126,10 +127,13 @@ export function WorkReportPage(props: WorkReportPageProps): React.ReactElement {
     }
     setLoadingOrders(true);
     client
-      .get<WorkOrderOption[]>(WORK_ORDER_LIST_PATH)
+      .get<WorkOrderOption[] | { items?: WorkOrderOption[] }>(WORK_ORDER_LIST_PATH)
       .then((list) => {
         if (!cancelled) {
-          setWorkOrders(Array.isArray(list) ? list : []);
+          // 2026-12-04 修正：后端 /api/tnet/work-orders 返回 {items:[...]}，不是裸数组。
+          // 原实现只认 Array.isArray，导致下拉永远只有「请选择工单」。
+          const arr = Array.isArray(list) ? list : Array.isArray(list?.items) ? list.items : [];
+          setWorkOrders(arr);
         }
       })
       .catch((err: unknown) => {
@@ -205,18 +209,49 @@ export function WorkReportPage(props: WorkReportPageProps): React.ReactElement {
   );
 
   return (
-    <div className="tnet-page tnet-work-report" data-testid="work-report-page">
-      <header className="tnet-page__header">
-        <h1>填写本次报工</h1>
-        <p className="tnet-page__subtitle">选择工单，填写数量与工时后提交。</p>
-      </header>
-
+    <div data-testid="work-report-page">
+      <ProtoPage
+        eyebrow="PROD-06 / 现场报工登记"
+        title="填写本次报工"
+        hint={
+          <>
+            选择工单，填写数量与工时后提交。报工记的是「实际发生」的产出与耗用，
+            不是计划值——报工不是终点，后面还要质量判定与库存接收。
+          </>
+        }
+        tabs={[
+          { label: '现场报工（本步骤）', path: '/page/work-report', current: true },
+          { label: '任务与报工', path: '/page/production-task-route' },
+          { label: '生产日报记录', path: '/production/output-history' },
+          { label: '班组产出与工时', path: '/more/shift-task-progress' },
+        ]}
+        stepLabel={{ title: '生产链', note: '派工 → 现场执行 → 报工 → 质量 → 入库' }}
+        steps={[
+          { title: '派工开工', owner: '计划 / 车间', state: 'done' },
+          { title: '现场执行', owner: '操作工', state: 'done' },
+          { title: '报工登记', owner: '操作工', state: 'current' },
+          { title: '质量判定', owner: '质量' },
+          { title: '库存接收', owner: '仓库' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '工单', value: selectedOrder ? selectedOrder.code : '未选择' },
+              { label: '报工数量', value: form.quantity || '—' },
+              { label: '工时', value: form.hours ? `${form.hours} h` : '—' },
+            ]}
+          />
+        }
+      >
       {error ? (
-        <div className="tnet-alert tnet-alert--error" role="alert" data-testid="work-report-error">
-          <span className="tnet-alert__code">[{error.code}]</span> {error.message}
+        <div className="notice" role="alert" data-testid="work-report-error">
+          <span>
+            <span>[{error.code}]</span> {error.message}
+          </span>
         </div>
       ) : null}
 
+      <ProtoSection title="报工信息" bleed={false} lead="按工单报数量与工时。数量是这一单这条工序实际做出来的，工时是实际花的时间——两者都要如实，报多了后面要冲销，报少了成本算不准。">
       <form className="tnet-form" onSubmit={handleSubmit} data-testid="work-report-form">
         <div className="tnet-form__row">
           <label htmlFor="workOrderId">工单</label>
@@ -283,10 +318,11 @@ export function WorkReportPage(props: WorkReportPageProps): React.ReactElement {
           </button>
         </div>
       </form>
+      </ProtoSection>
 
       {selectedOrder ? (
-        <section className="tnet-summary" data-testid="work-report-summary">
-          <h2>本次报工摘要</h2>
+        <ProtoSection title="本次报工摘要" bleed={false} lead="提交前核对：工单、数量、工时。数填错了提交后再冲销，比提交前看一眼贵得多。">
+          <div className="tnet-summary" data-testid="work-report-summary">
           <dl>
             <dt>工单</dt>
             <dd>
@@ -297,17 +333,29 @@ export function WorkReportPage(props: WorkReportPageProps): React.ReactElement {
             <dt>工时</dt>
             <dd>{form.hours || '-'}</dd>
           </dl>
-        </section>
+          </div>
+        </ProtoSection>
       ) : null}
 
       {lastRecord ? (
-        <section className="tnet-result" data-testid="work-report-result">
-          <h2>提交成功</h2>
+        <ProtoSection title="提交成功" bleed={false} lead="报工已登记。这一笔会在质量判定与库存接收后被下游引用——报工只是交接的第一步。">
+          <div className="tnet-result" data-testid="work-report-result">
           <p>
             报工单号：{lastRecord.id}，工单：{lastRecord.workOrderCode}，数量：{lastRecord.quantity}，工时：{lastRecord.hours}
           </p>
-        </section>
+          </div>
+        </ProtoSection>
       ) : null}
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>报实际发生，不报计划。</strong> 数量与工时都是「真做了多少、真花了多久」。计划值在排产里，不在这里。
+        </p>
+        <p>
+          <strong>报完还要过两道。</strong> 报工之后是质量判定（合不合格）与库存接收（算不算入库）。报工不是终点，是交接点。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
