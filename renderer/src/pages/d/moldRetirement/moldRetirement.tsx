@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.moldRetirement — 模具退役与再评估页面
@@ -136,7 +137,8 @@ export async function fetchMoldRetirements(
   query: MoldRetirementQuery,
 ): Promise<MoldRetirementListResponse> {
   const valid = validateQuery(query);
-  const raw = await apiClient.get<MoldRetirementListResponse>(`${MOLD_RETIREMENT_API_BASE}/list`, {
+  // 2026-12-04 修正：后端真实路由是 GET mold-retirement（无 /list 后缀）。
+  const raw = await apiClient.get<MoldRetirementListResponse>(MOLD_RETIREMENT_API_BASE, {
     keyword: valid.keyword,
     status: valid.status === 'ALL' ? undefined : valid.status,
     page: valid.page,
@@ -222,62 +224,99 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
   );
 
   return (
-    <div className="mold-retirement-page" data-testid="mold-retirement-page">
-      <header className="mold-retirement-page__header">
-        <h1>模具退役与再评估</h1>
-        <p className="mold-retirement-page__subtitle">查看模具退役记录，并对需要再评估的模具发起评估。</p>
-      </header>
-
-      <section className="mold-retirement-page__filters" aria-label="筛选条件">
-        <label>
-          关键字
-          <input
-            type="text"
-            value={keyword}
-            placeholder="模具编号 / 名称"
-            onChange={(e) => {
-              setKeyword(e.target.value);
-              setPage(1);
-            }}
+    <div data-testid="mold-retirement-page">
+      <ProtoPage
+        eyebrow="MD-05 / 模具退役与再评估"
+        title="模具退役与再评估"
+        hint={
+          <>
+            查看模具退役记录，并对需要再评估的模具发起评估。
+            退役不是终点——退役后还能再评估，看能不能降级用，这要有工程结论。
+          </>
+        }
+        tabs={[
+          { label: '退役再评估（本步骤）', path: '/page/mold-retirement', current: true },
+          { label: '模具处置台账', path: '/more/mold-records' },
+          { label: '模具寿命', path: '/more/mold-life' },
+          { label: '模具台账', path: '/more/tooling' },
+        ]}
+        stepLabel={{ title: '模具链', note: '建档 → 上机 → 维护 → 退役 → 再评估' }}
+        steps={[
+          { title: '建档定资格', owner: '模具岗', state: 'done' },
+          { title: '上机累计', owner: '车间', state: 'done' },
+          { title: '维护', owner: '维修', state: 'done' },
+          { title: '退役', owner: '模具岗', state: 'current' },
+          { title: '再评估', owner: '工程 / 质量' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '退役记录', value: `${state.kind === 'ready' ? state.data.total : 0} 条` },
+              {
+                label: '待再评估',
+                value: `${state.kind === 'ready' ? state.data.items.filter((r) => r.reEvaluationRequired).length : 0} 条`,
+                tone: 'amber',
+              },
+            ]}
           />
-        </label>
-        <label>
-          状态
-          <select
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as MoldRetirementQuery['status']);
-              setPage(1);
-            }}
-          >
-            {STATUS_OPTIONS.map((opt) => (
-              <option key={String(opt.value)} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        }
+      >
+      <ProtoSection
+        title="退役模具清单"
+        meta={state.kind === 'ready' ? `共 ${state.data.total} 条` : '读取中'}
+        lead="退役时间与原因说明它为什么下线；评估分数说明还能不能用。再评估只在标了「需再评估」的模具上可点——不是所有退役都能回收。"
+      >
+      <div className="toolbar">
+        <label htmlFor="mr-kw">搜索</label>
+        <input
+          id="mr-kw"
+          type="text"
+          value={keyword}
+          placeholder="模具编号 / 名称"
+          onChange={(e) => {
+            setKeyword(e.target.value);
+            setPage(1);
+          }}
+        />
+        <label htmlFor="mr-st">状态</label>
+        <select
+          id="mr-st"
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value as MoldRetirementQuery['status']);
+            setPage(1);
+          }}
+        >
+          {STATUS_OPTIONS.map((opt) => (
+            <option key={String(opt.value)} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
         <button type="button" onClick={() => void load()}>
           刷新
         </button>
-      </section>
+      </div>
 
       {notice ? (
-        <div className="mold-retirement-page__notice" role="status">
-          {notice}
+        <div className="notice" role="status">
+          <span>{notice}</span>
         </div>
       ) : null}
 
       {state.kind === 'loading' ? <div data-testid="loading">加载中…</div> : null}
 
       {state.kind === 'error' ? (
-        <div className="mold-retirement-page__error" role="alert" data-testid="error">
-          加载失败（{state.code}）：{state.message}
+        <div className="notice" role="alert" data-testid="error">
+          <span>
+            加载失败（{state.code}）：{state.message}
+          </span>
         </div>
       ) : null}
 
       {state.kind === 'ready' ? (
         <>
+          <div className="table-scroll">
           <table className="mold-retirement-page__table" data-testid="mold-table">
             <thead>
               <tr>
@@ -322,6 +361,7 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
               )}
             </tbody>
           </table>
+          </div>
 
           <footer className="mold-retirement-page__pager">
             <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -340,6 +380,17 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
           </footer>
         </>
       ) : null}
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>退役 ≠ 报废。</strong> 退役是「不再用于原用途」；能不能降级或改作他用，要再评估给结论。一刀切报废会浪费还能用的模。
+        </p>
+        <p>
+          <strong>再评估要有工程结论。</strong> 评估分数只是输入，能不能恢复使用要看工程判定。分数高不等于能用，还要看试模结果。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

@@ -82,7 +82,8 @@ describe('fetchMoldRetirements', () => {
     const client = createMockClient({ get } as unknown as Parameters<typeof createMockClient>[0]);
     const data = await fetchMoldRetirements(client, { page: 1, pageSize: 20, status: 'ALL' });
     expect(data.total).toBe(1);
-    expect(get).toHaveBeenCalledWith(`${MOLD_RETIREMENT_API_BASE}/list`, {
+    // 2026-12-04：后端真实路由无 /list 后缀（GET mold-retirement），断言随之修正。
+    expect(get).toHaveBeenCalledWith(`${MOLD_RETIREMENT_API_BASE}`, {
       keyword: undefined,
       status: undefined,
       page: 1,

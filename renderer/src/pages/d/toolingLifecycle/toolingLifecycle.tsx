@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.toolingLifecycle（模块 TNET / 域 page）
@@ -457,17 +458,6 @@ export function ToolingLifecyclePage(props: ToolingLifecyclePageProps): React.Re
     setQuery((prev) => ({ ...prev, page: currentPage + 1 }));
   };
 
-  const header = React.createElement(
-    'header',
-    { className: 'tl-header' },
-    React.createElement('h1', { className: 'tl-title' }, '工装使用寿命 · 维护 · 受控复用'),
-    React.createElement(
-      'p',
-      { className: 'tl-subtitle' },
-      '共 ' + String(total) + ' 条工装寿命记录，当前第 ' + String(currentPage) + ' / ' + String(totalPages) + ' 页',
-    ),
-  );
-
   const filters = React.createElement(
     'section',
     { className: 'tl-filters' },
@@ -580,13 +570,74 @@ export function ToolingLifecyclePage(props: ToolingLifecyclePageProps): React.Re
   return React.createElement(
     'div',
     { className: 'tl-page', id: 'tooling-lifecycle-page' },
-    header,
-    filters,
-    errorMessage === null
-      ? null
-      : React.createElement('div', { className: 'tl-error', role: 'alert' }, errorMessage),
-    React.createElement('section', { className: 'tl-table-wrapper' }, table),
-    footer,
+    React.createElement(
+      ProtoPage,
+      {
+        eyebrow: 'MD-06 / 工装使用寿命与维护',
+        title: '工装使用寿命 · 维护 · 受控复用',
+        hint:
+          '共 ' +
+          String(total) +
+          ' 条工装寿命记录。寿命是「还能用多少次」，受控复用是「允许不允许再用」——两个判断，别混。',
+        tabs: [
+          { label: '工装寿命（本步骤）', path: '/page/tooling-lifecycle', current: true },
+          { label: '模具寿命', path: '/more/mold-life' },
+          { label: '模具台账', path: '/more/tooling' },
+          { label: '模具处置台账', path: '/more/mold-records' },
+        ],
+        stepLabel: { title: '模具链', note: '建档 → 上机累计 → 维护 → 寿命判定 → 复用/退役' },
+        steps: [
+          { title: '建档', owner: '模具岗', state: 'done' },
+          { title: '上机累计', owner: '车间', state: 'done' },
+          { title: '维护', owner: '维修', state: 'done' },
+          { title: '寿命判定', owner: '工程', state: 'current' },
+          { title: '复用 / 退役', owner: '模具岗' },
+        ],
+        status: React.createElement(ProtoStatus, {
+          items: [
+            { label: '记录', value: `${total} 条` },
+            { label: '本页已到期', value: `${items.filter((r) => r.status === 'expired').length} 条`, tone: 'amber' },
+            { label: '受控复用禁止', value: `${items.filter((r) => !r.controlledReuse).length} 条`, tone: 'amber' },
+          ],
+        }),
+        children: [
+          React.createElement(ProtoSection, {
+            key: 'list',
+            title: '工装寿命清单',
+            meta: `共 ${total} 条`,
+            lead: '使用次数对设计寿命即剩余寿命。剩余寿命为「不限」的是设计上不限次数的工装；受控复用「禁止」表示即使没到期也不许再用。',
+            children: [
+              filters,
+              errorMessage === null
+                ? null
+                : React.createElement('div', { key: 'err', className: 'notice', role: 'alert' }, React.createElement('span', null, errorMessage)),
+              React.createElement('div', { key: 'tbl', className: 'table-scroll' }, table),
+              footer,
+            ],
+          }),
+          React.createElement(ProtoSection, {
+            key: 'caliber',
+            title: '这页的口径',
+            bleed: false,
+            meta: '2 条',
+            children: [
+              React.createElement(
+                'p',
+                { key: 'p1' },
+                React.createElement('strong', null, '寿命与受控复用是两个判断。'),
+                '剩余寿命够了不代表能继续用——受控复用「禁止」的工装即使没到期也不许上机，这是工程/质量的判定。',
+              ),
+              React.createElement(
+                'p',
+                { key: 'p2' },
+                React.createElement('strong', null, '「不限」不是「无限」。'),
+                '设计上不限次数的工装，寿命栏显示「不限」，但仍受维护与复验约束。',
+              ),
+            ],
+          }),
+        ],
+      },
+    ),
   );
 }
 

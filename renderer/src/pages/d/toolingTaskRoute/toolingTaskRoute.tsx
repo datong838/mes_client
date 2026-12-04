@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.toolingTaskRoute — 模具资料、借还与维护 页面
@@ -20,7 +21,11 @@ export interface MoldProfile {
   moldCode: string;
   moldName: string;
   location: string;
-  status: 'available' | 'in_use' | 'maintenance' | 'retired';
+  /**
+   * 2026-12-04 实测：后端 molds 来自 mjsyjl，status 是老库码值（如 "03"），
+   * 不是前端英文枚举。放宽为字符串，未知码值如实显示，不编中文名。
+   */
+  status: string;
 }
 
 export interface ToolingTask {
@@ -67,12 +72,22 @@ export const TASK_STATUS_LABEL: Record<ToolingTaskStatus, string> = {
   cancelled: '已取消',
 };
 
-export const MOLD_STATUS_LABEL: Record<MoldProfile['status'], string> = {
+/** 老库 mjzt 码值映射（部分推断，未知码值原样显示，不编中文名） */
+export const MOLD_STATUS_LABEL: Record<string, string> = {
   available: '可用',
   in_use: '使用中',
   maintenance: '维护中',
   retired: '已报废',
+  '01': '在用',
+  '02': '待用',
+  '03': '技术处置',
+  '08': '商务处置',
+  '14': '已报废',
 };
+
+function moldStatusText(status: string): string {
+  return MOLD_STATUS_LABEL[status] ?? status;
+}
 
 /** 默认 fetch 客户端实现（真实网络请求，不 mock） */
 export function createFetchClient(baseUrl: string): HttpClient {
@@ -140,12 +155,7 @@ export function validateRouteData(input: unknown): ToolingTaskRouteData {
       throw new Error(`E_DATA_INVALID: molds[${idx}].location invalid`);
     }
     const status = m.status;
-    if (
-      status !== 'available' &&
-      status !== 'in_use' &&
-      status !== 'maintenance' &&
-      status !== 'retired'
-    ) {
+    if (typeof status !== 'string' || status.length === 0) {
       throw new Error(`E_DATA_INVALID: molds[${idx}].status invalid`);
     }
     return {
@@ -276,16 +286,6 @@ export async function fetchRouteData(client: HttpClient): Promise<ToolingTaskRou
   return validateRouteData(raw);
 }
 
-const styles = {
-  page: { padding: 16, fontFamily: 'system-ui, sans-serif' } as React.CSSProperties,
-  section: { marginTop: 24 } as React.CSSProperties,
-  table: { width: '100%', borderCollapse: 'collapse' as const },
-  th: { textAlign: 'left' as const, borderBottom: '1px solid #ddd', padding: '6px 8px' },
-  td: { borderBottom: '1px solid #f0f0f0', padding: '6px 8px' },
-  error: { color: '#c00' } as React.CSSProperties,
-  form: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' as const },
-};
-
 export function ToolingTaskRoutePage(props: ToolingTaskRouteProps): React.ReactElement {
   const client = useMemo<HttpClient>(() => {
     if (props.client) return props.client;
@@ -345,71 +345,115 @@ export function ToolingTaskRoutePage(props: ToolingTaskRouteProps): React.ReactE
   }, [data]);
 
   return (
-    <div style={styles.page} data-testid="tooling-task-route-page">
-      <h1>模具资料、借还与维护</h1>
+    <div data-testid="tooling-task-route-page">
+      <ProtoPage
+        eyebrow="MD-07 / 模具资料·借还·维护"
+        title="模具资料、借还与维护"
+        hint={
+          <>
+            模具资料、借还任务与维护任务一并看。借出与归还是两步——借出只说明「出去了」，
+            归还要记清回到哪个库位、状态有没有变。
+          </>
+        }
+        tabs={[
+          { label: '资料与借还（本步骤）', path: '/page/tooling-task-route', current: true },
+          { label: '模具台账', path: '/more/tooling' },
+          { label: '工装寿命', path: '/page/tooling-lifecycle' },
+          { label: '外发加工', path: '/more/mold-out' },
+        ]}
+        stepLabel={{ title: '模具链', note: '建档 → 借出 → 归还 → 维护 → 复验' }}
+        steps={[
+          { title: '建档', owner: '模具岗', state: 'done' },
+          { title: '借出', owner: '车间 / 仓库', state: 'current' },
+          { title: '归还', owner: '车间 → 仓库' },
+          { title: '维护', owner: '维修' },
+          { title: '复验', owner: '质量' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '模具', value: `${data?.molds?.length ?? 0} 套` },
+              { label: '任务', value: `${data?.tasks?.length ?? 0} 条`, tone: 'blue' },
+            ]}
+          />
+        }
+      >
       {loading && <p data-testid="loading">加载中…</p>}
       {error && (
-        <p style={styles.error} data-testid="error">
-          {error}
-        </p>
+        <div className="notice" data-testid="error">
+          <span>{error}</span>
+        </div>
       )}
-      {submitMsg && <p data-testid="submit-msg">{submitMsg}</p>}
+      {submitMsg && <div className="notice positive" data-testid="submit-msg">{submitMsg}</div>}
 
-      <section style={styles.section}>
-        <h2>模具资料</h2>
-        <table style={styles.table}>
+      <ProtoSection
+        title="模具资料"
+        meta={`${data?.molds?.length ?? 0} 套`}
+        lead="模具编码、名称、库位与状态。库位说明「现在在哪」，状态说明「能不能用」——两者都要，缺一不可。"
+      >
+        <div className="table-scroll">
+        <table>
           <thead>
             <tr>
-              <th style={styles.th}>模具编码</th>
-              <th style={styles.th}>名称</th>
-              <th style={styles.th}>库位</th>
-              <th style={styles.th}>状态</th>
+              <th>模具编码</th>
+              <th>名称</th>
+              <th>库位</th>
+              <th>状态</th>
             </tr>
           </thead>
           <tbody>
             {(data?.molds ?? []).map((m) => (
               <tr key={m.moldId} data-testid={`mold-${m.moldId}`}>
-                <td style={styles.td}>{m.moldCode}</td>
-                <td style={styles.td}>{m.moldName}</td>
-                <td style={styles.td}>{m.location}</td>
-                <td style={styles.td}>{MOLD_STATUS_LABEL[m.status]}</td>
+                <td>{m.moldCode}</td>
+                <td>{m.moldName}</td>
+                <td>{m.location}</td>
+                <td>{moldStatusText(m.status)}</td>
               </tr>
             ))}
           </tbody>
         </table>
-      </section>
+        </div>
+      </ProtoSection>
 
-      <section style={styles.section}>
-        <h2>借还与维护任务</h2>
-        <table style={styles.table}>
+      <ProtoSection
+        title="借还与维护任务"
+        meta={`${data?.tasks?.length ?? 0} 条`}
+        lead="任务类型分借用/归还/维护，状态说明办到哪一步。借出未归还是未结清的占用，别当成已还。"
+      >
+        <div className="table-scroll">
+        <table>
           <thead>
             <tr>
-              <th style={styles.th}>任务号</th>
-              <th style={styles.th}>模具</th>
-              <th style={styles.th}>类型</th>
-              <th style={styles.th}>状态</th>
-              <th style={styles.th}>操作人</th>
-              <th style={styles.th}>创建时间</th>
+              <th>任务号</th>
+              <th>模具</th>
+              <th>类型</th>
+              <th>状态</th>
+              <th>操作人</th>
+              <th>创建时间</th>
             </tr>
           </thead>
           <tbody>
             {(data?.tasks ?? []).map((t) => (
               <tr key={t.taskId} data-testid={`task-${t.taskId}`}>
-                <td style={styles.td}>{t.taskId}</td>
-                <td style={styles.td}>{moldNameById.get(t.moldId) ?? t.moldId}</td>
-                <td style={styles.td}>{TASK_KIND_LABEL[t.kind]}</td>
-                <td style={styles.td}>{TASK_STATUS_LABEL[t.status]}</td>
-                <td style={styles.td}>{t.operator}</td>
-                <td style={styles.td}>{t.createdAt}</td>
+                <td>{t.taskId}</td>
+                <td>{moldNameById.get(t.moldId) ?? t.moldId}</td>
+                <td>{TASK_KIND_LABEL[t.kind]}</td>
+                <td>{TASK_STATUS_LABEL[t.status]}</td>
+                <td>{t.operator}</td>
+                <td>{t.createdAt}</td>
               </tr>
             ))}
           </tbody>
         </table>
-      </section>
+        </div>
+      </ProtoSection>
 
-      <section style={styles.section}>
-        <h2>新建借还 / 维护任务</h2>
-        <form style={styles.form} onSubmit={onSubmit} data-testid="create-form">
+      <ProtoSection
+        title="新建借还 / 维护任务"
+        bleed={false}
+        lead="登记一次借出、归还或维护。归还时要确认回到哪个库位、状态有没有变——只记「还了」不记状态，下次用还是不知道能不能用。"
+      >
+        <form className="toolbar" onSubmit={onSubmit} data-testid="create-form">
           <input
             aria-label="模具ID"
             placeholder="模具ID"
@@ -439,7 +483,17 @@ export function ToolingTaskRoutePage(props: ToolingTaskRouteProps): React.ReactE
           />
           <button type="submit">提交</button>
         </form>
-      </section>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>借出 ≠ 归还。</strong> 借出只是模具离开了仓库；归还要记清回到哪个库位、状态有没有变。借出未归还的是未结清占用。
+        </p>
+        <p>
+          <strong>库位和状态是两个维度。</strong> 库位说明「在哪」，状态说明「能不能用」。知道在哪但不知道能不能用，等于还要再查一遍。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
