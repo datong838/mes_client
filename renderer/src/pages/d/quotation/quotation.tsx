@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * 报价单台账（quotation）
@@ -244,42 +245,44 @@ export function QuotationPage(props: QuotationPageProps): React.ReactElement {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <div className="quotation-ledger-page" data-testid="quotation-page">
-      <header>
-        <h1>报价单台账</h1>
-        <p className="subtle">
-          {summary?.orders ?? 0} 张报价单、{summary?.lines ?? 0} 条明细，覆盖 {summary?.customers ?? 0} 个客户
-          （{summary?.dateRange || '—'}）。点单号可以展开明细 ——
-          明细里有<strong>工艺路线</strong>和<strong>议价备注</strong>，这两项在别的页面看不到。
-        </p>
-      </header>
-
-      <div className="status-line">
-        <span>
-          <i className="dot" />
-          报价单 {summary?.orders ?? 0}
-        </span>
-        <span>
-          <i className="dot" />
-          明细行 {summary?.lines ?? 0}
-        </span>
-        <span>
-          <i className="dot" />
-          客户 {summary?.customers ?? 0}
-        </span>
-        <span>
-          <i className="dot green" />
-          加工价合计 {summary?.feeTotal ?? 0}
-        </span>
-        <span>
-          <i className="dot" />
-          有工艺路线 {summary?.linesWithRoute ?? 0} 行
-        </span>
-        <span>
-          <i className="dot amber" />
-          有议价备注 {summary?.linesWithRemark ?? 0} 行
-        </span>
-      </div>
+    <div data-testid="quotation-page">
+      <ProtoPage
+        eyebrow="QO-01 / 报价单与明细"
+        title="报价单台账"
+        hint={
+          <>
+            {summary?.orders ?? 0} 张报价单、{summary?.lines ?? 0} 条明细，覆盖 {summary?.customers ?? 0} 个客户
+            （{summary?.dateRange || '—'}）。明细里有<strong>工艺路线</strong>和<strong>议价备注</strong>，
+            这两项在别的页面看不到。
+          </>
+        }
+        tabs={[
+          { label: '报价单台账（本步骤）', path: '/quotation/ledger', current: true },
+          { label: '价税口径核对', path: '/quotation/tax-comparison' },
+          { label: '客户工程档案', path: '/engineering/customer-products' },
+          { label: '订单交付结果', path: '/order/outcome' },
+        ]}
+        stepLabel={{ title: '报价链', note: '询价 → 报价行 → 审核 → 订单 → 交付' }}
+        steps={[
+          { title: '询价受理', owner: '销售', state: 'done' },
+          { title: '报价建行', owner: '销售 / 工程', state: 'current' },
+          { title: '审核确认', owner: '主管' },
+          { title: '转订单', owner: '销售 / 跟单' },
+          { title: '交付结算', owner: '计划 / 财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '报价单', value: summary?.orders ?? 0 },
+              { label: '明细行', value: summary?.lines ?? 0 },
+              { label: '客户', value: summary?.customers ?? 0 },
+              { label: '加工价合计', value: summary?.feeTotal ?? 0 },
+              { label: '有工艺路线', value: `${summary?.linesWithRoute ?? 0} 行` },
+              { label: '有议价备注', value: `${summary?.linesWithRemark ?? 0} 行`, tone: 'amber' },
+            ]}
+          />
+        }
+      >
 
       <form
         className="toolbar"
@@ -338,8 +341,7 @@ export function QuotationPage(props: QuotationPageProps): React.ReactElement {
         </div>
       )}
 
-      <section>
-        <h2>报价单列表</h2>
+      <ProtoSection title="报价单列表" meta={`共 ${total} 张`} lead="一行 = 一条明细，不是一张单。单头字段（客户/报价时间/状态/审核人）在每行重复——原实现把 74 行报成 74 张单，真实只有 13 张。">
         <div className="table-scroll">
           <table data-testid="quotation-table">
             <thead>
@@ -420,19 +422,27 @@ export function QuotationPage(props: QuotationPageProps): React.ReactElement {
             共 {total} 张 · 每页 {PAGE_SIZE} 张
           </span>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>明细{detail ? ` · ${detail.orderNo}` : ''}</h2>
-        {!detail && !detailLoading && <p className="subtle">先在上面点某张单的「明细」。</p>}
+      <ProtoSection
+        title={`明细${detail ? ` · ${detail.orderNo}` : ''}`}
+        meta={detail ? `${detail.total} 行` : undefined}
+        bleed={false}
+        lead={
+          detail ? (
+            <>
+              {detail.quotedOn} · 客户 {detail.customerCode} · {statusLabel(detail.statusRaw)}
+              {detail.auditor ? ` · 审核 ${detail.auditor}（${detail.auditedOn}）` : ''} · 加工价合计{' '}
+              <strong>{detail.feeTotal.toFixed(2)}</strong>
+            </>
+          ) : (
+            '先在上面点某张单的「明细」。'
+          )
+        }
+      >
         {detailLoading && <p className="subtle">正在读取明细…</p>}
         {detail && (
           <>
-            <p className="subtle">
-              {detail.quotedOn} · 客户 {detail.customerCode} · {statusLabel(detail.statusRaw)}
-              {detail.auditor ? ` · 审核 ${detail.auditor}（${detail.auditedOn}）` : ''} · 加工价合计{' '}
-              <strong>{detail.feeTotal.toFixed(2)}</strong> · 共 {detail.total} 行
-            </p>
             <div className="table-scroll">
               <table data-testid="lines-table">
                 <thead>
@@ -475,10 +485,9 @@ export function QuotationPage(props: QuotationPageProps): React.ReactElement {
             </div>
           </>
         )}
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>这页的口径</h2>
+      <ProtoSection title="这页的口径" bleed={false} meta="6 条">
         <dl className="kv">
           <dt>一行 = 一条明细，不是一张单</dt>
           <dd>
@@ -513,7 +522,8 @@ export function QuotationPage(props: QuotationPageProps): React.ReactElement {
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

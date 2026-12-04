@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * 报表字段清单（原 reportColumnsDraft「生产日报列预览」）
@@ -170,36 +171,42 @@ export function ReportColumnsDraft(props: ReportColumnsDraftProps): React.ReactE
   const activeTab = REPORT_TABS.find((t) => t.id === reportId) ?? REPORT_TABS[0];
 
   return (
-    <div className="report-column-report" data-testid="report-columns-draft">
-      <header>
-        <h1>报表字段清单</h1>
-        <p className="subtle">
-          报表用的是 <code>records_data.doc</code> 里的 JSON 键，不是物理列。这页把每张表的字段名、
-          中文含义和首行样例摆在一起，回答「这个四字母缩写到底是什么」。
-          <strong>只读</strong>：老库没有「报表列配置」实体，改名/隐藏/调宽都没有承载对象。
-        </p>
-      </header>
-
-      <div className="status-line">
-        <span>
-          <i className="dot" />
-          当前表 {data?.table ?? activeTab.table}
-        </span>
-        <span>
-          <i className="dot green" />
-          字段 {data?.total ?? 0}
-        </span>
-        <span>
-          <i className="dot" />
-          有中文含义 {data ? labeledCount(data.items) : 0}
-        </span>
-        {pending > 0 && (
-          <span>
-            <i className="dot amber" />
-            字典未覆盖 {pending}
-          </span>
-        )}
-      </div>
+    <div data-testid="report-columns-draft">
+      <ProtoPage
+        eyebrow="RPT-01 / 报表字段清单"
+        title="报表字段清单"
+        hint={
+          <>
+            报表用的是 <code>records_data.doc</code> 里的 JSON 键，不是物理列。这页把每张表的字段名、
+            中文含义和首行样例摆在一起，回答「这个四字母缩写到底是什么」。
+            <strong>只读</strong>——老库没有「报表列配置」实体，改名/隐藏/调宽都没有承载对象。
+          </>
+        }
+        tabs={[
+          { label: '报表字段（本步骤）', path: '/stock/report-columns', current: true },
+          { label: '数量单位核对', path: '/quality/quantity-unit-review' },
+          { label: '物料收发平衡', path: '/stock/flow-balance' },
+          { label: '全部页面', path: '/pages' },
+        ]}
+        stepLabel={{ title: '报表链', note: '选表 → 看字段 → 对含义 → 查样例' }}
+        steps={[
+          { title: '选报表', owner: '数据岗', state: 'current' },
+          { title: '读字段名', owner: '数据岗' },
+          { title: '对中文含义', owner: '数据岗' },
+          { title: '查首行样例', owner: '数据岗' },
+          { title: '字典补齐', owner: '数据岗 / 业务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '当前表', value: data?.table ?? activeTab.table },
+              { label: '字段', value: data?.total ?? 0 },
+              { label: '有中文含义', value: data ? labeledCount(data.items) : 0 },
+              ...(pending > 0 ? [{ label: '字典未覆盖', value: pending, tone: 'amber' as const }] : []),
+            ]}
+          />
+        }
+      >
 
       <form
         className="toolbar"
@@ -250,14 +257,17 @@ export function ReportColumnsDraft(props: ReportColumnsDraftProps): React.ReactE
 
       {error && (
         <div className="notice" role="alert" data-testid="error">
-          [{error.code}] {error.message}
+          <span>
+            [{error.code}] {error.message}
+          </span>
         </div>
       )}
 
-      <section>
-        <h2>字段对照 · {activeTab.label}（{activeTab.table}）</h2>
-        <p className="subtle">{activeTab.note}</p>
-
+      <ProtoSection
+        title={`字段对照 · ${activeTab.label}（${activeTab.table}）`}
+        meta={`${data?.total ?? 0} 个字段`}
+        lead={activeTab.note}
+      >
         <div className="table-scroll">
           <table data-testid="columns-table">
             <thead>
@@ -299,10 +309,9 @@ export function ReportColumnsDraft(props: ReportColumnsDraftProps): React.ReactE
             {data ? labeledCount(data.items) : 0} 个
           </span>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>这页为什么不能“保存”</h2>
+      <ProtoSection title="这页为什么不能“保存”" bleed={false} meta="4 条">
         <dl className="kv">
           <dt>能力边界</dt>
           <dd>
@@ -327,7 +336,8 @@ export function ReportColumnsDraft(props: ReportColumnsDraftProps): React.ReactE
           </dd>
         </dl>
         {data?.note && <p className="subtle">{data.note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

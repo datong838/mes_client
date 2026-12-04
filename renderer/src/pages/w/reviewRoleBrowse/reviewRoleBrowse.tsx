@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * W.page.reviewRoleBrowse —— 用户与权限浏览
@@ -105,13 +106,45 @@ export function ReviewRoleBrowse(props: ReviewRoleBrowseProps): React.ReactEleme
   );
 
   return (
-    <section className="review-role-browse" data-testid="review-role-browse">
-      <header className="review-role-browse__header">
-        <h1>用户与权限浏览</h1>
-        <p className="review-role-browse__notice" data-testid="permission-notice">
-          老库权限是 0/1 位掩码（useqx，长度 150/213/214 不等），**位与权限名的对应关系库内没有字典表**：
-          本页只给置位数量与掩码长度，不显示权限名称。
-        </p>
+    <section data-testid="review-role-browse">
+      <ProtoPage
+        eyebrow="SYS-01 / 用户与权限浏览"
+        title="用户与权限浏览"
+        hint={
+          <>
+            老库权限是 0/1 位掩码（useqx，长度 150/213/214 不等），位与权限名的对应关系库内没有字典表——
+            所以本页只给置位数量与掩码长度，不显示权限名称。不知道就说不知道，不编权限名。
+          </>
+        }
+        tabs={[
+          { label: '权限浏览（本步骤）', path: '/system/role-browse', current: true },
+          { label: '报表字段清单', path: '/stock/report-columns' },
+          { label: '主数据导入', path: '/master/imports' },
+          { label: '全部页面', path: '/pages' },
+        ]}
+        stepLabel={{ title: '平台链', note: '用户 → 权限掩码 → 终端绑定 → 审计' }}
+        steps={[
+          { title: '用户建档', owner: '管理员', state: 'done' },
+          { title: '权限置位', owner: '管理员', state: 'current' },
+          { title: '终端绑定', owner: '管理员' },
+          { title: '操作审计', owner: '管理员' },
+          { title: '停用回收', owner: '管理员' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '用户', value: state.status === 'ready' ? `${users.length} 个` : '读取中' },
+              {
+                label: '已停用',
+                value: state.status === 'ready' ? `${users.filter((u) => u.stopped).length} 个` : '—',
+                tone: 'amber',
+              },
+              { label: '权限字典', value: '来源缺失', tone: 'amber' },
+            ]}
+          />
+        }
+      >
+      <ProtoSection title="用户清单" bleed={false} lead="权限只给置位数与掩码长度，不给权限名——老库没有位到权限名的字典。要显示具体权限，先补字典，不是页面猜。">
         <form
           className="review-role-browse__form"
           onSubmit={(e) => {
@@ -129,16 +162,16 @@ export function ReviewRoleBrowse(props: ReviewRoleBrowseProps): React.ReactEleme
           />
           <button type="submit" data-testid="search-button">查询</button>
         </form>
-      </header>
 
       {state.status === 'loading' ? <p data-testid="state-loading">加载中…</p> : null}
       {state.status === 'error' ? (
-        <p className="review-role-browse__error" data-testid="state-error" role="alert">
-          [{state.code}] {state.message}
-        </p>
+        <div className="notice" data-testid="state-error" role="alert">
+          <span>[{state.code}] {state.message}</span>
+        </div>
       ) : null}
 
       {state.status === 'ready' ? (
+        <div className="table-scroll">
         <table className="review-role-browse__table" data-testid="user-table">
           <thead>
             <tr>
@@ -174,7 +207,19 @@ export function ReviewRoleBrowse(props: ReviewRoleBrowseProps): React.ReactEleme
             )}
           </tbody>
         </table>
+        </div>
       ) : null}
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>位掩码没有字典就不显示权限名。</strong> 老库权限是 0/1 位掩码，位与权限名的对应关系库内没有表。本页只给置位数量与掩码长度——要显示具体权限，先补字典，不是页面猜。
+        </p>
+        <p>
+          <strong>数量是线索，不是权限清单。</strong> 置位数多不代表权限高、也不代表能用；要判断某个操作能不能做，得回到业务页的准入判定，而不是看这一页的数字。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </section>
   );
 }

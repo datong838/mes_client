@@ -7,6 +7,7 @@
  * 数据由 router.tsx 传入（避免页面反向 import router 造成循环依赖）。
  */
 import React from 'react';
+import { ProtoPage, ProtoSection } from '../../components/ProtoLayout.js';
 
 export interface RouteEntry {
   path: string;
@@ -69,50 +70,60 @@ export const RouteIndexPage: React.FC<RouteIndexPageProps> = ({ entries }) => {
   }, [filtered]);
 
   return (
-    <div className="route-index">
-      <header className="route-index__header">
-        <h1>全部页面</h1>
-        <p className="route-index__subtitle">
-          共 {entries.length} 条路由，当前筛选出 {filtered.length} 条。按业务域分组，可直接点开。
-        </p>
-      </header>
+    <div>
+      <ProtoPage
+        eyebrow="SYS-00 / 全部页面索引"
+        title="全部页面"
+        hint={
+          <>
+            共 {entries.length} 条路由，当前筛选出 {filtered.length} 条。按业务域分组，可直接点开。
+            侧栏放不下的页面都收在这里。
+          </>
+        }
+      >
+        <ProtoSection
+          title="按业务域浏览"
+          meta={`${grouped.length} 组 / ${filtered.length} 条`}
+          lead="按业务域分组列出全部路由。关键字按页面名或路径过滤，如 库存 / payroll / stock。"
+        >
+          <div className="route-index__search">
+            <label>
+              关键字
+              <input
+                type="search"
+                value={keyword}
+                placeholder="按页面名或路径过滤，如 库存 / payroll / stock"
+                onChange={(e) => setKeyword(e.target.value)}
+              />
+            </label>
+            {keyword ? (
+              <button type="button" onClick={() => setKeyword('')}>
+                清空
+              </button>
+            ) : null}
+          </div>
 
-      <div className="route-index__search">
-        <label>
-          关键字
-          <input
-            type="search"
-            value={keyword}
-            placeholder="按页面名或路径过滤，如 库存 / payroll / stock"
-            onChange={(e) => setKeyword(e.target.value)}
-          />
-        </label>
-        {keyword ? (
-          <button type="button" onClick={() => setKeyword('')}>
-            清空
-          </button>
-        ) : null}
-      </div>
-
-      {grouped.length === 0 ? (
-        <div className="inline-note">没有匹配的页面。</div>
-      ) : (
-        grouped.map(([group, list]) => (
-          <section key={group} className="route-index__group">
-            <h2 className="route-index__group-title">
-              {group} <span className="route-index__count">{list.length}</span>
-            </h2>
-            <ul className="route-index__list">
-              {list.map((e) => (
-                <li key={e.path}>
-                  <a href={`#${e.path}`}>{TITLE_ZH[e.path] ?? e.title}</a>
-                  <code>{e.path}</code>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      )}
+          {grouped.length === 0 ? (
+            <div className="inline-note">没有匹配的页面。</div>
+          ) : (
+            grouped.map(([group, list]) => (
+              <section key={group} className="route-index__group">
+                <h2 className="route-index__group-title">
+                  {group} <span className="route-index__count">{list.length}</span>
+                </h2>
+                <ul className="route-index__list">
+                  {list.map((e) => (
+                    <li key={e.path}>
+                      <a href={`#${e.path}`}>{TITLE_ZH[e.path] ?? e.title}</a>
+                      <code>{e.path}</code>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          )}
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 };

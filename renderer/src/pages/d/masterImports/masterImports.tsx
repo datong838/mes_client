@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pager, usePagedRows } from '../../../components/Pager.js';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.masterImports —— 主数据导入批次
@@ -251,19 +252,42 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
   );
 
   return (
-    <section className="page-master-imports" data-testid="page-master-imports">
-      <header className="page-master-imports__header">
-        <h1>主数据导入与退役</h1>
-        <p className="page-master-imports__desc">
-          四个导入源对应老库 temp_* 暂存表，行数是暂存表实际行数；导入草稿与退役申请写入新实体，老库不动。
-        </p>
-        <p className="page-master-imports__summary" data-testid="summary">
-          暂存批次 {summary.total} 个 / staged {summary.staged} / 合计 {summary.rows} 行
-        </p>
-      </header>
-
+    <section data-testid="page-master-imports">
+      <ProtoPage
+        eyebrow="MD-00 / 主数据导入与退役"
+        title="主数据导入与退役"
+        hint={
+          <>
+            四个导入源对应老库 temp_* 暂存表，行数是暂存表实际行数。
+            导入草稿与退役申请写入新实体，老库不动——导入是「检疫」，不是「覆盖」。
+          </>
+        }
+        tabs={[
+          { label: '主数据导入（本步骤）', path: '/master/imports', current: true },
+          { label: '产品版本对照', path: '/master/version-comparison' },
+          { label: '报价单台账', path: '/quotation/ledger' },
+          { label: '全部页面', path: '/pages' },
+        ]}
+        stepLabel={{ title: '主数据链', note: '暂存 → 检疫 → 导入 → 版本对照 → 退役' }}
+        steps={[
+          { title: '暂存登记', owner: '数据岗', state: 'current' },
+          { title: '导入检疫', owner: '数据岗' },
+          { title: '写入新实体', owner: '数据岗' },
+          { title: '版本对照', owner: '工程' },
+          { title: '退役处置', owner: '数据岗' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '暂存批次', value: `${summary.total} 个` },
+              { label: '已暂存', value: summary.staged },
+              { label: '合计', value: `${summary.rows} 行` },
+            ]}
+          />
+        }
+      >
+      <ProtoSection title="新建导入草稿" bleed={false} lead="把老库暂存行导进新实体。服务端要求每行一个 JSON、rows 非空——空批次会被拒，这是检疫第一道。导入只写新实体，老库不动。">
       <form className="page-master-imports__draft" onSubmit={onCreateDraft} data-testid="draft-form">
-        <h2>新建导入草稿</h2>
         <label>
           导入类型
           <select
@@ -288,9 +312,10 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
         </label>
         <button type="submit" disabled={busy} data-testid="create-draft">创建草稿</button>
       </form>
+      </ProtoSection>
 
+      <ProtoSection title="主数据退役" bleed={false} lead="停用一条主数据要写清原因（至少 4 个字符）。退役是留痕动作：这份数据以后不再被引用，但历史记录不删。">
       <form className="page-master-imports__retire" onSubmit={onApplyRetirement} data-testid="retire-form">
-        <h2>主数据退役</h2>
         <label>
           实体类型
           <select
@@ -313,6 +338,7 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
         </label>
         <button type="submit" disabled={busy} data-testid="apply-retirement">提交退役</button>
       </form>
+      </ProtoSection>
 
       {formError ? (
         <p className="page-master-imports__error" role="alert" data-testid="form-error">{formError}</p>
@@ -327,6 +353,12 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
       ) : null}
 
       {state.kind === 'ready' ? (
+        <ProtoSection
+          title="导入批次台账"
+          meta={`${summary.total} 个`}
+          lead="四个导入源的行数就是暂存表实际行数。批次状态说的是「导到哪一步」，不是「数据对不对」——对错要看检疫结论。"
+        >
+        <div className="table-scroll">
         <table className="page-master-imports__table" data-testid="batch-table">
           <thead>
             <tr>
@@ -355,8 +387,7 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
             )}
           </tbody>
         </table>
-      ) : null}
-      {state.kind === 'ready' ? (
+        </div>
         <Pager
           page={pagedRows.page}
           pages={pagedRows.pages}
@@ -365,7 +396,9 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
           size={pagedRows.size}
           label="导入批次分页"
         />
+        </ProtoSection>
       ) : null}
+      </ProtoPage>
     </section>
   );
 }

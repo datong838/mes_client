@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.productVersionComparison —— 型材工艺版本对照
@@ -253,14 +254,45 @@ export function ProductVersionComparison(props: ProductVersionComparisonProps): 
   );
 
   return (
-    <section className="product-version-comparison" data-testid="product-version-comparison">
-      <header className="product-version-comparison__header">
-        <h1>产品工艺版本对照</h1>
-        <p className="product-version-comparison__hint">
-          输入型材物料号，对照同一物料下不同排模号（工艺版本）的参数差异。
-        </p>
-      </header>
-
+    <section data-testid="product-version-comparison">
+      <ProtoPage
+        eyebrow="ENG-02 / 产品工艺版本对照"
+        title="产品工艺版本对照"
+        hint={
+          <>
+            输入型材物料号，对照同一物料下不同排模号（工艺版本）的参数差异。
+            参数定义是「定义」，不是「值」——比的是一版和一版之间定义变了什么，不是这一批实际做到了多少。
+          </>
+        }
+        tabs={[
+          { label: '版本对照（本步骤）', path: '/master/version-comparison', current: true },
+          { label: '客户工程档案', path: '/engineering/customer-products' },
+          { label: '排模号版本', path: '/engineering/design-versions' },
+          { label: '主数据导入', path: '/master/imports' },
+        ]}
+        stepLabel={{ title: '工程链', note: '草稿 → 版本冻结 → 对照 → 释放 → 变更' }}
+        steps={[
+          { title: '技术草稿', owner: '工程', state: 'done' },
+          { title: '版本冻结', owner: '工程', state: 'done' },
+          { title: '版本对照', owner: '工程 / 计划', state: 'current' },
+          { title: '释放工单', owner: '计划' },
+          { title: '变更追溯', owner: '工程 / 质量' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '物料', value: productCode || '未查询' },
+              { label: '版本数', value: `${records.length} 版` },
+              {
+                label: '差异字段',
+                value: comparison ? `${comparison.rows.filter((r) => r.changed).length} 项` : '—',
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection title="选择版本" bleed={false} lead="先按物料查出版本，再选基准与对比两版。只存草稿不发正式技术版——对照看的是哪一版有效、哪一版只是草稿。">
       <form className="product-version-comparison__form" onSubmit={handleSubmit}>
         <label htmlFor="pvc-product-code">物料编码</label>
         <input
@@ -276,8 +308,8 @@ export function ProductVersionComparison(props: ProductVersionComparisonProps): 
       </form>
 
       {error ? (
-        <div className="product-version-comparison__error" role="alert" data-testid="pvc-error">
-          [{error.code}] {error.message}
+        <div className="notice" role="alert" data-testid="pvc-error">
+          <span>[{error.code}] {error.message}</span>
         </div>
       ) : null}
 
@@ -302,8 +334,15 @@ export function ProductVersionComparison(props: ProductVersionComparisonProps): 
           </select>
         </div>
       ) : null}
+      </ProtoSection>
 
       {comparison ? (
+        <ProtoSection
+          title="版本差异"
+          meta={`${comparison.rows.filter((r) => r.changed).length} 项有差异`}
+          lead="逐字段比两版定义。「有差异」不等于「改错了」——要能回答改过之后和上一版差多少，这一步就是基准。"
+        >
+        <div className="table-scroll">
         <table className="product-version-comparison__table" data-testid="pvc-table">
           <thead>
             <tr>
@@ -328,7 +367,10 @@ export function ProductVersionComparison(props: ProductVersionComparisonProps): 
             ))}
           </tbody>
         </table>
+        </div>
+        </ProtoSection>
       ) : null}
+      </ProtoPage>
     </section>
   );
 }

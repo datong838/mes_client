@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * W.page.quantityUnitReview —— 物料数量与单位复核
@@ -181,13 +182,44 @@ export function QuantityUnitReviewPage(props: QuantityUnitReviewPageProps): JSX.
   );
 
   return (
-    <div className="quantity-unit-review-page" data-testid="quantity-unit-review-page">
-      <header className="quantity-unit-review-page__header">
-        <h1>物料数量与单位复核</h1>
-        <p className="quantity-unit-review-page__note">
-          复核对象是物料主数据的包装计量（每箱数量 / 箱长 / 箱重）；老系统没有「单笔数量+单位」记录。
-        </p>
-      </header>
+    <div data-testid="quantity-unit-review-page">
+      <ProtoPage
+        eyebrow="QC-02 / 物料数量与单位复核"
+        title="物料数量与单位复核"
+        hint={
+          <>
+            复核对象是物料主数据的包装计量（每箱数量 / 箱长 / 箱重）。
+            老系统没有「单笔数量+单位」记录，所以这里核的是「一箱装多少」，不是某一笔出入库的数量。
+          </>
+        }
+        tabs={[
+          { label: '数量单位核对（本步骤）', path: '/quality/quantity-unit-review', current: true },
+          { label: '报表字段清单', path: '/stock/report-columns' },
+          { label: '物料收发平衡', path: '/stock/flow-balance' },
+          { label: '产品版本对照', path: '/master/version-comparison' },
+        ]}
+        stepLabel={{ title: '主数据链', note: '建码 → 计量核对 → 审核 → 生效' }}
+        steps={[
+          { title: '物料建码', owner: '数据岗', state: 'done' },
+          { title: '计量核对', owner: '质量 / 仓库', state: 'current' },
+          { title: '审核结论', owner: '质量', state: 'todo' },
+          { title: '主数据生效', owner: '数据岗', state: 'todo' },
+          { title: '引用复算', owner: '计划 / 财务', state: 'todo' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '复核记录', value: `${items.length} 条` },
+              {
+                label: '待复核',
+                value: `${items.filter((i) => !i.reviewed).length} 条`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection title="提交复核" bleed={false} lead="缺件按每箱数量核对：物料主数据里三个计量项（每箱数量/箱长/箱重）缺哪个就标哪个，不猜。单位口径不一致，后续按箱算的量都会错。">
       <form className="quantity-unit-review-page__form" onSubmit={(e) => void handleSubmit(e)}>
         <label>
           物料编码
@@ -249,15 +281,21 @@ export function QuantityUnitReviewPage(props: QuantityUnitReviewPageProps): JSX.
         </button>
       </form>
       {error ? (
-        <div className="quantity-unit-review-page__error" role="alert" data-testid="error-message">
-          {error}
+        <div className="notice" role="alert" data-testid="error-message">
+          <span>{error}</span>
         </div>
       ) : null}
-      <section className="quantity-unit-review-page__list">
-        <h2>复核记录</h2>
+      </ProtoSection>
+
+      <ProtoSection
+        title="复核记录"
+        meta={`${items.length} 条`}
+        lead="每条记录列出缺了哪个计量项。「缺失计量项」为空才说明三项都齐；有缺项的，按箱换算出来的量就是不可信的。"
+      >
         {loading ? <p>加载中…</p> : null}
         {!loading && items.length === 0 ? <p>暂无记录</p> : null}
         {items.length > 0 ? (
+          <div className="table-scroll">
           <table>
             <thead>
               <tr>
@@ -282,8 +320,19 @@ export function QuantityUnitReviewPage(props: QuantityUnitReviewPageProps): JSX.
               ))}
             </tbody>
           </table>
+          </div>
         ) : null}
-      </section>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>核的是包装计量，不是单笔数量。</strong> 老系统没有「某笔出入库用了多少、什么单位」的记录，这里能核的只有物料级的每箱数量/箱长/箱重。别把「一箱装多少」当成「这批领了多少」。
+        </p>
+        <p>
+          <strong>缺项就标缺项。</strong> 三个计量项缺哪个标哪个，不补默认值。计量项不全，按箱算出来的量就是错的，后面库存与成本都会跟着错。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

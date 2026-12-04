@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 export interface CalendarEvent {
   id: string;
@@ -250,32 +251,64 @@ export function CalendarPage(props: CalendarPageProps): JSX.Element {
   }, [api, events, form]);
 
   return (
-    <div className="calendar-page" data-testid="calendar-page">
-      <header className="calendar-header">
-        <h1>材质与色质日历</h1>
-        <p style={{ fontSize: 12, color: '#666' }}>
-          数据口径：老库无日历/排程概念，事件为**自建新台账**（calendarEvent，不回写老库）；
-          同日同标题同材质去重（重复创建报 409）。
-        </p>
-        <label>
-          月份
+    <div data-testid="calendar-page">
+      <ProtoPage
+        eyebrow="PROD-00 / 生产日历与排程事件"
+        title="材质与色质日历"
+        hint={
+          <>
+            按月份看材质/色质相关的排程事件。事件是自建新台账（calendarEvent），不回写老库——
+            老库本来就没有日历/排程概念，这是新能力，不是老数据的翻版。
+          </>
+        }
+        tabs={[
+          { label: '生产日历（本步骤）', path: '/planning/calendar', current: true },
+          { label: '备产', path: '/production/task-preparation' },
+          { label: '开工前基线核对', path: '/production/start-check' },
+          { label: '物料收发平衡', path: '/stock/flow-balance' },
+        ]}
+        stepLabel={{ title: '计划链', note: '排期 → 备产 → 开工 → 报工 → 交付' }}
+        steps={[
+          { title: '排期定日历', owner: '计划', state: 'current' },
+          { title: '备产齐套', owner: '计划 / 仓库' },
+          { title: '开工准入', owner: '车间' },
+          { title: '报工归集', owner: '车间' },
+          { title: '交付结算', owner: '发运 / 财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '月份', value: month || '—' },
+              { label: '事件', value: `${events.length} 条` },
+              { label: '口径', value: '自建台账 · 不回写老库' },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="月度事件"
+        meta={month}
+        bleed={false}
+        lead="同日同标题同材质去重，重复创建报 409——这条规则保证同一天不会被同一条事件登记两次。"
+      >
+        {error !== null ? (
+          <div className="notice" role="alert">
+            <span>{error}</span>
+          </div>
+        ) : null}
+        <div className="toolbar">
+          <label htmlFor="cal-month">月份</label>
           <input
+            id="cal-month"
             type="month"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
             aria-label="month"
           />
-        </label>
-        <button type="button" onClick={() => void load()} disabled={loading}>
-          {loading ? '加载中…' : '刷新'}
-        </button>
-      </header>
-
-      {error !== null ? (
-        <p className="calendar-error" role="alert">
-          {error}
-        </p>
-      ) : null}
+          <button type="button" onClick={() => void load()} disabled={loading}>
+            {loading ? '加载中…' : '刷新'}
+          </button>
+        </div>
 
       <div className="calendar-grid" role="grid">
         {['日', '一', '二', '三', '四', '五', '六'].map((w) => (
@@ -304,7 +337,9 @@ export function CalendarPage(props: CalendarPageProps): JSX.Element {
           </div>
         ))}
       </div>
+      </ProtoSection>
 
+      <ProtoSection title="新增事件" bleed={false} lead="事件是给排程看的提醒：哪天、什么材质、什么色质。它只是台账记录，不直接改变工单或产能。">
       <form
         className="calendar-form"
         onSubmit={(e) => {
@@ -347,6 +382,8 @@ export function CalendarPage(props: CalendarPageProps): JSX.Element {
         />
         <button type="submit">新增</button>
       </form>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

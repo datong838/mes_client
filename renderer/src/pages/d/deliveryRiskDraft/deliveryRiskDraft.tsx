@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-deliveryRiskDraft
@@ -347,39 +348,42 @@ export function DeliveryRiskDraftPage(props: DeliveryRiskDraftPageProps): JSX.El
   const remainTotal = rows.reduce((s, r) => s + (r.remainQty ?? 0), 0);
 
   return (
-    <div className="delivery-risk-draft-page" data-testid="delivery-risk-draft-page">
-      <header>
-        <h1>交付风险池</h1>
-        <p className="subtle">
-          交期已过但没发完的订单，按逾期天数排队。派生态由订单行（交期 / 订货 / 实发）直接算出，
-          不需要人工登记。{asOf ? `数据基准日 ${asOf}。` : ''}
-        </p>
-      </header>
-
-      <div className="status-line">
-        <span>
-          <i className="dot amber" />
-          逾期未发完 {total} 单
-        </span>
-        <span>
-          <i className="dot amber" />
-          高（≥30 天）{byLevel?.high ?? 0}
-        </span>
-        <span>
-          <i className="dot" />
-          中（7–29 天）{byLevel?.medium ?? 0}
-        </span>
-        <span>
-          <i className="dot green" />
-          低（&lt;7 天）{byLevel?.low ?? 0}
-        </span>
-        {dirtyDates > 0 && (
-          <span>
-            <i className="dot" />
-            脏日期剔除 {dirtyDates} 行
-          </span>
-        )}
-      </div>
+    <div data-testid="delivery-risk-draft-page">
+      <ProtoPage
+        eyebrow="SO-05 / 交付风险池"
+        title="交付风险池"
+        hint={
+          <>
+            交期已过但没发完的订单，按逾期天数排队。派生态由订单行（交期 / 订货 / 实发）直接算出，
+            不需要人工登记{asOf ? `。数据基准日 ${asOf}` : ''}。
+          </>
+        }
+        tabs={[
+          { label: '交付风险（本步骤）', path: '/order/delivery-risk', current: true },
+          { label: '订单交付结果', path: '/order/outcome' },
+          { label: '订单旅程', path: '/more/order-journey' },
+          { label: '发货台账', path: '/delivery/shipping' },
+        ]}
+        stepLabel={{ title: '订单链', note: '报价 → 订单 → 排产 → 生产 → 交付' }}
+        steps={[
+          { title: '报价确认', owner: '销售', state: 'done' },
+          { title: '订单成立', owner: '销售 / 跟单', state: 'done' },
+          { title: '分批排产', owner: '计划', state: 'done' },
+          { title: '生产交付', owner: '车间 / 发运', state: 'current' },
+          { title: '结算收尾', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '逾期未发完', value: `${total} 单`, tone: 'amber' },
+              { label: '高（≥30 天）', value: byLevel?.high ?? 0, tone: 'amber' },
+              { label: '中（7–29 天）', value: byLevel?.medium ?? 0 },
+              { label: '低（<7 天）', value: byLevel?.low ?? 0 },
+              ...(dirtyDates > 0 ? [{ label: '脏日期剔除', value: `${dirtyDates} 行` }] : []),
+            ]}
+          />
+        }
+      >
 
       <form className="toolbar" onSubmit={onSearch}>
         <label htmlFor="risk-no">订单号</label>
@@ -415,8 +419,12 @@ export function DeliveryRiskDraftPage(props: DeliveryRiskDraftPageProps): JSX.El
         </div>
       )}
 
-      <section>
-        <h2>风险清单{appliedNo ? ` · 订单 ${appliedNo}` : ''}</h2>
+      <ProtoSection
+        title={`风险清单${appliedNo ? ` · 订单 ${appliedNo}` : ''}`}
+        meta={`${total} 单`}
+        lead="按逾期天数排队。未发量 = 订货量 − 已发量；高（≥30 天）先救，中低按顺序跟进。这是派生态，不是人工登记的风险。"
+      >
+        <div className="table-scroll">
         <table data-testid="draft-list">
           <thead>
             <tr>
@@ -460,6 +468,7 @@ export function DeliveryRiskDraftPage(props: DeliveryRiskDraftPageProps): JSX.El
             )}
           </tbody>
         </table>
+        </div>
 
         <div className="pager" role="group" aria-label="风险分页">
           <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
@@ -481,13 +490,13 @@ export function DeliveryRiskDraftPage(props: DeliveryRiskDraftPageProps): JSX.El
           </span>
         </div>
         {note && <p className="subtle">{note}</p>}
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>人工补录风险</h2>
-        <p className="subtle">
-          派生逻辑覆盖不到的风险（例如客户口头投诉、运输异常）可以在这里登记一条跟进草稿，提交后进入上面的清单。
-        </p>
+      <ProtoSection
+        title="人工补录风险"
+        bleed={false}
+        lead="派生逻辑覆盖不到的风险（例如客户口头投诉、运输异常）可以在这里登记一条跟进草稿，提交后进入上面的清单。补录是补充，不是替代派生——派生能算出来的，别手工登记。"
+      >
         <form onSubmit={(e) => void onSubmit(e)} data-testid="draft-form">
           <div className="toolbar">
             <label htmlFor="d-shipment">订单号</label>
@@ -550,7 +559,8 @@ export function DeliveryRiskDraftPage(props: DeliveryRiskDraftPageProps): JSX.El
             </button>
           </div>
         </form>
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

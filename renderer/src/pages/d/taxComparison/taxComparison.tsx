@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.taxComparison —— 报价加工价的价税口径核对
@@ -190,14 +191,47 @@ export const TaxComparisonPage: React.FC<TaxComparisonPageProps> = ({ api }) => 
   const issues = data ? buildIssues(data.summary, data.items) : [];
 
   return (
-    <div className="quote-tax-page">
-      <header>
-        <h1>报价加工价的价税口径核对</h1>
-        <p className="subtle">
-          报价明细行按含税标记分成两组，核对加工价（totalFee）分布，并检查报价有效期与费用拆分是否落地。
-        </p>
-      </header>
-
+    <div>
+      <ProtoPage
+        eyebrow="QO-02 / 报价价税口径核对"
+        title="报价加工价的价税口径核对"
+        hint={
+          <>
+            报价明细行按含税标记分成两组，核对加工价（totalFee）分布，并检查报价有效期与费用拆分是否落地。
+            同币种、同税基、同计价单位、同范围才可比——口径不同硬拼出来的数没有意义。
+          </>
+        }
+        tabs={[
+          { label: '价税口径核对（本步骤）', path: '/quotation/tax-comparison', current: true },
+          { label: '报价单台账', path: '/quotation/ledger' },
+          { label: '订单交付结果', path: '/order/outcome' },
+          { label: '交付风险', path: '/order/delivery-risk' },
+        ]}
+        stepLabel={{ title: '报价链', note: '询价 → 报价行 → 审核 → 订单 → 交付' }}
+        steps={[
+          { title: '询价受理', owner: '销售', state: 'done' },
+          { title: '报价建行', owner: '销售 / 工程', state: 'done' },
+          { title: '价税核对', owner: '销售 / 财务', state: 'current' },
+          { title: '转订单', owner: '销售 / 跟单' },
+          { title: '交付结算', owner: '计划 / 财务' },
+        ]}
+        status={
+          data ? (
+            <ProtoStatus
+              items={[
+                { label: '报价明细', value: `${totalLines} 行（${data.summary.orderCount} 单 / ${data.summary.customerCount} 客户）` },
+                { label: '不含税', value: `${withoutTax?.lineCount ?? 0} 行 · 均值 ${nf(withoutTax?.feeAvg ?? null, 3)}` },
+                { label: '含税', value: `${withTax?.lineCount ?? 0} 行 · 均值 ${nf(withTax?.feeAvg ?? null, 3)}` },
+                {
+                  label: '已设价期',
+                  value: `${data.summary.pricePeriodSetRows}/${totalLines}`,
+                  tone: periodIssue ? 'amber' : 'plain',
+                },
+              ]}
+            />
+          ) : null
+        }
+      >
       <form className="toolbar" onSubmit={submit}>
         <label htmlFor="tax-sku">物料代码</label>
         <input
@@ -236,27 +270,8 @@ export const TaxComparisonPage: React.FC<TaxComparisonPageProps> = ({ api }) => 
 
       {data && (
         <>
-          <div className="status-line">
-            <span>
-              <i className="dot blue" />
-              报价明细 {totalLines} 行（{data.summary.orderCount} 单 / {data.summary.customerCount} 客户）
-            </span>
-            <span>
-              <i className="dot" />
-              不含税 {withoutTax?.lineCount ?? 0} 行 · 均值 {nf(withoutTax?.feeAvg ?? null, 3)}
-            </span>
-            <span>
-              <i className="dot green" />
-              含税 {withTax?.lineCount ?? 0} 行 · 均值 {nf(withTax?.feeAvg ?? null, 3)}
-            </span>
-            <span>
-              <i className={periodIssue ? 'dot amber' : 'dot green'} />
-              已设价期 {data.summary.pricePeriodSetRows}/{totalLines}
-            </span>
-          </div>
-
-          <section>
-            <h2>价税标记分布</h2>
+          <ProtoSection title="价税标记分布" lead="按含税标记分组看加工价分布。含税与不含税是两个可比性完全不同的池子——均值要组内比，不能跨组硬拼。">
+            <div className="table-scroll">
             <table>
               <thead>
                 <tr>
@@ -296,10 +311,11 @@ export const TaxComparisonPage: React.FC<TaxComparisonPageProps> = ({ api }) => 
                 )}
               </tbody>
             </table>
-          </section>
+            </div>
+          </ProtoSection>
 
-          <section>
-            <h2>口径核对结论</h2>
+          <ProtoSection title="口径核对结论" lead="逐项核对加工价取数、税额换算、价期与费用拆分。不做税额换算——老库没有税率表，硬算等于编数。">
+            <div className="table-scroll">
             <table>
               <thead>
                 <tr>
@@ -335,17 +351,20 @@ export const TaxComparisonPage: React.FC<TaxComparisonPageProps> = ({ api }) => 
                 ))}
               </tbody>
             </table>
-          </section>
+            </div>
+          </ProtoSection>
 
-          <section>
-            <h2>同一物料多条报价</h2>
+          <ProtoSection
+            title="同一物料多条报价"
+            meta={`${data.duplicateSkus.length} 个物料`}
+            bleed={false}
+            lead="同一物料被报了多次，而价期又未设置——这类报价在采纳时要人工判断用哪一条。价期全是占位（2000-01-01）等于没设有效期，哪条当前生效说不清。"
+          >
             {data.duplicateSkus.length === 0 ? (
               <p className="subtle">当前范围内没有同物料多条报价。</p>
             ) : (
               <>
-                <p className="subtle">
-                  同一物料被报了多次，而价期又未设置——这类报价在采纳时要人工判断用哪一条。
-                </p>
+                <div className="table-scroll">
                 <table>
                   <thead>
                     <tr>
@@ -364,15 +383,17 @@ export const TaxComparisonPage: React.FC<TaxComparisonPageProps> = ({ api }) => 
                     ))}
                   </tbody>
                 </table>
+                </div>
               </>
             )}
-          </section>
+          </ProtoSection>
 
           {data.note && <p className="subtle">{data.note}</p>}
         </>
       )}
 
       {!data && !loading && !error && <p className="subtle">正在读取报价明细…</p>}
+      </ProtoPage>
     </div>
   );
 };
