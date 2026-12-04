@@ -595,7 +595,7 @@ export function ToolingLifecyclePage(props: ToolingLifecyclePageProps): React.Re
         ],
         status: React.createElement(ProtoStatus, {
           items: [
-            { label: '记录', value: `${total} 条` },
+            { label: '模具', value: `${total} 副` },
             { label: '本页已到期', value: `${items.filter((r) => r.status === 'expired').length} 条`, tone: 'amber' },
             { label: '受控复用禁止', value: `${items.filter((r) => !r.controlledReuse).length} 条`, tone: 'amber' },
           ],

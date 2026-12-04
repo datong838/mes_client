@@ -219,19 +219,19 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
           <div className="status-line">
             <span>
               <i className="dot" />
-              期初（反推）{kgText(data.summary.totalOpening)}
+              期初数量（反推）{kgText(data.summary.totalOpening)}
             </span>
             <span>
               <i className="dot green" />
-              入库 {kgText(data.summary.totalInflow)}
+              入库数量 {kgText(data.summary.totalInflow)}
             </span>
             <span>
               <i className="dot amber" />
-              出库 {kgText(data.summary.totalOutflow)}
+              出库数量 {kgText(data.summary.totalOutflow)}
             </span>
             <span>
               <i className="dot blue" />
-              期末结存 {kgText(data.summary.totalClosing)}
+              期末结存数量 {kgText(data.summary.totalClosing)}
             </span>
             <span>
               <i className={balance.ok ? 'dot green' : 'dot amber'} />

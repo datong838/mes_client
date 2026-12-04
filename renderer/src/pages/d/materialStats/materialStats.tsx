@@ -278,8 +278,8 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
           <ProtoStatus
             items={[
               { label: '物料', value: `${summary?.materials ?? 0}（期间内）` },
-              { label: '入库', value: `${inYi.toFixed(2)} 亿元 / ${summary?.inDocs ?? 0} 单` },
-              { label: '出库', value: `${outYi.toFixed(2)} 亿元 / ${summary?.outDocs ?? 0} 单` },
+              { label: '入库金额', value: `${inYi.toFixed(2)} 亿元 / ${summary?.inDocs ?? 0} 单` },
+              { label: '出库金额', value: `${outYi.toFixed(2)} 亿元 / ${summary?.outDocs ?? 0} 单` },
               { label: '净流入', value: `${wan(summary?.netAmount ?? 0)} 万元`, tone: 'amber' },
               { label: '单价离散', value: summary?.spreadCount ?? 0, tone: 'amber' },
             ]}

@@ -261,11 +261,20 @@ export function TheoreticalStockPage(props: TheoreticalStockProps): JSX.Element 
             items={[
               { label: '记录', value: `${data?.total ?? 0} 条` },
               {
+                // 2026-12-04：真实接口只有「理论库存（净额）」，没有实际库存 → 算不出差异，
+                // 原来恒显示 0 条，等于宣称「全部无差异」，是假的。这里如实标来源缺失。
                 label: '本页有差异',
-                value: `${(data?.rows ?? []).filter((r) => r.diffQty !== 0).length} 条`,
+                value:
+                  (data?.rows.length ?? 0) > 0
+                    ? `${(data?.rows ?? []).filter((r) => r.diffQty !== 0).length} 条`
+                    : '来源缺失',
                 tone: 'amber',
               },
-              { label: '本页显示', value: `${data?.rows.length ?? 0} 行` },
+              {
+                // 原来只数 data.rows，真实形状把数据放在 materials 里 → 恒显示 0 行（表格其实有 20 行）
+                label: '本页显示',
+                value: `${data?.materials?.length ?? data?.rows.length ?? 0} 行`,
+              },
             ]}
           />
         }
