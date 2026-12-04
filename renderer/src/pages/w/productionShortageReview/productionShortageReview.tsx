@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * W.page.productionShortageReview —— 生产备料缺口审阅
@@ -297,19 +298,39 @@ export function ProductionShortageReview(props: ProductionShortageReviewProps): 
 
   return (
     <div className="material-gap-page" data-testid="material-gap-page">
-      <header className="page-header">
-        <h1>生产备料缺口</h1>
-        <p className="page-desc">
-          已批未买的物料需求与可用量的差额：需求取物料需求明细（iState=05 且未采购），
-          可用 = 入库 − 出库。缺口为正的行需要有人确认备料方案后才能开工；确认记录写新台账，不回写老库。
-        </p>
+      <ProtoPage
+        eyebrow="PROD-04 / 备料缺口"
+        title="生产备料缺口"
+        hint={
+          <>
+            已批未买的物料需求与可用量的差额：需求取物料需求明细（<code>iState=05</code> 且未采购），可用 = 入库 − 出库。
+            缺口为正的行需要有人确认备料方案后才能开工；确认记录写新台账，不回写老库。
+          </>
+        }
+        tabs={[
+          { label: '开工前基线核对', path: '/production/start-check' },
+          { label: '备产（待开工订单）', path: '/production/task-preparation' },
+          { label: '生产需求派工', path: '/production/demand-allocation' },
+          { label: '生产备料缺口（本步骤）', path: '/production/shortage-review', current: true },
+        ]}
+        stepLabel={{ title: '生产链', note: '基线 → 备产 → 派工 → 开工登记 → 产出' }}
+        steps={[
+          { title: '开工基线', owner: '设备 / 模具 / 物料', state: 'done' },
+          { title: '备产与排程', owner: '计划', state: 'done' },
+          { title: '需求派工', owner: '计划 / 车间', state: 'done' },
+          { title: '备料缺口', owner: '仓库 / 计划', state: 'current' },
+          { title: '产出与报工', owner: '车间' },
+        ]}
+      >
+        <ProtoSection title="缺口工具栏" bleed={false} meta="需求 − 可用">
         <div className="toolbar">
           <button type="button" onClick={() => void load()} disabled={loading} data-testid="refresh">
             {loading ? '加载中…' : '刷新'}
           </button>
         </div>
-      </header>
+        </ProtoSection>
 
+      <ProtoSection title="缺口汇总" bleed={false}>
       <section className="summary" data-testid="summary">
         <span>物料 {summary.total}</span>
         <span style={{ color: STATUS_COLOR.open }}>待确认 {summary.openCount}</span>
@@ -334,6 +355,7 @@ export function ProductionShortageReview(props: ProductionShortageReviewProps): 
           含历史需求
         </label>
       </section>
+      </ProtoSection>
 
       {error ? (
         <div className="error-banner" role="alert" data-testid="error-banner">
@@ -346,6 +368,20 @@ export function ProductionShortageReview(props: ProductionShortageReviewProps): 
         </div>
       ) : null}
 
+      <ProtoSection
+        title="备料缺口明细"
+        meta={`共 ${data?.total ?? 0} 个物料`}
+        lead={<>缺口为正的行要有人确认备料方案后才能开工；确认记录写新台账，<strong>不回写老库</strong>。</>}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>确认后备料再开工</strong>
+            <p>全厂基线不等于某单可开工。这里是「需求 − 可用」的行级缺口，确认后才进入开工准入的六项联合判定。</p>
+            <a className="button" href="#/production/start-check">看开工基线</a>
+          </>
+        }
+      >
+      <div className="table-scroll">
       <table className="material-gap-table" data-testid="shortage-table">
         <thead>
           <tr>
@@ -401,6 +437,7 @@ export function ProductionShortageReview(props: ProductionShortageReviewProps): 
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -423,6 +460,8 @@ export function ProductionShortageReview(props: ProductionShortageReviewProps): 
           口径：{data.note}
         </p>
       ) : null}
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

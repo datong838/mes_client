@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.productionJourney —— 生产产出汇总（按产品 × 工序）
@@ -179,13 +180,32 @@ export const ProductionJourney: React.FC<ProductionJourneyProps> = ({
 
   return (
     <div className="prod-output-page" data-testid="production-journey">
-      <header className="page-header">
-        <h1>生产产出汇总</h1>
-        <p className="page-desc">
-          按「产品 × 工序」汇总完工明细：累计完工重量、完工支数、最近完工日期。
-          计划量来自订单订货量（支/件），与完工重量（kg）不是同一口径，因此本页不给完成率——
-          服务端那个百分比只能靠封顶 100 收场，会误导排产。
-        </p>
+      <ProtoPage
+        eyebrow="PROD-07 / 产出汇总"
+        title="生产产出汇总"
+        hint={
+          <>
+            按「产品 × 工序」汇总完工明细：累计完工重量、完工支数、最近完工日期。
+            计划量来自订单订货量（支 / 件），与完工重量（kg）<strong>不是同一口径</strong>，因此本页不给完成率——
+            服务端那个百分比只能靠封顶 100 收场，会误导排产。
+          </>
+        }
+        tabs={[
+          { label: '开工前基线核对', path: '/production/start-check' },
+          { label: '现场观察与班次交接', path: '/production/actual-observation' },
+          { label: '生产产出汇总（本步骤）', path: '/production/output-summary', current: true },
+          { label: '生产日报生成记录', path: '/production/output-history' },
+        ]}
+        stepLabel={{ title: '生产链', note: '基线 → 备产 → 派工 → 开工登记 → 产出' }}
+        steps={[
+          { title: '开工基线', owner: '设备 / 模具 / 物料', state: 'done' },
+          { title: '备产与排程', owner: '计划', state: 'done' },
+          { title: '需求派工', owner: '计划 / 车间', state: 'done' },
+          { title: '产出与报工', owner: '车间', state: 'current' },
+          { title: '日报与交接', owner: '车间 / 计划' },
+        ]}
+      >
+        <ProtoSection title="按产品 / 物料码查询" bleed={false} meta="完工明细汇总">
         <div className="toolbar">
           <input
             data-testid="pj-keyword"
@@ -219,7 +239,7 @@ export const ProductionJourney: React.FC<ProductionJourneyProps> = ({
             {loading ? '加载中…' : '刷新'}
           </button>
         </div>
-      </header>
+        </ProtoSection>
 
       {error ? (
         <div className="error-banner" role="alert" data-testid="pj-error">
@@ -227,11 +247,27 @@ export const ProductionJourney: React.FC<ProductionJourneyProps> = ({
         </div>
       ) : null}
 
+      <ProtoSection title="产出汇总" bleed={false}>
       <section className="summary" data-testid="pj-summary">
         <span>产品×工序 {total} 组</span>
         <span>本页累计完工 {sumKg.toLocaleString('en-US')} kg</span>
       </section>
+      </ProtoSection>
 
+      <ProtoSection
+        title="产品 × 工序产出"
+        meta={`共 ${total} 组 · 本页 ${sumKg.toLocaleString('en-US')} kg`}
+        lead={<>累计完工重量与支数是报工事实；不给完成率，因为计划量（支/件）和完工量（kg）不同口径。</>}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>看现场原件</strong>
+            <p>后面所有更正都以首次开工原件为基准；员工问「为什么少」，要到薪资计算页看来源，不在这里改事实。</p>
+            <a className="button" href="#/production/actual-observation">看现场观察</a>
+          </>
+        }
+      >
+      <div className="table-scroll">
       <table className="prod-output-table" data-testid="pj-table">
         <thead>
           <tr>
@@ -264,6 +300,7 @@ export const ProductionJourney: React.FC<ProductionJourneyProps> = ({
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="pager">
         <button
@@ -292,6 +329,8 @@ export const ProductionJourney: React.FC<ProductionJourneyProps> = ({
           口径：{data.note}
         </p>
       ) : null}
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 };

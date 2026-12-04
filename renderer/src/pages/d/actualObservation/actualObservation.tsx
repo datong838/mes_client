@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.actualObservation
@@ -389,8 +390,26 @@ const ActualObservationInner: React.FC<ActualObservationPageProps> = ({ handler 
 
   return (
     <div className="page-actual-observation" data-testid="page-actual-observation">
-      <header className="page-header">
-        <h1>现场观察与班次交接</h1>
+      <ProtoPage
+        eyebrow="PROD-05 / 现场观察与交接"
+        title="现场观察与班次交接"
+        hint={<>开工准入是六个条件的联合判定，不是单个状态位。<strong>能改的是事实（几点开、停多久、做多少），不能改的是依据（尺寸、标准、顺序）</strong>；首次开工原件是后面所有更正的基准。</>}
+        tabs={[
+          { label: '开工前基线核对', path: '/production/start-check' },
+          { label: '生产需求派工', path: '/production/demand-allocation' },
+          { label: '现场观察与班次交接（本步骤）', path: '/production/actual-observation', current: true },
+          { label: '生产产出汇总', path: '/production/output-summary' },
+        ]}
+        stepLabel={{ title: '生产链', note: '基线 → 备产 → 派工 → 开工登记 → 产出' }}
+        steps={[
+          { title: '开工基线', owner: '设备 / 模具 / 物料', state: 'done' },
+          { title: '备产与排程', owner: '计划', state: 'done' },
+          { title: '需求派工', owner: '计划 / 车间', state: 'done' },
+          { title: '开工登记与观察', owner: '车间', state: 'current' },
+          { title: '产出与报工', owner: '车间' },
+        ]}
+      >
+        <ProtoSection title="观察工具栏" bleed={false} meta="现场事实">
         <button
           type="button"
           onClick={() => void refresh()}
@@ -399,7 +418,7 @@ const ActualObservationInner: React.FC<ActualObservationPageProps> = ({ handler 
         >
           {loading ? '刷新中…' : '刷新'}
         </button>
-      </header>
+        </ProtoSection>
 
       {error ? (
         <div className="page-error" role="alert" data-testid="page-error">
@@ -407,8 +426,12 @@ const ActualObservationInner: React.FC<ActualObservationPageProps> = ({ handler 
         </div>
       ) : null}
 
+      <ProtoSection
+        title="按产品 × 工序的累计产出"
+        meta="全历史累计 · 不是当日产量"
+        lead={<>来自报工汇总（<code>produceFinishDetails</code>）：同一产品同一工序的全历史累计产出重量与支数，最后一列是最近一次完工日期。</>}
+      >
       <section className="observation-outputs">
-        <h2>按产品×工序的累计产出</h2>
         <p className="page-desc" style={{ marginBottom: 8 }}>
           来自报工汇总（produceFinishDetails）：同一产品同一工序的<strong>全历史累计</strong>产出重量与支数，
           最后一列是该组合最近一次完工日期（不是当日产量）。
@@ -449,9 +472,22 @@ const ActualObservationInner: React.FC<ActualObservationPageProps> = ({ handler 
           <p className="page-note">共 {outputs.length} 组产品×工序，仅显示前 20 组</p>
         ) : null}
       </section>
+      </ProtoSection>
 
+      <ProtoSection
+        title="新增观察记录"
+        bleed={false}
+        meta="改事实不改依据"
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>交接要能回到原件</strong>
+            <p>首次开工原件（时间、人、当时图纸版本）是基准；后续更正都从它起算，翻历史能还原当时的依据。</p>
+            <a className="button" href="#/production/output-summary">看生产产出</a>
+          </>
+        }
+      >
       <section className="observation-form">
-        <h2>新增观察记录</h2>
         <form onSubmit={(e) => void onSubmit(e)}>
           <label>
             班次
@@ -522,9 +558,9 @@ const ActualObservationInner: React.FC<ActualObservationPageProps> = ({ handler 
           </button>
         </form>
       </section>
+      </ProtoSection>
 
-      <section className="observation-list">
-        <h2>观察记录</h2>
+      <ProtoSection title="观察记录" bleed={false} meta="现场事实流水">
         {items.length === 0 ? (
           <p data-testid="empty-hint">
             暂无巡场记录（老库没有巡场表，这是新台账；上方表单录入后即出现）
@@ -557,7 +593,8 @@ const ActualObservationInner: React.FC<ActualObservationPageProps> = ({ handler 
             </tbody>
           </table>
         )}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 };

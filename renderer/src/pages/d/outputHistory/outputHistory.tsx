@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 export interface OutputHistoryRecord {
   id: string;
@@ -173,11 +174,26 @@ export function OutputHistory({ api, initialKeyword = '' }: OutputHistoryProps):
 
   return (
     <div className="page-output-history" data-testid="page-output-history">
-      <header className="page-output-history__header">
-        <h1>生产日报生成记录</h1>
-        <p className="page-output-history__desc">查看生产日报的生成记录与状态</p>
-      </header>
-
+      <ProtoPage
+        eyebrow="PROD-06 / 日报生成记录"
+        title="生产日报生成记录"
+        hint={<>查看生产日报的生成记录与状态：生成中 / 已生成 / 生成失败照原值显示，不替系统猜一个「成功」。</>}
+        tabs={[
+          { label: '开工前基线核对', path: '/production/start-check' },
+          { label: '现场观察与班次交接', path: '/production/actual-observation' },
+          { label: '生产产出汇总', path: '/production/output-summary' },
+          { label: '生产日报生成记录（本步骤）', path: '/production/output-history', current: true },
+        ]}
+        stepLabel={{ title: '生产链', note: '基线 → 备产 → 派工 → 开工登记 → 产出' }}
+        steps={[
+          { title: '开工基线', owner: '设备 / 模具 / 物料', state: 'done' },
+          { title: '备产与排程', owner: '计划', state: 'done' },
+          { title: '需求派工', owner: '计划 / 车间', state: 'done' },
+          { title: '产出与报工', owner: '车间', state: 'done' },
+          { title: '日报与交接', owner: '车间 / 计划', state: 'current' },
+        ]}
+      >
+        <ProtoSection title="按日报编号 / 状态查询" bleed={false} meta="生成记录">
       <form className="page-output-history__filters" onSubmit={onSubmit}>
         <input
           type="text"
@@ -203,6 +219,7 @@ export function OutputHistory({ api, initialKeyword = '' }: OutputHistoryProps):
           {loading ? '查询中…' : '查询'}
         </button>
       </form>
+        </ProtoSection>
 
       {error !== null && (
         <div className="page-output-history__error" role="alert" data-testid="error">
@@ -210,6 +227,20 @@ export function OutputHistory({ api, initialKeyword = '' }: OutputHistoryProps):
         </div>
       )}
 
+      <ProtoSection
+        title="日报生成记录"
+        meta="已生成 / 生成中 / 生成失败"
+        lead={<>日报是报工的结果，不是现场事实本身；现场事实在「观察记录」里按产品 × 工序累计。</>}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>回到现场事实</strong>
+            <p>要看某个产品某道工序到底做了多少，去现场观察页看全历史累计，别拿日报的生成状态当产量。</p>
+            <a className="button" href="#/production/actual-observation">看现场观察</a>
+          </>
+        }
+      >
+      <div className="table-scroll">
       <table className="page-output-history__table">
         <thead>
           <tr>
@@ -250,6 +281,7 @@ export function OutputHistory({ api, initialKeyword = '' }: OutputHistoryProps):
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="page-output-history__pager">
         <button
@@ -270,6 +302,8 @@ export function OutputHistory({ api, initialKeyword = '' }: OutputHistoryProps):
           下一页
         </button>
       </footer>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
