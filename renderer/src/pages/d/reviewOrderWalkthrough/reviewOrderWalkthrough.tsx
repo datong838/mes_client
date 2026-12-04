@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.reviewOrderWalkthrough —— 订单链路走查（批量）
@@ -245,12 +246,30 @@ export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): Reac
 
   return (
     <div className="order-link-audit">
-      <header>
-        <h1>订单链路走查</h1>
-        <p className="subtle">
-          有订单行的订单各自走到哪一步：未启动 / 在产未发 / 已发货。看某一单的完整链路请用「订单主线穿透」。
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="SO-08 / 履约接力与责任跟进"
+        title="订单链路走查"
+        hint={
+          <>
+            有订单行的订单各自走到哪一步：未启动 / 在产未发 / 已发货。看某一单的完整链路请用「订单主线穿透」。
+            这是「客户问货到哪了」的答案页：先看责任跟进解决今天的问题，再看责任关系解释为什么总是这一环出问题。
+          </>
+        }
+        tabs={[
+          { label: '订单交付结果', path: '/order/outcome' },
+          { label: '订单分批排产', path: '/order/batch-planning' },
+          { label: '订单链路走查（本步骤）', path: '/order/link-audit', current: true },
+          { label: '改单影响预览', path: '/order/change-preview' },
+        ]}
+        stepLabel={{ title: '订单承诺链', note: '需求 → 报价 → 分批确认 → 履约 → 结算' }}
+        steps={[
+          { title: '需求确认', owner: '销售 / 客户', state: 'done' },
+          { title: '报价确认', owner: '销售 / 财务', state: 'done' },
+          { title: '分批确认', owner: '销售 / 计划', state: 'done' },
+          { title: '交付履约', owner: '计划 / 车间', state: 'current' },
+          { title: '结算关闭', owner: '财务' },
+        ]}
+      >
 
       <div className="status-line">
         <span>
@@ -271,6 +290,7 @@ export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): Reac
         </span>
       </div>
 
+        <ProtoSection title="按订单查链路" bleed={false} meta="先责任跟进 · 再责任关系">
       <div className="toolbar">
         {SEGMENTS.map((seg) => (
           <button
@@ -311,6 +331,7 @@ export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): Reac
           </button>
         )}
       </form>
+        </ProtoSection>
 
       {error && (
         <div className="notice" role="alert">
@@ -319,11 +340,18 @@ export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): Reac
       )}
 
       {data && (
-        <section>
-          <h2>
-            {SEGMENTS.find((x) => x.key === applied.segment)?.label ?? '全部'}订单
-            {applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}
-          </h2>
+        <ProtoSection
+          title={`${SEGMENTS.find((x) => x.key === applied.segment)?.label ?? '全部'}订单${applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}`}
+          meta={data ? `${data.total} 张` : ''}
+          aside={
+            <>
+              <small>下一步</small>
+              <strong>看这一单的责任图</strong>
+              <p>四层页签里「责任跟进」解决今天的问题，「责任关系」解释为什么总是这一环出问题；数字必须能对上。</p>
+              <a className="button" href="#/order/outcome">查看交付结果</a>
+            </>
+          }
+        >
           {/* 12 列在 1440 宽下会撑出 358px，用视觉稿的 .table-scroll 横向滚动，不改成隐藏列 */}
           <div className="table-scroll">
           <table>
@@ -404,11 +432,10 @@ export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): Reac
               共 {data.total} 张 · 每页 {PAGE_SIZE} 张
             </span>
           </div>
-        </section>
+        </ProtoSection>
       )}
 
-      <section>
-        <h2>口径说明</h2>
+      <ProtoSection title="口径说明" bleed={false} meta="4 条">
         {/* 这张表是长说明文字，必须允许换行：全局 table 是 nowrap，不换行会把页面撑到 1682px */}
         <table className="wrap-cells">
           <thead>
@@ -450,7 +477,8 @@ export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): Reac
           </tbody>
         </table>
         {data?.note && <p className="subtle">{data.note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

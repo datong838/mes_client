@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 export type StocktakeVarianceStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
@@ -179,9 +180,27 @@ export function StocktakeVariancePage(props: StocktakeVariancePageProps): JSX.El
   );
 
   return (
-    <section className="stocktake-variance-page" data-testid="stocktake-variance-page">
-      <header className="stocktake-variance-page__header">
-        <h1>盘点差异</h1>
+    <div className="stocktake-variance-page" data-testid="stocktake-variance-page">
+      <ProtoPage
+        eyebrow="WH-05 / 盘点差异与后续责任"
+        title="盘点差异"
+        hint={<>账上与实物对不上的部分，按盘点单与 SKU 列出。差异的正负与状态都照老库原值显示，不替业务判断。</>}
+        tabs={[
+          { label: '材料入库台账', path: '/stock/receipts' },
+          { label: '物料收发统计', path: '/stock/material-flow' },
+          { label: '物料收发平衡', path: '/stock/flow-balance' },
+          { label: '盘点差异（本步骤）', path: '/more/stocktake-variance', current: true },
+        ]}
+        stepLabel={{ title: '库存链', note: '暂收 → 检验 → 入库上架 → 领用出库 → 盘点' }}
+        steps={[
+          { title: '收货暂收', owner: '仓库 / 收货', state: 'done' },
+          { title: '检验待检', owner: '质量', state: 'done' },
+          { title: '入库上架', owner: '仓库', state: 'done' },
+          { title: '领用出库', owner: '车间 / 仓储', state: 'done' },
+          { title: '盘点差异', owner: '仓储 / 财务', state: 'current' },
+        ]}
+      >
+        <ProtoSection title="按盘点单 / SKU 查询" bleed={false} meta="盘点差异台账">
         <form className="stocktake-variance-page__filters" onSubmit={onSearch}>
           <input
             aria-label="关键字"
@@ -203,7 +222,7 @@ export function StocktakeVariancePage(props: StocktakeVariancePageProps): JSX.El
             {loading ? '查询中…' : '查询'}
           </button>
         </form>
-      </header>
+        </ProtoSection>
 
       {error ? (
         <div className="stocktake-variance-page__error" role="alert" data-testid="stocktake-variance-error">
@@ -211,6 +230,20 @@ export function StocktakeVariancePage(props: StocktakeVariancePageProps): JSX.El
         </div>
       ) : null}
 
+      <ProtoSection
+        title="差异明细"
+        meta={<>共 {total} 条</>}
+        lead={<>差异 = 实盘 − 账面；正负与状态都照老库原值显示，不替业务判「盘盈 / 盘亏」。</>}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>把差异落回批次与责任</strong>
+            <p>退料不是把料搬回去，是把成本搬回去：查差异要能回到原领料单，否则成本永远对不上。</p>
+            <a className="button" href="#/more/shop-material-pick">看现场领料</a>
+          </>
+        }
+      >
+      <div className="table-scroll">
       <table className="stocktake-variance-page__table">
         <thead>
           <tr>
@@ -251,6 +284,7 @@ export function StocktakeVariancePage(props: StocktakeVariancePageProps): JSX.El
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="stocktake-variance-page__pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -267,7 +301,9 @@ export function StocktakeVariancePage(props: StocktakeVariancePageProps): JSX.El
           下一页
         </button>
       </footer>
-    </section>
+      </ProtoSection>
+      </ProtoPage>
+    </div>
   );
 }
 

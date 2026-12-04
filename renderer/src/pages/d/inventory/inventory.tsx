@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.inventory —— 材料入库台账
@@ -283,12 +284,30 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
 
   return (
     <div className="inventory-receipts">
-      <header>
-        <h1>材料入库台账</h1>
-        <p className="subtle">
-          库存链的入库端：谁送的、进了哪个仓、多少量多少钱。出库那一半在「现场领料与材料出库」，两页合起来才是完整收发。
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="WH-01 / 材料入库与暂收"
+        title="材料入库台账"
+        hint={
+          <>
+            库存链的入库端：谁送的、进了哪个仓、多少量多少钱。
+            出库那一半在「现场领料与材料出库」，两页合起来才是完整收发。
+          </>
+        }
+        tabs={[
+          { label: '材料入库台账（本步骤）', path: '/stock/receipts', current: true },
+          { label: '物料收发统计', path: '/stock/material-flow' },
+          { label: '物料收发平衡', path: '/stock/flow-balance' },
+          { label: '现场领料与材料出库', path: '/more/shop-material-pick' },
+        ]}
+        stepLabel={{ title: '库存链', note: '暂收 → 检验 → 入库上架 → 领用出库 → 盘点' }}
+        steps={[
+          { title: '收货暂收', owner: '仓库 / 收货', state: 'done' },
+          { title: '检验待检', owner: '质量', state: 'done' },
+          { title: '入库上架', owner: '仓库', state: 'current' },
+          { title: '领用出库', owner: '车间 / 仓储' },
+          { title: '盘点差异', owner: '仓储 / 财务' },
+        ]}
+      >
 
       <div className="status-line">
         <span>
@@ -313,6 +332,7 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
         </span>
       </div>
 
+        <ProtoSection title="按入库单 / 供应商查询" bleed={false} meta="clrkdml / clrkdnr">
       <div className="toolbar">
         {VIEWS.map((v) => (
           <button
@@ -353,6 +373,7 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
           </button>
         )}
       </form>
+        </ProtoSection>
 
       {error && (
         <div className="notice" role="alert">
@@ -361,11 +382,24 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
       )}
 
       {data && (
-        <section>
-          <h2>
-            {VIEWS.find((v) => v.key === applied.view)?.label ?? '入库单'}
-            {applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}
-          </h2>
+        <ProtoSection
+          title={`${VIEWS.find((v) => v.key === applied.view)?.label ?? '入库单'}${applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}`}
+          meta={data ? `${data.total} 张` : ''}
+          lead={
+            <>
+              暂收是「我收到了」，不是「我认了」——点数、外观、检验之后才算入库上架。
+              金额口径：单头 / 行金额差 &lt;0.04%，可比；状态只标老库原码 <code>01</code>，不猜成「已入库」。
+            </>
+          }
+          aside={
+            <>
+              <small>下一步</small>
+              <strong>看出库那一半</strong>
+              <p>入库和出库两页合起来才是完整收发；净变动与结存看物料收发统计。</p>
+              <a className="button" href="#/stock/material-flow">看物料收发统计</a>
+            </>
+          }
+        >
           <div className="table-scroll">
             <table>
               <thead>
@@ -447,7 +481,7 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
               共 {data.total} 张 · 每页 {PAGE_SIZE} 张
             </span>
           </div>
-        </section>
+        </ProtoSection>
       )}
 
       {detailError && (
@@ -457,8 +491,11 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
       )}
 
       {detail && (
-        <section>
-          <h2>入库单 {detail.receiptNo} 明细（{detail.total} 行）</h2>
+        <ProtoSection
+          title={`入库单 ${detail.receiptNo} 明细`}
+          bleed={false}
+          meta={`${detail.total} 行`}
+        >
           <div className="status-line">
             <span>
               <i className="dot" />
@@ -511,11 +548,10 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
             </table>
           </div>
           {detail.note && <p className="subtle">{detail.note}</p>}
-        </section>
+        </ProtoSection>
       )}
 
-      <section>
-        <h2>口径说明</h2>
+      <ProtoSection title="口径说明" bleed={false} meta="4 条">
         <table className="wrap-cells">
           <thead>
             <tr>
@@ -553,7 +589,8 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
           </tbody>
         </table>
         {data?.note && <p className="subtle">{data.note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

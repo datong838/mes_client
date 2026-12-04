@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-orderOutcome
@@ -341,15 +342,31 @@ export function OrderOutcomePage(props: OrderOutcomePageProps): React.ReactEleme
 
   return (
     <div className="order-outcome-page" data-testid="order-outcome-page">
-      <header className="order-outcome-page__header">
-        <h1>订单交付结果 · 批次明细</h1>
-        <p style={{ fontSize: 12, color: '#666' }}>
-          数据口径：khddnr 订单行真实数据（订单号支持委外单号 2024070001 / 客户订单号两种）；
-          交付状态按发货数推导（老库无状态字段）；客户名只给代号（无名称字典）；
-          交付日期与单位老库无来源，显示 -。
-        </p>
-      </header>
-
+      <ProtoPage
+        eyebrow="SO-05 / 订单与交付概览"
+        title="订单交付结果 · 批次明细"
+        hint={
+          <>
+            数据口径：<code>khddnr</code> 订单行真实数据（订单号支持委外单号 2024070001 / 客户订单号两种）；
+            交付状态按发货数推导（老库无状态字段）；客户名只给代号（无名称字典）；交付日期与单位老库无来源，显示 -。
+          </>
+        }
+        tabs={[
+          { label: '订单交付结果（本步骤）', path: '/order/outcome', current: true },
+          { label: '订单分批排产', path: '/order/batch-planning' },
+          { label: '订单链路走查', path: '/order/link-audit' },
+          { label: '改单影响预览', path: '/order/change-preview' },
+        ]}
+        stepLabel={{ title: '订单承诺链', note: '需求 → 报价 → 分批确认 → 履约 → 结算' }}
+        steps={[
+          { title: '需求确认', owner: '销售 / 客户', state: 'done' },
+          { title: '报价确认', owner: '销售 / 财务', state: 'done' },
+          { title: '分批确认', owner: '销售 / 计划', state: 'done' },
+          { title: '交付履约', owner: '计划 / 车间', state: 'current' },
+          { title: '结算关闭', owner: '财务' },
+        ]}
+      >
+        <ProtoSection title="按订单 / 批次查询" bleed={false} meta="khddnr 订单行">
       <form className="order-outcome-page__filters" onSubmit={onSubmit}>
         <label>
           订单号
@@ -375,6 +392,7 @@ export function OrderOutcomePage(props: OrderOutcomePageProps): React.ReactEleme
           {loading ? '查询中…' : '查询'}
         </button>
       </form>
+        </ProtoSection>
 
       {error ? (
         <div className="order-outcome-page__error" role="alert" data-testid="error-banner">
@@ -383,6 +401,7 @@ export function OrderOutcomePage(props: OrderOutcomePageProps): React.ReactEleme
       ) : null}
 
       {data ? (
+        <ProtoSection title="订单与交付概览" bleed={false} meta="一张订单 · 按批确认">
         <section className="order-outcome-page__summary" data-testid="summary">
           <div>客户：{data.summary.customerName}</div>
           <div>计划数量：{formatQty(data.summary.totalPlannedQty)}</div>
@@ -390,8 +409,28 @@ export function OrderOutcomePage(props: OrderOutcomePageProps): React.ReactEleme
           <div>交付率：{formatRate(data.summary.deliveryRate)}</div>
           <div>最近交付：{formatDateTime(data.summary.lastDeliveredAt)}</div>
         </section>
+        </ProtoSection>
       ) : null}
 
+      <ProtoSection
+        title="在制订单清单"
+        meta={data ? `${data.total} 批` : '未履约量 = 承诺量 − 净履约 − 净关闭'}
+        lead={
+          <>
+            这是这一域的总账。未履约量是「承诺量减净履约与净关闭」，<strong>不是订单量减发货量</strong>；
+            点开批次才看到分批。<strong>分批确认才产生承诺</strong>——这一下之后交期就是公司认的日子。
+          </>
+        }
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>看分批排产与链路</strong>
+            <p>本页只读交付结果。要改交期先看改单影响；要核对批次怎么排，看分批排产预览。</p>
+            <a className="button" href="#/order/batch-planning">查看分批排产</a>
+          </>
+        }
+      >
+      <div className="table-scroll">
       <table className="order-outcome-page__table" data-testid="batch-table">
         <thead>
           <tr>
@@ -428,6 +467,7 @@ export function OrderOutcomePage(props: OrderOutcomePageProps): React.ReactEleme
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="order-outcome-page__pager">
         <button
@@ -450,6 +490,8 @@ export function OrderOutcomePage(props: OrderOutcomePageProps): React.ReactEleme
           下一页
         </button>
       </footer>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

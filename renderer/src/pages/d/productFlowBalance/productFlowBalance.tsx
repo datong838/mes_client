@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.productFlowBalance —— 物料收发平衡（全库 + 月度）
@@ -180,13 +181,30 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
 
   return (
     <div className="product-flow-balance">
-      <header>
-        <h1>物料收发平衡</h1>
-        <p className="subtle">
-          全库口径的收发校验：期初 + 入库 − 出库 是否等于期末，以及每个月的净增净耗。
-          入库明细见「材料入库台账」，出库见「现场领料与材料出库」。
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="WH-05 / 物料收发与结存"
+        title="物料收发平衡"
+        hint={
+          <>
+            全库口径的收发校验：期初 + 入库 − 出库 是否等于期末，以及每个月的净增净耗。
+            入库明细见「材料入库台账」，出库见「现场领料与材料出库」。
+          </>
+        }
+        tabs={[
+          { label: '材料入库台账', path: '/stock/receipts' },
+          { label: '物料收发统计', path: '/stock/material-flow' },
+          { label: '物料收发平衡（本步骤）', path: '/stock/flow-balance', current: true },
+          { label: '现场领料与材料出库', path: '/more/shop-material-pick' },
+        ]}
+        stepLabel={{ title: '库存链', note: '暂收 → 检验 → 入库上架 → 领用出库 → 盘点' }}
+        steps={[
+          { title: '收货暂收', owner: '仓库 / 收货', state: 'done' },
+          { title: '检验待检', owner: '质量', state: 'done' },
+          { title: '入库上架', owner: '仓库', state: 'done' },
+          { title: '领用出库', owner: '车间 / 仓储', state: 'done' },
+          { title: '结存与盘点', owner: '仓储 / 财务', state: 'current' },
+        ]}
+      >
 
       {error && (
         <div className="notice" role="alert">
@@ -221,8 +239,7 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
             </span>
           </div>
 
-          <section>
-            <h2>平衡校验</h2>
+          <ProtoSection title="平衡校验" bleed={false} meta="期初 + 入库 − 出库 = 期末">
             <table>
               <thead>
                 <tr>
@@ -268,10 +285,21 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
                 </tr>
               </tbody>
             </table>
-          </section>
+          </ProtoSection>
 
-          <section>
-            <h2>月度收发（{data.months.length} 个月）</h2>
+          <ProtoSection
+            title={`月度收发（${data.months.length} 个月）`}
+            meta={tend ? `净增 ${tend.up} · 净耗 ${tend.down} · 持平 ${tend.flat}` : ''}
+            lead={<>入库按单头 <code>rksj</code>、出库按 <code>lysj</code>，都是老库真实业务日期；月份之间可比较净增净耗。</>}
+            aside={
+              <>
+                <small>下一步</small>
+                <strong>追到批次与库位</strong>
+                <p>这里只做全库总量平衡；「仓库说有货、计划说没料」时，要看物料收发统计里的可用 / 占用 / 待检。</p>
+                <a className="button" href="#/stock/material-flow">看物料收发统计</a>
+              </>
+            }
+          >
             {tend && (
               <p className="subtle">
                 净增 {tend.up} 个月 · 净耗 {tend.down} 个月 · 持平 {tend.flat} 个月。
@@ -312,10 +340,9 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
                 </tbody>
               </table>
             </div>
-          </section>
+          </ProtoSection>
 
-          <section>
-            <h2>口径说明</h2>
+          <ProtoSection title="口径说明" bleed={false}>
             <table className="wrap-cells">
               <thead>
                 <tr>
@@ -346,9 +373,10 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
               </tbody>
             </table>
             {data.note && <p className="subtle">{data.note}</p>}
-          </section>
+          </ProtoSection>
         </>
       )}
+      </ProtoPage>
     </div>
   );
 };

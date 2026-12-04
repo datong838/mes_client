@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.orderChangePreview —— 改单影响预览
@@ -220,14 +221,31 @@ export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): Reac
 
   return (
     <div className="order-change-preview">
-      <header>
-        <h1>改单影响预览</h1>
-        <p className="subtle">
-          改单之前先看这张单走到哪儿了：有没有下推生产、发了多少、结算没有。
-          老库没有订单变更单实体，所以这里不列历史变更记录，只算改单会牵连什么。
-        </p>
-      </header>
-
+      <ProtoPage
+        eyebrow="SO-07 / 订单变更与生命周期"
+        title="改单影响预览"
+        hint={
+          <>
+            改单之前先看这张单走到哪儿了：有没有下推生产、发了多少、结算没有。
+            老库没有订单变更单实体，所以这里不列历史变更记录，只算改单会牵连什么。
+          </>
+        }
+        tabs={[
+          { label: '订单交付结果', path: '/order/outcome' },
+          { label: '订单分批排产', path: '/order/batch-planning' },
+          { label: '订单链路走查', path: '/order/link-audit' },
+          { label: '改单影响预览（本步骤）', path: '/order/change-preview', current: true },
+        ]}
+        stepLabel={{ title: '订单承诺链', note: '需求 → 报价 → 分批确认 → 履约 → 结算' }}
+        steps={[
+          { title: '需求确认', owner: '销售 / 客户', state: 'done' },
+          { title: '报价确认', owner: '销售 / 财务', state: 'done' },
+          { title: '分批确认', owner: '销售 / 计划', state: 'done' },
+          { title: '交付履约', owner: '计划 / 车间', state: 'current' },
+          { title: '结算关闭', owner: '财务' },
+        ]}
+      >
+        <ProtoSection title="改单前先查这张单" bleed={false} meta="只读预览">
       <form className="toolbar" onSubmit={submit}>
         <label htmlFor="ocp-no">订单号</label>
         <input
@@ -241,6 +259,7 @@ export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): Reac
           {loading ? '查询中…' : '查看影响'}
         </button>
       </form>
+        </ProtoSection>
 
       {error && (
         <div className="notice" role="alert">
@@ -281,9 +300,8 @@ export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): Reac
             </span>
           </div>
 
-          <section>
-            <h2>改单结论</h2>
-            <table>
+          <ProtoSection title="改单结论" bleed={false} meta="数量 / 交期">
+            <div className="table-scroll"><table>
               <thead>
                 <tr>
                   <th>可改什么</th>
@@ -311,20 +329,37 @@ export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): Reac
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </table></div>
             {impact.reasons.map((r) => (
               <div className="notice" key={r}>
                 {r}
               </div>
             ))}
-          </section>
+          </ProtoSection>
 
-          <section>
-            <h2>牵连的下游记录</h2>
+          <ProtoSection
+            title="牵连的下游记录"
+            meta="工程 / 计划 / 库存 / 结算"
+            lead={
+              <>
+                核心是「<strong>逐域影响与实际处置</strong>」：改一个交期或规格，
+                会影响工程（要不要改版）、计划（要不要重排）、库存（料够不够）、结算（价格要不要调）。
+                每行写清「影响了什么、实际怎么处置」——不能全填「无影响」，那说明这页没真用。
+              </>
+            }
+            aside={
+              <>
+                <small>下一步</small>
+                <strong>让影响落到下一责任</strong>
+                <p>本页只做影响判断，不提供提交变更：老库没有变更单实体，服务端也没有写通道。</p>
+                <a className="button" href="#/order/link-audit">查看订单链路</a>
+              </>
+            }
+          >
             {impact.affected.length === 0 ? (
               <p className="subtle">这张单还没有任何下游记录，改动不会牵连其他单据。</p>
             ) : (
-              <table>
+              <div className="table-scroll"><table>
                 <thead>
                   <tr>
                     <th>环节</th>
@@ -341,13 +376,12 @@ export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): Reac
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
-          </section>
+          </ProtoSection>
 
-          <section>
-            <h2>订单当前事实</h2>
-            <table>
+          <ProtoSection title="订单当前事实" bleed={false}>
+            <div className="table-scroll"><table>
               <thead>
                 <tr>
                   <th>环节</th>
@@ -384,7 +418,7 @@ export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): Reac
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </table></div>
             {trace.notes?.length ? (
               <ul className="subtle">
                 {trace.notes.map((x) => (
@@ -392,13 +426,14 @@ export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): Reac
                 ))}
               </ul>
             ) : null}
-          </section>
+          </ProtoSection>
 
           <p className="subtle">
             本页只做影响判断，不提供“提交变更”——老库没有变更单实体，服务端也没有对应写通道。
           </p>
         </>
       )}
+      </ProtoPage>
     </div>
   );
 }

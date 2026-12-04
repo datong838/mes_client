@@ -1,5 +1,6 @@
 import { Pager, usePagedRows } from '../../../components/Pager.js';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.orderBatchPlanning
@@ -344,15 +345,32 @@ export function OrderBatchPlanningPage(props: OrderBatchPlanningPageProps): Reac
 
   return (
     <div className="page-order-batch-planning" data-testid="page-order-batch-planning">
-      <header className="page-header">
-        <h1>预览订单分批安排</h1>
-        <p className="page-subtitle">按优先级与交期对订单行进行分批预览</p>
-        <p style={{ fontSize: 12, color: '#666' }}>
-          数据口径：khddnr 订单行（数量=订货数 dhsl）× khddml 交期（jhsj）真实数据；
-          老库无优先级概念，priority 统一 0（排序退化为按交期）；无交期行被诚实排除（excludedNoDueDate 计数）。
-        </p>
-      </header>
-
+      <ProtoPage
+        eyebrow="SO-06 / 分批确认"
+        title="预览订单分批安排"
+        hint={
+          <>
+            按优先级与交期对订单行进行分批预览。数据口径：<code>khddnr</code> 订单行（数量 = 订货数 <code>dhsl</code>）×
+            <code>khddml</code> 交期（<code>jhsj</code>）；老库无优先级概念，priority 统一 0（排序退化为按交期）；
+            无交期行被诚实排除（<code>excludedNoDueDate</code> 计数）。
+          </>
+        }
+        tabs={[
+          { label: '订单交付结果', path: '/order/outcome' },
+          { label: '订单分批排产（本步骤）', path: '/order/batch-planning', current: true },
+          { label: '订单链路走查', path: '/order/link-audit' },
+          { label: '改单影响预览', path: '/order/change-preview' },
+        ]}
+        stepLabel={{ title: '订单承诺链', note: '需求 → 报价 → 分批确认 → 履约 → 结算' }}
+        steps={[
+          { title: '需求确认', owner: '销售 / 客户', state: 'done' },
+          { title: '报价确认', owner: '销售 / 财务', state: 'done' },
+          { title: '分批确认', owner: '销售 / 计划', state: 'current' },
+          { title: '交付履约', owner: '计划 / 车间' },
+          { title: '结算关闭', owner: '财务' },
+        ]}
+      >
+        <ProtoSection title="预览参数" bleed={false} meta="只读预览 · 不落库">
       <section className="filter-bar" aria-label="查询条件">
         <label>
           单批最大数量
@@ -378,6 +396,7 @@ export function OrderBatchPlanningPage(props: OrderBatchPlanningPageProps): Reac
           {loading ? '计算中…' : '预览分批'}
         </button>
       </section>
+        </ProtoSection>
 
       {error.length > 0 && (
         <div className="error-banner" role="alert" data-testid="error-banner">
@@ -385,13 +404,34 @@ export function OrderBatchPlanningPage(props: OrderBatchPlanningPageProps): Reac
         </div>
       )}
 
+      <ProtoSection title="本次预览" bleed={false} meta="订单行 / 批次 / 计划号">
       <section className="summary" aria-label="汇总">
         <span data-testid="summary-lines">订单行：{lines.length}</span>
         <span data-testid="summary-batches">批次数：{plan ? plan.batches.length : 0}</span>
         {plan && <span data-testid="summary-plan-id">计划号：{plan.planId}</span>}
       </section>
+      </ProtoSection>
 
+      <ProtoSection
+        title="分批结果"
+        meta={plan ? `${plan.batches.length} 批` : '尚未预览'}
+        lead={
+          <>
+            <strong>分批确认才产生承诺</strong>：这一下之后，交期就是公司认的日子；进清单以后这一单归计划和车间，
+            销售能看不能改。承诺只有这一个发生点。
+          </>
+        }
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>核对交期与批量</strong>
+            <p>预览不落库。确认分批后到订单交付结果看批次明细；改交期先看待改单影响。</p>
+            <a className="button" href="#/order/outcome">查看交付结果</a>
+          </>
+        }
+      >
       <section className="batch-table" aria-label="分批结果">
+        <div className="table-scroll">
         <table>
           <thead>
             <tr>
@@ -420,6 +460,7 @@ export function OrderBatchPlanningPage(props: OrderBatchPlanningPageProps): Reac
             )}
           </tbody>
         </table>
+        </div>
         <Pager
           page={paged.page}
           pages={paged.pages}
@@ -430,6 +471,8 @@ export function OrderBatchPlanningPage(props: OrderBatchPlanningPageProps): Reac
           label="分批结果分页"
         />
       </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
