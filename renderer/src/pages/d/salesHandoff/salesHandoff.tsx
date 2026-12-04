@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.salesHandoff (module TNET, domain page)
  *
@@ -122,7 +124,9 @@ export function parsePageResult(payload: unknown): SalesHandoffPageResult {
     if (!isRecord(raw)) {
       throw new ApiError('INVALID_RESPONSE', `items[${index}] 不是对象`);
     }
-    const status = asString(raw.status, `items[${index}].status`) as HandoffStatus;
+    // 真实接口（GET d/page/salesHandoff）返回大写状态（PENDING…），页面枚举是小写
+    const rawStatus = asString(raw.status, `items[${index}].status`);
+    const status = rawStatus.toLowerCase() as HandoffStatus;
     if (!(status in STATUS_LABELS)) {
       throw new ApiError('INVALID_RESPONSE', `items[${index}].status 取值非法`);
     }
@@ -226,12 +230,42 @@ export function SalesHandoffPage(props: SalesHandoffPageProps): React.ReactEleme
 
   return (
     <section className="tnet-page tnet-page--sales-handoff" data-testid="sales-handoff-page">
-      <header className="tnet-page__header">
-        <h1 className="tnet-page__title">销售交接</h1>
-        <p className="tnet-page__subtitle">读取案例队列，按状态筛选并跟进交接进度。</p>
-      </header>
-
-      <form className="tnet-page__filters" onSubmit={onSearchSubmit} data-testid="sales-handoff-filters">
+      <ProtoPage
+        eyebrow="SO-12 / 销售交接"
+        title="销售交接"
+        hint={
+          <>
+            客户从一位销售交给另一位时，案例（客户、金额、未结事项）要一起交接。
+            <strong>交接的是责任，不是账</strong>——应收、合同主体都不因为换人而变。
+          </>
+        }
+        tabs={[
+          { label: '销售交接（本步骤）', path: '/page/sales-handoff', current: true },
+          { label: '未交付订单任务', path: '/page/sales-task-route' },
+          { label: '订单履约风险', path: '/page/sales-risk-overview' },
+          { label: '客户结算与授信', path: '/finance/customer-credit' },
+        ]}
+        steps={[
+          { title: '客户跟进', owner: '销售' },
+          { title: '接单报价', owner: '销售' },
+          { title: '交付跟进', owner: '销售', state: 'current' },
+          { title: '回款跟进', owner: '财务' },
+          { title: '客户交接', owner: '销售主管' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '交接案例', value: `${data?.total ?? 0} 个` },
+              { label: '本页显示', value: `${data?.items.length ?? 0} 行` },
+              {
+                label: '当前筛选',
+                value: status === 'all' ? '全部' : STATUS_LABELS[status],
+              },
+            ]}
+          />
+        }
+      >
+        <form className="toolbar" onSubmit={onSearchSubmit} data-testid="sales-handoff-filters">
         <input
           className="tnet-input"
           type="search"
@@ -261,15 +295,20 @@ export function SalesHandoffPage(props: SalesHandoffPageProps): React.ReactEleme
       </form>
 
       {error !== null ? (
-        <div className="tnet-page__state tnet-page__state--error" role="alert" data-testid="sales-handoff-error">
-          <span className="tnet-error-code">{error.code}</span>
-          <span className="tnet-error-message">交接案例暂不可用：{error.message}</span>
+        <div className="notice" role="alert" data-testid="sales-handoff-error">
+          <span>[{error.code}] 交接案例暂不可用：{error.message}</span>
           <button className="tnet-button" type="button" onClick={() => void load()}>
             重试
           </button>
         </div>
       ) : null}
 
+        <ProtoSection
+          title="交接案例清单"
+          meta={`共 ${data?.total ?? 0} 个`}
+          lead="每条案例对应一个客户。交接前要看清楚：未交付订单、未收款、未关闭的投诉，这三样漏一样，接手的人就会踩坑。"
+        >
+          <div className="table-scroll">
       <table className="tnet-table" data-testid="sales-handoff-table">
         <thead>
           <tr>
@@ -308,6 +347,7 @@ export function SalesHandoffPage(props: SalesHandoffPageProps): React.ReactEleme
           )}
         </tbody>
       </table>
+          </div>
 
       <footer className="tnet-page__pager" data-testid="sales-handoff-pager">
         <button
@@ -330,6 +370,17 @@ export function SalesHandoffPage(props: SalesHandoffPageProps): React.ReactEleme
           下一页
         </button>
       </footer>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>交接的是责任人，不是账。</strong> 换人之后应收还挂在客户名下、合同主体也没变。把交接当成「账也转过去了」会导致催款找错人。
+          </p>
+          <p>
+            <strong>未结事项要一起交。</strong> 未发完的订单、未核销的应收、未关闭的投诉，这三样是接手人最容易漏的。只交客户名等于没交接。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </section>
   );
 }

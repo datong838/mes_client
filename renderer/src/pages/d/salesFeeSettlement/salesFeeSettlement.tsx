@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 export interface SalesFeeSettlementRow {
   id: string;
   settlementNo: string;
@@ -30,6 +32,29 @@ export interface TypedHttpClient {
   get<T>(url: string, params?: Record<string, unknown>): Promise<T>;
   post<T>(url: string, body?: unknown): Promise<T>;
 }
+
+/** 基于 fetch 的默认 http 适配（页面被路由挂载时不会传实现） */
+const fetchHttpClient: TypedHttpClient = {
+  async get<T>(url: string, params?: Record<string, unknown>): Promise<T> {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(params ?? {})) {
+      if (v !== undefined && v !== null) qs.set(k, String(v));
+    }
+    const full = qs.toString() === '' ? url : `${url}?${qs.toString()}`;
+    const res = await fetch(full, { headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as T;
+  },
+  async post<T>(url: string, body?: unknown): Promise<T> {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(body ?? {}),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as T;
+  },
+};
 
 export interface SalesFeeSettlementApi {
   list(query: SalesFeeSettlementQuery): Promise<SalesFeeSettlementPage>;
@@ -123,12 +148,17 @@ export function formatAmount(amount: number, currency: string): string {
 }
 
 export interface SalesFeeSettlementPageProps {
-  api: SalesFeeSettlementApi;
+  /** 路由挂载时塞进来的是通用 client（没有 list 方法），缺省走内置 fetch 实现 */
+  api?: SalesFeeSettlementApi;
   initialPageSize?: number;
 }
 
 export function SalesFeeSettlementPage(props: SalesFeeSettlementPageProps): JSX.Element {
-  const { api, initialPageSize = 20 } = props;
+  const { initialPageSize = 20 } = props;
+  const api: SalesFeeSettlementApi =
+    typeof (props.api as { list?: unknown } | undefined)?.list === 'function'
+      ? (props.api as SalesFeeSettlementApi)
+      : createSalesFeeSettlementApi(fetchHttpClient);
   const [keyword, setKeyword] = useState('');
   const [status, setStatus] = useState<SalesFeeSettlementRow['status'] | 'all'>('all');
   const [page, setPage] = useState(1);
@@ -199,12 +229,47 @@ export function SalesFeeSettlementPage(props: SalesFeeSettlementPageProps): JSX.
 
   return (
     <div className="sales-fee-settlement-page" data-testid="sales-fee-settlement-page">
-      <header className="page-header">
-        <h1>业务费用结算</h1>
-        <p className="subtitle">TNET / page / salesFeeSettlement</p>
-      </header>
-
-      <section className="filters" data-testid="filters">
+      <ProtoPage
+        eyebrow="FIN-12 / 业务费用结算"
+        title="业务费用结算"
+        hint={
+          <>
+            销售侧的费用（运费、装卸、返利）按结算单结算。<strong>结算不等于收款</strong>——这一页把费用挂到客户账上，
+            钱什么时候回来要看收付款。
+          </>
+        }
+        tabs={[
+          { label: '业务费用结算（本步骤）', path: '/page/sales-fee-settlement', current: true },
+          { label: '分批结算来源', path: '/page/settlement-source' },
+          { label: '客户结算与授信', path: '/finance/customer-credit' },
+          { label: '资金收付任务', path: '/finance/task-route' },
+        ]}
+        steps={[
+          { title: '发货通知', owner: '销售' },
+          { title: '装车出库', owner: '仓库' },
+          { title: '运费交接', owner: '物流' },
+          { title: '对账开票', owner: '财务', state: 'current' },
+          { title: '收付款', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '结算单', value: `${data.total} 张` },
+              {
+                label: '待结算',
+                value: `${data.items.filter((i) => i.status === 'pending').length} 张`,
+                tone: 'amber',
+              },
+              {
+                label: '已结算',
+                value: `${data.items.filter((i) => i.status === 'settled').length} 张`,
+                tone: 'green',
+              },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar" data-testid="filters">
         <input
           aria-label="关键字"
           placeholder="结算单号 / 客户名称"
@@ -231,14 +296,20 @@ export function SalesFeeSettlementPage(props: SalesFeeSettlementPageProps): JSX.
         <button type="button" onClick={() => void load()} disabled={loading}>
           {loading ? '加载中…' : '查询'}
         </button>
-      </section>
+        </div>
 
       {error ? (
-        <div className="error" role="alert" data-testid="error">
-          {error}
+        <div className="notice" role="alert" data-testid="error">
+          <span>{error}</span>
         </div>
       ) : null}
 
+        <ProtoSection
+          title="费用结算单"
+          meta={`共 ${data.total} 张`}
+          lead="已结算的不能再结算——重复点会被拦。要调整已结算的单，得走冲销，不能直接改金额。"
+        >
+          <div className="table-scroll">
       <table className="settlement-table" data-testid="settlement-table">
         <thead>
           <tr>
@@ -281,6 +352,7 @@ export function SalesFeeSettlementPage(props: SalesFeeSettlementPageProps): JSX.
           )}
         </tbody>
       </table>
+          </div>
 
       <footer className="pager" data-testid="pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}>
@@ -297,6 +369,17 @@ export function SalesFeeSettlementPage(props: SalesFeeSettlementPageProps): JSX.
           下一页
         </button>
       </footer>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>结算是挂账，不是收款。</strong> 结算后客户欠我们这笔钱，钱还没到。把它当收入已实现，会让现金流判断失真。
+          </p>
+          <p>
+            <strong>已结算不能直接改。</strong> 要修正必须冲销后重开。直接改金额会让历史对账永远对不平，而且查不出谁改的。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

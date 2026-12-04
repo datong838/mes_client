@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * T-D-settlementSource
  * 分批结算来源查看页面（模块 TNET / 域 page）。
@@ -176,11 +178,49 @@ export function SettlementSourcePageView(props: SettlementSourcePageProps): Reac
 
   return (
     <div className="tnet-page tnet-settlement-source" data-testid="settlement-source-page">
-      <header className="tnet-page__header">
-        <h1>分批结算来源查看</h1>
-      </header>
-
-      <section className="tnet-page__filters" aria-label="筛选条件">
+      <ProtoPage
+        eyebrow="FIN-13 / 分批结算来源查看"
+        title="分批结算来源查看"
+        hint={
+          <>
+            每笔结算都能追到来源：批次号 + 来源类型 + 来源引用。<strong>来源断了，这笔钱就没法对账</strong>——
+            对不上时只能靠猜，猜错就是错账。
+          </>
+        }
+        tabs={[
+          { label: '分批结算来源（本步骤）', path: '/page/settlement-source', current: true },
+          { label: '业务费用结算', path: '/page/sales-fee-settlement' },
+          { label: '发票与结算单核对', path: '/page/invoice-match' },
+          { label: '应付款导入', path: '/page/payable-import' },
+        ]}
+        steps={[
+          { title: '发货通知', owner: '销售' },
+          { title: '装车出库', owner: '仓库' },
+          { title: '运费交接', owner: '物流' },
+          { title: '对账开票', owner: '财务' },
+          { title: '收付款', owner: '财务', state: 'current' },
+        ]}
+        status={
+          state.kind === 'ready' ? (
+            <ProtoStatus
+              items={[
+                { label: '结算批次', value: `${state.data.total} 条` },
+                {
+                  label: '待结算',
+                  value: `${state.data.items.filter((i) => i.status === 'PENDING').length} 条`,
+                  tone: 'amber',
+                },
+                {
+                  label: '已结算',
+                  value: `${state.data.items.filter((i) => i.status === 'SETTLED').length} 条`,
+                  tone: 'green',
+                },
+              ]}
+            />
+          ) : null
+        }
+      >
+        <div className="toolbar" aria-label="筛选条件">
         <label>
           关键字
           <input
@@ -211,18 +251,24 @@ export function SettlementSourcePageView(props: SettlementSourcePageProps): Reac
         <button type="button" onClick={() => void load()}>
           刷新
         </button>
-      </section>
+        </div>
 
-      {state.kind === 'loading' && <div className="tnet-page__loading">加载中…</div>}
+      {state.kind === 'loading' && <div>加载中…</div>}
 
       {state.kind === 'error' && (
-        <div className="tnet-page__error" role="alert" data-testid="settlement-source-error">
-          <span>[{state.code}]</span> {state.message}
+        <div className="notice" role="alert" data-testid="settlement-source-error">
+          <span>[{state.code}] {state.message}</span>
         </div>
       )}
 
       {state.kind === 'ready' && (
         <>
+        <ProtoSection
+          title="结算来源明细"
+          meta={`共 ${state.data.total} 条`}
+          lead="「来源引用」指向具体单据（发货单 / 采购单 / 委外单）。这一列为空说明结算是手工挂的，对账时找不到依据。"
+        >
+          <div className="table-scroll">
           <table className="tnet-table" data-testid="settlement-source-table">
             <thead>
               <tr>
@@ -257,6 +303,7 @@ export function SettlementSourcePageView(props: SettlementSourcePageProps): Reac
               )}
             </tbody>
           </table>
+          </div>
 
           <footer className="tnet-page__pager">
             <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -273,8 +320,19 @@ export function SettlementSourcePageView(props: SettlementSourcePageProps): Reac
               下一页
             </button>
           </footer>
+        </ProtoSection>
         </>
       )}
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>来源引用必须可追。</strong> 每笔结算都要指回一张单据。指向不明时先别结算，查清再挂——挂了就进了财务账，改要冲销。
+          </p>
+          <p>
+            <strong>分批结算是常态。</strong> 一张发票对应多个批次、一个批次分多次结算都正常。凑成一笔记反而会丢掉「哪批欠着」的信息。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

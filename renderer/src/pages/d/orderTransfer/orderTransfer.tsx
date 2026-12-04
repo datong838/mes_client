@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 export type OrderTransferStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'COMPLETED';
 
 export interface OrderTransferLine {
@@ -204,11 +206,47 @@ export function OrderTransferPage(props: OrderTransferPageProps): React.ReactEle
 
   return (
     <div className="page-order-transfer" data-testid="page-order-transfer">
-      <header className="page-order-transfer__header">
-        <h2>调拨订单</h2>
-      </header>
-
-      <form className="page-order-transfer__filters" onSubmit={onSubmitSearch}>
+      <ProtoPage
+        eyebrow="WH-12 / 调拨订单"
+        title="调拨订单"
+        hint={
+          <>
+            仓与仓之间搬货：调出仓减、调入仓加，<strong>总量不变</strong>。
+            调拨单走审批，是因为它决定「哪个仓少了一批料」——不审批就搬，盘点是查不出来的。
+          </>
+        }
+        tabs={[
+          { label: '调拨订单（本步骤）', path: '/page/order-transfer', current: true },
+          { label: '分批结算来源', path: '/page/settlement-source' },
+          { label: '库位主数据', path: '/page/location-master' },
+          { label: '收货管理', path: '/page/receiving' },
+        ]}
+        steps={[
+          { title: '到货暂收', owner: '收货岗' },
+          { title: '检验判定', owner: '质检' },
+          { title: '上架入库', owner: '仓库', state: 'current' },
+          { title: '领用出库', owner: '仓库' },
+          { title: '发货出库', owner: '仓库' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '调拨单', value: `${data?.total ?? 0} 张` },
+              {
+                label: '待审批',
+                value: `${(data?.items ?? []).filter((i) => i.status === 'PENDING').length} 张`,
+                tone: 'amber',
+              },
+              {
+                label: '已完成',
+                value: `${(data?.items ?? []).filter((i) => i.status === 'COMPLETED').length} 张`,
+                tone: 'green',
+              },
+            ]}
+          />
+        }
+      >
+        <form className="toolbar" onSubmit={onSubmitSearch}>
         <input
           type="text"
           placeholder="单号 / 申请人"
@@ -234,13 +272,19 @@ export function OrderTransferPage(props: OrderTransferPageProps): React.ReactEle
       </form>
 
       {error ? (
-        <div className="page-order-transfer__error" data-testid="page-error">
-          [{error.code}] {error.message}
+        <div className="notice" data-testid="page-error">
+          <span>[{error.code}] {error.message}</span>
         </div>
       ) : null}
 
       {loading ? <div data-testid="page-loading">加载中…</div> : null}
 
+        <ProtoSection
+          title="调拨单清单"
+          meta={`共 ${data?.total ?? 0} 张`}
+          lead="看调出仓与调入仓两端。「明细数」是这张单搬了几种料——明细为 0 的单要么是空单，要么明细没录进来。"
+        >
+          <div className="table-scroll">
       <table className="page-order-transfer__table" data-testid="page-table">
         <thead>
           <tr>
@@ -275,6 +319,7 @@ export function OrderTransferPage(props: OrderTransferPageProps): React.ReactEle
           )}
         </tbody>
       </table>
+          </div>
 
       <footer className="page-order-transfer__pager">
         <button
@@ -297,6 +342,17 @@ export function OrderTransferPage(props: OrderTransferPageProps): React.ReactEle
           下一页
         </button>
       </footer>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>调拨不改变总量。</strong> 一个仓减、一个仓加，全公司库存不变。把调拨当成「新增入库」会让库存虚增。
+          </p>
+          <p>
+            <strong>审批前不动库存。</strong> 草稿与待审批的调拨单只是意向。货没搬、账就不该动——提前扣减会让调出仓出现假缺料。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
