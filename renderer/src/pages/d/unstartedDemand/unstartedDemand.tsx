@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * 未启动需求（未批物料需求明细）
@@ -161,34 +162,59 @@ export function UnstartedDemandPage(props: UnstartedDemandPageProps): React.Reac
   const totalPages = Math.max(1, Math.ceil(data.total / initialPageSize));
 
   return (
-    <div className="page-unstarted-demand" data-testid="page-unstarted-demand">
-      <header className="page-header">
-        <h1>未启动需求</h1>
-        <p className="page-desc">
-          已提出但未审批的物料需求（老库 iState=01），排产前最该盯的备料缺口。
-          实测 25 行里只有 6 行是型材（有规格/牌号/棒数），其余为普通物料，只按需求量口径，规格与棒数显示「—」。
-        </p>
-      </header>
-
-      <section className="filters" data-testid="filters">
+    <div data-testid="page-unstarted-demand">
+      <ProtoPage
+        eyebrow="PROD-08 / 未启动需求"
+        title="未启动需求"
+        hint={
+          <>
+            已提出但未审批的物料需求（老库 iState=01），排产前最该盯的备料缺口。
+            实测 25 行里只有 6 行是型材（有规格/牌号/棒数），其余为普通物料，只按需求量口径。
+          </>
+        }
+        tabs={[
+          { label: '未启动需求（本步骤）', path: '/page/unstarted-demand', current: true },
+          { label: '备料缺口', path: '/production/shortage-review' },
+          { label: '备产', path: '/production/task-preparation' },
+          { label: '物料收发平衡', path: '/stock/flow-balance' },
+        ]}
+        stepLabel={{ title: '生产链', note: '需求提出 → 审批 → 备料 → 排产 → 开工' }}
+        steps={[
+          { title: '需求提出', owner: '车间', state: 'current' },
+          { title: '审批', owner: '主管 / 仓库' },
+          { title: '备料', owner: '仓库' },
+          { title: '排产', owner: '计划' },
+          { title: '开工', owner: '车间' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '本页行数', value: summary.lineCount },
+              { label: '合计', value: `${summary.total} 行` },
+              { label: '棒数合计', value: summary.totalBarCount, tone: 'blue' },
+              { label: '需求量合计', value: summary.totalNeedQty },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="未审批需求清单"
+        meta={`共 ${summary.total} 行`}
+        lead="未审批的需求还没进排产，是最该提前盯的备料缺口。非型材行没有规格与棒数，如实显示「—」，不按 0 或空算。"
+      >
+      <div className="toolbar">
         <button type="button" data-testid="btn-refresh" onClick={() => void load()} disabled={loading}>
           {loading ? '加载中…' : '刷新'}
         </button>
-      </section>
+      </div>
 
       {error ? (
-        <div className="error" role="alert" data-testid="error">
-          {error}
+        <div className="notice" role="alert" data-testid="error">
+          <span>{error}</span>
         </div>
       ) : null}
 
-      <section className="summary" data-testid="summary">
-        <span>本页行数：{summary.lineCount}</span>
-        <span>合计：{summary.total} 行</span>
-        <span>棒数合计：{summary.totalBarCount}</span>
-        <span>需求量合计：{summary.totalNeedQty}</span>
-      </section>
-
+      <div className="table-scroll">
       <table className="grid" data-testid="grid">
         <thead>
           <tr>
@@ -227,6 +253,7 @@ export function UnstartedDemandPage(props: UnstartedDemandPageProps): React.Reac
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -243,6 +270,17 @@ export function UnstartedDemandPage(props: UnstartedDemandPageProps): React.Reac
           下一页
         </button>
       </footer>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>未审批 ≠ 可排产。</strong> 未启动需求还没走完审批，不能直接排进产线。它是备料预警：提前备，别等审批下来再急。
+        </p>
+        <p>
+          <strong>非型材行不套型材口径。</strong> 只有型材有规格/牌号/棒数；普通物料只按需求量算，那几列显示「—」，不填 0，免得把「没有」当成「是 0」。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

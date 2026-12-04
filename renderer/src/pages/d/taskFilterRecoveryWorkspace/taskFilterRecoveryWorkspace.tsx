@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.taskFilterRecoveryWorkspace
@@ -195,14 +196,44 @@ export function TaskFilterRecoveryWorkspace(
   const visibleItems = useMemo(() => applyFilter(items, filter), [items, filter]);
 
   return (
-    <section className="task-filter-recovery-workspace" data-testid="task-filter-recovery-workspace">
-      <header className="task-filter-recovery-workspace__header">
-        <h1>待办任务与筛选恢复</h1>
-        <span className="task-filter-recovery-workspace__recovered" data-testid="filter-recovered">
-          {recovered ? '筛选条件已恢复' : '正在恢复筛选条件'}
-        </span>
-      </header>
-
+    <section data-testid="task-filter-recovery-workspace">
+      <ProtoPage
+        eyebrow="SYS-06 / 待办任务与筛选恢复"
+        title="待办任务与筛选恢复"
+        hint={
+          <>
+            我的待办任务，筛选条件会自动记住并在下次进入时恢复。
+            恢复是为了「接着上次看」，不是隐藏新任务——恢复后仍可重置。
+          </>
+        }
+        tabs={[
+          { label: '待办任务（本步骤）', path: '/page/task-filter-recovery-workspace', current: true },
+          { label: '生产任务与报工', path: '/page/production-task-route' },
+          { label: '全部页面', path: '/pages' },
+          { label: '用户与权限', path: '/system/role-browse' },
+        ]}
+        stepLabel={{ title: '任务链', note: '任务生成 → 筛选 → 办理 → 完成' }}
+        steps={[
+          { title: '任务生成', owner: '系统', state: 'done' },
+          { title: '筛选查看', owner: '本人', state: 'current' },
+          { title: '办理', owner: '本人' },
+          { title: '完成', owner: '本人' },
+          { title: '复盘', owner: '主管' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '任务', value: `${visibleItems.length} 条` },
+              { label: '筛选恢复', value: recovered ? '已恢复' : '恢复中', tone: recovered ? 'green' : 'amber' },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="待办清单"
+        meta={`${visibleItems.length} 条`}
+        lead="筛选条件会持久化，下次进入自动恢复。恢复只影响「看到哪些」，不影响任务本身是否待办。"
+      >
       <div className="task-filter-recovery-workspace__filters">
         <label>
           关键字
@@ -234,13 +265,16 @@ export function TaskFilterRecoveryWorkspace(
         <button type="button" data-testid="filter-refresh" onClick={() => void fetchTasks()}>
           刷新
         </button>
+        <span className="subtle" data-testid="filter-recovered">
+          {recovered ? '筛选条件已恢复' : '正在恢复筛选条件'}
+        </span>
       </div>
 
       {loading && <p data-testid="task-loading">加载中…</p>}
       {error && (
-        <p className="task-filter-recovery-workspace__error" data-testid="task-error">
-          加载失败：{error}
-        </p>
+        <div className="notice" data-testid="task-error">
+          <span>加载失败：{error}</span>
+        </div>
       )}
 
       {!loading && !error && visibleItems.length === 0 && (
@@ -259,6 +293,17 @@ export function TaskFilterRecoveryWorkspace(
           ))}
         </ul>
       )}
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>恢复筛选不等于隐藏任务。</strong> 恢复的是「上次看的角度」，任务总量没变。别忘了重置——带着旧筛选找新任务，会以为没活干。
+        </p>
+        <p>
+          <strong>筛选只影响看到哪些。</strong> 改筛选不改变任务状态，也不代表办完了。任务是否待办，看任务本身的状态，不看筛选结果。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </section>
   );
 }
