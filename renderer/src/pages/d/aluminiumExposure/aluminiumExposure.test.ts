@@ -4,102 +4,107 @@ import {
   computeSummary,
   loadExposure,
   createExposureRepo,
+  levelOf,
   ExposureError,
   type HttpClient,
   type ExposureResponse,
-  type ExposureQuery,
 } from './aluminiumExposure.js';
 
-function makeHttp(payload: ExposureResponse): HttpClient {
-  return {
-    get: vi.fn(async () => payload),
-  } as unknown as HttpClient;
-}
-
+/**
+ * 2026-12-05：整组用例随页面重写。旧断言把「采购需求/已覆盖/缺口/覆盖率」这套
+ * 后端不存在的模型写成了契约；真实接口是每日铝价（现货/期货/基差），
+ * summary 由基差档位算出来。
+ */
 const sample: ExposureResponse = {
-  period: '2024-06',
   items: [
-    { materialCode: 'AL-001', materialName: '铝锭', demandQty: 100, coveredQty: 80, unit: 't' },
-    { materialCode: 'AL-002', materialName: '铝板', demandQty: 50, coveredQty: 50, unit: 't' },
+    { id: '2026-08-07', symbol: 'AL', tradeDate: '2026-08-07', spotPrice: 23970, futuresPrice: 23990, basis: 20, positionTons: 0, platform: '2' },
+    { id: '2026-08-06', symbol: 'AL', tradeDate: '2026-08-06', spotPrice: 23790, futuresPrice: 23840, basis: 50, positionTons: 0, platform: '2' },
+    { id: '2026-08-05', symbol: 'AL', tradeDate: '2026-08-05', spotPrice: 23790, futuresPrice: 23795, basis: 5, positionTons: 0, platform: '2' },
   ],
+  total: 2931,
+  page: 1,
+  pageSize: 20,
+  note: '老库无持仓数据；positionTons 恒 0',
+  summary: { highCount: 1, mediumCount: 1, lowCount: 1, maxAbsExposure: 50, positionMissing: true },
 };
 
+function makeHttp(payload: unknown): HttpClient {
+  return { get: vi.fn(async () => payload) } as unknown as HttpClient;
+}
+
 describe('validateQuery', () => {
-  it('正常路径：合法 period 通过校验', () => {
-    expect(() => validateQuery({ period: '2024-06' })).not.toThrow();
+  it('正常路径：合法分页通过', () => {
+    expect(() => validateQuery({ page: 1, pageSize: 20 })).not.toThrow();
   });
 
-  it('参数非法：period 格式错误抛 INVALID_PERIOD', () => {
-    try {
-      validateQuery({ period: '2024-13' });
-      throw new Error('should have thrown');
-    } catch (err) {
-      expect(err).toBeInstanceOf(ExposureError);
-      expect((err as ExposureError).code).toBe('INVALID_PERIOD');
-    }
+  it('参数非法：page/pageSize 越界抛错', () => {
+    expect(() => validateQuery({ page: 0, pageSize: 20 })).toThrow(ExposureError);
+    expect(() => validateQuery({ page: 1, pageSize: 999 })).toThrow(ExposureError);
   });
+});
 
-  it('参数非法：materialCode 非法抛 INVALID_MATERIAL_CODE', () => {
-    try {
-      validateQuery({ period: '2024-06', materialCode: 'bad code!' });
-      throw new Error('should have thrown');
-    } catch (err) {
-      expect(err).toBeInstanceOf(ExposureError);
-      expect((err as ExposureError).code).toBe('INVALID_MATERIAL_CODE');
-    }
+describe('levelOf', () => {
+  it('档位：>30 高、10~30 中、≤10 低', () => {
+    expect(levelOf(31)).toBe('high');
+    expect(levelOf(30)).toBe('medium');
+    expect(levelOf(11)).toBe('medium');
+    expect(levelOf(10)).toBe('low');
+    expect(levelOf(-5)).toBe('low');
   });
 });
 
 describe('computeSummary', () => {
-  it('正常路径：计算总需求/覆盖/缺口/覆盖率', () => {
+  it('正常路径：按基差档聚合，total 取后端总数', () => {
     const s = computeSummary(sample);
-    expect(s.totalDemand).toBe(150);
-    expect(s.totalCovered).toBe(130);
-    expect(s.totalGap).toBe(20);
-    expect(s.coverageRate).toBeCloseTo(130 / 150, 5);
-    expect(s.rows[0].gapQty).toBe(20);
-    expect(s.rows[1].coverageRate).toBe(1);
+    expect(s.total).toBe(2931);
+    expect(s.pageRows).toBe(3);
+    expect(s.high).toBe(1);
+    expect(s.medium).toBe(1);
+    expect(s.low).toBe(1);
+    expect(s.maxAbsBasis).toBe(50);
+    expect(s.positionMissing).toBe(true);
+    expect(s.rows[1]?.level).toBe('high');
   });
 
-  it('参数非法：空 items 返回零值汇总', () => {
-    const s = computeSummary({ period: '2024-06', items: [] });
-    expect(s.totalDemand).toBe(0);
-    expect(s.coverageRate).toBe(0);
-    expect(s.rows).toHaveLength(0);
+  it('空 items：全零且不抛错', () => {
+    const s = computeSummary({ items: [], total: 0, page: 1, pageSize: 20 });
+    expect(s).toMatchObject({ total: 0, pageRows: 0, high: 0, medium: 0, low: 0, maxAbsBasis: 0 });
   });
 
-  it('重复提交：同一响应多次计算幂等', () => {
-    const a = computeSummary(sample);
-    const b = computeSummary(sample);
-    expect(a).toEqual(b);
+  it('重复计算幂等', () => {
+    expect(computeSummary(sample)).toEqual(computeSummary(sample));
   });
 });
 
 describe('loadExposure', () => {
   it('正常路径：通过 repo 拉取并聚合', async () => {
-    const http = makeHttp(sample);
-    const repo = createExposureRepo(http);
-    const s = await loadExposure({ repo }, { period: '2024-06' });
-    expect(s.totalDemand).toBe(150);
-    expect(http.get).toHaveBeenCalledTimes(1);
+    const repo = createExposureRepo(makeHttp(sample));
+    const s = await loadExposure({ repo }, { page: 1, pageSize: 20 });
+    expect(s.total).toBe(2931);
+    expect(s.rows).toHaveLength(3);
   });
 
-  it('参数非法：period 非法时不发起请求', async () => {
+  it('参数非法：分页越界不发请求', async () => {
     const http = makeHttp(sample);
     const repo = createExposureRepo(http);
-    await expect(
-      loadExposure({ repo }, { period: 'bad' } as ExposureQuery),
-    ).rejects.toMatchObject({ code: 'INVALID_PERIOD' });
+    await expect(loadExposure({ repo }, { page: 0, pageSize: 20 })).rejects.toBeInstanceOf(ExposureError);
     expect(http.get).not.toHaveBeenCalled();
   });
 
-  it('重复提交：相同查询多次调用结果一致（幂等）', async () => {
+  it('响应非法：缺 items 抛 BAD_RESPONSE', async () => {
+    const repo = createExposureRepo(makeHttp({ total: 1 }));
+    await expect(loadExposure({ repo }, { page: 1, pageSize: 20 })).rejects.toMatchObject({
+      code: 'BAD_RESPONSE',
+    });
+  });
+
+  it('repo 用真实路径与分页参数', async () => {
     const http = makeHttp(sample);
     const repo = createExposureRepo(http);
-    const q: ExposureQuery = { period: '2024-06' };
-    const r1 = await loadExposure({ repo }, q);
-    const r2 = await loadExposure({ repo }, q);
-    expect(r1).toEqual(r2);
-    expect(http.get).toHaveBeenCalledTimes(2);
+    await repo.fetchExposure({ page: 2, pageSize: 50 });
+    expect(http.get).toHaveBeenCalledWith('/api/tnet/aluminium-exposure', {
+      page: '2',
+      pageSize: '50',
+    });
   });
 });

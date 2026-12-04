@@ -1,63 +1,74 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
- * D.page.aluminiumExposure (TNET / page)
- * 查看采购需求与覆盖 —— 铝暴露（aluminium exposure）页面。
+ * D.page.aluminiumExposure — 铝价基差暴露
  *
- * 分层说明（单文件内实现，但职责清晰）：
- *  - handler: 入参校验 + 编排（loadExposure 校验 query 参数，错误码）
- *  - service: 业务聚合（计算覆盖率、缺口）
- *  - repo:    数据访问（通过类型化 HTTP 客户端接真 API，不 mock）
+ * 2026-12-05 重写（清单第二十节）：
+ *  - 原页面按「采购需求 / 已覆盖 / 缺口 / 覆盖率」建模，期望
+ *    `{period, items:[{materialCode,demandQty,coveredQty}]}`；后端实际返回的是**每日铝价**
+ *    `{items:[{id,tradeDate,spotPrice,futuresPrice,basis,positionTons,platform}], total,
+ *     summary:{highCount,mediumCount,lowCount,maxAbsExposure,positionMissing}, note}`。
+ *  - 整页按后端能力重写为「基差暴露」：基差 = 期货 − 现货，>30 高、10~30 中、≤10 低。
+ *  - 老库没有期货持仓表（futureDetails / futureReport 均 0 行），positionTons 恒 0 ——
+ *    页面如实标注「持仓缺失」，不把 0 当成「没有持仓」。
  */
 
 // ---------------------------------------------------------------------------
-// 类型定义
+// 类型
 // ---------------------------------------------------------------------------
 
 export interface ExposureQuery {
-  /** 采购周期，格式 YYYY-MM，例如 2024-06 */
-  period: string;
-  /** 可选：物料编码过滤 */
-  materialCode?: string;
+  page: number;
+  pageSize: number;
 }
 
-export interface PurchaseDemandItem {
-  materialCode: string;
-  materialName: string;
-  /** 需求量（吨） */
-  demandQty: number;
-  /** 已覆盖量（吨） */
-  coveredQty: number;
-  /** 单位 */
-  unit: string;
+export interface BasisItem {
+  id: string;
+  symbol: string;
+  tradeDate: string;
+  spotPrice: number;
+  futuresPrice: number;
+  basis: number;
+  positionTons: number;
+  platform: string;
 }
 
 export interface ExposureResponse {
-  period: string;
-  items: PurchaseDemandItem[];
+  items: BasisItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  note?: string;
+  summary?: {
+    highCount?: number;
+    mediumCount?: number;
+    lowCount?: number;
+    maxAbsExposure?: number;
+    positionMissing?: boolean;
+  };
 }
 
-export interface ExposureRow extends PurchaseDemandItem {
-  /** 缺口量（吨） */
-  gapQty: number;
-  /** 覆盖率 0..1 */
-  coverageRate: number;
+export type BasisLevel = 'high' | 'medium' | 'low';
+
+export interface BasisRow extends BasisItem {
+  level: BasisLevel;
 }
 
 export interface ExposureSummary {
-  totalDemand: number;
-  totalCovered: number;
-  totalGap: number;
-  coverageRate: number;
-  rows: ExposureRow[];
+  /** 后端总交易日数 */
+  total: number;
+  pageRows: number;
+  high: number;
+  medium: number;
+  low: number;
+  maxAbsBasis: number;
+  positionMissing: boolean;
+  rows: BasisRow[];
 }
 
-/** 统一错误码 */
-export type ExposureErrorCode =
-  | 'INVALID_PERIOD'
-  | 'INVALID_MATERIAL_CODE'
-  | 'NETWORK_ERROR'
-  | 'BAD_RESPONSE';
+export type ExposureErrorCode = 'INVALID_PAGE' | 'INVALID_PAGE_SIZE' | 'NETWORK_ERROR' | 'BAD_RESPONSE';
 
 export class ExposureError extends Error {
   public readonly code: ExposureErrorCode;
@@ -76,15 +87,11 @@ export interface HttpClient {
   get<T>(path: string, params?: Record<string, string>): Promise<T>;
 }
 
-/**
- * 默认客户端：基于 fetch 的真实 HTTP 客户端。
- * 上游 T-D2-api-client 提供类型化客户端；此处提供可注入的默认实现，
- * 保证页面在真实环境下可直接访问后端 API。
- */
 export function createFetchHttpClient(baseUrl: string): HttpClient {
   return {
     async get<T>(path: string, params?: Record<string, string>): Promise<T> {
-      const url = new URL(path, baseUrl);
+      const base = baseUrl === '' ? 'http://127.0.0.1' : baseUrl;
+      const url = new URL(path, base);
       if (params) {
         for (const [k, v] of Object.entries(params)) {
           url.searchParams.set(k, v);
@@ -92,29 +99,17 @@ export function createFetchHttpClient(baseUrl: string): HttpClient {
       }
       let res: Response;
       try {
-        res = await fetch(url.toString(), {
-          method: 'GET',
-          headers: { Accept: 'application/json' },
-        });
+        res = await fetch(url.toString(), { method: 'GET', headers: { Accept: 'application/json' } });
       } catch (err) {
-        throw new ExposureError(
-          'NETWORK_ERROR',
-          `请求失败: ${(err as Error).message}`,
-        );
+        throw new ExposureError('NETWORK_ERROR', `请求失败: ${(err as Error).message}`);
       }
       if (!res.ok) {
-        throw new ExposureError(
-          'NETWORK_ERROR',
-          `HTTP ${res.status}: ${res.statusText}`,
-        );
+        throw new ExposureError('NETWORK_ERROR', `HTTP ${res.status}: ${res.statusText}`);
       }
       try {
         return (await res.json()) as T;
       } catch (err) {
-        throw new ExposureError(
-          'BAD_RESPONSE',
-          `响应解析失败: ${(err as Error).message}`,
-        );
+        throw new ExposureError('BAD_RESPONSE', `响应解析失败: ${(err as Error).message}`);
       }
     },
   };
@@ -124,31 +119,19 @@ export function createFetchHttpClient(baseUrl: string): HttpClient {
 // handler: 入参校验
 // ---------------------------------------------------------------------------
 
-const PERIOD_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
-const MATERIAL_CODE_RE = /^[A-Za-z0-9_-]{1,64}$/;
+export const MAX_PAGE_SIZE = 200;
 
 export function validateQuery(query: ExposureQuery): void {
-  if (!query || typeof query.period !== 'string' || !PERIOD_RE.test(query.period)) {
-    throw new ExposureError(
-      'INVALID_PERIOD',
-      'period 必须为 YYYY-MM 格式',
-    );
+  if (!query || !Number.isInteger(query.page) || query.page < 1) {
+    throw new ExposureError('INVALID_PAGE', 'page 必须是大于 0 的整数');
   }
-  if (query.materialCode !== undefined) {
-    if (
-      typeof query.materialCode !== 'string' ||
-      !MATERIAL_CODE_RE.test(query.materialCode)
-    ) {
-      throw new ExposureError(
-        'INVALID_MATERIAL_CODE',
-        'materialCode 非法',
-      );
-    }
+  if (!Number.isInteger(query.pageSize) || query.pageSize < 1 || query.pageSize > MAX_PAGE_SIZE) {
+    throw new ExposureError('INVALID_PAGE_SIZE', `pageSize 必须是 1..${MAX_PAGE_SIZE} 的整数`);
   }
 }
 
 // ---------------------------------------------------------------------------
-// repo: 数据访问
+// repo
 // ---------------------------------------------------------------------------
 
 export interface ExposureRepo {
@@ -158,14 +141,10 @@ export interface ExposureRepo {
 export function createExposureRepo(http: HttpClient): ExposureRepo {
   return {
     async fetchExposure(query: ExposureQuery): Promise<ExposureResponse> {
-      const params: Record<string, string> = { period: query.period };
-      if (query.materialCode) {
-        params.materialCode = query.materialCode;
-      }
-      const data = await http.get<ExposureResponse>(
-        '/api/tnet/aluminium-exposure',
-        params,
-      );
+      const data = await http.get<ExposureResponse>('/api/tnet/aluminium-exposure', {
+        page: String(query.page),
+        pageSize: String(query.pageSize),
+      });
       if (!data || !Array.isArray(data.items)) {
         throw new ExposureError('BAD_RESPONSE', '响应缺少 items 字段');
       }
@@ -175,43 +154,50 @@ export function createExposureRepo(http: HttpClient): ExposureRepo {
 }
 
 // ---------------------------------------------------------------------------
-// service: 业务聚合
+// service: 聚合
 // ---------------------------------------------------------------------------
 
-export function computeSummary(resp: ExposureResponse): ExposureSummary {
-  const rows: ExposureRow[] = resp.items.map((it) => {
-    const demand = Number.isFinite(it.demandQty) ? it.demandQty : 0;
-    const covered = Number.isFinite(it.coveredQty) ? it.coveredQty : 0;
-    const gapQty = Math.max(0, demand - covered);
-    const coverageRate = demand > 0 ? Math.min(1, covered / demand) : 0;
-    return { ...it, gapQty, coverageRate };
-  });
-  const totalDemand = rows.reduce((s, r) => s + r.demandQty, 0);
-  const totalCovered = rows.reduce((s, r) => s + r.coveredQty, 0);
-  const totalGap = rows.reduce((s, r) => s + r.gapQty, 0);
-  const coverageRate = totalDemand > 0 ? Math.min(1, totalCovered / totalDemand) : 0;
-  return { totalDemand, totalCovered, totalGap, coverageRate, rows };
+export const HIGH_BASIS = 30;
+export const MEDIUM_BASIS = 10;
+
+export function levelOf(basis: number): BasisLevel {
+  if (basis > HIGH_BASIS) return 'high';
+  if (basis > MEDIUM_BASIS) return 'medium';
+  return 'low';
 }
 
-// ---------------------------------------------------------------------------
-// handler: 编排
-// ---------------------------------------------------------------------------
+export const LEVEL_LABEL: Record<BasisLevel, string> = {
+  high: '高基差',
+  medium: '中基差',
+  low: '低基差',
+};
+
+export function computeSummary(resp: ExposureResponse): ExposureSummary {
+  const rows: BasisRow[] = resp.items.map((it) => ({ ...it, level: levelOf(it.basis) }));
+  return {
+    total: resp.total || rows.length,
+    pageRows: rows.length,
+    high: rows.filter((r) => r.level === 'high').length,
+    medium: rows.filter((r) => r.level === 'medium').length,
+    low: rows.filter((r) => r.level === 'low').length,
+    maxAbsBasis: rows.length ? Math.max(...rows.map((r) => Math.abs(r.basis))) : 0,
+    positionMissing: resp.summary?.positionMissing !== false,
+    rows,
+  };
+}
 
 export interface LoadExposureDeps {
   repo: ExposureRepo;
 }
 
-export async function loadExposure(
-  deps: LoadExposureDeps,
-  query: ExposureQuery,
-): Promise<ExposureSummary> {
+export async function loadExposure(deps: LoadExposureDeps, query: ExposureQuery): Promise<ExposureSummary> {
   validateQuery(query);
   const resp = await deps.repo.fetchExposure(query);
   return computeSummary(resp);
 }
 
 // ---------------------------------------------------------------------------
-// React 页面组件
+// 页面
 // ---------------------------------------------------------------------------
 
 export interface AluminiumExposurePageProps {
@@ -219,170 +205,161 @@ export interface AluminiumExposurePageProps {
   http?: HttpClient;
   /** 后端 base url */
   baseUrl?: string;
-  /** 初始周期 */
-  initialPeriod?: string;
 }
 
-function currentPeriod(): string {
-  const d = new Date();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  return `${d.getFullYear()}-${m}`;
+function money(v: number): string {
+  return v.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
 }
 
-function pct(rate: number): string {
-  return `${(rate * 100).toFixed(1)}%`;
-}
-
-export const AluminiumExposurePage: React.FC<AluminiumExposurePageProps> = ({
-  http,
-  baseUrl = '',
-  initialPeriod,
-}) => {
-  const [period, setPeriod] = useState<string>(initialPeriod ?? currentPeriod());
-  const [materialCode, setMaterialCode] = useState<string>('');
+export const AluminiumExposurePage: React.FC<AluminiumExposurePageProps> = ({ http, baseUrl = '' }) => {
+  const client = useMemo(() => http ?? createFetchHttpClient(baseUrl), [http, baseUrl]);
+  const repo = useMemo(() => createExposureRepo(client), [client]);
+  const [query, setQuery] = useState<ExposureQuery>({ page: 1, pageSize: 20 });
   const [summary, setSummary] = useState<ExposureSummary | null>(null);
+  const [note, setNote] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string>('');
 
-  const client = useMemo<HttpClient>(() => {
-    return http ?? createFetchHttpClient(baseUrl || 'http://localhost:3000');
-  }, [http, baseUrl]);
-
-  const repo = useMemo<ExposureRepo>(() => createExposureRepo(client), [client]);
-
-  const run = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const query: ExposureQuery = { period };
-      if (materialCode.trim()) {
-        query.materialCode = materialCode.trim();
+  const run = useCallback(
+    async (q: ExposureQuery): Promise<void> => {
+      setLoading(true);
+      setError('');
+      try {
+        const resp = await repo.fetchExposure(q);
+        setSummary(computeSummary(resp));
+        setNote(resp.note ?? '');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        setSummary(null);
+      } finally {
+        setLoading(false);
       }
-      const result = await loadExposure({ repo }, query);
-      setSummary(result);
-    } catch (err) {
-      if (err instanceof ExposureError) {
-        setError(`[${err.code}] ${err.message}`);
-      } else {
-        setError((err as Error).message);
-      }
-      setSummary(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [repo, period, materialCode]);
+    },
+    [repo],
+  );
 
   useEffect(() => {
-    void run();
-    // 仅在挂载时自动加载一次
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    void run(query);
+  }, [run, query]);
+
+  const totalPages = Math.max(1, Math.ceil((summary?.total ?? 0) / query.pageSize));
 
   return (
     <div className="page-aluminium-exposure" data-testid="page-aluminium-exposure">
-      <header className="page-header">
-        <h1>铝暴露 · 采购需求与覆盖</h1>
-      </header>
-
-      <section className="filters" aria-label="查询条件">
-        <label>
-          周期
-          <input
-            type="month"
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-            data-testid="input-period"
+      <ProtoPage
+        eyebrow="FN-06 / 铝价基差暴露"
+        title="铝价基差暴露"
+        hint={
+          <>
+            每行是一个交易日的铝价：<strong>基差 = 期货价 − 现货价</strong>。
+            基差大意味着期货比现货贵得多，是锁价与采购时点的参考——但它<strong>不等于盈亏</strong>，
+            真正的盈亏要乘持仓吨数，而老库没有持仓数据（见下方口径条）。
+          </>
+        }
+        tabs={[
+          { label: '铝价基差（本步骤）', path: '/finance/aluminium-exposure', current: true },
+          { label: '价格敞口', path: '/finance/price-risk' },
+          { label: '锁价平仓', path: '/finance/hedge-closing' },
+          { label: '采购需求分配', path: '/page/purchase-demand-allocation' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '交易日', value: `${summary?.total ?? 0} 天` },
+              { label: '本页高基差', value: `${summary?.high ?? 0} 天`, tone: 'amber' },
+              {
+                label: '持仓数据',
+                value: summary?.positionMissing === false ? '有' : '缺失（老库无期货持仓表）',
+              },
+            ]}
           />
-        </label>
-        <label>
-          物料编码
-          <input
-            type="text"
-            value={materialCode}
-            placeholder="可选"
-            onChange={(e) => setMaterialCode(e.target.value)}
-            data-testid="input-material-code"
-          />
-        </label>
-        <button type="button" onClick={() => void run()} disabled={loading} data-testid="btn-query">
-          {loading ? '查询中…' : '查询'}
-        </button>
-      </section>
+        }
+      >
+        <ProtoSection
+          title="每日基差"
+          meta={summary ? `共 ${summary.total} 天` : '加载中'}
+          lead="按交易日倒序。现货取当日下旬价、期货取上旬价（老库字段 downPrice/topPrice），基差由二者相减算出；持仓列显示「缺失」是缺数据，不是没持仓。"
+        >
+          <div className="toolbar">
+            <button type="button" onClick={() => void run(query)} disabled={loading} data-testid="btn-query">
+              {loading ? '查询中…' : '刷新'}
+            </button>
+          </div>
 
-      {error && (
-        <div className="error" role="alert" data-testid="error">
-          {error}
-        </div>
-      )}
+          {note !== '' ? (
+            <div className="notice" data-testid="api-note">
+              <span>{note}</span>
+            </div>
+          ) : null}
 
-      {summary && (
-        <>
-          <section className="summary" aria-label="覆盖概览">
-            <div className="metric">
-              <span className="label">总需求</span>
-              <span className="value" data-testid="total-demand">
-                {summary.totalDemand.toFixed(2)}
-              </span>
+          {error !== '' ? (
+            <div className="notice" role="alert" data-testid="error">
+              <span>{error}</span>
             </div>
-            <div className="metric">
-              <span className="label">已覆盖</span>
-              <span className="value" data-testid="total-covered">
-                {summary.totalCovered.toFixed(2)}
-              </span>
-            </div>
-            <div className="metric">
-              <span className="label">缺口</span>
-              <span className="value" data-testid="total-gap">
-                {summary.totalGap.toFixed(2)}
-              </span>
-            </div>
-            <div className="metric">
-              <span className="label">覆盖率</span>
-              <span className="value" data-testid="coverage-rate">
-                {pct(summary.coverageRate)}
-              </span>
-            </div>
-          </section>
+          ) : null}
 
-          <table className="exposure-table" data-testid="exposure-table">
-            <thead>
-              <tr>
-                <th>物料编码</th>
-                <th>物料名称</th>
-                <th>需求</th>
-                <th>已覆盖</th>
-                <th>缺口</th>
-                <th>覆盖率</th>
-              </tr>
-            </thead>
-            <tbody>
-              {summary.rows.map((row) => (
-                <tr key={row.materialCode}>
-                  <td>{row.materialCode}</td>
-                  <td>{row.materialName}</td>
-                  <td>
-                    {row.demandQty.toFixed(2)} {row.unit}
-                  </td>
-                  <td>
-                    {row.coveredQty.toFixed(2)} {row.unit}
-                  </td>
-                  <td>
-                    {row.gapQty.toFixed(2)} {row.unit}
-                  </td>
-                  <td>{pct(row.coverageRate)}</td>
-                </tr>
-              ))}
-              {summary.rows.length === 0 && (
+          <div className="table-scroll">
+            <table className="exposure-table data-table" data-testid="exposure-table">
+              <thead>
                 <tr>
-                  <td colSpan={6} data-testid="empty">
-                    暂无数据
-                  </td>
+                  <th>交易日</th>
+                  <th>现货价（元/吨）</th>
+                  <th>期货价（元/吨）</th>
+                  <th>基差（元/吨）</th>
+                  <th>基差档</th>
+                  <th>持仓（吨）</th>
+                  <th>报价平台</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </>
-      )}
+              </thead>
+              <tbody>
+                {(summary?.rows ?? []).length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="empty" data-testid="empty">
+                      {loading ? '加载中…' : '暂无铝价数据'}
+                    </td>
+                  </tr>
+                ) : (
+                  (summary?.rows ?? []).map((row) => (
+                    <tr key={row.id} data-testid={`row-${row.id}`}>
+                      <td>{row.tradeDate || '来源缺失'}</td>
+                      <td>{money(row.spotPrice)}</td>
+                      <td>{money(row.futuresPrice)}</td>
+                      <td>
+                        {row.basis > 0 ? '+' : ''}
+                        {money(row.basis)}
+                      </td>
+                      <td>{LEVEL_LABEL[row.level]}</td>
+                      <td>{row.positionTons > 0 ? money(row.positionTons) : '缺失'}</td>
+                      <td>{row.platform || '来源缺失'}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <footer className="pager">
+            <span>共 {summary?.total ?? 0} 天</span>
+            <button
+              type="button"
+              disabled={query.page <= 1 || loading}
+              onClick={() => setQuery((q) => ({ ...q, page: Math.max(1, q.page - 1) }))}
+            >
+              上一页
+            </button>
+            <span>
+              第 {query.page} / {totalPages} 页
+            </span>
+            <button
+              type="button"
+              disabled={query.page >= totalPages || loading}
+              onClick={() => setQuery((q) => ({ ...q, page: Math.min(totalPages, q.page + 1) }))}
+            >
+              下一页
+            </button>
+          </footer>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 };

@@ -25,6 +25,8 @@ import { LaborEntryPage } from '../pages/d/laborEntry/laborEntry.js';
 import { CashHandoffPage } from '../pages/d/cashHandoff/cashHandoff.js';
 import { PayslipAppealPage } from '../pages/d/payslipAppeal/payslipAppeal.js';
 import { SettlementJourney } from '../pages/d/settlementJourney/settlementJourney.js';
+import { ImportPreviewPage } from '../pages/w/importPreview/importPreview.js';
+import { AluminiumExposurePage } from '../pages/d/aluminiumExposure/aluminiumExposure.js';
 import {
   SupplierSelectorReview,
   createSupplierService,
@@ -276,6 +278,20 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     render: () => (
       <SettlementJourney
         http={liveClient as unknown as Parameters<typeof SettlementJourney>[0]['http']}
+      />
+    ),
+  },
+  {
+    path: '/stock/import-preview',
+    title: '物料导入暂存区',
+    render: () => <ImportPreviewPage />,
+  },
+  {
+    path: '/finance/aluminium-exposure',
+    title: '铝价基差暴露',
+    render: () => (
+      <AluminiumExposurePage
+        http={liveClient as unknown as Parameters<typeof AluminiumExposurePage>[0]['http']}
       />
     ),
   },
