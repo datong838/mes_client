@@ -1214,6 +1214,9 @@ header[class$='-header'] form label {
 .proto-section[data-bleed='false'] > :not(.section-heading) {
   margin-left: 17px;
   margin-right: 17px;
+  /* 表格本身 width:100%，再叠加左右 17px margin 会撑破卡片 16px（实测）。
+   * 块级元素 width:auto 不受影响；这里只把显式宽度的内容扣掉两边留白。 */
+  max-width: calc(100% - 34px);
 }
 
 .proto-section[data-bleed='false'] > :last-child {
