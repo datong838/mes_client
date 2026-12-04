@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * 铝锭价格（老库 cjAlPrice，2,931 行）
@@ -150,14 +151,31 @@ export function AluminiumPricePage({ api, initialQuery }: AluminiumPricePageProp
 
   return (
     <div className="aluminium-price-page" data-testid="aluminium-price-page">
-      <header className="page-header">
-        <h1>铝锭价格</h1>
-        <p className="page-desc">
-          老库 cjAlPrice 日行情：每天一条最高价/最低价，采购报价、成本草算、套保平仓都以它为基准。
-          平台与录入人是老库代码（平台 0/1/2、录入人为工号），库里没有对应字典，按原值显示。
-        </p>
-      </header>
-
+      <ProtoPage
+        eyebrow="FIN-08 / 铝价观察"
+        title="铝锭价格"
+        hint={
+          <>
+            老库 <code>cjAlPrice</code> 日行情：每天一条最高价 / 最低价，采购报价、成本草算、套保平仓都以它为基准。
+            平台与录入人是老库代码（平台 0/1/2、录入人为工号），库里没有对应字典，按原值显示。
+          </>
+        }
+        tabs={[
+          { label: '铝锭价格（本步骤）', path: '/finance/aluminium-price', current: true },
+          { label: '铝价与套保平仓', path: '/finance/hedge-closing' },
+          { label: '期间资金计划预览', path: '/finance/fund-plan-preview' },
+          { label: '会计期间台账', path: '/finance/periods' },
+        ]}
+        stepLabel={{ title: '经营与关账', note: '铝价观察 → 敞口判断 → 锁价 → 资金计划 → 关账' }}
+        steps={[
+          { title: '现价观察', owner: '采购 / 经营', state: 'current' },
+          { title: '采销对比', owner: '经营' },
+          { title: '套保锁价', owner: '经营 / 财务' },
+          { title: '资金计划', owner: '财务' },
+          { title: '期间关账', owner: '财务' },
+        ]}
+      >
+        <ProtoSection title="行情工具栏" bleed={false} meta="按日行情">
       <section className="toolbar" aria-label="工具栏">
         <button type="button" onClick={() => void load()} disabled={state.status === 'loading'}>
           {state.status === 'loading' ? '加载中…' : '刷新'}
@@ -166,6 +184,7 @@ export function AluminiumPricePage({ api, initialQuery }: AluminiumPricePageProp
           共 {state.status === 'ready' ? state.data.total : 0} 天
         </span>
       </section>
+        </ProtoSection>
 
       {state.status === 'error' ? (
         <div className="error" role="alert" data-testid="aluminium-price-error">
@@ -173,6 +192,20 @@ export function AluminiumPricePage({ api, initialQuery }: AluminiumPricePageProp
         </div>
       ) : null}
 
+      <ProtoSection
+        title="铝价日行情"
+        meta={`共 ${state.status === 'ready' ? state.data.total : 0} 天`}
+        lead={<>采购报价、成本草算、套保平仓都以它为基准；平台与录入人库里没有字典，按原值显示。</>}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>看采销价差与敞口</strong>
+            <p>套保不是投机：判断标准是「对冲已有订单」还是「赚价差」。敞口量要能追到具体未锁价订单，否则只是个数。</p>
+            <a className="button" href="#/finance/hedge-closing">看套保平仓</a>
+          </>
+        }
+      >
+      <div className="table-scroll">
       <table className="grid" data-testid="aluminium-price-table">
         <thead>
           <tr>
@@ -205,6 +238,8 @@ export function AluminiumPricePage({ api, initialQuery }: AluminiumPricePageProp
           )}
         </tbody>
       </table>
+      </div>
+      </ProtoSection>
 
       <footer className="pager">
         <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -221,6 +256,7 @@ export function AluminiumPricePage({ api, initialQuery }: AluminiumPricePageProp
           下一页
         </button>
       </footer>
+      </ProtoPage>
     </div>
   );
 }

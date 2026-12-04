@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * W.page.peopleReviewWalkthrough —— 人事发薪前的「人 / 岗 / 薪」走查
@@ -468,12 +469,24 @@ export function PeopleReviewWalkthrough(props: PeopleReviewWalkthroughProps): JS
 
   return (
     <div className="people-review-walkthrough" data-testid="people-review-walkthrough">
-      <header>
-        <h1>人事发薪前走查</h1>
-        <p className="subtle">
-          在册人员与本期工资单逐人对上：谁没进工资单、进了的人基数对不对、哪个部门漏人。
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="HR-01 / 发薪前基线走查"
+        title="人事发薪前走查"
+        hint={<>在册人员与本期工资单逐人对上：谁没进工资单、进了的人基数对不对、哪个部门漏人。<strong>工时不对，去找报工，不要在这里改工时——改工时等于改事实。</strong></>}
+        tabs={[
+          { label: '人事发薪前走查（本步骤）', path: '/finance/people-review-walkthrough', current: true },
+          { label: '薪资计算', path: '/finance/payroll-calculation' },
+          { label: '工资发布与清偿', path: '/finance/payroll-settlement' },
+        ]}
+        stepLabel={{ title: '薪资链', note: '员工与任职 → 基数核对 → 草算 → 发布 → 清偿' }}
+        steps={[
+          { title: '员工与任职', owner: '人事', state: 'done' },
+          { title: '基数核对', owner: '人事 / 财务', state: 'current' },
+          { title: '草算预览', owner: '财务 / 薪资' },
+          { title: '发布工资', owner: '财务 / 负责人' },
+          { title: '清偿核实', owner: '财务 / 出纳' },
+        ]}
+      >
 
       <div className="toolbar">
         <label htmlFor="prw-period">工资期间</label>
@@ -537,8 +550,11 @@ export function PeopleReviewWalkthrough(props: PeopleReviewWalkthroughProps): JS
         </span>
       </div>
 
-      <section>
-        <h2>人员台账（{departmentCode ? '已按部门筛选' : '全部部门'}）</h2>
+      <ProtoSection
+        title={`人员台账（${departmentCode ? '已按部门筛选' : '全部部门'}）`}
+        meta="在册人员"
+        lead={<>员工身份资料已交出的才算在册；这一页只做单内一致性，不做应发重算。</>}
+      >
         <table data-testid="prw-table">
           <thead>
             <tr>
@@ -603,10 +619,9 @@ export function PeopleReviewWalkthrough(props: PeopleReviewWalkthroughProps): JS
             共 {peoplePage?.total ?? 0} 人 · 每页 {PAGE_SIZE} 人
           </span>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>本页人员的部门缺口</h2>
+      <ProtoSection title="本页人员的部门缺口" bleed={false} meta="哪个部门漏人">
         {gaps.length === 0 ? (
           <p className="subtle">本页没有可统计的部门。</p>
         ) : (
@@ -631,12 +646,20 @@ export function PeopleReviewWalkthrough(props: PeopleReviewWalkthroughProps): JS
             </tbody>
           </table>
         )}
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>
-          本期工资核对明细（{appliedPeriod}，共 {checks.length} 条）
-        </h2>
+      <ProtoSection
+        title={`本期工资核对明细（${appliedPeriod}，共 ${checks.length} 条）`}
+        meta="工资单基数 vs 人事基数"
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>缺项先补，再进草算</strong>
+            <p>老库无考勤/时薪台账，这里只比单内基数；要问「为什么这个月多了 800」，到薪资计算页看来源。</p>
+            <a className="button" href="#/finance/payroll-calculation">看薪资计算</a>
+          </>
+        }
+      >
         <div className="status-line">
           <span>
             <i className="dot green" />
@@ -719,7 +742,8 @@ export function PeopleReviewWalkthrough(props: PeopleReviewWalkthroughProps): JS
           口径：工资单基数取 payrollRun 行上的 baseWages，人事基数取 pubygxx.baseWages；
           差额 = 工资单 − 人事。老库无考勤/时薪台账，这里只做单内一致性，不做应发重算。
         </p>
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

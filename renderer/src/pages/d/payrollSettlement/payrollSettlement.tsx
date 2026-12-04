@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.payrollSettlement —— 工资发布与清偿
@@ -176,8 +177,25 @@ export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.
 
   return (
     <div className="payroll-settlement-page" data-testid="payroll-settlement-page">
-      <header className="payroll-settlement-header">
-        <h1>工资发布与清偿</h1>
+      <ProtoPage
+        eyebrow="HR-04 / 工资发布与清偿"
+        title="工资发布与清偿"
+        hint={<>先看条件与输入：<strong>草算是不是最终版、批准过没过、账号全不全</strong>——三样缺一，发布就是空转。发出去的那一版不可变，要改走补发或扣回，新增一条并写原因。</>}
+        tabs={[
+          { label: '人事发薪前走查', path: '/finance/people-review-walkthrough' },
+          { label: '薪资计算', path: '/finance/payroll-calculation' },
+          { label: '工资发布与清偿（本步骤）', path: '/finance/payroll-settlement', current: true },
+        ]}
+        stepLabel={{ title: '薪资链', note: '员工与任职 → 基数核对 → 草算 → 发布 → 清偿' }}
+        steps={[
+          { title: '员工与任职', owner: '人事', state: 'done' },
+          { title: '基数核对', owner: '人事 / 财务', state: 'done' },
+          { title: '草算预览', owner: '财务 / 薪资', state: 'done' },
+          { title: '发布工资', owner: '财务 / 负责人', state: 'current' },
+          { title: '清偿核实', owner: '财务 / 出纳' },
+        ]}
+      >
+        <ProtoSection title="结算周期与操作" bleed={false} meta="发布 / 清偿各自独立">
         <div className="payroll-settlement-controls">
           <label>
             结算周期
@@ -208,7 +226,7 @@ export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.
             清偿
           </button>
         </div>
-      </header>
+        </ProtoSection>
 
       {error ? (
         <div className="payroll-settlement-error" data-testid="error-banner" role="alert">
@@ -216,6 +234,17 @@ export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.
         </div>
       ) : null}
 
+      <ProtoSection
+        title="工资单发布清单"
+        meta="计薪 / 批准 / 发放 / 成功行各自独立"
+        lead={
+          <>
+            「发了」和「到账了」不是一回事——银行退回、账号错都会发生。发布前单独筛一遍异常账号，
+            比发完再追回强；原草稿与不可变结果历史要能从工资条追到工时、从工时追到报工。
+          </>
+        }
+      >
+      <div className="table-scroll">
       <table className="payroll-settlement-table">
         <thead>
           <tr>
@@ -270,6 +299,9 @@ export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.
           </tr>
         </tfoot>
       </table>
+      </div>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

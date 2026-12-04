@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * W.page.fundPlanPreview
@@ -157,9 +158,26 @@ export function FundPlanPreview(props: FundPlanPreviewProps): JSX.Element {
 
   return (
     <div className="tnet-page tnet-fund-plan-preview" data-testid="fund-plan-preview">
-      <header className="tnet-page__header">
-        <h1>期间资金计划预览</h1>
-      </header>
+      <ProtoPage
+        eyebrow="FIN-07 / 资金计划预览"
+        title="期间资金计划预览"
+        hint={<>期初应付 + 计划收 − 计划支 = 净现金流与期末应付预估。没有登记计划的期间就照实说没有，不拿空数据凑一个「0」。</>}
+        tabs={[
+          { label: '铝锭价格', path: '/finance/aluminium-price' },
+          { label: '铝价与套保平仓', path: '/finance/hedge-closing' },
+          { label: '期间资金计划预览（本步骤）', path: '/finance/fund-plan-preview', current: true },
+          { label: '会计期间台账', path: '/finance/periods' },
+        ]}
+        stepLabel={{ title: '经营与关账', note: '铝价观察 → 敞口判断 → 锁价 → 资金计划 → 关账' }}
+        steps={[
+          { title: '现价观察', owner: '采购 / 经营', state: 'done' },
+          { title: '套保锁价', owner: '经营 / 财务', state: 'done' },
+          { title: '资金计划', owner: '财务', state: 'current' },
+          { title: '收付与核销', owner: '财务' },
+          { title: '期间关账', owner: '财务' },
+        ]}
+      >
+        <ProtoSection title="按期间查询" bleed={false} meta="计划口径预览">
       <form className="tnet-page__toolbar" onSubmit={onSubmit}>
         <label htmlFor="fund-plan-period">期间</label>
         <input
@@ -173,12 +191,14 @@ export function FundPlanPreview(props: FundPlanPreviewProps): JSX.Element {
           {loading ? '查询中…' : '查询'}
         </button>
       </form>
+        </ProtoSection>
       {error ? (
         <div className="tnet-page__error" role="alert" data-testid="error">
           {error}
         </div>
       ) : null}
       {data ? (
+        <ProtoSection title="期间资金计划" bleed={false} meta="期初 / 计划收 / 计划支 / 期末预估">
         <section className="tnet-page__content" data-testid="content">
           <div className="tnet-summary" data-testid="summary">
             <span>期间：{data.period}</span>
@@ -195,7 +215,9 @@ export function FundPlanPreview(props: FundPlanPreviewProps): JSX.Element {
               : ''}
           </p>
         </section>
+        </ProtoSection>
       ) : null}
+      </ProtoPage>
     </div>
   );
 }

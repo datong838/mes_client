@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * 会计期间台账（原「期间重开与历史记录」）
@@ -218,13 +219,30 @@ export function PeriodReopenPage(props: PeriodReopenPageProps): React.ReactEleme
 
   return (
     <div className="period-ledger-page" data-testid="period-reopen-page">
-      <header>
-        <h1>会计期间台账</h1>
-        <p className="subtle">
-          会计期间是「凭证能记到哪个月」的开关。这页把 {summary?.periods ?? 84} 个期间的
-          结账状态、盘点明细、入库单摆在一起，回答两个问题：账做到哪一期了？哪些月有业务却完全没盘点？
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="FIN-10 / 会计期间与关账"
+        title="会计期间台账"
+        hint={
+          <>
+            会计期间是「凭证能记到哪个月」的开关。把 {summary?.periods ?? 84} 个期间的结账状态、盘点明细、入库单摆在一起，
+            回答两个问题：账做到哪一期了？哪些月有业务却完全没盘点？
+          </>
+        }
+        tabs={[
+          { label: '铝锭价格', path: '/finance/aluminium-price' },
+          { label: '铝价与套保平仓', path: '/finance/hedge-closing' },
+          { label: '期间资金计划预览', path: '/finance/fund-plan-preview' },
+          { label: '会计期间台账（本步骤）', path: '/finance/periods', current: true },
+        ]}
+        stepLabel={{ title: '经营与关账', note: '铝价观察 → 敞口判断 → 锁价 → 资金计划 → 关账' }}
+        steps={[
+          { title: '现价观察', owner: '采购 / 经营', state: 'done' },
+          { title: '套保锁价', owner: '经营 / 财务', state: 'done' },
+          { title: '资金计划', owner: '财务', state: 'done' },
+          { title: '收付与核销', owner: '财务', state: 'done' },
+          { title: '期间关账', owner: '财务', state: 'current' },
+        ]}
+      >
 
       <div className="status-line">
         <span>
@@ -298,8 +316,19 @@ export function PeriodReopenPage(props: PeriodReopenPageProps): React.ReactEleme
         </div>
       )}
 
-      <section>
-        <h2>期间清单 · {activeView.label}</h2>
+      <ProtoSection
+        title={`期间清单 · ${activeView.label}`}
+        meta="逐项过，不批量忽略"
+        lead={<>关账是把「这个月结束了」变成一件有据的事：该结的结了没、该摊的摊了没、该核的核了没。六项未结就一项一项处理。</>}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>关账后凭证只读</strong>
+            <p>「单据冻结」是关账的结果，是保护——以后有人问「上月那笔怎么记的」，翻开就是当时的样子。错了走受控重开：授权、说明原因、保留原结果。</p>
+            <a className="button" href="#/finance/invoicing">看税票与期间审核</a>
+          </>
+        }
+      >
         <p className="subtle">{activeView.note}</p>
 
         <div className="table-scroll">
@@ -382,10 +411,9 @@ export function PeriodReopenPage(props: PeriodReopenPageProps): React.ReactEleme
             共 {total} 期 · 每页 {PAGE_SIZE} 期
           </span>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>这页为什么没有「结账 / 反结账」按钮</h2>
+      <ProtoSection title="这页为什么没有「结账 / 反结账」按钮" bleed={false} meta="口径说明">
         <dl className="kv">
           <dt>老库从未结账</dt>
           <dd>
@@ -420,7 +448,8 @@ export function PeriodReopenPage(props: PeriodReopenPageProps): React.ReactEleme
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

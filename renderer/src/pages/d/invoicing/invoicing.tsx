@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * 税票登记与期间审核（老库 sailBillDet 开票行 + 新登记实体）
@@ -259,16 +260,31 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
 
   return (
     <div className="page-invoicing" data-testid="page-invoicing">
-      <header className="page-invoicing__header">
-        <h1>税票登记与期间审核</h1>
-        <p className="page-desc">
-          老库开票只有明细行（无单头表），按 billId 聚合成一张发票：只给金额、明细行数、来源单数；
-          客户与开票日期老库给不出，显示「—」。登记与期间审核都写新台账，不动老库。
-        </p>
-        <button type="button" onClick={() => void reload()} disabled={loading}>
-          {loading ? '加载中…' : '刷新'}
-        </button>
-      </header>
+      <ProtoPage
+        eyebrow="FIN-01 / 开票与期间审核"
+        title="税票登记与期间审核"
+        hint={
+          <>
+            老库开票只有明细行（无单头表），按 <code>billId</code> 聚合成一张发票：只给金额、明细行数、来源单数；
+            客户与开票日期老库给不出，显示「—」。登记与期间审核都写新台账，不动老库。
+            <strong>开票不等于收钱，收钱不等于核销</strong>——债、票、钱、核销四件事各有时间点，本页只管「票」。
+          </>
+        }
+        tabs={[
+          { label: '税票登记与期间审核（本步骤）', path: '/finance/invoicing', current: true },
+          { label: '资金流水审批', path: '/finance/review-walkthrough' },
+          { label: '资金收付任务', path: '/finance/task-route' },
+          { label: '客户结算与授信', path: '/finance/customer-credit' },
+        ]}
+        stepLabel={{ title: '财务链', note: '债 → 票 → 钱 → 核销 → 关账' }}
+        steps={[
+          { title: '发货产生债', owner: '销售 / 发货', state: 'done' },
+          { title: '开票产生票', owner: '财务 / 开票', state: 'current' },
+          { title: '到账产生钱', owner: '财务 / 出纳' },
+          { title: '核销连起来', owner: '财务 / 会计' },
+          { title: '期间关账', owner: '财务' },
+        ]}
+      >
 
       {error ? (
         <div className="page-invoicing__error" role="alert" data-testid="invoicing-error">
@@ -281,8 +297,15 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
         </div>
       ) : null}
 
-      <section className="page-invoicing__periods">
-        <h2>期间汇总与审核</h2>
+      <ProtoSection
+        title="期间汇总与审核"
+        meta="先核税率、抬头、金额、期间四项"
+        lead={
+          <>
+            四项对不上，不许登记。老库开票只给金额与行数，客户与开票日给不出就写「—」，不猜。
+          </>
+        }
+      >
         <table data-testid="invoicing-periods">
           <thead>
             <tr>
@@ -339,10 +362,21 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
             提交审核
           </button>
         </form>
-      </section>
+      </ProtoSection>
 
-      <section className="page-invoicing__register">
-        <h2>税票登记</h2>
+      <ProtoSection
+        title="税票登记"
+        bleed={false}
+        meta="写新台账 · 不动老库"
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>关联到真实业务行</strong>
+            <p>一张发票可能对应多行发货、多个订单；只挂总额，税、客户、成本三边月底都会打架。本页只登记票，核销在资金流水页。</p>
+            <a className="button" href="#/finance/review-walkthrough">看资金流水</a>
+          </>
+        }
+      >
         <form onSubmit={(e) => void onRegister(e)}>
           <label>
             发票号
@@ -385,10 +419,9 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
             登记
           </button>
         </form>
-      </section>
+      </ProtoSection>
 
-      <section className="page-invoicing__list">
-        <h2>发票清单</h2>
+      <ProtoSection title="发票清单" meta="按 billId 聚合">
         <table data-testid="invoicing-invoices">
           <thead>
             <tr>
@@ -439,7 +472,8 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
             下一页
           </button>
         </footer>
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 export interface FinanceWalkthroughItem {
   id: string;
@@ -159,30 +160,41 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
   );
 
   return (
-    <section className="review-finance-walkthrough" data-testid="review-finance-walkthrough">
-      <header className="review-finance-walkthrough__header">
-        <h1>资金流水审批（财务走查）</h1>
-        <button
-          type="button"
-          onClick={() => void load()}
-          disabled={loading}
-          style={{ width: 'auto', alignSelf: 'flex-start' }}
-        >
-          刷新
-        </button>
-      </header>
-      <p style={{ fontSize: 12, color: '#666', margin: '0 0 8px' }}>
-        数据口径：hkhl 资金流水 1,601 条真实数据（列表取最近 200 条，汇总为全量口径）；
-        老库 auditState 全 '00' 且无字典，审批通过/驳回是**新能力**，记录在新台账
-        （financeWalkthroughDecision），不回写老库快照；摘要（detail）实测仅 34% 有值，空则显示「（无摘要）」。
-      </p>
+    <div className="review-finance-walkthrough" data-testid="review-finance-walkthrough">
+      <ProtoPage
+        eyebrow="FIN-03 / 资金流水与核销"
+        title="资金流水审批（财务走查）"
+        hint={
+          <>
+            数据口径：<code>hkhl</code> 资金流水 1,601 条真实数据（列表取最近 200 条，汇总为全量口径）；
+            老库 <code>auditState</code> 全 '00' 且无字典，审批通过 / 驳回是<strong>新能力</strong>，记录在新台账
+            （<code>financeWalkthroughDecision</code>），不回写老库快照；摘要实测仅 34% 有值，空则显示「（无摘要）」。
+          </>
+        }
+        tabs={[
+          { label: '税票登记与期间审核', path: '/finance/invoicing' },
+          { label: '资金流水审批（本步骤）', path: '/finance/review-walkthrough', current: true },
+          { label: '资金收付任务', path: '/finance/task-route' },
+          { label: '客户结算与授信', path: '/finance/customer-credit' },
+        ]}
+        stepLabel={{ title: '财务链', note: '债 → 票 → 钱 → 核销 → 关账' }}
+        steps={[
+          { title: '发货产生债', owner: '销售 / 发货', state: 'done' },
+          { title: '开票产生票', owner: '财务 / 开票', state: 'done' },
+          { title: '到账产生钱', owner: '财务 / 出纳', state: 'done' },
+          { title: '核销连起来', owner: '财务 / 会计', state: 'current' },
+          { title: '期间关账', owner: '财务' },
+        ]}
+      >
 
+        <ProtoSection title="本次走查余额" bleed={false} meta="三个数独立读取">
       <div className="review-finance-walkthrough__summary" data-testid="summary">
         <span data-testid="summary-total">合计：{formatMoney(summary.totalAmount, 'CNY')}</span>
         <span data-testid="summary-pending">待处理：{summary.pendingCount}</span>
         <span data-testid="summary-approved">已通过：{summary.approvedCount}</span>
         <span data-testid="summary-rejected">已驳回：{summary.rejectedCount}</span>
       </div>
+        </ProtoSection>
 
       {error !== null ? (
         <p className="review-finance-walkthrough__error" role="alert" data-testid="error">
@@ -193,6 +205,25 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
       {loading ? (
         <p data-testid="loading">加载中…</p>
       ) : (
+        <ProtoSection
+          title="资金流水清单"
+          meta="最近 200 条 · 审批只写新台账"
+          lead={
+            <>
+              三个余额<strong>分开算，不是互相减出来的</strong>；先核余额，再准备核销单——反了就是先写结论再找证据。
+              核销最忌差额挂账不处理，挂着的部分下次对账还得再找一遍。
+            </>
+          }
+          aside={
+            <>
+              <small>下一步</small>
+              <strong>把核销连到票</strong>
+              <p>审批只留痕，不回写老库快照；核销要能回答「这笔钱到了，够核几张发票」。</p>
+              <a className="button" href="#/finance/task-route">看资金任务</a>
+            </>
+          }
+        >
+        <div className="table-scroll">
         <table className="review-finance-walkthrough__table">
           <thead>
             <tr>
@@ -232,8 +263,11 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
             ))}
           </tbody>
         </table>
+        </div>
+        </ProtoSection>
       )}
-    </section>
+      </ProtoPage>
+    </div>
   );
 }
 

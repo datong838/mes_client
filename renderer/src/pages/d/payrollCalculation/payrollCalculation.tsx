@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.payrollCalculation —— 薪资计算（生成工资单）
@@ -187,12 +188,30 @@ export function PayrollCalculationPage(props: PayrollCalculationPageProps): JSX.
 
   return (
     <div className="payroll-calculation-page" data-testid="payroll-calculation-page">
-      <header className="page-header">
-        <h1>薪资计算</h1>
-        <p className="page-hint">
-          以老库员工基数（pubygxx.baseWages）为底，加上本次填写的增减项生成工资单；
-          老库**没有**税率与社保配置，计算不包含个税与社保（服务端标记 _noLegacyTaxSource）。
-        </p>
+      <ProtoPage
+        eyebrow="HR-03 / 薪资计算与预览"
+        title="薪资计算"
+        hint={
+          <>
+            以老库员工基数（<code>pubygxx.baseWages</code>）为底，加上本次填写的增减项生成工资单；
+            老库<strong>没有</strong>税率与社保配置，计算不含个税与社保（服务端标记 <code>_noLegacyTaxSource</code>）。
+          </>
+        }
+        tabs={[
+          { label: '人事发薪前走查', path: '/finance/people-review-walkthrough' },
+          { label: '薪资计算（本步骤）', path: '/finance/payroll-calculation', current: true },
+          { label: '工资发布与清偿', path: '/finance/payroll-settlement' },
+        ]}
+        stepLabel={{ title: '薪资链', note: '员工与任职 → 基数核对 → 草算 → 发布 → 清偿' }}
+        steps={[
+          { title: '员工与任职', owner: '人事', state: 'done' },
+          { title: '基数核对', owner: '人事 / 财务', state: 'done' },
+          { title: '草算预览', owner: '财务 / 薪资', state: 'current' },
+          { title: '发布工资', owner: '财务 / 负责人' },
+          { title: '清偿核实', owner: '财务 / 出纳' },
+        ]}
+      >
+        <ProtoSection title="计算参数" bleed={false} meta="期间 / 部门 / 人均增减">
         <div className="period-bar">
           <label htmlFor="payroll-period">期间</label>
           <input
@@ -231,7 +250,7 @@ export function PayrollCalculationPage(props: PayrollCalculationPageProps): JSX.
             {submitting ? '计算中…' : '计算并生成工资单'}
           </button>
         </div>
-      </header>
+        </ProtoSection>
 
       {error ? (
         <div className="page-error" data-testid="page-error" role="alert">
@@ -240,8 +259,8 @@ export function PayrollCalculationPage(props: PayrollCalculationPageProps): JSX.
       ) : null}
       {message ? <div className="page-message" data-testid="page-message">{message}</div> : null}
 
-      <section className="adjust-section" data-testid="adjust-section">
-        <h2>本次调整项</h2>
+      <ProtoSection title="本次调整项" bleed={false} meta="只填政策允许项">
+        <div className="adjust-section" data-testid="adjust-section">
         {adjustDrafts.length === 0 ? <p data-testid="adjust-empty">未添加调整项（可只按基数计算）</p> : null}
         {adjustDrafts.map((row, idx) => (
           <div key={idx} className="adjust-row" data-testid={`adjust-row-${idx}`}>
@@ -269,11 +288,12 @@ export function PayrollCalculationPage(props: PayrollCalculationPageProps): JSX.
           </div>
         ))}
         <button type="button" data-testid="adjust-add" onClick={addAdjustRow}>添加调整项</button>
-      </section>
+        </div>
+      </ProtoSection>
 
       {adjustments.length > 0 ? (
+        <ProtoSection title="历史调整记录（该期间）" bleed={false} meta="可追溯">
         <section className="history-adjust" data-testid="history-adjust">
-          <h2>历史调整记录（该期间）</h2>
           <ul>
             {adjustments.map((a) => (
               <li key={`${a.employeeCode}:${a.period}`} data-testid={`history-adjust-${a.employeeCode}`}>
@@ -282,11 +302,29 @@ export function PayrollCalculationPage(props: PayrollCalculationPageProps): JSX.
             ))}
           </ul>
         </section>
+        </ProtoSection>
       ) : null}
 
       {result ? (
+        <ProtoSection
+          title={`工资单 ${result.runId}（${result.status}）`}
+          meta="先冻结一版草算，再谈发布"
+          lead={
+            <>
+              每个项目对最终金额贡献多少，是给争议准备的——员工问「为什么少」，能指到具体一行。
+              改参数后要能重算<strong>并保留旧版</strong>；只能覆盖的，审计时说不清。
+            </>
+          }
+          aside={
+            <>
+              <small>下一步</small>
+              <strong>发布前核条件</strong>
+              <p>草算是不是最终版、批准过没过、账号全不全——三样缺一，发布就是空转。</p>
+              <a className="button" href="#/finance/payroll-settlement">看工资发布</a>
+            </>
+          }
+        >
         <section className="result-section" data-testid="result-section">
-          <h2>工资单 {result.runId}（{result.status}）</h2>
           <table className="payroll-table">
             <thead>
               <tr>
@@ -323,7 +361,9 @@ export function PayrollCalculationPage(props: PayrollCalculationPageProps): JSX.
             明细 {summary.count} 人，应发合计 {summary.totalGross.toFixed(2)}，实发合计 {summary.totalNet.toFixed(2)}
           </footer>
         </section>
+        </ProtoSection>
       ) : null}
+      </ProtoPage>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 export type FinanceTaskStatus = 'pending' | 'processing' | 'done' | 'rejected';
 
@@ -187,11 +188,26 @@ export function FinanceTaskRoutePage({ api }: FinanceTaskRoutePageProps): JSX.El
 
   return (
     <div className="finance-task-route-page" data-testid="finance-task-route-page">
-      <header className="finance-task-route-header">
-        <h1>资金收付与核销跟进</h1>
-        <p className="finance-task-route-subtitle">跟踪资金收付任务，完成核销登记与跟进。</p>
-      </header>
-
+      <ProtoPage
+        eyebrow="FIN-04 / 实际收付与核销"
+        title="资金收付与核销跟进"
+        hint={<>跟踪资金收付任务，完成核销登记与跟进。<strong>确认已发生，再登记</strong>：先有银行动作（回单 / 流水），才有系统记录；本页不是指令银行付款的地方。</>}
+        tabs={[
+          { label: '税票登记与期间审核', path: '/finance/invoicing' },
+          { label: '资金流水审批', path: '/finance/review-walkthrough' },
+          { label: '资金收付任务（本步骤）', path: '/finance/task-route', current: true },
+          { label: '客户结算与授信', path: '/finance/customer-credit' },
+        ]}
+        stepLabel={{ title: '财务链', note: '债 → 票 → 钱 → 核销 → 关账' }}
+        steps={[
+          { title: '发货产生债', owner: '销售 / 发货', state: 'done' },
+          { title: '开票产生票', owner: '财务 / 开票', state: 'done' },
+          { title: '到账产生钱', owner: '财务 / 出纳', state: 'current' },
+          { title: '核销连起来', owner: '财务 / 会计' },
+          { title: '期间关账', owner: '财务' },
+        ]}
+      >
+        <ProtoSection title="按任务号 / 往来单位筛选" bleed={false} meta="收付任务台账">
       <section className="finance-task-route-filters" aria-label="筛选条件">
         <input
           type="text"
@@ -233,6 +249,7 @@ export function FinanceTaskRoutePage({ api }: FinanceTaskRoutePageProps): JSX.El
           {loading ? '加载中…' : '刷新'}
         </button>
       </section>
+        </ProtoSection>
 
       {error ? (
         <div className="finance-task-route-error" role="alert">
@@ -240,6 +257,20 @@ export function FinanceTaskRoutePage({ api }: FinanceTaskRoutePageProps): JSX.El
         </div>
       ) : null}
 
+      <ProtoSection
+        title="资金任务清单"
+        meta={`共 ${total} 条 · 第 ${page} / ${totalPages} 页`}
+        lead={<>账户、金额、成功行三样要对上；付款被退回要登记退回，<strong>不能删原记录</strong>——删了这笔钱就消失了。</>}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>核销要连到票</strong>
+            <p>本页只跟任务状态；审批留痕在资金流水审批页。开票不等于收钱，收钱也不等于核销。</p>
+            <a className="button" href="#/finance/review-walkthrough">看资金流水审批</a>
+          </>
+        }
+      >
+      <div className="table-scroll">
       <table className="finance-task-route-table">
         <thead>
           <tr>
@@ -283,6 +314,7 @@ export function FinanceTaskRoutePage({ api }: FinanceTaskRoutePageProps): JSX.El
           ))}
         </tbody>
       </table>
+      </div>
 
       <footer className="finance-task-route-pager">
         <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1 || loading}>
@@ -329,6 +361,8 @@ export function FinanceTaskRoutePage({ api }: FinanceTaskRoutePageProps): JSX.El
           </div>
         </div>
       ) : null}
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.hedgeClosing —— 铝价与平仓登记
@@ -170,14 +171,37 @@ export function HedgeClosingPage(props: HedgeClosingPageProps): React.ReactEleme
 
   return (
     <div className="page-hedge-closing" data-testid="page-hedge-closing">
-      <header className="page-header">
-        <h1>铝价与套保平仓</h1>
+      <ProtoPage
+        eyebrow="FIN-09 / 价格敞口与套保"
+        title="铝价与套保平仓"
+        hint={
+          <>
+            这一页摆三件事：<strong>现价、成本基础、还有多少量没锁价</strong>。领导在这里决定要不要锁、锁多少、锁多久。
+            老系统无期货持仓台账（<code>futureDetails</code> / <code>futureReport</code> 均 0 行），本页只给铝价行情与「自建」平仓登记。
+          </>
+        }
+        tabs={[
+          { label: '铝锭价格', path: '/finance/aluminium-price' },
+          { label: '铝价与套保平仓（本步骤）', path: '/finance/hedge-closing', current: true },
+          { label: '期间资金计划预览', path: '/finance/fund-plan-preview' },
+          { label: '会计期间台账', path: '/finance/periods' },
+        ]}
+        stepLabel={{ title: '经营与关账', note: '铝价观察 → 敞口判断 → 锁价 → 资金计划 → 关账' }}
+        steps={[
+          { title: '现价观察', owner: '采购 / 经营', state: 'done' },
+          { title: '采销对比', owner: '经营', state: 'done' },
+          { title: '套保锁价', owner: '经营 / 财务', state: 'current' },
+          { title: '资金计划', owner: '财务' },
+          { title: '期间关账', owner: '财务' },
+        ]}
+      >
+        <ProtoSection title="行情工具栏" bleed={false} meta="铝价行情 + 自建平仓">
         <div className="toolbar">
           <button type="button" data-testid="reload-btn" onClick={() => void load()} disabled={loading}>
             {loading ? '加载中…' : '刷新'}
           </button>
         </div>
-      </header>
+        </ProtoSection>
 
       {snapshot?.noLegacyPosition ? (
         <div className="notice" data-testid="no-position-notice">
@@ -193,6 +217,7 @@ export function HedgeClosingPage(props: HedgeClosingPageProps): React.ReactEleme
         </div>
       ) : null}
 
+      <ProtoSection title="铝价概览" bleed={false}>
       <section className="summary" data-testid="summary">
         <span>最新行情日：{latest?.date ?? '—'}</span>
         <span>高价：{formatMoney(latest?.topPrice)}</span>
@@ -200,9 +225,15 @@ export function HedgeClosingPage(props: HedgeClosingPageProps): React.ReactEleme
         <span>价差：{latest ? formatMoney(latest.topPrice - latest.downPrice) : '—'}</span>
         <span>行情样本：{prices.length} 天</span>
       </section>
+      </ProtoSection>
 
+      <ProtoSection
+        title="平仓登记"
+        bleed={false}
+        meta="自建台账 · 不动老库"
+        lead={<>套保不是投机：判断标准是「对冲已有订单」还是「赚价差」。敞口量要能追到具体未锁价订单，追不到就只是个数。</>}
+      >
       <section className="closing-form" data-testid="closing-form">
-        <h2>平仓登记</h2>
         <label>
           价格日期
           <input
@@ -239,9 +270,10 @@ export function HedgeClosingPage(props: HedgeClosingPageProps): React.ReactEleme
           {submitting ? '提交中…' : '提交平仓单'}
         </button>
       </section>
+      </ProtoSection>
 
+      <ProtoSection title="平仓记录（自建）" bleed={false} meta="自建台账">
       <section className="closings" data-testid="closings-section">
-        <h2>平仓记录（自建）</h2>
         <table className="closings-table" data-testid="closings-table">
           <thead>
             <tr>
@@ -275,9 +307,22 @@ export function HedgeClosingPage(props: HedgeClosingPageProps): React.ReactEleme
           </tbody>
         </table>
       </section>
+      </ProtoSection>
 
+      <ProtoSection
+        title="铝价序列"
+        meta="采购端与销售端价差决定敞口是否危险"
+        lead={<>采购端和销售端的价差，决定敞口是不是真的危险；本页只给行情与登记，不判断该不该锁。</>}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>把敞口追到订单</strong>
+            <p>「锁多少、锁多久」要看未锁价订单；这里只有行情，决策依据要到订单侧按单核对。</p>
+            <a className="button" href="#/order/outcome">看订单交付</a>
+          </>
+        }
+      >
       <section className="prices" data-testid="prices-section">
-        <h2>铝价序列</h2>
         <table className="prices-table" data-testid="prices-table">
           <thead>
             <tr>
@@ -303,6 +348,8 @@ export function HedgeClosingPage(props: HedgeClosingPageProps): React.ReactEleme
           </tbody>
         </table>
       </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

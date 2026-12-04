@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * 客户结算与授信（customer-credit）
@@ -253,19 +254,35 @@ export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactE
 
   return (
     <div className="customer-credit-page" data-testid="customer-credit-page">
-      <header>
-        <h1>客户结算与授信</h1>
-        <p className="subtle">
-          接单和发货前先看这张表：这家客户是现款还是月结、账期几天、超期多久停止发货、能欠多少。
-          {summary && (
-            <>
-              {' '}
-              注意 <code>pubkhxx</code> 是客户/供应商合表，全表 {summary.partners.total} 家里纯供应商就有{' '}
-              {summary.partners.pureSuppliers} 家，真实客户只有 <strong>{summary.customers}</strong> 家，本页只列客户。
-            </>
-          )}
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="FIN-05 / 客户结算与授信"
+        title="客户结算与授信"
+        hint={
+          <>
+            接单和发货前先看这张表：这家客户是现款还是月结、账期几天、超期多久停止发货、能欠多少。
+            {summary && (
+              <>
+                {' '}注意 <code>pubkhxx</code> 是客户/供应商合表，全表 {summary.partners.total} 家里纯供应商就有{' '}
+                {summary.partners.pureSuppliers} 家，真实客户只有 <strong>{summary.customers}</strong> 家，本页只列客户。
+              </>
+            )}
+          </>
+        }
+        tabs={[
+          { label: '税票登记与期间审核', path: '/finance/invoicing' },
+          { label: '资金流水审批', path: '/finance/review-walkthrough' },
+          { label: '资金收付任务', path: '/finance/task-route' },
+          { label: '客户结算与授信（本步骤）', path: '/finance/customer-credit', current: true },
+        ]}
+        stepLabel={{ title: '财务链', note: '债 → 票 → 钱 → 核销 → 关账' }}
+        steps={[
+          { title: '发货产生债', owner: '销售 / 发货', state: 'done' },
+          { title: '开票产生票', owner: '财务 / 开票', state: 'done' },
+          { title: '到账产生钱', owner: '财务 / 出纳' },
+          { title: '核销连起来', owner: '财务 / 会计' },
+          { title: '信用与关账', owner: '财务', state: 'current' },
+        ]}
+      >
 
       <div className="status-line">
         <span>
@@ -344,8 +361,19 @@ export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactE
         </div>
       )}
 
-      <section>
-        <h2>客户清单 · {activeView.label}</h2>
+      <ProtoSection
+        title={`客户清单 · ${activeView.label}`}
+        lead={<>{activeView.note}</>}
+        meta={`${summary?.customers ?? 0} 家真实客户`}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>先问能不能赊</strong>
+            <p>信用审核管「这家能不能赊」。老库没有应收账款账本，本页不给「客户欠款」数字——靠推测的数字不能进系统。</p>
+            <a className="button" href="#/order/outcome">看订单交付</a>
+          </>
+        }
+      >
         <p className="subtle">{activeView.note}</p>
 
         <div className="table-scroll">
@@ -410,10 +438,9 @@ export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactE
             共 {total} 家 · 每页 {PAGE_SIZE} 家
           </span>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>补登授信额度</h2>
+      <ProtoSection title="补登授信额度" bleed={false} meta="写新台账">
         {creditGap > 0 ? (
           <p className="subtle">
             老库 <code>xyed</code>（信用额度）在 {summary?.customers} 家客户上全部是 0 —— 也就是说接单时没有额度可卡。
@@ -487,10 +514,9 @@ export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactE
           </p>
         )}
         <p className="subtle">客户下拉只含当前页的 {rows.length} 家；要找别的客户请先在上面搜索或翻页。</p>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>这页看不了什么</h2>
+      <ProtoSection title="这页看不了什么" bleed={false} meta="3 条口径">
         <dl className="kv">
           <dt>客户欠我们多少钱</dt>
           <dd>
@@ -509,7 +535,8 @@ export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactE
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
