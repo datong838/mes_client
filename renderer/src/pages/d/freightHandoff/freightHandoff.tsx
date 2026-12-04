@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.freightHandoff —— 运输费用资料交接页面
  *
@@ -261,24 +263,60 @@ export function FreightHandoffPage(props: FreightHandoffPageProps): React.ReactE
 
   return (
     <div className="freight-handoff-page" data-testid="freight-handoff-page">
-      <header className="freight-handoff-page__header">
-        <h1>运输费用资料交接</h1>
-        <button type="button" onClick={() => void refresh()} disabled={loading}>
-          {loading ? '刷新中…' : '刷新'}
-        </button>
-      </header>
+      <ProtoPage
+        eyebrow="WH-06 / 运输费用资料交接"
+        title="运输费用资料交接"
+        hint={
+          <>
+            把运单的运费资料交给财务，是「发出去那版不可变」的前一步：<strong>交接时定下金额与币种，之后结算就按这一版</strong>。
+            运费漏交接，货发了账上却没这笔成本，毛利就虚高。
+          </>
+        }
+        tabs={[
+          { label: '发货台账', path: '/delivery/shipping' },
+          { label: '运费资料交接（本步骤）', path: '/page/freight-handoff', current: true },
+          { label: '分批结算来源', path: '/page/settlement-source' },
+          { label: '订单链路走查', path: '/order/link-audit' },
+        ]}
+        steps={[
+          { title: '发货通知', owner: '销售' },
+          { title: '装车出库', owner: '仓库' },
+          { title: '运费交接', owner: '物流', state: 'current' },
+          { title: '对账开票', owner: '财务' },
+          { title: '收付款', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '交接记录', value: `${items.length} 条` },
+              { label: '币种', value: currency || '—' },
+              {
+                label: '已交接',
+                value: `${items.filter((i) => i.handoffStatus === 'HANDED_OFF').length} 条`,
+                tone: 'green',
+              },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
+          <button type="button" onClick={() => void refresh()} disabled={loading}>
+            {loading ? '刷新中…' : '刷新'}
+          </button>
+        </div>
 
       {error ? (
-        <div className="freight-handoff-page__error" role="alert" data-testid="error-banner">
-          {error}
+        <div className="notice" role="alert" data-testid="error-banner">
+          <span>{error}</span>
         </div>
       ) : null}
       {success ? (
-        <div className="freight-handoff-page__success" role="status" data-testid="success-banner">
-          {success}
+        <div className="notice" role="status" data-testid="success-banner">
+          <span>{success}</span>
         </div>
       ) : null}
 
+        <ProtoSection title="运费资料交接登记" bleed={false} meta="必填项">
       <form className="freight-handoff-page__form" onSubmit={(e) => void onSubmit(e)} data-testid="handoff-form">
         <label>
           运单号
@@ -330,7 +368,14 @@ export function FreightHandoffPage(props: FreightHandoffPageProps): React.ReactE
           提交交接
         </button>
       </form>
+        </ProtoSection>
 
+        <ProtoSection
+          title="交接记录"
+          meta={`共 ${items.length} 条`}
+          lead="交接状态为空说明这笔运费还没交给财务——货走了、账上没这笔成本，月底对毛利就会对不上。"
+        >
+          <div className="table-scroll">
       <table className="freight-handoff-page__table" data-testid="handoff-table">
         <thead>
           <tr>
@@ -361,6 +406,18 @@ export function FreightHandoffPage(props: FreightHandoffPageProps): React.ReactE
           )}
         </tbody>
       </table>
+          </div>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>交接即锁定。</strong> 交接时提交的运费金额与币种，就是后续结算的那一版。要改得走调整，不能覆盖原交接记录。
+          </p>
+          <p>
+            <strong>币种必填。</strong> 外币运费没写币种，折算成本时只能靠猜——猜错会让毛利率整体偏移，而且事后查不出来。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

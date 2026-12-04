@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * 客户期初应付（往来期初 wlkqcye）
  *
@@ -277,14 +279,42 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
 
   return (
     <div className="tnet-opening-balance" data-testid="opening-balance-page">
-      <header className="tnet-opening-balance__header">
-        <h1>客户期初应付</h1>
-        <p className="tnet-opening-balance__desc">
-          往来期初（老库 wlkqcye）：客户编号 + 物料类型一行的账面余额与未结余额；调整写新台账，不改老库。
-        </p>
-      </header>
-
-      <section className="tnet-opening-balance__toolbar">
+      <ProtoPage
+        eyebrow="FIN-08 / 客户期初应付"
+        title="客户期初应付"
+        hint={
+          <>
+            往来期初（老库 wlkqcye）：客户编号 + 物料类型一行的账面余额与未结余额。<strong>调整写新台账，不改老库原值。</strong>
+          </>
+        }
+        tabs={[
+          { label: '应付款导入', path: '/page/payable-import' },
+          { label: '发票与结算单核对', path: '/page/invoice-match' },
+          { label: '客户期初余额（本步骤）', path: '/page/opening-balance', current: true },
+          { label: '资金收付任务', path: '/finance/task-route' },
+        ]}
+        steps={[
+          { title: '采购到货', owner: '收货岗' },
+          { title: '发票核对', owner: '财务' },
+          { title: '应付款登记', owner: '财务', state: 'current' },
+          { title: '付款', owner: '出纳' },
+          { title: '核销', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '期初记录', value: `${total} 条` },
+              {
+                label: '本页已调整',
+                value: `${rows.filter((r) => r.adjustedBalance !== null).length} 条`,
+                tone: 'amber',
+              },
+              { label: '本页显示', value: `${rows.length} 行` },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
         <label>
           客户编号
           <input
@@ -300,17 +330,23 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
         <button type="button" onClick={() => void load()} disabled={loading}>
           {loading ? '加载中…' : '查询'}
         </button>
-        <span className="tnet-opening-balance__total" data-testid="opening-balance-total">
+        <span data-testid="opening-balance-total">
           共 {total} 条
         </span>
-      </section>
+        </div>
 
       {error !== '' && (
-        <div className="tnet-opening-balance__error" role="alert" data-testid="opening-balance-error">
-          {error}
+        <div className="notice" role="alert" data-testid="opening-balance-error">
+          <span>{error}</span>
         </div>
       )}
 
+        <ProtoSection
+          title="期初余额清单"
+          meta={`共 ${total} 条`}
+          lead="账面余额是开账时的原值，调整后余额是新台账上的值。两个都留着——只改一个，就查不出「当初是多少、谁改的」。"
+        >
+          <div className="table-scroll">
       <table className="tnet-opening-balance__table">
         <thead>
           <tr>
@@ -345,6 +381,7 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
           )}
         </tbody>
       </table>
+          </div>
 
       <nav className="tnet-opening-balance__pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -361,9 +398,10 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
           下一页
         </button>
       </nav>
+        </ProtoSection>
 
+        <ProtoSection title="调整期初余额" bleed={false} meta="写新台账">
       <form className="tnet-opening-balance__form" onSubmit={(e) => void onSubmit(e)}>
-        <h2>调整期初余额</h2>
         <label>
           客户编号
           <input
@@ -405,6 +443,17 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
           提交调整
         </button>
       </form>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>调整不覆盖原值。</strong> 老库账面余额保持不动，调整写新台账并留原因。要追「这户为什么和对账单差 3 万」，靠的就是这两列并存。
+          </p>
+          <p>
+            <strong>未结余额才是当前欠款。</strong> 账面余额是开账数，未结余额扣掉已结部分。看客户还欠多少，看未结列，不要看账面列。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

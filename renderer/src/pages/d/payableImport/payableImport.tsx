@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.payableImport — 导入应付款明细页面
  *
@@ -259,10 +261,43 @@ export function PayableImportPage({ client }: PayableImportPageProps): React.Rea
 
   return (
     <div className="page-payable-import" data-testid="page-payable-import">
-      <header className="page-header">
-        <h1>导入应付款明细</h1>
-        <p className="page-desc">粘贴 CSV：供应商编码,供应商名称,单据号,金额,币种,到期日</p>
-      </header>
+      <ProtoPage
+        eyebrow="FIN-06 / 导入应付款明细"
+        title="导入应付款明细"
+        hint={
+          <>
+            粘贴 CSV 导入应付款：<strong>供应商编码,供应商名称,单据号,金额,币种,到期日</strong>。
+            导入只登记「欠了谁、欠多少、什么时候到期」，付款与核销不在这页——那是两件事。
+          </>
+        }
+        tabs={[
+          { label: '应付款导入（本步骤）', path: '/page/payable-import', current: true },
+          { label: '采购到货差异', path: '/page/purchase-arrival-difference-workspace' },
+          { label: '发票与结算单核对', path: '/page/invoice-match' },
+          { label: '客户期初余额', path: '/page/opening-balance' },
+        ]}
+        steps={[
+          { title: '采购到货', owner: '收货岗' },
+          { title: '发票核对', owner: '财务' },
+          { title: '应付款登记', owner: '财务', state: 'current' },
+          { title: '付款', owner: '出纳' },
+          { title: '核销', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '解析行数', value: `${rows.length} 行`, tone: 'blue' },
+              { label: '批次号', value: batchNo || '未填' },
+              {
+                label: '导入结果',
+                value: outcome === null ? '未导入' : outcome.ok ? '成功' : '失败',
+                tone: outcome === null ? 'plain' : outcome.ok ? 'green' : 'amber',
+              },
+            ]}
+          />
+        }
+      >
+        <ProtoSection title="导入应付款" bleed={false} meta="CSV 粘贴">
       <form onSubmit={onSubmit} className="import-form">
         <label className="field">
           <span>批次号</span>
@@ -291,25 +326,38 @@ export function PayableImportPage({ client }: PayableImportPageProps): React.Rea
           {submitting ? '导入中…' : '导入'}
         </button>
       </form>
+        </ProtoSection>
       {outcome && outcome.ok && (
-        <section className="result-ok" data-testid="result-ok">
-          <h2>导入成功</h2>
-          <ul>
-            <li>批次号：{outcome.result.batchNo}</li>
-            <li>接收行数：{outcome.result.accepted}</li>
-            <li>重复行数：{outcome.result.duplicated}</li>
-            <li>合计金额：{outcome.result.totalAmount}</li>
-          </ul>
-        </section>
+        <ProtoSection title="导入成功" meta={outcome.result.batchNo} bleed={false}>
+          <div data-testid="result-ok">
+            <ul>
+              <li>批次号：{outcome.result.batchNo}</li>
+              <li>接收行数：{outcome.result.accepted}</li>
+              <li>重复行数：{outcome.result.duplicated}</li>
+              <li>合计金额：{outcome.result.totalAmount}</li>
+            </ul>
+          </div>
+        </ProtoSection>
       )}
       {outcome && !outcome.ok && (
-        <section className="result-error" data-testid="result-error">
-          <h2>导入失败</h2>
-          <p>
-            [{outcome.error.code}] {outcome.error.message}
-          </p>
-        </section>
+        <ProtoSection title="导入失败" meta={outcome.error.code} bleed={false}>
+          <div data-testid="result-error">
+            <p>
+              [{outcome.error.code}] {outcome.error.message}
+            </p>
+          </div>
+        </ProtoSection>
       )}
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>重复行会被识别，不会重复记账。</strong> 同一单据号重复导入会记成「重复行数」，不会把应付款翻倍——这靠单据号唯一，所以单据号不能凑数。
+          </p>
+          <p>
+            <strong>导入只是登记，不是付款。</strong> 登记之后还有付款与核销两步。把「导入成功」当成「钱付了」是这类页最常见的误读。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

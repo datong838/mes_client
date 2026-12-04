@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.invoiceMatch —— 发票与结算单核对页面
  *
@@ -104,7 +106,12 @@ export interface InvoiceMatchPageProps {
   initialPeriod?: string;
 }
 
-export function InvoiceMatchPage({ api = defaultInvoiceMatchApi, initialPeriod }: InvoiceMatchPageProps): JSX.Element {
+export function InvoiceMatchPage({ api, initialPeriod }: InvoiceMatchPageProps): JSX.Element {
+  // 路由挂载时会塞一个通用 client（没有 listSettlements 方法），只有真正实现了接口的才用
+  const resolvedApi: InvoiceMatchApi =
+    typeof (api as { listSettlements?: unknown } | undefined)?.listSettlements === 'function'
+      ? (api as InvoiceMatchApi)
+      : defaultInvoiceMatchApi;
   const [period, setPeriod] = useState<string>(initialPeriod ?? currentPeriod());
   const [settlements, setSettlements] = useState<SettlementLine[]>([]);
   const [invoices, setInvoices] = useState<InvoiceLine[]>([]);
@@ -124,7 +131,7 @@ export function InvoiceMatchPage({ api = defaultInvoiceMatchApi, initialPeriod }
     setError(null);
     setNotice(null);
     try {
-      const [s, i] = await Promise.all([api.listSettlements(period), api.listInvoices(period)]);
+      const [s, i] = await Promise.all([resolvedApi.listSettlements(period), resolvedApi.listInvoices(period)]);
       setSettlements(s);
       setInvoices(i);
       setSelectedSettlement(null);
@@ -166,7 +173,7 @@ export function InvoiceMatchPage({ api = defaultInvoiceMatchApi, initialPeriod }
     setError(null);
     setNotice(null);
     try {
-      const resp = await api.submitMatch({
+      const resp = await resolvedApi.submitMatch({
         period,
         pairs: [{ settlementId: currentSettlement.settlementId, invoiceId: currentInvoice.invoiceId }],
       });
@@ -189,9 +196,43 @@ export function InvoiceMatchPage({ api = defaultInvoiceMatchApi, initialPeriod }
 
   return (
     <div className="page-invoice-match" data-testid="page-invoice-match">
-      <header className="page-invoice-match__header">
-        <h1>发票与结算单核对</h1>
-        <div className="page-invoice-match__toolbar">
+      <ProtoPage
+        eyebrow="FIN-07 / 发票与结算单核对"
+        title="发票与结算单核对"
+        hint={
+          <>
+            <strong>开票不等于收钱，收钱不等于核销。</strong> 这页只做一件事：把结算单和发票对上，确认金额与币种一致。
+            差异不为 0 时先别提交——先查是少开、多开还是币种折算错。
+          </>
+        }
+        tabs={[
+          { label: '应付款导入', path: '/page/payable-import' },
+          { label: '发票与结算单核对（本步骤）', path: '/page/invoice-match', current: true },
+          { label: '客户期初余额', path: '/page/opening-balance' },
+          { label: '资金收付任务', path: '/finance/task-route' },
+        ]}
+        steps={[
+          { title: '采购到货', owner: '收货岗' },
+          { title: '发票核对', owner: '财务', state: 'current' },
+          { title: '应付款登记', owner: '财务' },
+          { title: '付款', owner: '出纳' },
+          { title: '核销', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '结算单', value: `${settlements.length} 张` },
+              { label: '发票', value: `${invoices.length} 张` },
+              {
+                label: '本次差异',
+                value: diff === null ? '待选' : `${diff.toFixed(2)}`,
+                tone: diff !== null && Math.abs(diff) > 0.01 ? 'amber' : 'green',
+              },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
           <label>
             期间
             <input
@@ -205,19 +246,24 @@ export function InvoiceMatchPage({ api = defaultInvoiceMatchApi, initialPeriod }
             查询
           </button>
         </div>
-      </header>
 
       {error ? (
-        <div role="alert" className="page-invoice-match__error">
-          {error}
+        <div role="alert" className="notice">
+          <span>{error}</span>
         </div>
       ) : null}
       {notice ? (
-        <div role="status" className="page-invoice-match__notice">
-          {notice}
+        <div role="status" className="notice">
+          <span>{notice}</span>
         </div>
       ) : null}
 
+        <ProtoSection
+          title="结算单与发票配对"
+          meta={`${settlements.length} 张结算单 / ${invoices.length} 张发票`}
+          bleed={false}
+          lead="左边选结算单、中间选发票、右边看差异。已作废的发票不能选——选了也核不上。"
+        >
       <section className="page-invoice-match__grid">
         <div className="page-invoice-match__col">
           <h2>结算单</h2>
@@ -272,6 +318,17 @@ export function InvoiceMatchPage({ api = defaultInvoiceMatchApi, initialPeriod }
           )}
         </div>
       </section>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>差异必须为 0 才核得上。</strong> 少开、多开、币种折算错都会体现在这个差额上。有差额就提交，等于把一个错账标成「已核对」。
+          </p>
+          <p>
+            <strong>作废发票不可选。</strong> 已作废的发票即使金额对得上也不能用来核销——用了会出现「发票已作废但账已核销」，审计一定追。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

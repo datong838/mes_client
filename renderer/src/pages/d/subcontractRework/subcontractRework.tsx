@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * T-D-subcontractRework
  * 委外回收返工跟进页面（模块 TNET，域 page）。
@@ -278,14 +280,47 @@ export function SubcontractReworkPage(props: SubcontractReworkPageProps): JSX.El
 
   return (
     <div className="tnet-subcontract-rework" data-testid="subcontract-rework-page">
-      <header className="tnet-subcontract-rework__header">
-        <h1>委外回收返工跟进</h1>
-        <span className="tnet-subcontract-rework__total" data-testid="rework-total">
-          共 {total} 条
-        </span>
-      </header>
-
-      <section className="tnet-subcontract-rework__filters">
+      <ProtoPage
+        eyebrow="SUB-06 / 委外回收返工跟进"
+        title="委外回收返工跟进"
+        hint={
+          <>
+            回收检验不合格的批次要返工，返工是<strong>委外方责任</strong>还是<strong>我们图纸/来料问题</strong>，决定这笔费用谁承担。
+            同一批返工可能反复几次，每次都要留跟进记录。
+          </>
+        }
+        tabs={[
+          { label: '委外加工跟进', path: '/page/subcontract-journey' },
+          { label: '委外加工回收', path: '/page/subcontract-return' },
+          { label: '回收重量差异', path: '/page/subcontract-difference' },
+          { label: '回收返工跟进（本步骤）', path: '/page/subcontract-rework', current: true },
+        ]}
+        steps={[
+          { title: '委外派发', owner: '计划' },
+          { title: '在外加工', owner: '供应商' },
+          { title: '分次回收', owner: '收货岗' },
+          { title: '差异核对', owner: '委外岗', state: 'current' },
+          { title: '结算加工费', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '返工记录', value: `${total} 条` },
+              {
+                label: '待返工',
+                value: `${items.filter((i) => i.status === 'PENDING').length} 条`,
+                tone: 'amber',
+              },
+              {
+                label: '已完成',
+                value: `${items.filter((i) => i.status === 'DONE').length} 条`,
+                tone: 'green',
+              },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
         <label>
           状态
           <select
@@ -314,19 +349,25 @@ export function SubcontractReworkPage(props: SubcontractReworkPageProps): JSX.El
         <button type="button" data-testid="btn-refresh" onClick={() => void load()} disabled={loading}>
           {loading ? '加载中…' : '刷新'}
         </button>
-      </section>
+        </div>
 
       {error !== '' && (
-        <div className="tnet-subcontract-rework__error" role="alert" data-testid="rework-error">
-          {error}
+        <div className="notice" role="alert" data-testid="rework-error">
+          <span>{error}</span>
         </div>
       )}
       {notice !== '' && (
-        <div className="tnet-subcontract-rework__notice" data-testid="rework-notice">
-          {notice}
+        <div className="notice" data-testid="rework-notice">
+          <span>{notice}</span>
         </div>
       )}
 
+        <ProtoSection
+          title="返工记录"
+          meta={`共 ${total} 条`}
+          lead="返工原因是责任判定的依据：来料/图纸问题由我们承担，加工不良由供应商承担。点「跟进」写下本次处理，备注就是这条记录的证据。"
+        >
+          <div className="table-scroll">
       <table className="tnet-subcontract-rework__table">
         <thead>
           <tr>
@@ -406,6 +447,18 @@ export function SubcontractReworkPage(props: SubcontractReworkPageProps): JSX.El
           ))}
         </tbody>
       </table>
+          </div>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>返工费用归属由原因决定。</strong> 同一张返工单，原因写「来料/图纸」就我们掏钱，写「加工不良」就供应商承担。原因栏不能含糊，含糊到最后就是扯皮。
+          </p>
+          <p>
+            <strong>返工不合格要重新走检验。</strong> 返工完不是自动合格，得再检一次；不合格再返工就是新的一条记录，不能把状态直接改成「已完成」。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
