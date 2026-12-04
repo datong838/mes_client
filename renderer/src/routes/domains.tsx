@@ -14,6 +14,8 @@
 import React from 'react';
 import { liveClient } from '../lib/liveClient.js';
 import { OrderTracePage } from '../pages/trace/orderTrace.js';
+// 2026-12-05 第十七节试点：模具试模记录（已按视觉稿骨架改造后挂载）
+import { MoldTrialPage } from '../pages/d/moldTrial/moldTrial.js';
 
 import { WarehouseJourney } from '../pages/d/warehouseJourney/warehouseJourney.js';
 import { SubcontractMaterialsPage } from '../pages/d/subcontractMaterials/subcontractMaterials.js';
@@ -153,5 +155,15 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/trace/order',
     title: '订单主线穿透',
     render: () => <OrderTracePage />,
+  },
+
+  {
+    path: '/equipment/mold-trial-record',
+    title: '模具试模记录',
+    render: () => (
+      <MoldTrialPage
+        apiClient={liveClient as unknown as Parameters<typeof MoldTrialPage>[0]['apiClient']}
+      />
+    ),
   },
 ];

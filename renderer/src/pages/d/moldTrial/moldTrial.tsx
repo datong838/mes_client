@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 export interface MoldTrialRecord {
   id: string;
   moldCode: string;
@@ -126,10 +128,52 @@ export const MoldTrialPage: React.FC<MoldTrialPageProps> = ({ apiClient }) => {
 
   return (
     <div className="mold-trial-page" data-testid="mold-trial-page">
-      <header className="mold-trial-header">
-        <h2>模具试模记录</h2>
-      </header>
-      <form className="mold-trial-filter" onSubmit={onSearch}>
+      <ProtoPage
+        eyebrow="MD-06 / 模具试模记录"
+        title="模具试模记录"
+        hint={
+          <>
+            试模是模具上机前的最后一道验证：<strong>合格才能量产</strong>。
+            不合格的模具继续上机，废品会成批出现——所以这里只看结果，不做工艺判断。
+          </>
+        }
+        tabs={[
+          { label: '试模记录（本步骤）', path: '/equipment/mold-trial-record', current: true },
+          { label: '模具处置台账', path: '/more/mold-records' },
+          { label: '模具寿命', path: '/more/mold-life' },
+          { label: '模具退役与再评估', path: '/page/mold-retirement' },
+        ]}
+        stepLabel={{ title: '模具链', note: '建档 → 试模 → 上机 → 维护 → 退役' }}
+        steps={[
+          { title: '建档定资格', owner: '模具岗', state: 'done' },
+          { title: '试模验证', owner: '模具岗 / 质量', state: 'current' },
+          { title: '上机累计', owner: '车间' },
+          { title: '维护', owner: '维修' },
+          { title: '退役 / 再评估', owner: '工程' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '试模记录', value: `${data?.total ?? 0} 条` },
+              {
+                label: '本页不合格',
+                value: `${(data?.items ?? []).filter((r) => r.result === 'FAIL').length} 条`,
+                tone: 'amber',
+              },
+              {
+                label: '本页待判定',
+                value: `${(data?.items ?? []).filter((r) => r.result === 'PENDING').length} 条`,
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="试模记录清单"
+        meta={`共 ${data?.total ?? 0} 条`}
+        lead="按模具编号与试模结果筛。结果只有三种：合格、不合格、待判定——「待判定」压着不放，等于这条模具一直卡在验证阶段。"
+      >
+      <form className="mold-trial-filter toolbar" onSubmit={onSearch}>
         <label>
           模具编号
           <input
@@ -220,6 +264,8 @@ export const MoldTrialPage: React.FC<MoldTrialPageProps> = ({ apiClient }) => {
           下一页
         </button>
       </footer>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 };
