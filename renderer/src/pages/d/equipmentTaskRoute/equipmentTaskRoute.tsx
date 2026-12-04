@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 export interface EquipmentTaskRouteItem {
   id: string;
@@ -154,11 +155,25 @@ export function EquipmentTaskRoutePage(props: EquipmentTaskRoutePageProps): JSX.
 
   return (
     <div className="equipment-task-route-page" data-testid="equipment-task-route-page">
-      <header className="page-header">
-        <h1>设备维护与现场数据</h1>
-        <p className="page-subtitle">设备任务路线 · 调试与维护任务统一编排</p>
-      </header>
-
+      <ProtoPage
+        eyebrow="EQ-04 / 调试与维护任务"
+        title="设备维护与现场数据"
+        hint={<>设备任务路线 · 调试与维护任务统一编排。登记了保养计划不代表这台机现在可用，每次动作只改一层状态。</>}
+        tabs={[
+          { label: '设备台账与部门分布', path: '/equipment/ledger' },
+          { label: '设备任务路线（本步骤）', path: '/equipment/task-route', current: true },
+          { label: '设备保养旅程', path: '/equipment/maintenance-journey' },
+        ]}
+        stepLabel={{ title: '设备链', note: '身份定义 → 容量池 → 资格 → 维护 → 现场数据' }}
+        steps={[
+          { title: '身份与定义', owner: '设备', state: 'done' },
+          { title: '容量与日历', owner: '设备 / 计划', state: 'done' },
+          { title: '投用与资格', owner: '设备 / 质量', state: 'done' },
+          { title: '维护与维修', owner: '设备', state: 'current' },
+          { title: '现场数据', owner: '车间' },
+        ]}
+      >
+        <ProtoSection title="任务概览" bleed={false} meta="调试与维护统一编排">
       <section className="summary-bar" data-testid="summary-bar">
         <span>任务总数：{summary.total}</span>
         <span>未完成：{summary.open}</span>
@@ -167,6 +182,7 @@ export function EquipmentTaskRoutePage(props: EquipmentTaskRoutePageProps): JSX.
           {loading ? '刷新中…' : '刷新'}
         </button>
       </section>
+        </ProtoSection>
 
       {error ? (
         <div className="error-banner" role="alert" data-testid="error-banner">
@@ -174,6 +190,20 @@ export function EquipmentTaskRoutePage(props: EquipmentTaskRoutePageProps): JSX.
         </div>
       ) : null}
 
+      <ProtoSection
+        title="设备任务清单"
+        meta={`共 ${summary.total} 项 · 未完成 ${summary.open}`}
+        lead={<>维修后要双类验收、有限恢复——把故障和观察说清楚，才有后面「修好了 ≠ 能开 ≠ 现在空着」的判断。</>}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>看保养旅程</strong>
+            <p>设备状态是资料、能力、资格、占用、维护五层叠加；排程要同时看这几层，少看一层就开不了。</p>
+            <a className="button" href="#/equipment/maintenance-journey">看保养旅程</a>
+          </>
+        }
+      >
+      <div className="table-scroll">
       <table className="task-table">
         <thead>
           <tr>
@@ -230,6 +260,9 @@ export function EquipmentTaskRoutePage(props: EquipmentTaskRoutePageProps): JSX.
           ))}
         </tbody>
       </table>
+      </div>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

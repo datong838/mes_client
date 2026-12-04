@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 export interface MaintenanceAssignment {
   id: string;
@@ -107,12 +108,29 @@ export function MaintenanceJourney({ api }: MaintenanceJourneyProps): React.Reac
 
   return (
     <div className="maintenance-journey" data-testid="maintenance-journey">
-      <header className="maintenance-journey__header">
-        <h1>维保任务旅程</h1>
+      <ProtoPage
+        eyebrow="EQ-05 / 保养任务旅程"
+        title="维保任务旅程"
+        hint={<>把故障和观察说清楚：维修后双类验收、有限恢复。本步效力不代其它状态——登记了保养计划不代表这台机现在可用。</>}
+        tabs={[
+          { label: '设备台账与部门分布', path: '/equipment/ledger' },
+          { label: '设备任务路线', path: '/equipment/task-route' },
+          { label: '设备保养旅程（本步骤）', path: '/equipment/maintenance-journey', current: true },
+        ]}
+        stepLabel={{ title: '设备链', note: '身份定义 → 容量池 → 资格 → 维护 → 现场数据' }}
+        steps={[
+          { title: '身份与定义', owner: '设备', state: 'done' },
+          { title: '容量与日历', owner: '设备 / 计划', state: 'done' },
+          { title: '投用与资格', owner: '设备 / 质量', state: 'done' },
+          { title: '维护与维修', owner: '设备', state: 'current' },
+          { title: '现场数据', owner: '车间' },
+        ]}
+      >
+        <ProtoSection title="维保工具栏" bleed={false} meta="按状态分组">
         <button type="button" onClick={() => void load()} disabled={state.kind === 'loading'}>
           刷新
         </button>
-      </header>
+        </ProtoSection>
 
       {state.kind === 'loading' && (
         <p data-testid="mj-loading" role="status">
@@ -138,10 +156,13 @@ export function MaintenanceJourney({ api }: MaintenanceJourneyProps): React.Reac
 
       {state.kind === 'ready' &&
         grouped.map((group) => (
-          <section key={group.status} data-testid={`mj-group-${group.status}`}>
-            <h2>
-              {STATUS_LABEL[group.status]}（{group.items.length}）
-            </h2>
+          <ProtoSection
+            key={group.status}
+            title={`${STATUS_LABEL[group.status]}（${group.items.length}）`}
+            bleed={false}
+            meta="维保任务"
+          >
+            <div data-testid={`mj-group-${group.status}`}>
             <ul>
               {group.items.map((item) => (
                 <li key={item.id} data-testid={`mj-item-${item.id}`}>
@@ -167,8 +188,10 @@ export function MaintenanceJourney({ api }: MaintenanceJourneyProps): React.Reac
                 </li>
               ))}
             </ul>
-          </section>
+            </div>
+          </ProtoSection>
         ))}
+      </ProtoPage>
     </div>
   );
 }

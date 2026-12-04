@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * 设备台账与部门分布（原「设备可用性」）
@@ -200,15 +201,30 @@ export function EquipmentAvailabilityPage(props: EquipmentAvailabilityPageProps)
 
   return (
     <div className="equipment-ledger-page" data-testid="equipment-availability-page">
-      <header>
-        <h1>设备台账与部门分布</h1>
-        <p className="subtle">
-          设备主数据 <code>pubsbxx</code> 共 {summary?.rows ?? 0} 行，其中{' '}
-          <strong>{summary?.equipment ?? 0} 台是生产设备</strong>、
-          {summary?.vendors ?? 0} 行是外协厂（无部门）。这页回答：设备都在哪个科室、有没有保养周期、
-          哪些设备挂了工序。
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="EQ-01 / 设备身份与分布"
+        title="设备台账与部门分布"
+        hint={
+          <>
+            设备主数据 <code>pubsbxx</code> 共 {summary?.rows ?? 0} 行，其中{' '}
+            <strong>{summary?.equipment ?? 0} 台是生产设备</strong>、{summary?.vendors ?? 0} 行是外协厂（无部门）。
+            这页回答：设备都在哪个科室、有没有保养周期、哪些设备挂了工序。
+          </>
+        }
+        tabs={[
+          { label: '设备台账与部门分布（本步骤）', path: '/equipment/ledger', current: true },
+          { label: '设备任务路线', path: '/equipment/task-route' },
+          { label: '设备保养旅程', path: '/equipment/maintenance-journey' },
+        ]}
+        stepLabel={{ title: '设备链', note: '身份定义 → 容量池 → 资格 → 维护 → 现场数据' }}
+        steps={[
+          { title: '身份与定义', owner: '设备', state: 'current' },
+          { title: '容量与日历', owner: '设备 / 计划' },
+          { title: '投用与资格', owner: '设备 / 质量' },
+          { title: '维护与维修', owner: '设备' },
+          { title: '现场数据', owner: '车间' },
+        ]}
+      >
 
       <div className="status-line">
         <span>
@@ -291,8 +307,7 @@ export function EquipmentAvailabilityPage(props: EquipmentAvailabilityPageProps)
         </div>
       )}
 
-      <section>
-        <h2>部门分布</h2>
+      <ProtoSection title="部门分布" bleed={false} meta="设备在哪个科室">
         <p className="subtle">按 <code>bmdm</code> 统计，只含有部门的 {summary?.equipment ?? 0} 台。</p>
         <div className="table-scroll">
           <table data-testid="dept-table" data-no-pager>
@@ -342,10 +357,21 @@ export function EquipmentAvailabilityPage(props: EquipmentAvailabilityPageProps)
             —— 9999 天以上不是"很久保养一次"，而是把"不保养"填成了天数。
           </div>
         )}
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>设备清单 · {activeView.label}</h2>
+      <ProtoSection
+        title={`设备清单 · ${activeView.label}`}
+        lead={<>设备状态是好几层叠起来的：资料、能力、资格、当前占用、维护计划。<strong>本步效力不代其它状态</strong>——登记了保养计划不代表这台机现在可用。</>}
+        meta={`${summary?.equipment ?? 0} 台生产设备`}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>修好了 ≠ 能开 ≠ 空着</strong>
+            <p>排程要同时看资料、能力、资格、占用、维护五层；少看一层，排上去就开不了，早会就得重排。</p>
+            <a className="button" href="#/equipment/task-route">看设备任务路线</a>
+          </>
+        }
+      >
         <p className="subtle">{activeView.note}</p>
 
         <div className="table-scroll">
@@ -417,10 +443,9 @@ export function EquipmentAvailabilityPage(props: EquipmentAvailabilityPageProps)
             共 {total} 行 · 每页 {PAGE_SIZE} 行
           </span>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>这页为什么不算「可用性」</h2>
+      <ProtoSection title="这页为什么不算「可用性」" bleed={false} meta="口径说明">
         <dl className="kv">
           <dt>状态字段没有区分度</dt>
           <dd>
@@ -448,7 +473,8 @@ export function EquipmentAvailabilityPage(props: EquipmentAvailabilityPageProps)
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
