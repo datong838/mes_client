@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.orderSecondDelivery
  * 第二批交付准备页面。
@@ -10,6 +12,14 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
  *  - 展示交付准备状态（已审批变更、发货单就绪情况）
  *  - 触发“准备第二批交付”动作（调用 delivery.postShipment）
  */
+
+/**
+ * 2026-12-05：`POST /api/delivery/postShipment/prepareSecondDelivery` 实测 **404**
+ * （加不加 /tnet 前缀都不存在，后端没有这条路由）。列表是真实数据、可用；
+ * 写入口按第九节口径「诚实降级」：按钮置灰 + 页内写明来源缺失。
+ * 后端补上该接口后把这里改成 true 即恢复。
+ */
+export const SECOND_DELIVERY_WRITE_AVAILABLE = false;
 
 /* ------------------------------------------------------------------ */
 /* 类型定义                                                            */
@@ -189,15 +199,61 @@ export const OrderSecondDeliveryPage: React.FC<OrderSecondDeliveryPageProps> = (
 
   return (
     <div className="page-order-second-delivery" data-testid="page-order-second-delivery">
-      <header className="page-header">
-        <h1>{title}</h1>
-        <span className="page-summary" data-testid="summary">
-          共 {rows.length} 条，可准备 {readyCount} 条
-        </span>
+      <ProtoPage
+        eyebrow="SO-09 / 第二批交付"
+        title={title}
+        hint={
+          <>
+            首批交付之后剩下的量，要等<strong>变更已应用</strong>才能安排第二批。
+            这里的「可准备」是按变更与发货单两个条件算的，不是手工勾的。
+          </>
+        }
+        tabs={[
+          { label: '第二批交付（本步骤）', path: '/delivery/second-delivery', current: true },
+          { label: '订单追踪', path: '/trace/order' },
+          { label: '发货', path: '/stock/shipping' },
+          { label: '发货风险', path: '/page/delivery-risk' },
+        ]}
+        stepLabel={{ title: '交付链', note: '接单 → 首批交付 → 变更 → 第二批 → 结算' }}
+        steps={[
+          { title: '接单', owner: '销售' },
+          { title: '首批交付', owner: '仓库' },
+          { title: '变更处理', owner: '计划' },
+          { title: '第二批交付', owner: '仓库', state: 'current' },
+          { title: '结算', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '待二次交付', value: `${rows.length} 条` },
+              { label: '可准备', value: `${readyCount} 条`, tone: 'amber' },
+              {
+                label: '本页变更未应用',
+                value: `${rows.filter((r) => !r.changeApplied).length} 条`,
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="待第二批交付清单"
+        meta={`共 ${rows.length} 条`}
+        lead="「变更已应用」是硬条件：变更没落库就发第二批，发出去的量和客户最终确认的量会对不上。"
+      >
+      <div className="toolbar">
         <button type="button" onClick={() => void loadRows()} disabled={loading}>
           {loading ? '刷新中…' : '刷新'}
         </button>
-      </header>
+      </div>
+
+      {SECOND_DELIVERY_WRITE_AVAILABLE ? null : (
+        <div className="notice" data-testid="second-delivery-write-unavailable">
+          <span>
+            后端未提供「准备第二批交付」接口（`prepareSecondDelivery` 404），因此按钮置灰；
+            本页只做清单与条件核对，实际发货请在发货页操作。
+          </span>
+        </div>
+      )}
 
       {error ? (
         <div className="page-error" role="alert" data-testid="error">
@@ -211,7 +267,8 @@ export const OrderSecondDeliveryPage: React.FC<OrderSecondDeliveryPageProps> = (
         </div>
       ) : null}
 
-      <table className="page-table">
+      <div className="table-scroll">
+      <table className="page-table data-table">
         <thead>
           <tr>
             <th>订单号</th>
@@ -231,7 +288,7 @@ export const OrderSecondDeliveryPage: React.FC<OrderSecondDeliveryPageProps> = (
             return (
               <tr key={row.orderId} data-testid={`row-${row.orderId}`}>
                 <td>{row.orderNo}</td>
-                <td>{row.customerName}</td>
+                <td>{row.customerName || '来源缺失'}</td>
                 <td>{row.firstDeliveredQty}</td>
                 <td>{row.pendingQty}</td>
                 <td>{row.changeApplied ? '是' : '否'}</td>
@@ -239,7 +296,7 @@ export const OrderSecondDeliveryPage: React.FC<OrderSecondDeliveryPageProps> = (
                 <td>
                   <button
                     type="button"
-                    disabled={disabled || submittingKey === key}
+                    disabled={!SECOND_DELIVERY_WRITE_AVAILABLE || disabled || submittingKey === key}
                     onClick={() => void handlePrepare(row, row.pendingQty)}
                   >
                     {submittingKey === key ? '提交中…' : '准备第二批交付'}
@@ -257,6 +314,9 @@ export const OrderSecondDeliveryPage: React.FC<OrderSecondDeliveryPageProps> = (
           ) : null}
         </tbody>
       </table>
+      </div>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 };

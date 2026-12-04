@@ -17,6 +17,7 @@ import { OrderTracePage } from '../pages/trace/orderTrace.js';
 // 2026-12-05 第十七节试点：模具试模记录（已按视觉稿骨架改造后挂载）
 import { MoldTrialPage } from '../pages/d/moldTrial/moldTrial.js';
 import { TaskSearchPage } from '../pages/d/taskSearch/taskSearch.js';
+import { OrderSecondDeliveryPage } from '../pages/d/orderSecondDelivery/orderSecondDelivery.js';
 import {
   PurchaseDelayHandoffPage,
   createDefaultHandler as createDelayHandler,
@@ -185,6 +186,15 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
       // 页面默认 base 是 '/api'，而它的路径已自带 /api/tnet → 会变成 /api/api/tnet，
       // 所以这里显式传空 base（vite 已把 /api 代理到 8080）
       <PurchaseDelayHandoffPage handler={createDelayHandler('')} />
+    ),
+  },
+  {
+    path: '/delivery/second-delivery',
+    title: '第二批交付准备',
+    render: () => (
+      <OrderSecondDeliveryPage
+        api={liveClient as unknown as Parameters<typeof OrderSecondDeliveryPage>[0]['api']}
+      />
     ),
   },
 ];
