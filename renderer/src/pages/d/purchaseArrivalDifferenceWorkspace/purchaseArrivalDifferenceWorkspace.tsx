@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.purchaseArrivalDifferenceWorkspace
  * 页面：采购到货差异核对工作台
@@ -330,20 +332,41 @@ export function PurchaseArrivalDifferenceWorkspace(
   const totalPages = Math.max(1, Math.ceil(data.total / Math.max(1, data.pageSize)));
 
   return (
-    <div
-      className="purchase-arrival-difference-workspace"
-      data-testid="purchase-arrival-difference-workspace"
-    >
-      <header className="purchase-arrival-difference-workspace__header">
-        <h1>采购到货差异核对</h1>
-        <p className="purchase-arrival-difference-workspace__subtitle">
-          列出「累计收货量 ≠ 订购量」的采购行，逐行定性为超收或短收，并给出处理结论。
-          结论会随对账与供应商评价一起归档；同一行重复提交同一结论不会重复记账。
-        </p>
-      </header>
-
-      <section className="purchase-arrival-difference-workspace__toolbar">
-        <select
+    <div className="purchase-arrival-difference-workspace" data-testid="purchase-arrival-difference-workspace">
+      <ProtoPage
+        eyebrow="PUR-07 / 采购到货差异核对"
+        title="采购到货差异核对"
+        hint={
+          <>
+            列出「累计收货量 ≠ 订购量」的采购行，逐行定性为超收或短收，并给出处理结论。
+            结论会随对账与供应商评价一起归档；同一行重复提交同一结论不会重复记账。
+          </>
+        }
+        tabs={[
+          { label: '采购需求分配', path: '/page/purchase-demand-allocation' },
+          { label: '采购价格调整', path: '/page/purchase-revision' },
+          { label: '采购到货差异（本步骤）', path: '/page/purchase-arrival-difference-workspace', current: true },
+          { label: '应付款导入', path: '/page/payable-import' },
+        ]}
+        steps={[
+          { title: '提需求', owner: '需求岗' },
+          { title: '比价定标', owner: '采购' },
+          { title: '签发下单', owner: '采购主管' },
+          { title: '到货验收', owner: '收货岗', state: 'current' },
+          { title: '结算付款', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '差异行', value: `${data.total} 行` },
+              { label: '本页待处理', value: `${pendingCount} 行`, tone: 'amber' },
+              { label: '本页已处理', value: `${data.items.length - pendingCount} 行`, tone: 'green' },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
+          <select
           aria-label="差异状态"
           data-testid="status-select"
           value={status}
@@ -381,7 +404,7 @@ export function PurchaseArrivalDifferenceWorkspace(
         <span data-testid="pending-count">
           共 {data.total} 行 · 本页待处理 {pendingCount} 行
         </span>
-      </section>
+        </div>
 
       {error.length > 0 ? (
         <div
@@ -402,6 +425,12 @@ export function PurchaseArrivalDifferenceWorkspace(
         </div>
       ) : null}
 
+        <ProtoSection
+          title="到货差异清单"
+          meta={`共 ${data.total} 行`}
+          lead="差异不等于差错：超收要问是不是多发了，短收要问是不是还有一车在路上。定性之后再选接受/补货/退货/核销——这四个动作改的是账，不是纸面结论。"
+        >
+          <div className="table-scroll">
       <table className="purchase-arrival-difference-workspace__table">
         <thead>
           <tr>
@@ -502,6 +531,7 @@ export function PurchaseArrivalDifferenceWorkspace(
           )}
         </tbody>
       </table>
+          </div>
 
       <footer className="pager">
         <button
@@ -522,6 +552,17 @@ export function PurchaseArrivalDifferenceWorkspace(
           下一页
         </button>
       </footer>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>差异是事实，处置是决定。</strong> 超收/短收先把差异量算清，再选动作。接受就是认了这个量（数量入账）；补货是等下一车；退货是退回去（库存与应付同步减）；核销是不再追（要有审批依据）。
+          </p>
+          <p>
+            <strong>同一行重复提交同一结论不重复记账。</strong> 反复点「接受」不会把数量加两遍——结论按差异行唯一，改结论才产生新记录。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

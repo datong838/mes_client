@@ -1,5 +1,7 @@
 import * as React from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.purchaseTaskRoute（模块 TNET / 域 page）
  * 页面：从采购需求到收货的采购任务路由。
@@ -337,142 +339,208 @@ export class PurchaseTaskRouteService {
 
 /* ------------------------------- handler/UI ---------------------------- */
 
+/** 后端 GET purchase-task-route 的真实返回：采购单进度清单（不是单任务节点路由） */
+export interface PurchaseTaskRow {
+  taskId: string;
+  status: string;
+  operator: string;
+  createdAt: string;
+  remark: string;
+}
+
 export interface PurchaseTaskRoutePageProps {
-  readonly purchaseTaskId: string;
+  /** 兼容旧契约：路由不再传该参数，页面改为拉清单 */
+  readonly purchaseTaskId?: string;
   readonly service?: PurchaseTaskRouteService;
 }
 
-export function PurchaseTaskRoutePage(props: PurchaseTaskRoutePageProps): React.ReactElement {
-  const service = React.useMemo(
-    () => props.service ?? new PurchaseTaskRouteService(),
-    [props.service],
-  );
-  const [view, setView] = React.useState<PurchaseTaskRouteView | null>(null);
-  const [error, setError] = React.useState<RouteError | null>(null);
+const STATUS_TEXT: Record<string, string> = {
+  DONE: '已完成收货',
+  IN_PROGRESS: '部分收货',
+  PLANNED: '未收货',
+};
+
+function normalizeTaskRow(raw: Record<string, unknown>, idx: number): PurchaseTaskRow {
+  const taskId = typeof raw.taskId === 'string' ? raw.taskId.trim() : '';
+  if (taskId === '') {
+    throw new Error(`tasks[${idx}].taskId 为空`);
+  }
+  return {
+    taskId,
+    status: typeof raw.status === 'string' ? raw.status : '',
+    operator: typeof raw.operator === 'string' ? raw.operator : '',
+    createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : '',
+    remark: typeof raw.remark === 'string' ? raw.remark : '',
+  };
+}
+
+export function PurchaseTaskRoutePage(_props: PurchaseTaskRoutePageProps): React.ReactElement {
+  const [rows, setRows] = React.useState<PurchaseTaskRow[]>([]);
+  const [error, setError] = React.useState<string>('');
   const [loading, setLoading] = React.useState<boolean>(false);
-  const [submitting, setSubmitting] = React.useState<boolean>(false);
+  const [selected, setSelected] = React.useState<PurchaseTaskRow | null>(null);
 
   const load = React.useCallback(async (): Promise<void> => {
     setLoading(true);
-    setError(null);
+    setError('');
     try {
-      const data = await service.load(props.purchaseTaskId);
-      setView(data);
+      const res = await fetch(`${PURCHASE_TASK_ROUTE_ENDPOINT}?page=1&pageSize=50`, {
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const body: unknown = await res.json();
+      const record = body !== null && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+      const data = record.data !== null && typeof record.data === 'object' ? (record.data as Record<string, unknown>) : record;
+      const rawTasks = Array.isArray(data.tasks) ? data.tasks : [];
+      setRows(rawTasks.map((t, i) => normalizeTaskRow(t as Record<string, unknown>, i)));
     } catch (caught) {
-      setView(null);
-      setError(toRouteError(caught));
+      setRows([]);
+      setError(caught instanceof Error ? caught.message : '加载失败');
     } finally {
       setLoading(false);
     }
-  }, [service, props.purchaseTaskId]);
+  }, []);
 
   React.useEffect(() => {
     void load();
   }, [load]);
 
-  const handleAdvance = React.useCallback(async (): Promise<void> => {
-    if (view === null || submitting) {
-      return;
-    }
-    const target = nextStepCode(view);
-    if (target === null) {
-      setError({ code: 'VALIDATION_ERROR', message: '当前任务已完成，没有可推进的节点' });
-      return;
-    }
-    setSubmitting(true);
-    setError(null);
-    try {
-      const result = await service.advance({
-        purchaseTaskId: view.purchaseTaskId,
-        targetStepCode: target,
-      });
-      setView(result.view);
-    } catch (caught) {
-      setError(toRouteError(caught));
-    } finally {
-      setSubmitting(false);
-    }
-  }, [view, submitting, service]);
+  const doneCount = rows.filter((r) => r.status === 'DONE').length;
+  const doingCount = rows.filter((r) => r.status === 'IN_PROGRESS').length;
 
   return (
     <section className={'purchase-task-route'} data-testid={'purchase-task-route-page'}>
-      <header className={'purchase-task-route__header'}>
-        <h1 className={'purchase-task-route__title'}>{'采购任务路由'}</h1>
-        <p className={'purchase-task-route__subtitle'}>
-          {'从采购需求到收货的全流程节点跟踪'}
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="PUR-06 / 采购任务路由"
+        title="采购任务路由"
+        hint={
+          <>
+            按采购单看收货进度：订货多少、已收多少、还差多少。一单采购跨六个岗（编制 → 定标 → 签发 → 供应商确认 → 收货 → 检验），
+            接力最怕「以为对方接了」，所以要能一眼看出这一单卡在哪一步。
+          </>
+        }
+        tabs={[
+          { label: '采购需求分配', path: '/page/purchase-demand-allocation' },
+          { label: '采购价格调整', path: '/page/purchase-revision' },
+          { label: '采购到货差异', path: '/page/purchase-arrival-difference-workspace' },
+          { label: '采购任务路由（本步骤）', path: '/page/purchase-task-route', current: true },
+        ]}
+        steps={[
+          { title: '提需求', owner: '需求岗' },
+          { title: '比价定标', owner: '采购' },
+          { title: '签发下单', owner: '采购主管', state: 'current' },
+          { title: '到货验收', owner: '收货岗' },
+          { title: '结算付款', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '采购单', value: `${rows.length} 张` },
+              { label: '已收齐', value: `${doneCount} 张`, tone: 'green' },
+              { label: '部分收货', value: `${doingCount} 张`, tone: 'amber' },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
+          <button type="button" onClick={() => void load()} disabled={loading} data-testid={'purchase-task-route-refresh'}>
+            {loading ? '加载中…' : '刷新'}
+          </button>
+        </div>
 
-      {error !== null ? (
-        <div
-          className={'purchase-task-route__error'}
-          role={'alert'}
-          data-testid={'purchase-task-route-error'}
+        {error !== '' ? (
+          <div className="notice" role="alert" data-testid={'purchase-task-route-error'}>
+            <span>{error}</span>
+            <button type="button" onClick={() => void load()} data-testid={'purchase-task-route-retry'}>
+              重试
+            </button>
+          </div>
+        ) : null}
+
+        <ProtoSection
+          title="采购单收货进度"
+          meta={`共 ${rows.length} 张`}
+          lead="「1 行 · 收 0/3000」这种备注是这一单的真实进度：几行明细、收了多少、订了多少。收货没齐通常是还没到货，不是账错了。"
         >
-          <span className={'purchase-task-route__error-code'}>{error.code}</span>
-          <span className={'purchase-task-route__error-message'}>{error.message}</span>
-          <button
-            type={'button'}
-            onClick={() => {
-              void load();
-            }}
-            data-testid={'purchase-task-route-retry'}
+          <div className="table-scroll">
+            <table data-testid={'purchase-task-route-table'}>
+              <thead>
+                <tr>
+                  <th>采购单号</th>
+                  <th>状态</th>
+                  <th>制单人</th>
+                  <th>制单日期</th>
+                  <th>进度（行数 · 已收/订货）</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} data-testid={'purchase-task-route-loading'}>
+                      {loading ? '加载中…' : '暂无采购单'}
+                    </td>
+                  </tr>
+                ) : (
+                  rows.map((r) => (
+                    <tr
+                      key={r.taskId}
+                      data-testid={`purchase-task-route-step-${r.taskId}`}
+                      onClick={() => setSelected(r)}
+                    >
+                      <td>{r.taskId}</td>
+                      <td>{STATUS_TEXT[r.status] ?? r.status ?? '—'}</td>
+                      <td>{r.operator || '—'}</td>
+                      <td>{r.createdAt || '—'}</td>
+                      <td>{r.remark || '—'}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </ProtoSection>
+
+        {selected !== null ? (
+          <ProtoSection
+            title={`采购单详情 · ${selected.taskId}`}
+            meta={STATUS_TEXT[selected.status] ?? selected.status}
+            bleed={false}
+            aside={
+              <button type="button" onClick={() => setSelected(null)}>
+                关闭
+              </button>
+            }
           >
-            {'重试'}
-          </button>
-        </div>
-      ) : null}
+            <div data-testid={'purchase-task-route-body'}>
+              <dl className={'purchase-task-route__meta'}>
+                <dt>采购单号</dt>
+                <dd data-testid={'purchase-task-route-task-id'}>{selected.taskId}</dd>
+                <dt>收货状态</dt>
+                <dd data-testid={'purchase-task-route-current-step'}>
+                  {STATUS_TEXT[selected.status] ?? selected.status}
+                </dd>
+                <dt>制单人</dt>
+                <dd>{selected.operator || '—'}</dd>
+                <dt>制单日期</dt>
+                <dd>{selected.createdAt || '—'}</dd>
+                <dt>进度</dt>
+                <dd data-testid={'purchase-task-route-steps'}>{selected.remark || '—'}</dd>
+              </dl>
+            </div>
+          </ProtoSection>
+        ) : null}
 
-      {loading ? (
-        <div className={'purchase-task-route__loading'} data-testid={'purchase-task-route-loading'}>
-          {'加载中…'}
-        </div>
-      ) : null}
-
-      {view !== null ? (
-        <div className={'purchase-task-route__body'} data-testid={'purchase-task-route-body'}>
-          <dl className={'purchase-task-route__meta'}>
-            <dt>{'采购任务'}</dt>
-            <dd data-testid={'purchase-task-route-task-id'}>{view.purchaseTaskId}</dd>
-            <dt>{'采购需求'}</dt>
-            <dd data-testid={'purchase-task-route-demand-id'}>{view.purchaseDemandId}</dd>
-            <dt>{'供应商报价'}</dt>
-            <dd data-testid={'purchase-task-route-quotation-id'}>
-              {view.supplierQuotationId ?? '-'}
-            </dd>
-            <dt>{'当前节点'}</dt>
-            <dd data-testid={'purchase-task-route-current-step'}>{view.currentStepCode}</dd>
-          </dl>
-
-          <ol className={'purchase-task-route__steps'} data-testid={'purchase-task-route-steps'}>
-            {view.steps.map((step) => (
-              <li
-                key={step.code}
-                className={`purchase-task-route__step purchase-task-route__step--${step.status}`}
-                data-status={step.status}
-                data-testid={`purchase-task-route-step-${step.code}`}
-              >
-                <span className={'purchase-task-route__step-name'}>{step.name}</span>
-                <span className={'purchase-task-route__step-status'}>
-                  {STEP_STATUS_LABEL[step.status]}
-                </span>
-              </li>
-            ))}
-          </ol>
-
-          <button
-            type={'button'}
-            className={'purchase-task-route__advance'}
-            disabled={submitting || nextStepCode(view) === null}
-            onClick={() => {
-              void handleAdvance();
-            }}
-            data-testid={'purchase-task-route-advance'}
-          >
-            {submitting ? '提交中…' : '推进到下一节点'}
-          </button>
-        </div>
-      ) : null}
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>收货进度不是节点状态。</strong> 「已收齐」= 累计收货 ≥ 订货量，这是实打实的数量；节点推进只表示责任交到哪一步，不代表货到了。
+          </p>
+          <p>
+            <strong>部分收货要盯剩余量。</strong> 收了一半就停的单，要么在等下一车，要么供应商交不出。这两种在到货差异页要定性，不能一直挂着。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </section>
   );
 }

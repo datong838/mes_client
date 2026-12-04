@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * T-D-purchaseDemandAllocation
  * 采购需求分配页面（模块 TNET / 域 page）。
@@ -213,88 +215,134 @@ export function PurchaseDemandAllocation(props: PurchaseDemandAllocationProps): 
 
   return (
     <div className="page purchase-demand-allocation" data-testid="purchase-demand-allocation">
-      <header className="page-header">
-        <h1>采购需求分配</h1>
-        <button type="button" onClick={() => void loadDemands()} disabled={loading}>
-          {loading ? '刷新中…' : '刷新需求'}
-        </button>
-      </header>
-
-      {error ? (
-        <div className="page-error" role="alert" data-testid="page-error">
-          [{error.code}] {error.message}
-        </div>
-      ) : null}
-
-      {lastResult ? (
-        <div className="page-success" data-testid="page-success">
-          分配成功：{lastResult.allocationId}（{lastResult.status}）
-        </div>
-      ) : null}
-
-      <section className="demand-list">
-        <h2>待分配需求</h2>
-        {demands.length === 0 && !loading ? <p>暂无待分配需求</p> : null}
-        <ul>
-          {demands.map((d) => (
-            <li key={d.demandId}>
-              <label>
-                <input
-                  type="radio"
-                  name="demand"
-                  value={d.demandId}
-                  checked={selectedDemandId === d.demandId}
-                  onChange={() => setSelectedDemandId(d.demandId)}
-                />
-                {d.demandNo} / {d.materialName} / {d.quantity} {d.unit} / 需求日 {d.requiredDate}
-              </label>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="quotation-list">
-        <h2>供应商报价</h2>
-        {selectedDemandId && quotations.length === 0 ? <p>该需求暂无可用报价</p> : null}
-        <ul>
-          {quotations.map((q) => (
-            <li key={q.quotationId}>
-              <label>
-                <input
-                  type="radio"
-                  name="quotation"
-                  value={q.quotationId}
-                  checked={selectedQuotationId === q.quotationId}
-                  onChange={() => setSelectedQuotationId(q.quotationId)}
-                />
-                {q.supplierName} / 单价 {q.unitPrice} / 可供 {q.availableQuantity}
-              </label>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="allocation-form">
-        <h2>分配</h2>
-        <label>
-          分配数量：
-          <input
-            type="number"
-            min={1}
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-            data-testid="quantity-input"
+      <ProtoPage
+        eyebrow="PUR-01 / 采购需求分配"
+        title="采购需求分配"
+        hint={
+          <>
+            把一条需求指派给一家供应商报价。分配之后这条需求就有出处了——「这一吨买给谁、按什么价」在这页定下来。
+            选需求 → 选报价 → 填分配数量，三步缺一不可。
+          </>
+        }
+        tabs={[
+          { label: '采购需求分配（本步骤）', path: '/page/purchase-demand-allocation', current: true },
+          { label: '采购价格调整', path: '/page/purchase-revision' },
+          { label: '采购到货差异', path: '/page/purchase-arrival-difference-workspace' },
+          { label: '应付款导入', path: '/page/payable-import' },
+        ]}
+        steps={[
+          { title: '提需求', owner: '需求岗', state: 'current' },
+          { title: '比价定标', owner: '采购' },
+          { title: '签发下单', owner: '采购主管' },
+          { title: '到货验收', owner: '收货岗' },
+          { title: '结算付款', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '待分配需求', value: `${demands.length} 条` },
+              { label: '候选报价', value: `${quotations.length} 家` },
+              { label: '已分配', value: `${Object.keys(submittedKeys).length} 条`, tone: 'green' },
+            ]}
           />
-        </label>
-        <button
-          type="button"
-          onClick={() => void handleSubmit()}
-          disabled={submitting}
-          data-testid="submit-allocation"
+        }
+      >
+        <div className="toolbar">
+          <button type="button" onClick={() => void loadDemands()} disabled={loading} data-testid="refresh-demands">
+            {loading ? '刷新中…' : '刷新需求'}
+          </button>
+        </div>
+
+        {error ? (
+          <div className="page-error" role="alert" data-testid="page-error">
+            [{error.code}] {error.message}
+          </div>
+        ) : null}
+
+        {lastResult ? (
+          <div className="page-success" data-testid="page-success">
+            分配成功：{lastResult.allocationId}（{lastResult.status}）
+          </div>
+        ) : null}
+
+        <ProtoSection
+          title="待分配需求"
+          meta={`${demands.length} 条`}
+          lead="未分配的需求就是「谁都能领、谁也没准备」的料。每条都要落到一个供应商报价上。"
         >
-          {submitting ? '提交中…' : '提交分配'}
-        </button>
-      </section>
+          {demands.length === 0 && !loading ? <p>暂无待分配需求</p> : null}
+          <ul className="demand-list">
+            {demands.map((d) => (
+              <li key={d.demandId}>
+                <label>
+                  <input
+                    type="radio"
+                    name="demand"
+                    value={d.demandId}
+                    checked={selectedDemandId === d.demandId}
+                    onChange={() => setSelectedDemandId(d.demandId)}
+                  />
+                  {d.demandNo} / {d.materialName} / {d.quantity} {d.unit} / 需求日 {d.requiredDate}
+                </label>
+              </li>
+            ))}
+          </ul>
+        </ProtoSection>
+
+        <ProtoSection
+          title="供应商报价"
+          meta={`${quotations.length} 家`}
+          lead="同一物料多家报价时，先对齐口径再看价格：同币种、同税基、同计价单位、同数量档，四个都不一样时，便宜的可能是规格不同。"
+        >
+          {selectedDemandId && quotations.length === 0 ? <p>该需求暂无可用报价</p> : null}
+          <ul className="quotation-list">
+            {quotations.map((q) => (
+              <li key={q.quotationId}>
+                <label>
+                  <input
+                    type="radio"
+                    name="quotation"
+                    value={q.quotationId}
+                    checked={selectedQuotationId === q.quotationId}
+                    onChange={() => setSelectedQuotationId(q.quotationId)}
+                  />
+                  {q.supplierName} / 单价 {q.unitPrice} / 可供 {q.availableQuantity}
+                </label>
+              </li>
+            ))}
+          </ul>
+        </ProtoSection>
+
+        <ProtoSection title="分配" bleed={false} meta="必填">
+          <label>
+            分配数量：
+            <input
+              type="number"
+              min={1}
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              data-testid="quantity-input"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => void handleSubmit()}
+            disabled={submitting}
+            data-testid="submit-allocation"
+          >
+            {submitting ? '提交中…' : '提交分配'}
+          </button>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>每吨料都要有出处。</strong> 一笔采购可以补多个需求，但反过来一条需求必须落到具体供应商报价上。不分配，到货后就成了「谁都能领」的公共料，齐套永远差一口。
+          </p>
+          <p>
+            <strong>可供量是承诺上限。</strong> 分配数量不能超供应商的可供量——超了那张报价就成了空头承诺，到货时还是短收。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

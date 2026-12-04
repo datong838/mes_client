@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.purchaseRevision — 查看采购价格调整
  * 模块 TNET / 域 page
@@ -229,44 +231,86 @@ export function PurchaseRevisionPage(props: PurchaseRevisionPageProps): React.Re
 
   return (
     <div className="purchase-revision-page" data-testid="purchase-revision-page">
-      <header className="purchase-revision-page__header">
-        <h1>查看采购价格调整</h1>
-      </header>
-
-      <section className="purchase-revision-page__filters">
-        <input
-          aria-label="关键字"
-          placeholder="采购单号 / 物料编码"
-          value={keyword}
-          onChange={(e) => {
-            setKeyword(e.target.value);
-            setPage(1);
-          }}
-        />
-        <select
-          aria-label="状态"
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as PurchaseRevisionStatus | '');
-            setPage(1);
-          }}
-        >
-          <option value="">全部状态</option>
-          <option value="PENDING">待审批</option>
-          <option value="APPROVED">已通过</option>
-          <option value="REJECTED">已驳回</option>
-        </select>
-        <button type="button" onClick={() => void load()} disabled={loading}>
-          {loading ? '查询中…' : '查询'}
-        </button>
-      </section>
-
-      {error ? (
-        <div className="purchase-revision-page__error" role="alert">
-          {error}
+      <ProtoPage
+        eyebrow="PUR-04 / 采购价格调整"
+        title="查看采购价格调整"
+        hint={
+          <>
+            供应商来价变动逐笔留痕：原价、调整价、差额、原因、审批状态。
+            <strong>批准 v2 不等于采购行自动改价</strong>——既有采购单与已收货都不重算，要改得单独下发。
+          </>
+        }
+        tabs={[
+          { label: '采购需求分配', path: '/page/purchase-demand-allocation' },
+          { label: '采购价格调整（本步骤）', path: '/page/purchase-revision', current: true },
+          { label: '采购到货差异', path: '/page/purchase-arrival-difference-workspace' },
+          { label: '应付款导入', path: '/page/payable-import' },
+        ]}
+        steps={[
+          { title: '提需求', owner: '需求岗' },
+          { title: '比价定标', owner: '采购', state: 'current' },
+          { title: '签发下单', owner: '采购主管' },
+          { title: '到货验收', owner: '收货岗' },
+          { title: '结算付款', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '调整记录', value: `${data?.total ?? 0} 条` },
+              {
+                label: '待审批',
+                value: `${(data?.items ?? []).filter((i) => i.status === 'PENDING').length} 条`,
+                tone: 'amber',
+              },
+              {
+                label: '已通过',
+                value: `${(data?.items ?? []).filter((i) => i.status === 'APPROVED').length} 条`,
+                tone: 'green',
+              },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
+          <input
+            aria-label="关键字"
+            placeholder="采购单号 / 物料编码"
+            value={keyword}
+            onChange={(e) => {
+              setKeyword(e.target.value);
+              setPage(1);
+            }}
+          />
+          <select
+            aria-label="状态"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value as PurchaseRevisionStatus | '');
+              setPage(1);
+            }}
+          >
+            <option value="">全部状态</option>
+            <option value="PENDING">待审批</option>
+            <option value="APPROVED">已通过</option>
+            <option value="REJECTED">已驳回</option>
+          </select>
+          <button type="button" onClick={() => void load()} disabled={loading}>
+            {loading ? '查询中…' : '查询'}
+          </button>
         </div>
-      ) : null}
 
+        {error ? (
+          <div className="notice" role="alert">
+            <span>{error}</span>
+          </div>
+        ) : null}
+
+        <ProtoSection
+          title="价格调整记录"
+          meta={`共 ${data?.total ?? 0} 条`}
+          lead="点一行看「调整原因」。比价要同口径：同币种、同税基、同计价单位、同数量档——四个都不一样时，差额只是数字差，不是真便宜。"
+        >
+          <div className="table-scroll">
       <table className="purchase-revision-page__table">
         <thead>
           <tr>
@@ -287,7 +331,6 @@ export function PurchaseRevisionPage(props: PurchaseRevisionPageProps): React.Re
                 key={item.id}
                 data-testid={`revision-row-${item.id}`}
                 onClick={() => setSelected(item)}
-                style={{ cursor: 'pointer' }}
               >
                 <td>{item.purchaseOrderNo}</td>
                 <td>{item.supplierName}</td>
@@ -308,6 +351,7 @@ export function PurchaseRevisionPage(props: PurchaseRevisionPageProps): React.Re
           )}
         </tbody>
       </table>
+          </div>
 
       <footer className="purchase-revision-page__pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}>
@@ -324,10 +368,20 @@ export function PurchaseRevisionPage(props: PurchaseRevisionPageProps): React.Re
           下一页
         </button>
       </footer>
+        </ProtoSection>
 
       {selected ? (
-        <aside className="purchase-revision-page__detail" data-testid="revision-detail">
-          <h2>调整明细</h2>
+        <ProtoSection
+          title={`调整明细 · ${selected.purchaseOrderNo}`}
+          meta={STATUS_LABEL[selected.status] ?? selected.status}
+          bleed={false}
+          aside={
+            <button type="button" onClick={() => setSelected(null)}>
+              关闭
+            </button>
+          }
+        >
+          <div data-testid="revision-detail">
           <dl>
             <dt>采购单号</dt>
             <dd>{selected.purchaseOrderNo}</dd>
@@ -348,11 +402,19 @@ export function PurchaseRevisionPage(props: PurchaseRevisionPageProps): React.Re
             <dt>状态</dt>
             <dd>{STATUS_LABEL[selected.status] ?? selected.status}</dd>
           </dl>
-          <button type="button" onClick={() => setSelected(null)}>
-            关闭
-          </button>
-        </aside>
+          </div>
+        </ProtoSection>
       ) : null}
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>批准 v2 不等于采购行自动改价。</strong> 价格调整记录是「供应商来价变了」的事实登记；既有采购单、已收货的金额都不重算。要让新价生效，得单独下发到采购行。
+          </p>
+          <p>
+            <strong>差额本身不能判断好坏。</strong> 先确认两版是同币种、同税基、同计价单位、同数量档，再看差额——口径不同的两个价放一起比，是自己骗自己。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
