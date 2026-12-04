@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 export interface ProductionRemainderRow {
   productionOrderNo: string;
@@ -183,18 +184,6 @@ const STATUS_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
   { value: 'CLOSED', label: '已关闭' },
 ];
 
-const styles = {
-  container: { padding: 16, fontFamily: 'system-ui, sans-serif' } as React.CSSProperties,
-  toolbar: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 } as React.CSSProperties,
-  input: { padding: '4px 8px', border: '1px solid #ccc', borderRadius: 4 } as React.CSSProperties,
-  button: { padding: '4px 12px', cursor: 'pointer' } as React.CSSProperties,
-  table: { width: '100%', borderCollapse: 'collapse' as const },
-  th: { border: '1px solid #ddd', padding: 6, background: '#fafafa', textAlign: 'left' as const },
-  td: { border: '1px solid #ddd', padding: 6 },
-  error: { color: '#c0392b', marginBottom: 8 } as React.CSSProperties,
-  pager: { display: 'flex', gap: 8, alignItems: 'center', marginTop: 12 } as React.CSSProperties,
-};
-
 export function ProductionRemainderPageView(props: ProductionRemainderProps): JSX.Element {
   const { apiClient, initialQuery } = props;
 
@@ -266,11 +255,52 @@ export function ProductionRemainderPageView(props: ProductionRemainderProps): JS
   }, [totalPages]);
 
   return (
-    <div style={styles.container} data-testid="production-remainder-page">
-      <h2>生产单余量</h2>
-      <div style={styles.toolbar}>
+    <div data-testid="production-remainder-page">
+      <ProtoPage
+        eyebrow="PROD-07 / 生产单余量"
+        title="生产单余量"
+        hint={
+          <>
+            按生产单看计划量、完工量与剩余量。余量是「计划里有、实际还没发生」的部分——
+            关余量只关没发生的，已发生的报废不能当没发生。
+          </>
+        }
+        tabs={[
+          { label: '生产单余量（本步骤）', path: '/page/production-remainder', current: true },
+          { label: '生产产出汇总', path: '/production/output-summary' },
+          { label: '作业令汇总', path: '/page/work-order-summary' },
+          { label: '备料缺口', path: '/production/shortage-review' },
+        ]}
+        stepLabel={{ title: '生产链', note: '排程 → 执行 → 报工 → 余量处置 → 重排' }}
+        steps={[
+          { title: '排程开工', owner: '计划 / 车间', state: 'done' },
+          { title: '现场执行', owner: '车间', state: 'done' },
+          { title: '余量处置', owner: '计划', state: 'current' },
+          { title: '重排', owner: '计划' },
+          { title: '交付', owner: '发运' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '生产单', value: `${data.total} 条` },
+              {
+                label: '本页有剩余',
+                value: `${data.rows.filter((r) => Number(r.remainderQty ?? 0) > 0).length} 条`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="余量清单"
+        meta={`共 ${data.total} 条`}
+        lead="剩余量 = 计划量 − 已完工量。原关闭额度与本次想关的是两个数，不能混成一句「关掉剩下的」；先关清楚，再重排。"
+      >
+      <div className="toolbar">
+        <label htmlFor="prd-kw">搜索</label>
         <input
-          style={styles.input}
+          id="prd-kw"
           type="text"
           placeholder="生产单号 / 产品编码 / 产品名称"
           value={keyword}
@@ -278,7 +308,7 @@ export function ProductionRemainderPageView(props: ProductionRemainderProps): JS
           data-testid="keyword-input"
         />
         <select
-          style={styles.input}
+          aria-label="状态"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
           data-testid="status-select"
@@ -289,64 +319,65 @@ export function ProductionRemainderPageView(props: ProductionRemainderProps): JS
             </option>
           ))}
         </select>
-        <button style={styles.button} type="button" onClick={handleSearch} data-testid="search-button">
+        <button type="button" onClick={handleSearch} data-testid="search-button">
           查询
         </button>
-        <button style={styles.button} type="button" onClick={() => void load()} data-testid="refresh-button">
+        <button type="button" onClick={() => void load()} data-testid="refresh-button">
           刷新
         </button>
       </div>
 
       {state === 'error' ? (
-        <div style={styles.error} data-testid="error-message">
-          {errorMessage}
+        <div className="notice" data-testid="error-message">
+          <span>{errorMessage}</span>
         </div>
       ) : null}
 
       {state === 'loading' ? <div data-testid="loading">加载中…</div> : null}
 
-      <table style={styles.table} data-testid="remainder-table">
+      <div className="table-scroll">
+      <table data-testid="remainder-table">
         <thead>
           <tr>
-            <th style={styles.th}>生产单号</th>
-            <th style={styles.th}>产品编码</th>
-            <th style={styles.th}>产品名称</th>
-            <th style={styles.th}>计划数量</th>
-            <th style={styles.th}>已完工数量</th>
-            <th style={styles.th}>剩余数量</th>
-            <th style={styles.th}>单位</th>
-            <th style={styles.th}>状态</th>
-            <th style={styles.th}>更新时间</th>
+            <th>生产单号</th>
+            <th>产品编码</th>
+            <th>产品名称</th>
+            <th className="number">计划数量</th>
+            <th className="number">已完工数量</th>
+            <th className="number">剩余数量</th>
+            <th>单位</th>
+            <th>状态</th>
+            <th>更新时间</th>
           </tr>
         </thead>
         <tbody>
           {data.rows.length === 0 && state !== 'loading' ? (
             <tr>
-              <td style={styles.td} colSpan={9} data-testid="empty-row">
+              <td colSpan={9} data-testid="empty-row">
                 暂无数据
               </td>
             </tr>
           ) : (
             data.rows.map((row) => (
               <tr key={row.productionOrderNo} data-testid="remainder-row">
-                <td style={styles.td}>{row.productionOrderNo}</td>
-                <td style={styles.td}>{row.productCode}</td>
-                <td style={styles.td}>{row.productName}</td>
-                <td style={styles.td}>{row.plannedQty}</td>
-                <td style={styles.td}>{row.finishedQty}</td>
-                <td style={styles.td}>{row.remainderQty}</td>
-                <td style={styles.td}>{row.unit}</td>
-                <td style={styles.td}>{row.status}</td>
-                <td style={styles.td}>{row.updatedAt}</td>
+                <td>{row.productionOrderNo}</td>
+                <td>{row.productCode}</td>
+                <td>{row.productName}</td>
+                <td className="number">{row.plannedQty}</td>
+                <td className="number">{row.finishedQty}</td>
+                <td className="number">{row.remainderQty}</td>
+                <td>{row.unit}</td>
+                <td>{row.status}</td>
+                <td>{row.updatedAt}</td>
               </tr>
             ))
           )}
         </tbody>
       </table>
+      </div>
 
-      <div style={styles.pager}>
+      <div className="pager" role="group" aria-label="余量分页">
         <button
-          style={styles.button}
           type="button"
           onClick={handlePrev}
           disabled={page <= 1}
@@ -358,7 +389,6 @@ export function ProductionRemainderPageView(props: ProductionRemainderProps): JS
           第 {page} / {totalPages} 页，共 {data.total} 条
         </span>
         <button
-          style={styles.button}
           type="button"
           onClick={handleNext}
           disabled={page >= totalPages}
@@ -367,6 +397,17 @@ export function ProductionRemainderPageView(props: ProductionRemainderProps): JS
           下一页
         </button>
       </div>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>两个数不能混。</strong> 「原关闭了多少」和「这次想关多少」是两个数。混成一句「把剩下的关掉」，就会出现重复关或关不干净。
+        </p>
+        <p>
+          <strong>报废不算余量。</strong> 报废是已经发生的事实，不能当没发生关掉。余量只关「计划里有、实际没发生」的那部分。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

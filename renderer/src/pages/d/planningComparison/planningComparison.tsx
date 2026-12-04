@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.planningComparison
@@ -248,14 +249,39 @@ export function PlanningComparisonPage(props: PlanningComparisonPageProps): JSX.
   }, []);
 
   return (
-    <div className="planning-comparison-page" data-testid="planning-comparison-page">
-      <header className="planning-comparison-page__header">
-        <h1>生产排程方案比较</h1>
-        <p className="planning-comparison-page__subtitle">
-          对比多个排程方案的关键指标，辅助生产计划决策。
-        </p>
-      </header>
-
+    <div data-testid="planning-comparison-page">
+      <ProtoPage
+        eyebrow="PROD-02 / 生产排程方案比较"
+        title="生产排程方案比较"
+        hint={
+          <>
+            对比多个排程方案的关键指标，辅助生产计划决策。
+            方案比较的价值在「差多少」——哪个方案多占几小时、少换几次模，比看绝对值有用。
+          </>
+        }
+        tabs={[
+          { label: '方案比较（本步骤）', path: '/page/planning-comparison', current: true },
+          { label: '排程候选方案', path: '/page/schedule-review' },
+          { label: '设备日程与负荷', path: '/page/resource-load' },
+          { label: '生产日历', path: '/planning/calendar' },
+        ]}
+        stepLabel={{ title: '计划链', note: '排程 → 方案比较 → 冻结 → 发布 → 执行' }}
+        steps={[
+          { title: '生成方案', owner: '计划', state: 'done' },
+          { title: '方案比较', owner: '计划', state: 'current' },
+          { title: '冻结方案', owner: '计划' },
+          { title: '独立批准', owner: '主管' },
+          { title: '发布执行', owner: '车间' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '方案', value: `${plans.length} 个` },
+              { label: '比较指标', value: `${METRIC_ROWS.length} 项` },
+            ]}
+          />
+        }
+      >
       {state.status === 'loading' && (
         <div className="planning-comparison-page__loading" data-testid="loading">
           正在加载比较数据…
@@ -263,18 +289,28 @@ export function PlanningComparisonPage(props: PlanningComparisonPageProps): JSX.
       )}
 
       {state.status === 'error' && (
-        <div className="planning-comparison-page__error" role="alert" data-testid="error">
-          [{state.error.code}] {state.error.message}
+        <div className="notice" role="alert" data-testid="error">
+          <span>
+            [{state.error.code}] {state.error.message}
+          </span>
         </div>
       )}
 
       {state.status === 'success' && plans.length === 0 && (
-        <div className="planning-comparison-page__empty" data-testid="empty">
-          暂无可比较的排程方案。
-        </div>
+        <ProtoSection title="方案比较" meta="0 个方案" bleed={false} lead="选择方案后在同一张表里并排比较各指标，最优值标 ★。">
+          <div className="planning-comparison-page__empty" data-testid="empty">
+            暂无可比较的排程方案。老库没有独立的「排程方案」表，方案来自排程试算结果；当前没有可选方案，就不摆一张空指标表充数。
+          </div>
+        </ProtoSection>
       )}
 
       {plans.length > 0 && (
+        <ProtoSection
+          title="方案比较"
+          meta={`${plans.length} 个方案`}
+          lead="横向比指标、纵向比方案，最优值标 ★。冻结与批准是两步——冻住了不等于批准了。"
+        >
+        <div className="table-scroll">
         <table className="planning-comparison-page__table" data-testid="comparison-table">
           <thead>
             <tr>
@@ -314,7 +350,19 @@ export function PlanningComparisonPage(props: PlanningComparisonPageProps): JSX.
             ))}
           </tbody>
         </table>
+        </div>
+        </ProtoSection>
       )}
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>比较看差异，不看绝对值。</strong> 方案 A 比 B 多 8 小时、少一次换模——这种对比才是排程最值钱的地方。只看单个方案的总工时，看不出该选哪个。
+        </p>
+        <p>
+          <strong>冻结 ≠ 批准。</strong> 冻结只是「这个方案可以拿去批」，把资源时段占住；独立批准是另一道。三步混在一起，就会「计划改了但没人知道」。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

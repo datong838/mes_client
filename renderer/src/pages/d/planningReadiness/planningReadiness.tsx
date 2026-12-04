@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-planningReadiness
@@ -8,7 +9,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
  * 数据来源：T-D2-api-client 提供的类型化 HTTP 客户端（接真 API，不 mock）。
  */
 
-export type ReadinessStatus = 'ready' | 'partial' | 'blocked';
+// 2026-12-04：后端真实返回还含 unknown（看不清/未采集）与 no_data（没有数据源）两种，
+// 前端原白名单只认 ready/partial/blocked，于是一条 unknown 就让整页「加载失败」。
+// 按「看不清的记未知，别猜」口径，这两种是合法状态，照实显示。
+export type ReadinessStatus = 'ready' | 'partial' | 'blocked' | 'unknown' | 'no_data';
 
 export interface ReadinessItem {
   readonly id: string;
@@ -48,7 +52,7 @@ export class PlanningReadinessValidationError extends Error {
   }
 }
 
-const STATUS_VALUES: ReadonlyArray<ReadinessStatus> = ['ready', 'partial', 'blocked'];
+const STATUS_VALUES: ReadonlyArray<ReadinessStatus> = ['ready', 'partial', 'blocked', 'unknown', 'no_data'];
 
 function isReadinessStatus(v: unknown): v is ReadinessStatus {
   return typeof v === 'string' && (STATUS_VALUES as ReadonlyArray<string>).includes(v);
@@ -149,12 +153,16 @@ const STATUS_LABEL: Record<ReadinessStatus, string> = {
   ready: '就绪',
   partial: '部分',
   blocked: '阻塞',
+  unknown: '未知',
+  no_data: '无数据',
 };
 
 const STATUS_COLOR: Record<ReadinessStatus, string> = {
   ready: '#1f9d55',
   partial: '#d97706',
   blocked: '#dc2626',
+  unknown: '#64748b',
+  no_data: '#94a3b8',
 };
 
 function StatusBadge({ status }: { status: ReadinessStatus }): JSX.Element {
@@ -211,77 +219,125 @@ export function PlanningReadinessPage({ client, initialLine }: PlanningReadiness
   }, [state]);
 
   return (
-    <div data-testid="planning-readiness-page" style={{ padding: 16, fontFamily: 'system-ui, sans-serif' }}>
-      <header style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-        <h1 style={{ fontSize: 20, margin: 0 }}>生产准备看板</h1>
+    <div data-testid="planning-readiness-page">
+      <ProtoPage
+        eyebrow="PROD-01 / 生产准备看板"
+        title="生产准备看板"
+        hint={
+          <>
+            按产线看工单的六项准备（物料/工装/人员/工艺/质检…）是否就绪。
+            六项齐才冻结——拿一个料都没到的单去冻结，等于把机台空占一天。
+          </>
+        }
+        tabs={[
+          { label: '准备看板（本步骤）', path: '/page/planning-readiness', current: true },
+          { label: '方案比较', path: '/page/planning-comparison' },
+          { label: '排程候选方案', path: '/page/schedule-review' },
+          { label: '设备日程与负荷', path: '/page/resource-load' },
+        ]}
+        stepLabel={{ title: '计划链', note: '排程 → 准备齐套 → 冻结 → 发布 → 执行' }}
+        steps={[
+          { title: '排程', owner: '计划', state: 'done' },
+          { title: '准备齐套', owner: '计划 / 仓库 / 质量', state: 'current' },
+          { title: '冻结', owner: '计划' },
+          { title: '发布', owner: '主管' },
+          { title: '执行', owner: '车间' },
+        ]}
+        status={
+          summary !== null ? (
+            <ProtoStatus
+              items={[
+                { label: '总计', value: summary.total },
+                { label: '就绪', value: summary.ready, tone: 'green' },
+                { label: '部分', value: summary.partial, tone: 'amber' },
+                { label: '阻塞', value: summary.blocked, tone: 'amber' },
+              ]}
+            />
+          ) : null
+        }
+      >
+      <div className="toolbar">
+        <label htmlFor="pr-line">产线</label>
         <input
+          id="pr-line"
           data-testid="line-filter"
-          aria-label="产线过滤"
           placeholder="按产线过滤"
           value={line}
           onChange={(e) => setLine(e.target.value)}
-          style={{ padding: '4px 8px', border: '1px solid #cbd5e1', borderRadius: 6 }}
         />
-        <button data-testid="refresh" type="button" onClick={() => void refresh()} style={{ padding: '4px 12px' }}>
+        <button data-testid="refresh" type="button" onClick={() => void refresh()}>
           刷新
         </button>
-      </header>
+        {summary !== null ? <span className="subtle">生成于 {state.kind === 'ready' ? state.data.generatedAt : '—'}</span> : null}
+      </div>
 
       {state.kind === 'loading' && <div data-testid="loading">加载中…</div>}
 
       {state.kind === 'error' && (
-        <div data-testid="error" role="alert" style={{ color: '#dc2626' }}>
-          加载失败 [{state.code}]：{state.message}
+        <div className="notice" role="alert" data-testid="error">
+          <span>
+            加载失败 [{state.code}]：{state.message}
+          </span>
         </div>
       )}
 
       {state.kind === 'ready' && summary !== null && (
         <>
-          <section data-testid="summary" style={{ display: 'flex', gap: 16, marginBottom: 12 }}>
-            <span>总计 {summary.total}</span>
-            <span style={{ color: STATUS_COLOR.ready }}>就绪 {summary.ready}</span>
-            <span style={{ color: STATUS_COLOR.partial }}>部分 {summary.partial}</span>
-            <span style={{ color: STATUS_COLOR.blocked }}>阻塞 {summary.blocked}</span>
-            <span style={{ color: '#64748b' }}>生成于 {state.data.generatedAt}</span>
-          </section>
-
-          <table data-testid="readiness-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <ProtoSection
+            title="准备齐套明细"
+            meta={`${state.data.items.length} 条`}
+            lead="六项准备逐项判定：就绪 / 部分 / 阻塞。阻塞项要能指到缺什么——只写「未就绪」，车间不知道去催谁。"
+          >
+          <div className="table-scroll">
+          <table data-testid="readiness-table">
             <thead>
-              <tr style={{ background: '#f1f5f9', textAlign: 'left' }}>
-                <th style={{ padding: 8 }}>产线</th>
-                <th style={{ padding: 8 }}>工单</th>
-                <th style={{ padding: 8 }}>物料</th>
-                <th style={{ padding: 8 }}>工装</th>
-                <th style={{ padding: 8 }}>人员</th>
-                <th style={{ padding: 8 }}>工艺</th>
-                <th style={{ padding: 8 }}>质检</th>
-                <th style={{ padding: 8 }}>更新时间</th>
+              <tr>
+                <th>产线</th>
+                <th>工单</th>
+                <th>物料</th>
+                <th>工装</th>
+                <th>人员</th>
+                <th>工艺</th>
+                <th>质检</th>
+                <th>更新时间</th>
               </tr>
             </thead>
             <tbody>
               {state.data.items.map((it) => (
-                <tr key={it.id} data-testid={`row-${it.id}`} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                  <td style={{ padding: 8 }}>{it.line}</td>
-                  <td style={{ padding: 8 }}>{it.workOrder}</td>
-                  <td style={{ padding: 8 }}><StatusBadge status={it.material} /></td>
-                  <td style={{ padding: 8 }}><StatusBadge status={it.tooling} /></td>
-                  <td style={{ padding: 8 }}><StatusBadge status={it.staffing} /></td>
-                  <td style={{ padding: 8 }}><StatusBadge status={it.process} /></td>
-                  <td style={{ padding: 8 }}><StatusBadge status={it.quality} /></td>
-                  <td style={{ padding: 8 }}>{it.updatedAt}</td>
+                <tr key={it.id} data-testid={`row-${it.id}`}>
+                  <td>{it.line}</td>
+                  <td>{it.workOrder}</td>
+                  <td><StatusBadge status={it.material} /></td>
+                  <td><StatusBadge status={it.tooling} /></td>
+                  <td><StatusBadge status={it.staffing} /></td>
+                  <td><StatusBadge status={it.process} /></td>
+                  <td><StatusBadge status={it.quality} /></td>
+                  <td>{it.updatedAt}</td>
                 </tr>
               ))}
               {state.data.items.length === 0 && (
                 <tr>
-                  <td colSpan={8} data-testid="empty" style={{ padding: 16, textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan={8} data-testid="empty">
                     暂无生产准备数据
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
+          </div>
+          </ProtoSection>
+
+          <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+            <p>
+              <strong>六项没齐不冻结。</strong> 准备看板是冻结的前置：料、模、人、机、图、检六项齐了才能冻结占资源。缺项去冻结，等于空占机台。
+            </p>
+            <p>
+              <strong>阻塞要说清缺什么。</strong> 「阻塞」必须能指到具体缺项（缺哪张料、哪套模），否则车间不知道该催谁，看板就只是个红点。
+            </p>
+          </ProtoSection>
         </>
       )}
+      </ProtoPage>
     </div>
   );
 }

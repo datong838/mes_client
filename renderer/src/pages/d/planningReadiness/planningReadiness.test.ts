@@ -86,7 +86,9 @@ describe('planningReadiness', () => {
     expect(() => validateResponse({ items: 'nope', generatedAt: 'x' })).toThrow(
       PlanningReadinessValidationError,
     );
-    expect(() => validateResponse({ items: [makeItem('1', { material: 'unknown' as unknown as ReadinessItem['material'] })], generatedAt: 'x' })).toThrow(
+    // 2026-12-04：unknown / no_data 已是后端真实合法状态（见 ReadinessStatus 注释），
+    // 这里改用真正非法的取值验证校验仍然生效。
+    expect(() => validateResponse({ items: [makeItem('1', { material: 'bogus' as unknown as ReadinessItem['material'] })], generatedAt: 'x' })).toThrow(
       PlanningReadinessValidationError,
     );
   });

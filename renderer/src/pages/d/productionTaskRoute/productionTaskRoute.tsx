@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-productionTaskRoute
@@ -309,47 +310,87 @@ export function ProductionTaskRoute(props: ProductionTaskRouteProps): JSX.Elemen
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
 
   return (
-    <div className="production-task-route" data-testid="production-task-route">
-      <header className="ptr-header">
-        <h2>生产任务与现场报工</h2>
-      </header>
+    <div data-testid="production-task-route">
+      <ProtoPage
+        eyebrow="PROD-04 / 生产任务与现场报工"
+        title="生产任务与现场报工"
+        hint={
+          <>
+            按任务看计划数、已报数与状态，选中一条即可现场报工。
+            报工记的是「实际发生」：产出、耗用、工时；不是「打算做多少」。
+          </>
+        }
+        tabs={[
+          { label: '任务与报工（本步骤）', path: '/page/production-task-route', current: true },
+          { label: '生产需求派工', path: '/production/demand-allocation' },
+          { label: '作业令汇总', path: '/page/work-order-summary' },
+          { label: '班组产出与工时', path: '/more/shift-task-progress' },
+        ]}
+        stepLabel={{ title: '生产链', note: '派工 → 现场执行 → 报工 → 汇总 → 交付' }}
+        steps={[
+          { title: '派工', owner: '计划', state: 'done' },
+          { title: '现场执行', owner: '车间', state: 'current' },
+          { title: '报工登记', owner: '操作工', state: 'current' },
+          { title: '汇总', owner: '车间 / 财务' },
+          { title: '交付', owner: '发运' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '任务', value: `${result.total} 条` },
+              {
+                label: '进行中',
+                value: `${result.items.filter((t) => t.status === 'IN_PROGRESS').length} 条`,
+                tone: 'blue',
+              },
+              { label: '已选', value: selected ? selected.taskNo : '未选择' },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="生产任务"
+        meta={`共 ${result.total} 条`}
+        lead="计划数 vs 已报数说明这一单做到哪。选中一条在下方报工——报工后产出归到该任务，不是归到整条产线。"
+      >
+      <div className="ptr-filters">
 
-      <section className="ptr-filters">
-        <input
-          aria-label="关键字"
-          placeholder="任务号 / 产品编码"
-          value={keyword}
-          onChange={(e) => {
-            setKeyword(e.target.value);
-            setPageNo(1);
-          }}
-        />
-        <select
-          aria-label="状态"
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as ProductionTaskStatus | 'ALL');
-            setPageNo(1);
-          }}
-        >
-          <option value="ALL">全部</option>
-          <option value="PENDING">待开工</option>
-          <option value="IN_PROGRESS">进行中</option>
-          <option value="REPORTED">已报工</option>
-          <option value="CLOSED">已关闭</option>
-        </select>
-        <button type="button" onClick={() => void load()} disabled={loading}>
-          {loading ? '加载中…' : '查询'}
-        </button>
-      </section>
+      <input
+        aria-label="关键字"
+        placeholder="任务号 / 产品编码"
+        value={keyword}
+        onChange={(e) => {
+          setKeyword(e.target.value);
+          setPageNo(1);
+        }}
+      />
+      <select
+        aria-label="状态"
+        value={status}
+        onChange={(e) => {
+          setStatus(e.target.value as ProductionTaskStatus | 'ALL');
+          setPageNo(1);
+        }}
+      >
+        <option value="ALL">全部</option>
+        <option value="PENDING">待开工</option>
+        <option value="IN_PROGRESS">进行中</option>
+        <option value="REPORTED">已报工</option>
+        <option value="CLOSED">已关闭</option>
+      </select>
+      <button type="button" onClick={() => void load()} disabled={loading}>
+        {loading ? '加载中…' : '查询'}
+      </button>
+      </div>
 
       {error ? (
-        <div className="ptr-error" role="alert">
-          {error}
+        <div className="notice" role="alert">
+          <span>{error}</span>
         </div>
       ) : null}
-      {message ? <div className="ptr-message">{message}</div> : null}
+      {message ? <div className="notice positive">{message}</div> : null}
 
+      <div className="table-scroll">
       <table className="ptr-table">
         <thead>
           <tr>
@@ -390,6 +431,7 @@ export function ProductionTaskRoute(props: ProductionTaskRouteProps): JSX.Elemen
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="ptr-pager">
         <button type="button" disabled={pageNo <= 1} onClick={() => setPageNo((p) => Math.max(1, p - 1))}>
@@ -402,10 +444,15 @@ export function ProductionTaskRoute(props: ProductionTaskRouteProps): JSX.Elemen
           下一页
         </button>
       </footer>
+      </ProtoSection>
 
       {selected ? (
-        <section className="ptr-report" data-testid="ptr-report-panel">
-          <h3>现场报工：{selected.taskNo}</h3>
+        <ProtoSection
+          title={`现场报工：${selected.taskNo}`}
+          bleed={false}
+          lead="报工三组数（产出/耗用/工时）里这里先记产出。报工不是终点是交接点——报完还要质量判定与库存接收。"
+        >
+          <div className="ptr-report" data-testid="ptr-report-panel">
           <label>
             报工数量
             <input aria-label="报工数量" value={reportQty} onChange={(e) => setReportQty(e.target.value)} />
@@ -420,8 +467,19 @@ export function ProductionTaskRoute(props: ProductionTaskRouteProps): JSX.Elemen
           <button type="button" onClick={() => setSelected(null)}>
             取消
           </button>
-        </section>
+          </div>
+        </ProtoSection>
       ) : null}
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>报工记实际发生，不记计划。</strong> 计划数只作对照；报工写的是「真做了多少」。两者差多少，就是余量页要处理的。
+        </p>
+        <p>
+          <strong>报工不是终点。</strong> 报完还要过质量判定（合不合格）与库存接收（算不算入库）。报工只是把事实登记下来，接力棒传给下一道。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
