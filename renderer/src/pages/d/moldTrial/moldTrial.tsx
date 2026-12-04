@@ -82,11 +82,22 @@ export async function fetchMoldTrialPage(
   return res;
 }
 
-const RESULT_LABEL: Record<MoldTrialRecord['result'], string> = {
+/**
+ * 2026-12-05：真实接口结果里有 `UNKNOWN`（老库状态码未映射，如 statusRaw='08'），
+ * 不在 PASS/FAIL/PENDING 三值内 → 原来直接显示裸码 "UNKNOWN"。
+ * 放开成字符串键并映射为「未判定」，其余未知值原样显示（不臆造）。
+ */
+const RESULT_LABEL: Record<string, string> = {
   PASS: '合格',
   FAIL: '不合格',
   PENDING: '待判定',
+  UNKNOWN: '未判定',
 };
+
+function resultText(v: unknown): string {
+  const key = String(v ?? '');
+  return RESULT_LABEL[key] ?? (key || '来源缺失');
+}
 
 export const MoldTrialPage: React.FC<MoldTrialPageProps> = ({ apiClient }) => {
   const [moldCode, setMoldCode] = useState('');
@@ -228,9 +239,9 @@ export const MoldTrialPage: React.FC<MoldTrialPageProps> = ({ apiClient }) => {
               <td>{row.moldCode}</td>
               <td>{row.moldName}</td>
               <td>{row.trialDate}</td>
-              <td>{row.machineNo}</td>
+              <td>{row.machineNo || '来源缺失'}</td>
               <td>{row.operator}</td>
-              <td>{RESULT_LABEL[row.result] ?? row.result}</td>
+              <td>{resultText(row.result)}</td>
               <td>{row.remark}</td>
             </tr>
           ))}
