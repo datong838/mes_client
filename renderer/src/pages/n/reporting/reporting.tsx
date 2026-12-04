@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * T-N-reporting — 生产报工页面 (模块 TNET / 域 page)
  *
@@ -375,13 +377,38 @@ export function ReportingPage({ apiClient }: ReportingPageProps): React.ReactEle
 
   return (
     <div className="tnet-reporting-page" data-testid="tnet-reporting-page">
-      <header className="tnet-reporting-header">
-        <h1>生产报工</h1>
-        <span className="tnet-reporting-total" data-testid="reporting-total">
-          共 {total} 条
-        </span>
-      </header>
-
+      <ProtoPage
+        eyebrow="PROD-13 / 生产报工"
+        title="生产报工"
+        hint={
+          <>
+            按日期把当日完工明细汇总成一个产出批次（服务端按 produceFinishDetails 的 finishDate 聚合计件与重量）。
+            <strong>汇总不等于报工</strong>——班组报的数量与这里汇总的应能对上，对不上说明有漏报。
+          </>
+        }
+        tabs={[
+          { label: '生产报工（本步骤）', path: '/page/reporting', current: true },
+          { label: '本班工序卡', path: '/page/shop-floor' },
+          { label: '班组产出与工时', path: '/more/shift-task-progress' },
+          { label: '生产日报记录', path: '/production/output-history' },
+        ]}
+        steps={[
+          { title: '开工前核对', owner: '班组长' },
+          { title: '领料备产', owner: '班组' },
+          { title: '按卡生产', owner: '操作工' },
+          { title: '报工交接', owner: '班组长', state: 'current' },
+          { title: '产出汇总', owner: '车间' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '产出批次', value: `${total} 条` },
+              { label: '本页显示', value: `${items.length} 行` },
+            ]}
+          />
+        }
+      >
+        <ProtoSection title="生成产出批次" bleed={false} meta="按日期汇总">
       <form className="tnet-reporting-form" onSubmit={(e) => void onSubmit(e)}>
         <label>
           产出日期
@@ -401,11 +428,18 @@ export function ReportingPage({ apiClient }: ReportingPageProps): React.ReactEle
       </form>
 
       {error ? (
-        <div className="tnet-reporting-error" role="alert" data-testid="reporting-error">
-          {error}
+        <div className="notice" role="alert" data-testid="reporting-error">
+          <span>{error}</span>
         </div>
       ) : null}
+        </ProtoSection>
 
+        <ProtoSection
+          title="产出批次清单"
+          meta={`共 ${total} 条`}
+          lead="产量、支数、报工条数、参与人数四个数一起看。产量高但参与人数异常少，往往是几个人的报工合并到了别人的卡上。"
+        >
+          <div className="table-scroll">
       {loading ? (
         <div data-testid="reporting-loading">加载中…</div>
       ) : (
@@ -444,6 +478,18 @@ export function ReportingPage({ apiClient }: ReportingPageProps): React.ReactEle
           </tbody>
         </table>
       )}
+          </div>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>产出批次是汇总结果，不是原始报工。</strong> 它按日期聚合计件与重量。要查某一笔报工，得回班组报工明细，不能在这里改数。
+          </p>
+          <p>
+            <strong>同一日期重复生成要当心。</strong> 汇总按日期唯一。重复生成要么覆盖要么报错，取决于服务端；重跑前先确认已有批次是否需要作废。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

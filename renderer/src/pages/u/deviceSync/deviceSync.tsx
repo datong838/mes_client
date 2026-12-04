@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * U.page.deviceSync (模块 TNET, 域 page)
  * 同步队列与回执页面。
@@ -292,26 +294,52 @@ export function DeviceSyncPage({ http }: DeviceSyncPageProps): JSX.Element {
 
   return (
     <div className="device-sync-page" data-testid="device-sync-page">
-      <header className="device-sync-page__header">
-        <h1>设备同步队列与回执</h1>
-        <button type="button" onClick={() => void refresh()} disabled={loading}>
-          {loading ? '刷新中…' : '刷新队列'}
-        </button>
-      </header>
-
-      <section className="device-sync-page__stats" data-testid="device-sync-stats">
-        <span>待同步 {stats.pending}</span>
-        <span>同步中 {stats.syncing}</span>
-        <span>成功 {stats.success}</span>
-        <span>失败 {stats.failed}</span>
-      </section>
+      <ProtoPage
+        eyebrow="SYS-11 / 设备同步队列"
+        title="设备同步队列与回执"
+        hint={
+          <>
+            车间终端离线时把数据排进队列，联网后按序上报，服务端回执确认。<strong>失败要重试、回执要留痕</strong>——
+            没有回执的「已同步」等于没同步。
+          </>
+        }
+        tabs={[
+          { label: '设备同步队列（本步骤）', path: '/page/device-sync', current: true },
+          { label: '本班工序卡', path: '/page/shop-floor' },
+          { label: '现场观察事项', path: '/page/shop-observation' },
+          { label: '操作日志', path: '/page/operation-log' },
+        ]}
+        steps={[
+          { title: '终端采集', owner: '操作工', state: 'current' },
+          { title: '入队待同步', owner: '终端' },
+          { title: '上报服务端', owner: '系统' },
+          { title: '回执确认', owner: '系统' },
+          { title: '失败重试', owner: '运维' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '待同步', value: `${stats.pending}`, tone: 'amber' },
+              { label: '同步中', value: `${stats.syncing}`, tone: 'blue' },
+              { label: '成功', value: `${stats.success}`, tone: 'green' },
+              { label: '失败', value: `${stats.failed}`, tone: 'amber' },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
+          <button type="button" onClick={() => void refresh()} disabled={loading}>
+            {loading ? '刷新中…' : '刷新队列'}
+          </button>
+        </div>
 
       {error ? (
-        <div className="device-sync-page__error" role="alert" data-testid="device-sync-error">
-          {error}
+        <div className="notice" role="alert" data-testid="device-sync-error">
+          <span>{error}</span>
         </div>
       ) : null}
 
+        <ProtoSection title="提交同步任务" bleed={false} meta="设备 / 载荷">
       <form className="device-sync-page__form" onSubmit={(e) => void onSubmit(e)}>
         <label>
           设备 ID
@@ -341,7 +369,14 @@ export function DeviceSyncPage({ http }: DeviceSyncPageProps): JSX.Element {
           {submitting ? '提交中…' : '提交同步'}
         </button>
       </form>
+        </ProtoSection>
 
+        <ProtoSection
+          title="同步队列"
+          meta={`${tasks.length} 条任务`}
+          lead="「尝试次数」大于 1 说明重试过。回执为空的任务是「发出去了但没确认」——这种最危险，容易被当成已同步。"
+        >
+          <div className="table-scroll">
       <table className="device-sync-page__table" data-testid="device-sync-table">
         <thead>
           <tr>
@@ -372,6 +407,18 @@ export function DeviceSyncPage({ http }: DeviceSyncPageProps): JSX.Element {
           )}
         </tbody>
       </table>
+          </div>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>没有回执不算同步成功。</strong> 请求发出只是「送出去了」，服务端回执才是「收到了」。中断在中间的情况，两边状态会不一致。
+          </p>
+          <p>
+            <strong>重试要有上限。</strong> 一直失败的条目要报警而不是无限重试。无限重试会把一条错数据反复写进服务端，比失败更麻烦。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
