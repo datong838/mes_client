@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
+import { emptyText, explainHttpError } from '../../../lib/emptyText.js';
 
 /**
  * T-D-orderOutcome
@@ -298,6 +299,8 @@ export function OrderOutcomePage(props: OrderOutcomePageProps): React.ReactEleme
   const [data, setData] = useState<OrderOutcomePage | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
+  /** 是否真的查过：没查过就不能说「暂无」 */
+  const [queried, setQueried] = useState<boolean>(false);
 
   const load = useCallback(
     async (targetPage: number): Promise<void> => {
@@ -320,6 +323,7 @@ export function OrderOutcomePage(props: OrderOutcomePageProps): React.ReactEleme
         }
       } finally {
         setLoading(false);
+        setQueried(true);
       }
     },
     [service, orderNo, batchNo],
@@ -396,7 +400,7 @@ export function OrderOutcomePage(props: OrderOutcomePageProps): React.ReactEleme
 
       {error ? (
         <div className="order-outcome-page__error" role="alert" data-testid="error-banner">
-          {error}
+          {explainHttpError(error, '交付批次')}
         </div>
       ) : null}
 
@@ -461,7 +465,14 @@ export function OrderOutcomePage(props: OrderOutcomePageProps): React.ReactEleme
           ) : (
             <tr>
               <td colSpan={8} data-testid="empty-row">
-                {loading ? '加载中…' : '暂无数据'}
+                {loading
+                  ? '加载中…'
+                  : error
+                    ? '查询失败，原因见上方提示'
+                    : emptyText(queried ? 'empty' : 'idle', {
+                        subject: '交付批次',
+                        condition: '输入订单号',
+                      })}
               </td>
             </tr>
           )}

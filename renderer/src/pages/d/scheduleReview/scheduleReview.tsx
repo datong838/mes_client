@@ -350,7 +350,7 @@ export function ScheduleReviewPage(props: ScheduleReviewPageProps): React.ReactE
       <ProtoSection
         title="候选方案清单"
         meta={`共 ${data?.total ?? 0} 个`}
-        lead="评分是排序参考，不是结论。接受即认下该方案的资源占用与交期；只有 pending 能接受/拒绝，已处理的不能再改。"
+        lead="评分是排序参考，不是结论。接受即认下该方案的资源占用与交期；只有「待处理」能接受/拒绝，已处理的不能再改。"
       >
       <div className="table-scroll">
       <table className="schedule-review-table">
@@ -429,7 +429,7 @@ export function ScheduleReviewPage(props: ScheduleReviewPageProps): React.ReactE
           <strong>接受就认账。</strong> 接受一个候选方案，等于认下它的资源占用与交期承诺。所以「接受」不是点一下而是决策，评分只帮你排序。
         </p>
         <p>
-          <strong>处理过的不能再改。</strong> 只有 pending 能接受/拒绝；已接受或已拒绝的不再变动。要改只能走新一轮排程——这是防止同一方案反复翻烧饼。
+          <strong>处理过的不能再改。</strong> 只有「待处理」能接受/拒绝；已接受或已拒绝的不再变动。要改只能走新一轮排程——这是防止同一方案反复翻烧饼。
         </p>
       </ProtoSection>
       </ProtoPage>

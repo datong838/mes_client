@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pager } from './Pager.js';
 import { ProtoPage, ProtoSection, ProtoStatus, type ProtoStep, type ProtoTab } from './ProtoLayout.js';
+import { emptyText, explainHttpError } from '../lib/emptyText.js';
 
 const PAGE_SIZE = 20;
 
@@ -108,7 +109,7 @@ export function LiveList<T extends object>(props: LiveListProps<T>): React.React
       >
         {error ? (
           <div className="notice" role="alert">
-            <span>{error}</span>
+            <span>{explainHttpError(error)}</span>
           </div>
         ) : null}
 
@@ -127,7 +128,13 @@ export function LiveList<T extends object>(props: LiveListProps<T>): React.React
               <tbody>
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={columns.length}>{loading ? '加载中…' : '暂无数据'}</td>
+                    <td colSpan={columns.length}>
+                      {loading
+                        ? '加载中…'
+                        : error
+                          ? '查询失败，原因见上方提示'
+                          : emptyText('empty', { subject: '数据' })}
+                    </td>
                   </tr>
                 ) : (
                   rows.map((row, i) => (

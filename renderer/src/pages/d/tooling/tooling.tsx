@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+import { emptyText } from '../../../lib/emptyText.js';
 
 /**
  * D.page.tooling — 模具身份 / 试模验收 / 适配 页面
@@ -160,6 +161,16 @@ export interface ToolingPageProps {
 }
 
 type LoadState = 'idle' | 'loading' | 'ready' | 'error';
+
+/**
+ * 空态口径：本页按「模具编号」展开，没有编号时什么都没有。
+ * 未查询 / 查询失败 / 查了确实没有 —— 三种空白必须说不同的话，否则用户以为这套模没数据。
+ */
+function toolingEmpty(state: LoadState, subject: string): string {
+  if (state === 'idle') return emptyText('idle', { subject, condition: '输入模具编号' });
+  if (state === 'error') return emptyText('failed', { subject });
+  return emptyText('empty', { subject });
+}
 
 export function ToolingPage({ api, initialMoldNo = '' }: ToolingPageProps): JSX.Element {
   const client = useMemo<ToolingApi>(() => api ?? createHttpToolingApi(), [api]);
@@ -324,7 +335,7 @@ export function ToolingPage({ api, initialMoldNo = '' }: ToolingPageProps): JSX.
             <dd>{identity.createdAt}</dd>
           </dl>
         ) : (
-          <p className="tnet-empty">暂无数据</p>
+          <p className="tnet-empty">{toolingEmpty(state, '模具身份')}</p>
         )}
       </ProtoSection>
 
@@ -349,7 +360,7 @@ export function ToolingPage({ api, initialMoldNo = '' }: ToolingPageProps): JSX.
             {accepts.length === 0 ? (
               <tr>
                 <td colSpan={6} className="tnet-empty">
-                  暂无验收记录
+                  {toolingEmpty(state, '验收记录')}
                 </td>
               </tr>
             ) : (
@@ -424,7 +435,7 @@ export function ToolingPage({ api, initialMoldNo = '' }: ToolingPageProps): JSX.
             {adaptations.length === 0 ? (
               <tr>
                 <td colSpan={4} className="tnet-empty">
-                  暂无适配信息
+                  {toolingEmpty(state, '适配信息')}
                 </td>
               </tr>
             ) : (

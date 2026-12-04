@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+import { emptyText } from '../../../lib/emptyText.js';
 
 /**
  * H.page.shopFloor —— 本班工序卡 · 生产任务 页面
@@ -279,6 +280,8 @@ export function ShopFloorPage(props: ShopFloorPageProps): JSX.Element {
   const [result, setResult] = useState<ShopFloorResult | null>(null);
   const [error, setError] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
+  /** 是否真的发起过查询：没有查询就报「暂无」等于撒谎 */
+  const [queried, setQueried] = useState<boolean>(false);
 
   const effectiveHandler = useMemo<ShopFloorHandler>(() => handler ?? createDefaultHandler(), [handler]);
 
@@ -299,6 +302,7 @@ export function ShopFloorPage(props: ShopFloorPageProps): JSX.Element {
       setResult(null);
     } finally {
       setLoading(false);
+      setQueried(true);
     }
   }, [effectiveHandler, lineCode, shift, opCardNo]);
 
@@ -429,7 +433,10 @@ export function ShopFloorPage(props: ShopFloorPageProps): JSX.Element {
             ) : (
               <tr>
                 <td colSpan={7} data-testid="empty-row">
-                  暂无生产任务
+                  {emptyText(queried ? 'empty' : 'idle', {
+                    subject: '生产任务',
+                    condition: '选择产线与班次',
+                  })}
                 </td>
               </tr>
             )}

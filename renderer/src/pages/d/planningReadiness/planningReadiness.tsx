@@ -29,6 +29,9 @@ export interface ReadinessItem {
 export interface PlanningReadinessResponse {
   readonly items: ReadonlyArray<ReadinessItem>;
   readonly generatedAt: string;
+  /** 后端逐项判定的原因（产线/工单这两项判不清时要照实说为什么） */
+  readonly lineReason?: string;
+  readonly workOrderReason?: string;
 }
 
 export interface ApiClientLike {
@@ -111,7 +114,21 @@ export function validateResponse(raw: unknown): PlanningReadinessResponse {
       updatedAt: r.updatedAt,
     };
   });
-  return { items, generatedAt: obj.generatedAt };
+  return {
+    items,
+    generatedAt: obj.generatedAt,
+    lineReason: reasonOf(obj.readiness, 'line'),
+    workOrderReason: reasonOf(obj.readiness, 'workOrder'),
+  };
+}
+
+/** 从 readiness.<key>.reason 取原因串；形状不对就当没有，不猜。 */
+function reasonOf(readiness: unknown, key: string): string | undefined {
+  if (typeof readiness !== 'object' || readiness === null) return undefined;
+  const entry = (readiness as Record<string, unknown>)[key];
+  if (typeof entry !== 'object' || entry === null) return undefined;
+  const reason = (entry as Record<string, unknown>).reason;
+  return typeof reason === 'string' && reason.trim().length > 0 ? reason.trim() : undefined;
 }
 
 /** 业务：加载生产准备看板数据（接真 API）。 */
@@ -149,8 +166,19 @@ export function summarize(items: ReadonlyArray<ReadinessItem>): {
   return { total: items.length, ready, partial, blocked };
 }
 
-const STATUS_LABEL: Record<ReadinessStatus, string> = {
-  ready: '就绪',
+/**
+ * 产线 / 工单两列后端给的是「判定结果」而不是编号：
+ *   line      —— 订单行没有产线字段，恒为 unknown（产线只在完工明细 bmdm 上）
+ *   workOrder —— 按 produceFinishDetails.pmno 判是否已投产，值域 in_progress / pending
+ * 照实翻成中文，不再把 'unknown' / 'in_progress' 这种码直接摆给用户看。
+ */
+const LINE_UNKNOWN_LABEL = '未知（订单行无产线字段）';
+const WORK_ORDER_LABEL: Record<string, string> = {
+  in_progress: '已投产',
+  pending: '未投产',
+};
+
+const STATUS_LABEL: Record<ReadinessStatus, string> = {  ready: '就绪',
   partial: '部分',
   blocked: '阻塞',
   unknown: '未知',
@@ -286,14 +314,23 @@ export function PlanningReadinessPage({ client, initialLine }: PlanningReadiness
           <ProtoSection
             title="准备齐套明细"
             meta={`${state.data.items.length} 条`}
-            lead="六项准备逐项判定：就绪 / 部分 / 阻塞。阻塞项要能指到缺什么——只写「未就绪」，车间不知道去催谁。"
+            lead={
+              <>
+                六项准备逐项判定：就绪 / 部分 / 阻塞。阻塞项要能指到缺什么——只写「未就绪」，车间不知道去催谁。
+                <br />
+                注意「产线」「工单」两列是<strong>判定结果不是编号</strong>：
+                {state.data.lineReason ? `产线——${state.data.lineReason}` : '产线判不清（订单行无产线字段）'}；
+                {state.data.workOrderReason ? `工单——${state.data.workOrderReason}` : '工单按完工明细判是否已投产'}。
+              </>
+            }
           >
           <div className="table-scroll">
           <table data-testid="readiness-table">
             <thead>
               <tr>
+                <th>订单号</th>
                 <th>产线</th>
-                <th>工单</th>
+                <th>工单（投产）</th>
                 <th>物料</th>
                 <th>工装</th>
                 <th>人员</th>
@@ -305,8 +342,9 @@ export function PlanningReadinessPage({ client, initialLine }: PlanningReadiness
             <tbody>
               {state.data.items.map((it) => (
                 <tr key={it.id} data-testid={`row-${it.id}`}>
-                  <td>{it.line}</td>
-                  <td>{it.workOrder}</td>
+                  <td>{it.id}</td>
+                  <td>{it.line === 'unknown' ? LINE_UNKNOWN_LABEL : it.line}</td>
+                  <td>{WORK_ORDER_LABEL[it.workOrder] ?? it.workOrder}</td>
                   <td><StatusBadge status={it.material} /></td>
                   <td><StatusBadge status={it.tooling} /></td>
                   <td><StatusBadge status={it.staffing} /></td>
@@ -317,7 +355,7 @@ export function PlanningReadinessPage({ client, initialLine }: PlanningReadiness
               ))}
               {state.data.items.length === 0 && (
                 <tr>
-                  <td colSpan={8} data-testid="empty">
+                  <td colSpan={9} data-testid="empty">
                     暂无生产准备数据
                   </td>
                 </tr>
