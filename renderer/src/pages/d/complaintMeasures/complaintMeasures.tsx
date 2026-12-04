@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.complaintMeasures
@@ -357,12 +358,48 @@ export function ComplaintMeasuresPage(props: ComplaintMeasuresPageProps): JSX.El
   }, [load]);
 
   return (
-    <div className="page-complaint-measures" data-testid="page-complaint-measures">
-      <header className="page-header">
-        <h1>客户问题与改进措施</h1>
-        <p className="page-subtitle">跟踪客户反馈问题及对应改进措施的落实情况</p>
-      </header>
-
+    <div data-testid="page-complaint-measures">
+      <ProtoPage
+        eyebrow="QC-05 / 客户问题与改进措施"
+        title="客户问题与改进措施"
+        hint={
+          <>
+            跟踪客户反馈问题及对应改进措施的落实情况。措施写不等于问题解决——
+            要有责任人、有状态，能回答「这条改了没、谁在跟」。
+          </>
+        }
+        tabs={[
+          { label: '问题与措施（本步骤）', path: '/page/complaint-measures', current: true },
+          { label: '企业服务概览', path: '/page/customer-service' },
+          { label: '客户退回', path: '/page/delivery-return' },
+          { label: '全部页面', path: '/pages' },
+        ]}
+        stepLabel={{ title: '客诉链', note: '反馈受理 → 原因调查 → 制定措施 → 执行 → 验证关闭' }}
+        steps={[
+          { title: '反馈受理', owner: '客服', state: 'done' },
+          { title: '原因调查', owner: '质量', state: 'done' },
+          { title: '制定措施', owner: '责任部门', state: 'current' },
+          { title: '措施执行', owner: '责任部门' },
+          { title: '独立验证关闭', owner: '质量' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '问题', value: `${total} 条` },
+              {
+                label: '未关闭',
+                value: `${items.filter((i) => i.status !== 'closed' && i.status !== 'resolved').length} 条`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="问题与措施清单"
+        meta={`共 ${total} 条`}
+        lead="每条问题都要有对应措施与责任人。措施是「打算怎么改」，状态是「改到哪一步」——两者都要有，否则只是开了会。"
+      >
       <section className="page-toolbar">
         <input
           type="text"
@@ -392,11 +429,14 @@ export function ComplaintMeasuresPage(props: ComplaintMeasuresPageProps): JSX.El
       </section>
 
       {error ? (
-        <div className="page-error" role="alert" data-testid="error">
-          [{error.code}] {error.message}
+        <div className="notice" role="alert" data-testid="error">
+          <span>
+            [{error.code}] {error.message}
+          </span>
         </div>
       ) : null}
 
+      <div className="table-scroll">
       <table className="page-table">
         <thead>
           <tr>
@@ -429,6 +469,18 @@ export function ComplaintMeasuresPage(props: ComplaintMeasuresPageProps): JSX.El
           )}
         </tbody>
       </table>
+      </div>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>措施 ≠ 解决。</strong> 写了改进措施只说明「知道怎么改」，要等执行完、独立验证过，问题才算关闭。开了会、发了文不等于问题没了。
+        </p>
+        <p>
+          <strong>每条都要有责任人。</strong> 没有责任人的措施不会被执行。责任人 + 状态两样齐，这条措施才算在跟进。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

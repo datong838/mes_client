@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.salesTaskRoute —— 未交付订单任务（TNET / page 域）
@@ -147,34 +148,71 @@ export function SalesTaskRoutePage({ client }: SalesTaskRoutePageProps): React.R
   const totalPages = useMemo(() => Math.max(1, Math.ceil(total / PAGE_SIZE)), [total]);
 
   return (
-    <div className="sales-task-route-page" data-testid="sales-task-route-page">
-      <header className="sales-task-route-page__header">
-        <h1>未交付订单任务</h1>
-        <p className="sales-task-route-page__desc">
-          订货量大于实发量的订单按交期升序排；交付进度 = 已发 ÷ 订货。
-        </p>
-        <div className="sales-task-route-page__search">
-          <input
-            aria-label="搜索"
-            placeholder="订单号 / 客户"
-            value={keyword}
-            onChange={(e) => {
-              setKeyword(e.target.value);
-              setPage(1);
-            }}
+    <div data-testid="sales-task-route-page">
+      <ProtoPage
+        eyebrow="SO-11 / 未交付订单任务"
+        title="未交付订单任务"
+        hint={
+          <>
+            订货量大于实发量的订单按交期升序排。交付进度 = 已发 ÷ 订货——
+            这页是销售跟单的待办清单：还没发完的单，按交期先后推。
+          </>
+        }
+        tabs={[
+          { label: '未交付任务（本步骤）', path: '/page/sales-task-route', current: true },
+          { label: '交付风险', path: '/order/delivery-risk' },
+          { label: '订单交付结果', path: '/order/outcome' },
+          { label: '发货台账', path: '/delivery/shipping' },
+        ]}
+        stepLabel={{ title: '订单链', note: '订单成立 → 排产 → 发货 → 交付完成' }}
+        steps={[
+          { title: '订单成立', owner: '跟单', state: 'done' },
+          { title: '排产交付', owner: '计划 / 车间', state: 'done' },
+          { title: '未交付跟单', owner: '销售 / 跟单', state: 'current' },
+          { title: '发货出库', owner: '发运' },
+          { title: '交付完成', owner: '客户签收' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '未交付订单', value: `${total} 单`, tone: 'amber' },
+              {
+                label: '部分发货',
+                value: `${items.filter((i) => i.status === 'IN_PROGRESS').length} 单`,
+                tone: 'blue',
+              },
+            ]}
           />
-          <button type="button" onClick={() => void reload()} disabled={loading}>
-            {loading ? '查询中…' : '查询'}
-          </button>
-        </div>
-      </header>
+        }
+      >
+      <ProtoSection
+        title="未交付订单"
+        meta={`共 ${total} 单`}
+        lead="按交期升序，最急的排前面。未交数量是还欠客户的量；交付进度按已发÷订货算，不是按时间算。"
+      >
+      <div className="toolbar">
+        <label htmlFor="str-kw">搜索</label>
+        <input
+          id="str-kw"
+          placeholder="订单号 / 客户"
+          value={keyword}
+          onChange={(e) => {
+            setKeyword(e.target.value);
+            setPage(1);
+          }}
+        />
+        <button type="button" onClick={() => void reload()} disabled={loading}>
+          {loading ? '查询中…' : '查询'}
+        </button>
+      </div>
 
       {error ? (
-        <div className="sales-task-route-page__error" role="alert" data-testid="error-banner">
-          {error}
+        <div className="notice" role="alert" data-testid="error-banner">
+          <span>{error}</span>
         </div>
       ) : null}
 
+      <div className="table-scroll">
       <table className="sales-task-route-page__table">
         <thead>
           <tr>
@@ -205,6 +243,7 @@ export function SalesTaskRoutePage({ client }: SalesTaskRoutePageProps): React.R
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -221,6 +260,17 @@ export function SalesTaskRoutePage({ client }: SalesTaskRoutePageProps): React.R
           下一页
         </button>
       </footer>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>进度是发货进度，不是时间进度。</strong> 交付进度 = 已发 ÷ 订货。交期过了一半但一发没发，进度还是 0——不能用「时间过半」安慰自己。
+        </p>
+        <p>
+          <strong>按交期升序就是优先级。</strong> 最急的排最前。要先发哪些，看这张表的顺序，不用另开一份优先级表。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

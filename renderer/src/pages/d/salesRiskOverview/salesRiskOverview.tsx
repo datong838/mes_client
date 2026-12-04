@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.salesRiskOverview —— 订单履约风险概览
@@ -173,45 +174,60 @@ export function SalesRiskOverview({ client }: SalesRiskOverviewProps): JSX.Eleme
   );
 
   return (
-    <div className="sales-risk-overview" data-testid="sales-risk-overview">
-      <header className="sales-risk-overview__header">
-        <h1>订单履约风险指标</h1>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-          <p className="page-desc" style={{ flex: 1, margin: 0 }}>
+    <div data-testid="sales-risk-overview">
+      <ProtoPage
+        eyebrow="SO-05 / 订单履约风险指标"
+        title="订单履约风险指标"
+        hint={
+          <>
             三条口径：未交付量（订单需求 − 实际发货）、退货单占比（退货标记发货单 / 全部发货单）、订单数。
             老库没有逐单风险评分表，本页只做指标概览；要追具体订单走订单主线穿透。
-          </p>
-          <button
-            type="button"
-            onClick={() => void load()}
-            disabled={state.status === 'loading'}
-            data-testid="refresh"
-            style={{ width: 'auto', flex: 'none' }}
-          >
-            {state.status === 'loading' ? '加载中…' : '刷新'}
-          </button>
-        </div>
-      </header>
-
+          </>
+        }
+        tabs={[
+          { label: '风险指标（本步骤）', path: '/page/sales-risk-overview', current: true },
+          { label: '交付风险池', path: '/order/delivery-risk' },
+          { label: '未交付任务', path: '/page/sales-task-route' },
+          { label: '订单交付结果', path: '/order/outcome' },
+        ]}
+        stepLabel={{ title: '订单链', note: '订单成立 → 排产 → 发货 → 交付 → 结算' }}
+        steps={[
+          { title: '订单成立', owner: '跟单', state: 'done' },
+          { title: '排产交付', owner: '计划', state: 'done' },
+          { title: '履约风险', owner: '销售 / 管理', state: 'current' },
+          { title: '风险处置', owner: '跟单 / 生产' },
+          { title: '交付结算', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '指标', value: `${metrics.length} 项` },
+              {
+                label: '高风险项',
+                value: `${metrics.filter((m) => m.level === 'high').length} 项`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <div className="toolbar">
+        <button type="button" onClick={() => void load()} disabled={state.status === 'loading'} data-testid="refresh">
+          {state.status === 'loading' ? '加载中…' : '刷新'}
+        </button>
+      </div>
       {state.status === 'error' ? (
-        <div className="error-banner" role="alert" data-testid="error-banner">
-          [{state.code}] {state.message}
+        <div className="notice" role="alert" data-testid="error-banner">
+          <span>
+            [{state.code}] {state.message}
+          </span>
         </div>
       ) : null}
 
       {state.status === 'ready' ? (
         <>
-          <section className="sales-risk-overview__summary" data-testid="summary">
-            {metrics.map((m) => (
-              <div className="summary-card" key={m.id} data-testid={`metric-card-${m.id}`}>
-                <span className="summary-card__label">{m.metric}</span>
-                <span className="summary-card__value" style={{ color: LEVEL_COLOR[m.level] }}>
-                  {formatMetric(m)}
-                </span>
-              </div>
-            ))}
-          </section>
-
+          <ProtoSection title="风险指标" meta={`${metrics.length} 项`} lead="每项指标只说「现在怎么样」，不下「这单能不能救」的结论。要救哪一单，看交付风险池的逐单排队。">
+          <div className="table-scroll">
           <table className="sales-risk-overview__table" data-testid="metric-table">
             <thead>
               <tr>
@@ -240,12 +256,24 @@ export function SalesRiskOverview({ client }: SalesRiskOverviewProps): JSX.Eleme
               )}
             </tbody>
           </table>
+          </div>
+          </ProtoSection>
 
           <p className="sales-risk-overview__source" data-testid="source-note">
             取数来源：{state.data.source.length > 0 ? state.data.source.join(' + ') : '—'}
           </p>
+
+          <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+            <p>
+              <strong>指标是概览，不是逐单评分。</strong> 老库没有逐单风险评分表，这里只给未交付量、退货占比、订单数三条整体指标。要判断某一单，去交付风险池按逾期天数排队。
+            </p>
+            <p>
+              <strong>退货占比要看分母。</strong> 退货单占比 = 退货标记发货单 / 全部发货单。分母是发货单不是订单——同一单多次发货会重复计入。
+            </p>
+          </ProtoSection>
         </>
       ) : null}
+      </ProtoPage>
     </div>
   );
 }

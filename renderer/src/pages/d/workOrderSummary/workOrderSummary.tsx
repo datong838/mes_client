@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * 作业令汇总（按老库报工明细聚合）
@@ -112,44 +113,82 @@ export function WorkOrderSummaryPage(props: WorkOrderSummaryProps): JSX.Element 
   const totalPages = useMemo(() => Math.max(1, Math.ceil(total / pageSize)), [total, pageSize]);
 
   return (
-    <div className="page-work-order-summary" data-testid="page-work-order-summary">
-      <header className="page-header">
-        <h1>作业令汇总</h1>
-        <p className="page-desc">按报工明细聚合的作业令完工产量。</p>
-      </header>
-
-      <section className="filter-bar" aria-label="筛选条件">
-        <label>
-          作业令号
-          <input
-            type="text"
-            value={keyword}
-            maxLength={64}
-            placeholder="输入作业令号，如 2026071018"
-            onChange={(e) => {
-              setKeyword(e.target.value);
-              setPage(1);
-            }}
+    <div data-testid="page-work-order-summary">
+      <ProtoPage
+        eyebrow="PROD-06 / 作业令完工产量汇总"
+        title="作业令汇总"
+        hint={
+          <>
+            按报工明细聚合的作业令完工产量。产量从报工来，不从计划来——
+            没报工就是没产出，计划里写的量不算数。
+          </>
+        }
+        tabs={[
+          { label: '作业令汇总（本步骤）', path: '/page/work-order-summary', current: true },
+          { label: '生产日报记录', path: '/production/output-history' },
+          { label: '生产产出汇总', path: '/production/output-summary' },
+          { label: '班组产出与工时', path: '/more/shift-task-progress' },
+        ]}
+        stepLabel={{ title: '生产链', note: '排程 → 开工 → 报工 → 汇总 → 交付' }}
+        steps={[
+          { title: '排程开工', owner: '计划 / 车间', state: 'done' },
+          { title: '现场报工', owner: '操作工', state: 'done' },
+          { title: '按令汇总', owner: '车间 / 财务', state: 'current' },
+          { title: '产能分析', owner: '计划' },
+          { title: '成本归集', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '作业令', value: `${total} 条` },
+              {
+                label: '本页完工产量',
+                value: `${rows
+                  .reduce((s, r) => s + Number(r.outputKg ?? 0), 0)
+                  .toLocaleString('zh-CN', { maximumFractionDigits: 0 })} kg`,
+                tone: 'green',
+              },
+            ]}
           />
-        </label>
+        }
+      >
+      <ProtoSection
+        title="作业令完工明细"
+        meta={`共 ${total} 条`}
+        lead="完工产量（kg）与报工条数按作业令聚合。这里的产量是报工登记的实际发生量，不是计划量——两者不同口径，不能互相替代。"
+      >
+      <div className="toolbar">
+        <label htmlFor="wos-kw">作业令号</label>
+        <input
+          id="wos-kw"
+          type="text"
+          value={keyword}
+          maxLength={64}
+          placeholder="输入作业令号，如 2026071018"
+          onChange={(e) => {
+            setKeyword(e.target.value);
+            setPage(1);
+          }}
+        />
         <button type="button" onClick={() => void load()}>
           查询
         </button>
-      </section>
+      </div>
 
       {formError ? (
-        <div className="form-error" role="alert">
-          {formError}
+        <div className="notice" role="alert">
+          <span>{formError}</span>
         </div>
       ) : null}
 
       {state.kind === 'loading' ? <div className="loading">加载中…</div> : null}
       {state.kind === 'error' ? (
-        <div className="load-error" role="alert">
-          {state.message}
+        <div className="notice" role="alert">
+          <span>{state.message}</span>
         </div>
       ) : null}
 
+      <div className="table-scroll">
       <table className="summary-table">
         <thead>
           <tr>
@@ -180,6 +219,7 @@ export function WorkOrderSummaryPage(props: WorkOrderSummaryProps): JSX.Element 
           ))}
         </tbody>
       </table>
+      </div>
 
       <footer className="pager">
         <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -196,6 +236,17 @@ export function WorkOrderSummaryPage(props: WorkOrderSummaryProps): JSX.Element 
           下一页
         </button>
       </footer>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>产量从报工来。</strong> 完工产量是报工登记的实际发生量，不是计划量。计划 100 万支、报工 60 万支，这页就只认 60 万——差的那 40 万要去余量页看。
+        </p>
+        <p>
+          <strong>kg 与支是不同口径。</strong> 完工产量按 kg 记，计划量常按支算。两者不能直接比或算完成率，要换算也先确认换算系数从哪来。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
