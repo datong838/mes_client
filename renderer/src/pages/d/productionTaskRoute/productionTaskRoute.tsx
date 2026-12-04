@@ -330,7 +330,7 @@ export function ProductionTaskRoute(props: ProductionTaskRouteProps): JSX.Elemen
         steps={[
           { title: '派工', owner: '计划', state: 'done' },
           { title: '现场执行', owner: '车间', state: 'current' },
-          { title: '报工登记', owner: '操作工', state: 'current' },
+          { title: '报工登记', owner: '操作工' },
           { title: '汇总', owner: '车间 / 财务' },
           { title: '交付', owner: '发运' },
         ]}

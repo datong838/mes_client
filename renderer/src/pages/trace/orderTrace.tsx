@@ -13,6 +13,8 @@
  */
 import React from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../components/ProtoLayout.js';
+
 interface TracePayload {
   orderNo: string;
   order: {
@@ -106,14 +108,48 @@ export const OrderTracePage: React.FC = () => {
 
   return (
     <div className="ot-page">
-      <header className="ot-page__header">
-        <h1>订单主线穿透</h1>
-        <p className="ot-page__subtitle">
-          输入订单号，一次看全「订单 → 生产 → 发货 → 结算」。数字来自真实外键聚合，缺哪一环会直接标出来。
-        </p>
-      </header>
-
-      <form className="ot-page__search" onSubmit={submit}>
+      <ProtoPage
+        eyebrow="TRACE-01 / 订单主线穿透"
+        title="订单主线穿透"
+        hint={
+          <>
+            输入订单号，一次看全「订单 → 生产 → 发货 → 结算」。数字来自真实外键聚合，缺哪一环会直接标出来。
+          </>
+        }
+        tabs={[
+          { label: '订单主线穿透', path: '/trace/order', current: true },
+          { label: '订单交付结果', path: '/order/outcome' },
+          { label: '订单链路走查', path: '/order/link-audit' },
+          { label: '交付风险池', path: '/order/delivery-risk' },
+        ]}
+        steps={[
+          { title: '接到订单', owner: '销售' },
+          { title: '排产备料', owner: '计划' },
+          { title: '生产完工', owner: '车间', state: 'current' },
+          { title: '发货出库', owner: '仓库' },
+          { title: '对账结算', owner: '财务' },
+        ]}
+        status={
+          data ? (
+            <ProtoStatus
+              items={[
+                { label: '订单号', value: data.order.orderNo, tone: 'blue' },
+                { label: '状态', value: data.order.status },
+                { label: '交期', value: data.order.dueOn || '—' },
+                { label: '问题提示', value: `${data.notes?.length ?? 0} 条`, tone: (data.notes?.length ?? 0) > 0 ? 'amber' : 'green' },
+              ]}
+            />
+          ) : null
+        }
+        notice={
+          error ? (
+            <div className="notice" role="alert">
+              <span>{error}</span>
+            </div>
+          ) : undefined
+        }
+      >
+      <form className="toolbar" onSubmit={submit}>
         <label>
           订单号
           <input
@@ -129,14 +165,9 @@ export const OrderTracePage: React.FC = () => {
         <span className="ot-page__hint">示例：2025040314（26 行 / 1 工单 / 31 发货单）</span>
       </form>
 
-      {error ? (
-        <div className="error-banner" role="alert">
-          {error}
-        </div>
-      ) : null}
-
       {data ? (
         <>
+          <ProtoSection title="订单信息" bleed={false} meta="订单头">
           <section className="ot-head">
             <div className="ot-head__main">
               <h2>{data.order.orderNo}</h2>
@@ -155,7 +186,14 @@ export const OrderTracePage: React.FC = () => {
               </div>
             </div>
           </section>
+          </ProtoSection>
 
+          <ProtoSection
+            title="主线节点"
+            meta="订单 → 生产 → 发货 → 结算"
+            bleed={false}
+            lead="节点值为 0 或「未承接」时，说明这一环没落地：没排产、没发货、没开票。看链条先找断点，再回头查单。"
+          >
           <section className="ot-lanes">
             {stages.map((s, i) => (
               <React.Fragment key={s.key}>
@@ -180,15 +218,29 @@ export const OrderTracePage: React.FC = () => {
             <a href="#/planning/order-batch-planning">分批排产</a>
           </section>
 
+          </ProtoSection>
+
           {data.notes?.length ? (
-            <ul className="ot-notes">
-              {data.notes.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
+            <ProtoSection title="口径与问题提示" bleed={false} meta={`${data.notes.length} 条`}>
+              <ul className="ot-notes">
+                {data.notes.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </ProtoSection>
           ) : null}
         </>
       ) : null}
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>穿透是靠外键连起来的。</strong> 每一环的数字都来自真实外键聚合。某一环为 0 不代表业务没做，可能是这单压根没建关联——那就是数据质量问题，要补单而不是改数。
+          </p>
+          <p>
+            <strong>「未承接（占位客户）」要单独处理。</strong> 这是历史导入留下的占位客户，说明订单没绑真实客户。发货、开票、收款都会因此挂错账。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 };

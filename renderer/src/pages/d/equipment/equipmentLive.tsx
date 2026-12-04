@@ -10,6 +10,7 @@
  */
 import React from 'react';
 import { LiveList } from '../../../components/LiveList.js';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 const num = (v: unknown, digits = 2): string => {
   const n = typeof v === 'number' ? v : Number(v);
@@ -36,7 +37,23 @@ interface AvailabilityRow {
 
 export const EquipmentAvailabilityLivePage: React.FC = () => (
   <LiveList<AvailabilityRow>
+    eyebrow="EQ-01 / 设备可用性"
     title="设备可用性"
+    lead="可用性看当下：设备在台账里不等于能用，能开不等于现在空着。三个判断分开看。"
+tabs={[
+        { label: '设备可用性', path: '/equipment/availability', current: true },
+        { label: '模具收发', path: '/equipment/mold-custody' },
+        { label: '试模记录', path: '/equipment/mold-trial' },
+        { label: '模具报废评估', path: '/equipment/mold-retirement' },
+        { label: '工装寿命', path: '/equipment/tooling-lifecycle' },
+    ]}
+    steps={[
+          { title: '设备点检', owner: '操作工' },
+          { title: '领用/借用', owner: '仓库', state: 'current' },
+          { title: '使用跟踪', owner: '车间' },
+          { title: '维护保养', owner: '设备' },
+          { title: '退役处置', owner: '设备' },
+        ]}
     subtitle="设备台账与当前可用状态；不可用设备的停用原因一并列出。"
     path="/api/tnet/page/equipmentAvailability"
     listKey="items"
@@ -75,7 +92,23 @@ interface CustodyRow {
 
 export const MoldCustodyLivePage: React.FC = () => (
   <LiveList<CustodyRow>
+    eyebrow="MD-02 / 模具收发"
     title="模具收发"
+    lead="借出与归还要两侧签字。本人受领才算交接完成——只发不签，出问题找不到人。"
+tabs={[
+        { label: '设备可用性', path: '/equipment/availability' },
+        { label: '模具收发', path: '/equipment/mold-custody', current: true },
+        { label: '试模记录', path: '/equipment/mold-trial' },
+        { label: '模具报废评估', path: '/equipment/mold-retirement' },
+        { label: '工装寿命', path: '/equipment/tooling-lifecycle' },
+    ]}
+    steps={[
+          { title: '设备点检', owner: '操作工' },
+          { title: '领用/借用', owner: '仓库', state: 'current' },
+          { title: '使用跟踪', owner: '车间' },
+          { title: '维护保养', owner: '设备' },
+          { title: '退役处置', owner: '设备' },
+        ]}
     subtitle="模具借出与归还的交接流水（含交接人、时间、事由）。"
     path="/api/tnet/mold-custody"
     listKey="items"
@@ -121,7 +154,23 @@ const EVAL_LABEL: Record<string, string> = {
 
 export const MoldRetirementLivePage: React.FC = () => (
   <LiveList<RetirementRow>
+    eyebrow="MD-05 / 模具报废评估"
     title="模具报废评估"
+    lead="累计模次接近设计寿命就该评估，不是等到报废才处理。报废要工程结论，不能凭感觉。"
+tabs={[
+        { label: '设备可用性', path: '/equipment/availability' },
+        { label: '模具收发', path: '/equipment/mold-custody' },
+        { label: '试模记录', path: '/equipment/mold-trial' },
+        { label: '模具报废评估', path: '/equipment/mold-retirement', current: true },
+        { label: '工装寿命', path: '/equipment/tooling-lifecycle' },
+    ]}
+    steps={[
+          { title: '设备点检', owner: '操作工' },
+          { title: '领用/借用', owner: '仓库', state: 'current' },
+          { title: '使用跟踪', owner: '车间' },
+          { title: '维护保养', owner: '设备' },
+          { title: '退役处置', owner: '设备' },
+        ]}
     subtitle="按模具汇总使用次数与累计模次，给出是否需要重新评估。"
     path="/api/tnet/mold-retirement"
     listKey="items"
@@ -165,7 +214,23 @@ interface TrialRow {
 
 export const MoldTrialLivePage: React.FC = () => (
   <LiveList<TrialRow>
+    eyebrow="MD-03 / 试模记录"
     title="试模记录"
+    lead="修好模具必试模。试模首件的实测值是后续验收的基准，缺了这一步后面全靠口碑。"
+tabs={[
+        { label: '设备可用性', path: '/equipment/availability' },
+        { label: '模具收发', path: '/equipment/mold-custody' },
+        { label: '试模记录', path: '/equipment/mold-trial', current: true },
+        { label: '模具报废评估', path: '/equipment/mold-retirement' },
+        { label: '工装寿命', path: '/equipment/tooling-lifecycle' },
+    ]}
+    steps={[
+          { title: '设备点检', owner: '操作工' },
+          { title: '领用/借用', owner: '仓库', state: 'current' },
+          { title: '使用跟踪', owner: '车间' },
+          { title: '维护保养', owner: '设备' },
+          { title: '退役处置', owner: '设备' },
+        ]}
     subtitle="模具试模单：日期、试模人、试模模次与产出重量、结果。"
     path="/api/tnet/mold/trial/page"
     listKey="items"
@@ -293,42 +358,51 @@ export const ToolingOverviewLivePage: React.FC = () => {
 
   return (
     <div className="live-list">
-      <header className="live-list__header">
-        <h1>模具台账</h1>
-        <p className="live-list__subtitle">模具总数、借还/维护待办与模具明细（编码、名称、使用次数、最近使用）。</p>
-      </header>
-
-      {error ? (
-        <div className="error-banner" role="alert">
-          {error}
-        </div>
-      ) : null}
-
-      {stats ? (
-        <section className="live-kpis">
-          <div className="live-kpi">
-            <span className="live-kpi__label">模具总数</span>
-            <strong className="live-kpi__value">{total.toLocaleString('zh-CN')}</strong>
-          </div>
-          <div className="live-kpi">
-            <span className="live-kpi__label">待交接</span>
-            <strong className="live-kpi__value">{stats.pendingHandover}</strong>
-          </div>
-          <div className="live-kpi">
-            <span className="live-kpi__label">超期维护</span>
-            <strong className="live-kpi__value">{stats.overdueMaintenance}</strong>
-          </div>
-          <div className="live-kpi">
-            <span className="live-kpi__label">今日验收</span>
-            <strong className="live-kpi__value">{stats.acceptedToday}</strong>
-          </div>
-          <div className="live-kpi">
-            <span className="live-kpi__label">维修记录</span>
-            <strong className="live-kpi__value">{stats.repairRecords}</strong>
-          </div>
-        </section>
-      ) : null}
-
+      <ProtoPage
+        eyebrow="MD-01 / 模具台账"
+        title="模具台账"
+        hint="模具总数、借还/维护待办与模具明细（编码、名称、使用次数、最近使用）。模具不产生产量，但决定产量是不是废品。"
+        tabs={[
+          { label: '模具台账', path: '/equipment/tooling', current: true },
+          { label: '模具收发', path: '/equipment/mold-custody' },
+          { label: '试模记录', path: '/equipment/mold-trial' },
+          { label: '模具报废评估', path: '/equipment/mold-retirement' },
+          { label: '工装寿命', path: '/equipment/tooling-lifecycle' },
+        ]}
+        steps={[
+          { title: '设备点检', owner: '操作工' },
+          { title: '领用/借用', owner: '仓库', state: 'current' },
+          { title: '使用跟踪', owner: '车间' },
+          { title: '维护保养', owner: '设备' },
+          { title: '退役处置', owner: '设备' },
+        ]}
+        status={
+          stats ? (
+            <ProtoStatus
+              items={[
+                { label: '模具总数', value: total.toLocaleString('zh-CN'), tone: 'blue' },
+                { label: '待交接', value: stats.pendingHandover, tone: 'amber' },
+                { label: '超期维护', value: stats.overdueMaintenance, tone: 'amber' },
+                { label: '今日验收', value: stats.acceptedToday, tone: 'green' },
+                { label: '维修记录', value: stats.repairRecords },
+              ]}
+            />
+          ) : null
+        }
+        notice={
+          error ? (
+            <div className="notice" role="alert">
+              <span>{error}</span>
+            </div>
+          ) : undefined
+        }
+      >
+        <ProtoSection
+          title="模具清单"
+          meta={`共 ${total.toLocaleString('zh-CN')} 副`}
+          lead="「状态原码」是老系统码值，没有字典就不翻译。使用次数接近设计寿命的模具，要提前排维护，别等它坏在产线上。"
+        >
+          <div className="table-scroll">
       <table>
         <thead>
           <tr>
@@ -357,6 +431,7 @@ export const ToolingOverviewLivePage: React.FC = () => {
           )}
         </tbody>
       </table>
+          </div>
 
       <div className="pager" role="group" aria-label="模具台账分页">
         <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
@@ -372,6 +447,17 @@ export const ToolingOverviewLivePage: React.FC = () => {
           共 {total.toLocaleString('zh-CN')} 副模具 · 每页 {pageSize} 副
         </span>
       </div>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>模具台账是身份，不是资格。</strong> 台账里有这付模具，只说明它存在；能不能上机，看试模验收与当前状态。有图纸不等于能用。
+          </p>
+          <p>
+            <strong>使用次数要持续记。</strong> 不记次数就没法判断寿命，维护只能按时间排，结果不是过度保养就是突然报废。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 };

@@ -30,7 +30,23 @@ interface StockRow {
 
 export const StockOverviewLivePage: React.FC = () => (
   <LiveList<StockRow>
+    eyebrow="WH-01 / 库存总览"
     title="库存总览"
+    lead="按 SKU 汇总的是账面在库量，不是「能用多少」。占用、待检、在外都要另外扣——只看这一列会高估可用。"
+tabs={[
+        { label: '库存总览', path: '/stock/inventory', current: true },
+        { label: '理论库存', path: '/stock/theoretical' },
+        { label: '物料耗用', path: '/stock/material-consumption' },
+        { label: '仓储任务路线', path: '/stock/warehouse-task-route' },
+        { label: '库位主数据', path: '/stock/location-master' },
+    ]}
+    steps={[
+          { title: '到货暂收', owner: '收货岗' },
+          { title: '检验判定', owner: '质检' },
+          { title: '上架入库', owner: '仓库' },
+          { title: '领用出库', owner: '仓库', state: 'current' },
+          { title: '发货出库', owner: '仓库' },
+        ]}
     subtitle="按物料 SKU 汇总在库数量；部门数/工序数表示该 SKU 在多少个部门、多少道工序上有账面结存。"
     path="/api/tnet/page/inventory"
     listKey="items"
@@ -62,7 +78,23 @@ interface TheoreticalRow {
 
 export const TheoreticalStockLivePage: React.FC = () => (
   <LiveList<TheoreticalRow>
+    eyebrow="WH-04 / 理论库存"
     title="理论库存"
+    lead="理论库存 = 累计入库 − 累计出库，是推算值。负数说明出库记多了或入库漏记，是追查线索，不是账面余额。"
+tabs={[
+        { label: '库存总览', path: '/stock/inventory' },
+        { label: '理论库存', path: '/stock/theoretical', current: true },
+        { label: '物料耗用', path: '/stock/material-consumption' },
+        { label: '仓储任务路线', path: '/stock/warehouse-task-route' },
+        { label: '库位主数据', path: '/stock/location-master' },
+    ]}
+    steps={[
+          { title: '到货暂收', owner: '收货岗' },
+          { title: '检验判定', owner: '质检' },
+          { title: '上架入库', owner: '仓库' },
+          { title: '领用出库', owner: '仓库', state: 'current' },
+          { title: '发货出库', owner: '仓库' },
+        ]}
     subtitle="按物料汇总累计入库、累计出库与理论结存（入库 − 出库）。"
     path="/api/tnet/page/theoreticalStock"
     listKey="materials"
@@ -101,7 +133,23 @@ interface ConsumptionRow {
 
 export const MaterialConsumptionLivePage: React.FC = () => (
   <LiveList<ConsumptionRow>
+    eyebrow="WH-08 / 物料耗用"
     title="物料耗用"
+    lead="耗用按实际领用算，不按 BOM 倒推。倒推会把损耗抹平，永远查不出超耗。"
+tabs={[
+        { label: '库存总览', path: '/stock/inventory' },
+        { label: '理论库存', path: '/stock/theoretical' },
+        { label: '物料耗用', path: '/stock/material-consumption', current: true },
+        { label: '仓储任务路线', path: '/stock/warehouse-task-route' },
+        { label: '库位主数据', path: '/stock/location-master' },
+    ]}
+    steps={[
+          { title: '到货暂收', owner: '收货岗' },
+          { title: '检验判定', owner: '质检' },
+          { title: '上架入库', owner: '仓库' },
+          { title: '领用出库', owner: '仓库', state: 'current' },
+          { title: '发货出库', owner: '仓库' },
+        ]}
     subtitle="按物料汇总领用重量、出库单据次数与涉及部门。"
     path="/api/tnet/page/material-consumption"
     listKey="items"
@@ -164,7 +212,23 @@ export const WarehouseTaskRouteLivePage: React.FC = () => {
       {/* key={domain} 让切换域时重置到第 1 页，避免停在越界页 */}
       <LiveList<TaskRow>
         key={domain}
-        title="仓储任务路由"
+        eyebrow="WH-10 / 仓储任务路由"
+    title="仓储任务路由"
+    lead="入库待办与出库待办是两套单据。看任务先找没人接的，再看完没完成的——任务完成不等于账做完。"
+tabs={[
+        { label: '库存总览', path: '/stock/inventory' },
+        { label: '理论库存', path: '/stock/theoretical' },
+        { label: '物料耗用', path: '/stock/material-consumption' },
+        { label: '仓储任务路线', path: '/stock/warehouse-task-route', current: true },
+        { label: '库位主数据', path: '/stock/location-master' },
+    ]}
+    steps={[
+          { title: '到货暂收', owner: '收货岗' },
+          { title: '检验判定', owner: '质检' },
+          { title: '上架入库', owner: '仓库' },
+          { title: '领用出库', owner: '仓库', state: 'current' },
+          { title: '发货出库', owner: '仓库' },
+        ]}
         subtitle="入库待办来自入库单头，出库待办按出库单头+领用部门聚合；两侧单据量分别为 4,610 与 8,482。"
         path="/api/tnet/page/warehouseTaskRoute"
         query={{ domain }}
@@ -206,7 +270,23 @@ interface LocationRow {
 
 export const LocationMasterLivePage: React.FC = () => (
   <LiveList<LocationRow>
+    eyebrow="WH-07 / 库位主数据"
     title="库位主数据"
+    lead="库位是「这支料落在哪个架子上」。停用库位前要清空：停用但还有料，就成了找不到位置的库存。"
+tabs={[
+        { label: '库存总览', path: '/stock/inventory' },
+        { label: '理论库存', path: '/stock/theoretical' },
+        { label: '物料耗用', path: '/stock/material-consumption' },
+        { label: '仓储任务路线', path: '/stock/warehouse-task-route' },
+        { label: '库位主数据', path: '/stock/location-master', current: true },
+    ]}
+    steps={[
+          { title: '到货暂收', owner: '收货岗' },
+          { title: '检验判定', owner: '质检' },
+          { title: '上架入库', owner: '仓库' },
+          { title: '领用出库', owner: '仓库', state: 'current' },
+          { title: '发货出库', owner: '仓库' },
+        ]}
     subtitle="库位编码、所属仓库与货架行列区间；来源标记 legacy 表示由老系统迁移。"
     path="/api/tnet/page/locationMaster/list"
     listKey="items"

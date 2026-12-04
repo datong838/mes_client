@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 export type BankAccountStatus = 'PENDING' | 'VERIFIED' | 'DISABLED';
 
 export type PayUse = 'RECEIVE' | 'PAY' | 'BOTH';
@@ -227,12 +229,55 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
 
   return (
     <div className="bank-account-page" data-testid="bank-account-page">
-      <header className="bank-account-page__header">
-        <h1>银行账户与收付用途</h1>
-        <p className="bank-account-page__hint">维护企业银行账户，并配置收款 / 付款用途。</p>
-      </header>
-
-      <section className="bank-account-page__filters">
+      <ProtoPage
+        eyebrow="FIN-09 / 银行账户与收付用途"
+        title="银行账户与收付用途"
+        hint={
+          <>
+            维护企业银行账户并配置收款 / 付款用途。<strong>账号是资金流向的唯一标识</strong>——账号错了，钱会打到别人账上，
+            事后追回要走法律程序。
+          </>
+        }
+        tabs={[
+          { label: '银行账户', path: '/finance/bank-account', current: true },
+          { label: '客户信用', path: '/finance/customer-credit' },
+          { label: '工资偏差', path: '/finance/payroll-variance' },
+          { label: '结算来源', path: '/finance/settlement-source' },
+          { label: '发票匹配', path: '/finance/invoice-match' },
+        ]}
+        steps={[
+          { title: '发货通知', owner: '销售' },
+          { title: '装车出库', owner: '仓库' },
+          { title: '运费交接', owner: '物流' },
+          { title: '对账开票', owner: '财务' },
+          { title: '收付款', owner: '财务', state: 'current' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '账户', value: `${total} 个` },
+              {
+                label: '待激活',
+                value: `${items.filter((i) => i.status === 'PENDING').length} 个`,
+                tone: 'amber',
+              },
+              {
+                label: '已启用',
+                value: `${items.filter((i) => i.status !== 'PENDING').length} 个`,
+                tone: 'green',
+              },
+            ]}
+          />
+        }
+        notice={
+          notice ? (
+            <div className="notice">
+              <span>{notice}</span>
+            </div>
+          ) : undefined
+        }
+      >
+        <div className="toolbar">
         <input
           aria-label="关键字"
           placeholder="账户名称 / 账号 / 银行"
@@ -258,17 +303,20 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
         <button type="button" onClick={() => void load()} disabled={loading}>
           刷新
         </button>
-      </section>
+        </div>
 
       {error ? (
-        <div className="bank-account-page__error" role="alert">
-          {error}
+        <div className="notice" role="alert">
+          <span>{error}</span>
         </div>
       ) : null}
-      {notice ? <div className="bank-account-page__notice">{notice}</div> : null}
 
-      <section className="bank-account-page__list">
-        {loading ? <div>加载中…</div> : null}
+        <ProtoSection
+          title="银行账户清单"
+          meta={`共 ${total} 个`}
+          lead="账号做了脱敏展示。收付用途决定这个账户能收还是能付——「收款」账户不能用来付款，混用会让流水对不上。"
+        >
+          <div className="table-scroll">
         <table>
           <thead>
             <tr>
@@ -313,6 +361,7 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
             ))}
           </tbody>
         </table>
+          </div>
         <div className="bank-account-page__pager">
           <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
             上一页
@@ -328,10 +377,9 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
             下一页
           </button>
         </div>
-      </section>
+        </ProtoSection>
 
-      <section className="bank-account-page__form">
-        <h2>新增银行账户</h2>
+        <ProtoSection title="新增银行账户" bleed={false} meta="名称 / 账号 / 开户行">
         <form onSubmit={(e) => void onSubmit(e)}>
           <label>
             账户名称
@@ -388,7 +436,17 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
             {submitting ? '提交中…' : '提交'}
           </button>
         </form>
-      </section>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>新账户要激活才算可用。</strong> 登记只是录入，激活验证（打款试卡或银行回执）之后才能用于收付。未激活的账户不参与自动匹配。
+          </p>
+          <p>
+            <strong>收付用途不能混。</strong> 一个账户标「收款」就只能收；混用会让资金流水与应收应付对不上，月末对账时最费时间。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

@@ -38,7 +38,23 @@ const REVIEW_LABEL: Record<string, { text: string; tone: string }> = {
 
 export const CustomerCreditLivePage: React.FC = () => (
   <LiveList<CreditRow>
+    eyebrow="FIN-05 / 客户信用"
     title="客户信用"
+    lead="生效额度 = 原额度 + 调整额（服务端算好）。额度是上限，不是欠款；超额度要审批，不是自动拒单。"
+tabs={[
+        { label: '客户信用', path: '/finance/customer-credit', current: true },
+        { label: '银行账户', path: '/finance/bank-account' },
+        { label: '工资偏差', path: '/finance/payroll-variance' },
+        { label: '结算来源', path: '/finance/settlement-source' },
+        { label: '发票匹配', path: '/finance/invoice-match' },
+    ]}
+    steps={[
+          { title: '发货通知', owner: '销售' },
+          { title: '装车出库', owner: '仓库' },
+          { title: '运费交接', owner: '物流' },
+          { title: '对账开票', owner: '财务' },
+          { title: '收付款', owner: '财务', state: 'current' },
+        ]}
     subtitle="客户信用额度与账期；生效额度 = 原额度 + 调整额（服务端已算好，页面不重复计算）。"
     path="/api/tnet/customer-credit"
     listKey="items"
@@ -77,7 +93,23 @@ interface PayrollRow {
 
 export const PayrollVarianceLivePage: React.FC = () => (
   <LiveList<PayrollRow>
+    eyebrow="HR-05 / 工资偏差"
     title="工资偏差"
+    lead="应发与实发的差就是扣款合计。差得多的先看考勤与计件，再看一次性扣款——顺序错了会白查半天。"
+tabs={[
+        { label: '客户信用', path: '/finance/customer-credit' },
+        { label: '银行账户', path: '/finance/bank-account' },
+        { label: '工资偏差', path: '/finance/payroll-variance', current: true },
+        { label: '结算来源', path: '/finance/settlement-source' },
+        { label: '发票匹配', path: '/finance/invoice-match' },
+    ]}
+    steps={[
+          { title: '发货通知', owner: '销售' },
+          { title: '装车出库', owner: '仓库' },
+          { title: '运费交接', owner: '物流' },
+          { title: '对账开票', owner: '财务' },
+          { title: '收付款', owner: '财务', state: 'current' },
+        ]}
     subtitle="按工资期间汇总：应发、实发、扣款合计与人均实发。"
     path="/api/tnet/payroll/variance"
     listKey="items"
@@ -107,7 +139,23 @@ interface SettlementRow {
 
 export const SettlementSourceLivePage: React.FC = () => (
   <LiveList<SettlementRow>
+    eyebrow="FIN-13 / 结算来源"
     title="结算来源"
+    lead="每笔结算都要指回来源发货单。来源断了对账就只能靠猜，猜错就是错账。"
+tabs={[
+        { label: '客户信用', path: '/finance/customer-credit' },
+        { label: '银行账户', path: '/finance/bank-account' },
+        { label: '工资偏差', path: '/finance/payroll-variance' },
+        { label: '结算来源', path: '/finance/settlement-source', current: true },
+        { label: '发票匹配', path: '/finance/invoice-match' },
+    ]}
+    steps={[
+          { title: '发货通知', owner: '销售' },
+          { title: '装车出库', owner: '仓库' },
+          { title: '运费交接', owner: '物流' },
+          { title: '对账开票', owner: '财务' },
+          { title: '收付款', owner: '财务', state: 'current' },
+        ]}
     subtitle="结算单与其来源发货单的对应关系（数量、金额）。"
     path="/api/tnet/page/settlement-source"
     listKey="items"

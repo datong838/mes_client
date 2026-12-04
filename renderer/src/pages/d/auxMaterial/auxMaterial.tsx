@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { liveClient } from '../../../lib/liveClient.js';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-auxMaterial
@@ -375,10 +376,47 @@ export function AuxMaterialPage(props: AuxMaterialPageProps): React.ReactElement
 
   return (
     <div className="aux-material-page" data-testid="aux-material-page">
-      <h2>辅料领用与入库</h2>
-
-      <section className="aux-material-form" data-testid="aux-material-form">
-        <h3>新建单据</h3>
+      <ProtoPage
+        eyebrow="WH-13 / 辅料领用与入库"
+        title="辅料领用与入库"
+        hint={
+          <>
+            辅料（包装、扎带、油品）的收发台账。<strong>辅料不按 BOM 消耗，最容易漏账</strong>——
+            主料有重量差异会查，辅料往往「用完就没了」。
+          </>
+        }
+        tabs={[
+          { label: '辅料领用与入库（本步骤）', path: '/x/aux-material', current: true },
+          { label: '物料耗用', path: '/stock/material-consumption' },
+          { label: '收货管理', path: '/page/receiving' },
+          { label: '库存总览', path: '/stock/inventory' },
+        ]}
+        steps={[
+          { title: '到货暂收', owner: '收货岗' },
+          { title: '检验判定', owner: '质检' },
+          { title: '上架入库', owner: '仓库' },
+          { title: '领用出库', owner: '仓库', state: 'current' },
+          { title: '发货出库', owner: '仓库' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '单据', value: `${total} 条` },
+              {
+                label: '本页入库',
+                value: `${items.filter((i) => i.kind === 'receive').length} 条`,
+                tone: 'green',
+              },
+              {
+                label: '本页领用',
+                value: `${items.filter((i) => i.kind === 'issue').length} 条`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+        <ProtoSection title="新建单据" bleed={false} meta="入库 / 领用">
         <form onSubmit={onSubmit}>
           <label>
             类型
@@ -446,11 +484,14 @@ export function AuxMaterialPage(props: AuxMaterialPageProps): React.ReactElement
             {submitOk}
           </p>
         ) : null}
-      </section>
+        </ProtoSection>
 
-      <section className="aux-material-list" data-testid="aux-material-list">
-        <h3>单据列表（共 {total} 条）</h3>
-        <div className="filters">
+        <ProtoSection
+          title="单据列表"
+          meta={`共 ${total} 条`}
+          lead="入库与领用混在一张表里，用「类型」筛。领用没有对应工单时也要记，否则这批辅料就凭空消失了。"
+        >
+        <div className="toolbar">
           <label>
             类型筛选
             <select
@@ -513,7 +554,17 @@ export function AuxMaterialPage(props: AuxMaterialPageProps): React.ReactElement
             ) : null}
           </tbody>
         </table>
-      </section>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>辅料也要核。</strong> 主料有重量差异会查，辅料常被当成「消耗品不用核」——这正是最容易漏账的地方。月底辅料突然不够，往往就是这里少了记录。
+          </p>
+          <p>
+            <strong>领用不绑工单也要留人。</strong> 辅料通常是按班组领的，不落到具体工单。但「谁领的、哪天领的」必须记，否则出事找不到责任人。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
