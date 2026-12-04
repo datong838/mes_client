@@ -210,12 +210,23 @@ export interface SubcontractReworkPageProps {
   http: HttpClient;
 }
 
-const STATUS_LABEL: Record<ReworkStatus, string> = {
+/**
+ * 2026-12-04：真实接口 `subcontract/rework` 返回**小写**状态（实测 `open`），
+ * 而页面枚举是大写 4 值且无兜底 → 整列状态空白。这里放开成字符串键 + 大写归一，
+ * 并把 `open` 映射成「待返工」。
+ */
+const STATUS_LABEL: Record<string, string> = {
   PENDING: '待返工',
+  OPEN: '待返工',
   IN_PROGRESS: '返工中',
   DONE: '已完成',
   CANCELLED: '已取消',
 };
+
+function statusText(status: unknown): string {
+  const key = String(status ?? '').toUpperCase();
+  return STATUS_LABEL[key] ?? String(status ?? '');
+}
 
 export function SubcontractReworkPage(props: SubcontractReworkPageProps): JSX.Element {
   const { http } = props;
@@ -264,7 +275,7 @@ export function SubcontractReworkPage(props: SubcontractReworkPageProps): JSX.El
         setNotice(
           res.idempotent
             ? `记录 ${res.id} 已提交过，本次为幂等返回`
-            : `记录 ${res.id} 已更新为 ${STATUS_LABEL[res.status]}`,
+            : `记录 ${res.id} 已更新为 ${statusText(res.status)}`,
         );
         setActiveId('');
         setRemark('');
@@ -398,7 +409,7 @@ export function SubcontractReworkPage(props: SubcontractReworkPageProps): JSX.El
               </td>
               <td>{item.quantity}</td>
               <td>{item.reason}</td>
-              <td>{STATUS_LABEL[item.status]}</td>
+              <td>{statusText(item.status)}</td>
               <td>{item.updatedAt}</td>
               <td>
                 {activeId === item.id ? (

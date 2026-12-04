@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
-export type ChangeScopeStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export type ChangeScopeStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'RECORDED';
 
 export interface OrderChangeScopeItem {
   id: string;
@@ -100,6 +100,9 @@ const STATUS_LABEL: Record<ChangeScopeStatus, string> = {
   PENDING: '待审批',
   APPROVED: '已通过',
   REJECTED: '已驳回',
+  // 2026-12-04：真实接口 `page/orderChangeScope` 返回 RECORDED，原来没这个键
+  // → STATUS_LABEL[status] 为 undefined，整列状态空白（20 行全空）。
+  RECORDED: '已登记',
 };
 
 export function OrderChangeScope(props: OrderChangeScopeProps): React.ReactElement {
@@ -240,7 +243,7 @@ export function OrderChangeScope(props: OrderChangeScopeProps): React.ReactEleme
                 <td>{item.originalDeliveryDate}</td>
                 <td>{item.changedDeliveryDate}</td>
                 <td>{item.reason}</td>
-                <td>{STATUS_LABEL[item.status]}</td>
+                <td>{STATUS_LABEL[item.status] ?? item.status}</td>
                 <td>{item.requestedBy}</td>
                 <td>{item.requestedAt}</td>
               </tr>

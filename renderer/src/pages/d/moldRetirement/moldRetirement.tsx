@@ -76,10 +76,12 @@ export class MoldRetirementValidationError extends Error {
   }
 }
 
-const STATUS_LABEL: Record<MoldRetirementRecord['status'], string> = {
+const STATUS_LABEL: Record<string, string> = {
   ACTIVE: '在用',
   RETIRED: '已退役',
   PENDING_REVIEW: '待再评估',
+  // 2026-12-04：真实接口实测返回 NOT_EVALUATED（老库没评过），原来没这个键 → 状态列全空
+  NOT_EVALUATED: '未评估',
 };
 
 const STATUS_OPTIONS: Array<{ value: MoldRetirementQuery['status']; label: string }> = [
@@ -362,7 +364,7 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
                   <tr key={record.id} data-testid={`row-${record.id}`}>
                     <td>{record.moldCode}</td>
                     <td>{record.moldName}</td>
-                    <td>{STATUS_LABEL[record.status]}</td>
+                    <td>{STATUS_LABEL[record.status] ?? record.status}</td>
                     <td>{record.retiredAt ?? '-'}</td>
                     <td>{record.retireReason ?? '-'}</td>
                     <td>{record.lastEvaluatedAt ?? '-'}</td>
