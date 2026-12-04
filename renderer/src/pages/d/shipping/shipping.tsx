@@ -361,8 +361,8 @@ export function ShippingLedgerPage(props: ShippingPageProps): React.ReactElement
         tabs={[
           { label: '发货台账（本步骤）', path: '/delivery/shipping', current: true },
           { label: '交付风险', path: '/order/delivery-risk' },
-          { label: '订单穿透', path: '/trace/order' },
-          { label: '结算来源', path: '/finance/settlement-source' },
+          { label: '订单穿透', path: '/order/link-audit' },
+          { label: '结算来源', path: '/page/settlement-source' },
         ]}
         stepLabel={{ title: '交付链', note: '订单 → 通知 → 拣配 → 出库 → 签收 → 结算' }}
         steps={[
