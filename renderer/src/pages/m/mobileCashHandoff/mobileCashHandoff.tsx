@@ -119,6 +119,17 @@ export interface HandoffService {
   create(value: ValidatedHandoff, idempotencyKey: string): Promise<CashHandoffRecord>;
 }
 
+/**
+ * 2026-12-04 实测：`POST /api/tnet/mobile-cash-handoff` 返回
+ * `405 METHOD_NOT_ALLOWED — page:GET mobile-cash-handoff expects GET`。
+ * 后端只有「查待交接」(GET cash-handoffs/pending) 与「对已有单提交」
+ * (POST cash-handoffs/{id}/submit)，**没有新建现金交接单的接口**。
+ * 表单保留但不可提交，页内写明来源缺失；后端补接口后改 true 即恢复。
+ */
+export const CASH_HANDOFF_CREATE_AVAILABLE = false;
+export const CASH_HANDOFF_CREATE_UNAVAILABLE =
+  'Backend provides read-only handoff queries (no create endpoint), so this form cannot be submitted — source missing.';
+
 export function createHandoffService(client: HttpClient): HandoffService {
   return {
     async list(): Promise<CashHandoffRecord[]> {
@@ -230,6 +241,10 @@ export function MobileCashHandoff(props: MobileCashHandoffProps): JSX.Element {
     async (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       setError(null);
+      if (!CASH_HANDOFF_CREATE_AVAILABLE) {
+        setError({ code: ErrorCode.SERVER, message: CASH_HANDOFF_CREATE_UNAVAILABLE });
+        return;
+      }
 
       const validation = validateHandoffInput({ amount, note });
       if (!validation.ok) {
@@ -269,6 +284,11 @@ export function MobileCashHandoff(props: MobileCashHandoffProps): JSX.Element {
       </header>
 
       <form className="m-cash-handoff__form" onSubmit={onSubmit}>
+        {!CASH_HANDOFF_CREATE_AVAILABLE && (
+          <p className="source-missing-note" data-testid="cash-handoff-create-unavailable">
+            {CASH_HANDOFF_CREATE_UNAVAILABLE}
+          </p>
+        )}
         <label className="m-field">
           <span>Amount</span>
           <input
@@ -292,8 +312,13 @@ export function MobileCashHandoff(props: MobileCashHandoffProps): JSX.Element {
           />
         </label>
 
-        <button type="submit" disabled={submitting} data-testid="submit-button">
-          {submitting ? 'Submitting…' : 'Hand off cash'}
+        <button
+          type="submit"
+          disabled={!CASH_HANDOFF_CREATE_AVAILABLE || submitting}
+          data-testid="submit-button"
+          title={CASH_HANDOFF_CREATE_AVAILABLE ? undefined : CASH_HANDOFF_CREATE_UNAVAILABLE}
+        >
+          {submitting ? 'Submitting…' : CASH_HANDOFF_CREATE_AVAILABLE ? 'Hand off cash' : 'Hand off cash (unavailable)'}
         </button>
       </form>
 

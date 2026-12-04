@@ -119,6 +119,18 @@ export function buildCommitmentPayload(input: CommitmentInput): Record<string, u
 
 export const API_BASE = '/api/tnet/dispatch-commitments';
 
+/**
+ * 2026-12-04 实测：`POST /api/tnet/dispatch-commitments` 返回
+ * `405 METHOD_NOT_ALLOWED — page:GET dispatch-commitments expects GET`，
+ * 即契约只注册了查询，没有创建接口。
+ *
+ * 处置：表单结构保留（与视觉稿一致），但不假装能提交——按钮禁用 + 页内写明来源缺失。
+ * 后端补上创建接口后把这里改成 true 即可恢复，不用改其它代码。
+ */
+export const COMMITMENT_WRITE_AVAILABLE = false;
+export const COMMITMENT_WRITE_UNAVAILABLE =
+  '后端当前只提供承诺查询接口，未提供创建接口（来源缺失）——登记表单暂不可提交，清单只读。';
+
 export async function fetchCommitments(client: TypedHttpClient): Promise<ApiResult<DispatchCommitment[]>> {
   try {
     // 服务端返回 { items, total, note }；老写法按裸数组取，items 变成 undefined 后调用方 .reduce 直接崩
@@ -213,6 +225,10 @@ export function DispatchCommitmentsPage({ client }: DispatchCommitmentsPageProps
     async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
       e.preventDefault();
       setError(null);
+      if (!COMMITMENT_WRITE_AVAILABLE) {
+        setError(COMMITMENT_WRITE_UNAVAILABLE);
+        return;
+      }
       const res = await submitCommitment(client, form);
       if (res.ok) {
         setForm({ dispatchNo: '', resourceId: '', quantity: 1, unit: '件', remark: '' });
@@ -265,6 +281,11 @@ export function DispatchCommitmentsPage({ client }: DispatchCommitmentsPageProps
         }
       >
       <ProtoSection title="登记资源承诺" bleed={false} lead="一条承诺 = 派工单 + 资源 + 数量。资源承诺是占用机台时段的凭据，登记前确认这张派工单确实要占用这条资源。">
+      {!COMMITMENT_WRITE_AVAILABLE && (
+        <p className="source-missing-note" data-testid="commitment-write-unavailable">
+          {COMMITMENT_WRITE_UNAVAILABLE}
+        </p>
+      )}
       <form className="commitment-form" onSubmit={onSubmit} data-testid="commitment-form">
         <label>
           派工单号
@@ -311,7 +332,13 @@ export function DispatchCommitmentsPage({ client }: DispatchCommitmentsPageProps
             onChange={(e) => setForm({ ...form, remark: e.target.value })}
           />
         </label>
-        <button type="submit">提交承诺</button>
+        <button
+          type="submit"
+          disabled={!COMMITMENT_WRITE_AVAILABLE}
+          title={COMMITMENT_WRITE_AVAILABLE ? undefined : COMMITMENT_WRITE_UNAVAILABLE}
+        >
+          提交承诺{COMMITMENT_WRITE_AVAILABLE ? '' : '（后端未提供接口）'}
+        </button>
       </form>
       </ProtoSection>
 

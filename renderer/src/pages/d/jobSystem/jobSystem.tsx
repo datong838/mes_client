@@ -51,6 +51,8 @@ export type ErrorCode =
   | 'INVALID_LEVEL'
   | 'DUPLICATE_CODE'
   | 'NETWORK_ERROR'
+  /** 后端未提供该写接口（只读页面），不假装成功 */
+  | 'SOURCE_MISSING'
   | 'UNKNOWN';
 
 export interface ApiError {
@@ -71,6 +73,15 @@ export interface HttpClient {
 // ---------------------------------------------------------------------------
 
 export const JOB_API_BASE = '/api/tnet/job-system';
+
+/**
+ * 2026-12-04 实测：`POST /api/tnet/job-system` 返回
+ * `405 METHOD_NOT_ALLOWED — page:GET job-system expects GET`，契约只有查询没有创建。
+ * 表单保留（版式与视觉稿一致）但不可提交，页内写明来源缺失；后端补接口后改 true 即恢复。
+ */
+export const JOB_WRITE_AVAILABLE = false;
+export const JOB_WRITE_UNAVAILABLE =
+  '后端当前只提供职务查询接口，未提供创建接口（来源缺失）——新增表单暂不可提交。';
 const CODE_PATTERN = /^[A-Z][A-Z0-9_-]{1,31}$/;
 const NAME_MAX = 64;
 const DESC_MAX = 256;
@@ -250,6 +261,10 @@ export function JobSystemPage({ client }: JobSystemPageProps): JSX.Element {
     async (e: React.FormEvent) => {
       e.preventDefault();
       setError(null);
+      if (!JOB_WRITE_AVAILABLE) {
+        setError({ code: 'SOURCE_MISSING', message: JOB_WRITE_UNAVAILABLE });
+        return;
+      }
       setSubmitting(true);
       const res = await createJobGrade(client, form);
       setSubmitting(false);
@@ -328,6 +343,11 @@ export function JobSystemPage({ client }: JobSystemPageProps): JSX.Element {
       ) : null}
 
         <ProtoSection title="新增职务" bleed={false} meta="编码 / 名称 / 职级">
+      {!JOB_WRITE_AVAILABLE && (
+        <p className="source-missing-note" data-testid="job-write-unavailable">
+          {JOB_WRITE_UNAVAILABLE}
+        </p>
+      )}
       <form className="job-system-form" onSubmit={onSubmit} data-testid="job-form">
         <input
           aria-label="职务编码"
@@ -353,8 +373,12 @@ export function JobSystemPage({ client }: JobSystemPageProps): JSX.Element {
           value={form.description ?? ''}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
         />
-        <button type="submit" disabled={submitting}>
-          {submitting ? '提交中…' : '新增职务'}
+        <button
+          type="submit"
+          disabled={!JOB_WRITE_AVAILABLE || submitting}
+          title={JOB_WRITE_AVAILABLE ? undefined : JOB_WRITE_UNAVAILABLE}
+        >
+          {submitting ? '提交中…' : `新增职务${JOB_WRITE_AVAILABLE ? '' : '（后端未提供接口）'}`}
         </button>
       </form>
         </ProtoSection>

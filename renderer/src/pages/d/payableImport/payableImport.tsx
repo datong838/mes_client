@@ -50,6 +50,8 @@ export type ErrorCode =
   | 'E_INVALID_ROW'
   | 'E_DUPLICATE_BILL'
   | 'E_NETWORK'
+  /** 后端未提供导入写入接口（只读页面），不假装导入成功 */
+  | 'SOURCE_MISSING'
   | 'E_SERVER';
 
 export interface ImportError {
@@ -144,6 +146,16 @@ export function prepareImport(req: PayableImportRequest): PreparedImport {
 // ---------------------------------------------------------------------------
 
 export const PAYABLE_IMPORT_ENDPOINT = '/api/tnet/payable/import';
+
+/**
+ * 2026-12-04 实测：`POST /api/tnet/payable/import` 返回
+ * `405 METHOD_NOT_ALLOWED — page:GET payable/import expects GET`，
+ * 契约只注册了查询（route-aliases），没有导入写入接口。
+ * 表单保留但不可提交，页内写明来源缺失；后端补接口后改 true 即恢复。
+ */
+export const PAYABLE_WRITE_AVAILABLE = false;
+export const PAYABLE_WRITE_UNAVAILABLE =
+  '后端当前只提供应付款查询接口，未提供导入写入接口（来源缺失）——导入表单暂不可提交。';
 
 export async function postPayableImport(
   client: HttpClient,
@@ -244,6 +256,10 @@ export function PayableImportPage({ client }: PayableImportPageProps): React.Rea
       if (submitting) {
         return;
       }
+      if (!PAYABLE_WRITE_AVAILABLE) {
+        setOutcome({ ok: false, error: { code: 'SOURCE_MISSING', message: PAYABLE_WRITE_UNAVAILABLE } });
+        return;
+      }
       setSubmitting(true);
       const res = await submitImport(client, { batchNo, rows });
       setOutcome(res);
@@ -298,6 +314,11 @@ export function PayableImportPage({ client }: PayableImportPageProps): React.Rea
         }
       >
         <ProtoSection title="导入应付款" bleed={false} meta="CSV 粘贴">
+      {!PAYABLE_WRITE_AVAILABLE && (
+        <p className="source-missing-note" data-testid="payable-write-unavailable">
+          {PAYABLE_WRITE_UNAVAILABLE}
+        </p>
+      )}
       <form onSubmit={onSubmit} className="import-form">
         <label className="field">
           <span>批次号</span>
@@ -322,8 +343,13 @@ export function PayableImportPage({ client }: PayableImportPageProps): React.Rea
         <div className="summary" data-testid="summary">
           解析行数：{rows.length}
         </div>
-        <button type="submit" disabled={submitting} data-testid="btn-submit">
-          {submitting ? '导入中…' : '导入'}
+        <button
+          type="submit"
+          disabled={!PAYABLE_WRITE_AVAILABLE || submitting}
+          data-testid="btn-submit"
+          title={PAYABLE_WRITE_AVAILABLE ? undefined : PAYABLE_WRITE_UNAVAILABLE}
+        >
+          {submitting ? '导入中…' : `导入${PAYABLE_WRITE_AVAILABLE ? '' : '（后端未提供接口）'}`}
         </button>
       </form>
         </ProtoSection>

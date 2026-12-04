@@ -78,6 +78,15 @@ export class DesignStatesError extends Error {
 
 export const API_BASE = '/api/tnet/page/design-states';
 
+/**
+ * 2026-12-04 实测：`POST /api/tnet/page/design-states` 返回
+ * `405 METHOD_NOT_ALLOWED — page:GET page/design-states expects GET`，契约只有查询。
+ * 表单保留（版式与视觉稿一致）但不可提交，页内写明来源缺失；后端补接口后改 true 即恢复。
+ */
+export const DESIGN_STATES_WRITE_AVAILABLE = false;
+export const DESIGN_STATES_WRITE_UNAVAILABLE =
+  '后端当前只提供设计状态查询接口，未提供创建接口（来源缺失）——新建表单暂不可提交。';
+
 export const ALLOWED_STATUSES: readonly DesignStateStatus[] = [
   'draft',
   'in_review',
@@ -274,6 +283,10 @@ export function DesignStatesPage({ http }: DesignStatesPageProps): React.ReactEl
   const submit = useCallback(
     async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
       event.preventDefault();
+      if (!DESIGN_STATES_WRITE_AVAILABLE) {
+        dispatch({ type: 'submit_error', message: DESIGN_STATES_WRITE_UNAVAILABLE });
+        return;
+      }
       let input: CreateDesignStateInput;
       try {
         input = validateCreateInput({ name, status });
@@ -354,6 +367,11 @@ export function DesignStatesPage({ http }: DesignStatesPageProps): React.ReactEl
       ) : null}
 
       <ProtoSection title="新建设计状态" bleed={false} lead="登记一个设计件的状态。状态是流转的，不是一次性打标签——每次改状态都应当留痕。">
+      {!DESIGN_STATES_WRITE_AVAILABLE && (
+        <p className="source-missing-note" data-testid="design-states-write-unavailable">
+          {DESIGN_STATES_WRITE_UNAVAILABLE}
+        </p>
+      )}
       <form className="design-states-page__form" onSubmit={(e) => void submit(e)}>
         <label>
           名称
@@ -375,8 +393,12 @@ export function DesignStatesPage({ http }: DesignStatesPageProps): React.ReactEl
             ))}
           </select>
         </label>
-        <button type="submit" disabled={state.submitting}>
-          {state.submitting ? '提交中…' : '创建'}
+        <button
+          type="submit"
+          disabled={!DESIGN_STATES_WRITE_AVAILABLE || state.submitting}
+          title={DESIGN_STATES_WRITE_AVAILABLE ? undefined : DESIGN_STATES_WRITE_UNAVAILABLE}
+        >
+          {state.submitting ? '提交中…' : `创建${DESIGN_STATES_WRITE_AVAILABLE ? '' : '（后端未提供接口）'}`}
         </button>
       </form>
       </ProtoSection>

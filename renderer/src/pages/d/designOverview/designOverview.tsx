@@ -38,6 +38,15 @@ export interface HttpClientLike {
 
 export const DESIGN_OVERVIEW_API_BASE = '/api/tnet/page/designOverview';
 
+/**
+ * 2026-12-04 实测：`POST /api/tnet/page/designOverview` 返回
+ * `405 METHOD_NOT_ALLOWED — page:GET page/designOverview expects GET`，契约只有查询。
+ * 表单保留（版式与视觉稿一致）但不可提交，页内写明来源缺失；后端补接口后改 true 即恢复。
+ */
+export const DESIGN_OVERVIEW_WRITE_AVAILABLE = false;
+export const DESIGN_OVERVIEW_WRITE_UNAVAILABLE =
+  '后端当前只提供设计总览查询接口，未提供创建接口（来源缺失）——新建表单暂不可提交。';
+
 export const DESIGN_OVERVIEW_STATUSES: readonly DesignOverviewStatus[] = [
   'draft',
   'review',
@@ -165,6 +174,10 @@ export function DesignOverviewPage({ http }: DesignOverviewPageProps): JSX.Eleme
         setFormError('DUPLICATE_SUBMIT: 正在提交，请勿重复操作');
         return;
       }
+      if (!DESIGN_OVERVIEW_WRITE_AVAILABLE) {
+        setFormError(`SOURCE_MISSING: ${DESIGN_OVERVIEW_WRITE_UNAVAILABLE}`);
+        return;
+      }
       const validation = validateCreateInput(form);
       if (!validation.ok) {
         setFormError(`${validation.code}: ${validation.message}`);
@@ -277,6 +290,11 @@ export function DesignOverviewPage({ http }: DesignOverviewPageProps): JSX.Eleme
       </ProtoSection>
 
       <ProtoSection title="新建设计总览" bleed={false} lead="新建一条设计任务记录。这里只登记「要做什么」，不发布正式技术版——正式版要在版本页做冻结与审阅。">
+      {!DESIGN_OVERVIEW_WRITE_AVAILABLE && (
+        <p className="source-missing-note" data-testid="design-overview-write-unavailable">
+          {DESIGN_OVERVIEW_WRITE_UNAVAILABLE}
+        </p>
+      )}
       <form className="design-overview__form" onSubmit={(e) => void onSubmit(e)}>
         <input
           aria-label="标题"
@@ -301,8 +319,12 @@ export function DesignOverviewPage({ http }: DesignOverviewPageProps): JSX.Eleme
             {formError}
           </p>
         ) : null}
-        <button type="submit" disabled={submitting}>
-          {submitting ? '提交中…' : '创建'}
+        <button
+          type="submit"
+          disabled={!DESIGN_OVERVIEW_WRITE_AVAILABLE || submitting}
+          title={DESIGN_OVERVIEW_WRITE_AVAILABLE ? undefined : DESIGN_OVERVIEW_WRITE_UNAVAILABLE}
+        >
+          {submitting ? '提交中…' : `创建${DESIGN_OVERVIEW_WRITE_AVAILABLE ? '' : '（后端未提供接口）'}`}
         </button>
       </form>
       </ProtoSection>

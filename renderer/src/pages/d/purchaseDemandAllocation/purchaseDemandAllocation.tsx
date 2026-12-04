@@ -74,6 +74,22 @@ const PENDING_URL = '/api/tnet/purchase/demand/pending';
 const ALLOCATE_URL = '/api/tnet/purchase/demand/allocate';
 const QUOTATION_URL = '/api/tnet/purchase/adoptSupplierQuotation';
 
+/**
+ * 2026-12-04 实测：原实现用 `GET /api/tnet/purchase/adoptSupplierQuotation?demandId=…`
+ * 读「该需求的候选报价」，但该路径只注册了 **POST**（采纳动作，不是查询）——
+ * 每次选需求都会 `405 METHOD_NOT_ALLOWED`，右侧报价永远加载失败。
+ *
+ * 后端确实没有「按需求查报价」的查询接口：
+ *  - `GET procurement/quotes/{id}` 是**按报价单号**取，用 demandId 取会 404；
+ *  - `GET supplier-comparison` 是**全库同物料多供应商比价**，不接受 demandId。
+ * 所以这里如实降级：不再发错误请求，改成「来源缺失」说明 + 指向比价页。
+ * 后端补「按需求查报价」后，把 QUOTES_SOURCE_AVAILABLE 改 true 并填回真实 URL。
+ */
+export const QUOTES_SOURCE_AVAILABLE = false;
+export const QUOTES_SOURCE_MISSING_NOTE =
+  '来源缺失：后端未提供「按需求查报价」接口（采购单报价只能整库比价，不能按需求号取）。'
+  + '请先到「同物料多供应商比价」看口径，再回来按可供量填分配数量。';
+
 /** 入参校验：分配行必须完整且数量为正整数。 */
 export function validateAllocationLine(line: AllocationLine): PageError | null {
   if (!line.demandId || !line.quotationId || !line.supplierId) {
@@ -119,6 +135,11 @@ export function PurchaseDemandAllocation(props: PurchaseDemandAllocationProps): 
   const loadQuotations = useCallback(
     async (demandId: string): Promise<void> => {
       if (!demandId) {
+        setQuotations([]);
+        return;
+      }
+      if (!QUOTES_SOURCE_AVAILABLE) {
+        // 不发注定 405 的请求：清空并让 UI 显示「来源缺失」
         setQuotations([]);
         return;
       }
@@ -294,7 +315,13 @@ export function PurchaseDemandAllocation(props: PurchaseDemandAllocationProps): 
           meta={`${quotations.length} 家`}
           lead="同一物料多家报价时，先对齐口径再看价格：同币种、同税基、同计价单位、同数量档，四个都不一样时，便宜的可能是规格不同。"
         >
-          {selectedDemandId && quotations.length === 0 ? <p>该需求暂无可用报价</p> : null}
+          {!QUOTES_SOURCE_AVAILABLE && (
+            <p className="source-missing-note" data-testid="quotes-source-missing">
+              {QUOTES_SOURCE_MISSING_NOTE}{' '}
+              <a href="#/purchase/supplier-comparison">去看同物料多供应商比价</a>
+            </p>
+          )}
+          {QUOTES_SOURCE_AVAILABLE && selectedDemandId && quotations.length === 0 ? <p>该需求暂无可用报价</p> : null}
           <ul className="quotation-list">
             {quotations.map((q) => (
               <li key={q.quotationId}>
