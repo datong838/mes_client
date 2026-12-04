@@ -18,6 +18,7 @@ import { OrderTracePage } from '../pages/trace/orderTrace.js';
 import { MoldTrialPage } from '../pages/d/moldTrial/moldTrial.js';
 import { TaskSearchPage } from '../pages/d/taskSearch/taskSearch.js';
 import { OrderSecondDeliveryPage } from '../pages/d/orderSecondDelivery/orderSecondDelivery.js';
+import { PlanningJourney } from '../pages/d/planningJourney/planningJourney.js';
 import {
   PurchaseDelayHandoffPage,
   createDefaultHandler as createDelayHandler,
@@ -194,6 +195,15 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     render: () => (
       <OrderSecondDeliveryPage
         api={liveClient as unknown as Parameters<typeof OrderSecondDeliveryPage>[0]['api']}
+      />
+    ),
+  },
+  {
+    path: '/planning/journey',
+    title: '生产需求与排程跟进',
+    render: () => (
+      <PlanningJourney
+        apiClient={liveClient as unknown as Parameters<typeof PlanningJourney>[0]['apiClient']}
       />
     ),
   },

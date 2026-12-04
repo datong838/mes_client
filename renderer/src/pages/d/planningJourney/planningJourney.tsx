@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.planningJourney (TNET / page)
  * 生产需求与排程跟进 页面
@@ -124,6 +126,13 @@ export function validateChangePayload(payload: {
 // service / repo（接真 API，不 mock）
 // ---------------------------------------------------------------------------
 
+/**
+ * 2026-12-05：`POST /api/schedule/change` 实测 **501 NOT_IMPLEMENTED**
+ * （契约在、handler 未实现），与银行账户「激活验证」同类。
+ * 列表是真实数据、可用；写入口按第九节口径诚实降级，后端实现后改 true 即恢复。
+ */
+export const SCHEDULE_CHANGE_AVAILABLE = false;
+
 export const PLANNING_JOURNEY_ENDPOINT = '/api/tnet/page/planningJourney';
 export const SCHEDULE_CHANGE_ENDPOINT = '/api/schedule/change';
 
@@ -133,12 +142,17 @@ export async function fetchPlanningJourney(
 ): Promise<PlanningJourneyPage> {
   const safe = validateQuery(query);
   try {
-    const res = await apiClient.get<PlanningJourneyPage>(PLANNING_JOURNEY_ENDPOINT, {
+    // 2026-12-05：`status=all` 会被后端当成**字面值**去过滤（实测 rows 0 / total 0），
+    // 而页面默认就是 'all' → 整页恒「暂无数据」（假 0）。选「全部状态」时**不传 status**。
+    const params: Record<string, unknown> = {
       keyword: safe.keyword,
-      status: safe.status,
       page: safe.page,
       pageSize: safe.pageSize,
-    });
+    };
+    if (safe.status && safe.status !== 'all') {
+      params.status = safe.status;
+    }
+    const res = await apiClient.get<PlanningJourneyPage>(PLANNING_JOURNEY_ENDPOINT, params);
     if (!res || !Array.isArray(res.rows)) {
       throw new PlanningJourneyError(PJ_ERROR.FETCH_FAILED, '响应格式非法');
     }
@@ -248,10 +262,51 @@ export const PlanningJourney: React.FC<PlanningJourneyProps> = ({ apiClient, ini
 
   return (
     <div className="planning-journey" data-testid="planning-journey-page">
-      <header className="planning-journey__header">
-        <h1>生产需求与排程跟进</h1>
-      </header>
-
+      <ProtoPage
+        eyebrow="PL-04 / 生产需求与排程跟进"
+        title="生产需求与排程跟进"
+        hint={
+          <>
+            每条需求从「未排程」到「已完成」走一条线：<strong>进度是按已完工重量的占比算的</strong>，
+            不是人工填的百分比。交期为空说明需求本身没定交期，不是排程漏了。
+          </>
+        }
+        tabs={[
+          { label: '排程跟进（本步骤）', path: '/planning/journey', current: true },
+          { label: '计划准备', path: '/page/planning-readiness' },
+          { label: '批量排产', path: '/order/batch-planning' },
+          { label: '订单追踪', path: '/trace/order' },
+        ]}
+        stepLabel={{ title: '计划链', note: '需求 → 排程 → 投产 → 完工 → 结算' }}
+        steps={[
+          { title: '需求汇总', owner: '计划', state: 'done' },
+          { title: '排程', owner: '计划', state: 'current' },
+          { title: '投产', owner: '车间' },
+          { title: '完工', owner: '车间' },
+          { title: '结算', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '需求', value: `${data?.total ?? 0} 条` },
+              {
+                label: '本页进行中',
+                value: `${(data?.rows ?? []).filter((r) => r.scheduleStatus === 'in_progress').length} 条`,
+                tone: 'amber',
+              },
+              {
+                label: '本页已完工',
+                value: `${(data?.rows ?? []).filter((r) => r.scheduleStatus === 'done').length} 条`,
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="需求与排程清单"
+        meta={`共 ${data?.total ?? 0} 条`}
+        lead="按需求号或产品名搜。进度来自完工重量占比，交期与负责人老库多数为空——显示「来源缺失」而不是留白让人以为是 0。"
+      >
       <section className="planning-journey__filters">
         <input
           aria-label="关键字"
@@ -282,13 +337,23 @@ export const PlanningJourney: React.FC<PlanningJourneyProps> = ({ apiClient, ini
         </button>
       </section>
 
+      {SCHEDULE_CHANGE_AVAILABLE ? null : (
+        <div className="notice" data-testid="schedule-change-unavailable">
+          <span>
+            后端排程变更接口返回 501（契约在、未实现），「开始生产」按钮已置灰；
+            本页只做跟进与核对，实际投产请在排产页操作。
+          </span>
+        </div>
+      )}
+
       {error ? (
-        <div className="planning-journey__error" role="alert">
-          {error}
+        <div className="notice" role="alert">
+          <span>{error}</span>
         </div>
       ) : null}
 
-      <table className="planning-journey__table">
+      <div className="table-scroll">
+      <table className="planning-journey__table data-table">
         <thead>
           <tr>
             <th>需求号</th>
@@ -308,14 +373,16 @@ export const PlanningJourney: React.FC<PlanningJourneyProps> = ({ apiClient, ini
                 <td>{row.demandNo}</td>
                 <td>{row.productName}</td>
                 <td>{row.quantity}</td>
-                <td>{row.dueDate}</td>
-                <td>{STATUS_LABEL[row.scheduleStatus]}</td>
+                <td>{row.dueDate || '来源缺失'}</td>
+                <td>{STATUS_LABEL[row.scheduleStatus] ?? (row.scheduleStatus || '来源缺失')}</td>
                 <td>{formatProgress(row.progress)}</td>
-                <td>{row.owner}</td>
+                <td>{row.owner || '来源缺失'}</td>
                 <td>
                   <button
                     type="button"
-                    disabled={submittingId === row.id || row.scheduleStatus === 'done'}
+                    disabled={
+                      !SCHEDULE_CHANGE_AVAILABLE || submittingId === row.id || row.scheduleStatus === 'done'
+                    }
                     onClick={() => void handleChangeStatus(row, 'in_progress')}
                   >
                     开始生产
@@ -330,6 +397,7 @@ export const PlanningJourney: React.FC<PlanningJourneyProps> = ({ apiClient, ini
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="planning-journey__pager">
         <button
@@ -350,6 +418,8 @@ export const PlanningJourney: React.FC<PlanningJourneyProps> = ({ apiClient, ini
           下一页
         </button>
       </footer>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 };

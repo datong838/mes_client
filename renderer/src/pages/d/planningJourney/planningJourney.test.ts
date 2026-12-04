@@ -77,9 +77,23 @@ describe('planningJourney 查询校验', () => {
     const res = await fetchPlanningJourney(client, { page: 1, pageSize: 20, status: 'all' });
     expect(res.total).toBe(1);
     expect(res.rows[0]?.demandNo).toBe('DM-001');
+    // 2026-12-05 修正：status='all' 会被后端当字面值过滤（实测 rows 0/total 0），
+    // 原断言把「传 all 给后端」写成了契约，导致页面恒「暂无数据」。
+    // 现在「全部状态」不传 status 字段。
     expect(get).toHaveBeenCalledWith(PLANNING_JOURNEY_ENDPOINT, {
       keyword: '',
-      status: 'all',
+      page: 1,
+      pageSize: 20,
+    });
+  });
+
+  it('正常路径：指定状态时透传 status', async () => {
+    const get = vi.fn(async () => samplePage);
+    const client = makeClient({ get } as unknown as Parameters<typeof makeClient>[0]);
+    await fetchPlanningJourney(client, { page: 1, pageSize: 20, status: 'in_progress' });
+    expect(get).toHaveBeenCalledWith(PLANNING_JOURNEY_ENDPOINT, {
+      keyword: '',
+      status: 'in_progress',
       page: 1,
       pageSize: 20,
     });
