@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * W.page.supplierSelectorReview (module TNET, domain page)
  *
@@ -219,6 +221,22 @@ export interface SupplierSelectorReviewProps {
   onSubmitted?: (result: ReviewSubmitResult) => void;
 }
 
+/**
+ * 2026-12-05：后端 category 是英文码（实测 `purchase`），页面原来直接显示裸码。
+ * 有映射用中文，没有原样显示（不臆造）。
+ */
+const CATEGORY_LABEL: Record<string, string> = {
+  purchase: '采购',
+  outsourcing: '外协',
+  material: '物料',
+  service: '服务',
+};
+
+function categoryText(category: unknown): string {
+  const key = String(category ?? '');
+  return CATEGORY_LABEL[key] ?? (key || '来源缺失');
+}
+
 export function SupplierSelectorReview(props: SupplierSelectorReviewProps): React.ReactElement {
   const { service, pageSize = 10, onSubmitted } = props;
 
@@ -290,11 +308,44 @@ export function SupplierSelectorReview(props: SupplierSelectorReviewProps): Reac
 
   return (
     <div className="supplier-selector-review" data-testid="supplier-selector-review">
-      <header className="ssr-header">
-        <h1>选择供应商</h1>
-        <p className="ssr-subtitle">从供应商库中筛选并提交评审</p>
-      </header>
-
+      <ProtoPage
+        eyebrow="PU-02 / 选择供应商"
+        title="选择供应商"
+        hint={
+          <>
+            从供应商库里挑一家（或几家）提交评审。<strong>评级为 0 表示老库从未评过分</strong>，
+            这里显示「未评级」而不是 0.0 分——0 分和没评过是两件事。
+          </>
+        }
+        tabs={[
+          { label: '选择供应商（本步骤）', path: '/purchase/supplier-selector', current: true },
+          { label: '比价选商', path: '/purchase/supplier-comparison' },
+          { label: '采购需求分配', path: '/page/purchase-demand-allocation' },
+          { label: '采购订单', path: '/purchase/orders' },
+        ]}
+        stepLabel={{ title: '采购链', note: '需求 → 选商 → 比价 → 下单 → 到货' }}
+        steps={[
+          { title: '需求汇总', owner: '计划' },
+          { title: '选商', owner: '采购', state: 'current' },
+          { title: '比价', owner: '采购' },
+          { title: '下单', owner: '采购' },
+          { title: '到货', owner: '仓管' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '供应商', value: `${total} 家` },
+              { label: '已选', value: `${selected.size} 项`, tone: 'amber' },
+              { label: '本页未评级', value: `${items.filter((x) => !(x.rating > 0)).length} 家` },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="供应商清单"
+        meta={`共 ${total} 家`}
+        lead="按名称或编码搜。类别是采购品类，不是准入等级；停用的供应商仍会显示，但不应再选——选之前先看状态这一列。"
+      >
       <section className="ssr-toolbar">
         <input
           type="text"
@@ -320,7 +371,8 @@ export function SupplierSelectorReview(props: SupplierSelectorReviewProps): Reac
         </div>
       ) : null}
 
-      <table className="ssr-table">
+      <div className="table-scroll">
+      <table className="ssr-table data-table">
         <thead>
           <tr>
             <th scope="col">选择</th>
@@ -350,15 +402,16 @@ export function SupplierSelectorReview(props: SupplierSelectorReviewProps): Reac
                   />
                 </td>
                 <td>{s.code}</td>
-                <td>{s.name}</td>
-                <td>{s.category}</td>
-                <td>{s.rating.toFixed(1)}</td>
+                <td>{s.name || '来源缺失'}</td>
+                <td>{categoryText(s.category)}</td>
+                <td>{s.rating > 0 ? s.rating.toFixed(1) : '未评级'}</td>
                 <td>{s.status === 'active' ? '启用' : '停用'}</td>
               </tr>
             ))
           )}
         </tbody>
       </table>
+      </div>
 
       <nav className="ssr-pagination" aria-label="分页">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -399,6 +452,8 @@ export function SupplierSelectorReview(props: SupplierSelectorReviewProps): Reac
           评审已提交：{submitResult.reviewId}（{submitResult.status === 'duplicated' ? '重复提交已合并' : '新建'}）
         </div>
       ) : null}
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

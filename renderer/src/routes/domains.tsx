@@ -20,6 +20,11 @@ import { TaskSearchPage } from '../pages/d/taskSearch/taskSearch.js';
 import { OrderSecondDeliveryPage } from '../pages/d/orderSecondDelivery/orderSecondDelivery.js';
 import { PlanningJourney } from '../pages/d/planningJourney/planningJourney.js';
 import {
+  SupplierSelectorReview,
+  createSupplierService,
+  createHttpClient as createSupplierHttpClient,
+} from '../pages/w/supplierSelectorReview/supplierSelectorReview.js';
+import {
   PurchaseDelayHandoffPage,
   createDefaultHandler as createDelayHandler,
 } from '../pages/d/purchaseDelayHandoff/purchaseDelayHandoff.js';
@@ -204,6 +209,15 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     render: () => (
       <PlanningJourney
         apiClient={liveClient as unknown as Parameters<typeof PlanningJourney>[0]['apiClient']}
+      />
+    ),
+  },
+  {
+    path: '/purchase/supplier-selector',
+    title: '选择供应商',
+    render: () => (
+      <SupplierSelectorReview
+        service={createSupplierService(createSupplierHttpClient({ baseUrl: '' }) as never)}
       />
     ),
   },
