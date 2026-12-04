@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * 采购交期跟进（供应商未到货跟催）
@@ -303,14 +304,31 @@ export function SupplierDeliveryFollowupWorkspace(
 
   return (
     <div className="supplier-followup-page" data-testid="supplier-followup-page">
-      <header>
-        <h1>采购交期跟进</h1>
-        <p className="subtle">
-          采购行下过单但没收满（收货量 &lt; 订货量）的都在这里，按需求日从早到晚排。
-          共 <strong>{stats?.totalLines ?? 0}</strong> 条、{stats?.suppliers ?? 0} 家供应商、
-          未到量合计 <strong>{fmtQty(stats?.totalOpenQty ?? 0)}</strong>，基准日 {asOf || '—'}。
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="PUR-04 / 交期跟进"
+        title="采购交期跟进"
+        hint={
+          <>
+            采购行下过单但没收满（收货量 &lt; 订货量）的都在这里，按需求日从早到晚排。
+            共 <strong>{stats?.totalLines ?? 0}</strong> 条、{stats?.suppliers ?? 0} 家供应商、未到量合计{' '}
+            <strong>{fmtQty(stats?.totalOpenQty ?? 0)}</strong>，基准日 {asOf || '—'}。
+          </>
+        }
+        tabs={[
+          { label: '采购单评审', path: '/purchase/order-review' },
+          { label: '同物料多供应商比价', path: '/purchase/supplier-comparison' },
+          { label: '采购交期跟进（本步骤）', path: '/purchase/delivery-followup', current: true },
+          { label: '采购到货跟进', path: '/purchase/journeys' },
+        ]}
+        stepLabel={{ title: '采购链', note: '比价 → 评审批准 → 下单 → 交期跟进 → 到货' }}
+        steps={[
+          { title: '来价与比价', owner: '采购', state: 'done' },
+          { title: '评审批准', owner: '采购 / 财务', state: 'done' },
+          { title: '采购下单', owner: '采购', state: 'done' },
+          { title: '交期跟进', owner: '采购 / 供应商', state: 'current' },
+          { title: '到货收货', owner: '仓库' },
+        ]}
+      >
 
       <div className="status-line">
         <span>
@@ -421,8 +439,19 @@ export function SupplierDeliveryFollowupWorkspace(
         </div>
       )}
 
-      <section>
-        <h2>未收满清单 · {activeView.label}</h2>
+      <ProtoSection
+        title={`未收满清单 · ${activeView.label}`}
+        lead={<>{activeView.note}</>}
+        meta={`${stats?.totalLines ?? 0} 条未收满`}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>先处理逾期的</strong>
+            <p>登记跟进时填的承诺交期不能早于今天——填过去的日期等于承认「承诺了又逾期」，会让状态从「已逾期」变成「已承诺」而掩盖问题。</p>
+            <a className="button" href="#/purchase/journeys">看到货跟进</a>
+          </>
+        }
+      >
         <p className="subtle">{activeView.note}</p>
 
         <div className="table-scroll">
@@ -527,10 +556,9 @@ export function SupplierDeliveryFollowupWorkspace(
             共 {total} 条 · 每页 {PAGE_SIZE} 条
           </span>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>登记跟进{target ? ` · ${target.poNo}` : ''}</h2>
+      <ProtoSection title={`登记跟进${target ? ` · ${target.poNo}` : ''}`} bleed={false} meta="写新台账">
         {target ? (
           <>
             <p className="subtle">
@@ -600,10 +628,9 @@ export function SupplierDeliveryFollowupWorkspace(
           跟进记录写新实体（带 history，最多留 50 条），不改老库采购单。
           登记后该行的状态会从「已逾期」变成「已承诺」。
         </p>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>这页的口径</h2>
+      <ProtoSection title="这页的口径" bleed={false} meta="3 条">
         <dl className="kv">
           <dt>只列未收满行</dt>
           <dd>
@@ -642,7 +669,8 @@ export function SupplierDeliveryFollowupWorkspace(
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

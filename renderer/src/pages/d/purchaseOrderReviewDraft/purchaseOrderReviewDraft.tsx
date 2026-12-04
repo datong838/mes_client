@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.purchaseOrderReviewDraft —— 采购单评审
@@ -290,13 +291,25 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
 
   return (
     <div className="purchase-order-review">
-      <header>
-        <h1>采购单评审</h1>
-        <p className="subtle">
-          逐单看采购单能不能放行：单头金额填了没有、行有没有单价、货收齐没有。
-          数字都来自采购单与明细行本身，不含估算。
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="PUR-03 / 采购单评审"
+        title="采购单评审"
+        hint={<>逐单看采购单能不能放行：单头金额填了没有、行有没有单价、货收齐没有。数字都来自采购单与明细行本身，不含估算。<strong>看清接力比看清金额更重要</strong>——这一笔卡在谁手上、下一步交给谁。</>}
+        tabs={[
+          { label: '采购单评审（本步骤）', path: '/purchase/order-review', current: true },
+          { label: '同物料多供应商比价', path: '/purchase/supplier-comparison' },
+          { label: '采购交期跟进', path: '/purchase/delivery-followup' },
+          { label: '采购到货跟进', path: '/purchase/journeys' },
+        ]}
+        stepLabel={{ title: '采购链', note: '比价 → 评审批准 → 下单 → 交期跟进 → 到货' }}
+        steps={[
+          { title: '来价与比价', owner: '采购', state: 'done' },
+          { title: '评审批准', owner: '采购 / 财务', state: 'current' },
+          { title: '采购下单', owner: '采购' },
+          { title: '交期跟进', owner: '采购 / 供应商' },
+          { title: '到货收货', owner: '仓库' },
+        ]}
+      >
 
       <div className="status-line">
         <span>
@@ -334,6 +347,7 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
         ))}
       </div>
 
+        <ProtoSection title="按采购单查询" bleed={false} meta="只读评审">
       <form className="toolbar" onSubmit={submit}>
         <label htmlFor="por-kw">查单</label>
         <input
@@ -360,6 +374,7 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
           </button>
         )}
       </form>
+        </ProtoSection>
 
       {error && (
         <div className="notice" role="alert">
@@ -368,11 +383,19 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
       )}
 
       {data && (
-        <section>
-          <h2>
-            {VIEWS.find((v) => v.key === applied.view)?.label ?? '采购单'}
-            {applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}
-          </h2>
+        <ProtoSection
+          title={`${VIEWS.find((v) => v.key === applied.view)?.label ?? '采购单'}${applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}`}
+          meta={`共 ${data?.total ?? 0} 张`}
+          lead={<>评审只做核对，不产生审批动作：老库没有采购评审单实体，服务端也没有这条写通道。</>}
+          aside={
+            <>
+              <small>下一步</small>
+              <strong>看行有没有单价</strong>
+              <p>批准来价 v2 不等于采购行自动改价——既有采购和已收货都不重算。放行前逐单核单头金额与行单价。</p>
+              <a className="button" href="#/purchase/delivery-followup">看交期跟进</a>
+            </>
+          }
+        >
           <div className="table-scroll">
             <table>
               <thead>
@@ -453,7 +476,7 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
               共 {data.total} 张 · 每页 {PAGE_SIZE} 张
             </span>
           </div>
-        </section>
+        </ProtoSection>
       )}
 
       {detailError && (
@@ -463,8 +486,7 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
       )}
 
       {detail && (
-        <section>
-          <h2>采购单 {detail.orderNo} 明细（{detail.total} 行）</h2>
+        <ProtoSection title={`采购单 ${detail.orderNo} 明细`} bleed={false} meta={`${detail.total} 行`}>
           <div className="status-line">
             <span>
               <i className="dot" />
@@ -527,11 +549,10 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
             </table>
           </div>
           {detail.note && <p className="subtle">{detail.note}</p>}
-        </section>
+        </ProtoSection>
       )}
 
-      <section>
-        <h2>口径说明</h2>
+      <ProtoSection title="口径说明" bleed={false} meta="4 条">
         <table className="wrap-cells">
           <thead>
             <tr>
@@ -565,7 +586,8 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
           </tbody>
         </table>
         {data?.note && <p className="subtle">{data.note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * 同物料多供应商比价（supplier-comparison）
@@ -195,20 +196,35 @@ export function SupplierComparisonPage(props: SupplierComparisonPageProps): Reac
 
   return (
     <div className="supplier-comparison-page" data-testid="supplier-comparison-page">
-      <header>
-        <h1>同物料多供应商比价</h1>
-        <p className="subtle">
-          同一物料、同一计量单位下不同供应商的采购单价对比。
-          {summary && (
-            <>
-              {' '}
-              有报价的物料 {summary.materialsWithQuotes} 个，其中{' '}
-              <strong>{summary.multiSupplierMaterials}</strong> 个有 2 家以上供应商可比，
-              最大价差 {summary.maxSpread.toFixed(2)}。
-            </>
-          )}
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="PUR-02 / 供应商来价与比价"
+        title="同物料多供应商比价"
+        hint={
+          <>
+            同一物料、同一计量单位下不同供应商的采购单价对比。
+            {summary && (
+              <>
+                {' '}有报价的物料 {summary.materialsWithQuotes} 个，其中{' '}
+                <strong>{summary.multiSupplierMaterials}</strong> 个有 2 家以上供应商可比，最大价差 {summary.maxSpread.toFixed(2)}。
+              </>
+            )}
+          </>
+        }
+        tabs={[
+          { label: '采购单评审', path: '/purchase/order-review' },
+          { label: '同物料多供应商比价（本步骤）', path: '/purchase/supplier-comparison', current: true },
+          { label: '采购交期跟进', path: '/purchase/delivery-followup' },
+          { label: '采购到货跟进', path: '/purchase/journeys' },
+        ]}
+        stepLabel={{ title: '采购链', note: '比价 → 评审批准 → 下单 → 交期跟进 → 到货' }}
+        steps={[
+          { title: '来价与比价', owner: '采购', state: 'current' },
+          { title: '评审批准', owner: '采购 / 财务' },
+          { title: '采购下单', owner: '采购' },
+          { title: '交期跟进', owner: '采购 / 供应商' },
+          { title: '到货收货', owner: '仓库' },
+        ]}
+      >
 
       <div className="status-line">
         <span>
@@ -290,8 +306,19 @@ export function SupplierComparisonPage(props: SupplierComparisonPageProps): Reac
         </div>
       )}
 
-      <section>
-        <h2>比价结果 · {activeView.label}</h2>
+      <ProtoSection
+        title={`比价结果 · ${activeView.label}`}
+        lead={<>{activeView.note}</>}
+        meta={`${summary?.materialsWithQuotes ?? 0} 个物料有报价`}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>先问规格一不一样</strong>
+            <p>两版只在同币种、同税基、同计价单位、同范围内才可比——不同口径放一起比就是自己骗自己。三家报价里有一家明显低，先问是不是规格不一样。</p>
+            <a className="button" href="#/purchase/order-review">看采购单评审</a>
+          </>
+        }
+      >
         <p className="subtle">{activeView.note}</p>
 
         <div className="table-scroll">
@@ -369,10 +396,9 @@ export function SupplierComparisonPage(props: SupplierComparisonPageProps): Reac
             共 {total} 个物料 · 每页 {PAGE_SIZE} 个
           </span>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>这页的口径</h2>
+      <ProtoSection title="这页的口径" bleed={false} meta="差额 ≠ 降本">
         <dl className="kv">
           <dt>必须按单位分组</dt>
           <dd>
@@ -404,7 +430,8 @@ export function SupplierComparisonPage(props: SupplierComparisonPageProps): Reac
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

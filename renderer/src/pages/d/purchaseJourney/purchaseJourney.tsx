@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 import { Pager } from '../../../components/Pager.js';
 
 export interface PurchaseJourneyItem {
@@ -220,11 +221,26 @@ export function PurchaseJourneyPage(props: PurchaseJourneyPageProps): React.Reac
 
   return (
     <div className="purchase-journey-page" data-testid="purchase-journey-page">
-      <header className="purchase-journey-header">
-        <h1>采购到货跟进</h1>
-        <p className="purchase-journey-subtitle">跟踪从报价采纳到到货关闭的全流程</p>
-      </header>
-
+      <ProtoPage
+        eyebrow="PUR-05 / 采购到货旅程"
+        title="采购到货跟进"
+        hint={<>跟踪从报价采纳到到货关闭的全流程。采购的事很少一个人办完，看清「这一笔卡在谁手上、下一步交给谁」比看清金额更重要。</>}
+        tabs={[
+          { label: '采购单评审', path: '/purchase/order-review' },
+          { label: '同物料多供应商比价', path: '/purchase/supplier-comparison' },
+          { label: '采购交期跟进', path: '/purchase/delivery-followup' },
+          { label: '采购到货跟进（本步骤）', path: '/purchase/journeys', current: true },
+        ]}
+        stepLabel={{ title: '采购链', note: '比价 → 评审批准 → 下单 → 交期跟进 → 到货' }}
+        steps={[
+          { title: '来价与比价', owner: '采购', state: 'done' },
+          { title: '评审批准', owner: '采购 / 财务', state: 'done' },
+          { title: '采购下单', owner: '采购', state: 'done' },
+          { title: '交期跟进', owner: '采购 / 供应商', state: 'done' },
+          { title: '到货收货', owner: '仓库', state: 'current' },
+        ]}
+      >
+        <ProtoSection title="按状态筛选" bleed={false} meta="全旅程">
       <section className="purchase-journey-filters" data-testid="purchase-journey-filters">
         <label>
           状态
@@ -251,6 +267,7 @@ export function PurchaseJourneyPage(props: PurchaseJourneyPageProps): React.Reac
           查询
         </button>
       </section>
+        </ProtoSection>
 
       {error ? (
         <div className="purchase-journey-error" role="alert" data-testid="purchase-journey-error">
@@ -258,6 +275,19 @@ export function PurchaseJourneyPage(props: PurchaseJourneyPageProps): React.Reac
         </div>
       ) : null}
 
+      <ProtoSection
+        title="到货旅程"
+        meta="报价采纳 → 到货关闭"
+        lead={<>「本次待办」是给你定位的：别把整页当台账看，先处理待办那几件。采购页的任务和「我的工作」里的待办是同一份数据。</>}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>到货后进收货暂收</strong>
+            <p>货到了不等于可以用了——还要点数、看外观、等检验。暂收是「我收到了」，不是「我认了」。</p>
+            <a className="button" href="#/stock/receipts">看材料入库台账</a>
+          </>
+        }
+      >
       <section className="purchase-journey-table-wrap">
         <table className="purchase-journey-table" data-testid="purchase-journey-table">
           <thead>
@@ -313,6 +343,7 @@ export function PurchaseJourneyPage(props: PurchaseJourneyPageProps): React.Reac
           </tbody>
         </table>
       </section>
+        </ProtoSection>
 
       <footer className="purchase-journey-pager" data-testid="purchase-journey-pager">
         <Pager
@@ -324,6 +355,7 @@ export function PurchaseJourneyPage(props: PurchaseJourneyPageProps): React.Reac
           label="采购到货跟进分页"
         />
       </footer>
+      </ProtoPage>
     </div>
   );
 }
