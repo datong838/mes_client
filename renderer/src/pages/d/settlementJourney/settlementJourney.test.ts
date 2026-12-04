@@ -6,103 +6,134 @@ import {
   buildIdempotencyKey,
   formatMoney,
   remainingAmount,
-  SettlementApiError,
+  normalizeSettlementRow,
   type HttpClient,
   type SettlementRow,
-  type SettlementListResponse,
 } from './settlementJourney.js';
 
+/**
+ * 2026-12-05：整组用例随页面重写。原因是旧断言把「合同/已收/状态」这套后端不存在的模型
+ * 写成了契约（真实接口是结算单/已开票/未开票 + follow-up 跟进记录）。
+ */
 function makeRow(overrides: Partial<SettlementRow> = {}): SettlementRow {
   return {
-    id: 'S-1',
-    contractNo: 'HT-2024-001',
-    customerName: '示例客户',
-    settlementAmount: 10000,
-    receivedAmount: 4000,
-    currency: 'CNY',
-    status: 'PARTIAL',
-    dueDate: '2024-12-31',
+    id: '2026020002',
+    settlementNo: '2026020002',
+    customerCode: '27',
+    settledOn: '2026-02-06 0:00:00',
+    totalAmount: 45376.2,
+    totalQtyKg: 1378.62,
+    invoicedAmount: 0,
+    uninvoicedAmount: 45376.2,
+    currency: '人民币',
+    payDate: '2026-02-06 0:00:00',
+    sourceType: '0',
+    lineCount: 9,
+    sourceBills: ['2025120282'],
+    followUp: null,
     ...overrides,
   };
 }
 
 function makeHttp(overrides: Partial<HttpClient> = {}): HttpClient {
   return {
-    get: vi.fn(async () => ({ items: [makeRow()], total: 1, page: 1, pageSize: 20 } as SettlementListResponse)),
-    post: vi.fn(async () => makeRow({ receivedAmount: 6000, status: 'PARTIAL' })),
+    get: vi.fn(async () => ({ items: [makeRow()], total: 1, page: 1, pageSize: 20 })),
+    post: vi.fn(async () => ({ note: '承诺 12/20 前付 50%', promisedDate: '2026-12-20', channel: 'phone' })),
     ...overrides,
   } as unknown as HttpClient;
 }
 
 describe('settlementJourney api', () => {
-  it('正常路径：列表查询与收款跟进调用真 API 客户端', async () => {
+  it('正常路径：列表查询与跟进调用真 API 路径', async () => {
     const http = makeHttp();
     const api = createSettlementJourneyApi(http);
 
-    const list = await api.listSettlements({ page: 1, pageSize: 20, status: 'ALL', keyword: 'HT' });
+    const list = await api.listSettlements({ page: 1, pageSize: 20, keyword: '202602' });
     expect(list.items).toHaveLength(1);
-    expect(http.get).toHaveBeenCalledWith('/tnet/settlement/journey', {
-      keyword: 'HT',
-      status: undefined,
+    expect(list.items[0]?.settlementNo).toBe('2026020002');
+    expect(http.get).toHaveBeenCalledWith('/api/tnet/page/settlementJourney', {
+      keyword: '202602',
       page: 1,
       pageSize: 20,
     });
 
-    const updated = await api.followUpReceipt('S-1', { amount: 2000, note: '首款' });
-    expect(updated.receivedAmount).toBe(6000);
-    expect(http.post).toHaveBeenCalledWith('/tnet/settlement/journey/S-1/receipts', { amount: 2000, note: '首款' });
+    const follow = await api.followUp('2026020002', { note: '承诺 12/20 前付 50%', promisedDate: '2026-12-20' });
+    expect(follow.promisedDate).toBe('2026-12-20');
+    expect(http.post).toHaveBeenCalledWith('/api/tnet/page/settlementJourney/2026020002/follow-up', {
+      note: '承诺 12/20 前付 50%',
+      promisedDate: '2026-12-20',
+      channel: 'phone',
+    });
   });
 
-  it('参数非法：查询与收款入参校验返回错误码', async () => {
+  it('参数非法：分页参数越界返回错误码', () => {
     const badPage = validateQuery({ page: 0, pageSize: 20 });
     expect(badPage.ok).toBe(false);
     if (!badPage.ok) expect(badPage.error.code).toBe('INVALID_PAGE');
 
-    const badSize = validateQuery({ page: 1, pageSize: 999 });
+    const badSize = validateQuery({ page: 1, pageSize: 500 });
     expect(badSize.ok).toBe(false);
     if (!badSize.ok) expect(badSize.error.code).toBe('INVALID_PAGE_SIZE');
 
-    const badStatus = validateQuery({ page: 1, pageSize: 20, status: 'X' as unknown as SettlementRow['status'] });
-    expect(badStatus.ok).toBe(false);
-    if (!badStatus.ok) expect(badStatus.error.code).toBe('INVALID_STATUS');
-
-    const badAmount = validateFollowUp({ id: 'S-1', amount: -1 });
-    expect(badAmount.ok).toBe(false);
-    if (!badAmount.ok) expect(badAmount.error.code).toBe('INVALID_AMOUNT');
-
-    const badId = validateFollowUp({ id: '', amount: 100 });
-    expect(badId.ok).toBe(false);
-    if (!badId.ok) expect(badId.error.code).toBe('INVALID_ID');
-
-    const api = createSettlementJourneyApi(makeHttp());
-    await expect(api.followUpReceipt('S-1', { amount: 0 })).rejects.toBeInstanceOf(SettlementApiError);
+    expect(validateQuery({ page: 1, pageSize: 20 }).ok).toBe(true);
   });
 
-  it('重复提交（幂等）：相同结算单+金额+备注生成相同幂等键', () => {
-    const k1 = buildIdempotencyKey('S-1', 2000, '首款');
-    const k2 = buildIdempotencyKey('S-1', 2000, ' 首款 ');
-    const k3 = buildIdempotencyKey('S-1', 2000.0, '首款');
-    expect(k1).toBe(k2);
-    expect(k1).toBe(k3);
+  it('参数非法：跟进备注过短 / 日期格式错', () => {
+    const short = validateFollowUp({ note: '好' });
+    expect(short.ok).toBe(false);
+    if (!short.ok) expect(short.error.code).toBe('INVALID_NOTE');
 
-    const k4 = buildIdempotencyKey('S-1', 2001, '首款');
-    expect(k4).not.toBe(k1);
+    const badDate = validateFollowUp({ note: '客户承诺下周付款', promisedDate: '2026/12/20' });
+    expect(badDate.ok).toBe(false);
+    if (!badDate.ok) expect(badDate.error.code).toBe('INVALID_DATE');
 
-    const seen = new Set<string>();
-    const submit = (id: string, amount: number, note?: string): boolean => {
-      const key = buildIdempotencyKey(id, amount, note);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    };
-    expect(submit('S-1', 2000, '首款')).toBe(true);
-    expect(submit('S-1', 2000, '首款')).toBe(false);
+    expect(validateFollowUp({ note: '客户承诺 12/20 前付', promisedDate: '2026-12-20' }).ok).toBe(true);
   });
 
-  it('辅助函数：金额格式化与待收金额计算', () => {
-    expect(formatMoney(1234.5, 'CNY')).toBe('CNY 1234.50');
-    expect(formatMoney(Number.NaN, 'CNY')).toBe('CNY 0.00');
-    expect(remainingAmount(makeRow())).toBe(6000);
-    expect(remainingAmount(makeRow({ receivedAmount: 20000 }))).toBe(0);
+  it('幂等：同结算单 + 同备注生成相同键', () => {
+    expect(buildIdempotencyKey('2026020002', '客户承诺付款')).toBe(
+      buildIdempotencyKey('2026020002', '  客户承诺付款  '),
+    );
+    expect(buildIdempotencyKey('2026020002', 'A')).not.toBe(buildIdempotencyKey('2026020003', 'A'));
+  });
+
+  it('辅助函数：金额格式化与待收口径取未开票金额', () => {
+    const row = makeRow();
+    expect(formatMoney(45376.2, '人民币')).toContain('45,376.20');
+    expect(remainingAmount(row)).toBe(45376.2);
+    expect(remainingAmount(makeRow({ uninvoicedAmount: 0 }))).toBe(0);
+  });
+
+  it('归一：真实响应形状（结算单/客户编码/已开票/未开票/followUp=null）', () => {
+    const row = normalizeSettlementRow({
+      id: '2026020002',
+      settlementNo: '2026020002',
+      customerCode: '27',
+      settledOn: '2026-02-06 0:00:00',
+      totalAmount: 45376.2,
+      totalQtyKg: 1378.62,
+      invoicedAmount: 0,
+      uninvoicedAmount: 45376.2,
+      currency: '人民币',
+      payDate: '2026-02-06 0:00:00',
+      sourceType: '0',
+      lineCount: 9,
+      sourceBills: ['2025120282'],
+      followUp: null,
+    });
+    expect(row.settlementNo).toBe('2026020002');
+    expect(row.invoicedAmount).toBe(0);
+    expect(row.uninvoicedAmount).toBe(45376.2);
+    expect(row.followUp).toBeNull();
+    expect(row.sourceBills).toEqual(['2025120282']);
+  });
+
+  it('归一：跟进记录存在时透出备注与承诺日', () => {
+    const row = normalizeSettlementRow({
+      ...makeRow(),
+      followUp: { note: '已电话沟通', promisedDate: '2026-12-20', channel: 'phone', at: '2026-12-05' },
+    });
+    expect(row.followUp?.note).toBe('已电话沟通');
+    expect(row.followUp?.promisedDate).toBe('2026-12-20');
   });
 });

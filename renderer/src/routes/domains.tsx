@@ -24,6 +24,7 @@ import { PriceRiskPlanPage } from '../pages/d/priceRiskPlan/priceRiskPlan.js';
 import { LaborEntryPage } from '../pages/d/laborEntry/laborEntry.js';
 import { CashHandoffPage } from '../pages/d/cashHandoff/cashHandoff.js';
 import { PayslipAppealPage } from '../pages/d/payslipAppeal/payslipAppeal.js';
+import { SettlementJourney } from '../pages/d/settlementJourney/settlementJourney.js';
 import {
   SupplierSelectorReview,
   createSupplierService,
@@ -266,6 +267,15 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     render: () => (
       <PayslipAppealPage
         http={liveClient as unknown as Parameters<typeof PayslipAppealPage>[0]['http']}
+      />
+    ),
+  },
+  {
+    path: '/finance/settlement-journey',
+    title: '销售结算与收款跟进',
+    render: () => (
+      <SettlementJourney
+        http={liveClient as unknown as Parameters<typeof SettlementJourney>[0]['http']}
       />
     ),
   },

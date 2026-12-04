@@ -1,21 +1,57 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
- * T-D-settlementJourney
- * 页面：销售结算与收款跟进（模块 TNET，域 page）
- * 接真 API：通过 T-D2-api-client 的类型化 HTTP 客户端访问后端结算接口。
+ * D.page.settlementJourney — 销售结算与收款跟进
+ *
+ * 2026-12-05 重写（清单第十九节）：
+ *  - 原页面按「合同 / 应收 / 已收 / 状态 / 到期日」建模，调用 `/tnet/settlement/journey`
+ *    与 `/{id}/receipts`（两个路径后端都不存在）；真实接口是
+ *    `GET page/settlementJourney` + `POST page/settlementJourney/{settlementNo}/follow-up`，
+ *    字段是「结算单 / 客户编码 / 结算日期 / 结算金额 / 已开票 / 未开票 / 开票日期」。
+ *  - 写操作不是「登记收款金额」，而是**跟进记录**（备注 + 承诺回款日 + 渠道）——
+ *    按钮从「登记收款」改为「记录跟进」，不再假装能在这里入账。
+ *  - 后端列表只支持 `keyword`（结算单号 / 客户编码）与 `khdm`，没有 status 过滤，
+ *    原来的状态下拉已移除，避免「选了没反应」。
  */
+
+// ---------------------------------------------------------------------------
+// 类型
+// ---------------------------------------------------------------------------
+
+export interface FollowUpRecord {
+  note: string;
+  promisedDate?: string | null;
+  channel?: string;
+  at?: string;
+  by?: string;
+}
+
+/**
+ * 2026-12-05：真实形状是 `{status, records:[{at,by,note,channel,promisedDate}], version}`
+ * ——跟进是**一串记录**，不是单条。页面只展示「最近一次」，但保留 records 便于以后做时间线。
+ */
+export interface SettlementFollowUp extends FollowUpRecord {
+  status?: string;
+  records?: FollowUpRecord[];
+}
 
 export interface SettlementRow {
   id: string;
-  contractNo: string;
-  customerName: string;
-  settlementAmount: number;
-  receivedAmount: number;
+  settlementNo: string;
+  customerCode: string;
+  settledOn: string;
+  totalAmount: number;
+  totalQtyKg: number;
+  invoicedAmount: number;
+  uninvoicedAmount: number;
   currency: string;
-  status: 'PENDING' | 'PARTIAL' | 'SETTLED' | 'OVERDUE';
-  dueDate: string;
-  acceptanceProvenanceId?: string;
+  payDate: string;
+  sourceType: string;
+  lineCount: number;
+  sourceBills: string[];
+  followUp: SettlementFollowUp | null;
 }
 
 export interface SettlementListResponse {
@@ -27,9 +63,15 @@ export interface SettlementListResponse {
 
 export interface SettlementQuery {
   keyword?: string;
-  status?: SettlementRow['status'] | 'ALL';
+  customerCode?: string;
   page: number;
   pageSize: number;
+}
+
+export interface FollowUpInput {
+  note: string;
+  promisedDate?: string;
+  channel?: 'phone' | 'visit' | 'wechat' | 'mail';
 }
 
 export interface ApiErrorShape {
@@ -38,7 +80,7 @@ export interface ApiErrorShape {
 }
 
 export class SettlementApiError extends Error {
-  readonly code: string;
+  public readonly code: string;
   constructor(code: string, message: string) {
     super(message);
     this.name = 'SettlementApiError';
@@ -46,300 +88,455 @@ export class SettlementApiError extends Error {
   }
 }
 
-/** 类型化 HTTP 客户端最小接口（由 T-D2-api-client 提供实现） */
 export interface HttpClient {
   get<T>(path: string, query?: Record<string, string | number | undefined>): Promise<T>;
   post<T>(path: string, body?: unknown): Promise<T>;
 }
 
+// ---------------------------------------------------------------------------
+// repo
+// ---------------------------------------------------------------------------
+
+const LIST_PATH = '/api/tnet/page/settlementJourney';
+const FOLLOW_UP_PATH = (settlementNo: string): string =>
+  `/api/tnet/page/settlementJourney/${encodeURIComponent(settlementNo)}/follow-up`;
+
+function num(v: unknown): number {
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** 把 `{records:[…]}` 或单条跟进统一成「最近一次」 */
+export function normalizeFollowUp(raw: unknown): SettlementFollowUp | null {
+  if (!raw) return null;
+  const o = (raw ?? {}) as Record<string, unknown>;
+  const list = Array.isArray(o.records) ? (o.records as Record<string, unknown>[]) : [];
+  const last = list.length > 0 ? list[list.length - 1] : o;
+  const note = String((last as Record<string, unknown>).note ?? '');
+  if (!note && list.length === 0 && typeof o.status !== 'string') return null;
+  return {
+    status: typeof o.status === 'string' ? o.status : undefined,
+    note,
+    promisedDate: ((last as Record<string, unknown>).promisedDate as string | null) ?? null,
+    channel: String((last as Record<string, unknown>).channel ?? ''),
+    at: String((last as Record<string, unknown>).at ?? ''),
+    by: String((last as Record<string, unknown>).by ?? ''),
+    records: list.map((r) => ({
+      note: String(r.note ?? ''),
+      promisedDate: (r.promisedDate as string | null) ?? null,
+      channel: String(r.channel ?? ''),
+      at: String(r.at ?? ''),
+      by: String(r.by ?? ''),
+    })),
+  };
+}
+
+export function normalizeSettlementRow(raw: unknown, idx = 0): SettlementRow {
+  const r = (raw ?? {}) as Record<string, unknown>;
+  const followUpRaw = (r.followUp ?? null) as Record<string, unknown> | null;
+  return {
+    id: String(r.id ?? r.settlementNo ?? `row-${idx}`),
+    settlementNo: String(r.settlementNo ?? ''),
+    customerCode: String(r.customerCode ?? ''),
+    settledOn: String(r.settledOn ?? ''),
+    totalAmount: num(r.totalAmount),
+    totalQtyKg: num(r.totalQtyKg),
+    invoicedAmount: num(r.invoicedAmount),
+    uninvoicedAmount: num(r.uninvoicedAmount),
+    currency: String(r.currency ?? '人民币'),
+    payDate: String(r.payDate ?? ''),
+    sourceType: String(r.sourceType ?? ''),
+    lineCount: num(r.lineCount),
+    sourceBills: Array.isArray(r.sourceBills) ? (r.sourceBills as unknown[]).map(String) : [],
+    followUp: normalizeFollowUp(followUpRaw),
+  };
+}
+
+export function normalizeListResponse(raw: unknown): SettlementListResponse {
+  const o = (raw ?? {}) as Record<string, unknown>;
+  const items = Array.isArray(o.items)
+    ? (o.items as unknown[]).map((x, i) => normalizeSettlementRow(x, i))
+    : [];
+  return {
+    items,
+    total: num(o.total) || items.length,
+    page: num(o.page) || 1,
+    pageSize: num(o.pageSize) || items.length,
+  };
+}
+
 export interface SettlementJourneyApi {
   listSettlements(query: SettlementQuery): Promise<SettlementListResponse>;
-  followUpReceipt(id: string, payload: { amount: number; note?: string }): Promise<SettlementRow>;
+  followUp(settlementNo: string, input: FollowUpInput): Promise<SettlementFollowUp>;
 }
 
 export function createSettlementJourneyApi(http: HttpClient): SettlementJourneyApi {
   return {
     async listSettlements(query: SettlementQuery): Promise<SettlementListResponse> {
-      const res = await http.get<SettlementListResponse>('/tnet/settlement/journey', {
+      const raw = await http.get<unknown>(LIST_PATH, {
         keyword: query.keyword,
-        status: query.status && query.status !== 'ALL' ? query.status : undefined,
+        ...(query.customerCode ? { khdm: query.customerCode } : {}),
         page: query.page,
         pageSize: query.pageSize,
       });
-      if (!res || !Array.isArray(res.items)) {
-        throw new SettlementApiError('BAD_RESPONSE', '结算列表响应格式非法');
-      }
-      return res;
+      return normalizeListResponse(raw);
     },
-    async followUpReceipt(id: string, payload: { amount: number; note?: string }): Promise<SettlementRow> {
-      if (!id) {
-        throw new SettlementApiError('INVALID_ID', '结算单 ID 不能为空');
-      }
-      if (!Number.isFinite(payload.amount) || payload.amount <= 0) {
-        throw new SettlementApiError('INVALID_AMOUNT', '收款金额必须为正数');
-      }
-      const res = await http.post<SettlementRow>(`/tnet/settlement/journey/${encodeURIComponent(id)}/receipts`, payload);
-      if (!res || typeof res.id !== 'string') {
-        throw new SettlementApiError('BAD_RESPONSE', '收款跟进响应格式非法');
-      }
-      return res;
+    async followUp(settlementNo: string, input: FollowUpInput): Promise<SettlementFollowUp> {
+      const raw = await http.post<unknown>(FOLLOW_UP_PATH(settlementNo), {
+        note: input.note,
+        promisedDate: input.promisedDate ?? null,
+        channel: input.channel ?? 'phone',
+      });
+      // 后端返回 `{settlementNo, records:[…]}`，用同一归一取「最近一次」
+      const normalized = normalizeFollowUp(raw);
+      return (
+        normalized ?? {
+          note: input.note,
+          promisedDate: input.promisedDate ?? null,
+          channel: input.channel ?? 'phone',
+        }
+      );
     },
   };
 }
 
-/** 入参校验：查询参数 */
-export function validateQuery(input: Partial<SettlementQuery>): { ok: true; value: SettlementQuery } | { ok: false; error: ApiErrorShape } {
-  const page = input.page ?? 1;
-  const pageSize = input.pageSize ?? 20;
-  if (!Number.isInteger(page) || page < 1) {
-    return { ok: false, error: { code: 'INVALID_PAGE', message: 'page 必须为 >=1 的整数' } };
+// ---------------------------------------------------------------------------
+// 校验与辅助
+// ---------------------------------------------------------------------------
+
+export const MIN_NOTE_LENGTH = 4;
+export const MAX_NOTE_LENGTH = 200;
+
+export function validateQuery(
+  query: SettlementQuery,
+): { ok: true; value: SettlementQuery } | { ok: false; error: ApiErrorShape } {
+  if (!Number.isInteger(query.page) || query.page < 1) {
+    return { ok: false, error: { code: 'INVALID_PAGE', message: 'page 必须是大于 0 的整数' } };
   }
-  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 200) {
-    return { ok: false, error: { code: 'INVALID_PAGE_SIZE', message: 'pageSize 必须为 1..200 的整数' } };
+  if (!Number.isInteger(query.pageSize) || query.pageSize < 1 || query.pageSize > 200) {
+    return { ok: false, error: { code: 'INVALID_PAGE_SIZE', message: 'pageSize 必须是 1..200 的整数' } };
   }
-  const status = input.status ?? 'ALL';
-  const allowed: Array<SettlementRow['status'] | 'ALL'> = ['ALL', 'PENDING', 'PARTIAL', 'SETTLED', 'OVERDUE'];
-  if (!allowed.includes(status)) {
-    return { ok: false, error: { code: 'INVALID_STATUS', message: 'status 取值非法' } };
-  }
-  const keyword = input.keyword?.trim();
-  return { ok: true, value: { keyword: keyword || undefined, status, page, pageSize } };
+  return { ok: true, value: query };
 }
 
-/** 入参校验：收款跟进 */
-export function validateFollowUp(input: { id: string; amount: number; note?: string }): { ok: true; value: { id: string; amount: number; note?: string } } | { ok: false; error: ApiErrorShape } {
-  if (!input.id || typeof input.id !== 'string') {
-    return { ok: false, error: { code: 'INVALID_ID', message: '结算单 ID 不能为空' } };
+export function validateFollowUp(input: FollowUpInput): { ok: true } | { ok: false; error: ApiErrorShape } {
+  const note = (input.note ?? '').trim();
+  if (note.length < MIN_NOTE_LENGTH) {
+    return { ok: false, error: { code: 'INVALID_NOTE', message: `跟进备注至少 ${MIN_NOTE_LENGTH} 个字` } };
   }
-  if (!Number.isFinite(input.amount) || input.amount <= 0) {
-    return { ok: false, error: { code: 'INVALID_AMOUNT', message: '收款金额必须为正数' } };
+  if (note.length > MAX_NOTE_LENGTH) {
+    return { ok: false, error: { code: 'INVALID_NOTE', message: `跟进备注最多 ${MAX_NOTE_LENGTH} 个字` } };
   }
-  if (input.note !== undefined && typeof input.note !== 'string') {
-    return { ok: false, error: { code: 'INVALID_NOTE', message: '备注必须为字符串' } };
+  if (input.promisedDate && !/^\d{4}-\d{2}-\d{2}$/.test(input.promisedDate)) {
+    return { ok: false, error: { code: 'INVALID_DATE', message: '承诺回款日应为 YYYY-MM-DD' } };
   }
-  return { ok: true, value: { id: input.id, amount: input.amount, note: input.note } };
+  return { ok: true };
 }
 
-/** 幂等键：同一结算单 + 金额 + 备注视为重复提交 */
-export function buildIdempotencyKey(id: string, amount: number, note?: string): string {
-  return `${id}::${amount.toFixed(2)}::${(note ?? '').trim()}`;
+/** 幂等键：同一结算单 + 同一备注视为同一次跟进 */
+export function buildIdempotencyKey(settlementNo: string, note: string): string {
+  return `settle-follow:${settlementNo}:${note.trim()}`;
 }
 
-export function formatMoney(amount: number, currency: string): string {
-  const safe = Number.isFinite(amount) ? amount : 0;
-  return `${currency} ${safe.toFixed(2)}`;
+export function formatMoney(amount: number, currency = 'CNY'): string {
+  const n = Number.isFinite(amount) ? amount : 0;
+  return `${n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
 }
 
+/** 待收口径：后端只有「未开票金额」（老库无收款流水），如实取该字段 */
 export function remainingAmount(row: SettlementRow): number {
-  return Math.max(0, row.settlementAmount - row.receivedAmount);
+  return row.uninvoicedAmount;
 }
+
+export function invoiceProgress(row: SettlementRow): number {
+  if (row.totalAmount <= 0) return 0;
+  return Math.min(1, row.invoicedAmount / row.totalAmount);
+}
+
+// ---------------------------------------------------------------------------
+// 页面
+// ---------------------------------------------------------------------------
 
 export interface SettlementJourneyProps {
-  api: SettlementJourneyApi;
+  http: HttpClient;
   initialQuery?: Partial<SettlementQuery>;
 }
 
-export function SettlementJourney({ api, initialQuery }: SettlementJourneyProps): JSX.Element {
-  const [query, setQuery] = useState<SettlementQuery>(() => {
-    const v = validateQuery(initialQuery ?? {});
-    return v.ok ? v.value : { page: 1, pageSize: 20, status: 'ALL' };
-  });
+const EMPTY_QUERY: SettlementQuery = { page: 1, pageSize: 20 };
+
+export function SettlementJourney({ http, initialQuery }: SettlementJourneyProps): JSX.Element {
+  const api = useMemo(() => createSettlementJourneyApi(http), [http]);
+  const [query, setQuery] = useState<SettlementQuery>({ ...EMPTY_QUERY, ...initialQuery });
+  const [searchInput, setSearchInput] = useState<string>(initialQuery?.keyword ?? '');
   const [rows, setRows] = useState<SettlementRow[]>([]);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<ApiErrorShape | null>(null);
-  const [submittedKeys, setSubmittedKeys] = useState<Record<string, true>>({});
-  const [amountInput, setAmountInput] = useState<string>('');
+  const [activeId, setActiveId] = useState<string>('');
   const [noteInput, setNoteInput] = useState<string>('');
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [promisedDate, setPromisedDate] = useState<string>('');
+  const [notice, setNotice] = useState<string>('');
+  const [submittedKeys, setSubmittedKeys] = useState<Record<string, true>>({});
 
-  const load = useCallback(async (q: SettlementQuery) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await api.listSettlements(q);
-      setRows(res.items);
-      setTotal(res.total);
-    } catch (e) {
-      const err = e as { code?: string; message?: string };
-      setError({ code: err.code ?? 'UNKNOWN', message: err.message ?? '加载结算列表失败' });
-    } finally {
-      setLoading(false);
-    }
-  }, [api]);
+  const load = useCallback(
+    async (q: SettlementQuery): Promise<void> => {
+      const v = validateQuery(q);
+      if (!v.ok) {
+        setError(v.error);
+        return;
+      }
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await api.listSettlements(q);
+        setRows(res.items);
+        setTotal(res.total);
+      } catch (err) {
+        setError({ code: 'NETWORK_ERROR', message: err instanceof Error ? err.message : '加载结算数据失败' });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [api],
+  );
 
   useEffect(() => {
     void load(query);
   }, [load, query]);
 
-  const onSearch = useCallback((keyword: string) => {
-    const v = validateQuery({ ...query, keyword, page: 1 });
-    if (!v.ok) {
-      setError(v.error);
-      return;
-    }
-    setQuery(v.value);
-  }, [query]);
-
-  const onFollowUp = useCallback(async (id: string) => {
-    const amount = Number(amountInput);
-    const v = validateFollowUp({ id, amount, note: noteInput || undefined });
-    if (!v.ok) {
-      setError(v.error);
-      return;
-    }
-    const key = buildIdempotencyKey(v.value.id, v.value.amount, v.value.note);
-    if (submittedKeys[key]) {
-      setError({ code: 'DUPLICATE_SUBMIT', message: '该收款记录已提交，请勿重复操作' });
-      return;
-    }
-    setSubmittedKeys((prev) => ({ ...prev, [key]: true }));
-    setActiveId(id);
-    setError(null);
-    try {
-      const updated = await api.followUpReceipt(v.value.id, { amount: v.value.amount, note: v.value.note });
-      setRows((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
-      setAmountInput('');
-      setNoteInput('');
-    } catch (e) {
-      const err = e as { code?: string; message?: string };
-      setError({ code: err.code ?? 'UNKNOWN', message: err.message ?? '收款跟进失败' });
-      setSubmittedKeys((prev) => {
-        const next = { ...prev };
-        delete next[key];
-        return next;
-      });
-    } finally {
-      setActiveId(null);
-    }
-  }, [amountInput, noteInput, submittedKeys, api]);
-
   const summary = useMemo(() => {
-    const totalAmount = rows.reduce((s, r) => s + r.settlementAmount, 0);
-    const received = rows.reduce((s, r) => s + r.receivedAmount, 0);
-    return { totalAmount, received, remaining: Math.max(0, totalAmount - received) };
+    const uninvoiced = rows.reduce((s, r) => s + r.uninvoicedAmount, 0);
+    const withFollowUp = rows.filter((r) => r.followUp !== null).length;
+    return { uninvoiced, withFollowUp };
   }, [rows]);
+
+  const onSearch = useCallback((keyword: string): void => {
+    setQuery((q) => ({ ...q, keyword: keyword.trim() || undefined, page: 1 }));
+  }, []);
+
+  const onFollowUp = useCallback(
+    async (row: SettlementRow): Promise<void> => {
+      const input: FollowUpInput = {
+        note: noteInput,
+        promisedDate: promisedDate || undefined,
+        channel: 'phone',
+      };
+      const v = validateFollowUp(input);
+      if (!v.ok) {
+        setError(v.error);
+        return;
+      }
+      const key = buildIdempotencyKey(row.settlementNo, input.note);
+      if (submittedKeys[key]) {
+        setError({ code: 'DUPLICATE_SUBMIT', message: '这条跟进已提交，请勿重复记录' });
+        return;
+      }
+      setError(null);
+      setNotice('');
+      try {
+        const saved = await api.followUp(row.settlementNo, input);
+        setSubmittedKeys((prev) => ({ ...prev, [key]: true }));
+        setRows((prev) =>
+          prev.map((r) => (r.settlementNo === row.settlementNo ? { ...r, followUp: saved } : r)),
+        );
+        setNoteInput('');
+        setPromisedDate('');
+        setActiveId('');
+        setNotice(`结算单 ${row.settlementNo} 跟进已记录`);
+      } catch (err) {
+        setError({ code: 'FOLLOW_UP_FAILED', message: err instanceof Error ? err.message : '记录跟进失败' });
+      }
+    },
+    [api, noteInput, promisedDate, submittedKeys],
+  );
+
+  const totalPages = Math.max(1, Math.ceil(total / query.pageSize));
+  const activeRow = rows.find((r) => r.id === activeId) ?? null;
 
   return (
     <div className="settlement-journey" data-testid="settlement-journey">
-      <header className="settlement-journey__header">
-        <h1>销售结算与收款跟进</h1>
-        <div className="settlement-journey__summary" data-testid="summary">
-          <span>应收合计：{formatMoney(summary.totalAmount, 'CNY')}</span>
-          <span>已收合计：{formatMoney(summary.received, 'CNY')}</span>
-          <span>待收合计：{formatMoney(summary.remaining, 'CNY')}</span>
-        </div>
-      </header>
-
-      <section className="settlement-journey__toolbar">
-        <input
-          aria-label="搜索合同或客户"
-          placeholder="搜索合同号 / 客户"
-          defaultValue={query.keyword ?? ''}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              onSearch((e.target as HTMLInputElement).value);
-            }
-          }}
-        />
-        <select
-          aria-label="结算状态"
-          value={query.status ?? 'ALL'}
-          onChange={(e) => {
-            const v = validateQuery({ ...query, status: e.target.value as SettlementQuery['status'], page: 1 });
-            if (v.ok) setQuery(v.value);
-            else setError(v.error);
-          }}
+      <ProtoPage
+        eyebrow="FN-03 / 销售结算与收款跟进"
+        title="销售结算与收款跟进"
+        hint={
+          <>
+            结算单来自销售结算主表：<strong>已开票 / 未开票</strong>是老库真实字段，
+            没有「已收款」这一列——所以这里跟的是<strong>开票与回款承诺</strong>，不是银行流水。
+            跟进只记「谁承诺了什么」，不会改动结算金额。
+          </>
+        }
+        tabs={[
+          { label: '结算与跟进（本步骤）', path: '/finance/settlement-journey', current: true },
+          { label: '结算来源', path: '/page/settlement-source' },
+          { label: '开票记录', path: '/finance/invoicing' },
+          { label: '锁价平仓', path: '/finance/hedge-closing' },
+        ]}
+        stepLabel={{ title: '结算链', note: '发货 → 结算 → 开票 → 回款 → 关账' }}
+        steps={[
+          { title: '发货', owner: '仓库', state: 'done' },
+          { title: '结算', owner: '财务', state: 'done' },
+          { title: '开票', owner: '财务', state: 'current' },
+          { title: '回款', owner: '财务 / 销售' },
+          { title: '关账', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '结算单', value: `${total} 张` },
+              { label: '本页未开票', value: formatMoney(summary.uninvoiced, '人民币'), tone: 'amber' },
+              { label: '本页已跟进', value: `${summary.withFollowUp} 张` },
+            ]}
+          />
+        }
+      >
+        <ProtoSection
+          title="结算清单"
+          meta={`共 ${total} 张`}
+          lead="按结算单号或客户编码搜。开票进度 = 已开票 ÷ 结算金额；「承诺回款日」是跟进时客户给的日期，不是系统账期。"
         >
-          <option value="ALL">全部</option>
-          <option value="PENDING">待结算</option>
-          <option value="PARTIAL">部分收款</option>
-          <option value="SETTLED">已结清</option>
-          <option value="OVERDUE">逾期</option>
-        </select>
-        <button type="button" onClick={() => void load(query)} disabled={loading}>
-          {loading ? '加载中…' : '刷新'}
-        </button>
-      </section>
+          <div className="toolbar">
+            <input
+              aria-label="搜索结算单或客户"
+              placeholder="搜索结算单号 / 客户编码"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') onSearch(searchInput);
+              }}
+            />
+            <button type="button" onClick={() => onSearch(searchInput)} disabled={loading}>
+              {loading ? '查询中…' : '查询'}
+            </button>
+            <button type="button" onClick={() => void load(query)} disabled={loading}>
+              刷新
+            </button>
+          </div>
 
-      {error ? (
-        <div className="settlement-journey__error" role="alert" data-testid="error">
-          [{error.code}] {error.message}
-        </div>
-      ) : null}
-
-      <table className="settlement-journey__table">
-        <thead>
-          <tr>
-            <th>合同号</th>
-            <th>客户</th>
-            <th>结算金额</th>
-            <th>已收</th>
-            <th>待收</th>
-            <th>状态</th>
-            <th>到期日</th>
-            <th>收款跟进</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id} data-testid={`row-${row.id}`}>
-              <td>{row.contractNo}</td>
-              <td>{row.customerName}</td>
-              <td>{formatMoney(row.settlementAmount, row.currency)}</td>
-              <td>{formatMoney(row.receivedAmount, row.currency)}</td>
-              <td>{formatMoney(remainingAmount(row), row.currency)}</td>
-              <td>{row.status}</td>
-              <td>{row.dueDate}</td>
-              <td>
-                <input
-                  aria-label={`收款金额-${row.id}`}
-                  placeholder="金额"
-                  value={activeId === row.id ? amountInput : amountInput}
-                  onChange={(e) => setAmountInput(e.target.value)}
-                />
-                <input
-                  aria-label={`备注-${row.id}`}
-                  placeholder="备注"
-                  value={noteInput}
-                  onChange={(e) => setNoteInput(e.target.value)}
-                />
-                <button
-                  type="button"
-                  disabled={activeId === row.id}
-                  onClick={() => void onFollowUp(row.id)}
-                >
-                  {activeId === row.id ? '提交中…' : '登记收款'}
-                </button>
-              </td>
-            </tr>
-          ))}
-          {rows.length === 0 && !loading ? (
-            <tr>
-              <td colSpan={8}>暂无结算数据</td>
-            </tr>
+          {error ? (
+            <div className="notice" role="alert" data-testid="error">
+              <span>
+                [{error.code}] {error.message}
+              </span>
+            </div>
           ) : null}
-        </tbody>
-      </table>
 
-      <footer className="settlement-journey__pager">
-        <span>共 {total} 条</span>
-        <button
-          type="button"
-          disabled={query.page <= 1 || loading}
-          onClick={() => setQuery({ ...query, page: query.page - 1 })}
+          {notice ? (
+            <div className="notice" data-testid="notice">
+              <span>{notice}</span>
+            </div>
+          ) : null}
+
+          <div className="table-scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>结算单号</th>
+                  <th>客户</th>
+                  <th>结算日期</th>
+                  <th>结算金额</th>
+                  <th>已开票</th>
+                  <th>未开票</th>
+                  <th>开票日期</th>
+                  <th>最近跟进</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length === 0 && !loading ? (
+                  <tr>
+                    <td colSpan={9} className="empty">
+                      没有匹配的结算单
+                    </td>
+                  </tr>
+                ) : (
+                  rows.map((row) => (
+                    <tr key={row.id} data-testid={`row-${row.id}`}>
+                      <td>{row.settlementNo || '来源缺失'}</td>
+                      <td>{row.customerCode || '来源缺失'}</td>
+                      <td>{row.settledOn || '来源缺失'}</td>
+                      <td>{formatMoney(row.totalAmount, row.currency)}</td>
+                      <td>{formatMoney(row.invoicedAmount, row.currency)}</td>
+                      <td>{formatMoney(row.uninvoicedAmount, row.currency)}</td>
+                      <td>{row.payDate || '来源缺失'}</td>
+                      <td>
+                        {row.followUp
+                          ? `${row.followUp.note.slice(0, 14)}${row.followUp.note.length > 14 ? '…' : ''}${
+                              row.followUp.promisedDate ? ` · 承诺 ${row.followUp.promisedDate}` : ''
+                            }`
+                          : '—'}
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveId(row.id);
+                            setNotice('');
+                          }}
+                        >
+                          选择
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <footer className="pager">
+            <span>共 {total} 张</span>
+            <button
+              type="button"
+              disabled={query.page <= 1 || loading}
+              onClick={() => setQuery((q) => ({ ...q, page: q.page - 1 }))}
+            >
+              上一页
+            </button>
+            <span>
+              第 {query.page} / {totalPages} 页
+            </span>
+            <button
+              type="button"
+              disabled={query.page >= totalPages || loading}
+              onClick={() => setQuery((q) => ({ ...q, page: q.page + 1 }))}
+            >
+              下一页
+            </button>
+          </footer>
+        </ProtoSection>
+
+        <ProtoSection
+          title="记录跟进"
+          meta={activeRow ? `结算单 ${activeRow.settlementNo}` : '先从上方选一张结算单'}
+          lead="备注写清客户怎么说（如「承诺 12/20 前付 50%」）；承诺回款日填客户给的口子，不填也能记录。"
         >
-          上一页
-        </button>
-        <span>第 {query.page} 页</span>
-        <button
-          type="button"
-          disabled={query.page * query.pageSize >= total || loading}
-          onClick={() => setQuery({ ...query, page: query.page + 1 })}
-        >
-          下一页
-        </button>
-      </footer>
+          <div className="toolbar">
+            <input
+              aria-label="跟进备注"
+              placeholder={`跟进备注（至少 ${MIN_NOTE_LENGTH} 个字）`}
+              value={noteInput}
+              maxLength={MAX_NOTE_LENGTH}
+              onChange={(e) => setNoteInput(e.target.value)}
+            />
+            <input
+              aria-label="承诺回款日"
+              type="date"
+              value={promisedDate}
+              onChange={(e) => setPromisedDate(e.target.value)}
+            />
+            <button
+              type="button"
+              data-testid="follow-up-submit"
+              disabled={!activeRow}
+              onClick={() => {
+                if (activeRow) void onFollowUp(activeRow);
+              }}
+            >
+              提交跟进
+            </button>
+          </div>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
