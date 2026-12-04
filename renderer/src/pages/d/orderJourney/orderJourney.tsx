@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.orderJourney —— 订单交付跟进 · 批次明细
@@ -237,9 +238,44 @@ export function OrderJourneyPage(props: OrderJourneyPageProps): React.ReactEleme
   );
 
   return (
-    <div className="order-journey-page" data-testid="order-journey-page">
+    <div data-testid="order-journey-page">
+      <ProtoPage
+        eyebrow="SO-06 / 订单履约接力与批次明细"
+        title="订单旅程"
+        hint={
+          <>
+            按订单号查履约接力：报价 → 订单 → 排产 → 生产 → 交付，每个批次走到哪一步、谁在跟进。
+            看清接力比看清金额更重要——断在哪一棒，决定这单还能不能救。
+          </>
+        }
+        tabs={[
+          { label: '订单旅程（本步骤）', path: '/more/order-journey', current: true },
+          { label: '订单交付结果', path: '/order/outcome' },
+          { label: '订单链路走查', path: '/order/link-audit' },
+          { label: '交付风险', path: '/order/delivery-risk' },
+        ]}
+        stepLabel={{ title: '订单链', note: '报价 → 订单 → 排产 → 生产 → 交付' }}
+        steps={[
+          { title: '报价确认', owner: '销售', state: 'done' },
+          { title: '订单成立', owner: '销售 / 跟单', state: 'done' },
+          { title: '分批排产', owner: '计划', state: 'done' },
+          { title: '生产交付', owner: '车间 / 发运', state: 'current' },
+          { title: '结算收尾', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              {
+                label: '批次总数',
+                value: result ? `${result.batches.length} 批` : '—',
+              },
+              { label: '客户', value: result?.customerName || '—' },
+              { label: '订单号', value: result?.orderNo || '—' },
+            ]}
+          />
+        }
+      >
       <header className="order-journey-header">
-        <h1>订单交付跟进 · 批次明细</h1>
         <form className="order-journey-search" onSubmit={handleSubmit}>
           <label htmlFor="order-no-input">订单号</label>
           <input
@@ -269,17 +305,17 @@ export function OrderJourneyPage(props: OrderJourneyPageProps): React.ReactEleme
       ) : null}
 
       {!loading && !error && result ? (
-        <section className="order-journey-result" data-testid="order-journey-result">
-          <div className="order-journey-summary">
-            <span>订单号：{result.orderNo}</span>
-            <span>客户：{result.customerName}</span>
-            <span>批次总数：{result.batches.length}</span>
-          </div>
+        <ProtoSection
+          title="订单与批次交付"
+          meta={`${result.batches.length} 批`}
+          lead={`订单号 ${result.orderNo} · 客户 ${result.customerName}。批次是履约的接力棒：每个批次的计划交付日与实际交付日差多少，就是这一棒断没断的证据。`}
+        >
           {result.batches.length === 0 ? (
             <div className="order-journey-empty" data-testid="order-journey-empty">
               暂无批次明细
             </div>
           ) : (
+            <div className="table-scroll">
             <table className="order-journey-table" data-testid="order-journey-table">
               <thead>
                 <tr>
@@ -304,8 +340,9 @@ export function OrderJourneyPage(props: OrderJourneyPageProps): React.ReactEleme
                 ))}
               </tbody>
             </table>
+            </div>
           )}
-        </section>
+        </ProtoSection>
       ) : null}
 
       {!loading && !error && !result ? (
@@ -313,6 +350,19 @@ export function OrderJourneyPage(props: OrderJourneyPageProps): React.ReactEleme
           请输入订单号查询交付跟进批次明细
         </div>
       ) : null}
+
+      <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+        <p>
+          <strong>看清接力，比看清金额更重要。</strong> 订单不是一张纸，是一串接力：报价定的量、订单定的承诺、排产定的批次、生产出的货、交付签的收。断在哪一棒，决定这单还能不能救。
+        </p>
+        <p>
+          <strong>计划交付日 vs 实际交付日。</strong> 一个批次只有真的发出去了才有实际交付日；有计划没实际，就是这一棒还悬着，不是「已按时」。
+        </p>
+        <p>
+          <strong>责任跟进要有下一个人。</strong> 每条断点都要能指到责任人，不是记完就算。原件历史（谁改过、改了什么）是追责与复盘的依据。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

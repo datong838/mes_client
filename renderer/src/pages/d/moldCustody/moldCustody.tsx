@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * 模具外发加工台账（mold-custody）
@@ -252,39 +253,50 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
   const longOpen = rows.filter((r) => isLongOverdue(r)).length;
 
   return (
-    <div className="mold-out-page" data-testid="mold-custody-page">
-      <header>
-        <h1>模具外发加工台账</h1>
-        <p className="subtle">
-          模具有改模、设变、返修需求时发给外协加工的记录：
-          {summary?.total ?? 0} 条 / {summary?.molds ?? 0} 付模具 / {summary?.parties ?? 0} 家外协，
-          费用合计 <strong>{summary?.amountTotal?.toFixed(0) ?? 0}</strong> 元
-          （{summary?.dateRange || '—'}）。
-        </p>
-      </header>
-
-      <div className="status-line">
-        <span>
-          <i className="dot" />
-          外发记录 {summary?.total ?? 0}
-        </span>
-        <span>
-          <i className="dot" />
-          涉及模具 {summary?.molds ?? 0}
-        </span>
-        <span>
-          <i className="dot amber" />
-          客户设变 {summary?.customerCount ?? 0} 条 / {summary?.customerAmount?.toFixed(0) ?? 0} 元
-        </span>
-        <span>
-          <i className="dot" />
-          质量返修 {summary?.qualityCount ?? 0} 条 / {summary?.qualityAmount?.toFixed(0) ?? 0} 元
-        </span>
-        <span>
-          <i className="dot amber" />
-          未回厂 {summary?.openCount ?? 0}
-        </span>
-      </div>
+    <div data-testid="mold-custody-page">
+      <ProtoPage
+        eyebrow="MD-02 / 模具外发加工与交接"
+        title="模具外发加工台账"
+        hint={
+          <>
+            改模、设变、返修发给外协的记录：{summary?.total ?? 0} 条 / {summary?.molds ?? 0} 付模具 /{' '}
+            {summary?.parties ?? 0} 家外协，费用合计 {summary?.amountTotal?.toFixed(0) ?? 0} 元。
+            交接两侧都要留痕——模具丢了、磕了，全发生在「以为在对方手上」那段时间。
+          </>
+        }
+        tabs={[
+          { label: '外发加工（本步骤）', path: '/more/mold-out', current: true },
+          { label: '模具台账', path: '/more/tooling' },
+          { label: '模具寿命', path: '/more/mold-life' },
+          { label: '处置台账', path: '/more/mold-records' },
+        ]}
+        stepLabel={{ title: '模具链', note: '建档 → 试模 → 上机 → 外发/维修 → 复验 → 退役' }}
+        steps={[
+          { title: '建档定资格', owner: '模具岗 / 工程', state: 'done' },
+          { title: '试模验收', owner: '质量', state: 'done' },
+          { title: '上机累计', owner: '车间', state: 'done' },
+          { title: '外发 / 维修', owner: '模具岗 → 外协', state: 'current' },
+          { title: '复验退役', owner: '质量 / 模具岗' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '外发记录', value: summary?.total ?? 0 },
+              { label: '涉及模具', value: `${summary?.molds ?? 0} 付` },
+              {
+                label: '客户设变',
+                value: `${summary?.customerCount ?? 0} 条 / ${summary?.customerAmount?.toFixed(0) ?? 0} 元`,
+                tone: 'amber',
+              },
+              {
+                label: '质量返修',
+                value: `${summary?.qualityCount ?? 0} 条 / ${summary?.qualityAmount?.toFixed(0) ?? 0} 元`,
+              },
+              { label: '未回厂', value: `${summary?.openCount ?? 0} 付`, tone: 'amber' },
+            ]}
+          />
+        }
+      >
 
       {customerShare >= 0.4 && (
         <div className="notice">
@@ -380,9 +392,7 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
         </div>
       )}
 
-      <section>
-        <h2>原因分布</h2>
-        <p className="subtle">按发修原因分组，看哪些原因最费钱。</p>
+      <ProtoSection title="原因分布" bleed={false} lead="按发修原因分组，看哪些原因最费钱。原因分类是按文本规则归的，不是字典结论——明细里保留原始原因文字，可自行复核。">
         <div className="table-scroll">
           <table data-testid="reason-table" data-no-pager>
             <thead>
@@ -413,10 +423,9 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
             </tbody>
           </table>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>外协分布</h2>
+      <ProtoSection title="外协分布" bleed={false} lead="按外协单位看外发次数与费用。谁接得多、谁花得多，一是定价依据，二是交期风险的来源。">
         <div className="table-scroll">
           <table data-testid="supplier-table" data-no-pager>
             <thead>
@@ -439,15 +448,19 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
             </tbody>
           </table>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>按客户归集</h2>
-        <p className="subtle">
-          模具号关联到型材（<code>mjdm</code> → <code>wlmz.wlxh</code>，169 条全部命中），
-          型材带客户（<code>wlmz.khdm</code>）——所以每笔外发费用都能算到客户头上。
-          「客户设变」两列是真正该找客户谈的钱。
-        </p>
+      <ProtoSection
+        title="按客户归集"
+        bleed={false}
+        lead={
+          <>
+            模具号关联到型材（<code>mjdm</code> → <code>wlmz.wlxh</code>，169 条全部命中），
+            型材带客户（<code>wlmz.khdm</code>）——所以每笔外发费用都能算到客户头上。
+            「客户设变」两列是真正该找客户谈的钱。
+          </>
+        }
+      >
         <div className="table-scroll">
           <table data-testid="customer-table" data-no-pager>
             <thead>
@@ -496,17 +509,22 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
           共 {summary?.linkedCustomers ?? 0} 家客户；能归集 {summary?.attributed ?? 0} 条、
           不能归集 {summary?.unattributed ?? 0} 条（型材号在型材表里查不到才会落到「未归集」）。
         </p>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>外发清单 · {activeView.label}</h2>
-        <p className="subtle">{activeView.note}</p>
-        {longOpen > 0 && (
-          <div className="notice">
-            本页有 {longOpen} 付模具发出超过 90 天仍未回厂，见「未回厂」视图。
-          </div>
-        )}
-
+      <ProtoSection
+        title={`外发清单 · ${activeView.label}`}
+        meta={`共 ${total} 条`}
+        lead={
+          <>
+            {activeView.note}
+            {longOpen > 0 && (
+              <>
+                {' '}本页有 <strong>{longOpen} 付</strong>模具发出超过 90 天仍未回厂，见「未回厂」视图。
+              </>
+            )}
+          </>
+        }
+      >
         <div className="table-scroll">
           <table data-testid="mold-out-table">
             <thead>
@@ -584,10 +602,9 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
             共 {total} 条 · 每页 {PAGE_SIZE} 条
           </span>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>这页的口径</h2>
+      <ProtoSection title="这页的口径" bleed={false} meta="6 条">
         <dl className="kv">
           <dt>原来为什么叫「保管交接」</dt>
           <dd>
@@ -628,7 +645,8 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

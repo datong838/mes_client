@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * 模具处置台账（原「模具交接与维护跟进」）
@@ -220,42 +221,44 @@ export function ToolingJourneyPage(props: ToolingJourneyPageProps): React.ReactE
   const maxYear = Math.max(1, ...yearStats.map((y) => y.count));
 
   return (
-    <div className="mold-record-page" data-testid="tooling-journey-page">
-      <header>
-        <h1>模具处置台账</h1>
-        <p className="subtle">
-          每付模具停用、报废、返修的原因登记。全库 {summary?.records ?? 0} 条记录覆盖{' '}
-          {summary?.molds ?? 0} 付模具，其中 {summary?.withReason ?? 0} 条写了原因 ——
-          这页回答「模具是被什么问题搞下来的」。
-        </p>
-      </header>
-
-      <div className="status-line">
-        <span>
-          <i className="dot" />
-          记录 {summary?.records ?? 0}
-        </span>
-        <span>
-          <i className="dot" />
-          模具 {summary?.molds ?? 0} 付
-        </span>
-        <span>
-          <i className="dot green" />
-          有原因 {summary?.withReason ?? 0}
-        </span>
-        <span>
-          <i className="dot amber" />
-          技术处置 {summary?.techRecords ?? 0}
-        </span>
-        <span>
-          <i className="dot" />
-          商务处置 {summary?.businessRecords ?? 0}
-        </span>
-        <span>
-          <i className="dot" />
-          {summary?.dateRange || '—'}
-        </span>
-      </div>
+    <div data-testid="tooling-journey-page">
+      <ProtoPage
+        eyebrow="MD-04 / 模具处置与退役"
+        title="模具处置台账"
+        hint={
+          <>
+            每付模具停用、报废、返修的原因登记：{summary?.records ?? 0} 条覆盖 {summary?.molds ?? 0} 付模具，
+            其中 {summary?.withReason ?? 0} 条写了原因。这页回答「模具是被什么问题搞下来的」——
+            模具不产生产量，但它决定产量是不是废品。
+          </>
+        }
+        tabs={[
+          { label: '处置台账（本步骤）', path: '/more/mold-records', current: true },
+          { label: '模具台账', path: '/more/tooling' },
+          { label: '模具寿命', path: '/more/mold-life' },
+          { label: '外发加工', path: '/more/mold-out' },
+        ]}
+        stepLabel={{ title: '模具链', note: '建档 → 试模 → 上机 → 维修 → 复验 → 退役' }}
+        steps={[
+          { title: '建档定资格', owner: '模具岗 / 工程', state: 'done' },
+          { title: '试模验收', owner: '质量', state: 'done' },
+          { title: '上机累计', owner: '车间', state: 'done' },
+          { title: '维修复验', owner: '维修 / 质量', state: 'done' },
+          { title: '退役处置', owner: '模具岗', state: 'current' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '记录', value: summary?.records ?? 0 },
+              { label: '模具', value: `${summary?.molds ?? 0} 付` },
+              { label: '有原因', value: summary?.withReason ?? 0 },
+              { label: '技术处置', value: summary?.techRecords ?? 0, tone: 'amber' },
+              { label: '商务处置', value: summary?.businessRecords ?? 0 },
+              { label: '期间', value: summary?.dateRange || '—' },
+            ]}
+          />
+        }
+      >
 
       <form
         className="toolbar"
@@ -308,13 +311,13 @@ export function ToolingJourneyPage(props: ToolingJourneyPageProps): React.ReactE
 
       {error && (
         <div className="notice" role="alert" data-testid="error">
-          [{error.code}] {error.message}
+          <span>
+            [{error.code}] {error.message}
+          </span>
         </div>
       )}
 
-      <section>
-        <h2>原因分布 · 哪类问题最多</h2>
-        <p className="subtle">按记录数排序，取前 30 类。点一行可以直接筛该原因的明细。</p>
+      <ProtoSection title="原因分布 · 哪类问题最多" bleed={false} lead="按记录数排序取前 30 类，点一行可直接筛该原因的明细。「集中登记」标记表示那批是批量录入，不是逐次处置，不能当「那段时间问题激增」来读。">
         <div className="table-scroll">
           {/* 原因分布是完整排名（前 30 类），不该被客户端自动分页切断 */}
           <table data-testid="reason-table" data-no-pager>
@@ -369,10 +372,9 @@ export function ToolingJourneyPage(props: ToolingJourneyPageProps): React.ReactE
             </tbody>
           </table>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>按年登记量</h2>
+      <ProtoSection title="按年登记量" bleed={false} lead="按年份看处置登记的数量分布。批量登记（如初始化集中在同一天）会在这张表上露出明显的尖峰。">
         <div className="table-scroll">
           <table data-testid="year-table" data-no-pager>
             <thead>
@@ -404,15 +406,13 @@ export function ToolingJourneyPage(props: ToolingJourneyPageProps): React.ReactE
             </tbody>
           </table>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>
-          处置明细 · {activeView.label}
-          {reason ? ` · 原因「${reason}」` : ''}
-        </h2>
-        <p className="subtle">{activeView.note}</p>
-
+      <ProtoSection
+        title={`处置明细 · ${activeView.label}${reason ? ` · 原因「${reason}」` : ''}`}
+        meta={`共 ${total} 条`}
+        lead={activeView.note}
+      >
         <div className="table-scroll">
           <table data-testid="record-table">
             <thead>
@@ -471,10 +471,9 @@ export function ToolingJourneyPage(props: ToolingJourneyPageProps): React.ReactE
             共 {total} 条 · 每页 {PAGE_SIZE} 条
           </span>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>这页原来为什么是空的</h2>
+      <ProtoSection title="这页原来为什么是空的" bleed={false} meta="5 条">
         <dl className="kv">
           <dt>交接单和保养单都不存在</dt>
           <dd>
@@ -509,7 +508,8 @@ export function ToolingJourneyPage(props: ToolingJourneyPageProps): React.ReactE
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

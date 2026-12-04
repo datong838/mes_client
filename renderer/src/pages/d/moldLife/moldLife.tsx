@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 export interface MoldLifeRecord {
   id: string;
@@ -136,22 +137,73 @@ export function MoldLifePage({ api }: MoldLifePageProps): React.ReactElement {
   }, []);
 
   return (
-    <div className="mold-life-page" data-testid="mold-life-page">
-      <header className="mold-life-page__header">
-        <h1>模具使用与维护</h1>
-        <button type="button" onClick={reload} data-testid="mold-life-reload">
-          刷新
-        </button>
-      </header>
-      {state.kind === 'loading' && (
-        <p data-testid="mold-life-loading">加载中…</p>
-      )}
-      {state.kind === 'error' && (
-        <p role="alert" data-testid="mold-life-error">
-          {state.message}
-        </p>
-      )}
-      {state.kind === 'ready' && (
+    <div data-testid="mold-life-page">
+      <ProtoPage
+        eyebrow="MD-03 / 模具寿命与维修复验"
+        title="模具使用与维护"
+        hint={
+          <>
+            累计模次、寿命上限与最近维护。这套模「还能不能用」看的是资格，不是资料——
+            修完只是返修完成，还要试模判定可用，才能回到可派用。
+          </>
+        }
+        tabs={[
+          { label: '模具寿命（本步骤）', path: '/more/mold-life', current: true },
+          { label: '模具台账', path: '/more/tooling' },
+          { label: '外发加工', path: '/more/mold-out' },
+          { label: '处置台账', path: '/more/mold-records' },
+        ]}
+        stepLabel={{ title: '模具链', note: '建档 → 试模验收 → 上机累计 → 维修复验 → 退役' }}
+        steps={[
+          { title: '建档定资格', owner: '模具岗 / 工程', state: 'done' },
+          { title: '试模验收', owner: '质量', state: 'done' },
+          { title: '上机累计', owner: '车间', state: 'done' },
+          { title: '维修复验', owner: '维修 / 质量', state: 'current' },
+          { title: '退役处置', owner: '模具岗' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              {
+                label: '模具',
+                value: state.kind === 'ready' ? `${state.records.length} 套` : '读取中',
+              },
+              { label: '口径', value: '累计模次 / 寿命上限' },
+              {
+                label: '寿命到限',
+                value: state.kind === 'ready'
+                  ? `${state.records.filter((r) => usageRatio(r) >= 1).length} 套`
+                  : '—',
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+        notice={
+          <>
+            <div className="toolbar">
+              <button type="button" onClick={reload} data-testid="mold-life-reload">
+                刷新
+              </button>
+            </div>
+          </>
+        }
+      >
+        {state.kind === 'loading' && (
+          <p data-testid="mold-life-loading">加载中…</p>
+        )}
+        {state.kind === 'error' && (
+          <div className="notice" role="alert" data-testid="mold-life-error">
+            <span>{state.message}</span>
+          </div>
+        )}
+        {state.kind === 'ready' && (
+          <ProtoSection
+            title="模具寿命台账"
+            meta={`${state.records.length} 套`}
+            lead="使用次数对寿命上限即使用率。寿命到限不等于报废——先看能不能降级用，这要有工程的说法；维修后只给「返修完成」，不等于「可用」。"
+          >
+            <div className="table-scroll">
         <table className="mold-life-table" data-testid="mold-life-table">
           <thead>
             <tr>
@@ -186,7 +238,22 @@ export function MoldLifePage({ api }: MoldLifePageProps): React.ReactElement {
             )}
           </tbody>
         </table>
-      )}
+            </div>
+          </ProtoSection>
+        )}
+
+        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+          <p>
+            <strong>身份永久，资格当下。</strong> 一套模的「身份」是永久的（谁、图纸哪一版），「资格」是当下的（现在能不能用）。资料齐不等于资格在，排产前看资格，不看资料。
+          </p>
+          <p>
+            <strong>修完 ≠ 可用。</strong> 维修只给「返修完成」；下一步是试模，判定可用后才回到可派用。少这一步，这套模就带着「未知」上机，第一批货就是试件。
+          </p>
+          <p>
+            <strong>寿命到限先看降级。</strong> 别急着报废，能不能降到低要求规格用要有工程结论。试模首件实测值（壁厚/公差/表面）是判断「还准不准」的基准。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

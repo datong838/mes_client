@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.tooling — 模具身份 / 试模验收 / 适配 页面
@@ -239,9 +240,41 @@ export function ToolingPage({ api, initialMoldNo = '' }: ToolingPageProps): JSX.
   );
 
   return (
-    <div className="tnet-tooling-page" data-testid="tooling-page">
+    <div data-testid="tooling-page">
+      <ProtoPage
+        eyebrow="MD-01 / 模具身份与资格"
+        title="模具台账"
+        hint={
+          <>
+            模具身份、试模验收与适配。定义是「它是什么、图纸哪一版」，资格是「现在能不能用」——
+            两个动作、两个时间点，有图纸不等于能用。
+          </>
+        }
+        tabs={[
+          { label: '模具台账（本步骤）', path: '/more/tooling', current: true },
+          { label: '模具寿命', path: '/more/mold-life' },
+          { label: '外发加工', path: '/more/mold-out' },
+          { label: '处置台账', path: '/more/mold-records' },
+        ]}
+        stepLabel={{ title: '模具链', note: '建档定资格 → 试模验收 → 上机 → 复验 → 退役' }}
+        steps={[
+          { title: '建档定资格', owner: '模具岗 / 工程', state: 'current' },
+          { title: '试模验收', owner: '质量' },
+          { title: '上机累计', owner: '车间' },
+          { title: '维修复验', owner: '维修 / 质量' },
+          { title: '退役处置', owner: '模具岗' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '模具号', value: moldNo || '未查询' },
+              { label: '验收记录', value: `${accepts.length} 条` },
+              { label: '适配机台', value: `${adaptations.length} 台` },
+            ]}
+          />
+        }
+      >
       <header className="tnet-tooling-header">
-        <h1>模具身份 · 试模验收 · 适配</h1>
         <form
           className="tnet-tooling-search"
           onSubmit={(e) => {
@@ -262,13 +295,17 @@ export function ToolingPage({ api, initialMoldNo = '' }: ToolingPageProps): JSX.
       </header>
 
       {state === 'error' && (
-        <div className="tnet-tooling-error" role="alert" data-testid="tooling-error">
-          {error}
+        <div className="notice" role="alert" data-testid="tooling-error">
+          <span>{error}</span>
         </div>
       )}
 
-      <section className="tnet-tooling-identity" data-testid="tooling-identity">
-        <h2>模具身份</h2>
+      <ProtoSection
+        title="模具身份"
+        meta={identity ? identity.moldNo : '未查询'}
+        bleed={false}
+        lead="身份是永久的：谁、图纸哪一版、什么规格。身份不是资格——资料齐全、图纸还在，不代表这套模现在能用。"
+      >
         {identity ? (
           <dl>
             <dt>模具号</dt>
@@ -289,10 +326,14 @@ export function ToolingPage({ api, initialMoldNo = '' }: ToolingPageProps): JSX.
         ) : (
           <p className="tnet-empty">暂无数据</p>
         )}
-      </section>
+      </ProtoSection>
 
-      <section className="tnet-tooling-accept" data-testid="tooling-accept">
-        <h2>试模验收</h2>
+      <ProtoSection
+        title="试模验收"
+        meta={`${accepts.length} 条`}
+        lead="试出来什么、能不能验收。试模记录里最有价值的是首件实测值（壁厚/公差/表面），它是判断「这套模还准不准」的基准——只写「试模合格」的记录没有分析价值。"
+      >
+        <div className="table-scroll">
         <table>
           <thead>
             <tr>
@@ -325,6 +366,7 @@ export function ToolingPage({ api, initialMoldNo = '' }: ToolingPageProps): JSX.
             )}
           </tbody>
         </table>
+        </div>
 
         <form className="tnet-tooling-accept-form" onSubmit={onSubmit}>
           <input
@@ -361,10 +403,14 @@ export function ToolingPage({ api, initialMoldNo = '' }: ToolingPageProps): JSX.
           </button>
         </form>
         {submitMsg && <p data-testid="tooling-submit-msg">{submitMsg}</p>}
-      </section>
+      </ProtoSection>
 
-      <section className="tnet-tooling-adaptation" data-testid="tooling-adaptation">
-        <h2>适配</h2>
+      <ProtoSection
+        title="适配机台"
+        meta={`${adaptations.length} 台`}
+        lead="这套模能上哪些机台——吨位对得上才适配。资格到了哪台机、能压哪个规格，是排产前必看的。"
+      >
+        <div className="table-scroll">
         <table>
           <thead>
             <tr>
@@ -393,7 +439,21 @@ export function ToolingPage({ api, initialMoldNo = '' }: ToolingPageProps): JSX.
             )}
           </tbody>
         </table>
-      </section>
+        </div>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+        <p>
+          <strong>定义 vs 资格，两个时间点。</strong> 身份是永久的（谁、图纸哪一版），资格是当下的（现在能不能用）。有图纸不等于能用——这里所有误用都出在这儿。
+        </p>
+        <p>
+          <strong>资格要能被排程读到。</strong> 计划排产看的是资格（可派用/待检/待修/退役），不是资料。读不到，这一栏就只是给人看的。
+        </p>
+        <p>
+          <strong>试模记录追到模次与班次。</strong> 首件实测值是「这套模还准不准」的基准；和上次首件的差，就是磨损的证据。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
