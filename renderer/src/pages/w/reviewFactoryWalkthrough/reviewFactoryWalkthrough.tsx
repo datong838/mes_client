@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * W.page.reviewFactoryWalkthrough (module TNET, domain page)
  *
@@ -242,7 +244,8 @@ export function createWalkthroughRepo(http: TypedHttpClient): WalkthroughRepo {
 
 export interface ReviewFactoryWalkthroughProps {
   readonly http: TypedHttpClient;
-  readonly factoryId: string;
+  /** 路由挂载时不传，缺省 ALL */
+  readonly factoryId?: string;
   readonly initialStage?: WalkthroughStage;
 }
 
@@ -268,7 +271,9 @@ const STATUS_LABEL: Record<WalkthroughStatus, string> = {
 };
 
 export function ReviewFactoryWalkthrough(props: ReviewFactoryWalkthroughProps): React.ReactElement {
-  const { http, factoryId, initialStage } = props;
+  const { http, initialStage } = props;
+  // 路由挂载时不传 factoryId；后端该接口按工厂维度返回同一套走查项，缺省用 ALL 兜底
+  const factoryId = props.factoryId !== undefined && props.factoryId.trim() !== '' ? props.factoryId.trim() : 'ALL';
   const repo = useMemo<WalkthroughRepo>(() => createWalkthroughRepo(http), [http]);
 
   const [stage, setStage] = useState<WalkthroughStage | undefined>(initialStage);
@@ -325,71 +330,77 @@ export function ReviewFactoryWalkthrough(props: ReviewFactoryWalkthroughProps): 
 
   return (
     <section className="page-review-factory-walkthrough" data-testid="page-review-factory-walkthrough">
-      <header className="page-header">
-        <h1>从来料到现场与交付 · 工厂走查评审</h1>
-        <p className="page-subtitle">工厂：{factoryId}</p>
-      </header>
-
-      <nav className="stage-tabs" role="tablist" aria-label="走查阶段">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={stage === undefined}
-          onClick={() => setStage(undefined)}
-        >
-          全部
-        </button>
-        {STAGES.map((s) => (
+      <ProtoPage
+        eyebrow="REV-01 / 工厂走查评审"
+        title="从来料到现场与交付 · 工厂走查评审"
+        hint={
+          <>
+            工厂：<strong>{factoryId}</strong>。按四个阶段走查从来料到交付的落地情况。
+            「阻塞」不是「不通过」——阻塞是缺条件做不下去，不通过是做完了但不合格，处置方式不同。
+          </>
+        }
+        tabs={[
+          { label: '工厂走查评审（本步骤）', path: '/page/review-factory-walkthrough', current: true },
+          { label: '生产执行记录审核', path: '/page/review-production-index' },
+          { label: '现场观察事项', path: '/page/shop-observation' },
+          { label: '本班工序卡', path: '/page/shop-floor' },
+        ]}
+        steps={[
+          { title: '来料走查', owner: '评审组' },
+          { title: '现场走查', owner: '评审组', state: 'current' },
+          { title: '交付走查', owner: '评审组' },
+          { title: '出结论', owner: '评审组' },
+          { title: '整改闭环', owner: '责任人' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '检查项', value: `${summary.total} 项` },
+              { label: '通过', value: `${summary.passed} 项`, tone: 'green' },
+              { label: '不通过', value: `${summary.failed} 项`, tone: 'amber' },
+              { label: '阻塞', value: `${summary.blocked} 项`, tone: 'amber' },
+              { label: '通过率', value: `${summary.passRate}%` },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
           <button
-            key={s}
             type="button"
-            role="tab"
-            aria-selected={stage === s}
-            onClick={() => setStage(s)}
+            aria-pressed={stage === undefined}
+            onClick={() => setStage(undefined)}
           >
-            {STAGE_LABEL[s]}
+            全部
           </button>
-        ))}
-      </nav>
-
-      <dl className="summary" data-testid="walkthrough-summary">
-        <div>
-          <dt>总数</dt>
-          <dd>{summary.total}</dd>
+          {STAGES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={stage === s}
+              onClick={() => setStage(s)}
+            >
+              {STAGE_LABEL[s]}
+            </button>
+          ))}
         </div>
-        <div>
-          <dt>通过</dt>
-          <dd>{summary.passed}</dd>
-        </div>
-        <div>
-          <dt>不通过</dt>
-          <dd>{summary.failed}</dd>
-        </div>
-        <div>
-          <dt>阻塞</dt>
-          <dd>{summary.blocked}</dd>
-        </div>
-        <div>
-          <dt>待评审</dt>
-          <dd>{summary.pending}</dd>
-        </div>
-        <div>
-          <dt>通过率</dt>
-          <dd>{summary.passRate}%</dd>
-        </div>
-      </dl>
 
       {state.error !== null ? (
-        <div className="error" role="alert" data-testid="walkthrough-error">
-          {state.error}
+        <div className="notice" role="alert" data-testid="walkthrough-error">
+          <span>{state.error}</span>
           <button type="button" onClick={() => void load()}>
             重试
           </button>
         </div>
       ) : null}
 
+        <ProtoSection
+          title="走查项"
+          meta={`共 ${state.items.length} 项`}
+          lead="三项结论的口径：通过=达标；不通过=做完了但不达标（要整改）；阻塞=缺条件没做成（要补资源）。混着记就分不清该找谁。"
+        >
+          <div className="table-scroll">
       {state.loading ? (
-        <div className="loading" data-testid="walkthrough-loading">
+        <div data-testid="walkthrough-loading">
           加载中…
         </div>
       ) : (
@@ -447,6 +458,18 @@ export function ReviewFactoryWalkthrough(props: ReviewFactoryWalkthroughProps): 
           </tbody>
         </table>
       )}
+          </div>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>阻塞与不通过要分开。</strong> 阻塞是「没条件做」，要补资源（人、料、设备）；不通过是「做了不达标」，要改做法。处置错方向就白忙。
+          </p>
+          <p>
+            <strong>走查结论要有依据。</strong> 每条检查项结论背后都要有现场证据（照片、实测值、单据）。只有结论没有证据的走查，等于没走。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </section>
   );
 }

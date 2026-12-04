@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * H.page.shopObservation —— 现场观察事项（模块 TNET / 域 page）
  *
@@ -389,12 +391,47 @@ export function ShopObservationPage(props: ShopObservationPageProps): React.Reac
 
   return (
     <div className="page-shop-observation" data-testid="page-shop-observation">
-      <header className="page-header">
-        <h1>现场观察事项</h1>
-        <span className="page-subtitle">共 {total} 条</span>
-      </header>
-
-      <section className="filters">
+      <ProtoPage
+        eyebrow="PROD-12 / 现场观察事项"
+        title="现场观察事项"
+        hint={
+          <>
+            现场看到的问题（安全、5S、工艺执行）登记到这里，按待处理 → 处理中 → 已关闭流转。
+            <strong>关闭要有处置说明</strong>，否则同一个问题下次还会被记一遍。
+          </>
+        }
+        tabs={[
+          { label: '现场观察事项（本步骤）', path: '/page/shop-observation', current: true },
+          { label: '本班工序卡', path: '/page/shop-floor' },
+          { label: '班组产出与工时', path: '/more/shift-task-progress' },
+          { label: '班次交接', path: '/more/shift-handoff' },
+        ]}
+        steps={[
+          { title: '开工前核对', owner: '班组长' },
+          { title: '领料备产', owner: '班组' },
+          { title: '按卡生产', owner: '操作工', state: 'current' },
+          { title: '报工交接', owner: '班组长' },
+          { title: '产出汇总', owner: '车间' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '观察事项', value: `${total} 条` },
+              {
+                label: '待处理',
+                value: `${items.filter((i) => i.status === 'open').length} 条`,
+                tone: 'amber',
+              },
+              {
+                label: '已关闭',
+                value: `${items.filter((i) => i.status === 'closed').length} 条`,
+                tone: 'green',
+              },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
         <input
           aria-label="关键字"
           placeholder="搜索标题/详情"
@@ -414,14 +451,19 @@ export function ShopObservationPage(props: ShopObservationPageProps): React.Reac
         <button type="button" onClick={() => void load()} disabled={loading}>
           {loading ? '加载中…' : '刷新'}
         </button>
-      </section>
+        </div>
 
       {error ? (
-        <div className="error-banner" role="alert">
-          {error}
+        <div className="notice" role="alert">
+          <span>{error}</span>
         </div>
       ) : null}
 
+        <ProtoSection
+          title="观察清单"
+          meta={`共 ${total} 条`}
+          lead="按状态分三类：待处理还没人接、处理中在做、已关闭有结论。「流转状态」是把责任往前推，不是把问题消掉。"
+        >
       <section className="list">
         {items.length === 0 && !loading ? (
           <p className="empty">暂无现场观察事项</p>
@@ -445,9 +487,10 @@ export function ShopObservationPage(props: ShopObservationPageProps): React.Reac
           </ul>
         )}
       </section>
+        </ProtoSection>
 
-      <section className="create-form">
-        <h2>新增观察事项</h2>
+        <ProtoSection title="新增观察事项" bleed={false} meta="门店 / 标题 / 详情">
+
         <form onSubmit={(e) => void onSubmit(e)}>
           <label>
             门店 ID
@@ -494,7 +537,17 @@ export function ShopObservationPage(props: ShopObservationPageProps): React.Reac
             {submitting ? '提交中…' : '提交'}
           </button>
         </form>
-      </section>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>观察事项不是工单。</strong> 它记的是「看到了什么」，不改生产计划、不改库存。要停产整改，还得走对应的停工单。
+          </p>
+          <p>
+            <strong>关闭要有处置说明。</strong> 「流转状态」只改状态标签，处置结论要写在详情里。只有状态没有说明的关闭，等于把问题藏起来。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

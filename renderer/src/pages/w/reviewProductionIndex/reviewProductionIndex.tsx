@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 export interface ProductionExecutionRecord {
   id: string;
   orderNo: string;
@@ -288,11 +290,39 @@ export function ReviewProductionIndex(props: ReviewProductionIndexProps): JSX.El
 
   return (
     <div className="review-production-index" data-testid="review-production-index">
-      <header className="review-production-index__header">
-        <h2>生产执行记录审核</h2>
-      </header>
-
-      <section className="review-production-index__filters">
+      <ProtoPage
+        eyebrow="REV-02 / 生产执行记录审核"
+        title="生产执行记录审核"
+        hint={
+          <>
+            工单的计划量、完成量、进度与实际状态。<strong>进度按完成量/计划量算，不等于「状态已完工」</strong>——
+            100% 也可能还没终检通过。
+          </>
+        }
+        tabs={[
+          { label: '工厂走查评审', path: '/page/review-factory-walkthrough' },
+          { label: '生产执行记录审核（本步骤）', path: '/page/review-production-index', current: true },
+          { label: '现场观察事项', path: '/page/shop-observation' },
+          { label: '本班工序卡', path: '/page/shop-floor' },
+        ]}
+        steps={[
+          { title: '来料走查', owner: '评审组' },
+          { title: '现场走查', owner: '评审组' },
+          { title: '交付走查', owner: '评审组', state: 'current' },
+          { title: '出结论', owner: '评审组' },
+          { title: '整改闭环', owner: '责任人' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '记录', value: `${total} 条` },
+              { label: '本页显示', value: `${items.length} 行` },
+              { label: '当前状态筛选', value: status === 'all' ? '全部' : STATUS_LABELS[status] },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
         <input
           type="text"
           placeholder="按工单号 / 产品 / 产线搜索"
@@ -323,16 +353,22 @@ export function ReviewProductionIndex(props: ReviewProductionIndexProps): JSX.El
         <button type="button" onClick={handleReset} data-testid="reset-button">
           重置
         </button>
-      </section>
+        </div>
 
-      {loading ? <div className="review-production-index__loading">加载中…</div> : null}
+      {loading ? <div>加载中…</div> : null}
 
       {error != null ? (
-        <div className="review-production-index__error" role="alert" data-testid="error-banner">
-          {error.message}
+        <div className="notice" role="alert" data-testid="error-banner">
+          <span>{error.message}</span>
         </div>
       ) : null}
 
+        <ProtoSection
+          title="工单执行记录"
+          meta={`共 ${total} 条`}
+          lead="看三件事：计划与完成的差、进度、状态。进度到 100% 但状态还停在「生产中」的，多半是没做终检或没报完工。"
+        >
+          <div className="table-scroll">
       {!loading && error == null ? (
         <table className="review-production-index__table">
           <thead>
@@ -383,6 +419,7 @@ export function ReviewProductionIndex(props: ReviewProductionIndexProps): JSX.El
           </tbody>
         </table>
       ) : null}
+          </div>
 
       <footer className="review-production-index__pager">
         <span data-testid="total-count">共 {total} 条</span>
@@ -406,6 +443,17 @@ export function ReviewProductionIndex(props: ReviewProductionIndexProps): JSX.El
           下一页
         </button>
       </footer>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>进度不是状态。</strong> 进度 = 完成量 / 计划量，是数量口径；状态是流程口径。数量到 100% 但没终检、没报完工，状态仍是「生产中」。
+          </p>
+          <p>
+            <strong>超产要单独看。</strong> 完成量大于计划量是超产还是数量填错，要在明细里确认。直接按 100% 截断会把超产藏掉。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

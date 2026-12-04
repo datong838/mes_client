@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * H.page.shopFloor —— 本班工序卡 · 生产任务 页面
  *
@@ -310,11 +312,49 @@ export function ShopFloorPage(props: ShopFloorPageProps): JSX.Element {
 
   return (
     <div className="h-shop-floor" data-testid="h-shop-floor">
-      <header className="h-shop-floor__header">
-        <h1>本班工序卡 · 生产任务</h1>
-      </header>
-
-      <section className="h-shop-floor__filters" aria-label="查询条件">
+      <ProtoPage
+        eyebrow="PROD-11 / 本班工序卡"
+        title="本班工序卡 · 生产任务"
+        hint={
+          <>
+            按产线与班次看这一班要做哪些工序卡、做到哪了。<strong>计划数老库全为 0</strong>，所以空着不写 0——
+            写 0 会让人以为这一班不用做。
+          </>
+        }
+        tabs={[
+          { label: '本班工序卡（本步骤）', path: '/page/shop-floor', current: true },
+          { label: '现场观察事项', path: '/page/shop-observation' },
+          { label: '班组产出与工时', path: '/more/shift-task-progress' },
+          { label: '现场用料', path: '/more/shop-material-use' },
+        ]}
+        steps={[
+          { title: '开工前核对', owner: '班组长' },
+          { title: '领料备产', owner: '班组', state: 'current' },
+          { title: '按卡生产', owner: '操作工' },
+          { title: '报工交接', owner: '班组长' },
+          { title: '产出汇总', owner: '车间' },
+        ]}
+        status={
+          result !== null ? (
+            <ProtoStatus
+              items={[
+                { label: '产线', value: result.lineCode },
+                { label: '班次', value: result.shift === 'DAY' ? '白班' : '夜班' },
+                {
+                  label: '计划总数',
+                  value: result.totalPlanQty > 0 ? `${result.totalPlanQty}` : '老库无此项',
+                },
+                {
+                  label: '完成总数',
+                  value: result.totalDoneQty ? result.totalDoneQty.toFixed(2) : '—',
+                  tone: 'green',
+                },
+              ]}
+            />
+          ) : null
+        }
+      >
+        <div className="toolbar">
         <label>
           产线编码
           <input
@@ -347,26 +387,21 @@ export function ShopFloorPage(props: ShopFloorPageProps): JSX.Element {
         <button type="button" data-testid="load-button" onClick={() => void load()} disabled={loading}>
           {loading ? '加载中…' : '查询'}
         </button>
-      </section>
+        </div>
 
       {error.length > 0 && (
-        <div className="h-shop-floor__error" role="alert" data-testid="error-banner">
-          {error}
+        <div className="notice" role="alert" data-testid="error-banner">
+          <span>{error}</span>
         </div>
       )}
 
-      {result && (
-        <section className="h-shop-floor__summary" data-testid="summary">
-          <span>产线：{result.lineCode}</span>
-          <span>班次：{result.shift === 'DAY' ? '白班' : '夜班'}</span>
-          {/* 老库无计划量（planQty 全 0），显示 0 会误导；有值才显示 */}
-          <span>计划总数：{result.totalPlanQty > 0 ? result.totalPlanQty : '—'}</span>
-          <span>完成总数：{result.totalDoneQty ? result.totalDoneQty.toFixed(2) : '—'}</span>
-        </section>
-      )}
-
-      <section className="h-shop-floor__tasks" aria-label="生产任务列表">
-        <table>
+        <ProtoSection
+          title="本班任务"
+          meta={result ? `${result.tasks.length} 张工序卡` : '待查询'}
+          lead="完成数是这一班实打实做出来的量。计划列空着是因为老库没有计划量，不是「计划为零」——别据此判断产能。"
+        >
+          <div className="table-scroll">
+        <table data-testid="summary">
           <thead>
             <tr>
               <th>工序卡号</th>
@@ -400,7 +435,18 @@ export function ShopFloorPage(props: ShopFloorPageProps): JSX.Element {
             )}
           </tbody>
         </table>
-      </section>
+          </div>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>没有计划量不等于不需要做。</strong> 老库工序卡不带计划量，空着是「没有这个数据」，不是「计划为 0」。拿它算达成率会算出无穷大。
+          </p>
+          <p>
+            <strong>完成数按实报。</strong> 这一班的完成量以报工为准，不能按剩余量倒推。倒推会让最后的差异无处可查。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
