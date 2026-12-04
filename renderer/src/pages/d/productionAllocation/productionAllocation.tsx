@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * 生产需求派工（production-demands → production/allocations）
@@ -339,15 +340,30 @@ export function ProductionAllocationPage(props: ProductionAllocationPageProps): 
 
   return (
     <div className="prod-allocation-page" data-testid="production-allocation-page">
-      <header>
-        <h1>生产需求派工</h1>
-        <p className="subtle">
-          订单行按「排模号 + 产品代码」归集成需求组，再逐组派到具体工序。
-          需求量是<strong>订单订货总量</strong>——老库订单行的完工数量字段
-          （<code>finishsl</code>）19,959 行全为空，算不出"已完工多少"，所以这页不给完工率，
-          完工进度请看报工。
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="PROD-03 / 需求派工"
+        title="生产需求派工"
+        hint={
+          <>
+            订单行按「排模号 + 产品代码」归集成需求组，再逐组派到具体工序。需求量是<strong>订单订货总量</strong>——
+            老库订单行完工数量字段（<code>finishsl</code>）19,959 行全为空，算不出「已完工多少」，所以这页不给完工率，完工进度看报工。
+          </>
+        }
+        tabs={[
+          { label: '开工前基线核对', path: '/production/start-check' },
+          { label: '备产（待开工订单）', path: '/production/task-preparation' },
+          { label: '生产需求派工（本步骤）', path: '/production/demand-allocation', current: true },
+          { label: '生产备料缺口', path: '/production/shortage-review' },
+        ]}
+        stepLabel={{ title: '生产链', note: '基线 → 备产 → 派工 → 开工登记 → 产出' }}
+        steps={[
+          { title: '开工基线', owner: '设备 / 模具 / 物料', state: 'done' },
+          { title: '备产与排程', owner: '计划', state: 'done' },
+          { title: '需求派工', owner: '计划 / 车间', state: 'current' },
+          { title: '开工登记', owner: '车间' },
+          { title: '产出与报工', owner: '车间' },
+        ]}
+      >
 
       <div className="status-line">
         <span>
@@ -426,8 +442,19 @@ export function ProductionAllocationPage(props: ProductionAllocationPageProps): 
         </div>
       )}
 
-      <section>
-        <h2>需求清单 · {activeView.label}</h2>
+      <ProtoSection
+        title={`需求清单 · ${activeView.label}`}
+        lead={<>{activeView.note}</>}
+        meta={`${summary?.groups ?? 0} 组 · ${formatQty(summary?.totalQty ?? 0)} kg`}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>派工后核开工准入</strong>
+            <p>开工准入是六个条件的联合判定，不是单个状态位。能改的是事实（几点开、做多少），不能改的是依据（尺寸、标准、顺序）。</p>
+            <a className="button" href="#/production/start-check">看开工基线</a>
+          </>
+        }
+      >
         <p className="subtle">{activeView.note}</p>
 
         <div className="table-scroll">
@@ -505,10 +532,9 @@ export function ProductionAllocationPage(props: ProductionAllocationPageProps): 
             共 {total} 组 · 每页 {PAGE_SIZE} 组
           </span>
         </div>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>派工到工序</h2>
+      <ProtoSection title="派工到工序" bleed={false} meta="写新实体 · 不动老库订单行">
         {selected ? (
           <>
             <p className="subtle">
@@ -607,10 +633,9 @@ export function ProductionAllocationPage(props: ProductionAllocationPageProps): 
           工序下拉来自工序主数据 <code>pubgyxx</code>（{processes.length} 条，停用
           {processes.length - activeProcesses.length} 条已隐藏）。派工写新实体，不改老库订单行。
         </p>
-      </section>
+      </ProtoSection>
 
-      <section>
-        <h2>这一页为什么不给完工率</h2>
+      <ProtoSection title="这一页为什么不给完工率" bleed={false} meta="口径说明">
         <dl className="kv">
           <dt>完工数据在哪</dt>
           <dd>
@@ -635,7 +660,8 @@ export function ProductionAllocationPage(props: ProductionAllocationPageProps): 
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

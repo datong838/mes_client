@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.taskPreparation —— 备产（待开工订单）
@@ -194,19 +195,37 @@ export function TaskPreparationPage(props: TaskPreparationPageProps): JSX.Elemen
 
   return (
     <div className="task-prep-page" data-testid="task-preparation-page">
-      <header className="page-header">
-        <h1>备产（待开工订单）</h1>
-        <p className="page-desc">
-          有订货量但完工为 0 的订单，按交期升序排列——也就是接下来要开干的单子。
-          老库没有按「物料/工装/文档/人员」分类的备产任务表，本页只按订单给真实口径；
-          某单料是否齐，请看「生产备料缺口」。
-        </p>
+      <ProtoPage
+        eyebrow="PROD-02 / 备产与排程"
+        title="备产（待开工订单）"
+        hint={
+          <>
+            有订货量但完工为 0 的订单，按交期升序排列——也就是接下来要开干的单子。
+            老库没有按「物料 / 工装 / 文档 / 人员」分类的备产任务表，本页只按订单给真实口径；某单料是否齐，看「生产备料缺口」。
+          </>
+        }
+        tabs={[
+          { label: '开工前基线核对', path: '/production/start-check' },
+          { label: '备产（待开工订单）（本步骤）', path: '/production/task-preparation', current: true },
+          { label: '生产需求派工', path: '/production/demand-allocation' },
+          { label: '生产备料缺口', path: '/production/shortage-review' },
+        ]}
+        stepLabel={{ title: '生产链', note: '基线 → 备产 → 派工 → 开工登记 → 产出' }}
+        steps={[
+          { title: '开工基线', owner: '设备 / 模具 / 物料', state: 'done' },
+          { title: '备产与排程', owner: '计划', state: 'current' },
+          { title: '需求派工', owner: '计划 / 车间' },
+          { title: '开工登记', owner: '车间' },
+          { title: '产出与报工', owner: '车间' },
+        ]}
+      >
+        <ProtoSection title="备产工具栏" bleed={false} meta="按交期升序">
         <div className="toolbar">
           <button type="button" onClick={() => void load()} disabled={loading} data-testid="refresh">
             {loading ? '加载中…' : '刷新'}
           </button>
         </div>
-      </header>
+        </ProtoSection>
 
       {error ? (
         <div className="error-banner" role="alert" data-testid="error-banner">
@@ -214,6 +233,7 @@ export function TaskPreparationPage(props: TaskPreparationPageProps): JSX.Elemen
         </div>
       ) : null}
 
+      <ProtoSection title="备产汇总" bleed={false}>
       <section className="summary" data-testid="summary">
         <span>本页订货量合计 {totalPlanned.toLocaleString('en-US')}</span>
         {data?.summary ? (
@@ -250,7 +270,22 @@ export function TaskPreparationPage(props: TaskPreparationPageProps): JSX.Elemen
           ))}
         </span>
       </section>
+      </ProtoSection>
 
+      <ProtoSection
+        title="待开工订单"
+        meta={`共 ${data?.total ?? 0} 单`}
+        lead={<>这是按交期排的待办队列，不是齐套判定。冻结前要核六项准备（料 / 模 / 人 / 机 / 图 / 检），冻结不等于批准。</>}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>核工单级备料</strong>
+            <p>全库基线不等于某单可开工；某单料齐不齐，到生产备料缺口按单核对。</p>
+            <a className="button" href="#/production/shortage-review">看备料缺口</a>
+          </>
+        }
+      >
+      <div className="table-scroll">
       <table className="task-prep-table" data-testid="task-preparation-table">
         <thead>
           <tr>
@@ -281,6 +316,7 @@ export function TaskPreparationPage(props: TaskPreparationPageProps): JSX.Elemen
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -303,6 +339,8 @@ export function TaskPreparationPage(props: TaskPreparationPageProps): JSX.Elemen
           口径：{data.note}
         </p>
       ) : null}
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

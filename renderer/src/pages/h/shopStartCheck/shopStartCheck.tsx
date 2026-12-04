@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * H.page.shopStartCheck —— 开工前基线核对
@@ -139,18 +140,37 @@ export function ShopStartCheckPage(props: ShopStartCheckPageProps): React.ReactE
 
   return (
     <div className="start-check-page" data-testid="shop-start-check-page">
-      <header className="page-header">
-        <h1>开工前基线核对</h1>
-        <p className="page-desc">
-          开工前必须过的三项底线：设备是否在用、模具是否在册、物料是否被停用。
-          注意：这三项是<strong>全厂基线计数</strong>，不是某张工单的准入判定；工单级是否齐套请看「生产备料缺口」。
-        </p>
+      <ProtoPage
+        eyebrow="PROD-01 / 开工前基线"
+        title="开工前基线核对"
+        hint={
+          <>
+            开工前必须过的三项底线：设备是否在用、模具是否在册、物料是否被停用。
+            这三项是<strong>全厂基线计数</strong>，不是某张工单的准入判定；工单级是否齐套请看「生产备料缺口」。
+          </>
+        }
+        tabs={[
+          { label: '开工前基线核对（本步骤）', path: '/production/start-check', current: true },
+          { label: '备产（待开工订单）', path: '/production/task-preparation' },
+          { label: '生产需求派工', path: '/production/demand-allocation' },
+          { label: '生产备料缺口', path: '/production/shortage-review' },
+        ]}
+        stepLabel={{ title: '生产链', note: '基线 → 备产 → 派工 → 开工登记 → 产出' }}
+        steps={[
+          { title: '开工基线', owner: '设备 / 模具 / 物料', state: 'current' },
+          { title: '备产与排程', owner: '计划' },
+          { title: '需求派工', owner: '计划 / 车间' },
+          { title: '开工登记', owner: '车间' },
+          { title: '产出与报工', owner: '车间' },
+        ]}
+      >
+        <ProtoSection title="核对工具栏" bleed={false} meta="全厂基线">
         <div className="toolbar">
           <button type="button" onClick={() => void load()} disabled={loading} data-testid="refresh">
             {loading ? '加载中…' : '刷新'}
           </button>
         </div>
-      </header>
+        </ProtoSection>
 
       {error ? (
         <div className="error-banner" role="alert" data-testid="error-banner">
@@ -168,6 +188,20 @@ export function ShopStartCheckPage(props: ShopStartCheckPageProps): React.ReactE
         </p>
       ) : null}
 
+      <ProtoSection
+        title="三项基线核对"
+        meta="设备 / 模具 / 物料"
+        lead={<>六项准备齐了才能冻结——冻结一旦发生，这条线这个时段就被占了；拿料都没到的单去冻结，等于把机台空占一天。</>}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>工单级齐套看缺口页</strong>
+            <p>这里是全厂基线计数，不等于某单可开工；冻结不等于批准，只是「这个方案可以拿去批」。</p>
+            <a className="button" href="#/production/shortage-review">看生产备料缺口</a>
+          </>
+        }
+      >
+      <div className="table-scroll">
       <table className="start-check-table" data-testid="start-check-table">
         <thead>
           <tr>
@@ -196,12 +230,15 @@ export function ShopStartCheckPage(props: ShopStartCheckPageProps): React.ReactE
           )}
         </tbody>
       </table>
+      </div>
+      </ProtoSection>
 
       {data?.note ? (
         <p className="page-note" data-testid="note">
           口径：{data.note}
         </p>
       ) : null}
+      </ProtoPage>
     </div>
   );
 }
