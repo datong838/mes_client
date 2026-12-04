@@ -54,8 +54,10 @@ describe('customerSelectorReview / fetchCustomerQuotes', () => {
     expect(result.error).toBeNull();
     expect(result.quotes).toHaveLength(1);
     expect(result.quotes[0]?.quoteNo).toBe('BJ20240001');
+    // 2026-12-04：第二个参数是扁平查询对象（原断言把 {params} 包装写成了契约，
+    // 真实请求因此变成 ?params=[object Object]，关键字过滤从未生效）
     expect(client.get).toHaveBeenCalledWith('/api/tnet/customer-quotes', {
-      params: { keyword: '华东' },
+      keyword: '华东',
     });
   });
 

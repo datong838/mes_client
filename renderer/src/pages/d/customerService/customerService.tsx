@@ -1,7 +1,13 @@
 import * as React from 'react';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
-export type ServiceStatus = 'online' | 'offline' | 'maintenance';
+/**
+ * 2026-12-04 修正：后端 `page/customerService/overview` 实测返回 `status: 'active'`
+ * （hr-design.page.ts 里硬编码），而前端枚举只有 online/offline/maintenance，
+ * 于是 normalizeItem 抛 INVALID_RESPONSE → 整页进入 error 态、KPI 全是 0，
+ * 而接口其实有 20 条客户数据。这里补上 'active' 并等同「在线」。
+ */
+export type ServiceStatus = 'online' | 'offline' | 'maintenance' | 'active';
 
 export interface CustomerServiceItem {
   id: string;
@@ -53,12 +59,13 @@ export const MAX_PAGE_SIZE = 100;
 export const DEFAULT_PAGE_SIZE = 20;
 
 const DEFAULT_PAGE = 1;
-const STATUS_VALUES: readonly ServiceStatus[] = ['online', 'offline', 'maintenance'];
+const STATUS_VALUES: readonly ServiceStatus[] = ['online', 'offline', 'maintenance', 'active'];
 
 const STATUS_LABEL: Record<ServiceStatus, string> = {
   online: '在线',
   offline: '离线',
   maintenance: '维护中',
+  active: '在线',
 };
 
 export class ValidationError extends Error {
@@ -193,7 +200,7 @@ export function normalizeOverview(payload: unknown): CustomerServiceOverview {
   let responseSum = 0;
   let satisfactionSum = 0;
   for (const item of items) {
-    if (item.status === 'online') {
+    if (item.status === 'online' || item.status === 'active') {
       online += 1;
     }
     responseSum += item.responseMinutes;
@@ -385,6 +392,12 @@ export function CustomerServicePage(props: CustomerServicePageProps): React.Reac
         meta={`${rows.length} 项`}
         lead="按服务看状态、响应分钟数与满意度。响应慢不等于服务差——要看是不是在线排队；满意度是客户打的，不是内部填的。"
       >
+      {overview !== null && overview.total > 0 && overview.avgResponseMinutes === 0 && overview.avgSatisfaction === 0 && (
+        <p className="source-missing-note" data-testid="customer-service-metrics-source-missing">
+          来源缺失：老库没有客服工单表，「平均响应」与「平均满意度」后端恒返回 0（不是真的 0 分钟/0 分）。
+          服务总数与在线数来自真实客户主数据。
+        </p>
+      )}
       <form className="tnet-customer-service__filters" onSubmit={onSubmit}>
         <label htmlFor="customer-service-keyword">服务名称</label>
         <input

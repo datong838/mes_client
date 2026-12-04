@@ -7,7 +7,9 @@ export interface CustomerQuote {
   quoteNo: string;
   amount: number;
   currency: string;
-  status: 'draft' | 'submitted' | 'approved' | 'rejected';
+  /** 2026-12-04：真实接口状态是大写，实测取值 DRAFT / AUDITED，
+   *  原来枚举只有 4 个老值，AUDITED 一条对不上就整批判「字段缺失」→ 页面 0 条。 */
+  status: 'draft' | 'submitted' | 'approved' | 'rejected' | 'audited';
   updatedAt: string;
 }
 
@@ -21,7 +23,12 @@ export interface CustomerSelectorReviewProps {
 }
 
 export interface HttpClient {
-  get<T>(url: string, config?: { params?: Record<string, string | number> }): Promise<{ data: T }>;
+  /**
+   * 2026-12-04 修正：运行时注入的 liveClient 第二参是**扁平查询对象**。
+   * 原来声明成 `{ params: {...} }` 包装，真实请求变成
+   * `/api/tnet/customer-quotes?params=%5Bobject+Object%5D` —— 关键字过滤从未生效。
+   */
+  get<T>(url: string, query?: Record<string, string | number>): Promise<T>;
 }
 
 export type ReviewErrorCode =
@@ -42,7 +49,17 @@ const STATUS_LABEL: Record<CustomerQuote['status'], string> = {
   submitted: '已提交',
   approved: '已通过',
   rejected: '已驳回',
+  audited: '已审核',
 };
+
+/** 认不出的状态兜底成 submitted，避免「一条脏状态整批判失败、页面 0 条」。 */
+function normalizeStatus(v: unknown): CustomerQuote['status'] {
+  const s = String(v ?? '').toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(STATUS_LABEL, s)) {
+    return s as CustomerQuote['status'];
+  }
+  return 'submitted';
+}
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
@@ -93,7 +110,7 @@ export async function fetchCustomerQuotes(
     if (trimmed.length > 0) {
       params.keyword = trimmed;
     }
-    const response = await httpClient.get<unknown>(QUOTE_LIST_URL, { params });
+    const response = await httpClient.get<unknown>(QUOTE_LIST_URL, params);
     // 真实接口返回 { items: [...] }；老形状是 { data: [...] } 或裸数组，三种都接
     const rec = (response ?? {}) as Record<string, unknown>;
     const payload: unknown = Array.isArray(response)
@@ -114,7 +131,7 @@ export async function fetchCustomerQuotes(
         const r = rawItem as Record<string, unknown>;
         item = {
           ...r,
-          status: typeof r.status === 'string' ? r.status.toLowerCase() : r.status,
+          status: normalizeStatus(r.status),
           updatedAt:
             typeof r.updatedAt === 'string'
               ? r.updatedAt

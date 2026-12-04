@@ -123,8 +123,10 @@ export function PurchaseDemandAllocation(props: PurchaseDemandAllocationProps): 
     setLoading(true);
     setError(null);
     try {
-      const list = await client.get<PurchaseDemandItem[]>(PENDING_URL);
-      setDemands(Array.isArray(list) ? list : []);
+      const list = await client.get<PurchaseDemandItem[] | { items?: PurchaseDemandItem[] }>(PENDING_URL);
+      // 2026-12-04：真实接口返回 `{ items, total }` 信封；原来只认裸数组，
+      // Array.isArray 判否 → setDemands([])，接口 20 条需求页面恒显示「待分配需求 0 条」。
+      setDemands(Array.isArray(list) ? list : (list?.items ?? []));
     } catch (e) {
       setError({ code: 'NETWORK_ERROR', message: (e as Error).message || '加载需求失败' });
     } finally {
@@ -303,7 +305,7 @@ export function PurchaseDemandAllocation(props: PurchaseDemandAllocationProps): 
                     checked={selectedDemandId === d.demandId}
                     onChange={() => setSelectedDemandId(d.demandId)}
                   />
-                  {d.demandNo} / {d.materialName} / {d.quantity} {d.unit} / 需求日 {d.requiredDate}
+                  {d.demandNo} / {d.materialName?.trim() || '物料名来源缺失'} / {d.quantity} {d.unit} / 需求日 {d.requiredDate}
                 </label>
               </li>
             ))}

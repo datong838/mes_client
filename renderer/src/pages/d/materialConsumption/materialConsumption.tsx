@@ -18,16 +18,22 @@ import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoL
 
 export interface MaterialConsumptionRow {
   materialCode: string;
+  /** 老库 clckdnr 只有物料编码，没有名称/单位/金额——缺的字段留空，页面显示「来源缺失」 */
   materialName: string;
   unit: string;
   consumedQty: number;
-  consumedAmount: number;
+  /** 后端未给金额汇总时为 null（不是 0） */
+  consumedAmount: number | null;
   workOrderCount: number;
+  /** 2026-12-04 补：后端真实提供的两个字段 */
+  departmentCount?: number;
+  lastConsumedAt?: string;
 }
 
 export interface MaterialConsumptionSummary {
-  totalQty: number;
-  totalAmount: number;
+  /** 后端只给 total（记录数），没有金额/数量汇总 */
+  totalQty: number | null;
+  totalAmount: number | null;
   materialCount: number;
 }
 
@@ -109,6 +115,65 @@ export function validateQuery(q: MaterialConsumptionQuery): ApiError | null {
 
 export const MATERIAL_CONSUMPTION_API = '/api/tnet/page/material-consumption';
 
+/**
+ * 2026-12-04 修正：真实接口返回 `{ items, total, page, pageSize, source }`
+ * （item = materialCode / consumedQty / ticketCount / departmentCount / lastConsumedAt），
+ * 而本页原来只认 `{ rows, summary: {...} }`，于是：
+ *   · rows 取不到 → 接口 3,347 条记录，页面表格恒显示「暂无数据」；
+ *   · summary 取不到 → 物料数/总消耗量/总金额 三个 KPI 恒为 0。
+ * 这里做双形状归一：新形状（items）优先，老形状（rows/summary）保留，测试与 mock 不受影响。
+ * 后端没有的字段（名称/单位/金额、数量与金额汇总）一律给 null，页面显示「来源缺失」，不填 0。
+ */
+function num(v: unknown): number | null {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+export function normalizeMaterialConsumption(raw: unknown): MaterialConsumptionResult {
+  const outer = raw as { ok?: boolean; data?: unknown } | null;
+  // 兼容两种客户端：{ ok:true, data } 包装（单测 mock）与裸响应体（liveClient）
+  const src = (outer && outer.ok === true && outer.data !== undefined
+    ? outer.data
+    : raw) as Record<string, unknown> | null;
+
+  const listRaw = Array.isArray(src?.rows)
+    ? (src.rows as unknown[])
+    : Array.isArray(src?.items)
+      ? (src.items as unknown[])
+      : [];
+
+  const rows: MaterialConsumptionRow[] = listRaw.map((it) => {
+    const r = (it ?? {}) as Record<string, unknown>;
+    return {
+      materialCode: String(r.materialCode ?? ''),
+      materialName: String(r.materialName ?? ''),
+      unit: String(r.unit ?? ''),
+      consumedQty: num(r.consumedQty) ?? 0,
+      consumedAmount: num(r.consumedAmount),
+      workOrderCount: num(r.workOrderCount) ?? num(r.ticketCount) ?? 0,
+      departmentCount: num(r.departmentCount) ?? undefined,
+      lastConsumedAt: r.lastConsumedAt === undefined || r.lastConsumedAt === null
+        ? undefined
+        : String(r.lastConsumedAt),
+    };
+  });
+
+  const sum = src?.summary as Record<string, unknown> | undefined;
+  const total = num(src?.total) ?? rows.length;
+  return {
+    rows,
+    summary: {
+      materialCount: num(sum?.materialCount) ?? total,
+      totalQty: num(sum?.totalQty),
+      totalAmount: num(sum?.totalAmount),
+    },
+    total,
+    page: num(src?.page) ?? 1,
+    pageSize: num(src?.pageSize) ?? 20,
+  };
+}
+
 export async function fetchMaterialConsumption(
   client: HttpClient,
   query: MaterialConsumptionQuery,
@@ -118,14 +183,14 @@ export async function fetchMaterialConsumption(
     return { ok: false, error: invalid };
   }
   try {
-    const res = await client.get<MaterialConsumptionResult>(MATERIAL_CONSUMPTION_API, {
+    const raw = await client.get<unknown>(MATERIAL_CONSUMPTION_API, {
       startDate: query.startDate,
       endDate: query.endDate,
       keyword: query.keyword,
       page: query.page,
       pageSize: query.pageSize,
     });
-    return res;
+    return { ok: true, data: normalizeMaterialConsumption(raw) };
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     return { ok: false, error: { code: ErrorCodes.NETWORK_ERROR, message } };
@@ -260,8 +325,19 @@ export function MaterialConsumptionPage(props: MaterialConsumptionPageProps): JS
           <ProtoStatus
             items={[
               { label: '物料数', value: `${result?.summary.materialCount ?? 0} 种` },
-              { label: '总消耗量', value: `${result?.summary.totalQty ?? 0}`, tone: 'blue' },
-              { label: '总金额', value: `${result?.summary.totalAmount ?? 0}` },
+              {
+                label: '总消耗量',
+                value: result?.summary.totalQty === null || result?.summary.totalQty === undefined
+                  ? '来源缺失'
+                  : `${result.summary.totalQty}`,
+                tone: 'blue',
+              },
+              {
+                label: '总金额',
+                value: result?.summary.totalAmount === null || result?.summary.totalAmount === undefined
+                  ? '来源缺失'
+                  : `${result.summary.totalAmount}`,
+              },
             ]}
           />
         }
@@ -314,10 +390,11 @@ export function MaterialConsumptionPage(props: MaterialConsumptionPageProps): JS
           <tr>
             <th>物料编码</th>
             <th>物料名称</th>
-            <th>单位</th>
             <th>消耗量</th>
             <th>消耗金额</th>
-            <th>工单数</th>
+            <th>单据数</th>
+            <th>部门数</th>
+            <th>最近消耗</th>
           </tr>
         </thead>
         <tbody>
@@ -325,16 +402,17 @@ export function MaterialConsumptionPage(props: MaterialConsumptionPageProps): JS
             result.rows.map((r) => (
               <tr key={r.materialCode}>
                 <td>{r.materialCode}</td>
-                <td>{r.materialName}</td>
-                <td>{r.unit}</td>
+                <td>{r.materialName || '来源缺失'}</td>
                 <td>{r.consumedQty}</td>
-                <td>{r.consumedAmount}</td>
+                <td>{r.consumedAmount === null ? '来源缺失' : r.consumedAmount}</td>
                 <td>{r.workOrderCount}</td>
+                <td>{r.departmentCount ?? '—'}</td>
+                <td>{r.lastConsumedAt ?? '—'}</td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan={6} className="empty">
+              <td colSpan={7} className="empty">
                 {loading ? '加载中…' : '暂无数据'}
               </td>
             </tr>
