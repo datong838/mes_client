@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * T-D-receiving
  * API: D.page.receiving (module TNET, domain page)
@@ -273,22 +275,43 @@ export function ReceivingPage({ client }: ReceivingPageProps): React.ReactElemen
 
   return (
     <div className="receiving-page" data-testid="receiving-page">
-      <header className="receiving-header">
-        <h1>收货管理</h1>
-        <div className="receiving-tabs" role="tablist">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              role="tab"
-              aria-selected={tab === t.key}
-              className={tab === t.key ? 'active' : ''}
-              onClick={() => setTab(t.key)}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-        <div className="receiving-search">
+      <ProtoPage
+        eyebrow="WH-02 / 收货管理"
+        title="收货管理"
+        hint={
+          <>
+            <strong>暂收是「我收到了」，不是「我认了」。</strong> 货到了先点数、看外观、等检验；选错采购单会让后面检验、入库、结算全串。
+            三种视图切换：收货（录入实收）/ 实收（只看数量）/ 计价（看金额）。
+          </>
+        }
+        tabs={[
+          { label: '收货管理（本步骤）', path: '/page/receiving', current: true },
+          { label: '来料收货与检验', path: '/page/warehouse-receiving' },
+          { label: '库位主数据', path: '/page/location-master' },
+          { label: '材料入库台账', path: '/stock/receipts' },
+        ]}
+        steps={[
+          { title: '到货暂收', owner: '收货岗', state: 'current' },
+          { title: '检验判定', owner: '质检' },
+          { title: '上架入库', owner: '仓库' },
+          { title: '领用出库', owner: '仓库' },
+          { title: '发货出库', owner: '仓库' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '收货单', value: `${orders.length} 张` },
+              { label: '当前视图', value: TABS.find((t) => t.key === tab)?.label ?? '—' },
+              {
+                label: '本单合计',
+                value: selected ? formatCents(totalCents) : '未选单',
+                tone: selected ? 'green' : 'plain',
+              },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
           <input
             aria-label="搜索收货单"
             placeholder="订单号 / 供应商"
@@ -298,40 +321,52 @@ export function ReceivingPage({ client }: ReceivingPageProps): React.ReactElemen
           <button onClick={() => void load()} disabled={loading}>
             {loading ? '加载中…' : '查询'}
           </button>
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              aria-pressed={tab === t.key}
+              onClick={() => setTab(t.key)}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
-      </header>
 
       {error ? (
-        <div className="receiving-error" role="alert">
-          {error}
+        <div className="notice" role="alert">
+          <span>{error}</span>
         </div>
       ) : null}
-      {notice ? <div className="receiving-notice">{notice}</div> : null}
+      {notice ? <div className="notice"><span>{notice}</span></div> : null}
 
-      <div className="receiving-body">
-        <aside className="receiving-list">
-          {orders.length === 0 && !loading ? <p>暂无收货单</p> : null}
-          <ul>
-            {orders.map((o) => (
-              <li
-                key={o.orderId}
-                className={o.orderId === selectedId ? 'selected' : ''}
-                onClick={() => setSelectedId(o.orderId)}
-              >
-                <strong>{o.orderNo}</strong>
-                <span>{o.supplier}</span>
-                <em>{o.status}</em>
-              </li>
-            ))}
-          </ul>
-        </aside>
-
-        <section className="receiving-detail">
+        <ProtoSection
+          title={selected ? `收货明细 · ${selected.orderNo}` : '收货明细'}
+          meta={selected ? selected.supplier : '请先选单'}
+          lead="应收是采购单承诺的量，实收是这一车实际点到的量。两者不等就是到货差异，要在差异页定性，不能在这里凑数。"
+          aside={
+            <div className="receiving-list">
+              <h3>收货单</h3>
+              {orders.length === 0 && !loading ? <p>暂无收货单</p> : null}
+              <ul>
+                {orders.map((o) => (
+                  <li
+                    key={o.orderId}
+                    className={o.orderId === selectedId ? 'selected' : ''}
+                    onClick={() => setSelectedId(o.orderId)}
+                  >
+                    <strong>{o.orderNo}</strong>
+                    <span>{o.supplier}</span>
+                    <em>{o.status}</em>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          }
+        >
           {selected ? (
             <>
-              <h2>
-                {selected.orderNo} · {selected.supplier}
-              </h2>
+              <div className="table-scroll">
               <table>
                 <thead>
                   <tr>
@@ -378,15 +413,25 @@ export function ReceivingPage({ client }: ReceivingPageProps): React.ReactElemen
                   </tr>
                 </tfoot>
               </table>
+              </div>
               <button className="receiving-submit" onClick={() => void onSubmit()}>
                 提交收货
               </button>
             </>
           ) : (
-            <p>请选择左侧收货单</p>
+            <p>请在右侧选择收货单</p>
           )}
-        </section>
-      </div>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>实收按点到的数填，不按应收倒填。</strong> 倒填等于把短收藏起来，到货差异页就再也发现不了。少一车就是少一车，先记下再定性。
+          </p>
+          <p>
+            <strong>暂收不等于入库可用。</strong> 收货只是「收到了」，检验合格后才转可用库存。把暂收当可用，会提前把料派给工单，最后等检验结果时停工待料。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.locationMaster
  * 库位主数据页面（模块 TNET / 域 page）
@@ -287,11 +289,43 @@ export function LocationMasterPage(props: LocationMasterPageProps): JSX.Element 
 
   return (
     <div className="location-master-page" data-testid="location-master-page">
-      <header className="location-master-page__header">
-        <h1>库位主数据</h1>
-      </header>
-
-      <section className="location-master-page__toolbar">
+      <ProtoPage
+        eyebrow="WH-07 / 库位主数据"
+        title="库位主数据"
+        hint={
+          <>
+            库位是「这支料落在哪个架子上」。<strong>库位停用不等于清空</strong>——停用的库位里如果还有料，先要移库。
+            仓库 / 库区 / 库位三层是逐级收窄的定位。
+          </>
+        }
+        tabs={[
+          { label: '库位主数据（本步骤）', path: '/page/location-master', current: true },
+          { label: '收货管理', path: '/page/receiving' },
+          { label: '理论订单库存', path: '/page/theoretical-stock' },
+          { label: '仓储任务路线', path: '/page/warehouse-task-route' },
+        ]}
+        steps={[
+          { title: '到货暂收', owner: '收货岗' },
+          { title: '检验判定', owner: '质检' },
+          { title: '上架入库', owner: '仓库', state: 'current' },
+          { title: '库存管理', owner: '仓库' },
+          { title: '发货出库', owner: '仓库' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '库位', value: `${total} 个` },
+              {
+                label: '本页已停用',
+                value: `${items.filter((i) => i.status === 'RETIRED').length} 个`,
+                tone: 'amber',
+              },
+              { label: '本页显示', value: `${items.length} 个` },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
         <input
           aria-label="关键字"
           placeholder="编码 / 名称 / 仓库"
@@ -304,16 +338,16 @@ export function LocationMasterPage(props: LocationMasterPageProps): JSX.Element 
         <button type="button" onClick={() => void load()} disabled={loading}>
           查询
         </button>
-      </section>
+        </div>
 
       {error !== null && (
-        <div className="location-master-page__error" role="alert">
-          {error}
+        <div className="notice" role="alert">
+          <span>{error}</span>
         </div>
       )}
 
-      <section className="location-master-page__create">
-        <h2>新建库位</h2>
+        <ProtoSection title="新建库位" bleed={false} meta="编码 / 名称 / 仓库 / 库区">
+
         <input
           aria-label="库位编码"
           placeholder="编码"
@@ -341,9 +375,14 @@ export function LocationMasterPage(props: LocationMasterPageProps): JSX.Element 
         <button type="button" onClick={() => void onCreate()} disabled={submitting}>
           {submitting ? '提交中…' : '创建'}
         </button>
-      </section>
+        </ProtoSection>
 
-      <section className="location-master-page__list">
+        <ProtoSection
+          title="库位清单"
+          meta={`共 ${total} 条`}
+          lead="停用是「以后不再往里放」，不是「清空」。已停用库位仍有库存时，账上会变成找不到位置的料——移库之后才能停。"
+        >
+          <div className="table-scroll">
         <table>
           <thead>
             <tr>
@@ -383,7 +422,7 @@ export function LocationMasterPage(props: LocationMasterPageProps): JSX.Element 
             )}
           </tbody>
         </table>
-      </section>
+          </div>
 
       <footer className="location-master-page__pager">
         <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
@@ -400,6 +439,17 @@ export function LocationMasterPage(props: LocationMasterPageProps): JSX.Element 
           下一页
         </button>
       </footer>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>库位只是位置，不代表有料。</strong> 有库位不等于有库存，有库存也不一定在这个库位——实物和账要看批次绑定。
+          </p>
+          <p>
+            <strong>停用要先清空。</strong> 库位停用前应确保无库存；硬停会留下「无库位的库存」，盘点和发货都定位不到。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

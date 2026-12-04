@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 export interface TheoreticalStockRow {
   id: string;
   materialCode: string;
@@ -20,11 +22,55 @@ export interface TheoreticalStockQuery {
   pageSize?: number;
 }
 
+/** 真实接口：按物料的出入库与理论库存（净额） */
+export interface MaterialFlowRow {
+  materialCode: string;
+  materialName: string;
+  inboundQty: number;
+  outboundQty: number;
+  theoreticalStock: number;
+}
+
+/** 真实接口：按 SKU 的账面库存 */
+export interface StockBySkuRow {
+  sku: string;
+  skuName: string;
+  bookStock: number;
+  negative: boolean;
+}
+
 export interface TheoreticalStockPage {
   rows: TheoreticalStockRow[];
   total: number;
   page: number;
   pageSize: number;
+  /** 真实接口的两组数据（老 mock 形状没有） */
+  materials?: MaterialFlowRow[];
+  stockBySku?: StockBySkuRow[];
+}
+
+/** 判断是否为真实接口形状（materials + stockBySku，无 rows） */
+export function isRealShape(raw: unknown): boolean {
+  if (raw === null || typeof raw !== 'object') {
+    return false;
+  }
+  const record = raw as Record<string, unknown>;
+  return !Array.isArray(record.rows) && Array.isArray(record.materials);
+}
+
+function toNumber(value: unknown): number {
+  if (typeof value === 'number') {
+    return value;
+  }
+  if (typeof value === 'string') {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : 0;
+  }
+  return 0;
+}
+
+function toText(value: unknown): string {
+  return typeof value === 'string' ? value : '';
 }
 
 export interface ApiErrorShape {
@@ -84,6 +130,38 @@ export async function fetchTheoreticalStock(client: HttpClientLike, query: Theor
       page: q.page,
       pageSize: q.pageSize,
     });
+    if (isRealShape(res)) {
+      const record = res as unknown as Record<string, unknown>;
+      const rawMaterials = Array.isArray(record.materials) ? record.materials : [];
+      const rawSku = Array.isArray(record.stockBySku) ? record.stockBySku : [];
+      const materials: MaterialFlowRow[] = rawMaterials.map((m) => {
+        const row = (m ?? {}) as Record<string, unknown>;
+        return {
+          materialCode: toText(row.materialCode),
+          materialName: toText(row.materialName),
+          inboundQty: toNumber(row.inboundQty),
+          outboundQty: toNumber(row.outboundQty),
+          theoreticalStock: toNumber(row.theoreticalStock),
+        };
+      });
+      const stockBySku: StockBySkuRow[] = rawSku.map((m) => {
+        const row = (m ?? {}) as Record<string, unknown>;
+        return {
+          sku: toText(row.sku),
+          skuName: toText(row.skuName),
+          bookStock: toNumber(row.bookStock),
+          negative: row.negative === true,
+        };
+      });
+      return {
+        rows: [],
+        total: toNumber(record.totalMaterials) || materials.length,
+        page: q.page,
+        pageSize: q.pageSize,
+        materials,
+        stockBySku,
+      };
+    }
     if (!res || !Array.isArray(res.rows)) {
       throw new ApiError(ERROR_CODES.SERVER, '服务端返回数据格式非法');
     }
@@ -156,10 +234,43 @@ export function TheoreticalStockPage(props: TheoreticalStockProps): JSX.Element 
 
   return (
     <div className="page-theoretical-stock" data-testid="page-theoretical-stock">
-      <header className="page-header">
-        <h1>理论订单库存</h1>
-      </header>
-      <form className="filter-bar" onSubmit={onSubmit}>
+      <ProtoPage
+        eyebrow="WH-04 / 理论订单库存"
+        title="理论订单库存"
+        hint={
+          <>
+            理论库存是<strong>按订单与 BOM 推出来的应存量</strong>，实际库存是账实相符的在库量。
+            两者的差不是差错本身——先看是漏记领用、还是到货没入账，差额只是线索。
+          </>
+        }
+        tabs={[
+          { label: '理论订单库存（本步骤）', path: '/page/theoretical-stock', current: true },
+          { label: '收货管理', path: '/page/receiving' },
+          { label: '库位主数据', path: '/page/location-master' },
+          { label: '物料收发平衡', path: '/stock/flow-balance' },
+        ]}
+        steps={[
+          { title: '到货暂收', owner: '收货岗' },
+          { title: '检验判定', owner: '质检' },
+          { title: '上架入库', owner: '仓库' },
+          { title: '领用出库', owner: '仓库', state: 'current' },
+          { title: '发货出库', owner: '仓库' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '记录', value: `${data?.total ?? 0} 条` },
+              {
+                label: '本页有差异',
+                value: `${(data?.rows ?? []).filter((r) => r.diffQty !== 0).length} 条`,
+                tone: 'amber',
+              },
+              { label: '本页显示', value: `${data?.rows.length ?? 0} 行` },
+            ]}
+          />
+        }
+      >
+      <form className="toolbar" onSubmit={onSubmit}>
         <label>
           物料关键字
           <input
@@ -183,63 +294,87 @@ export function TheoreticalStockPage(props: TheoreticalStockProps): JSX.Element 
         </button>
       </form>
       {error ? (
-        <div className="error-banner" role="alert" data-testid="error-banner">
-          [{error.code}] {error.message}
+        <div className="notice" role="alert" data-testid="error-banner">
+          <span>[{error.code}] {error.message}</span>
         </div>
       ) : null}
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>物料编码</th>
-            <th>物料名称</th>
-            <th>仓库</th>
-            <th>单位</th>
-            <th>理论库存</th>
-            <th>实际库存</th>
-            <th>差异</th>
-            <th>更新时间</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data && data.rows.length > 0 ? (
-            data.rows.map((row) => (
-              <tr key={row.id} data-testid={`row-${row.id}`}>
-                <td>{row.materialCode}</td>
-                <td>{row.materialName}</td>
-                <td>
-                  {row.warehouseName}({row.warehouseCode})
-                </td>
-                <td>{row.unit}</td>
-                <td>{row.theoreticalQty}</td>
-                <td>{row.actualQty}</td>
-                <td className={row.diffQty === 0 ? 'diff-zero' : 'diff-nonzero'}>{row.diffQty}</td>
-                <td>{row.updatedAt}</td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={8} className="empty">
-                {loading ? '加载中…' : '暂无数据'}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-      <footer className="pager">
-        <button type="button" disabled={loading || page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-          上一页
-        </button>
-        <span data-testid="pager-info">
-          第 {page} / {totalPages} 页，共 {data?.total ?? 0} 条
-        </span>
-        <button
-          type="button"
-          disabled={loading || page >= totalPages}
-          onClick={() => setPage((p) => p + 1)}
-        >
-          下一页
-        </button>
-      </footer>
+
+        {data && (data.materials?.length ?? 0) > 0 ? (
+          <ProtoSection
+            title="按物料的出入库与理论库存"
+            meta={`共 ${data.total} 种物料`}
+            lead="理论库存 = 累计入库 − 累计出库。负数说明出库超过了入库——要么到货没入账，要么出库重复记了，这是必须先查的口径问题。"
+          >
+            <div className="table-scroll">
+              <table data-testid="theoretical-table">
+                <thead>
+                  <tr>
+                    <th>物料编码</th>
+                    <th>物料名称</th>
+                    <th className="number">累计入库</th>
+                    <th className="number">累计出库</th>
+                    <th className="number">理论库存（净额）</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(data.materials ?? []).map((row) => (
+                    <tr key={row.materialCode} data-testid={`material-${row.materialCode}`}>
+                      <td>{row.materialCode}</td>
+                      <td>{row.materialName}</td>
+                      <td className="number">{row.inboundQty.toFixed(2)}</td>
+                      <td className="number">{row.outboundQty.toFixed(2)}</td>
+                      <td className="number">{row.theoreticalStock.toFixed(2)}</td>
+                      <td>{row.theoreticalStock < 0 ? '负库存' : '正常'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </ProtoSection>
+        ) : null}
+
+        {data && (data.stockBySku?.length ?? 0) > 0 ? (
+          <ProtoSection
+            title="按 SKU 的账面库存"
+            meta={`${data.stockBySku?.length ?? 0} 个 SKU`}
+            lead="这是账面在库量。标「负库存」的说明发出去了但没入账，必须先补单再盘。"
+          >
+            <div className="table-scroll">
+              <table data-testid="sku-table">
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>名称</th>
+                    <th className="number">账面库存</th>
+                    <th>标记</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(data.stockBySku ?? []).map((row) => (
+                    <tr key={row.sku} data-testid={`sku-${row.sku}`}>
+                      <td>{row.sku}</td>
+                      <td>{row.skuName}</td>
+                      <td className="number">{row.bookStock}</td>
+                      <td>{row.negative ? '负库存' : '正常'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </ProtoSection>
+        ) : null}
+
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>理论库存是推算值，不是实物。</strong> 它按订单需求与 BOM 算出「应该还剩多少」。不能拿它当可用库存派工，也不能拿它当盘点结论。
+          </p>
+          <p>
+            <strong>差异方向决定原因。</strong> 理论 &gt; 实际：可能有到货没入账、或损耗没记；理论 &lt; 实际：可能有领用没登记、或退货入库漏记。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

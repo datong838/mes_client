@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.materialConsumption — 物料消耗统计页面
  * 模块 TNET / 域 page
@@ -232,11 +234,39 @@ export function MaterialConsumptionPage(props: MaterialConsumptionPageProps): JS
 
   return (
     <div className="page-material-consumption" data-testid="page-material-consumption">
-      <header className="page-header">
-        <h1>物料消耗统计</h1>
-      </header>
-
-      <form className="filter-bar" onSubmit={onSubmit}>
+      <ProtoPage
+        eyebrow="WH-08 / 物料消耗统计"
+        title="物料消耗统计"
+        hint={
+          <>
+            按物料汇总期间内的实耗量与金额（含工单数）。<strong>消耗以领用出库为准</strong>，不是按 BOM 理论倒算——
+            理论值与实际的差，就是这一期间的损耗与超耗。
+          </>
+        }
+        tabs={[
+          { label: '物料消耗（本步骤）', path: '/page/material-consumption', current: true },
+          { label: '材料入库台账', path: '/stock/receipts' },
+          { label: '物料收发统计', path: '/stock/material-flow' },
+          { label: '物料收发平衡', path: '/stock/flow-balance' },
+        ]}
+        steps={[
+          { title: '到货暂收', owner: '收货岗' },
+          { title: '检验判定', owner: '质检' },
+          { title: '上架入库', owner: '仓库' },
+          { title: '领用出库', owner: '仓库', state: 'current' },
+          { title: '发货出库', owner: '仓库' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '物料数', value: `${result?.summary.materialCount ?? 0} 种` },
+              { label: '总消耗量', value: `${result?.summary.totalQty ?? 0}`, tone: 'blue' },
+              { label: '总金额', value: `${result?.summary.totalAmount ?? 0}` },
+            ]}
+          />
+        }
+      >
+        <form className="toolbar" onSubmit={onSubmit}>
         <label>
           开始日期
           <input
@@ -268,19 +298,17 @@ export function MaterialConsumptionPage(props: MaterialConsumptionPageProps): JS
       </form>
 
       {error ? (
-        <div className="error-banner" role="alert" data-testid="error-banner">
-          [{error.code}] {error.message}
+        <div className="notice" role="alert" data-testid="error-banner">
+          <span>[{error.code}] {error.message}</span>
         </div>
       ) : null}
 
-      {result ? (
-        <section className="summary-bar" data-testid="summary-bar">
-          <span>物料数：{result.summary.materialCount}</span>
-          <span>总消耗量：{result.summary.totalQty}</span>
-          <span>总金额：{result.summary.totalAmount}</span>
-        </section>
-      ) : null}
-
+        <ProtoSection
+          title="按物料汇总的消耗"
+          meta={`${result?.rows.length ?? 0} 行`}
+          lead="同一个物料被多张工单领用时会汇总成一行。工单数是「被几张单用过」——用得散往往意味着领料没按批，追溯会变难。"
+        >
+          <div className="table-scroll">
       <table className="data-table" data-testid="data-table">
         <thead>
           <tr>
@@ -313,6 +341,7 @@ export function MaterialConsumptionPage(props: MaterialConsumptionPageProps): JS
           )}
         </tbody>
       </table>
+          </div>
 
       {result ? (
         <footer className="pager" data-testid="pager">
@@ -343,6 +372,17 @@ export function MaterialConsumptionPage(props: MaterialConsumptionPageProps): JS
           </button>
         </footer>
       ) : null}
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>消耗按实领算，不按 BOM 倒推。</strong> 领了多少就是消耗多少。BOM 是应该用多少，两者的差才是损耗与超耗——倒推会把损耗抹平，永远查不出问题。
+          </p>
+          <p>
+            <strong>金额受单价口径影响。</strong> 同一物料不同批次单价可能不同，汇总金额要先确认是按加权还是按最新价，否则跨期比较会失真。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
