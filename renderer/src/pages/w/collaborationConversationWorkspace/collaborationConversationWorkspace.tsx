@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * W.page.collaborationConversationWorkspace
  * 模块 TNET / 域 page
@@ -194,9 +196,52 @@ export function CollaborationConversationWorkspace(
 
   return (
     <div className="collaboration-conversation-workspace" data-testid="collaboration-conversation-workspace">
+      <ProtoPage
+        eyebrow="SYS-10 / 协作对话"
+        title="协作对话"
+        hint={
+          <>
+            按会话看跨岗沟通记录。<strong>对话只是留痕，不是决策</strong>——「在聊天里说好了」不等于单子改了，
+            该走的单据还是要走。
+          </>
+        }
+        tabs={[
+          { label: '跨岗协同', path: '/page/collaboration' },
+          { label: '协作对话（本步骤）', path: '/page/collaboration-conversation-workspace', current: true },
+          { label: '操作日志', path: '/page/operation-log' },
+          { label: '职务体系', path: '/page/job-system' },
+        ]}
+        steps={[
+          { title: '识别协同点', owner: '任一岗' },
+          { title: '发起协同', owner: '发起岗' },
+          { title: '对方处理', owner: '协同岗', state: 'current' },
+          { title: '确认闭环', owner: '发起岗' },
+          { title: '归档', owner: '系统' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '会话', value: `${conversations.length} 个` },
+              { label: '当前会话', value: activeConversation ? activeConversation.title : '未选择' },
+              { label: '本会话消息', value: `${messages.length} 条` },
+            ]}
+          />
+        }
+      >
+      {error ? (
+        <div className="notice" role="alert" data-testid="ccw-error">
+          <span>[{error.code}] {error.message}</span>
+        </div>
+      ) : null}
+
+      <ProtoSection
+        title={activeConversation ? activeConversation.title : '协作对话'}
+        meta={`${messages.length} 条消息`}
+        lead="左栏选会话，右栏看记录并继续对话。讨论结论要落回单据，否则只留在聊天里，过两天谁也找不到。"
+        aside={
       <aside className="ccw-sidebar" data-testid="ccw-sidebar">
         <header className="ccw-sidebar-header">
-          <h2>协作对话</h2>
+          <h2>会话列表</h2>
           <button type="button" onClick={() => void loadConversations()} disabled={loadingList}>
             {loadingList ? '刷新中…' : '刷新'}
           </button>
@@ -223,18 +268,9 @@ export function CollaborationConversationWorkspace(
           </ul>
         )}
       </aside>
-
+        }
+      >
       <main className="ccw-main" data-testid="ccw-main">
-        <header className="ccw-main-header">
-          <h3>{activeConversation ? activeConversation.title : '未选择会话'}</h3>
-        </header>
-
-        {error ? (
-          <div className="ccw-error" role="alert" data-testid="ccw-error">
-            [{error.code}] {error.message}
-          </div>
-        ) : null}
-
         <section className="ccw-messages" data-testid="ccw-messages">
           {loadingMessages ? <p>加载消息中…</p> : null}
           {!loadingMessages && messages.length === 0 ? (
@@ -275,6 +311,17 @@ export function CollaborationConversationWorkspace(
           </button>
         </footer>
       </main>
+      </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>对话不改变单据状态。</strong> 聊天里说「这批可以先发」，不等于发货单已改。要改单还得在发货页改，否则仓库按原单备货，最后还是错。
+          </p>
+          <p>
+            <strong>结论要落文字。</strong> 口头达成的一致，最迟当天在会话里复述一遍并 @ 对方确认。事后追责时，只有文字记录能查。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

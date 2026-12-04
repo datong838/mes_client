@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 export interface OperationLogItem {
   id: string;
   operator: string;
@@ -137,10 +139,38 @@ export function OperationLogPageView(props: OperationLogPageProps): JSX.Element 
 
   return (
     <div className="tnet-operation-log" data-testid="operation-log-page">
-      <header className="tnet-operation-log__header">
-        <h2>操作日志</h2>
-      </header>
-      <form className="tnet-operation-log__filters" onSubmit={onSubmit}>
+      <ProtoPage
+        eyebrow="SYS-08 / 操作日志"
+        title="操作日志"
+        hint={
+          <>
+            谁、在什么时候、对什么、做了什么。<strong>日志是只读的，改不了也删不了</strong>——这是追溯的最后一道依据。
+            要查「这单是谁改的」，靠的就是这里。
+          </>
+        }
+        tabs={[
+          { label: '操作日志（本步骤）', path: '/page/operation-log', current: true },
+          { label: '职务体系', path: '/page/job-system' },
+          { label: '用户与权限浏览', path: '/system/role-browse' },
+          { label: '账号与任务路由', path: '/page/admin-task-route' },
+        ]}
+        steps={[
+          { title: '建职务', owner: '人事' },
+          { title: '定岗位', owner: '人事' },
+          { title: '配人员', owner: '人事' },
+          { title: '发薪核算', owner: '财务' },
+          { title: '归档', owner: '人事', state: 'current' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '日志', value: `${data?.total ?? 0} 条` },
+              { label: '本页显示', value: `${data?.items.length ?? 0} 行` },
+            ]}
+          />
+        }
+      >
+        <form className="toolbar" onSubmit={onSubmit}>
         <input
           aria-label="关键字"
           placeholder="操作人 / 目标 / 详情"
@@ -158,10 +188,17 @@ export function OperationLogPageView(props: OperationLogPageProps): JSX.Element 
         </button>
       </form>
       {error ? (
-        <div className="tnet-operation-log__error" role="alert" data-testid="operation-log-error">
-          [{error.code}] {error.message}
+        <div className="notice" role="alert" data-testid="operation-log-error">
+          <span>[{error.code}] {error.message}</span>
         </div>
       ) : null}
+
+        <ProtoSection
+          title="操作记录"
+          meta={`共 ${data?.total ?? 0} 条`}
+          lead="按时间倒序看「最近谁动过什么」。追问题时从最新一条往前倒推，比按操作人查更快。"
+        >
+          <div className="table-scroll">
       <table className="tnet-operation-log__table">
         <thead>
           <tr>
@@ -194,6 +231,7 @@ export function OperationLogPageView(props: OperationLogPageProps): JSX.Element 
           )}
         </tbody>
       </table>
+          </div>
       <footer className="tnet-operation-log__pager">
         <button type="button" disabled={loading || page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
           上一页
@@ -209,6 +247,17 @@ export function OperationLogPageView(props: OperationLogPageProps): JSX.Element 
           下一页
         </button>
       </footer>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>日志不能当唯一证据。</strong> 它记的是「系统里发生了什么」，不是「事实是什么」。有人线下改过纸单，日志里不会有。
+          </p>
+          <p>
+            <strong>详情栏是查问题的关键。</strong> 同一个「修改」动作，改了哪个字段、从什么改成什么，都写在详情里。没有详情的日志只能定位到人，定位不到错。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

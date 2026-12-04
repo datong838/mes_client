@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * 职务体系页面 (TNET / page / jobSystem)
  *
@@ -276,14 +278,38 @@ export function JobSystemPage({ client }: JobSystemPageProps): JSX.Element {
 
   return (
     <div className="job-system-page" data-testid="job-system-page">
-      <header className="job-system-header">
-        <h1>职务体系</h1>
-        <span className="job-system-total" data-testid="job-total">
-          共 {total} 条
-        </span>
-      </header>
-
-      <section className="job-system-toolbar">
+      <ProtoPage
+        eyebrow="SYS-07 / 职务体系"
+        title="职务体系"
+        hint={
+          <>
+            职务是岗位与薪资的锚：职级决定薪资区间，岗位决定能接什么活。
+            <strong>改职务编码会影响已挂的历史记录</strong>，所以编码定了就别再改，要调整请新增职务。
+          </>
+        }
+        tabs={[
+          { label: '职务体系（本步骤）', path: '/page/job-system', current: true },
+          { label: '用户与权限浏览', path: '/system/role-browse' },
+          { label: '操作日志', path: '/page/operation-log' },
+          { label: '账号与任务路由', path: '/page/admin-task-route' },
+        ]}
+        steps={[
+          { title: '建职务', owner: '人事', state: 'current' },
+          { title: '定岗位', owner: '人事' },
+          { title: '配人员', owner: '人事' },
+          { title: '发薪核算', owner: '财务' },
+          { title: '归档', owner: '人事' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '职务', value: `${total} 个` },
+              { label: '本页显示', value: `${Math.min(20, total)} 个` },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
         <input
           aria-label="搜索职务"
           placeholder="按编码/名称搜索"
@@ -293,14 +319,15 @@ export function JobSystemPage({ client }: JobSystemPageProps): JSX.Element {
         <button type="button" onClick={() => void load(keyword)} disabled={loading}>
           {loading ? '加载中…' : '搜索'}
         </button>
-      </section>
+        </div>
 
       {error ? (
-        <div className="job-system-error" role="alert" data-testid="job-error">
-          [{error.code}] {error.message}
+        <div className="notice" role="alert" data-testid="job-error">
+          <span>[{error.code}] {error.message}</span>
         </div>
       ) : null}
 
+        <ProtoSection title="新增职务" bleed={false} meta="编码 / 名称 / 职级">
       <form className="job-system-form" onSubmit={onSubmit} data-testid="job-form">
         <input
           aria-label="职务编码"
@@ -330,7 +357,14 @@ export function JobSystemPage({ client }: JobSystemPageProps): JSX.Element {
           {submitting ? '提交中…' : '新增职务'}
         </button>
       </form>
+        </ProtoSection>
 
+        <ProtoSection
+          title="职务清单"
+          meta={`共 ${total} 个`}
+          lead="职级是薪资与审批权限的依据。同一个职务可以挂多人，但职级只跟职务走——要调某人的级别，改的是他的任职，不是改职务。"
+        >
+          <div className="table-scroll">
       <table className="job-system-table">
         <thead>
           <tr>
@@ -342,6 +376,18 @@ export function JobSystemPage({ client }: JobSystemPageProps): JSX.Element {
         </thead>
         <tbody>{rows}</tbody>
       </table>
+          </div>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>编码一旦使用就别改。</strong> 历史任职、审批链、薪档都挂着职务编码。改编码等于把历史记录指向一个新东西，追溯就断了。
+          </p>
+          <p>
+            <strong>职级不等于实发。</strong> 职级定的是区间与规则，实发还要看考勤、计件、扣款。拿职级直接当工资是常见误读。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

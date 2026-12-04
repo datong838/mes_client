@@ -1283,3 +1283,59 @@ header[class$='-header'] form label {
     border-top: 1px solid var(--line);
   }
 }
+
+/* 跨岗协同看板：按状态横排分列（视觉稿的看板形态，原组件只有类名没有布局） */
+.w-collaboration__board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.w-collaboration__column {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 12px;
+  background: var(--surface-2, #f8fafc);
+}
+
+.w-collaboration__column h2 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  color: var(--text);
+}
+
+.w-collaboration__column ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.w-collaboration__column li {
+  background: var(--surface, #fff);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.w-collaboration__column li strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+
+.w-collaboration__column li span {
+  color: var(--muted);
+}
+
+/* 协作对话左右分栏 */
+.ccw-sidebar ul,
+.ccw-messages ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

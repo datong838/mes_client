@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * W.page.collaboration — 跨岗协同页面
  *
@@ -201,9 +203,43 @@ export function CollaborationPage({ apiClient }: CollaborationPageProps): React.
 
   return (
     <section className="w-collaboration" data-testid="w-collaboration-page">
-      <header className="w-collaboration__header">
-        <h1>跨岗协同</h1>
-        <div className="w-collaboration__filters" role="group" aria-label="状态筛选">
+      <ProtoPage
+        eyebrow="SYS-09 / 跨岗协同"
+        title="跨岗协同"
+        hint={
+          <>
+            一件事要两个岗位配合时，在这里发起协同：谁发起、交给谁、现在到哪一步。
+            <strong>协同单只是「请求」，不改变业务单据的状态</strong>——对方做没做，要看那张单本身。
+          </>
+        }
+        tabs={[
+          { label: '跨岗协同（本步骤）', path: '/page/collaboration', current: true },
+          { label: '协作对话', path: '/page/collaboration-conversation-workspace' },
+          { label: '操作日志', path: '/page/operation-log' },
+          { label: '职务体系', path: '/page/job-system' },
+        ]}
+        steps={[
+          { title: '识别协同点', owner: '任一岗' },
+          { title: '发起协同', owner: '发起岗', state: 'current' },
+          { title: '对方处理', owner: '协同岗' },
+          { title: '确认闭环', owner: '发起岗' },
+          { title: '归档', owner: '系统' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '协同任务', value: `${tasks.length} 条` },
+              {
+                label: '待处理',
+                value: `${tasks.filter((t) => t.status === STATUS_ORDER[0]).length} 条`,
+                tone: 'amber',
+              },
+              { label: '当前筛选', value: filter === 'all' ? '全部' : STATUS_LABELS[filter] },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
           <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
             全部
           </button>
@@ -213,8 +249,8 @@ export function CollaborationPage({ apiClient }: CollaborationPageProps): React.
             </button>
           ))}
         </div>
-      </header>
 
+        <ProtoSection title="发起协同" bleed={false} meta="标题 / 发起岗 / 协同岗">
       <form className="w-collaboration__form" onSubmit={(e) => void handleSubmit(e)}>
         <label>
           标题
@@ -232,19 +268,25 @@ export function CollaborationPage({ apiClient }: CollaborationPageProps): React.
           {submitting ? '提交中…' : '发起协同'}
         </button>
         {formError ? (
-          <p className="w-collaboration__error" role="alert">
+          <p className="notice" role="alert">
             {formError}
           </p>
         ) : null}
       </form>
+        </ProtoSection>
 
       {loading ? <p>加载中…</p> : null}
       {error ? (
-        <p className="w-collaboration__error" role="alert">
+        <p className="notice" role="alert">
           {error}
         </p>
       ) : null}
 
+        <ProtoSection
+          title="协同看板"
+          meta={`${tasks.length} 条`}
+          lead="按状态分列看：待处理是压在对方手上的，处理中是正在做的，已解决才是真闭环。跨岗的事最容易停在「我以为他会做」。"
+        >
       <div className="w-collaboration__board">
         {STATUS_ORDER.map((s) => (
           <div key={s} className="w-collaboration__column" data-status={s}>
@@ -264,6 +306,17 @@ export function CollaborationPage({ apiClient }: CollaborationPageProps): React.
           </div>
         ))}
       </div>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>协同单不改变业务状态。</strong> 发一张「请确认交期」的协同，不等于交期已确认。要把协同当成「待办提醒」，不是「状态变更」。
+          </p>
+          <p>
+            <strong>闭环要双方确认。</strong> 对方标「已解决」只是他说做完了，发起方确认才算闭环。少了这一步，问题会在下一次又冒出来。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </section>
   );
 }
