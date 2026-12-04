@@ -150,6 +150,16 @@ export async function fetchMoldRetirements(
   return raw;
 }
 
+/**
+ * 2026-12-04 实测：`POST /api/tnet/mold-retirement/re-evaluate` 返回
+ * `404 NO_CONTRACT — this REST path exists in no contract domain`
+ * （后端只有 `GET mold-retirement`，没有再评估写入接口）。
+ * 按钮保留但不假装能提交（置灰 + 页内说明来源缺失）；后端补接口后改 true 即恢复。
+ */
+export const MOLD_RE_EVALUATE_AVAILABLE = false;
+export const MOLD_RE_EVALUATE_UNAVAILABLE =
+  '后端当前只提供退役记录查询接口，未提供再评估写入接口（来源缺失）——本页只读，再评估需线下走工程结论。';
+
 /** service：提交再评估（幂等，requestId 由调用方生成） */
 export async function submitReEvaluation(
   apiClient: MoldRetirementApiClient,
@@ -204,6 +214,11 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
     async (record: MoldRetirementRecord) => {
       setSubmittingId(record.id);
       setNotice(null);
+      if (!MOLD_RE_EVALUATE_AVAILABLE) {
+        setSubmittingId(null);
+        setNotice(`再评估未提交：${MOLD_RE_EVALUATE_UNAVAILABLE}`);
+        return;
+      }
       try {
         const result = await submitReEvaluation(apiClient, {
           moldId: record.id,
@@ -266,6 +281,11 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
         meta={state.kind === 'ready' ? `共 ${state.data.total} 条` : '读取中'}
         lead="退役时间与原因说明它为什么下线；评估分数说明还能不能用。再评估只在标了「需再评估」的模具上可点——不是所有退役都能回收。"
       >
+      {!MOLD_RE_EVALUATE_AVAILABLE && (
+        <p className="source-missing-note" data-testid="mold-reevaluate-unavailable">
+          {MOLD_RE_EVALUATE_UNAVAILABLE}
+        </p>
+      )}
       <div className="toolbar">
         <label htmlFor="mr-kw">搜索</label>
         <input
@@ -350,10 +370,11 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
                     <td>
                       <button
                         type="button"
-                        disabled={submittingId === record.id || !record.reEvaluationRequired}
+                        disabled={!MOLD_RE_EVALUATE_AVAILABLE || submittingId === record.id || !record.reEvaluationRequired}
                         onClick={() => void handleReEvaluate(record)}
+                        title={MOLD_RE_EVALUATE_AVAILABLE ? undefined : MOLD_RE_EVALUATE_UNAVAILABLE}
                       >
-                        {submittingId === record.id ? '提交中…' : '再评估'}
+                        {submittingId === record.id ? '提交中…' : MOLD_RE_EVALUATE_AVAILABLE ? '再评估' : '再评估（后端未提供接口）'}
                       </button>
                     </td>
                   </tr>

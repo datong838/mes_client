@@ -240,6 +240,15 @@ export interface ProductSpecificationPageProps {
 
 const emptyParam = (): SpecificationParam => ({ key: '', label: '', value: '', unit: '' });
 
+/**
+ * 2026-12-04 实测：`POST /api/tnet/page/productSpecification/create` 返回
+ * `404 NOT_FOUND — no route`（后端只有 `GET page/productSpecification`）。
+ * 表单保留（版式与视觉稿一致）但不可提交，页内写明来源缺失；后端补接口后改 true 即恢复。
+ */
+export const SPEC_WRITE_AVAILABLE = false;
+export const SPEC_WRITE_UNAVAILABLE =
+  '后端当前只提供规格查询接口，未提供创建接口（来源缺失）——编制表单暂不可提交，清单只读。';
+
 export function ProductSpecificationPage(props: ProductSpecificationPageProps): React.ReactElement {
   const http = useMemo(() => props.http ?? createFetchHttpClient(), [props.http]);
   const handler = useMemo(() => createSpecificationHandler(createSpecificationRepo(http)), [http]);
@@ -306,6 +315,10 @@ export function ProductSpecificationPage(props: ProductSpecificationPageProps): 
     e.preventDefault();
     setMessage('');
     setError('');
+    if (!SPEC_WRITE_AVAILABLE) {
+      setError(SPEC_WRITE_UNAVAILABLE);
+      return;
+    }
     const input: CreateSpecificationInput = {
       productCode,
       productName,
@@ -362,6 +375,11 @@ export function ProductSpecificationPage(props: ProductSpecificationPageProps): 
         bleed={false}
         lead="一个产品 + 一个版本 = 一套规格参数。key 是参数定义（不是值），单位要和实际报工口径一致——定义错了，后面所有读数都歪。"
       >
+      {!SPEC_WRITE_AVAILABLE && (
+        <p className="source-missing-note" data-testid="spec-write-unavailable">
+          {SPEC_WRITE_UNAVAILABLE}
+        </p>
+      )}
       <form onSubmit={(e) => void onSubmit(e)} data-testid="spec-form">
         <div className="field">
           <label htmlFor="productCode">产品编码</label>
@@ -424,7 +442,13 @@ export function ProductSpecificationPage(props: ProductSpecificationPageProps): 
           </button>
         </fieldset>
 
-        <button type="submit">保存规格</button>
+        <button
+          type="submit"
+          disabled={!SPEC_WRITE_AVAILABLE}
+          title={SPEC_WRITE_AVAILABLE ? undefined : SPEC_WRITE_UNAVAILABLE}
+        >
+          保存规格{SPEC_WRITE_AVAILABLE ? '' : '（后端未提供接口）'}
+        </button>
       </form>
       </ProtoSection>
 

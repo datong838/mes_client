@@ -35,7 +35,13 @@ export interface SalesHandoffPageResult {
 }
 
 export interface HttpClientLike {
-  get<T>(path: string, init?: { query?: Record<string, unknown> }): Promise<T>;
+  /**
+   * 2026-12-04 修正：运行时注入的 `liveClient.get(path, query?)` 第二个参数是**扁平查询对象**。
+   * 原来这里声明成 `{ query: {...} }` 包装形状，导致真实请求变成
+   * `GET …/salesHandoff?query=%5Bobject+Object%5D` —— 关键字、分页、状态全部没送到后端
+   * （页面永远显示同一页 20 行，搜索框形同虚设）。
+   */
+  get<T>(path: string, query?: Record<string, unknown>): Promise<T>;
 }
 
 export interface ApiErrorShape {
@@ -153,12 +159,10 @@ export async function fetchSalesHandoffPage(
 ): Promise<SalesHandoffPageResult> {
   const normalized = normalizeQuery(query);
   const payload = await client.get<unknown>(SALES_HANDOFF_ENDPOINT, {
-    query: {
-      page: normalized.page,
-      pageSize: normalized.pageSize,
-      status: normalized.status,
-      ...(normalized.keyword !== undefined ? { keyword: normalized.keyword } : {}),
-    },
+    page: normalized.page,
+    pageSize: normalized.pageSize,
+    status: normalized.status,
+    ...(normalized.keyword !== undefined ? { keyword: normalized.keyword } : {}),
   });
   return parsePageResult(payload);
 }

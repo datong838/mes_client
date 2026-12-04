@@ -58,6 +58,16 @@ export interface CreateBankAccountInput {
 
 export const BANK_ACCOUNT_BASE_PATH = '/api/tnet/bank-account';
 
+/**
+ * 2026-12-04 实测两条写通道都不通：
+ *  - `POST bank-account/create`            → `404 NOT_MAPPED_REST`（契约无此映射）
+ *  - `POST bank-account/activate-verified` → `501 NOT_IMPLEMENTED`（契约在、handler 未实现）
+ * 所以新增/激活都改为如实降级：按钮置灰 + 页内说明来源缺失；后端补齐后改 true 即恢复。
+ */
+export const BANK_ACCOUNT_WRITE_AVAILABLE = false;
+export const BANK_ACCOUNT_WRITE_UNAVAILABLE =
+  '后端当前只提供银行账户查询接口，新增（404 未映射）与激活（501 未实现）都不可用（来源缺失）——本页只读。';
+
 export function createBankAccountApi(http: HttpClientLike): BankAccountApi {
   return {
     async list(params) {
@@ -189,6 +199,10 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
       const found = validateCreateInput(form);
       setIssues(found);
       if (found.length > 0) return;
+      if (!BANK_ACCOUNT_WRITE_AVAILABLE) {
+        setError(BANK_ACCOUNT_WRITE_UNAVAILABLE);
+        return;
+      }
       setSubmitting(true);
       setNotice('');
       try {
@@ -215,6 +229,10 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
   const onActivate = useCallback(
     async (id: string) => {
       setError('');
+      if (!BANK_ACCOUNT_WRITE_AVAILABLE) {
+        setError(BANK_ACCOUNT_WRITE_UNAVAILABLE);
+        return;
+      }
       try {
         await api.activateVerified(id);
         setNotice('账户已激活验证');
@@ -350,8 +368,13 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
                 </td>
                 <td>
                   {item.status === 'PENDING' ? (
-                    <button type="button" onClick={() => void onActivate(item.id)}>
-                      激活验证
+                    <button
+                      type="button"
+                      disabled={!BANK_ACCOUNT_WRITE_AVAILABLE}
+                      title={BANK_ACCOUNT_WRITE_AVAILABLE ? undefined : BANK_ACCOUNT_WRITE_UNAVAILABLE}
+                      onClick={() => void onActivate(item.id)}
+                    >
+                      {BANK_ACCOUNT_WRITE_AVAILABLE ? '激活验证' : '激活（后端未实现）'}
                     </button>
                   ) : (
                     <span>-</span>
@@ -380,6 +403,11 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
         </ProtoSection>
 
         <ProtoSection title="新增银行账户" bleed={false} meta="名称 / 账号 / 开户行">
+        {!BANK_ACCOUNT_WRITE_AVAILABLE && (
+          <p className="source-missing-note" data-testid="bank-account-write-unavailable">
+            {BANK_ACCOUNT_WRITE_UNAVAILABLE}
+          </p>
+        )}
         <form onSubmit={(e) => void onSubmit(e)}>
           <label>
             账户名称
@@ -432,8 +460,12 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
               ))}
             </ul>
           ) : null}
-          <button type="submit" disabled={submitting}>
-            {submitting ? '提交中…' : '提交'}
+          <button
+            type="submit"
+            disabled={!BANK_ACCOUNT_WRITE_AVAILABLE || submitting}
+            title={BANK_ACCOUNT_WRITE_AVAILABLE ? undefined : BANK_ACCOUNT_WRITE_UNAVAILABLE}
+          >
+            {submitting ? '提交中…' : `提交${BANK_ACCOUNT_WRITE_AVAILABLE ? '' : '（后端未提供接口）'}`}
           </button>
         </form>
         </ProtoSection>

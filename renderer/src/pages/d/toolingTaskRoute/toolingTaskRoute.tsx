@@ -59,6 +59,15 @@ export interface ToolingTaskRouteProps {
 
 export const TOOLING_TASK_ROUTE_PATH = '/api/tnet/tooling-task-route';
 
+/**
+ * 2026-12-04 实测：`POST /api/tnet/tooling-task-route/tasks` 返回
+ * `404 NO_CONTRACT — this REST path exists in no contract domain`（后端只有 `GET tooling-task-route`）。
+ * 表单保留（版式与视觉稿一致）但不可提交，页内写明来源缺失；后端补接口后改 true 即恢复。
+ */
+export const TOOLING_TASK_WRITE_AVAILABLE = false;
+export const TOOLING_TASK_WRITE_UNAVAILABLE =
+  '后端当前只提供模具资料/借还查询接口，未提供建单接口（来源缺失）——新建表单暂不可提交，清单只读。';
+
 export const TASK_KIND_LABEL: Record<ToolingTaskKind, string> = {
   borrow: '借用',
   return: '归还',
@@ -325,6 +334,10 @@ export function ToolingTaskRoutePage(props: ToolingTaskRouteProps): React.ReactE
       e.preventDefault();
       setSubmitMsg(null);
       setError(null);
+      if (!TOOLING_TASK_WRITE_AVAILABLE) {
+        setError(TOOLING_TASK_WRITE_UNAVAILABLE);
+        return;
+      }
       try {
         const input = validateCreateTaskInput({ moldId, kind, operator, remark });
         const task = await submitter.submit(input);
@@ -453,6 +466,11 @@ export function ToolingTaskRoutePage(props: ToolingTaskRouteProps): React.ReactE
         bleed={false}
         lead="登记一次借出、归还或维护。归还时要确认回到哪个库位、状态有没有变——只记「还了」不记状态，下次用还是不知道能不能用。"
       >
+        {!TOOLING_TASK_WRITE_AVAILABLE && (
+          <p className="source-missing-note" data-testid="tooling-task-write-unavailable">
+            {TOOLING_TASK_WRITE_UNAVAILABLE}
+          </p>
+        )}
         <form className="toolbar" onSubmit={onSubmit} data-testid="create-form">
           <input
             aria-label="模具ID"
@@ -481,7 +499,13 @@ export function ToolingTaskRoutePage(props: ToolingTaskRouteProps): React.ReactE
             value={remark}
             onChange={(e) => setRemark(e.target.value)}
           />
-          <button type="submit">提交</button>
+          <button
+            type="submit"
+            disabled={!TOOLING_TASK_WRITE_AVAILABLE}
+            title={TOOLING_TASK_WRITE_AVAILABLE ? undefined : TOOLING_TASK_WRITE_UNAVAILABLE}
+          >
+            提交{TOOLING_TASK_WRITE_AVAILABLE ? '' : '（后端未提供接口）'}
+          </button>
         </form>
       </ProtoSection>
 

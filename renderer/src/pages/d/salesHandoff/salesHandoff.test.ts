@@ -91,7 +91,10 @@ describe('fetchSalesHandoffPage', () => {
     expect(result).toEqual({ total: 0, items: [] });
     expect(get).toHaveBeenCalledTimes(1);
     expect(get).toHaveBeenCalledWith(SALES_HANDOFF_ENDPOINT, {
-      query: { page: 2, pageSize: 10, status: 'all', keyword: 'acme' },
+      page: 2,
+      pageSize: 10,
+      status: 'all',
+      keyword: 'acme',
     });
   });
 
