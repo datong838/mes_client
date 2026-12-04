@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-productSpecification
@@ -29,6 +30,18 @@ export interface ProductSpecification {
   version: string;
   params: SpecificationParam[];
   updatedAt: string;
+  /** 真实接口（wlmz 型材规格）字段，可选 */
+  materialCode?: string;
+  materialName?: string;
+  customerProductName?: string;
+  alloy?: string;
+  state?: string;
+  width?: number;
+  height?: number;
+  length?: number;
+  weight?: number;
+  perBoxCount?: number;
+  tolerance?: string;
 }
 
 export interface CreateSpecificationInput {
@@ -83,8 +96,10 @@ export interface SpecificationRepo {
 export function createSpecificationRepo(http: HttpClient): SpecificationRepo {
   return {
     async list(productCode: string): Promise<ProductSpecification[]> {
-      const res = await http.get<{ items: ProductSpecification[] }>(`${API_BASE}/list`, {
-        productCode,
+      // 2026-12-04 修正：后端真实路由是 GET page/productSpecification（无 /list 后缀）。
+      // 返回 wlmz 型材规格（materialCode/materialName/width/height/length/weight/…）。
+      const res = await http.get<{ items: ProductSpecification[] }>(API_BASE, {
+        keyword: productCode,
       });
       return Array.isArray(res.items) ? res.items : [];
     },
@@ -152,7 +167,8 @@ export interface SpecificationHandler {
 export function createSpecificationHandler(repo: SpecificationRepo): SpecificationHandler {
   return {
     async load(productCode: string): Promise<Result<ProductSpecification[]>> {
-      if (!productCode || !/^[A-Za-z0-9_-]{2,32}$/.test(productCode)) {
+      // 空串表示「查全部」：后端 GET page/productSpecification 不传 keyword 即返回全量型材规格。
+      if (productCode && !/^[A-Za-z0-9_-]{2,32}$/.test(productCode)) {
         return {
           ok: false,
           error: { code: ErrorCodes.INVALID_PRODUCT_CODE, message: '产品编码非法' },
@@ -249,9 +265,33 @@ export function ProductSpecificationPage(props: ProductSpecificationPageProps): 
     }
   }, [handler, productCode]);
 
+  // 首次加载：不带 keyword 拉全量型材规格（老库型材号形如 XD-01-xxxx，不是 P-1001）
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let alive = true;
+    setLoading(true);
+    void handler
+      .load('')
+      .then((res) => {
+        if (!alive) return;
+        if (res.ok) {
+          setItems(res.data);
+          setError('');
+        } else {
+          setError(`${res.error.code}: ${res.error.message}`);
+        }
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handler]);
+
+  // 首次加载由上面的 effect 负责（空 keyword 拉全量）；这里不再按 productCode 自动刷新，
+  // 否则默认值 P-1001 会立刻把全量结果覆盖成空（老库型材号是 XD-01-xxxx）。
+  // 用户点「保存规格」或手动输入后，才按 productCode 过滤。
 
   const updateParam = (index: number, patch: Partial<SpecificationParam>): void => {
     setParams((prev) => prev.map((p, i) => (i === index ? { ...p, ...patch } : p)));
@@ -283,8 +323,45 @@ export function ProductSpecificationPage(props: ProductSpecificationPageProps): 
   };
 
   return (
-    <div className="page-product-specification" data-testid="page-product-specification">
-      <h1>产品规格与参数编制</h1>
+    <div data-testid="page-product-specification">
+      <ProtoPage
+        eyebrow="ENG-05 / 产品规格与参数编制"
+        title="产品规格与参数编制"
+        hint={
+          <>
+            按产品版本编制规格参数（key / 名称 / 值 / 单位）。
+            参数定义是「定义」，不是「值」——这里定的是「这个参数叫什么、用什么单位」，
+            具体某批做到了多少，在报工和检验里。
+          </>
+        }
+        tabs={[
+          { label: '产品规格（本步骤）', path: '/page/product-specification', current: true },
+          { label: '物料尺寸规格', path: '/page/spec-entry' },
+          { label: '工艺路线', path: '/page/process-route-draft' },
+          { label: '版本对照', path: '/master/version-comparison' },
+        ]}
+        stepLabel={{ title: '工程链', note: '设计 → 规格编制 → 版本冻结 → 释放 → 变更' }}
+        steps={[
+          { title: '设计立项', owner: '工程', state: 'done' },
+          { title: '规格编制', owner: '工程', state: 'current' },
+          { title: '版本冻结', owner: '工程' },
+          { title: '释放工单', owner: '计划' },
+          { title: '变更追溯', owner: '工程 / 质量' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '已有规格', value: `${items.length} 条` },
+              { label: '本次参数', value: `${params.length} 项`, tone: 'blue' },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="编制规格参数"
+        bleed={false}
+        lead="一个产品 + 一个版本 = 一套规格参数。key 是参数定义（不是值），单位要和实际报工口径一致——定义错了，后面所有读数都歪。"
+      >
       <form onSubmit={(e) => void onSubmit(e)} data-testid="spec-form">
         <div className="field">
           <label htmlFor="productCode">产品编码</label>
@@ -349,21 +426,63 @@ export function ProductSpecificationPage(props: ProductSpecificationPageProps): 
 
         <button type="submit">保存规格</button>
       </form>
+      </ProtoSection>
 
       {message ? <p data-testid="success-message">{message}</p> : null}
       {error ? <p data-testid="error-message">{error}</p> : null}
 
-      <section>
-        <h2>已有规格</h2>
+      <ProtoSection
+        title="已有规格"
+        meta={`${items.length} 条`}
+        lead="后端真实返回的是型材规格（wlmz）：物料号、名称、合金、长/宽/高、单重、每箱数量、长度公差。这是「这个型材的规格是什么」，工单用哪一版仍由释放时冻结决定。"
+      >
         {loading ? <p>加载中…</p> : null}
-        <ul data-testid="spec-list">
-          {items.map((it) => (
-            <li key={it.id}>
-              {it.productCode} / {it.version} — {it.productName}（{it.params.length} 项参数）
-            </li>
-          ))}
-        </ul>
-      </section>
+        {items.length === 0 && !loading ? <p>暂无规格数据</p> : null}
+        {items.length > 0 ? (
+          <div className="table-scroll">
+            <table data-testid="spec-list">
+              <thead>
+                <tr>
+                  <th>物料号</th>
+                  <th>名称</th>
+                  <th>合金</th>
+                  <th className="number">长(mm)</th>
+                  <th className="number">宽</th>
+                  <th className="number">高</th>
+                  <th className="number">单重(kg)</th>
+                  <th className="number">每箱</th>
+                  <th>公差</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((it) => (
+                  <tr key={it.id}>
+                    <td>{(it.materialCode || it.productCode || '').replace(/^[:：]+/, '')}</td>
+                    <td>{it.materialName || it.productName}</td>
+                    <td>{it.alloy || '—'}</td>
+                    <td className="number">{it.length ?? '—'}</td>
+                    <td className="number">{it.width ?? '—'}</td>
+                    <td className="number">{it.height ?? '—'}</td>
+                    <td className="number">{it.weight ?? '—'}</td>
+                    <td className="number">{it.perBoxCount ?? '—'}</td>
+                    <td>{it.tolerance || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>参数定义不是参数值。</strong> 这里编的是「这个参数叫什么、用什么单位、值应该是多少的标准」。某批实际做到多少，在报工与检验记录里，不在这页。
+        </p>
+        <p>
+          <strong>单位口径要统一。</strong> 规格里写 mm、报工里记 cm，同一个数就会被算错。编制时就要和现场口径对齐。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

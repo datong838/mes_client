@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * 工艺路线清单（老库 pubgyxx）
@@ -154,15 +155,49 @@ export function ProcessRouteDraftPage(props: ProcessRouteDraftPageProps): React.
   }, [refresh]);
 
   return (
-    <div className="process-route-page" data-testid="process-route-page">
-      <header className="process-route-page__header">
-        <h1>工艺路线清单</h1>
-        <p className="process-route-page__desc">
-          老库工艺表 pubgyxx 全量清单（工艺路线本体），只读；工序明细暂无结构化数据源。
-        </p>
-      </header>
-
-      <section className="process-route-page__toolbar">
+    <div data-testid="process-route-page">
+      <ProtoPage
+        eyebrow="ENG-03 / 工艺路线清单"
+        title="工艺路线清单"
+        hint={
+          <>
+            老库工艺表 pubgyxx 全量清单（工艺路线本体），只读。
+            工序明细暂无结构化数据源——不编一串看起来像工序的假明细。
+          </>
+        }
+        tabs={[
+          { label: '工艺路线（本步骤）', path: '/page/process-route-draft', current: true },
+          { label: '设计总览', path: '/page/design-overview' },
+          { label: '产品规格', path: '/page/product-specification' },
+          { label: '版本对照', path: '/master/version-comparison' },
+        ]}
+        stepLabel={{ title: '工程链', note: '设计 → 工艺编制 → 规格定稿 → 版本冻结 → 释放' }}
+        steps={[
+          { title: '设计立项', owner: '工程', state: 'done' },
+          { title: '工艺编制', owner: '工艺', state: 'current' },
+          { title: '规格定稿', owner: '工程' },
+          { title: '版本冻结', owner: '工程' },
+          { title: '释放工单', owner: '计划' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '工艺路线', value: `${total} 条` },
+              {
+                label: '停用',
+                value: `${rows.filter((r) => r.stopped).length} 条`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="工艺路线"
+        meta={`共 ${total} 条`}
+        lead="只读清单：工艺代号、名称、顺序、分类、单件工期。工艺路线决定后续排产的工序顺序，改它要慎重——已释放的工单不追新工艺。"
+      >
+      <div className="toolbar">
         <input
           aria-label="关键字"
           placeholder="工艺代号 / 名称 / 别名"
@@ -178,14 +213,17 @@ export function ProcessRouteDraftPage(props: ProcessRouteDraftPageProps): React.
         <span className="process-route-page__total" data-testid="process-route-total">
           共 {total} 条
         </span>
-      </section>
+      </div>
 
       {error !== null ? (
-        <div className="process-route-page__error" role="alert" data-testid="process-route-error">
-          [{error.code}] {error.message}
+        <div className="notice" role="alert" data-testid="process-route-error">
+          <span>
+            [{error.code}] {error.message}
+          </span>
         </div>
       ) : null}
 
+      <div className="table-scroll">
       <table className="process-route-page__table">
         <thead>
           <tr>
@@ -222,6 +260,18 @@ export function ProcessRouteDraftPage(props: ProcessRouteDraftPageProps): React.
           )}
         </tbody>
       </table>
+      </div>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>已释放工单不追新工艺。</strong> 工单释放时冻结当版工艺路线；后来工艺改版，这张工单仍按开工时那版走。否则同一批货前后工序不一致。
+        </p>
+        <p>
+          <strong>工序明细没有结构化源。</strong> 老库只有工艺路线本体（pubgyxx），没有逐道工序的明细表。这里不编造工序行——要工序明细，先补数据源。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

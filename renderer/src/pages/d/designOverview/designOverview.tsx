@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.designOverview (module TNET, domain page)
@@ -185,15 +186,49 @@ export function DesignOverviewPage({ http }: DesignOverviewPageProps): JSX.Eleme
   );
 
   return (
-    <section className="design-overview" data-testid="design-overview-page">
-      <header className="design-overview__header">
-        <h1>设计总览</h1>
-        <span className="design-overview__total" data-testid="design-overview-total">
-          共 {total} 条
-        </span>
-      </header>
-
-      <div className="design-overview__filters">
+    <section data-testid="design-overview-page">
+      <ProtoPage
+        eyebrow="ENG-00 / 设计总览"
+        title="设计总览"
+        hint={
+          <>
+            设计任务的总览：谁在做、什么状态、最近更新。设计是工程链的起点——
+            这里只说明「有哪几件在办」，正式技术版发布要看排模号版本页。
+          </>
+        }
+        tabs={[
+          { label: '设计总览（本步骤）', path: '/page/design-overview', current: true },
+          { label: '设计状态', path: '/page/design-states' },
+          { label: '工艺路线', path: '/page/process-route-draft' },
+          { label: '产品规格', path: '/page/product-specification' },
+        ]}
+        stepLabel={{ title: '工程链', note: '设计总览 → 设计状态 → 工艺路线 → 规格 → 发布' }}
+        steps={[
+          { title: '设计立项', owner: '工程', state: 'current' },
+          { title: '设计进行', owner: '工程' },
+          { title: '工艺编制', owner: '工艺' },
+          { title: '规格定稿', owner: '工程' },
+          { title: '版本发布', owner: '工程 / 计划' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '设计任务', value: `${total} 条` },
+              {
+                label: '未归档',
+                value: `${items.filter((i) => i.status !== 'archived').length} 条`,
+                tone: 'blue',
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="设计任务"
+        meta={`共 ${total} 条`}
+        lead="按标题/负责人/状态看设计任务与摘要。摘要说明「这一版在做什么」，状态说明「走到哪一步」——两者分开看。"
+      >
+      <div className="toolbar">
         <input
           aria-label="关键字"
           placeholder="按标题/负责人搜索"
@@ -218,9 +253,9 @@ export function DesignOverviewPage({ http }: DesignOverviewPageProps): JSX.Eleme
       </div>
 
       {error ? (
-        <p className="design-overview__error" role="alert">
-          {error}
-        </p>
+        <div className="notice" role="alert">
+          <span>{error}</span>
+        </div>
       ) : null}
 
       <ul className="design-overview__list" data-testid="design-overview-list">
@@ -239,9 +274,10 @@ export function DesignOverviewPage({ http }: DesignOverviewPageProps): JSX.Eleme
           <li className="design-overview__empty">暂无设计总览数据</li>
         ) : null}
       </ul>
+      </ProtoSection>
 
+      <ProtoSection title="新建设计总览" bleed={false} lead="新建一条设计任务记录。这里只登记「要做什么」，不发布正式技术版——正式版要在版本页做冻结与审阅。">
       <form className="design-overview__form" onSubmit={(e) => void onSubmit(e)}>
-        <h2>新建设计总览</h2>
         <input
           aria-label="标题"
           placeholder="标题"
@@ -269,6 +305,17 @@ export function DesignOverviewPage({ http }: DesignOverviewPageProps): JSX.Eleme
           {submitting ? '提交中…' : '创建'}
         </button>
       </form>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>总览只管「在办什么」。</strong> 这页登记设计任务与摘要，不发布正式技术版。正式版的冻结、审阅、版本号在排模号版本页做。
+        </p>
+        <p>
+          <strong>草稿不等于发给车间。</strong> 设计摘要写在这里只是内部记录；车间按的是已释放工单上冻结的那一版，不是这里的草稿。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </section>
   );
 }

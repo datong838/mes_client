@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.designStates — 设计状态页面（模块 TNET / 域 page）
@@ -297,26 +298,62 @@ export function DesignStatesPage({ http }: DesignStatesPageProps): React.ReactEl
   );
 
   return (
-    <section className="design-states-page" data-testid="design-states-page">
-      <header className="design-states-page__header">
-        <h1>设计状态</h1>
+    <section data-testid="design-states-page">
+      <ProtoPage
+        eyebrow="ENG-04 / 设计状态与修订"
+        title="设计状态"
+        hint={
+          <>
+            设计件的状态与修订记录。状态说明「这一版到哪一步」，修订号说明「改过几次」——
+            有修订不等于有效，还要看状态是否已批准。
+          </>
+        }
+        tabs={[
+          { label: '设计状态（本步骤）', path: '/page/design-states', current: true },
+          { label: '设计总览', path: '/page/design-overview' },
+          { label: '工艺路线', path: '/page/process-route-draft' },
+          { label: '版本对照', path: '/master/version-comparison' },
+        ]}
+        stepLabel={{ title: '工程链', note: '设计 → 状态流转 → 修订 → 批准 → 冻结' }}
+        steps={[
+          { title: '设计立项', owner: '工程', state: 'done' },
+          { title: '状态流转', owner: '工程', state: 'current' },
+          { title: '修订记录', owner: '工程' },
+          { title: '批准', owner: '主管' },
+          { title: '版本冻结', owner: '工程' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '设计件', value: `${state.items.length} 条` },
+              {
+                label: '修订过',
+                value: `${state.items.filter((i) => Number(i.revision ?? 0) > 1).length} 条`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <div className="toolbar">
         <button type="button" onClick={() => void load()} disabled={state.loading}>
           {state.loading ? '刷新中…' : '刷新'}
         </button>
-      </header>
+      </div>
 
       {state.error !== null ? (
-        <div role="alert" className="design-states-page__error" data-testid="error-banner">
-          {state.error}
+        <div role="alert" className="notice" data-testid="error-banner">
+          <span>{state.error}</span>
         </div>
       ) : null}
 
       {state.notice !== null ? (
-        <div role="status" className="design-states-page__notice" data-testid="notice-banner">
-          {state.notice}
+        <div role="status" className="notice" data-testid="notice-banner">
+          <span>{state.notice}</span>
         </div>
       ) : null}
 
+      <ProtoSection title="新建设计状态" bleed={false} lead="登记一个设计件的状态。状态是流转的，不是一次性打标签——每次改状态都应当留痕。">
       <form className="design-states-page__form" onSubmit={(e) => void submit(e)}>
         <label>
           名称
@@ -342,7 +379,10 @@ export function DesignStatesPage({ http }: DesignStatesPageProps): React.ReactEl
           {state.submitting ? '提交中…' : '创建'}
         </button>
       </form>
+      </ProtoSection>
 
+      <ProtoSection title="设计件清单" meta={`${state.items.length} 条`} lead="名称、状态、修订、更新时间。修订号涨了要能查到改了什么——只有数字没有变更说明，等于没有历史。">
+      <div className="table-scroll">
       <table className="design-states-page__table">
         <thead>
           <tr>
@@ -369,6 +409,18 @@ export function DesignStatesPage({ http }: DesignStatesPageProps): React.ReactEl
           )}
         </tbody>
       </table>
+      </div>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>修订号不等于有效。</strong> 修订涨了只说明改过；这一版能不能用于生产，要看状态是否已批准、是否已冻结到工单。
+        </p>
+        <p>
+          <strong>状态流转要留痕。</strong> 每次改状态都应当有记录（谁改的、什么时候、为什么）。只有当前状态没有历史，出了问题查不出原因。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </section>
   );
 }
