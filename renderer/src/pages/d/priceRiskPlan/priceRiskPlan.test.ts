@@ -130,16 +130,44 @@ describe('computeExposure / buildFundingPlan', () => {
 });
 
 describe('PriceRiskPlanRepo', () => {
-  it('正常路径：fetchPlan 透传查询参数', async () => {
-    const payload: PriceRiskPlanData = { exposures: [], plans: [] } as unknown as PriceRiskPlanData;
-    const http = makeHttp({ get: vi.fn(async () => payload) } as unknown as Parameters<typeof makeHttp>[0]);
+  it('正常路径：fetchPlan 拉两个接口并归一成 {exposures, plans}', async () => {
+    // 2026-12-05：真实后端是两个扁平 {items} 接口（敞口 + 资金计划），
+    // 原用例 mock 了 `{exposures, plans}` 这种后端不存在的形状 → 页面整页空表。
+    const exposurePayload = {
+      items: [
+        {
+          id: '2026-08-06',
+          commodity: 'AL',
+          unit: '元/吨',
+          quantity: 0,
+          avgPrice: 23790,
+          marketPrice: 23810,
+          exposure: -160,
+        },
+      ],
+      total: 1,
+      note: '老库无持仓量；exposure 用当日 top-down 价差表达，quantity 恒 0',
+    };
+    const planPayload = {
+      items: [
+        { id: 'PLAN-30', commodity: 'AL', plannedAmount: 32874135.9, plannedDate: '2027-01-03', status: 'planned' },
+      ],
+      total: 1,
+    };
+    const get = vi.fn(async (path: string) => (String(path).endsWith('/plan') ? planPayload : exposurePayload));
+    const http = makeHttp({ get } as unknown as Parameters<typeof makeHttp>[0]);
     const repo = new PriceRiskPlanRepo(http);
     const result = await repo.fetchPlan({ portfolioId: 'PF-1', asOfDate: '2024-06-01' });
-    expect(result).toEqual(payload);
-    expect(http.get).toHaveBeenCalledWith('/api/tnet/page/priceRiskPlan', {
+
+    expect(result.exposures).toHaveLength(1);
+    expect(result.exposures[0]?.exposure).toBe(-160);
+    expect(result.plans[0]?.plannedAmount).toBe(32874135.9);
+    expect(result.note).toContain('quantity 恒 0');
+    expect(get).toHaveBeenCalledWith('/api/tnet/page/priceRiskPlan', {
       portfolioId: 'PF-1',
       asOfDate: '2024-06-01',
     });
+    expect(get).toHaveBeenCalledWith('/api/tnet/page/priceRiskPlan/plan');
   });
 
   it('参数非法：网络异常包装为 E_NETWORK', async () => {

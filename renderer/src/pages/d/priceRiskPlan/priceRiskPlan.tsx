@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.priceRiskPlan —— 价格敞口与资金计划页面
  *
@@ -60,6 +62,8 @@ export interface PriceRiskPlanQuery {
 export interface PriceRiskPlanData {
   exposures: PriceExposureRow[];
   plans: FundingPlanRow[];
+  /** 后端给的口径说明（如「老库无持仓量，quantity 恒 0」），原样展示 */
+  note?: string;
 }
 
 export interface FundingPlanInput {
@@ -83,17 +87,33 @@ export interface HttpClient {
 export class PriceRiskPlanRepo {
   constructor(private readonly http: HttpClient) {}
 
+  /**
+   * 2026-12-05：真实后端是两个接口、且都是扁平 `{items, total, note}`：
+   *  - `GET page/priceRiskPlan`      → 价格敞口（每行含 exposure/priceChange，quantity 恒 0）
+   *  - `GET page/priceRiskPlan/plan` → 资金计划（items，status 实测 `planned`）
+   * 页面原来期望 `{exposures, plans}`，两个接口都不长这样 → 整页空表 + 汇总恒 0。
+   * 这里拉两次并归一；`note` 原样带回展示，前端不自己编口径。
+   */
   async fetchPlan(query: PriceRiskPlanQuery): Promise<PriceRiskPlanData> {
     try {
-      return await this.http.get<PriceRiskPlanData>('/api/tnet/page/priceRiskPlan', {
-        portfolioId: query.portfolioId,
-        asOfDate: query.asOfDate,
-      });
+      const [exposureRaw, planRaw] = await Promise.all([
+        this.http.get<unknown>('/api/tnet/page/priceRiskPlan', {
+          portfolioId: query.portfolioId,
+          asOfDate: query.asOfDate,
+        }),
+        this.http.get<unknown>('/api/tnet/page/priceRiskPlan/plan'),
+      ]);
+      return normalizePlanData(exposureRaw, planRaw);
     } catch (err) {
       throw toRepoError(err);
     }
   }
 
+  /**
+   * 2026-12-05：`page/priceRiskPlan/plan` 后端**只有 GET**（POST 实测 405），
+   * 页面原来的「新增资金计划」按钮点下去必失败，而且它写死 `commodity:'DEFAULT'`
+   * `plannedAmount:1000`——等于往前端编数据。已改为不可用，见 PRICE_PLAN_WRITE_AVAILABLE。
+   */
   async submitPlan(input: FundingPlanInput): Promise<FundingPlanRow> {
     try {
       return await this.http.post<FundingPlanRow>('/api/tnet/page/priceRiskPlan/plan', input);
@@ -107,6 +127,62 @@ function toRepoError(err: unknown): PriceRiskPlanError {
   if (err instanceof PriceRiskPlanError) return err;
   const message = err instanceof Error ? err.message : String(err);
   return new PriceRiskPlanError(ErrorCode.NETWORK, `请求失败: ${message}`);
+}
+
+/** 后端资金计划只提供 GET（POST 405），写入入口置灰 */
+export const PRICE_PLAN_WRITE_AVAILABLE = false;
+
+/** 资金计划状态：后端实测 `planned`，页面旧枚举只有 draft/confirmed */
+const PLAN_STATUS_LABEL: Record<string, string> = {
+  draft: '草稿',
+  planned: '已计划',
+  confirmed: '已确认',
+};
+
+function planStatusText(status: unknown): string {
+  const key = String(status ?? '');
+  return PLAN_STATUS_LABEL[key] ?? (key || '来源缺失');
+}
+
+function numOf(v: unknown): number {
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** 把两个接口的 `{items}` 归一成页面模型 */
+export function normalizePlanData(exposureRaw: unknown, planRaw: unknown): PriceRiskPlanData {
+  const eo = (exposureRaw ?? {}) as Record<string, unknown>;
+  const po = (planRaw ?? {}) as Record<string, unknown>;
+  const exposureItems = Array.isArray(eo.items) ? (eo.items as Record<string, unknown>[]) : [];
+  const planItems = Array.isArray(po.items) ? (po.items as Record<string, unknown>[]) : [];
+
+  const exposures: PriceExposureRow[] = exposureItems.map((r, i) => ({
+    id: String(r.id ?? `exp-${i}`),
+    commodity: String(r.commodity ?? ''),
+    unit: String(r.unit ?? ''),
+    quantity: numOf(r.quantity),
+    avgPrice: numOf(r.avgPrice),
+    marketPrice: numOf(r.marketPrice),
+    // 后端直接给 exposure；缺字段时按 (市价-均价)*数量 兜底（数量恒 0 时结果为 0，如实）
+    exposure:
+      r.exposure !== undefined && r.exposure !== null
+        ? numOf(r.exposure)
+        : round2((numOf(r.marketPrice) - numOf(r.avgPrice)) * numOf(r.quantity)),
+  }));
+
+  const plans: FundingPlanRow[] = planItems.map((r, i) => ({
+    id: String(r.id ?? `plan-${i}`),
+    commodity: String(r.commodity ?? ''),
+    plannedAmount: numOf(r.plannedAmount),
+    plannedDate: String(r.plannedDate ?? ''),
+    status: String(r.status ?? '') as FundingPlanRow['status'],
+  }));
+
+  return {
+    exposures,
+    plans,
+    note: typeof eo.note === 'string' ? eo.note : '',
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -246,31 +322,61 @@ export function PriceRiskPlanPage(props: PriceRiskPlanPageProps): JSX.Element {
 
   return (
     <div className="price-risk-plan-page" data-testid="price-risk-plan-page">
-      <header className="page-header">
-        <h1>价格敞口与资金计划</h1>
-        <span className="page-meta">
-          {portfolioId} / {asOfDate}
-        </span>
-      </header>
-
+      <ProtoPage
+        eyebrow="FN-07 / 价格敞口与资金计划"
+        title="价格敞口与资金计划"
+        hint={
+          <>
+            敞口 = （市价 − 均价）× 数量。老库<strong>没有持仓量</strong>，所以数量恒 0、
+            敞口只能看当日价差方向；资金计划是另一个人工录入的清单，用来和敞口比覆盖率。
+          </>
+        }
+        tabs={[
+          { label: '价格敞口（本步骤）', path: '/finance/price-risk', current: true },
+          { label: '铝价暴露', path: '/finance/aluminium-exposure' },
+          { label: '锁价平仓', path: '/finance/hedge-closing' },
+          { label: '采购需求分配', path: '/page/purchase-demand-allocation' },
+        ]}
+        status={
+          summary ? (
+            <ProtoStatus
+              items={[
+                { label: '敞口行', value: `${data?.exposures.length ?? 0} 行` },
+                { label: '总敞口', value: `${summary.totalExposure} 元/吨`, tone: 'amber' },
+                { label: '计划资金', value: `${(summary.totalPlanned / 10000).toFixed(1)} 万元` },
+                {
+                  // 2026-12-05：敞口是「元/吨 价差 × 数量(恒 0)」，计划资金是「元」——不同口径，
+                  // 直接相除会得到 22935444% 这种荒谬数字。无持仓量时如实标「不可比」。
+                  label: '覆盖率',
+                  value: (data?.exposures ?? []).some((r) => r.quantity > 0)
+                    ? `${(summary.coverageRatio * 100).toFixed(2)}%`
+                    : '不可比（无持仓量）',
+                },
+              ]}
+            />
+          ) : null
+        }
+      >
+      <ProtoSection
+        title="价格敞口"
+        meta={`${data?.exposures.length ?? 0} 行`}
+        lead="每行是一个交易日的品种价差。数量恒 0 是老库事实，不是没查到——所以「敞口」在这里表达方向，不表达金额规模；也因此覆盖率不可比，页面上如实标注。"
+      >
       {loading && <div className="page-loading">加载中…</div>}
       {error && (
-        <div className="page-error" role="alert">
-          {error}
+        <div className="notice" role="alert">
+          <span>{error}</span>
         </div>
       )}
 
-      {summary && (
-        <section className="summary" data-testid="summary">
-          <div>总敞口：{summary.totalExposure}</div>
-          <div>计划资金：{summary.totalPlanned}</div>
-          <div>覆盖率：{(summary.coverageRatio * 100).toFixed(2)}%</div>
-        </section>
-      )}
+      {data?.note ? (
+        <div className="notice" data-testid="api-note">
+          <span>{data.note}</span>
+        </div>
+      ) : null}
 
-      <section className="exposures">
-        <h2>价格敞口</h2>
-        <table>
+      <div className="table-scroll">
+        <table className="data-table">
           <thead>
             <tr>
               <th>品种</th>
@@ -292,11 +398,16 @@ export function PriceRiskPlanPage(props: PriceRiskPlanPageProps): JSX.Element {
             ))}
           </tbody>
         </table>
-      </section>
+      </div>
+      </ProtoSection>
 
-      <section className="plans">
-        <h2>资金计划</h2>
-        <table>
+      <ProtoSection
+        title="资金计划"
+        meta={`${data?.plans.length ?? 0} 条`}
+        lead="计划金额是人工填的资金安排，不是系统算的；覆盖率 = 计划资金 ÷ |总敞口|，超过 100% 说明备的钱比敞口多。"
+      >
+      <div className="table-scroll">
+        <table className="data-table">
           <thead>
             <tr>
               <th>品种</th>
@@ -311,25 +422,21 @@ export function PriceRiskPlanPage(props: PriceRiskPlanPageProps): JSX.Element {
                 <td>{row.commodity}</td>
                 <td>{row.plannedAmount}</td>
                 <td>{row.plannedDate}</td>
-                <td>{row.status}</td>
+                <td>{planStatusText(row.status)}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <button
-          type="button"
-          onClick={() =>
-            void handleSubmit({
-              portfolioId,
-              commodity: 'DEFAULT',
-              plannedAmount: 1000,
-              plannedDate: asOfDate,
-            })
-          }
-        >
-          新增资金计划
-        </button>
-      </section>
+      </div>
+        <div className="notice" data-testid="price-plan-write-unavailable">
+          <span>
+            后端 `page/priceRiskPlan/plan` 只提供查询（POST 实测 405），本页只读。
+            原先的「新增资金计划」按钮写死了 `commodity=DEFAULT / plannedAmount=1000`，
+            点一次就会往前端编一条假计划——已移除，资金计划请在资金计划页录入。
+          </span>
+        </div>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * T-D-laborEntry: 登记作业工时 页面
  * 模块 TNET / 域 page / API D.page.laborEntry
@@ -128,6 +130,27 @@ export function normalizeLaborEntryInput(input: LaborEntryInput): LaborEntryInpu
   };
 }
 
+/**
+ * 2026-12-05：真实接口 `labor-entry/list` 返回**扁平** `{items,total,page,pageSize,note}`，
+ * 而页面要求 `{code:0,message,data}` 信封 → `res.code !== 0` 恒成立，整页永远显示
+ * 「加载工时记录失败」。这里兼容两种形状：有 items 就用 items，有 data 就用 data。
+ */
+export function normalizeListResponse(raw: unknown): LaborEntryRecord[] {
+  const o = (raw ?? {}) as Record<string, unknown>;
+  const arr = Array.isArray(o.items) ? o.items : Array.isArray(o.data) ? o.data : [];
+  return (arr as Record<string, unknown>[]).map((r, i) => ({
+    id: String(r.id ?? `row-${i}`),
+    employeeId: String(r.employeeId ?? ''),
+    employeeName: typeof r.employeeName === 'string' ? r.employeeName : '',
+    workOrderNo: String(r.workOrderNo ?? ''),
+    processCode: String(r.processCode ?? ''),
+    workDate: String(r.workDate ?? ''),
+    hours: typeof r.hours === 'number' && Number.isFinite(r.hours) ? r.hours : 0,
+    remark: typeof r.remark === 'string' ? r.remark : '',
+    createdAt: String(r.createdAt ?? ''),
+  })) as LaborEntryRecord[];
+}
+
 const defaultIdempotencyKeyFactory = (): string =>
   `labor-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
@@ -156,12 +179,14 @@ export const LaborEntryPage: React.FC<LaborEntryPageProps> = ({
     setLoading(true);
     setErrorBanner('');
     try {
-      const res = await apiClient.get<LaborEntryRecord[]>(LABOR_ENTRY_API.list, { page: 1, size: 50 });
-      if (res.code !== 0) {
-        setErrorBanner(res.message || '加载工时记录失败');
+      const res = await apiClient.get<unknown>(LABOR_ENTRY_API.list, { page: 1, pageSize: 50 });
+      const list = normalizeListResponse(res);
+      const code = (res as { code?: number }).code;
+      if (typeof code === 'number' && code !== 0) {
+        setErrorBanner((res as { message?: string }).message || '加载工时记录失败');
         return;
       }
-      setRecords(Array.isArray(res.data) ? res.data : []);
+      setRecords(list);
     } catch (err) {
       setErrorBanner(err instanceof Error ? err.message : '加载工时记录异常');
     } finally {
@@ -224,10 +249,36 @@ export const LaborEntryPage: React.FC<LaborEntryPageProps> = ({
 
   return (
     <div className="labor-entry-page" data-testid="labor-entry-page">
-      <header className="labor-entry-header">
-        <h1>登记作业工时</h1>
-        <p className="labor-entry-subtitle">TNET / page / D.page.laborEntry</p>
-      </header>
+      <ProtoPage
+        eyebrow="HR-05 / 登记作业工时"
+        title="登记作业工时"
+        hint={
+          <>
+            工时按<strong>人 × 工单 × 工序 × 日期</strong>记一条，同键重复提交会合并而不是新增。
+            列表里员工号/日期为空是老库 `produceWorkers` 没存这两列，不是漏填。
+          </>
+        }
+        tabs={[
+          { label: '工时登记（本步骤）', path: '/hr/labor-entry', current: true },
+          { label: '人员任务路线', path: '/hr/people-task-route' },
+          { label: '报工', path: '/production/report' },
+          { label: '员工资质', path: '/page/employee-qualification' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '最近登记', value: `${records.length} 条` },
+              { label: '本页合计', value: `${totalHours.toFixed(2)} 小时`, tone: 'amber' },
+              { label: '本页缺员工号', value: `${records.filter((r) => !r.employeeId).length} 条` },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="登记与最近记录"
+        meta={`合计 ${totalHours.toFixed(2)} 小时`}
+        lead="工时是工资与成本分摊的依据，一天内同人同工序超 24 小时会被拒；备注写清做什么，别写「生产」这种等于没写的话。"
+      >
 
       {banner ? (
         <div className="labor-entry-banner labor-entry-banner--success" role="status" data-testid="labor-entry-success">
@@ -333,13 +384,14 @@ export const LaborEntryPage: React.FC<LaborEntryPageProps> = ({
       </form>
 
       <section className="labor-entry-list">
-        <h2>最近登记（合计 {totalHours.toFixed(2)} 小时）</h2>
+        <h2>最近登记</h2>
         {records.length === 0 ? (
           <p className="labor-entry-empty" data-testid="labor-entry-empty">
             暂无工时记录
           </p>
         ) : (
-          <table>
+          <div className="table-scroll">
+          <table className="data-table">
             <thead>
               <tr>
                 <th>员工</th>
@@ -353,18 +405,21 @@ export const LaborEntryPage: React.FC<LaborEntryPageProps> = ({
             <tbody>
               {records.map((record) => (
                 <tr key={record.id} data-testid={`labor-entry-row-${record.id}`}>
-                  <td>{record.employeeName || record.employeeId}</td>
+                  <td>{record.employeeName || record.employeeId || '来源缺失'}</td>
                   <td>{record.workOrderNo}</td>
                   <td>{record.processCode}</td>
-                  <td>{record.workDate}</td>
+                  <td>{record.workDate || '来源缺失'}</td>
                   <td>{record.hours.toFixed(2)}</td>
-                  <td>{record.remark}</td>
+                  <td>{record.remark || '—'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 };

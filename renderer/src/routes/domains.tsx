@@ -20,6 +20,8 @@ import { TaskSearchPage } from '../pages/d/taskSearch/taskSearch.js';
 import { OrderSecondDeliveryPage } from '../pages/d/orderSecondDelivery/orderSecondDelivery.js';
 import { PlanningJourney } from '../pages/d/planningJourney/planningJourney.js';
 import { ReviewPortal } from '../pages/w/reviewPortal/reviewPortal.js';
+import { PriceRiskPlanPage } from '../pages/d/priceRiskPlan/priceRiskPlan.js';
+import { LaborEntryPage } from '../pages/d/laborEntry/laborEntry.js';
 import {
   SupplierSelectorReview,
   createSupplierService,
@@ -228,6 +230,26 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     render: () => (
       <ReviewPortal
         client={liveClient as unknown as Parameters<typeof ReviewPortal>[0]['client']}
+      />
+    ),
+  },
+  {
+    path: '/finance/price-risk',
+    title: '价格敞口与资金计划',
+    render: () => (
+      <PriceRiskPlanPage
+        http={liveClient as unknown as Parameters<typeof PriceRiskPlanPage>[0]['http']}
+        portfolioId="ALL"
+        asOfDate="2026-12-05"
+      />
+    ),
+  },
+  {
+    path: '/hr/labor-entry',
+    title: '登记作业工时',
+    render: () => (
+      <LaborEntryPage
+        apiClient={liveClient as unknown as Parameters<typeof LaborEntryPage>[0]['apiClient']}
       />
     ),
   },
