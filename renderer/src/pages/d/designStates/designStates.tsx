@@ -424,8 +424,8 @@ export function DesignStatesPage({ http }: DesignStatesPageProps): React.ReactEl
               <tr key={item.id} data-testid={`row-${item.id}`}>
                 <td>{item.name}</td>
                 <td>{STATUS_LABELS[item.status] ?? item.status}</td>
-                <td>{item.revision}</td>
-                <td>{item.updatedAt}</td>
+                <td>{item.revision > 0 ? `第 ${item.revision} 版` : '未修订'}</td>
+                <td>{item.updatedAt || '来源缺失'}</td>
               </tr>
             ))
           )}

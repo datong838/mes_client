@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+import { statusLabel } from '../../../lib/statusLabel.js';
 
 /**
  * T-D-productionTaskRoute
@@ -420,7 +421,7 @@ export function ProductionTaskRoute(props: ProductionTaskRouteProps): JSX.Elemen
                 <td>{task.workshop || '来源缺失'}</td>
                 <td>{task.planQty}</td>
                 <td>{task.reportedQty}</td>
-                <td>{STATUS_LABEL[task.status]}</td>
+                <td>{STATUS_LABEL[task.status] ?? (statusLabel(task.status) || '来源缺失')}</td>
                 <td>
                   <button type="button" onClick={() => setSelected(task)}>
                     选择报工

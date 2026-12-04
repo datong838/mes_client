@@ -386,7 +386,7 @@ export function ReceivingPage({ client }: ReceivingPageProps): React.ReactElemen
                     return (
                       <tr key={line.lineId}>
                         <td>{line.sku}</td>
-                        <td>{line.skuName}</td>
+                        <td>{line.skuName || '来源缺失'}</td>
                         <td>{line.expectedQty}</td>
                         <td>
                           {tab === 'receiving' || tab === 'actual' ? (

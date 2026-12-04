@@ -241,7 +241,7 @@ export function UnstartedDemandPage(props: UnstartedDemandPageProps): React.Reac
               <tr key={row.id} data-testid="row">
                 <td>{row.demandNo}</td>
                 <td>{row.materialCode}</td>
-                <td>{row.spec}</td>
+                <td>{row.spec || '—'}</td>
                 <td>{row.grade || '—'}</td>
                 <td className="number">{row.barCount}</td>
                 <td className="number">{row.needQty}</td>
