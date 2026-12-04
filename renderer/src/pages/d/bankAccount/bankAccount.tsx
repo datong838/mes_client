@@ -358,7 +358,7 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
                 <td>{item.accountName}</td>
                 <td>{maskAccountNo(item.accountNo)}</td>
                 <td>{item.bankName}</td>
-                <td>{item.branchName}</td>
+                <td>{item.branchName || '来源缺失'}</td>
                 <td>{PAY_USE_LABEL[item.payUse] ?? (item.payUse ? String(item.payUse) : '—')}</td>
                 {/* 服务端回的是老系统状态原值（active 等），不在新枚举里就按原值显示，不吞成空白 */}
                 <td>

@@ -239,13 +239,13 @@ export function OrderChangeScope(props: OrderChangeScopeProps): React.ReactEleme
               <tr key={item.id} data-testid={`row-${item.id}`}>
                 <td>{item.orderNo}</td>
                 <td>{item.customerName}</td>
-                <td>{item.batchNo}</td>
+                <td>{item.batchNo || '来源缺失'}</td>
                 <td>{item.originalDeliveryDate}</td>
                 <td>{item.changedDeliveryDate}</td>
                 <td>{item.reason}</td>
                 <td>{STATUS_LABEL[item.status] ?? item.status}</td>
-                <td>{item.requestedBy}</td>
-                <td>{item.requestedAt}</td>
+                <td>{item.requestedBy || '来源缺失'}</td>
+                <td>{item.requestedAt || '—'}</td>
               </tr>
             ))}
             {(data?.items ?? []).length === 0 ? (

@@ -285,7 +285,7 @@ export function JobSystemPage({ client }: JobSystemPageProps): JSX.Element {
           <td>{it.code}</td>
           <td>{it.name}</td>
           <td>{it.level}</td>
-          <td>{it.description ?? '-'}</td>
+          <td>{it.description || '—'}</td>
         </tr>
       )),
     [items],

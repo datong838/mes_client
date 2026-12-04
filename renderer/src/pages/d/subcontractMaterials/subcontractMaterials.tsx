@@ -348,7 +348,7 @@ export function SubcontractMaterialsPage(props: SubcontractMaterialsPageProps): 
                   >
                     <td>{it.materialCode}</td>
                     <td>{it.materialName}</td>
-                    <td>{it.spec}</td>
+                    <td>{it.spec || '来源缺失'}</td>
                     <td>{it.unit}</td>
                     <td>{it.outsourceQty}</td>
                     <td>{it.custodyQty}</td>

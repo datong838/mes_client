@@ -412,7 +412,7 @@ export function ReviewProductionIndex(props: ReviewProductionIndexProps): JSX.El
             ) : (
               items.map((record) => (
                 <tr key={record.id} data-testid={`row-${record.id}`}>
-                  <td>{record.orderNo}</td>
+                  <td>{record.orderNo || '来源缺失'}</td>
                   <td>{record.productName}</td>
                   <td>{record.lineName}</td>
                   <td>{STATUS_LABELS[record.status]}</td>

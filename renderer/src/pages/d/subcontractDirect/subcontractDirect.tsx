@@ -401,7 +401,7 @@ export function SubcontractDirectPage(props: SubcontractDirectPageProps): JSX.El
                 <td>{row.processorName}</td>
                 <td>{`${row.materialCode} ${row.materialName}`}</td>
                 <td>{`${row.qty} ${row.unit}`}</td>
-                <td>{STATUS_LABEL[row.status]}</td>
+                <td>{STATUS_LABEL[row.status] ?? (row.status || '来源缺失')}</td>
                 <td>{row.dispatchedAt ?? '-'}</td>
                 <td>
                   <button

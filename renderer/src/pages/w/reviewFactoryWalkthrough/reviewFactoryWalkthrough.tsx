@@ -256,11 +256,19 @@ export interface PageState {
   readonly submittingId: string | null;
 }
 
-const STAGE_LABEL: Record<WalkthroughStage, string> = {
+/**
+ * 2026-12-04：真实接口 `walkthrough/items` 返回的阶段是 ORDER/TECH/PROD
+ * （订单确认/技术评审/产能确认），与前端 4 值枚举完全不同 → 阶段列 4 行全空白。
+ * 放开成字符串键，后端值直接给中文，前端值保留。
+ */
+const STAGE_LABEL: Record<string, string> = {
   incoming: '来料',
   in_process: '制程',
   on_site: '现场',
   delivery: '交付',
+  ORDER: '订单确认',
+  TECH: '技术评审',
+  PROD: '产能确认',
 };
 
 const STATUS_LABEL: Record<WalkthroughStatus, string> = {
@@ -418,11 +426,11 @@ export function ReviewFactoryWalkthrough(props: ReviewFactoryWalkthroughProps): 
           <tbody>
             {state.items.map((item) => (
               <tr key={item.id} data-testid={`walkthrough-row-${item.id}`}>
-                <td>{STAGE_LABEL[item.stage]}</td>
+                <td>{STAGE_LABEL[item.stage] ?? item.stage}</td>
                 <td>{item.title}</td>
-                <td>{item.owner}</td>
+                <td>{item.owner || '—'}</td>
                 <td>{STATUS_LABEL[item.status]}</td>
-                <td>{item.updatedAt}</td>
+                <td>{item.updatedAt || '—'}</td>
                 <td>
                   <button
                     type="button"

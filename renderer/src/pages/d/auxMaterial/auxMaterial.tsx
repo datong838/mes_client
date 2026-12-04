@@ -540,9 +540,9 @@ export function AuxMaterialPage(props: AuxMaterialPageProps): React.ReactElement
                 <td>{it.materialName}</td>
                 <td>{it.quantity}</td>
                 <td>{it.unit}</td>
-                <td>{it.operator}</td>
+                <td>{it.operator || '来源缺失'}</td>
                 <td>{it.occurredAt}</td>
-                <td>{it.remark ?? ''}</td>
+                <td>{it.remark || '—'}</td>
               </tr>
             ))}
             {items.length === 0 && !loading ? (

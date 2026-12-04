@@ -365,10 +365,10 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
                     <td>{record.moldCode}</td>
                     <td>{record.moldName}</td>
                     <td>{STATUS_LABEL[record.status] ?? record.status}</td>
-                    <td>{record.retiredAt ?? '-'}</td>
-                    <td>{record.retireReason ?? '-'}</td>
-                    <td>{record.lastEvaluatedAt ?? '-'}</td>
-                    <td>{record.evaluationScore ?? '-'}</td>
+                    <td>{record.retiredAt || '—'}</td>
+                    <td>{record.retireReason || '—'}</td>
+                    <td>{record.lastEvaluatedAt || '—'}</td>
+                    <td>{record.evaluationScore === null || record.evaluationScore === undefined ? '—' : record.evaluationScore}</td>
                     <td>
                       <button
                         type="button"

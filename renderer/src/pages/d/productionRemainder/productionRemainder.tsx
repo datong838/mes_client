@@ -368,7 +368,7 @@ export function ProductionRemainderPageView(props: ProductionRemainderProps): JS
                 <td className="number">{row.remainderQty}</td>
                 <td>{row.unit}</td>
                 <td>{row.status}</td>
-                <td>{row.updatedAt}</td>
+                <td>{row.updatedAt || '—'}</td>
               </tr>
             ))
           )}

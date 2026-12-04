@@ -339,8 +339,8 @@ export function SubcontractReturnPage({ http }: SubcontractReturnPageProps): JSX
                 <td>{row.returnNo}</td>
                 <td>{row.dispatchNo}</td>
                 <td>{row.returnQty}</td>
-                <td>{row.returnDate}</td>
-                <td>{row.status}</td>
+                <td>{row.returnDate || '—'}</td>
+                <td>{row.status || '来源缺失'}</td>
                 <td>{row.remark}</td>
               </tr>
             ))

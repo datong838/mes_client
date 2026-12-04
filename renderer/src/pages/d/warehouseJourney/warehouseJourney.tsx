@@ -301,14 +301,14 @@ export function WarehouseJourney({ client, initialQuery }: WarehouseJourneyProps
               <tr key={row.id} data-testid={`row-${row.id}`}>
                 <td>{row.warehouseName || row.warehouseCode}</td>
                 <td>{row.sku}</td>
-                <td>{row.productName}</td>
+                <td>{row.productName || '—'}</td>
                 <td>
                   {row.finishedStock} {row.unit}
                 </td>
                 <td>{row.pendingDelivery}</td>
                 <td>{row.deliveredQty}</td>
                 <td>{STATUS_LABEL[row.status]}</td>
-                <td>{row.updatedAt}</td>
+                <td>{row.updatedAt || '—'}</td>
               </tr>
             ))
           ) : (

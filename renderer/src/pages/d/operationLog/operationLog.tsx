@@ -214,12 +214,12 @@ export function OperationLogPageView(props: OperationLogPageProps): JSX.Element 
           {data && data.items.length > 0 ? (
             data.items.map((item) => (
               <tr key={item.id} data-testid="operation-log-row">
-                <td>{item.createdAt}</td>
-                <td>{item.operator}</td>
-                <td>{item.action}</td>
+                <td>{item.createdAt || '来源缺失'}</td>
+                <td>{item.operator || '来源缺失'}</td>
+                <td>{item.action || '来源缺失'}</td>
                 <td>{item.target}</td>
-                <td>{item.detail}</td>
-                <td>{item.ip}</td>
+                <td>{item.detail || '来源缺失'}</td>
+                <td>{item.ip || '来源缺失'}</td>
               </tr>
             ))
           ) : (

@@ -450,12 +450,12 @@ export function SubcontractJourneyPage(props: SubcontractJourneyPageProps): Reac
             <tr key={item.id} data-testid={`journey-row-${item.id}`}>
               <td>{item.orderNo}</td>
               <td>{item.supplierName}</td>
-              <td>{item.productName}</td>
+              <td>{item.productName || '来源缺失'}</td>
               <td>{item.quantity}</td>
               <td>{item.receivedQuantity}</td>
               <td>{progressPercent(item)}%</td>
               <td>{statusLabel(item.status)}</td>
-              <td>{item.dueAt}</td>
+              <td>{item.dueAt || '—'}</td>
               <td>
                 {TRANSITIONS[item.status].map((next) => {
                   const key = makeIdempotencyKey(item.id, next);

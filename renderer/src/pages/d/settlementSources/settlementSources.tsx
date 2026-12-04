@@ -175,12 +175,12 @@ export function SettlementSourcesPage(props: SettlementSourcesPageProps): React.
                     onChange={() => toggle(row.id)}
                   />
                 </td>
-                <td>{SOURCE_TYPE_LABEL[row.sourceType]}</td>
-                <td>{row.sourceNo}</td>
-                <td>{row.title}</td>
+                <td>{SOURCE_TYPE_LABEL[row.sourceType] ?? '来源缺失'}</td>
+                <td>{row.sourceNo || '来源缺失'}</td>
+                <td>{row.title || '来源缺失'}</td>
                 <td>{formatAmount(row.amount, row.currency)}</td>
-                <td data-status={row.status}>{STATUS_LABEL[row.status]}</td>
-                <td>{row.updatedAt}</td>
+                <td data-status={row.status}>{STATUS_LABEL[row.status] ?? '来源缺失'}</td>
+                <td>{row.updatedAt || '—'}</td>
               </tr>
             ))}
           </tbody>

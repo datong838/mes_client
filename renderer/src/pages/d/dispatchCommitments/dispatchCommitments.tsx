@@ -388,7 +388,7 @@ export function DispatchCommitmentsPage({ client }: DispatchCommitmentsPageProps
                 <td>{it.unit}</td>
                 <td>{STATUS_LABEL[it.status] ?? it.status}</td>
                 <td>{it.committedAt}</td>
-                <td>{it.remark ?? ''}</td>
+                <td>{it.remark || '—'}</td>
               </tr>
             ))
           )}

@@ -231,7 +231,7 @@ export function MoldLifePage({ api }: MoldLifePageProps): React.ReactElement {
                   <td>{record.usageCount}</td>
                   <td>{record.maxUsageCount}</td>
                   <td>{`${Math.round(usageRatio(record) * 100)}%`}</td>
-                  <td>{record.lastMaintainedAt ?? '—'}</td>
+                  <td>{record.lastMaintainedAt || '—'}</td>
                   <td>{statusLabel(record.status)}</td>
                 </tr>
               ))

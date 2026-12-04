@@ -13,6 +13,8 @@ export interface SettlementSourceRow {
   batchNo: string;
   sourceType: string;
   sourceRef: string;
+  /** 2026-12-04：后端提供发货数量；老接口没有时为 null（不填 0） */
+  quantity?: number | null;
   amount: number;
   currency: string;
   settledAt: string;
@@ -93,11 +95,17 @@ export function normalizePage(raw: unknown): SettlementSourcePage {
   const itemsRaw = Array.isArray(obj.items) ? obj.items : [];
   const items: SettlementSourceRow[] = itemsRaw.map((it, idx) => {
     const r = (typeof it === 'object' && it !== null ? it : {}) as Record<string, unknown>;
+    // 2026-12-04：真实接口返回 { id, settlementNo, shipmentNo, quantity, amount }——
+    // 没有 batchNo/sourceType/sourceRef/settledAt/status，原来照类型直读 → 五列全空白。
+    // 归一：结算单号→批次号；发货单号→来源引用；来源类型固定「发货单」（来源就是发货单）；
+    // 结算时间与状态老库没有，留空由页面显示「来源缺失」。
+    const shipmentNo = String(r.shipmentNo ?? r.sourceRef ?? '');
     return {
       id: String(r.id ?? `row-${idx}`),
-      batchNo: String(r.batchNo ?? ''),
-      sourceType: String(r.sourceType ?? ''),
-      sourceRef: String(r.sourceRef ?? ''),
+      batchNo: String(r.batchNo ?? r.settlementNo ?? ''),
+      sourceType: String(r.sourceType ?? (shipmentNo ? '发货单' : '')),
+      sourceRef: shipmentNo,
+      quantity: typeof r.quantity === 'number' && Number.isFinite(r.quantity) ? r.quantity : null,
       amount: typeof r.amount === 'number' && Number.isFinite(r.amount) ? r.amount : 0,
       currency: String(r.currency ?? 'CNY'),
       settledAt: String(r.settledAt ?? ''),
@@ -291,13 +299,13 @@ export function SettlementSourcePageView(props: SettlementSourcePageProps): Reac
               ) : (
                 state.data.items.map((row) => (
                   <tr key={row.id} data-testid={`settlement-source-row-${row.id}`}>
-                    <td>{row.batchNo}</td>
-                    <td>{row.sourceType}</td>
-                    <td>{row.sourceRef}</td>
+                    <td>{row.batchNo || '来源缺失'}</td>
+                    <td>{row.sourceType || '来源缺失'}</td>
+                    <td>{row.sourceRef || '来源缺失'}</td>
                     <td>{row.amount.toFixed(2)}</td>
                     <td>{row.currency}</td>
-                    <td>{row.settledAt}</td>
-                    <td>{row.status}</td>
+                    <td>{row.settledAt || '来源缺失'}</td>
+                    <td>{row.status || '来源缺失'}</td>
                   </tr>
                 ))
               )}

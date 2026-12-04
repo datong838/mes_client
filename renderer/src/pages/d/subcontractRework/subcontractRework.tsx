@@ -410,7 +410,7 @@ export function SubcontractReworkPage(props: SubcontractReworkPageProps): JSX.El
               <td>{item.quantity}</td>
               <td>{item.reason}</td>
               <td>{statusText(item.status)}</td>
-              <td>{item.updatedAt}</td>
+              <td>{item.updatedAt || '—'}</td>
               <td>
                 {activeId === item.id ? (
                   <span>

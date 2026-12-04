@@ -261,9 +261,9 @@ export function EmployeeQualificationPage({ client }: EmployeeQualificationPageP
                 <td>{row.position}</td>
                 <td>{row.qualificationName}</td>
                 <td>{row.qualificationLevel}</td>
-                <td>{row.issuedAt}</td>
+                <td>{row.issuedAt || '—'}</td>
                 <td>{row.expiresAt ?? '—'}</td>
-                <td>{STATUS_LABELS[row.status] ?? row.status}</td>
+                <td>{STATUS_LABELS[row.status] ?? (row.status || '来源缺失')}</td>
               </tr>
             ))
           ) : (

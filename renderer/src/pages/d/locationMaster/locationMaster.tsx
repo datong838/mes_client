@@ -133,6 +133,36 @@ export interface LocationMasterService {
   retire(input: RetireLocationMasterInput): Promise<LocationMasterRecord>;
 }
 
+/**
+ * 2026-12-04 修正：真实接口 `page/locationMaster/list` 返回
+ * `{ items:[{ id, code, name, storeName, startRow.., enabled, source }] }`——
+ * 没有 warehouseCode/zoneCode/status/updatedAt，页面照类型直读 → 仓库/库区/状态/更新时间 四列全空白。
+ * 归一：storeName→仓库；enabled→ACTIVE/RETIRED；老库没有库区与更新时间，留空由页面显示「来源缺失」。
+ */
+export function normalizeListResult(input: unknown): LocationMasterListResult {
+  const raw = (input ?? {}) as Record<string, unknown>;
+  const itemsRaw = Array.isArray(raw.items) ? (raw.items as unknown[]) : [];
+  const items: LocationMasterRecord[] = itemsRaw.map((it) => {
+    const r = (it ?? {}) as Record<string, unknown>;
+    const enabled = r.enabled;
+    return {
+      id: String(r.id ?? r.code ?? ''),
+      code: String(r.code ?? ''),
+      name: String(r.name ?? ''),
+      warehouseCode: String(r.storeName ?? r.warehouseCode ?? ''),
+      zoneCode: String(r.zoneCode ?? ''),
+      status: enabled === false ? 'RETIRED' : 'ACTIVE',
+      updatedAt: String(r.updatedAt ?? ''),
+    };
+  });
+  return {
+    items,
+    total: Number(raw.total ?? items.length),
+    page: Number(raw.page ?? 1),
+    pageSize: Number(raw.pageSize ?? items.length),
+  };
+}
+
 interface RawApiError {
   code?: string;
   message?: string;
@@ -164,7 +194,7 @@ export function createLocationMasterService(client: ApiClient): LocationMasterSe
     async list(query) {
       validateListQuery(query);
       try {
-        const result = await client.get<LocationMasterListResult>(
+        const result = await client.get<unknown>(
           '/api/tnet/page/locationMaster/list',
           {
             keyword: query.keyword,
@@ -172,7 +202,7 @@ export function createLocationMasterService(client: ApiClient): LocationMasterSe
             pageSize: query.pageSize,
           },
         );
-        return result;
+        return normalizeListResult(result);
       } catch (err) {
         throw mapApiError(err);
       }
@@ -400,10 +430,10 @@ export function LocationMasterPage(props: LocationMasterPageProps): JSX.Element 
               <tr key={record.id}>
                 <td>{record.code}</td>
                 <td>{record.name}</td>
-                <td>{record.warehouseCode}</td>
-                <td>{record.zoneCode}</td>
+                <td>{record.warehouseCode || '来源缺失'}</td>
+                <td>{record.zoneCode || '来源缺失'}</td>
                 <td>{record.status}</td>
-                <td>{record.updatedAt}</td>
+                <td>{record.updatedAt || '—'}</td>
                 <td>
                   <button
                     type="button"

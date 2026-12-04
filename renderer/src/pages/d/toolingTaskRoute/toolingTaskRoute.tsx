@@ -419,7 +419,7 @@ export function ToolingTaskRoutePage(props: ToolingTaskRouteProps): React.ReactE
               <tr key={m.moldId} data-testid={`mold-${m.moldId}`}>
                 <td>{m.moldCode}</td>
                 <td>{m.moldName}</td>
-                <td>{m.location}</td>
+                <td>{m.location || '来源缺失'}</td>
                 <td>{moldStatusText(m.status)}</td>
               </tr>
             ))}

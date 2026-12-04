@@ -417,7 +417,7 @@ export function ProductionTaskRoute(props: ProductionTaskRouteProps): JSX.Elemen
                   {task.productCode} / {task.productName}
                 </td>
                 <td>{task.routeCode}</td>
-                <td>{task.workshop}</td>
+                <td>{task.workshop || '来源缺失'}</td>
                 <td>{task.planQty}</td>
                 <td>{task.reportedQty}</td>
                 <td>{STATUS_LABEL[task.status]}</td>

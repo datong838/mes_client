@@ -404,8 +404,8 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
               <tr key={`${row.dispatchNo}-${row.materialCode}`} className={rowStatusClass(row)}>
                 <td>{row.dispatchNo}</td>
                 <td>{row.supplierName}</td>
-                <td>{row.materialCode}</td>
-                <td>{row.materialName}</td>
+                <td>{row.materialCode || '来源缺失'}</td>
+                <td>{row.materialName || '来源缺失'}</td>
                 <td className="number">{formatQty(row.issuedWeightKg)}</td>
                 <td className="number">{formatQty(row.receivedWeightKg)}</td>
                 <td className="number">{formatQty(row.differenceWeightKg)}</td>
@@ -414,7 +414,7 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
                 </td>
                 <td>{basisLabel(row)}</td>
                 <td>{row.unit}</td>
-                <td>{row.updatedAt}</td>
+                <td>{row.updatedAt || '—'}</td>
               </tr>
             ))}
           </tbody>
