@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 export type ChangeScopeStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
@@ -135,12 +136,48 @@ export function OrderChangeScope(props: OrderChangeScopeProps): React.ReactEleme
   }, [data]);
 
   return (
-    <div className="order-change-scope-page" data-testid="order-change-scope-page">
-      <header className="page-header">
-        <h1>第二批交期变更</h1>
-        <p className="page-subtitle">查看订单第二批交期的变更申请与审批状态</p>
-      </header>
-
+    <div data-testid="order-change-scope-page">
+      <ProtoPage
+        eyebrow="SO-07 / 交期变更审批"
+        title="第二批交期变更"
+        hint={
+          <>
+            查看订单第二批交期的变更申请与审批状态。原交期与变更后交期必须都留着——
+            只记新交期，客户问「当初承诺几号」就说不清了。
+          </>
+        }
+        tabs={[
+          { label: '交期变更（本步骤）', path: '/page/order-change-scope', current: true },
+          { label: '改单影响预览', path: '/order/change-preview' },
+          { label: '订单分批排产', path: '/order/batch-planning' },
+          { label: '交付风险', path: '/order/delivery-risk' },
+        ]}
+        stepLabel={{ title: '订单链', note: '订单成立 → 交期承诺 → 变更申请 → 审批 → 交付' }}
+        steps={[
+          { title: '订单成立', owner: '跟单', state: 'done' },
+          { title: '交期承诺', owner: '计划', state: 'done' },
+          { title: '变更申请', owner: '销售 / 跟单', state: 'current' },
+          { title: '审批', owner: '主管' },
+          { title: '按新交期交付', owner: '发运' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '变更申请', value: `${data?.total ?? 0} 条` },
+              {
+                label: '待审批',
+                value: `${(data?.items ?? []).filter((i) => i.status === 'PENDING').length} 条`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="变更申请清单"
+        meta={`共 ${data?.total ?? 0} 条`}
+        lead="原交期与变更后交期并排放。待审批的变更不改变当前履约承诺——审批通过之前，原交期仍然算数。"
+      >
       <section className="filter-bar">
         <input
           type="text"
@@ -171,14 +208,15 @@ export function OrderChangeScope(props: OrderChangeScopeProps): React.ReactEleme
       </section>
 
       {error !== null ? (
-        <div className="error-banner" role="alert" data-testid="error-banner">
-          {error}
+        <div className="notice" role="alert" data-testid="error-banner">
+          <span>{error}</span>
         </div>
       ) : null}
 
       {loading ? (
         <div className="loading" data-testid="loading">加载中…</div>
       ) : (
+        <div className="table-scroll">
         <table className="change-scope-table" data-testid="change-scope-table">
           <thead>
             <tr>
@@ -216,6 +254,7 @@ export function OrderChangeScope(props: OrderChangeScopeProps): React.ReactEleme
             ) : null}
           </tbody>
         </table>
+        </div>
       )}
 
       <footer className="pagination">
@@ -239,6 +278,17 @@ export function OrderChangeScope(props: OrderChangeScopeProps): React.ReactEleme
           下一页
         </button>
       </footer>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>原交期不能丢。</strong> 变更记录必须同时留原交期与变更后交期。只记新交期，客户问「当初承诺几号」就查不到，责任也说不清。
+        </p>
+        <p>
+          <strong>待审批不改承诺。</strong> 申请提交后、审批通过前，当前履约仍按原交期算。把「申请了」当成「改了」，交付风险就会算错。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

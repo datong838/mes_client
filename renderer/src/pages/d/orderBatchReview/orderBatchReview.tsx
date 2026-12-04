@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 export interface OrderBatchLine {
   lineId: string;
@@ -213,10 +214,47 @@ export function OrderBatchReview(props: OrderBatchReviewProps): React.ReactEleme
   }, []);
 
   return (
-    <div className="order-batch-review" data-testid="order-batch-review">
-      <header className="order-batch-review__header">
-        <h1>订单分批交付 · 批次明细</h1>
-      </header>
+    <div data-testid="order-batch-review">
+      <ProtoPage
+        eyebrow="SO-06 / 订单分批交付批次"
+        title="订单分批交付 · 批次明细"
+        hint={
+          <>
+            按订单看分批交付的批次与明细。批次是履约的接力棒：每个批次的计划交付日与实际交付差多少，
+            就是这一棒断没断的证据；待交付 = 订购 − 已交付。
+          </>
+        }
+        tabs={[
+          { label: '批次明细（本步骤）', path: '/page/order-batch-review', current: true },
+          { label: '订单分批排产', path: '/order/batch-planning' },
+          { label: '订单交付结果', path: '/order/outcome' },
+          { label: '交付风险', path: '/order/delivery-risk' },
+        ]}
+        stepLabel={{ title: '订单链', note: '订单成立 → 分批排产 → 分批交付 → 签收 → 结算' }}
+        steps={[
+          { title: '订单成立', owner: '跟单', state: 'done' },
+          { title: '分批排产', owner: '计划', state: 'done' },
+          { title: '分批交付', owner: '车间 / 发运', state: 'current' },
+          { title: '客户签收', owner: '物流' },
+          { title: '结算收尾', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '批次', value: `${data?.total ?? 0} 批` },
+              {
+                label: '本页',
+                value: `${data?.items.length ?? 0} 批`,
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="批次清单"
+        meta={`共 ${data?.total ?? 0} 批`}
+        lead="点「展开」看该批次的 SKU 明细。待交付 = 订购 − 已交付，是这一批还欠客户多少；不是整单的欠量。"
+      >
       <form className="order-batch-review__filters" onSubmit={onSearch}>
         <input
           type="text"
@@ -239,11 +277,14 @@ export function OrderBatchReview(props: OrderBatchReviewProps): React.ReactEleme
         <button type="submit" data-testid="obr-search">查询</button>
       </form>
       {error !== null ? (
-        <div className="order-batch-review__error" data-testid="obr-error">
-          [{error.code}] {error.message}
+        <div className="notice" data-testid="obr-error">
+          <span>
+            [{error.code}] {error.message}
+          </span>
         </div>
       ) : null}
       {loading ? <div data-testid="obr-loading">加载中…</div> : null}
+      <div className="table-scroll">
       <table className="order-batch-review__table">
         <thead>
           <tr>
@@ -312,6 +353,8 @@ export function OrderBatchReview(props: OrderBatchReviewProps): React.ReactEleme
           )}
         </tbody>
       </table>
+      </div>
+
       <footer className="order-batch-review__pager">
         <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
           上一页
@@ -327,6 +370,17 @@ export function OrderBatchReview(props: OrderBatchReviewProps): React.ReactEleme
           下一页
         </button>
       </footer>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>批次欠量不是整单欠量。</strong> 待交付 = 这一批的订购 − 已交付。整单还有几批没发，要看所有批次合起来，不能只看最前面那一批。
+        </p>
+        <p>
+          <strong>计划交付日不等于实际。</strong> 只有真发出去了才有实际交付日；有计划没实际的批次，说明这一棒还悬着，不能算「已按时」。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

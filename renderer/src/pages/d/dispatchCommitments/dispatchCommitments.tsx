@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-dispatchCommitments
@@ -230,12 +231,40 @@ export function DispatchCommitmentsPage({ client }: DispatchCommitmentsPageProps
   );
 
   return (
-    <div className="page-dispatch-commitments" data-testid="page-dispatch-commitments">
-      <header className="page-header">
-        <h1>派工与资源承诺</h1>
-        <span className="page-subtitle">TNET / 派工资源承诺管理</span>
-      </header>
-
+    <div data-testid="page-dispatch-commitments">
+      <ProtoPage
+        eyebrow="PROD-03 / 派工与资源承诺"
+        title="派工与资源承诺"
+        hint={
+          <>
+            派工单对资源的占用承诺。承诺一旦成立，这台机、这个人在这段时间就被占了——
+            空占与超占都从这里出来，所以宁可少承诺，不要空承诺。
+          </>
+        }
+        tabs={[
+          { label: '派工承诺（本步骤）', path: '/page/dispatch-commitments', current: true },
+          { label: '生产需求派工', path: '/production/demand-allocation' },
+          { label: '生产日历', path: '/planning/calendar' },
+          { label: '开工前基线核对', path: '/production/start-check' },
+        ]}
+        stepLabel={{ title: '生产链', note: '排程 → 派工承诺 → 开工 → 报工 → 交付' }}
+        steps={[
+          { title: '排程定产', owner: '计划', state: 'done' },
+          { title: '派工承诺', owner: '计划 / 车间', state: 'current' },
+          { title: '开工准入', owner: '车间' },
+          { title: '报工归集', owner: '车间' },
+          { title: '完工交付', owner: '发运' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '承诺', value: `${items.length} 条` },
+              { label: '合计数量', value: totalQuantity, tone: 'blue' },
+            ]}
+          />
+        }
+      >
+      <ProtoSection title="登记资源承诺" bleed={false} lead="一条承诺 = 派工单 + 资源 + 数量。资源承诺是占用机台时段的凭据，登记前确认这张派工单确实要占用这条资源。">
       <form className="commitment-form" onSubmit={onSubmit} data-testid="commitment-form">
         <label>
           派工单号
@@ -284,13 +313,19 @@ export function DispatchCommitmentsPage({ client }: DispatchCommitmentsPageProps
         </label>
         <button type="submit">提交承诺</button>
       </form>
+      </ProtoSection>
 
       {error !== null && (
-        <div className="error-banner" role="alert" data-testid="error-banner">
-          {error}
+        <div className="notice" role="alert" data-testid="error-banner">
+          <span>{error}</span>
         </div>
       )}
 
+      <ProtoSection
+        title="承诺清单"
+        meta={`${items.length} 条`}
+        lead="按派工单看资源占用与承诺数量。承诺状态说明这条占用是否还有效——已释放的承诺不再占机台。"
+      >
       <section className="commitment-summary">
         <span>共 {items.length} 条承诺</span>
         <span>合计数量 {totalQuantity}</span>
@@ -299,6 +334,7 @@ export function DispatchCommitmentsPage({ client }: DispatchCommitmentsPageProps
         </button>
       </section>
 
+      <div className="table-scroll">
       <table className="commitment-table" data-testid="commitment-table">
         <thead>
           <tr>
@@ -331,6 +367,18 @@ export function DispatchCommitmentsPage({ client }: DispatchCommitmentsPageProps
           )}
         </tbody>
       </table>
+      </div>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>承诺就是占位。</strong> 承诺一旦成立，资源在这段时间就被占了。空承诺（料没到、模没齐就占机台）等于让产线空转一天——所以六项没齐不承诺。
+        </p>
+        <p>
+          <strong>释放才还资源。</strong> 承诺到期或取消要显式释放，资源才回到可派用。不释放的承诺会一直占着，排程就永远排不进去。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
