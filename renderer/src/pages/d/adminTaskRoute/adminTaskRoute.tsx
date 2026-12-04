@@ -72,6 +72,16 @@ export class AdminTaskRouteError extends Error {
 
 const API_BASE = '/api/tnet/admin/task-routes';
 
+/**
+ * 2026-12-04 实测：`DELETE /api/tnet/admin/task-routes/{id}` 返回
+ * `405 METHOD_NOT_ALLOWED — page:PUT admin/task-routes/{} expects PUT`。
+ * 后端只注册了 GET(列表) / POST(创建) / PUT(改状态)，**没有删除**。
+ * 处置：删除按钮置灰 + 页内说明「用停用代替删除」；停用/启用（PUT）照常可用。
+ */
+export const TASK_ROUTE_DELETE_AVAILABLE = false;
+export const TASK_ROUTE_DELETE_UNAVAILABLE =
+  '后端未提供删除接口（只有 GET/POST/PUT，改状态可用）——要下线一条路由请用「停用」，本页不支持物理删除。';
+
 const STATUS_VALUES: readonly TaskRouteStatus[] = ['enabled', 'disabled'];
 
 function isNonEmptyString(v: unknown): v is string {
@@ -290,6 +300,10 @@ export function AdminTaskRoutePage({ client }: AdminTaskRoutePageProps): React.R
   const onDelete = useCallback(
     async (row: AdminTaskRoute): Promise<void> => {
       setError('');
+      if (!TASK_ROUTE_DELETE_AVAILABLE) {
+        setError(TASK_ROUTE_DELETE_UNAVAILABLE);
+        return;
+      }
       try {
         await deleteTaskRoute(client, row.id);
         await load();
@@ -379,6 +393,12 @@ export function AdminTaskRoutePage({ client }: AdminTaskRoutePageProps): React.R
         </div>
       ) : null}
 
+      {!TASK_ROUTE_DELETE_AVAILABLE && (
+        <p className="source-missing-note" data-testid="task-route-delete-unavailable">
+          {TASK_ROUTE_DELETE_UNAVAILABLE}
+        </p>
+      )}
+
       <div className="table-scroll">
       <table className="admin-task-route__table">
         <thead>
@@ -410,8 +430,13 @@ export function AdminTaskRoutePage({ client }: AdminTaskRoutePageProps): React.R
                   <button type="button" onClick={() => void onToggle(row)}>
                     {row.status === 'enabled' ? '停用' : '启用'}
                   </button>
-                  <button type="button" onClick={() => void onDelete(row)}>
-                    删除
+                  <button
+                    type="button"
+                    disabled={!TASK_ROUTE_DELETE_AVAILABLE}
+                    title={TASK_ROUTE_DELETE_AVAILABLE ? undefined : TASK_ROUTE_DELETE_UNAVAILABLE}
+                    onClick={() => void onDelete(row)}
+                  >
+                    {TASK_ROUTE_DELETE_AVAILABLE ? '删除' : '删除（后端未提供）'}
                   </button>
                 </td>
               </tr>
