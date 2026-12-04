@@ -153,12 +153,15 @@ export interface SalesFeeSettlementPageProps {
   initialPageSize?: number;
 }
 
+/** 路由注入的 api 缺少 list 方法时的回退实现（模块级常量：引用稳定，避免 load 依赖变化引发死循环） */
+const FALLBACK_API: SalesFeeSettlementApi = createSalesFeeSettlementApi(fetchHttpClient);
+
 export function SalesFeeSettlementPage(props: SalesFeeSettlementPageProps): JSX.Element {
   const { initialPageSize = 20 } = props;
   const api: SalesFeeSettlementApi =
     typeof (props.api as { list?: unknown } | undefined)?.list === 'function'
       ? (props.api as SalesFeeSettlementApi)
-      : createSalesFeeSettlementApi(fetchHttpClient);
+      : FALLBACK_API;
   const [keyword, setKeyword] = useState('');
   const [status, setStatus] = useState<SalesFeeSettlementRow['status'] | 'all'>('all');
   const [page, setPage] = useState(1);

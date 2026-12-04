@@ -215,7 +215,7 @@ export const OrderTracePage: React.FC = () => {
             <span className="ot-links__label">相关主线：</span>
             <a href="#/purchase/journeys">采购到货跟进</a>
             <a href="#/stock/warehouse-task-route">仓储任务</a>
-            <a href="#/planning/order-batch-planning">分批排产</a>
+            <a href="#/order/batch-planning">分批排产</a>
           </section>
 
           </ProtoSection>

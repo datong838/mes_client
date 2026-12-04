@@ -61,8 +61,14 @@ const TASK_TYPE_LABEL: Record<EquipmentTaskRouteItem['taskType'], string> = {
   maintenance: '维护',
 };
 
+/** 路由注入的 api 缺少 list 时的回退实现（模块级常量：引用稳定，避免 load 依赖变化引发死循环） */
+const FALLBACK_API: EquipmentTaskRouteApi = createHttpEquipmentTaskRouteApi({ baseUrl: '' });
+
 export function EquipmentTaskRoutePage(props: EquipmentTaskRoutePageProps): JSX.Element {
-  const { api } = props;
+  const api: EquipmentTaskRouteApi =
+    typeof (props.api as { list?: unknown } | undefined)?.list === 'function'
+      ? (props.api as EquipmentTaskRouteApi)
+      : FALLBACK_API;
   const [items, setItems] = useState<EquipmentTaskRouteItem[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<ApiError | null>(null);

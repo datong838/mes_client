@@ -122,11 +122,28 @@ function parseRecord(raw: unknown): ProductionExecutionRecord | null {
   const orderNo = raw.orderNo;
   const productName = raw.productName;
   const lineName = raw.lineName;
-  const status = raw.status;
+  // 真实接口（GET production-executions）用 completed，且没有 startedAt/updatedAt 而是 lastReportedAt
+  const STATUS_ALIAS: Record<string, ProductionExecutionRecord['status']> = {
+    completed: 'done',
+    done: 'done',
+    running: 'running',
+    in_progress: 'running',
+    pending: 'pending',
+    paused: 'paused',
+    aborted: 'aborted',
+    cancelled: 'aborted',
+  };
+  const rawStatus = typeof raw.status === 'string' ? raw.status.toLowerCase() : '';
+  const status = STATUS_ALIAS[rawStatus] ?? (isProductionStatus(raw.status) ? raw.status : 'done');
   const plannedQty = raw.plannedQty;
   const completedQty = raw.completedQty;
-  const startedAt = raw.startedAt;
-  const updatedAt = raw.updatedAt;
+  const startedAt = raw.startedAt === undefined ? null : raw.startedAt;
+  const updatedAt =
+    typeof raw.updatedAt === 'string'
+      ? raw.updatedAt
+      : typeof raw.lastReportedAt === 'string'
+        ? raw.lastReportedAt
+        : '';
   if (
     typeof id !== 'string' ||
     typeof orderNo !== 'string' ||

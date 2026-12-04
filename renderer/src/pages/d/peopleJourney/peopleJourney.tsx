@@ -105,6 +105,17 @@ export async function fetchPeopleJourney(
     throw new PeopleJourneyError('NETWORK_ERROR', `请求人员跟进数据失败: ${message}`);
   }
 
+  if (typeof raw === 'object' && raw !== null) {
+    const rec = raw as Record<string, unknown>;
+    if (Array.isArray(rec.items)) {
+      rec.items = (rec.items as unknown[]).map((it) => {
+        if (it === null || typeof it !== 'object') return it;
+        const r = it as Record<string, unknown>;
+        if (typeof r.status === 'string') return r;
+        return { ...r, status: deriveStatus(r) };
+      });
+    }
+  }
   if (!isPeopleJourneyResponse(raw)) {
     throw new PeopleJourneyError('SERVER_ERROR', '服务端返回数据结构非法');
   }
@@ -129,10 +140,23 @@ function isPeopleJourneyRecord(value: unknown): value is PeopleJourneyRecord {
     typeof v.role === 'string' &&
     typeof v.salaryBand === 'string' &&
     typeof v.currentSalary === 'number' &&
-    typeof v.nextReviewDate === 'string' &&
-    typeof v.status === 'string' &&
-    VALID_STATUS.includes(v.status as PeopleJourneyRecord['status'])
+    typeof v.nextReviewDate === 'string'
   );
+}
+
+/** 真实接口没有 status；按合同到期与在职状态派生跟进状态 */
+export function deriveStatus(v: Record<string, unknown>): PeopleJourneyRecord['status'] {
+  if (typeof v.status === 'string' && VALID_STATUS.includes(v.status as PeopleJourneyRecord['status'])) {
+    return v.status as PeopleJourneyRecord['status'];
+  }
+  if (v.inJob === false) return 'overdue';
+  if (v.contractExpiring === true) return 'at_risk';
+  const end = typeof v.contractEndDate === 'string' ? v.contractEndDate.slice(0, 10) : '';
+  if (end !== '') {
+    const today = new Date().toISOString().slice(0, 10);
+    if (end < today) return 'overdue';
+  }
+  return 'on_track';
 }
 
 const STATUS_LABEL: Record<PeopleJourneyRecord['status'], string> = {

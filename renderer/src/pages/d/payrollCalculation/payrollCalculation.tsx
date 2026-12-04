@@ -211,7 +211,12 @@ export function PayrollCalculationPage(props: PayrollCalculationPageProps): JSX.
           { title: '清偿核实', owner: '财务 / 出纳' },
         ]}
       >
-        <ProtoSection title="计算参数" bleed={false} meta="期间 / 部门 / 人均增减">
+        <ProtoSection
+          title="计算参数"
+          bleed={false}
+          meta="期间 / 部门 / 人均增减"
+          lead="参数只决定「怎么算」：期间锁定取数范围，部门决定算谁，人均增减用于快速试算。参数不落薪资结果，要点「重新计算」才生成明细。"
+        >
         <div className="period-bar">
           <label htmlFor="payroll-period">期间</label>
           <input
@@ -259,7 +264,12 @@ export function PayrollCalculationPage(props: PayrollCalculationPageProps): JSX.
       ) : null}
       {message ? <div className="page-message" data-testid="page-message">{message}</div> : null}
 
-      <ProtoSection title="本次调整项" bleed={false} meta="只填政策允许项">
+      <ProtoSection
+        title="本次调整项"
+        bleed={false}
+        meta="只填政策允许项"
+        lead="调整项是「基数算完之后再改」的部分（补发、扣款、补贴）。只填政策允许的项：自己发明的名目发出去，工资单就不可解释了。"
+      >
         <div className="adjust-section" data-testid="adjust-section">
         {adjustDrafts.length === 0 ? <p data-testid="adjust-empty">未添加调整项（可只按基数计算）</p> : null}
         {adjustDrafts.map((row, idx) => (
@@ -292,7 +302,12 @@ export function PayrollCalculationPage(props: PayrollCalculationPageProps): JSX.
       </ProtoSection>
 
       {adjustments.length > 0 ? (
-        <ProtoSection title="历史调整记录（该期间）" bleed={false} meta="可追溯">
+        <ProtoSection
+          title="历史调整记录（该期间）"
+          bleed={false}
+          meta="可追溯"
+          lead="同一期间的所有调整都留痕。算错了不是改历史，而是再补一笔反向调整——这样「谁在什么时候改了什么」才查得出来。"
+        >
         <section className="history-adjust" data-testid="history-adjust">
           <ul>
             {adjustments.map((a) => (

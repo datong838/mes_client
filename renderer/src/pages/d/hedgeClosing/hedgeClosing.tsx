@@ -97,8 +97,14 @@ function formatMoney(value: number | null | undefined): string {
   return value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+/** 路由注入的 api 缺少 fetchSnapshot 时的回退实现（模块级常量：引用稳定，避免 load 依赖变化引发死循环） */
+const FALLBACK_API: HedgeClosingApi = createHttpHedgeClosingApi({ baseUrl: '' });
+
 export function HedgeClosingPage(props: HedgeClosingPageProps): React.ReactElement {
-  const { api } = props;
+  const api: HedgeClosingApi =
+    typeof (props.api as { fetchSnapshot?: unknown } | undefined)?.fetchSnapshot === 'function'
+      ? (props.api as HedgeClosingApi)
+      : FALLBACK_API;
   const [snapshot, setSnapshot] = useState<HedgeSnapshot | null>(null);
   const [priceDate, setPriceDate] = useState<string>('');
   const [price, setPrice] = useState<string>('');

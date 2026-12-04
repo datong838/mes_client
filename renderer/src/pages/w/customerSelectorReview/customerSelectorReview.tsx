@@ -94,12 +94,35 @@ export async function fetchCustomerQuotes(
       params.keyword = trimmed;
     }
     const response = await httpClient.get<unknown>(QUOTE_LIST_URL, { params });
-    const payload = response.data;
+    // 真实接口返回 { items: [...] }；老形状是 { data: [...] } 或裸数组，三种都接
+    const rec = (response ?? {}) as Record<string, unknown>;
+    const payload: unknown = Array.isArray(response)
+      ? response
+      : Array.isArray(rec.data)
+        ? rec.data
+        : Array.isArray(rec.items)
+          ? rec.items
+          : null;
     if (!Array.isArray(payload)) {
       return { quotes: [], error: { code: 'NETWORK_ERROR', message: '接口返回格式非法' } };
     }
     const quotes: CustomerQuote[] = [];
-    for (const item of payload) {
+    for (const rawItem of payload) {
+      // 真实接口：status 是大写（DRAFT）、没有 updatedAt（有 quotedOn）
+      let item = rawItem;
+      if (rawItem !== null && typeof rawItem === 'object') {
+        const r = rawItem as Record<string, unknown>;
+        item = {
+          ...r,
+          status: typeof r.status === 'string' ? r.status.toLowerCase() : r.status,
+          updatedAt:
+            typeof r.updatedAt === 'string'
+              ? r.updatedAt
+              : typeof r.quotedOn === 'string'
+                ? r.quotedOn
+                : '',
+        };
+      }
       if (!isCustomerQuote(item)) {
         return { quotes: [], error: { code: 'NETWORK_ERROR', message: '接口返回数据字段缺失' } };
       }

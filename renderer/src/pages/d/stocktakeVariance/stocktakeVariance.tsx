@@ -121,8 +121,15 @@ export interface StocktakeVariancePageProps {
   pageSize?: number;
 }
 
+/** 路由注入的 api 缺少 list 时的回退实现（模块级常量：引用稳定，避免 load 依赖变化引发死循环） */
+const FALLBACK_API: StocktakeVarianceApi = createHttpStocktakeVarianceApi('');
+
 export function StocktakeVariancePage(props: StocktakeVariancePageProps): JSX.Element {
-  const { api, initialKeyword = '', initialStatus = 'ALL', pageSize = 20 } = props;
+  const api: StocktakeVarianceApi =
+    typeof (props.api as { list?: unknown } | undefined)?.list === 'function'
+      ? (props.api as StocktakeVarianceApi)
+      : FALLBACK_API;
+  const { initialKeyword = '', initialStatus = 'ALL', pageSize = 20 } = props;
   const [keyword, setKeyword] = useState<string>(initialKeyword);
   const [status, setStatus] = useState<StocktakeVarianceStatus | 'ALL'>(initialStatus);
   const [page, setPage] = useState<number>(1);

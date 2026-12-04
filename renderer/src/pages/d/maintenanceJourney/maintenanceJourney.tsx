@@ -48,7 +48,16 @@ function formatTime(value: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export function MaintenanceJourney({ api }: MaintenanceJourneyProps): React.ReactElement {
+/** 路由注入的 api 缺少 listAssignments 时的回退实现（模块级常量，引用稳定，避免 useEffect 死循环） */
+const FALLBACK_API: MaintenanceJourneyApi = createHttpMaintenanceJourneyApi({ baseUrl: '' });
+
+export function MaintenanceJourney({ api: apiProp }: MaintenanceJourneyProps): React.ReactElement {
+  // 路由 generatedClient 会把通用 liveClient 塞进 api（没有 listAssignments），此时回退到内置 http 实现。
+  // 必须用模块级常量：每次 render 新建对象会让 load 依赖变化 → useEffect 死循环 → 页面永远停在「加载中」。
+  const api =
+    typeof (apiProp as { listAssignments?: unknown } | undefined)?.listAssignments === 'function'
+      ? apiProp
+      : FALLBACK_API;
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -126,11 +135,11 @@ export function MaintenanceJourney({ api }: MaintenanceJourneyProps): React.Reac
           { title: '现场数据', owner: '车间' },
         ]}
       >
-        <ProtoSection title="维保工具栏" bleed={false} meta="按状态分组">
-        <button type="button" onClick={() => void load()} disabled={state.kind === 'loading'}>
-          刷新
-        </button>
-        </ProtoSection>
+        <div className="toolbar">
+          <button type="button" onClick={() => void load()} disabled={state.kind === 'loading'}>
+            刷新
+          </button>
+        </div>
 
       {state.kind === 'loading' && (
         <p data-testid="mj-loading" role="status">
@@ -151,7 +160,14 @@ export function MaintenanceJourney({ api }: MaintenanceJourneyProps): React.Reac
       )}
 
       {state.kind === 'ready' && state.items.length === 0 && (
-        <p data-testid="mj-empty">暂无维保任务</p>
+        <ProtoSection
+          title="维保任务"
+          meta="0 条"
+          bleed={false}
+          lead="当前没有待处理的维保任务。空不等于没有风险：设备台账里长期没有维保记录，往往说明维保没在系统里记，而不是设备不用修。"
+        >
+          <p data-testid="mj-empty">暂无维保任务</p>
+        </ProtoSection>
       )}
 
       {state.kind === 'ready' &&
@@ -161,6 +177,13 @@ export function MaintenanceJourney({ api }: MaintenanceJourneyProps): React.Reac
             title={`${STATUS_LABEL[group.status]}（${group.items.length}）`}
             bleed={false}
             meta="维保任务"
+            lead={
+              group.status === 'pending'
+                ? '待处理是已经到期或即将到期、还没人接的维保。这类拖不得：设备带病运行，出来的产品可能就是废品。'
+                : group.status === 'in_progress'
+                  ? '处理中是已派人、正在做的。做完要有人验收，不能自己说自己修好了。'
+                  : '已完成要有验收结论与更换件记录。只标「已完成」而没有实际处置记录的，下次故障还得从头查。'
+            }
           >
             <div data-testid={`mj-group-${group.status}`}>
             <ul>
