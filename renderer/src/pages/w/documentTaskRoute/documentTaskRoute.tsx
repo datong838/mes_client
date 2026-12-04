@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * W.page.documentTaskRoute —— 文档任务路由
@@ -182,14 +183,26 @@ export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactEle
   const items = useMemo<DocumentTaskRouteItem[]>(() => (state.kind === 'ready' ? state.items : []), [state]);
 
   return (
-    <section data-testid="document-task-route-page" style={{ padding: 16, fontFamily: 'system-ui, sans-serif' }}>
-      <header style={{ marginBottom: 16 }}>
-        <h1 style={{ fontSize: 20, margin: 0 }}>文档任务路由</h1>
-        <p style={{ color: '#666', margin: '4px 0 0' }}>
-          基于真实文档（docFileDetails）派发审阅/修订/发布任务；文档标题由服务端带出。
-        </p>
-      </header>
-
+    <div data-testid="document-task-route-page">
+      <ProtoPage
+        eyebrow="DOC-01 / 文档任务派发"
+        title="文档任务路由"
+        hint={<>基于真实文档（<code>docFileDetails</code>）派发审阅 / 修订 / 发布任务；文档标题由服务端带出。<strong>上传与检疫最容易被跳过，也最容易出事</strong>：带宏的表格、带外链的图纸，一进厂就是风险。</>}
+        tabs={[
+          { label: '文档任务派发（本步骤）', path: '/documents/task-route', current: true },
+          { label: '文档旅程', path: '/documents/journey' },
+          { label: '知识文档清单', path: '/documents/knowledge' },
+        ]}
+        stepLabel={{ title: '文档链', note: '上传检疫 → 修订审阅 → 权限治理 → 受控读取' }}
+        steps={[
+          { title: '上传与检疫', owner: '文档岗', state: 'current' },
+          { title: '修订发布审阅', owner: '文档岗 / 审阅人' },
+          { title: '权限治理', owner: '文档岗' },
+          { title: '受控读取', owner: '全员' },
+          { title: '版本追溯', owner: '文档岗' },
+        ]}
+      >
+        <ProtoSection title="派发文档任务" bleed={false} meta="写新任务台账">
       <form onSubmit={(e) => void onSubmit(e)} style={{ display: 'grid', gap: 8, marginBottom: 24 }}>
         <label>
           文档 fileId
@@ -251,6 +264,7 @@ export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactEle
           </p>
         ) : null}
       </form>
+        </ProtoSection>
 
       {state.kind === 'loading' ? <p data-testid="state-loading">加载中…</p> : null}
       {state.kind === 'error' ? (
@@ -259,6 +273,19 @@ export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactEle
         </p>
       ) : null}
       {state.kind === 'ready' ? (
+        <ProtoSection
+          title="文档任务清单"
+          meta="审阅 / 修订 / 发布"
+          lead={<>文件这一块，版本号、修订说明、审阅人三样必须写清，缺一样就不能发；派发任务要把这三样带出来。</>}
+          aside={
+            <>
+              <small>下一步</small>
+              <strong>看文件流转轨迹</strong>
+              <p>四个页签是文件四个阶段：上传检疫 → 修订发布审阅 → 权限治理 → 受控读取；任务派出去后到旅程页看走到哪了。</p>
+              <a className="button" href="#/documents/journey">看文档旅程</a>
+            </>
+          }
+        >
         <ul data-testid="task-route-list" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
           {items.length === 0 ? <li data-testid="empty">暂无文档任务（任务由本页创建）</li> : null}
           {items.map((item) => (
@@ -280,8 +307,10 @@ export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactEle
             </li>
           ))}
         </ul>
+        </ProtoSection>
       ) : null}
-    </section>
+      </ProtoPage>
+    </div>
   );
 }
 

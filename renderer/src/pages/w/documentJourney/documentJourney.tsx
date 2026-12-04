@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * W.page.documentJourney —— 文档流转轨迹
@@ -140,9 +141,26 @@ export function DocumentJourney(props: DocumentJourneyProps): React.ReactElement
   );
 
   return (
-    <section className="document-journey" data-testid="document-journey">
-      <header className="document-journey__header">
-        <h2>文档流转轨迹</h2>
+    <div className="document-journey" data-testid="document-journey">
+      <ProtoPage
+        eyebrow="DOC-02 / 文档流转轨迹"
+        title="文档流转轨迹"
+        hint={<>谁什么时候看过、改了哪一版、审阅人是谁——受控读取的轨迹在这里。四个页签是四个阶段，切页签只改变显示，不改读取范围。</>}
+        tabs={[
+          { label: '文档任务派发', path: '/documents/task-route' },
+          { label: '文档旅程（本步骤）', path: '/documents/journey', current: true },
+          { label: '知识文档清单', path: '/documents/knowledge' },
+        ]}
+        stepLabel={{ title: '文档链', note: '上传检疫 → 修订审阅 → 权限治理 → 受控读取' }}
+        steps={[
+          { title: '上传与检疫', owner: '文档岗', state: 'done' },
+          { title: '修订发布审阅', owner: '文档岗 / 审阅人', state: 'done' },
+          { title: '权限治理', owner: '文档岗', state: 'done' },
+          { title: '受控读取', owner: '全员', state: 'current' },
+          { title: '版本追溯', owner: '文档岗' },
+        ]}
+      >
+        <ProtoSection title="按文档 fileId 查轨迹" bleed={false} meta="docFileDetails 的 key">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -164,7 +182,7 @@ export function DocumentJourney(props: DocumentJourneyProps): React.ReactElement
             {state.data.caption || '(无标题)'} · 文档流 {state.data.flowId}
           </p>
         ) : null}
-      </header>
+        </ProtoSection>
 
       {state.kind === 'loading' ? <p data-testid="document-journey-loading">加载中…</p> : null}
 
@@ -204,6 +222,20 @@ export function DocumentJourney(props: DocumentJourneyProps): React.ReactElement
       ) : null}
 
       {state.kind === 'ready' && tasks.length > 0 ? (
+        <ProtoSection
+          title="文档任务轨迹"
+          meta="版本 / 任务 / 状态"
+          lead={<>文件三样必须写清才能发：版本号、修订说明、审阅人。受控读取要能回答「谁什么时候看过」。</>}
+          aside={
+            <>
+              <small>下一步</small>
+              <strong>回看文档清单</strong>
+              <p>分类树（docCata）老库为空，清单页不提供按分类浏览；要看某份文档的版本轨迹用本页按 fileId 查。</p>
+              <a className="button" href="#/documents/knowledge">看知识文档清单</a>
+            </>
+          }
+        >
+        <div className="table-scroll">
         <table className="document-journey__tasks" data-testid="document-journey-tasks">
           <thead>
             <tr>
@@ -226,8 +258,11 @@ export function DocumentJourney(props: DocumentJourneyProps): React.ReactElement
             ))}
           </tbody>
         </table>
+        </div>
+        </ProtoSection>
       ) : null}
-    </section>
+      </ProtoPage>
+    </div>
   );
 }
 

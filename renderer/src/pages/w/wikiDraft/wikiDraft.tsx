@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * W.page.wikiDraft —— 知识文档清单（wiki 承接页）
@@ -184,14 +185,25 @@ export function WikiDraftPage(props: WikiDraftPageProps): React.ReactElement {
 
   return (
     <div className="wiki-doc-page">
-      <header>
-        <h1>知识文档清单</h1>
-        <p className="subtle">
-          库里现有的文档文件（老库 docFileDetails）：按状态与关键字查，看标题、版本、发布人和上传时间。
-          分类树（docCata）老库为空，所以这里不提供按分类浏览。
-        </p>
-      </header>
-
+      <ProtoPage
+        eyebrow="DOC-03 / 知识文档清单"
+        title="知识文档清单"
+        hint={<>库里现有的文档文件（老库 <code>docFileDetails</code>）：按状态与关键字查，看标题、版本、发布人和上传时间。分类树（<code>docCata</code>）老库为空，所以这里不提供按分类浏览。</>}
+        tabs={[
+          { label: '文档任务派发', path: '/documents/task-route' },
+          { label: '文档旅程', path: '/documents/journey' },
+          { label: '知识文档清单（本步骤）', path: '/documents/knowledge', current: true },
+        ]}
+        stepLabel={{ title: '文档链', note: '上传检疫 → 修订审阅 → 权限治理 → 受控读取' }}
+        steps={[
+          { title: '上传与检疫', owner: '文档岗', state: 'done' },
+          { title: '修订发布审阅', owner: '文档岗 / 审阅人', state: 'done' },
+          { title: '权限治理', owner: '文档岗', state: 'current' },
+          { title: '受控读取', owner: '全员' },
+          { title: '版本追溯', owner: '文档岗' },
+        ]}
+      >
+        <ProtoSection title="按状态 / 关键字查询" bleed={false} meta="docFileDetails">
       <form className="toolbar" onSubmit={submit}>
         <label htmlFor="doc-state">文件状态</label>
         <select id="doc-state" value={state} onChange={(e) => setState(e.target.value)}>
@@ -228,6 +240,7 @@ export function WikiDraftPage(props: WikiDraftPageProps): React.ReactElement {
           </button>
         )}
       </form>
+        </ProtoSection>
 
       {error && (
         <div className="notice" role="alert">
@@ -256,8 +269,20 @@ export function WikiDraftPage(props: WikiDraftPageProps): React.ReactElement {
             </span>
           </div>
 
-          <section>
-            <h2>文档列表</h2>
+          <ProtoSection
+            title="文档列表"
+            meta="版本号 / 修订说明 / 审阅人缺一不可"
+            lead={<>文件这一块三样必须写清，缺一样就不能发：<strong>版本号、修订说明、审阅人</strong>。带宏的表格、带外链的图纸一进厂就是风险——上传检疫最容易被跳过，也最容易出事。</>}
+            aside={
+              <>
+                <small>下一步</small>
+                <strong>看流转轨迹</strong>
+                <p>四个页签是文件四个阶段：上传检疫 → 修订发布审阅 → 权限治理 → 受控读取；本页只给清单，轨迹到文档旅程看。</p>
+                <a className="button" href="#/documents/journey">看文档旅程</a>
+              </>
+            }
+          >
+          <section className="doc-list">
             <table>
               <thead>
                 <tr>
@@ -319,10 +344,12 @@ export function WikiDraftPage(props: WikiDraftPageProps): React.ReactElement {
             </div>
             {data.note && <p className="subtle">{data.note}</p>}
           </section>
+          </ProtoSection>
         </>
       )}
 
       {!data && !loading && !error && <p className="subtle">正在读取文档清单…</p>}
+      </ProtoPage>
     </div>
   );
 }
