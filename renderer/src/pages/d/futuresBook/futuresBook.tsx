@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.futuresBook —— 期货交易台账页面
  *
@@ -370,9 +372,47 @@ export function FuturesBookPage({ client, pageSize = 20 }: FuturesBookPageProps)
 
   return (
     <section className="futures-book-page" data-testid="futures-book-page">
-      <header className="futures-book-header">
-        <h1>期货交易台账</h1>
-        <div className="futures-book-toolbar">
+      <ProtoPage
+        eyebrow="FIN-10 / 期货交易台账"
+        title="期货交易台账"
+        hint={
+          <>
+            套保的每一笔开平仓都要留痕：成交编号、合约、方向、手数、价格、手续费、平仓盈亏。
+            <strong>平仓盈亏是已实现，浮动盈亏不在这一页</strong>——两件事分开看，别把浮盈当赚到的钱。
+          </>
+        }
+        tabs={[
+          { label: '期货交易台账（本步骤）', path: '/page/futures-book', current: true },
+          { label: '铝锭价格', path: '/finance/aluminium-price' },
+          { label: '铝材价格风险', path: '/page/exposure-review' },
+          { label: '废铝换棒', path: '/page/aluminium-exchange' },
+        ]}
+        steps={[
+          { title: '识别敞口', owner: '财务' },
+          { title: '建仓套保', owner: '财务', state: 'current' },
+          { title: '持仓跟踪', owner: '财务' },
+          { title: '平仓结算', owner: '财务' },
+          { title: '损益入账', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '台账记录', value: `${total} 条` },
+              {
+                label: '本页平仓',
+                value: `${items.filter((i) => i.offset === 'CLOSE').length} 笔`,
+                tone: 'blue',
+              },
+              {
+                label: '本页已实现盈亏',
+                value: `${items.reduce((s, i) => s + (i.realizedPnl ?? 0), 0).toFixed(2)}`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
           <input
             aria-label="关键字"
             placeholder="合约 / 成交编号"
@@ -386,15 +426,20 @@ export function FuturesBookPage({ client, pageSize = 20 }: FuturesBookPageProps)
             {loading ? '加载中…' : '刷新'}
           </button>
         </div>
-      </header>
 
       {error ? (
-        <p className="futures-book-error" role="alert">
-          {error}
-        </p>
+        <div className="notice" role="alert">
+          <span>{error}</span>
+        </div>
       ) : null}
-      {notice ? <p className="futures-book-notice">{notice}</p> : null}
+      {notice ? <div className="notice"><span>{notice}</span></div> : null}
 
+        <ProtoSection
+          title="成交台账"
+          meta={`共 ${total} 条`}
+          lead="开仓与平仓成对出现。只有平仓才有已实现盈亏；开仓那几笔的浮动盈亏不在这里，混在一起看会高估收益。"
+        >
+          <div className="table-scroll">
       <table className="futures-book-table">
         <thead>
           <tr>
@@ -435,6 +480,7 @@ export function FuturesBookPage({ client, pageSize = 20 }: FuturesBookPageProps)
           )}
         </tbody>
       </table>
+          </div>
 
       <nav className="futures-book-pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -451,9 +497,10 @@ export function FuturesBookPage({ client, pageSize = 20 }: FuturesBookPageProps)
           下一页
         </button>
       </nav>
+        </ProtoSection>
 
+        <ProtoSection title="新增台账" bleed={false} meta="手工登记">
       <form className="futures-book-form" onSubmit={(e) => void onSubmit(e)}>
-        <h2>新增台账</h2>
         <label>
           合约
           <input
@@ -523,6 +570,17 @@ export function FuturesBookPage({ client, pageSize = 20 }: FuturesBookPageProps)
           </ul>
         ) : null}
       </form>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>平仓盈亏是已实现，不是浮盈。</strong> 开仓那几笔不动盈亏，只有平仓才结算。把浮盈当已实现，会让报表上的利润虚增。
+          </p>
+          <p>
+            <strong>手续费必须记进去。</strong> 套保的真实成本含手续费；漏记会让套保效果看起来比实际好，决策就会偏。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </section>
   );
 }

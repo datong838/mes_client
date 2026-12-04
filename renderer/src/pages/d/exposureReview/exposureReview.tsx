@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.exposureReview — 铝材价格风险查看
  * 模块 TNET / 域 page
@@ -141,7 +143,10 @@ export interface HttpClientLike {
 }
 
 interface RawExposureResponse {
-  rows: ExposureRow[];
+  /** 老形状 */
+  rows?: ExposureRow[];
+  /** 真实接口（GET /api/tnet/exposure）用的是 items */
+  items?: ExposureRow[];
 }
 
 function isExposureRow(value: unknown): value is ExposureRow {
@@ -166,10 +171,14 @@ export async function fetchExposureFromApi(
     from: query.from,
     to: query.to,
   });
-  if (!raw || !Array.isArray(raw.rows) || !raw.rows.every(isExposureRow)) {
+  if (!raw) {
     throw new Error('BAD_RESPONSE');
   }
-  return raw.rows;
+  const list = Array.isArray(raw.rows) ? raw.rows : Array.isArray(raw.items) ? raw.items : null;
+  if (list === null || !list.every(isExposureRow)) {
+    throw new Error('BAD_RESPONSE');
+  }
+  return list;
 }
 
 // ---------------------------------------------------------------------------
@@ -302,12 +311,42 @@ export function ExposureReviewPage(props: ExposureReviewPageProps): React.ReactE
 
   return (
     <div className="exposure-review-page" data-testid="exposure-review-page">
-      <header className="exposure-review-header">
-        <h1>铝材价格风险查看</h1>
-        <p className="subtitle">TNET · 敞口与基差风险监控</p>
-      </header>
-
-      <form className="exposure-review-form" onSubmit={onSubmit} data-testid="exposure-form">
+      <ProtoPage
+        eyebrow="FIN-11 / 铝材价格风险查看"
+        title="铝材价格风险查看"
+        hint={
+          <>
+            敞口 = 持仓量 × 价差影响。<strong>基差（现货 − 期货）是套保效果的晴雨表</strong>；基差走反，套保也会亏。
+            风险等级是按敞口金额分档的，看等级的同时要看绝对金额。
+          </>
+        }
+        tabs={[
+          { label: '铝材价格风险（本步骤）', path: '/page/exposure-review', current: true },
+          { label: '期货交易台账', path: '/page/futures-book' },
+          { label: '铝锭价格', path: '/finance/aluminium-price' },
+          { label: '废铝换棒', path: '/page/aluminium-exchange' },
+        ]}
+        steps={[
+          { title: '识别敞口', owner: '财务', state: 'current' },
+          { title: '建仓套保', owner: '财务' },
+          { title: '持仓跟踪', owner: '财务' },
+          { title: '平仓结算', owner: '财务' },
+          { title: '损益入账', owner: '财务' },
+        ]}
+        status={
+          state.status === 'success' ? (
+            <ProtoStatus
+              items={[
+                { label: '总敞口', value: `${formatCurrency(state.data.summary.totalExposure)} 元`, tone: 'blue' },
+                { label: '高风险', value: `${state.data.summary.highCount} 笔`, tone: 'amber' },
+                { label: '中风险', value: `${state.data.summary.mediumCount} 笔` },
+                { label: '低风险', value: `${state.data.summary.lowCount} 笔`, tone: 'green' },
+              ]}
+            />
+          ) : null
+        }
+      >
+        <form className="toolbar" onSubmit={onSubmit} data-testid="exposure-form">
         <label>
           品种
           <input
@@ -344,26 +383,24 @@ export function ExposureReviewPage(props: ExposureReviewPageProps): React.ReactE
       </form>
 
       {state.status === 'loading' && (
-        <div className="exposure-loading" data-testid="exposure-loading">
+        <div data-testid="exposure-loading">
           加载中…
         </div>
       )}
 
       {state.status === 'error' && (
-        <div className="exposure-error" role="alert" data-testid="exposure-error">
-          [{state.error.code}] {state.error.message}
+        <div className="notice" role="alert" data-testid="exposure-error">
+          <span>[{state.error.code}] {state.error.message}</span>
         </div>
       )}
 
       {state.status === 'success' && (
-        <section className="exposure-result" data-testid="exposure-result">
-          <div className="summary" data-testid="exposure-summary">
-            <span>总敞口：{formatCurrency(state.data.summary.totalExposure)} 元</span>
-            <span>高风险：{state.data.summary.highCount}</span>
-            <span>中风险：{state.data.summary.mediumCount}</span>
-            <span>低风险：{state.data.summary.lowCount}</span>
-            <span>最大单笔敞口：{formatCurrency(state.data.summary.maxAbsExposure)} 元</span>
-          </div>
+        <ProtoSection
+          title="敞口与基差明细"
+          meta={`${state.data.items.length} 行 · 最大单笔 ${formatCurrency(state.data.summary.maxAbsExposure)} 元`}
+          lead="基差 = 现货价 − 期货价。基差走阔对多头有利、走窄对空头有利。敞口金额大的那几天，就是真正需要盯的日子。"
+        >
+          <div className="table-scroll">
           <table className="exposure-table" data-testid="exposure-table">
             <thead>
               <tr>
@@ -401,8 +438,19 @@ export function ExposureReviewPage(props: ExposureReviewPageProps): React.ReactE
               )}
             </tbody>
           </table>
-        </section>
+          </div>
+        </ProtoSection>
       )}
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>基差不是越小越好。</strong> 基差是现货与期货的差。套保保的是「价差稳定」，基差本身走反方向时，套保也会亏——这页看的就是这个风险。
+          </p>
+          <p>
+            <strong>风险等级要看绝对金额。</strong> 分档是按敞口金额算的，但同样的「高风险」可能是 50 万也可能是 5000 万。等级只用于排序，决策要看金额。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

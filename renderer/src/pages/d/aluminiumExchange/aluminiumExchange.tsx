@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.aluminiumExchange —— 废铝换棒 页面
  *
@@ -232,11 +234,48 @@ export function AluminiumExchangePage(props: AluminiumExchangePageProps): React.
 
   return (
     <div className="aluminium-exchange-page" data-testid="aluminium-exchange-page">
-      <header className="page-header">
-        <h1>废铝换棒</h1>
-        <p className="subtitle">TNET / page / aluminiumExchange</p>
-      </header>
-
+      <ProtoPage
+        eyebrow="SUB-07 / 废铝换棒"
+        title="废铝换棒"
+        hint={
+          <>
+            换棒是<strong>换</strong>不是卖：用我们的废料换人家的铝棒。<strong>记成采购，成本虚高；记成销售，收入虚增。</strong>
+            投出多少废铝、换回多少棒、差多少——这个差是这笔交易的价格，不是损耗。
+          </>
+        }
+        tabs={[
+          { label: '废铝换棒（本步骤）', path: '/page/aluminium-exchange', current: true },
+          { label: '铝锭价格', path: '/finance/aluminium-price' },
+          { label: '期货交易台账', path: '/page/futures-book' },
+          { label: '铝材价格风险', path: '/page/exposure-review' },
+        ]}
+        steps={[
+          { title: '委外派发', owner: '计划' },
+          { title: '在外加工', owner: '供应商' },
+          { title: '分次回收', owner: '收货岗' },
+          { title: '差异核对', owner: '委外岗', state: 'current' },
+          { title: '结算加工费', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '明细行', value: `${rows.length} 行` },
+              { label: '预计换得铝棒', value: `${previewRodWeight} kg`, tone: 'blue' },
+              {
+                label: '提交结果',
+                value: result ? result.status : '未提交',
+                tone: result ? 'green' : 'plain',
+              },
+            ]}
+          />
+        }
+      >
+        <ProtoSection
+          title="换棒单"
+          bleed={false}
+          meta="废铝 → 铝棒"
+          lead="折算系数决定换多少棒，它是这笔交易的价格。逐炉核原投入是为了防「一料两领」：同一炉料委外发一次、厂内又领一次。"
+        >
       <form onSubmit={onSubmit} className="exchange-form">
         <div className="field">
           <label htmlFor="customerId">客户编号</label>
@@ -312,11 +351,27 @@ export function AluminiumExchangePage(props: AluminiumExchangePageProps): React.
         ) : null}
 
         {result ? (
-          <div className="result" data-testid="result">
-            单据号：{result.orderNo}，铝棒重量：{result.rodWeightKg} kg，状态：{result.status}
+          <div className="notice" data-testid="result">
+            <span>
+              单据号：{result.orderNo}，铝棒重量：{result.rodWeightKg} kg，状态：{result.status}
+            </span>
           </div>
         ) : null}
       </form>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+          <p>
+            <strong>换棒既不是采购也不是销售。</strong> 记采购会让成本虚高（凭空多了买棒的钱），记销售会让收入虚增（废料根本不是卖出去的）。它是独立的一笔转换。
+          </p>
+          <p>
+            <strong>差额是价格，不是损耗。</strong> 投出 10 吨废铝换回 6 吨棒，差的 4 吨不是「损耗 40%」，而是这笔交易谈定的折算关系。当成损耗核算就永远对不上。
+          </p>
+          <p>
+            <strong>逐炉核原投入。</strong> 同一炉料如果委外发一次、厂内又领一次，就是重复领料。责任料与加工料必须分开记。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
