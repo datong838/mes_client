@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 export type ServiceStatus = 'online' | 'offline' | 'maintenance';
 
@@ -344,11 +345,46 @@ export function CustomerServicePage(props: CustomerServicePageProps): React.Reac
   const rows = overview === null ? [] : overview.items;
 
   return (
-    <section className="tnet-customer-service" data-testid="customer-service-page">
-      <header className="tnet-customer-service__header">
-        <h1>企业服务概览</h1>
-        <p>实时汇总 TNET 企业服务队列的在线状态、响应时效与客户满意度。</p>
-      </header>
+    <section data-testid="customer-service-page">
+      <ProtoPage
+        eyebrow="SO-01 / 企业服务与客户满意度"
+        title="企业服务概览"
+        hint={
+          <>
+            实时汇总企业服务队列的在线状态、响应时效与客户满意度。
+            这是对客服务窗口的仪表盘——看的是「客户在等多久」，不是「我们做了多少」。
+          </>
+        }
+        tabs={[
+          { label: '服务概览（本步骤）', path: '/page/customer-service', current: true },
+          { label: '客户问题与改进措施', path: '/page/complaint-measures' },
+          { label: '销售交接', path: '/page/sales-handoff' },
+          { label: '全部页面', path: '/pages' },
+        ]}
+        stepLabel={{ title: '服务链', note: '咨询受理 → 响应 → 处理 → 回访 → 改进' }}
+        steps={[
+          { title: '咨询受理', owner: '客服', state: 'done' },
+          { title: '在线响应', owner: '客服', state: 'current' },
+          { title: '工单处理', owner: '责任部门' },
+          { title: '客户回访', owner: '客服' },
+          { title: '改进闭环', owner: '质量 / 管理' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '服务总数', value: overview?.total ?? 0 },
+              { label: '在线服务', value: overview?.online ?? 0, tone: 'green' },
+              { label: '平均响应', value: overview ? `${overview.avgResponseMinutes} 分钟` : '—' },
+              { label: '平均满意度', value: overview?.avgSatisfaction ?? '—', tone: 'blue' },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="服务队列"
+        meta={`${rows.length} 项`}
+        lead="按服务看状态、响应分钟数与满意度。响应慢不等于服务差——要看是不是在线排队；满意度是客户打的，不是内部填的。"
+      >
       <form className="tnet-customer-service__filters" onSubmit={onSubmit}>
         <label htmlFor="customer-service-keyword">服务名称</label>
         <input
@@ -366,31 +402,12 @@ export function CustomerServicePage(props: CustomerServicePageProps): React.Reac
         </button>
       </form>
       {error === null ? null : (
-        <p className="tnet-customer-service__error" role="alert">
-          {'[' + error.code + '] ' + error.message}
-        </p>
+        <div className="notice" role="alert">
+          <span>{'[' + error.code + '] ' + error.message}</span>
+        </div>
       )}
       {phase === 'loading' ? <p className="tnet-customer-service__loading">加载中…</p> : null}
-      {overview === null ? null : (
-        <dl className="tnet-customer-service__summary">
-          <div>
-            <dt>服务总数</dt>
-            <dd>{overview.total}</dd>
-          </div>
-          <div>
-            <dt>在线服务</dt>
-            <dd>{overview.online}</dd>
-          </div>
-          <div>
-            <dt>平均响应（分钟）</dt>
-            <dd>{overview.avgResponseMinutes}</dd>
-          </div>
-          <div>
-            <dt>平均满意度</dt>
-            <dd>{overview.avgSatisfaction}</dd>
-          </div>
-        </dl>
-      )}
+      <div className="table-scroll">
       <table className="tnet-customer-service__table">
         <thead>
           <tr>
@@ -421,6 +438,18 @@ export function CustomerServicePage(props: CustomerServicePageProps): React.Reac
           )}
         </tbody>
       </table>
+      </div>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>满意度是客户给的，不是内部填的。</strong> 平均满意度反映客户评分；响应分钟数是客观时效。两者要分开看，不能用一个数字盖住另一个。
+        </p>
+        <p>
+          <strong>在线不等于能接。</strong> 服务在线只是队列可接入；真正能不能及时响应要看排队与工单量。别把「在线数」当成「服务能力」。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </section>
   );
 }

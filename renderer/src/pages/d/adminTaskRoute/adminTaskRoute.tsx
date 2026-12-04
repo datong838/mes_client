@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.adminTaskRoute —— 账号、资料与终端管理 / 任务路由管理页
@@ -302,15 +303,50 @@ export function AdminTaskRoutePage({ client }: AdminTaskRoutePageProps): React.R
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <section className="admin-task-route" data-testid="admin-task-route-page">
-      <header className="admin-task-route__header">
-        <h1>账号、资料与终端管理 · 任务路由</h1>
-        <p className="admin-task-route__subtitle">
-          维护账号 / 资料 / 终端之间的任务路由绑定关系。
-        </p>
-      </header>
-
-      <form className="admin-task-route__filters" onSubmit={(e) => e.preventDefault()}>
+    <section data-testid="admin-task-route-page">
+      <ProtoPage
+        eyebrow="SYS-02 / 账号·资料·终端任务路由"
+        title="账号、资料与终端管理 · 任务路由"
+        hint={
+          <>
+            维护「账号 / 资料 / 终端」三者的任务路由绑定。三者绑错，任务会推到别人手上——
+            所以这条绑定关系是准入的一部分，不是通讯录。
+          </>
+        }
+        tabs={[
+          { label: '任务路由（本步骤）', path: '/page/admin-task-route', current: true },
+          { label: '用户与权限浏览', path: '/system/role-browse' },
+          { label: '操作日志', path: '/page/operation-log' },
+          { label: '全部页面', path: '/pages' },
+        ]}
+        stepLabel={{ title: '平台链', note: '账号 → 终端 → 资料 → 绑定 → 审计' }}
+        steps={[
+          { title: '账号建档', owner: '管理员', state: 'done' },
+          { title: '终端登记', owner: '管理员', state: 'done' },
+          { title: '资料配置', owner: '管理员', state: 'done' },
+          { title: '绑定任务路由', owner: '管理员', state: 'current' },
+          { title: '停用与审计', owner: '管理员' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '绑定', value: `${total} 条` },
+              {
+                label: '已停用',
+                value: `${items.filter((r) => r.status === 'disabled').length} 条`,
+                tone: 'amber',
+              },
+              { label: '筛选', value: status === 'all' ? '全部状态' : status === 'enabled' ? '已启用' : '已停用' },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="绑定清单"
+        meta={`共 ${total} 条`}
+        lead="一条绑定 = 一个名称 + 账号 + 终端 + 资料。停用是留痕动作：停用后任务不再推给这个终端，但历史记录不删。"
+      >
+        <form className="admin-task-route__filters" onSubmit={(e) => e.preventDefault()}>
         <input
           aria-label="关键字"
           placeholder="按名称 / 账号 / 终端搜索"
@@ -338,11 +374,12 @@ export function AdminTaskRoutePage({ client }: AdminTaskRoutePageProps): React.R
       </form>
 
       {error ? (
-        <div className="admin-task-route__error" role="alert">
-          {error}
+        <div className="notice" role="alert">
+          <span>{error}</span>
         </div>
       ) : null}
 
+      <div className="table-scroll">
       <table className="admin-task-route__table">
         <thead>
           <tr>
@@ -382,6 +419,7 @@ export function AdminTaskRoutePage({ client }: AdminTaskRoutePageProps): React.R
           )}
         </tbody>
       </table>
+      </div>
 
       <nav className="admin-task-route__pager">
         <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -398,9 +436,10 @@ export function AdminTaskRoutePage({ client }: AdminTaskRoutePageProps): React.R
           下一页
         </button>
       </nav>
+      </ProtoSection>
 
+      <ProtoSection title="新建任务路由" bleed={false} lead="新建就是建立一条「谁在哪个终端、用什么资料、接哪类任务」的绑定。创建前确认账号与终端都已登记，否则绑上去也推不通。">
       <form className="admin-task-route__create" onSubmit={(e) => void onSubmit(e)}>
-        <h2>新建任务路由</h2>
         <input
           aria-label="名称"
           placeholder="名称"
@@ -435,6 +474,17 @@ export function AdminTaskRoutePage({ client }: AdminTaskRoutePageProps): React.R
         </select>
         <button type="submit">创建</button>
       </form>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>绑定错了，任务是别人的。</strong> 账号、终端、资料三者绑在一起才决定「谁接哪类任务」。这条关系是准入的一部分，不是通讯录——改它等于改派工去向。
+        </p>
+        <p>
+          <strong>停用不删历史。</strong> 停用后该终端不再接新任务，但已经产生的任务记录仍在。停用和删除是两件事，能停用就别删。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </section>
   );
 }

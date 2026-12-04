@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 export interface DeliveryReturnRecord {
   id: string;
@@ -190,12 +191,48 @@ export function DeliveryReturnPage({ client }: DeliveryReturnPageProps): JSX.Ele
   );
 
   return (
-    <div className="delivery-return-page" data-testid="delivery-return-page">
-      <header className="delivery-return-page__header">
-        <h1>客户退回跟进</h1>
-        <p className="delivery-return-page__desc">查看客户退回单并记录跟进处理结果</p>
-      </header>
-
+    <div data-testid="delivery-return-page">
+      <ProtoPage
+        eyebrow="SO-09 / 客户退回跟进"
+        title="客户退回跟进"
+        hint={
+          <>
+            查看客户退回单并记录跟进处理结果。退回不是「货回来了就完事」——
+            要记清为什么退、退多少、怎么处理，否则这批货的账和责都悬着。
+          </>
+        }
+        tabs={[
+          { label: '客户退回（本步骤）', path: '/page/delivery-return', current: true },
+          { label: '发货台账', path: '/delivery/shipping' },
+          { label: '交付风险', path: '/order/delivery-risk' },
+          { label: '订单交付结果', path: '/order/outcome' },
+        ]}
+        stepLabel={{ title: '交付链', note: '发货 → 签收 → 退回 → 跟进处理 → 结算调整' }}
+        steps={[
+          { title: '发货出库', owner: '发运岗', state: 'done' },
+          { title: '客户签收', owner: '客户 / 物流', state: 'done' },
+          { title: '退回登记', owner: '客服 / 仓库', state: 'current' },
+          { title: '跟进处理', owner: '质量 / 销售' },
+          { title: '结算调整', owner: '财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '退回单', value: `${data.total} 单` },
+              {
+                label: '待跟进',
+                value: `${data.items.filter((r) => !r.followUpNote).length} 单`,
+                tone: 'amber',
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="退回单清单"
+        meta={`共 ${data.total} 单`}
+        lead="退回原因与跟进备注是这页的重点：原因说明「为什么退」，跟进备注说明「怎么处理」。没有跟进备注的退回单，等于问题还挂着。"
+      >
       <section className="delivery-return-page__filters">
         <input
           aria-label="关键字"
@@ -226,11 +263,12 @@ export function DeliveryReturnPage({ client }: DeliveryReturnPageProps): JSX.Ele
       </section>
 
       {error ? (
-        <div className="delivery-return-page__error" role="alert">
-          {error}
+        <div className="notice" role="alert">
+          <span>{error}</span>
         </div>
       ) : null}
 
+      <div className="table-scroll">
       <table className="delivery-return-page__table">
         <thead>
           <tr>
@@ -300,6 +338,7 @@ export function DeliveryReturnPage({ client }: DeliveryReturnPageProps): JSX.Ele
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="delivery-return-page__pager">
         <span>共 {data.total} 条</span>
@@ -317,6 +356,17 @@ export function DeliveryReturnPage({ client }: DeliveryReturnPageProps): JSX.Ele
           下一页
         </button>
       </footer>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>退回不等于负发货。</strong> 客户退回是一张独立单据，有自己的原因和处置；它不改原来那张发货单，而是新增一条事实。账上要能同时看到「发了多少」和「退回多少」。
+        </p>
+        <p>
+          <strong>有原因、有跟进，才算处理过。</strong> 只登记退回原因不算完，还要写跟进处理结果——是补发、折让还是报废，决定这批货的成本落在谁头上。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

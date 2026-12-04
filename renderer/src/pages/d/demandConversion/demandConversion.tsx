@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
 /**
  * T-D-demandConversion
@@ -291,12 +292,49 @@ export function DemandConversionPage({ http }: DemandConversionPageProps): React
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <div className="demand-conversion-page" data-testid="demand-conversion-page">
-      <header className="page-header">
-        <h1>预测需求转订单准备</h1>
-        <p className="page-subtitle">选择待转换的预测需求，一键生成销售订单</p>
-      </header>
-
+    <div data-testid="demand-conversion-page">
+      <ProtoPage
+        eyebrow="SO-02 / 预测需求转订单"
+        title="预测需求转订单准备"
+        hint={
+          <>
+            选择待转换的预测需求，一键生成销售订单。只有 READY 状态的需求能勾选——
+            预测是「可能会买」，订单才是「承诺要买」，这一步就是把它钉成承诺。
+          </>
+        }
+        tabs={[
+          { label: '需求转订单（本步骤）', path: '/page/demand-conversion', current: true },
+          { label: '报价单台账', path: '/quotation/ledger' },
+          { label: '订单交付结果', path: '/order/outcome' },
+          { label: '交付风险', path: '/order/delivery-risk' },
+        ]}
+        stepLabel={{ title: '订单链', note: '预测需求 → 转订单准备 → 订单成立 → 排产 → 交付' }}
+        steps={[
+          { title: '预测录入', owner: '销售', state: 'done' },
+          { title: '转订单准备', owner: '销售 / 跟单', state: 'current' },
+          { title: '订单成立', owner: '跟单' },
+          { title: '分批排产', owner: '计划' },
+          { title: '交付结算', owner: '发运 / 财务' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '待转换需求', value: `${total} 条` },
+              { label: '已选', value: `${selected.size} 条`, tone: selected.size > 0 ? 'blue' : 'plain' },
+              {
+                label: '可转（READY）',
+                value: `${items.filter((i) => i.status === 'READY').length} 条`,
+                tone: 'green',
+              },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="待转换需求"
+        meta={`共 ${total} 条`}
+        lead="只有 READY 才能勾选转单；其它状态说明还没到可承诺的程度。勾选多条一次性转，生成的订单按需求逐条对应，不合并。"
+      >
       <section className="toolbar">
         <input
           type="text"
@@ -322,16 +360,17 @@ export function DemandConversionPage({ http }: DemandConversionPageProps): React
       </section>
 
       {error !== null && (
-        <div className="alert alert-error" role="alert" data-testid="error-alert">
-          {error}
+        <div className="notice" role="alert" data-testid="error-alert">
+          <span>{error}</span>
         </div>
       )}
       {successMessage !== null && (
-        <div className="alert alert-success" role="status" data-testid="success-alert">
-          {successMessage}
+        <div className="notice positive" role="status" data-testid="success-alert">
+          <span>{successMessage}</span>
         </div>
       )}
 
+      <div className="table-scroll">
       <table className="demand-table" data-testid="demand-table">
         <thead>
           <tr>
@@ -375,6 +414,7 @@ export function DemandConversionPage({ http }: DemandConversionPageProps): React
           ))}
         </tbody>
       </table>
+      </div>
 
       <footer className="pagination">
         <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -391,6 +431,17 @@ export function DemandConversionPage({ http }: DemandConversionPageProps): React
           下一页
         </button>
       </footer>
+      </ProtoSection>
+
+      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <p>
+          <strong>预测不是承诺。</strong> 预测只说明「客户可能会买」；只有转成订单才产生承诺量。未履约量、交期都从承诺算起，不从预测算。
+        </p>
+        <p>
+          <strong>READY 才可转。</strong> 需求没到 READY 说明还差条件（数量、价格、客户确认）。硬转出来的订单，后面不是改单就是违约。
+        </p>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
