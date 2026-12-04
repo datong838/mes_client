@@ -19,6 +19,7 @@ import { MoldTrialPage } from '../pages/d/moldTrial/moldTrial.js';
 import { TaskSearchPage } from '../pages/d/taskSearch/taskSearch.js';
 import { OrderSecondDeliveryPage } from '../pages/d/orderSecondDelivery/orderSecondDelivery.js';
 import { PlanningJourney } from '../pages/d/planningJourney/planningJourney.js';
+import { ReviewPortal } from '../pages/w/reviewPortal/reviewPortal.js';
 import {
   SupplierSelectorReview,
   createSupplierService,
@@ -218,6 +219,15 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     render: () => (
       <SupplierSelectorReview
         service={createSupplierService(createSupplierHttpClient({ baseUrl: '' }) as never)}
+      />
+    ),
+  },
+  {
+    path: '/review/portal',
+    title: '审核门户',
+    render: () => (
+      <ReviewPortal
+        client={liveClient as unknown as Parameters<typeof ReviewPortal>[0]['client']}
       />
     ),
   },

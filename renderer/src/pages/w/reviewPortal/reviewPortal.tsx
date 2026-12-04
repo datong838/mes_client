@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * W.page.reviewPortal (module TNET, domain page)
  *
@@ -231,8 +233,46 @@ export const ReviewPortal: React.FC<ReviewPortalProps> = ({ client, pageSize }) 
 
   return (
     <section className="w-review-portal" data-testid="w-review-portal">
-      <header className="w-review-portal__header">
-        <h1>审核门户</h1>
+      <ProtoPage
+        eyebrow="SY-03 / 审核门户"
+        title="审核门户"
+        hint={
+          <>
+            跨业务类型的待审清单：物料需求、采购、外协等都在这里出现。<strong>通过/驳回只能对「待审」条目操作</strong>，
+            已处理的条目保留可见但按钮置灰——方便复核，不鼓励改判。
+          </>
+        }
+        tabs={[
+          { label: '审核门户（本步骤）', path: '/review/portal', current: true },
+          { label: '工厂走查', path: '/page/review-factory-walkthrough' },
+          { label: '财务走查', path: '/page/review-finance-walkthrough' },
+          { label: '生产索引', path: '/page/review-production-index' },
+        ]}
+        status={
+          state.kind === 'ready' ? (
+            <ProtoStatus
+              items={[
+                { label: '待审条目', value: `${state.data.total} 条` },
+                {
+                  label: '本页待审',
+                  value: `${state.data.items.filter((x) => x.status === 'pending').length} 条`,
+                  tone: 'amber',
+                },
+                {
+                  label: '本页已处理',
+                  value: `${state.data.items.filter((x) => x.status !== 'pending').length} 条`,
+                },
+              ]}
+            />
+          ) : null
+        }
+      >
+      <ProtoSection
+        title="待审清单"
+        meta={state.kind === 'ready' ? `共 ${state.data.total} 条` : '加载中'}
+        lead="提交人一列为空说明老库没记审核流水的发起人，显示「来源缺失」；提交时间来自需求/单据本身的日期，不是审核动作时间。"
+      >
+      <div className="toolbar">
         <button
           type="button"
           data-testid="w-review-portal-refresh"
@@ -241,7 +281,7 @@ export const ReviewPortal: React.FC<ReviewPortalProps> = ({ client, pageSize }) 
         >
           刷新
         </button>
-      </header>
+      </div>
 
       {actionError !== null && (
         <p className="w-review-portal__action-error" role="alert" data-testid="w-review-portal-action-error">
@@ -273,7 +313,7 @@ export const ReviewPortal: React.FC<ReviewPortalProps> = ({ client, pageSize }) 
                       <strong>{item.title}</strong>
                       <span className="w-review-portal__status">{statusLabel(item.status)}</span>
                       <span className="w-review-portal__meta">
-                        {item.submittedBy} · {item.submittedAt}
+                        {item.submittedBy || '来源缺失'} · {item.submittedAt || '来源缺失'}
                       </span>
                       {item.summary !== undefined && (
                         <p className="w-review-portal__summary">{item.summary}</p>
@@ -326,6 +366,8 @@ export const ReviewPortal: React.FC<ReviewPortalProps> = ({ client, pageSize }) 
           </footer>
         </>
       )}
+      </ProtoSection>
+      </ProtoPage>
     </section>
   );
 };
