@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 export interface ReceivingLine {
   id: string;
   materialCode: string;
@@ -158,9 +160,47 @@ export function WarehouseReceivingPage({ client, operator }: WarehouseReceivingP
 
   return (
     <div className="warehouse-receiving-page" data-testid="warehouse-receiving-page">
-      <header className="warehouse-receiving-header">
-        <h1>来料收货与检验准备</h1>
-        <div className="warehouse-receiving-filters">
+      <ProtoPage
+        eyebrow="WH-03 / 来料收货与检验准备"
+        title="来料收货与检验准备"
+        hint={
+          <>
+            收货之后、入库之前还有一道检验。<strong>待检验的料不能算可用库存</strong>——它是「收到了但还没认」的状态。
+            「准备检验」只是把待检清单交出去，判定结果由质检登记。
+          </>
+        }
+        tabs={[
+          { label: '来料收货与检验（本步骤）', path: '/page/warehouse-receiving', current: true },
+          { label: '收货管理', path: '/page/receiving' },
+          { label: '库位主数据', path: '/page/location-master' },
+          { label: '材料入库台账', path: '/stock/receipts' },
+        ]}
+        steps={[
+          { title: '到货暂收', owner: '收货岗' },
+          { title: '检验判定', owner: '质检', state: 'current' },
+          { title: '上架入库', owner: '仓库' },
+          { title: '领用出库', owner: '仓库' },
+          { title: '发货出库', owner: '仓库' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '收货记录', value: `${data?.total ?? 0} 条` },
+              {
+                label: '本页待检验',
+                value: `${(data?.items ?? []).filter((i) => i.inspectionStatus === 'PENDING').length} 条`,
+                tone: 'amber',
+              },
+              {
+                label: '本页已合格',
+                value: `${(data?.items ?? []).filter((i) => i.inspectionStatus === 'PASSED').length} 条`,
+                tone: 'green',
+              },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
           <input
             aria-label="keyword"
             placeholder="物料编码 / 名称 / 批次"
@@ -187,14 +227,19 @@ export function WarehouseReceivingPage({ client, operator }: WarehouseReceivingP
             {loading ? '加载中…' : '刷新'}
           </button>
         </div>
-      </header>
 
       {error ? (
-        <div className="warehouse-receiving-error" role="alert">
-          {error}
+        <div className="notice" role="alert">
+          <span>{error}</span>
         </div>
       ) : null}
 
+        <ProtoSection
+          title="待检收货清单"
+          meta={`共 ${data?.total ?? 0} 条`}
+          lead="只有「待检验」能准备检验。已合格的不用再交，不合格的要走退货或让步接收——状态别手改。"
+        >
+          <div className="table-scroll">
       <table className="warehouse-receiving-table">
         <thead>
           <tr>
@@ -239,6 +284,7 @@ export function WarehouseReceivingPage({ client, operator }: WarehouseReceivingP
           )}
         </tbody>
       </table>
+          </div>
 
       <footer className="warehouse-receiving-pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
@@ -251,6 +297,17 @@ export function WarehouseReceivingPage({ client, operator }: WarehouseReceivingP
           下一页
         </button>
       </footer>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>待检 ≠ 可用。</strong> 待检的料已经进了厂，但还不能派给工单。把它算成可用，会出现「有料却做不出来」——因为料卡在检验。
+          </p>
+          <p>
+            <strong>检验判定要有实测值。</strong> 合格/不合格是结论，结论背后要有实测数据（尺寸、成分、外观）。没有实测值的「合格」等于没检。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

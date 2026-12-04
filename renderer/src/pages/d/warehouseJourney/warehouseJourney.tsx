@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 export interface WarehouseJourneyRow {
   id: string;
   warehouseCode: string;
@@ -200,10 +202,47 @@ export function WarehouseJourney({ client, initialQuery }: WarehouseJourneyProps
 
   return (
     <div className="warehouse-journey-page" data-testid="warehouse-journey-page">
-      <header className="warehouse-journey-header">
-        <h2>成品库存与交付跟进</h2>
-      </header>
-      <section className="warehouse-journey-filters">
+      <ProtoPage
+        eyebrow="WH-09 / 成品库存与交付跟进"
+        title="成品库存与交付跟进"
+        hint={
+          <>
+            成品库存、待交付、已交付三个数要能对上：<strong>库存够但未交付 = 有货没发</strong>，<strong>待交付大于库存 = 要排产</strong>。
+            这一页是「货在厂里」与「货已出厂」的交界。
+          </>
+        }
+        tabs={[
+          { label: '成品库存跟进（本步骤）', path: '/page/warehouse-journey', current: true },
+          { label: '在制结存与现货估值', path: '/page/spot-balance' },
+          { label: '仓储任务路由', path: '/page/warehouse-task-route' },
+          { label: '发货台账', path: '/delivery/shipping' },
+        ]}
+        steps={[
+          { title: '到货暂收', owner: '收货岗' },
+          { title: '检验判定', owner: '质检' },
+          { title: '上架入库', owner: '仓库' },
+          { title: '领用出库', owner: '仓库' },
+          { title: '发货出库', owner: '仓库', state: 'current' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '成品记录', value: `${data?.total ?? 0} 条` },
+              {
+                label: '本页待交付',
+                value: `${(data?.rows ?? []).reduce((sum, r) => sum + (r.pendingDelivery ?? 0), 0)}`,
+                tone: 'amber',
+              },
+              {
+                label: '本页已交付',
+                value: `${(data?.rows ?? []).reduce((sum, r) => sum + (r.deliveredQty ?? 0), 0)}`,
+                tone: 'green',
+              },
+            ]}
+          />
+        }
+      >
+        <div className="toolbar">
         <input
           aria-label="关键字"
           placeholder="仓库 / SKU / 品名"
@@ -230,12 +269,19 @@ export function WarehouseJourney({ client, initialQuery }: WarehouseJourneyProps
         <button type="button" onClick={() => void load()} disabled={loading}>
           {loading ? '加载中…' : '查询'}
         </button>
-      </section>
+        </div>
       {error ? (
-        <div className="warehouse-journey-error" role="alert" data-testid="warehouse-journey-error">
-          [{error.code}] {error.message}
+        <div className="notice" role="alert" data-testid="warehouse-journey-error">
+          <span>[{error.code}] {error.message}</span>
         </div>
       ) : null}
+
+        <ProtoSection
+          title="成品库存与交付"
+          meta={`共 ${data?.total ?? 0} 条`}
+          lead="成品库存是「厂里还有多少」，待交付是「已承诺还没发」。有货没发就去发货，没货要发就得排产——别用同一个数看两件事。"
+        >
+          <div className="table-scroll">
       <table className="warehouse-journey-table">
         <thead>
           <tr>
@@ -272,6 +318,7 @@ export function WarehouseJourney({ client, initialQuery }: WarehouseJourneyProps
           )}
         </tbody>
       </table>
+          </div>
       <footer className="warehouse-journey-pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
           上一页
@@ -287,6 +334,17 @@ export function WarehouseJourney({ client, initialQuery }: WarehouseJourneyProps
           下一页
         </button>
       </footer>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>库存与待交付是两个方向。</strong> 库存是「有」，待交付是「欠」。有货没发是物流问题，欠得多是产能问题，看错方向就会用错办法。
+          </p>
+          <p>
+            <strong>已交付才算扣账。</strong> 待交付的量还挂在账上，不能因为「已经安排了车」就当成已发——车没出厂，货还是我们的。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

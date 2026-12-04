@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.spotBalance —— 现货（在制结存）余额
  *
@@ -185,13 +187,45 @@ export function SpotBalancePage(props: SpotBalancePageProps): React.ReactElement
 
   return (
     <div className="spot-balance-page" data-testid="spot-balance-page">
-      <header className="spot-balance-header">
-        <h1>在制结存与现货估值</h1>
-        <p className="page-desc">
-          按物料汇总车间在制结存（老库 wlGyStore，单位 kg），并按最新铝价折算成占用资金。
-          冻结字段老库不存在，恒为 0；老库没有历史快照，所以只能看当前时点，不能按日期回溯。
-        </p>
-        <div className="spot-balance-filter">
+      <ProtoPage
+        eyebrow="WH-11 / 在制结存与现货估值"
+        title="在制结存与现货估值"
+        hint={
+          <>
+            按物料汇总车间在制结存（老库 wlGyStore，单位 kg），并按最新铝价折算成占用资金。
+            冻结字段老库不存在恒为 0；<strong>老库没有历史快照，只能看当前时点</strong>，不能按日期回溯。
+          </>
+        }
+        tabs={[
+          { label: '在制结存与估值（本步骤）', path: '/page/spot-balance', current: true },
+          { label: '成品库存跟进', path: '/page/warehouse-journey' },
+          { label: '仓储任务路由', path: '/page/warehouse-task-route' },
+          { label: '铝锭价格', path: '/finance/aluminium-price' },
+        ]}
+        steps={[
+          { title: '到货暂收', owner: '收货岗' },
+          { title: '检验判定', owner: '质检' },
+          { title: '上架入库', owner: '仓库' },
+          { title: '领用出库', owner: '仓库', state: 'current' },
+          { title: '发货出库', owner: '仓库' },
+        ]}
+        status={
+          data ? (
+            <ProtoStatus
+              items={[
+                { label: '结存合计', value: `${formatAmount(data.summary.totalAvailable)} kg`, tone: 'blue' },
+                { label: '占用资金', value: `${formatAmount(totalValue)} 元`, tone: 'amber' },
+                {
+                  label: '最新铝价',
+                  value: data.summary.latestAlPrice > 0 ? `${formatAmount(data.summary.latestAlPrice)} 元/吨` : '—',
+                },
+                { label: '取价日期', value: priceDate || '—' },
+              ]}
+            />
+          ) : null
+        }
+      >
+        <div className="toolbar">
           <label htmlFor="spot-balance-sku">物料编码</label>
           <input
             id="spot-balance-sku"
@@ -208,49 +242,19 @@ export function SpotBalancePage(props: SpotBalancePageProps): React.ReactElement
             {loading ? '加载中…' : '查询'}
           </button>
         </div>
-      </header>
 
       {error ? (
-        <div className="spot-balance-error" data-testid="error-banner" role="alert">
-          [{error.code}] {error.message}
+        <div className="notice" data-testid="error-banner" role="alert">
+          <span>[{error.code}] {error.message}</span>
         </div>
       ) : null}
 
-      {data ? (
-        <section className="spot-balance-summary" data-testid="summary">
-          <div className="summary-item">
-            <span className="summary-label">结存合计(kg)</span>
-            <span className="summary-value" data-testid="summary-available">
-              {formatAmount(data.summary.totalAvailable)}
-            </span>
-          </div>
-          <div className="summary-item">
-            <span className="summary-label">占用资金(元)</span>
-            <span className="summary-value" data-testid="summary-value">
-              {formatAmount(totalValue)}
-            </span>
-          </div>
-          <div className="summary-item">
-            <span className="summary-label">本页物料数</span>
-            <span className="summary-value" data-testid="summary-count">
-              {rows.length}
-            </span>
-          </div>
-          <div className="summary-item">
-            <span className="summary-label">最新铝价(元/吨)</span>
-            <span className="summary-value" data-testid="summary-price">
-              {data.summary.latestAlPrice > 0 ? formatAmount(data.summary.latestAlPrice) : '—'}
-            </span>
-          </div>
-          <div className="summary-item">
-            <span className="summary-label">取价日期</span>
-            <span className="summary-value" data-testid="summary-price-date">
-              {priceDate || '—'}
-            </span>
-          </div>
-        </section>
-      ) : null}
-
+        <ProtoSection
+          title="在制结存与估值"
+          meta={`${rows.length} 种物料`}
+          lead="在制结存是「已经投产、还没变成成品」的料，按最新铝价折算就是压在这批料上的钱。价格取的是最新一次，不是这一批的采购价。"
+        >
+          <div className="table-scroll">
       <table className="spot-balance-table" data-testid="balance-table">
         <thead>
           <tr>
@@ -283,6 +287,18 @@ export function SpotBalancePage(props: SpotBalancePageProps): React.ReactElement
           )}
         </tbody>
       </table>
+          </div>
+        </ProtoSection>
+
+        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <p>
+            <strong>估值用的是最新铝价，不是成本价。</strong> 这一列回答「现在这批料值多少钱」，不是「当初花了多少钱」。要算成本看领用金额，别混。
+          </p>
+          <p>
+            <strong>不能按日期回溯。</strong> 老库没有历史快照，这页只有当前时点。想做月末对比，得自己按月落快照，否则永远只能看「现在」。
+          </p>
+        </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
