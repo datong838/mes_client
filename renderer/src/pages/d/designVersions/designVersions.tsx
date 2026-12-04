@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.designVersions —— 排模号版本
@@ -240,13 +241,24 @@ export function DesignVersions(props: DesignVersionsProps): React.ReactElement {
 
   return (
     <div className="design-versions">
-      <header>
-        <h1>排模号版本</h1>
-        <p className="subtle">
-          型材对应的排模号清单。每个型材都有一条 normalPmno 默认记录，其余是具体排模号；
-          定尺与最优投产长度直接决定后面怎么切。
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="ENG-02 / 排模号与规格"
+        title="排模号版本"
+        hint={<>型材对应的排模号清单。每个型材都有一条 <code>normalPmno</code> 默认记录，其余是具体排模号；定尺与最优投产长度直接决定后面怎么切。</>}
+        tabs={[
+          { label: '客户产品工程档案', path: '/engineering/customer-products' },
+          { label: '排模号版本（本步骤）', path: '/engineering/design-versions', current: true },
+          { label: '工程任务路线', path: '/engineering/task-route' },
+        ]}
+        stepLabel={{ title: '工程链', note: '产品定义 → 图纸参数 → 工艺路线 → 版本草稿 → 发布' }}
+        steps={[
+          { title: '产品定义', owner: '工程', state: 'done' },
+          { title: '图纸与参数', owner: '工程', state: 'done' },
+          { title: '排模与规格', owner: '工程', state: 'current' },
+          { title: '版本草稿', owner: '工程' },
+          { title: '正式发布', owner: '工程 / 审批' },
+        ]}
+      >
 
       <div className="status-line">
         <span>
@@ -322,11 +334,19 @@ export function DesignVersions(props: DesignVersionsProps): React.ReactElement {
       )}
 
       {data && (
-        <section>
-          <h2>
-            {VIEWS.find((v) => v.key === applied.view)?.label ?? '全部记录'}
-            {applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}
-          </h2>
+        <ProtoSection
+          title={`${VIEWS.find((v) => v.key === applied.view)?.label ?? '全部记录'}${applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}`}
+          meta={`${sm?.products ?? 0} 个型材`}
+          lead={<>涂层厚度、外观、追溯要求、表面颜色四组参数定义，是「定义」不是「值」——保存草稿前先核清楚。</>}
+          aside={
+            <>
+              <small>下一步</small>
+              <strong>工艺路线与用料</strong>
+              <p>当前工艺路线与当前用料明细要在保存前核对；本页只存草稿，不发正式技术版。</p>
+              <a className="button" href="#/engineering/task-route">看工程任务路线</a>
+            </>
+          }
+        >
           <div className="table-scroll">
             <table>
               <thead>
@@ -402,11 +422,10 @@ export function DesignVersions(props: DesignVersionsProps): React.ReactElement {
               共 {data.total} 条 · 每页 {PAGE_SIZE} 条
             </span>
           </div>
-        </section>
+        </ProtoSection>
       )}
 
-      <section>
-        <h2>口径说明</h2>
+      <ProtoSection title="口径说明" bleed={false} meta="排模号口径">
         <table className="wrap-cells">
           <thead>
             <tr>
@@ -443,7 +462,8 @@ export function DesignVersions(props: DesignVersionsProps): React.ReactElement {
           </tbody>
         </table>
         {data?.note && <p className="subtle">{data.note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

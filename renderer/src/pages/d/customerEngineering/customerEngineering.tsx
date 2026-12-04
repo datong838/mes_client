@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 
 /**
  * D.page.customerEngineering —— 客户产品工程档案
@@ -284,13 +285,24 @@ export function CustomerEngineeringPage(props: CustomerEngineeringPageProps): Re
 
   return (
     <div className="customer-engineering">
-      <header>
-        <h1>客户产品工程档案</h1>
-        <p className="subtle">
-          每个客户产品的工程底账：客户、客户料号、客户模具编号、规格与指定设备、图纸附件有没有。
-          这是排模号和工艺路线的源头。
-        </p>
-      </header>
+      <ProtoPage
+        eyebrow="ENG-01 / 客户产品工程档案"
+        title="客户产品工程档案"
+        hint={<>每个客户产品的工程底账：客户、客户料号、客户模具编号、规格与指定设备、图纸附件有没有。这是排模号和工艺路线的源头——<strong>客户认了哪一版，看这里</strong>。</>}
+        tabs={[
+          { label: '客户产品工程档案（本步骤）', path: '/engineering/customer-products', current: true },
+          { label: '排模号版本', path: '/engineering/design-versions' },
+          { label: '工程任务路线', path: '/engineering/task-route' },
+        ]}
+        stepLabel={{ title: '工程链', note: '产品定义 → 图纸参数 → 工艺路线 → 版本草稿 → 发布' }}
+        steps={[
+          { title: '产品定义', owner: '工程', state: 'current' },
+          { title: '图纸与参数', owner: '工程', state: 'done' },
+          { title: '工艺路线', owner: '工艺', state: 'done' },
+          { title: '版本草稿', owner: '工程' },
+          { title: '正式发布', owner: '工程 / 审批' },
+        ]}
+      >
 
       <div className="status-line">
         <span>
@@ -384,11 +396,19 @@ export function CustomerEngineeringPage(props: CustomerEngineeringPageProps): Re
       )}
 
       {data && (
-        <section>
-          <h2>
-            {VIEWS.find((v) => v.key === applied.view)?.label ?? '全部产品'}
-            {applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}
-          </h2>
+        <ProtoSection
+          title={`${VIEWS.find((v) => v.key === applied.view)?.label ?? '全部产品'}${applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}`}
+          meta={`${sm?.products ?? 0} 个产品`}
+          lead={<>参数定义是「定义」不是「值」；老系统里这些散在五六个界面，现在归到一个工作区。</>}
+          aside={
+            <>
+              <small>下一步</small>
+              <strong>看排模号版本</strong>
+              <p>这一页只存草稿，不发正式技术版；正式版是整包发布时才产生的。原条件与逐条限制要能追到客户认的那一版。</p>
+              <a className="button" href="#/engineering/design-versions">看排模号版本</a>
+            </>
+          }
+        >
           <div className="table-scroll">
             <table>
               <thead>
@@ -476,11 +496,10 @@ export function CustomerEngineeringPage(props: CustomerEngineeringPageProps): Re
               共 {data.total} 个 · 每页 {PAGE_SIZE} 个
             </span>
           </div>
-        </section>
+        </ProtoSection>
       )}
 
-      <section>
-        <h2>口径说明</h2>
+      <ProtoSection title="口径说明" bleed={false} meta="工程底账">
         <table className="wrap-cells">
           <thead>
             <tr>
@@ -527,7 +546,8 @@ export function CustomerEngineeringPage(props: CustomerEngineeringPageProps): Re
           </tbody>
         </table>
         {data?.note && <p className="subtle">{data.note}</p>}
-      </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }

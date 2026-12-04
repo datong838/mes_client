@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 import { Pager } from '../../../components/Pager.js';
 
 export interface EngineeringTaskRouteItem {
@@ -231,18 +232,31 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
 
   return (
     <div className="engineering-task-route-page" data-testid="engineering-task-route-page">
-      <header className="engineering-task-route-page__header">
-        <h1>客户工程 / 产品规格 / 工艺用料</h1>
-        <p className="engineering-task-route-page__subtitle">
-          工程任务路线（TNET · page · engineeringTaskRoute）
-        </p>
-        <p className="engineering-task-route-page__note" style={{ fontSize: 12, color: '#666' }}>
-          数据口径：19,959 条订单行（khddnr）真实数据；路线缺 gyPath（仅 30%）时按产品代码+模号从
-          工艺路线表（produceRoadMap）重建工序链；状态为老库 zt 原值（02/04/05/06，无字典不猜义）；
-          「mz」为老库数值原值（疑似单重，无字典）；更新时间老库全空，显示为 —。
-        </p>
-      </header>
-
+      <ProtoPage
+        eyebrow="ENG-03 / 工程任务路线"
+        title="客户工程 / 产品规格 / 工艺用料"
+        hint={
+          <>
+            数据口径：19,959 条订单行（<code>khddnr</code>）真实数据；路线缺 <code>gyPath</code>（仅 30%）时按产品代码 +
+            模号从工艺路线表（<code>produceRoadMap</code>）重建工序链；状态为老库 <code>zt</code> 原值（02/04/05/06，无字典不猜义）；
+            「mz」为老库数值原值（疑似单重，无字典）；更新时间老库全空，显示为 —。
+          </>
+        }
+        tabs={[
+          { label: '客户产品工程档案', path: '/engineering/customer-products' },
+          { label: '排模号版本', path: '/engineering/design-versions' },
+          { label: '工程任务路线（本步骤）', path: '/engineering/task-route', current: true },
+        ]}
+        stepLabel={{ title: '工程链', note: '产品定义 → 图纸参数 → 工艺路线 → 版本草稿 → 发布' }}
+        steps={[
+          { title: '产品定义', owner: '工程', state: 'done' },
+          { title: '图纸与参数', owner: '工程', state: 'done' },
+          { title: '工艺路线与用料', owner: '工艺', state: 'current' },
+          { title: '版本草稿', owner: '工程' },
+          { title: '正式发布', owner: '工程 / 审批' },
+        ]}
+      >
+        <ProtoSection title="按任务号 / 客户工程查询" bleed={false} meta="engineeringTaskRoute">
       <section className="engineering-task-route-page__filters">
         <label>
           关键字
@@ -279,6 +293,7 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
           {loading ? '加载中…' : '查询'}
         </button>
       </section>
+        </ProtoSection>
 
       {error.length > 0 ? (
         <div className="engineering-task-route-page__error" role="alert">
@@ -286,7 +301,21 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
         </div>
       ) : null}
 
+      <ProtoSection
+        title="工程任务清单"
+        meta={`共 ${total} 条`}
+        lead={<>保存前核对当前工艺路线与当前用料明细；草稿版本记录要能回答「改过之后和上一版差多少」。</>}
+        aside={
+          <>
+            <small>下一步</small>
+            <strong>只存草稿不发正式版</strong>
+            <p>这一页存的是草稿；正式技术版是整包发布时才产生的。改规格要看四域影响，到订单改单影响预览看。</p>
+            <a className="button" href="#/order/change-preview">看改单影响</a>
+          </>
+        }
+      >
       <section className="engineering-task-route-page__table">
+        <div className="table-scroll">
         <table>
           <thead>
             <tr>
@@ -319,6 +348,7 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
             )}
           </tbody>
         </table>
+        </div>
         <Pager
           page={page}
           pages={Math.max(1, Math.ceil(total / DEFAULT_PAGE_SIZE))}
@@ -329,6 +359,8 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
         />
         <footer className="engineering-task-route-page__footer">共 {total} 条</footer>
       </section>
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
