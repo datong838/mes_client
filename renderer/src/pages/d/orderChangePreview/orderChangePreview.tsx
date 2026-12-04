@@ -144,6 +144,20 @@ export function validateOrderNo(value: string): string | null {
 // repo
 // ---------------------------------------------------------------------------
 
+/** 校验 orderTrace 响应形状；含错误码或缺 stage 字段一律抛可读错误。 */
+export function assertTracePayload(body: unknown): OrderTracePayload {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const isObj = (v: unknown): boolean => typeof v === 'object' && v !== null && !Array.isArray(v);
+  const shapeOk =
+    isObj(b.order) && isObj(b.lines) && isObj(b.production) && isObj(b.delivery) && isObj(b.settlement);
+  if (!shapeOk) {
+    const code = typeof b.code === 'string' ? b.code : 'BAD_RESPONSE';
+    const msg = typeof b.message === 'string' ? b.message : '订单穿透接口返回结构异常';
+    throw new Error(`${msg}（${code}）`);
+  }
+  return body as OrderTracePayload;
+}
+
 export function createHttpTraceApi(baseUrl = ''): TraceApi {
   return {
     async load(orderNo: string) {
@@ -155,7 +169,10 @@ export function createHttpTraceApi(baseUrl = ''): TraceApi {
       if (!res.ok) {
         throw new Error(String(body.message ?? `HTTP ${res.status}`));
       }
-      return body as unknown as OrderTracePayload;
+      // 2026-12-04：后端曾把 pageFail 当返回值（HTTP 200 + {code}），前端只判 res.ok
+      // 就把错误体当 TracePayload，读 trace.production.orders 直接 TypeError。
+      // 这里校验形状，任何非预期响应都转成可读错误而不是崩页。
+      return assertTracePayload(body);
     },
   };
 }

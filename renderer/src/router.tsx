@@ -474,7 +474,9 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '改单影响预览',
     render: () => (
       <PageShell title="改单影响预览">
-        <OrderChangePreviewPage initialOrderNo="2026110831" />
+        {/* 2026-12-04：原默认单号 2026110831 在库里不存在，页面一进来就是错误态，
+            换成演练库真实存在的订单（2024070001）便于直接看数据 */}
+        <OrderChangePreviewPage initialOrderNo="2024070001" />
       </PageShell>
     ),
   },

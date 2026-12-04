@@ -51,9 +51,17 @@ export const OrderTracePage: React.FC = () => {
       headers: { Accept: 'application/json' },
     })
       .then(async (r) => {
-        const body = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(body?.message || `HTTP ${r.status}`);
-        return body as TracePayload;
+        const body = (await r.json().catch(() => ({}))) as Record<string, unknown>;
+        if (!r.ok) throw new Error(String(body?.message ?? `HTTP ${r.status}`));
+        // 2026-12-04：后端曾以 HTTP 200 返回 {code:'ORDER_NOT_FOUND'}（pageFail 被 return），
+        // 前端只判 r.ok 就把错误体当 TracePayload → data.lines.count 直接 TypeError。
+        const isObj = (v: unknown): boolean => typeof v === 'object' && v !== null && !Array.isArray(v);
+        if (!(isObj(body.order) && isObj(body.lines) && isObj(body.production) && isObj(body.delivery) && isObj(body.settlement))) {
+          const code = typeof body.code === 'string' ? body.code : 'BAD_RESPONSE';
+          const msg = typeof body.message === 'string' ? body.message : '订单穿透接口返回结构异常';
+          throw new Error(`${msg}（${code}）`);
+        }
+        return body as unknown as TracePayload;
       })
       .then((b) => alive && setData(b))
       .catch((e: Error) => alive && (setData(null), setError(e.message)))
