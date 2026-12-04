@@ -187,14 +187,42 @@ describe('hasPendingAppeal', () => {
 });
 
 describe('HttpClient 契约', () => {
-  it('repo 通过 http 客户端访问真 API 路径', async () => {
+  it('repo 通过 http 客户端访问真 API 路径（2026-12-05 重映射）', async () => {
+    // 原断言写的是 `/tnet/payslip/me`——后端根本没有这条路径（真实为 page/payslipAppeal/payslips）。
+    const rawLine = {
+      id: 'PR-2024-06-ALL:140101001',
+      period: '2024-06',
+      employeeCode: '140101001',
+      employeeName: '刘海峰',
+      grossPay: 8069.35,
+      netPay: 7769.35,
+      baseWages: 7569.35,
+      allowance: 500,
+      deduction: 300,
+      adjustment: 0,
+    };
     const http: HttpClient = {
-      get: vi.fn(async () => makePayslip()),
+      get: vi.fn(async () => ({ items: [rawLine] })),
       post: vi.fn(async () => makeAppeal()),
     } as unknown as HttpClient;
     const { createPayslipRepo } = await import('./payslipAppeal.js');
     const repo = createPayslipRepo(http);
-    await repo.fetchMyPayslip('2024-06');
-    expect(http.get).toHaveBeenCalledWith('/tnet/payslip/me', { period: '2024-06' });
+
+    const slip = await repo.fetchMyPayslip('2024-06');
+    expect(http.get).toHaveBeenCalledWith('/api/tnet/page/payslipAppeal/payslips', {
+      period: '2024-06',
+      page: 1,
+      pageSize: 1,
+    });
+    expect(slip.grossAmount).toBe(8069.35);
+    expect(slip.items.map((x) => x.code)).toEqual(['baseWages', 'allowance', 'deduction', 'adjustment']);
+    expect(slip.issuedAt).toBe('');
+
+    await repo.createAppeal('PR-2024-06-ALL:140101001', '扣款不对');
+    expect(http.post).toHaveBeenCalledWith('/api/tnet/page/payslipAppeal/appeal', {
+      employeeCode: '140101001',
+      period: '2024-06',
+      reason: '扣款不对',
+    });
   });
 });

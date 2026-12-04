@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+
 /**
  * D.page.payslipAppeal —— 查看本人工资条 / 工资条申诉页面
  *
@@ -49,7 +51,8 @@ export type Result<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
 /** 类型化 HTTP 客户端的最小接口（由 T-D2-api-client 提供实现）。 */
 export interface HttpClient {
-  get<T>(path: string, query?: Record<string, string>): Promise<T>;
+  /** 2026-12-05：查询值允许 number（分页参数），避免每处 String() 转换 */
+  get<T>(path: string, query?: Record<string, string | number | undefined>): Promise<T>;
   post<T>(path: string, body?: unknown): Promise<T>;
 }
 
@@ -82,16 +85,84 @@ export interface PayslipRepo {
   createAppeal(payslipId: string, reason: string): Promise<PayslipAppeal>;
 }
 
+/**
+ * 2026-12-05：三条路径全部重映射（原 `/tnet/payslip/*` 后端不存在）：
+ *  - 工资条：`GET page/payslipAppeal/payslips`（分页 items，字段 grossPay/netPay/baseWages/allowance/deduction/adjustment）
+ *  - 申诉列表：`GET page/payslipAppeal/appeals`（分页 items，按 employeeCode 过滤）
+ *  - 提交申诉：`POST page/payslipAppeal/appeal`（必填 **employeeCode + period + reason**，不是 payslipId）
+ * 工资条明细是把 baseWages/allowance/deduction/adjustment **四个真实字段**摊开成项目行，不编造项目。
+ */
+const PAYSLIP_LIST = '/api/tnet/page/payslipAppeal/payslips';
+const APPEAL_LIST = '/api/tnet/page/payslipAppeal/appeals';
+const APPEAL_CREATE = '/api/tnet/page/payslipAppeal/appeal';
+
+interface RawPayslipLine {
+  id?: string;
+  period?: string;
+  employeeCode?: string;
+  employeeName?: string;
+  grossPay?: number;
+  netPay?: number;
+  baseWages?: number;
+  allowance?: number;
+  deduction?: number;
+  adjustment?: number;
+}
+
+function toPayslip(raw: RawPayslipLine): Payslip {
+  const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+  const items: PayslipItem[] = [
+    { code: 'baseWages', name: '基本工资', amount: num(raw.baseWages) },
+    { code: 'allowance', name: '津贴', amount: num(raw.allowance) },
+    { code: 'deduction', name: '扣款', amount: -num(raw.deduction) },
+    { code: 'adjustment', name: '调整', amount: num(raw.adjustment) },
+  ];
+  return {
+    id: String(raw.id ?? ''),
+    period: String(raw.period ?? ''),
+    employeeId: String(raw.employeeCode ?? ''),
+    employeeName: String(raw.employeeName ?? ''),
+    grossAmount: num(raw.grossPay),
+    netAmount: num(raw.netPay),
+    items,
+    // 老库工资运行没有「发放日期」字段，如实留空由页面显示来源缺失
+    issuedAt: '',
+  };
+}
+
 export function createPayslipRepo(http: HttpClient): PayslipRepo {
   return {
     async fetchMyPayslip(period: string): Promise<Payslip> {
-      return http.get<Payslip>('/tnet/payslip/me', { period });
+      // 2026-12-05：账期留空表示「最新一期」——老库最新工资运行是 2026-11，
+      // 而页面原来默认当月（2026-12），一进来就报「没有工资条记录」。
+      const res = await http.get<{ items?: RawPayslipLine[] }>(PAYSLIP_LIST, {
+        ...(period ? { period } : {}),
+        page: 1,
+        pageSize: 1,
+      });
+      const first = res?.items?.[0];
+      if (!first) {
+        throw new Error(period ? `账期 ${period} 没有工资条记录` : '还没有任何工资条记录');
+      }
+      return toPayslip(first);
     },
     async listAppeals(payslipId: string): Promise<PayslipAppeal[]> {
-      return http.get<PayslipAppeal[]>('/tnet/payslip/appeals', { payslipId });
+      // payslipId 形如 `PR-2026-11-ALL:140101001`，取冒号后作为 employeeCode
+      const employeeCode = payslipId.includes(':') ? payslipId.split(':').pop() ?? '' : '';
+      const res = await http.get<{ items?: PayslipAppeal[] }>(APPEAL_LIST, {
+        employeeCode: employeeCode || undefined,
+        page: 1,
+        pageSize: 50,
+      });
+      return Array.isArray(res?.items) ? res.items : [];
     },
     async createAppeal(payslipId: string, reason: string): Promise<PayslipAppeal> {
-      return http.post<PayslipAppeal>('/tnet/payslip/appeals', { payslipId, reason });
+      const [runPart, employeeCode] = payslipId.includes(':')
+        ? [payslipId.split(':')[0] ?? '', payslipId.split(':').pop() ?? '']
+        : ['', ''];
+      // runId 形如 PR-2026-11-ALL → 账期取 PR- 后前 7 位
+      const period = /PR-(\d{4}-\d{2})/.exec(runPart)?.[1] ?? '';
+      return http.post<PayslipAppeal>(APPEAL_CREATE, { employeeCode, period, reason });
     },
   };
 }
@@ -147,7 +218,9 @@ export async function handleLoadPayslip(
   repo: PayslipRepo,
   input: LoadPayslipInput,
 ): Promise<Result<LoadPayslipOutput>> {
-  if (!isValidPeriod(input.period)) {
+  // 2026-12-05：空账期表示「最新一期」，不再判为非法（否则一进页面就红字报错）。
+  // 非空时仍严格校验 YYYY-MM。
+  if (input.period !== '' && !isValidPeriod(input.period)) {
     return fail(ErrorCodes.INVALID_PERIOD, '账期格式应为 YYYY-MM');
   }
   try {
@@ -219,7 +292,8 @@ function formatAmount(n: number): string {
 
 export function PayslipAppealPage(props: PayslipAppealPageProps): React.ReactElement {
   const repo = useMemo(() => createPayslipRepo(props.http), [props.http]);
-  const [period, setPeriod] = useState<string>(props.initialPeriod ?? currentPeriod());
+  // 初始留空 = 看最新一期；一进来就写当月会在「当月工资还没算」时报错
+  const [period, setPeriod] = useState<string>(props.initialPeriod ?? '');
   const [payslip, setPayslip] = useState<Payslip | null>(null);
   const [appeals, setAppeals] = useState<PayslipAppeal[]>([]);
   const [reason, setReason] = useState<string>('');
@@ -242,6 +316,8 @@ export function PayslipAppealPage(props: PayslipAppealPageProps): React.ReactEle
       }
       setPayslip(result.data.payslip);
       setAppeals(result.data.appeals);
+      // 留空查询时把实际命中的账期回填到输入框，方便用户接着查相邻月份
+      setPeriod((prev) => (prev === '' ? result.data.payslip.period : prev));
     },
     [repo],
   );
@@ -279,8 +355,37 @@ export function PayslipAppealPage(props: PayslipAppealPageProps): React.ReactEle
 
   return (
     <div className="payslip-appeal-page" data-testid="payslip-appeal-page">
-      <header className="payslip-appeal-page__header">
-        <h1>我的工资条</h1>
+      <ProtoPage
+        eyebrow="HR-09 / 我的工资条"
+        title="我的工资条"
+        hint={
+          <>
+            工资条按账期查，<strong>账期留空就是最新一期</strong>（本库最新是费用运行算出来的那一期）。
+            明细四项（基本工资/津贴/扣款/调整）都是工资运行里的真实字段，应发=实发+扣款−调整。
+          </>
+        }
+        tabs={[
+          { label: '我的工资条（本步骤）', path: '/hr/payslip-appeal', current: true },
+          { label: '工资结算', path: '/page/payroll-settlement' },
+          { label: '工资来源', path: '/page/payroll-sources' },
+          { label: '工资计提调整', path: '/page/payroll-calculation' },
+        ]}
+        status={
+          <ProtoStatus
+            items={[
+              { label: '当前账期', value: period || '最新' },
+              { label: '应发合计', value: payslip ? formatAmount(payslip.grossAmount) : '—', tone: 'amber' },
+              { label: '申诉', value: `${appeals.length} 条` },
+            ]}
+          />
+        }
+      >
+      <ProtoSection
+        title="工资条查询"
+        meta={payslip ? `${payslip.period} · ${payslip.employeeName || '来源缺失'}` : '未加载'}
+        lead="账期留空看最新一期。发放日期老库没有记录，显示「来源缺失」而不是编一个日期。"
+      >
+      <div className="toolbar">
         <form
           className="payslip-appeal-page__query"
           onSubmit={(e) => {
@@ -293,14 +398,14 @@ export function PayslipAppealPage(props: PayslipAppealPageProps): React.ReactEle
             id="payslip-period"
             data-testid="period-input"
             value={period}
-            placeholder="YYYY-MM"
+            placeholder="留空 = 最新一期"
             onChange={(e) => setPeriod(e.target.value)}
           />
           <button type="submit" data-testid="query-button" disabled={loading}>
             {loading ? '查询中…' : '查询'}
           </button>
         </form>
-      </header>
+      </div>
 
       {error ? (
         <div className="payslip-appeal-page__error" role="alert" data-testid="error-banner">
@@ -325,9 +430,10 @@ export function PayslipAppealPage(props: PayslipAppealPageProps): React.ReactEle
             <dt>实发合计</dt>
             <dd data-testid="net-amount">{formatAmount(payslip.netAmount)}</dd>
             <dt>发放日期</dt>
-            <dd>{payslip.issuedAt}</dd>
+            <dd>{payslip.issuedAt || '来源缺失'}</dd>
           </dl>
-          <table className="payslip-appeal-page__items">
+          <div className="table-scroll">
+          <table className="payslip-appeal-page__items data-table">
             <thead>
               <tr>
                 <th>项目编码</th>
@@ -345,6 +451,7 @@ export function PayslipAppealPage(props: PayslipAppealPageProps): React.ReactEle
               ))}
             </tbody>
           </table>
+          </div>
         </section>
       ) : null}
 
@@ -373,6 +480,8 @@ export function PayslipAppealPage(props: PayslipAppealPageProps): React.ReactEle
           </ul>
         </section>
       ) : null}
+      </ProtoSection>
+      </ProtoPage>
     </div>
   );
 }
