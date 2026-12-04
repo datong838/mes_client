@@ -332,7 +332,14 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
         <ProtoSection
           title="银行账户清单"
           meta={`共 ${total} 个`}
-          lead="账号做了脱敏展示。收付用途决定这个账户能收还是能付——「收款」账户不能用来付款，混用会让流水对不上。"
+          lead={
+            <>
+              账号做了脱敏展示。收付用途决定这个账户能收还是能付——「收款」账户不能用来付款，混用会让流水对不上。
+              <br />
+              <strong>收付用途与开户支行是「能拆就拆、不能拆就空」</strong>：老表只有账户全称与简称，
+              没有单独的支行列；收付用途字段（note）10 行全为 null，所以这两列大多显示「来源缺失」。
+            </>
+          }
         >
           <div className="table-scroll">
         <table>
