@@ -108,6 +108,15 @@ export function classifyRisk(exposureAmount: number): RiskLevel {
   return 'low';
 }
 
+/**
+ * 2026-12-05：真实 `/api/tnet/exposure` 的持仓(`positionTons`)恒 0（老库无期货持仓表），
+ * 于是 `敞口 = 基差 × 持仓 = 0`，整页「总敞口 0 元、风险全低」是**假 0**。
+ * 这里判定「持仓全缺失」，UI 上如实显示「不可算（无持仓）」，而不是 0 元。
+ */
+export function isPositionMissing(items: ExposureItem[]): boolean {
+  return items.length > 0 && items.every((x) => !x.positionTons);
+}
+
 export function computeRiskSummary(items: ExposureItem[]): RiskSummary {
   let totalExposure = 0;
   let highCount = 0;
@@ -336,12 +345,32 @@ export function ExposureReviewPage(props: ExposureReviewPageProps): React.ReactE
         status={
           state.status === 'success' ? (
             <ProtoStatus
-              items={[
-                { label: '总敞口', value: `${formatCurrency(state.data.summary.totalExposure)} 元`, tone: 'blue' },
-                { label: '高风险', value: `${state.data.summary.highCount} 笔`, tone: 'amber' },
-                { label: '中风险', value: `${state.data.summary.mediumCount} 笔` },
-                { label: '低风险', value: `${state.data.summary.lowCount} 笔`, tone: 'green' },
-              ]}
+              items={
+                isPositionMissing(state.data.items)
+                  ? [
+                      { label: '总敞口', value: '不可算（无持仓）', tone: 'blue' },
+                      // 没有持仓就谈不上「风险高低」：原样打 20 笔低风险 = 假装评估过
+                      { label: '风险评估', value: '不可评（无持仓）', tone: 'amber' },
+                      { label: '交易日', value: `${state.data.items.length} 笔` },
+                      {
+                        // 敞口算不出来时，改展示真实可算的「本页最大绝对基差」
+                        label: '本页最大基差',
+                        value: formatCurrency(
+                          Math.max(...state.data.items.map((x) => Math.abs(x.basis)), 0),
+                        ),
+                      },
+                    ]
+                  : [
+                      {
+                        label: '总敞口',
+                        value: `${formatCurrency(state.data.summary.totalExposure)} 元`,
+                        tone: 'blue',
+                      },
+                      { label: '高风险', value: `${state.data.summary.highCount} 笔`, tone: 'amber' },
+                      { label: '中风险', value: `${state.data.summary.mediumCount} 笔` },
+                      { label: '低风险', value: `${state.data.summary.lowCount} 笔`, tone: 'green' },
+                    ]
+              }
             />
           ) : null
         }

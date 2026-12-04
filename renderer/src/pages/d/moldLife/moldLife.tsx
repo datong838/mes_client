@@ -165,12 +165,13 @@ export function MoldLifePage({ api }: MoldLifePageProps): React.ReactElement {
           <ProtoStatus
             items={[
               {
-                label: '模具',
+                // 2026-12-05：这里只按首页 20 行统计，写成「模具 N 套」会被误读成全库 6212 套
+                label: '本页模具',
                 value: state.kind === 'ready' ? `${state.records.length} 套` : '读取中',
               },
               { label: '口径', value: '累计模次 / 寿命上限' },
               {
-                label: '寿命到限',
+                label: '本页寿命到限',
                 value: state.kind === 'ready'
                   ? `${state.records.filter((r) => usageRatio(r) >= 1).length} 套`
                   : '—',
@@ -200,7 +201,7 @@ export function MoldLifePage({ api }: MoldLifePageProps): React.ReactElement {
         {state.kind === 'ready' && (
           <ProtoSection
             title="模具寿命台账"
-            meta={`${state.records.length} 套`}
+            meta={`本页 ${state.records.length} 套`}
             lead="使用次数对寿命上限即使用率。寿命到限不等于报废——先看能不能降级用，这要有工程的说法；维修后只给「返修完成」，不等于「可用」。"
           >
             <div className="table-scroll">

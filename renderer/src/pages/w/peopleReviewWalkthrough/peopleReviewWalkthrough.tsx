@@ -671,11 +671,12 @@ export function PeopleReviewWalkthrough(props: PeopleReviewWalkthroughProps): JS
           </span>
           <span>
             <i className="dot" />
-            应发合计 {summary.totalExpected.toFixed(2)}
+            {/* 2026-12-05：区分口径——这里是本轮全部人员的合计，不是单张工资条 */}
+            应发合计（本轮全部） {summary.totalExpected.toFixed(2)}
           </span>
           <span>
             <i className="dot" />
-            实发合计 {summary.totalActual.toFixed(2)}
+            实发合计（本轮全部） {summary.totalActual.toFixed(2)}
           </span>
           <span>
             <i className="dot" />
