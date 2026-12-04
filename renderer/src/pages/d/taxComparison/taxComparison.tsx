@@ -219,9 +219,9 @@ export const TaxComparisonPage: React.FC<TaxComparisonPageProps> = ({ api }) => 
           data ? (
             <ProtoStatus
               items={[
-                { label: '报价明细', value: `${totalLines} 行（${data.summary.orderCount} 单 / ${data.summary.customerCount} 客户）` },
+                { label: '报价明细', value: `${totalLines} 行（${data.summary.orderCount} 单 / ${data.summary.customerCount} 客户）`, tone: 'blue' },
                 { label: '不含税', value: `${withoutTax?.lineCount ?? 0} 行 · 均值 ${nf(withoutTax?.feeAvg ?? null, 3)}` },
-                { label: '含税', value: `${withTax?.lineCount ?? 0} 行 · 均值 ${nf(withTax?.feeAvg ?? null, 3)}` },
+                { label: '含税', value: `${withTax?.lineCount ?? 0} 行 · 均值 ${nf(withTax?.feeAvg ?? null, 3)}`, tone: 'green' },
                 {
                   label: '已设价期',
                   value: `${data.summary.pricePeriodSetRows}/${totalLines}`,

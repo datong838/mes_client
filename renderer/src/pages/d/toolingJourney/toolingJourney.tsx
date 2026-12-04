@@ -251,7 +251,7 @@ export function ToolingJourneyPage(props: ToolingJourneyPageProps): React.ReactE
             items={[
               { label: '记录', value: summary?.records ?? 0 },
               { label: '模具', value: `${summary?.molds ?? 0} 付` },
-              { label: '有原因', value: summary?.withReason ?? 0 },
+              { label: '有原因', value: summary?.withReason ?? 0, tone: 'green' },
               { label: '技术处置', value: summary?.techRecords ?? 0, tone: 'amber' },
               { label: '商务处置', value: summary?.businessRecords ?? 0 },
               { label: '期间', value: summary?.dateRange || '—' },

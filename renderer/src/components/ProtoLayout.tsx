@@ -121,7 +121,11 @@ export function ProtoPage(props: ProtoPageProps): React.ReactElement {
 export interface ProtoStatusItem {
   label: string;
   value: React.ReactNode;
-  tone?: 'plain' | 'amber';
+  /**
+   * 圆点色：视觉稿 styles.css 定义 .dot / .dot.blue / .dot.green / .dot.amber 四种。
+   * plain = 跟随文字色（默认）；blue = --blue；green = --success；amber = #f39a15。
+   */
+  tone?: 'plain' | 'blue' | 'green' | 'amber';
 }
 
 /** 状态行：视觉稿 .status-line（7px 圆点 + 标签 + 数值，横排） */
@@ -130,7 +134,7 @@ export function ProtoStatus({ items }: { items: ProtoStatusItem[] }): React.Reac
     <div className="status-line">
       {items.map((s) => (
         <span key={s.label}>
-          <i className={s.tone === 'amber' ? 'dot amber' : 'dot'} />
+          <i className={s.tone && s.tone !== 'plain' ? `dot ${s.tone}` : 'dot'} />
           {s.label} {s.value}
         </span>
       ))}

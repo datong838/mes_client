@@ -200,7 +200,7 @@ export function ReportColumnsDraft(props: ReportColumnsDraftProps): React.ReactE
           <ProtoStatus
             items={[
               { label: '当前表', value: data?.table ?? activeTab.table },
-              { label: '字段', value: data?.total ?? 0 },
+              { label: '字段', value: data?.total ?? 0, tone: 'green' },
               { label: '有中文含义', value: data ? labeledCount(data.items) : 0 },
               ...(pending > 0 ? [{ label: '字典未覆盖', value: pending, tone: 'amber' as const }] : []),
             ]}

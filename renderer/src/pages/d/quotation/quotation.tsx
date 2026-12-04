@@ -276,7 +276,7 @@ export function QuotationPage(props: QuotationPageProps): React.ReactElement {
               { label: '报价单', value: summary?.orders ?? 0 },
               { label: '明细行', value: summary?.lines ?? 0 },
               { label: '客户', value: summary?.customers ?? 0 },
-              { label: '加工价合计', value: summary?.feeTotal ?? 0 },
+              { label: '加工价合计', value: summary?.feeTotal ?? 0, tone: 'green' },
               { label: '有工艺路线', value: `${summary?.linesWithRoute ?? 0} 行` },
               { label: '有议价备注', value: `${summary?.linesWithRemark ?? 0} 行`, tone: 'amber' },
             ]}

@@ -378,7 +378,7 @@ export function DeliveryRiskDraftPage(props: DeliveryRiskDraftPageProps): JSX.El
               { label: '逾期未发完', value: `${total} 单`, tone: 'amber' },
               { label: '高（≥30 天）', value: byLevel?.high ?? 0, tone: 'amber' },
               { label: '中（7–29 天）', value: byLevel?.medium ?? 0 },
-              { label: '低（<7 天）', value: byLevel?.low ?? 0 },
+              { label: '低（<7 天）', value: byLevel?.low ?? 0, tone: 'green' },
               ...(dirtyDates > 0 ? [{ label: '脏日期剔除', value: `${dirtyDates} 行` }] : []),
             ]}
           />

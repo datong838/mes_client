@@ -402,9 +402,9 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
         status={
           <ProtoStatus
             items={[
-              { label: '领料单', value: `${ledger?.total ?? 0} 张` },
+              { label: '领料单', value: `${ledger?.total ?? 0} 张`, tone: 'blue' },
               { label: '本页明细', value: `${totalLines} 行` },
-              { label: '本页出库', value: `${totalKg.toFixed(2)} kg` },
+              { label: '本页出库', value: `${totalKg.toFixed(2)} kg`, tone: 'green' },
               {
                 label: '本系统草稿',
                 value: `${oursCount} 张`,
