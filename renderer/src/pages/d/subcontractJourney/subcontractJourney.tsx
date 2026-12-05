@@ -441,7 +441,7 @@ export function SubcontractJourneyPage(props: SubcontractJourneyPageProps): Reac
             <th>已收数量</th>
             <th>回厂进度</th>
             <th>状态</th>
-            <th>交期</th>
+            <th>交期（老库无）</th>
             <th>操作</th>
           </tr>
         </thead>

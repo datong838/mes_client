@@ -359,10 +359,10 @@ export const PlanningJourney: React.FC<PlanningJourneyProps> = ({ apiClient, ini
             <th>需求号</th>
             <th>产品</th>
             <th>数量</th>
-            <th>交期</th>
+            <th>交期（按工序无）</th>
             <th>排程状态</th>
             <th>进度</th>
-            <th>负责人</th>
+            <th>负责人（老库无）</th>
             <th>操作</th>
           </tr>
         </thead>

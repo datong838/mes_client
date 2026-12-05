@@ -429,7 +429,7 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
             <tr>
               <th>领料单号</th>
               <th>来源</th>
-              <th>工单号</th>
+              <th>工单号（领料单无）</th>
               <th>领料人</th>
               <th>工序</th>
               <th className="number">明细行</th>

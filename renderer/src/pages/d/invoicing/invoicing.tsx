@@ -429,7 +429,7 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
               <th className="number">金额</th>
               <th className="number">明细行数</th>
               <th className="number">来源单数</th>
-              <th>客户</th>
+              <th>客户（老库无）</th>
               <th>开票日（老库无）</th>
               <th>状态</th>
             </tr>
