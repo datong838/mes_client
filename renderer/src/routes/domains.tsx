@@ -25,6 +25,7 @@ import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
 import { OrderAssistComparePage } from '../pages/d/orderAssistCompare/orderAssistCompare.js';
+import { EngineeringJourneyLive } from '../pages/d/engineeringJourney/engineeringJourneyLive.js';
 import { CorrectionRecoveryPage } from '../pages/d/correctionRecovery/correctionRecovery.js';
 import { SyncReviewPage } from '../pages/u/syncReview/syncReview.js';
 import { ImprovementJourneyPage } from '../pages/n/improvementJourney/improvementJourney.js';
@@ -415,5 +416,11 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/order/assist-compare',
     title: '订单辅助对比',
     render: () => <OrderAssistComparePage client={liveClient} orderId="2025071968" />,
+  },
+  // A 层清账第 2 页：工程旅程（原组件模型与后端不同，Live 包装做映射 + 型材号选择）
+  {
+    path: '/engineering/journey',
+    title: '从客户要求到生产准备',
+    render: () => <EngineeringJourneyLive />,
   },
 ];
