@@ -388,12 +388,12 @@ export function ProductionShortageReview(props: ProductionShortageReviewProps): 
             <th>物料编码</th>
             <th>物料名称</th>
             <th>规格</th>
-            <th>牌号</th>
+            <th>牌号（仅型材行有）</th>
             <th className="number">需求量</th>
             <th className="number">可用量</th>
             <th className="number">缺口</th>
             <th>需求日期</th>
-            <th>关联订单</th>
+            <th>关联订单（需求未绑单）</th>
             <th className="number">需求行数</th>
             <th>状态</th>
             <th>操作</th>

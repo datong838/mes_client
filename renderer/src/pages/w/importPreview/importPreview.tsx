@@ -474,7 +474,7 @@ export function ImportPreviewPage(props: ImportPreviewPageProps): React.ReactEle
                     <th>单位</th>
                     <th>数量</th>
                     <th>状态</th>
-                    <th>说明</th>
+                    <th>说明（无校验结果）</th>
                   </tr>
                 </thead>
                 <tbody>

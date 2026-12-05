@@ -330,7 +330,7 @@ export function SubcontractMaterialsPage(props: SubcontractMaterialsPageProps): 
               <tr>
                 <th>物料编码</th>
                 <th>物料名称</th>
-                <th>规格</th>
+                <th>规格（主数据未录）</th>
                 <th>单位</th>
                 <th>委外数量</th>
                 <th>在外保管</th>
