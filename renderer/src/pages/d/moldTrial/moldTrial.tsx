@@ -226,7 +226,7 @@ export const MoldTrialPage: React.FC<MoldTrialPageProps> = ({ apiClient }) => {
             <th>模具编号</th>
             <th>模具名称</th>
             <th>试模日期</th>
-            <th>机台</th>
+            <th>机台（多数未填）</th>
             <th>操作员</th>
             <th>结果</th>
             <th>备注</th>

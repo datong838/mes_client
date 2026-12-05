@@ -412,11 +412,11 @@ export function PersonnelHistoryPageView(props: PersonnelHistoryPageProps): JSX.
             <th>员工</th>
             <th>工号</th>
             <th>部门</th>
-            <th>岗位</th>
+            <th>岗位（老库无岗位表）</th>
             <th>原部门</th>
             <th>新部门</th>
             <th>调动日期</th>
-            <th>资格代码</th>
+            <th>资格代码（老库无）</th>
             <th>备注</th>
           </tr>
         </thead>

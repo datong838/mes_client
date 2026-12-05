@@ -410,7 +410,7 @@ export function ToolingTaskRoutePage(props: ToolingTaskRouteProps): React.ReactE
             <tr>
               <th>模具编码</th>
               <th>名称</th>
-              <th>库位</th>
+              <th>库位（老库无）</th>
               <th>状态</th>
             </tr>
           </thead>
