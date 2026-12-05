@@ -255,7 +255,9 @@ export const LaborEntryPage: React.FC<LaborEntryPageProps> = ({
         hint={
           <>
             工时按<strong>人 × 工单 × 工序 × 日期</strong>记一条，同键重复提交会合并而不是新增。
-            列表里员工号/日期为空是老库 `produceWorkers` 没存这两列，不是漏填。
+            老库 <code>produceWorkers</code> 的工号（<code>workerCode</code>）459,860 行<strong>全有</strong>，
+            姓名按工号 join <code>pubygxx</code> 取；日期 <strong>457,230 / 459,860</strong> 有值，
+            缺的 2,630 行是当时没填开工时间，显示「—」而不是猜一个日期。
           </>
         }
         tabs={[
@@ -399,7 +401,7 @@ export const LaborEntryPage: React.FC<LaborEntryPageProps> = ({
                 <th>工序</th>
                 <th>日期</th>
                 <th>工时</th>
-                <th>备注</th>
+                <th>备注（老表无）</th>
               </tr>
             </thead>
             <tbody>

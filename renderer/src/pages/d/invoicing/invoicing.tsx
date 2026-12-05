@@ -303,6 +303,13 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
         lead={
           <>
             四项对不上，不许登记。老库开票只给金额与行数，客户与开票日给不出就写「—」，不猜。
+            <br />
+            <strong>客户与开票日为什么空</strong>：开票明细（<code>sailBillDet</code>）只有
+            <code>金额 / 重量 / 源单号 / 行号</code>，没有日期也没有客户；客户只能经
+            「开票明细 → 源发货单（<code>fhdml.fhdh</code>）→ <code>khdm</code>」取，
+            但库里的发货单只导入了 <strong>2024-08 起 20,823 张</strong>，而开票明细覆盖
+            <strong>2016-04 至 2024-06</strong> —— <strong>两段不重叠，0 条能配上</strong>。
+            所以要补这两列，需要先补导 2024-06 之前的发货单或发票头表，不是改代码能解决的。
           </>
         }
       >
@@ -429,8 +436,8 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
               <th className="number">金额</th>
               <th className="number">明细行数</th>
               <th className="number">来源单数</th>
-              <th>客户（老库无）</th>
-              <th>开票日（老库无）</th>
+              <th>客户（源发货单未导入）</th>
+              <th>开票日（源发货单未导入）</th>
               <th>状态</th>
             </tr>
           </thead>

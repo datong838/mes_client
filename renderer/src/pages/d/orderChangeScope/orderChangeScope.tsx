@@ -13,6 +13,7 @@ export interface OrderChangeScopeItem {
   reason: string;
   status: ChangeScopeStatus;
   requestedBy: string;
+  requestedByCode?: string;
   requestedAt: string;
 }
 
@@ -225,12 +226,12 @@ export function OrderChangeScope(props: OrderChangeScopeProps): React.ReactEleme
             <tr>
               <th>订单号</th>
               <th>客户</th>
-              <th>批次（老库无）</th>
+              <th>批次（老库无炉号）</th>
               <th>原交期</th>
               <th>变更后交期</th>
               <th>变更原因</th>
               <th>状态</th>
-              <th>申请人（老库无）</th>
+              <th>申请人</th>
               <th>申请时间</th>
             </tr>
           </thead>
