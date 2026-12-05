@@ -233,6 +233,8 @@ export function InspectionPage(props: InspectionPageProps): React.ReactElement {
 
   const [orderNo, setOrderNo] = useState<string>(props.initialOrderNo ?? '');
   const [materials, setMaterials] = useState<InspectionMaterial[]>([]);
+  // 是否已经查过：首屏没输单号时不能显示「暂无数据」（那是「没问」不是「没有」）
+  const [queried, setQueried] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
   const [notice, setNotice] = useState<string>('');
@@ -253,8 +255,9 @@ export function InspectionPage(props: InspectionPageProps): React.ReactElement {
       try {
         const res = await service.loadPending(target);
         setMaterials(res.materials);
+        setQueried(true);
         if (res.materials.length === 0) {
-          setNotice('该单暂无待检来料资料');
+          setNotice('该单没有待检来料资料（该入库单的物料都已检验，或单据不存在物料行）');
         }
       } catch (e) {
         const err = e as ApiClientError;
@@ -375,7 +378,11 @@ export function InspectionPage(props: InspectionPageProps): React.ReactElement {
             {materials.length === 0 ? (
               <tr>
                 <td colSpan={8} className="tnet-inspection-empty">
-                  {loading ? '加载中…' : '暂无数据'}
+                  {loading
+                    ? '加载中…'
+                    : queried
+                      ? '该单没有待检来料资料'
+                      : '尚未查询：请先输入入库单号（如 2024090001），再点「查询」'}
                 </td>
               </tr>
             ) : (
