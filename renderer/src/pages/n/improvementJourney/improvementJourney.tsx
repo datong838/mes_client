@@ -327,7 +327,7 @@ export function ImprovementJourneyPage(props: ImprovementJourneyPageProps): JSX.
                 <td>{item.owner}</td>
                 <td>{STATUS_LABEL[item.status]}</td>
                 <td>{item.dueDate}</td>
-                <td>{Math.max(0, Math.min(100, item.progress))}%</td>
+                <td>{Number.isFinite(item.progress) ? `${Math.max(0, Math.min(100, item.progress))}%` : '—'}</td>
                 <td>
                   <button type="button" onClick={() => setActiveId(item.id)}>
                     选择跟进

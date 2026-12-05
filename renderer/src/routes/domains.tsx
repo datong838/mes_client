@@ -23,6 +23,14 @@ import { TransportHandoffPage } from '../pages/d/transportHandoff/transportHando
 import { BillTrackingPage } from '../pages/d/billTracking/billTracking.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
+import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
+import { CorrectionRecoveryPage } from '../pages/d/correctionRecovery/correctionRecovery.js';
+import { SyncReviewPage } from '../pages/u/syncReview/syncReview.js';
+import { ImprovementJourneyPage } from '../pages/n/improvementJourney/improvementJourney.js';
+import { EnergySharingPage, createEnergySharingApi } from '../pages/d/energySharing/energySharing.js';
+import { EnergyUsageDraftPage } from '../pages/d/energyUsageDraft/energyUsageDraft.js';
+import { NonconformingDispositionDraftPage } from '../pages/d/nonconformingDispositionDraft/nonconformingDispositionDraft.js';
+import { SharedPage } from '../pages/d/shared/shared.js';
 import { OrderTracePage } from '../pages/trace/orderTrace.js';
 // 2026-12-05 第十七节试点：模具试模记录（已按视觉稿骨架改造后挂载）
 import { MoldTrialPage } from '../pages/d/moldTrial/moldTrial.js';
@@ -357,5 +365,46 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/production/correction-journey',
     title: '生产记录差异跟进',
     render: () => <CorrectionJourneyPage client={liveClient} />,
+  },
+  // ── P3 批次（2026-12-05）：草稿/台账类 8 页，后端共用 CRUD 骨架 ──
+  {
+    path: '/production/correction-recovery',
+    title: '受准更正与临时占用恢复',
+    render: () => <CorrectionRecoveryPage client={liveClient as unknown as Parameters<typeof CorrectionRecoveryPage>[0]['client']} />,
+  },
+  {
+    path: '/terminal/sync-review',
+    title: '同步记录查看',
+    render: () => <SyncReviewPage apiClient={liveClient as unknown as Parameters<typeof SyncReviewPage>[0]['apiClient']} />,
+  },
+  {
+    path: '/operations/improvement-journey',
+    title: '经营风险与改进跟进',
+    render: () => <ImprovementJourneyPage client={liveClient as unknown as Parameters<typeof ImprovementJourneyPage>[0]['client']} />,
+  },
+  {
+    path: '/energy/sharing',
+    title: '能源共享',
+    render: () => <EnergySharingPage api={createEnergySharingApi(liveClient as never)} />,
+  },
+  {
+    path: '/energy/usage-drafts',
+    title: '能源用量草稿',
+    render: () => <EnergyUsageDraftPage httpClient={liveClient as unknown as Parameters<typeof EnergyUsageDraftPage>[0]['httpClient']} />,
+  },
+  {
+    path: '/quality/nc-disposition-drafts',
+    title: '不合格品处置草稿',
+    render: () => <NonconformingDispositionDraftPage http={liveClient as unknown as Parameters<typeof NonconformingDispositionDraftPage>[0]['http']} />,
+  },
+  {
+    path: '/page/shared-tasks',
+    title: '恢复生产任务',
+    render: () => <SharedPage apiClient={liveClient as unknown as Parameters<typeof SharedPage>[0]['apiClient']} />,
+  },
+  {
+    path: '/workbench/session-preview',
+    title: '会话预览',
+    render: () => <SessionPreviewPage client={liveClient as unknown as Parameters<typeof SessionPreviewPage>[0]['client']} />,
   },
 ];
