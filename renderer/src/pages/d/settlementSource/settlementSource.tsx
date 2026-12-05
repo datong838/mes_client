@@ -285,7 +285,7 @@ export function SettlementSourcePageView(props: SettlementSourcePageProps): Reac
                 <th>来源引用</th>
                 <th>金额</th>
                 <th>币种</th>
-                <th>结算时间</th>
+                <th>结算时间（老库无）</th>
                 <th>状态</th>
               </tr>
             </thead>

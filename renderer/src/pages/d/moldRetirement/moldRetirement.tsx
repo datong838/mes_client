@@ -345,7 +345,7 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
                 <th>模具编号</th>
                 <th>模具名称</th>
                 <th>状态</th>
-                <th>退役时间</th>
+                <th>退役时间（无退役流程表）</th>
                 <th>退役原因</th>
                 <th>最近评估</th>
                 <th>评估分数</th>

@@ -278,7 +278,7 @@ export function FinanceTaskRoutePage({ api }: FinanceTaskRoutePageProps): JSX.El
             <th>方向</th>
             <th>往来单位</th>
             <th>金额</th>
-            <th>到期日</th>
+            <th>到期日（老库无）</th>
             <th>状态</th>
             <th>核销单号</th>
             <th>操作</th>

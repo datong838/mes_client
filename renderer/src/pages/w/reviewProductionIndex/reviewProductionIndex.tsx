@@ -390,7 +390,7 @@ export function ReviewProductionIndex(props: ReviewProductionIndexProps): JSX.El
         <table className="review-production-index__table">
           <thead>
             <tr>
-              <th>工单号</th>
+              <th>工单号（完工明细无订单号）</th>
               <th>产品</th>
               <th>产线</th>
               <th>状态</th>

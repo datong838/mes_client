@@ -304,7 +304,7 @@ export function QuantityUnitReviewPage(props: QuantityUnitReviewPageProps): JSX.
                 <th>每箱数量</th>
                 <th>缺失计量项</th>
                 <th>状态</th>
-                <th>审核时间</th>
+                <th>审核时间（审核后才有）</th>
               </tr>
             </thead>
             <tbody>

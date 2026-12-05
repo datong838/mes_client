@@ -246,8 +246,8 @@ export function EmployeeQualificationPage({ client }: EmployeeQualificationPageP
             <th>岗位</th>
             <th>资格名称</th>
             <th>等级</th>
-            <th>颁发日期</th>
-            <th>到期日期</th>
+            <th>颁发日期（老库无）</th>
+            <th>到期日期（老库无）</th>
             <th>状态</th>
           </tr>
         </thead>

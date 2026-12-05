@@ -184,7 +184,7 @@ tabs={[
         title: '评估状态',
         render: (r) => <span className="badge">{EVAL_LABEL[r.status] ?? dash(r.status)}</span>,
       },
-      { key: 'retired', title: '报废日期', render: (r) => (r.retiredAt ? dateOnly(r.retiredAt) : '—') },
+      { key: 'retired', title: '报废日期（无退役流程表）', render: (r) => (r.retiredAt ? dateOnly(r.retiredAt) : '—') },
       {
         key: 're',
         title: '需重评',

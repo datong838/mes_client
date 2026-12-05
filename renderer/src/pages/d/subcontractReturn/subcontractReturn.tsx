@@ -322,7 +322,7 @@ export function SubcontractReturnPage({ http }: SubcontractReturnPageProps): JSX
             <th>回收单号</th>
             <th>发料单号</th>
             <th>回收数量</th>
-            <th>回收日期</th>
+            <th>回收日期（老库无）</th>
             <th>状态</th>
             <th>备注</th>
           </tr>
