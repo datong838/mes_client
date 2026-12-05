@@ -413,7 +413,7 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
                   <th className="number">数量</th>
                   <th className="number">金额</th>
                   <th>状态</th>
-                  <th>退货</th>
+                  <th>退货（老库无此标志）</th>
                   <th>明细</th>
                 </tr>
               </thead>

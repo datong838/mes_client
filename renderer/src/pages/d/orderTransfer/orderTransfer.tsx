@@ -289,7 +289,7 @@ export function OrderTransferPage(props: OrderTransferPageProps): React.ReactEle
                   <th>订单号</th>
                   <th>客户单号</th>
                   <th>客户编码</th>
-                  <th>关联预订单</th>
+                  <th>关联预订单（字段老库未启用）</th>
                   <th>转移状态</th>
                   <th>最后编辑</th>
                 </tr>
