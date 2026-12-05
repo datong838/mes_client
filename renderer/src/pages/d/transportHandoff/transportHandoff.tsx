@@ -128,6 +128,14 @@ export function TransportHandoffPage({ http }: TransportHandoffPageProps): JSX.E
       <header className="page-header">
         <h1>配车与运输交接</h1>
         <p className="subtitle">查看运输交接单、配车信息与运输状态</p>
+        <p className="subtitle" style={{ fontSize: 12, opacity: 0.72, lineHeight: 1.7 }}>
+          一行 = 一趟车（车牌 + 发货日），同一车次送多单会合并显示张数。
+          <br />
+          <strong>司机一列显示「来源缺失」不是漏填</strong>：老库发货单没有司机姓名/电话字段
+          （<code>jsrdm</code> 是接收人代码）。另外老库没有托运单号与回单状态 ——
+          「运单号」填的是该车次<strong>首张发货单号</strong>，状态按发货日期派生
+          （早于今天=已交付、当天=运输中、未来=待交接）。
+        </p>
       </header>
 
       <section className="filters" data-testid="transport-handoff-filters">
@@ -187,7 +195,10 @@ export function TransportHandoffPage({ http }: TransportHandoffPageProps): JSX.E
                 <td>{item.consignmentNo}</td>
                 <td>{item.vehiclePlate}</td>
                 <td>
-                  {item.driverName}（{item.driverPhone}）
+                  {/* 两者都空时不能渲染成「（）」——老库没有司机字段，要明说而不是留个空括号 */}
+                  {item.driverName || item.driverPhone
+                    ? `${item.driverName}${item.driverPhone ? `（${item.driverPhone}）` : ''}`
+                    : '来源缺失'}
                 </td>
                 <td>{item.routeName}</td>
                 <td>{item.departAt}</td>

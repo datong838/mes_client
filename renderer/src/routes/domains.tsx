@@ -19,6 +19,7 @@ import { CostHistoryPage } from '../pages/d/costHistory/costHistory.js';
 import { QualityPolicyMaterialsPage } from '../pages/d/qualityPolicyMaterials/qualityPolicyMaterials.js';
 import { QuickStatsPage } from '../pages/d/quickStats/quickStats.js';
 import { SchedulingConflictPage } from '../pages/d/schedulingConflict/schedulingConflict.js';
+import { TransportHandoffPage } from '../pages/d/transportHandoff/transportHandoff.js';
 import { OrderTracePage } from '../pages/trace/orderTrace.js';
 // 2026-12-05 第十七节试点：模具试模记录（已按视觉稿骨架改造后挂载）
 import { MoldTrialPage } from '../pages/d/moldTrial/moldTrial.js';
@@ -321,5 +322,11 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/planning/scheduling-conflicts',
     title: '排程受阻',
     render: () => <SchedulingConflictPage client={liveClient} />,
+  },
+  // ── P2 批次（2026-12-05）：有主表缺字段，先交付能给的 ──────────
+  {
+    path: '/logistics/transport-handoff',
+    title: '配车与运输交接',
+    render: () => <TransportHandoffPage http={liveClient} />,
   },
 ];
