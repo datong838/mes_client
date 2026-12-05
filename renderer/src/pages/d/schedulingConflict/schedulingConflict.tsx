@@ -33,6 +33,12 @@ export interface SchedulingConflictItem {
 export interface SchedulingConflictListResponse {
   items: SchedulingConflictItem[];
   total: number;
+  /**
+   * 服务端对这个列表的口径说明（2026-12-05 加）。
+   * 尤其当 items 为空时，原因可能是「老库没有计划重量字段」而不是「排程顺畅」——
+   * 不显示出来，用户会把「算不出来」读成「没有问题」。
+   */
+  note?: string;
 }
 
 export interface SchedulingConflictQuery {
@@ -164,7 +170,11 @@ export class SchedulingConflictService {
           '服务端返回数据结构非法',
         );
       }
-      return { items: res.items, total: typeof res.total === 'number' ? res.total : res.items.length };
+      return {
+        items: res.items,
+        total: typeof res.total === 'number' ? res.total : res.items.length,
+        ...(res.note ? { note: res.note } : {}),
+      };
     } catch (err) {
       if (err instanceof SchedulingConflictError) throw err;
       throw new SchedulingConflictError(
@@ -299,6 +309,7 @@ export function SchedulingConflictPage(props: SchedulingConflictPageProps): JSX.
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [serverNote, setServerNote] = useState<string>('');
   const [retryingId, setRetryingId] = useState<string | null>(null);
 
   const load = useCallback(async (): Promise<void> => {
@@ -308,6 +319,7 @@ export function SchedulingConflictPage(props: SchedulingConflictPageProps): JSX.
       const res = await service.list({ status, keyword, page: 1, pageSize: 50 });
       setItems(res.items);
       setTotal(res.total);
+      setServerNote(res.note ?? '');
     } catch (err) {
       const message = err instanceof SchedulingConflictError ? err.message : '加载失败';
       setError(message);
@@ -395,7 +407,14 @@ export function SchedulingConflictPage(props: SchedulingConflictPageProps): JSX.
       {loading ? (
         <div data-testid="loading">加载中…</div>
       ) : items.length === 0 ? (
-        <div data-testid="empty">暂无排程受阻记录</div>
+        <div data-testid="empty">
+          <div>暂无排程受阻记录</div>
+          {serverNote ? (
+            <p className="muted" style={{ marginTop: 8, fontSize: 12, lineHeight: 1.7 }}>
+              {serverNote}
+            </p>
+          ) : null}
+        </div>
       ) : (
         <table className="scheduling-conflict-page__table" data-testid="conflict-table">
           <thead>

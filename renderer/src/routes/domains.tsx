@@ -13,6 +13,12 @@
  */
 import React from 'react';
 import { liveClient } from '../lib/liveClient.js';
+// 2026-12-05 P1 批次接入：这 4 页组件早就写好了，但一直没挂路由（后端路径也 404）。
+// 后端已在 p1-gap.page.ts 补齐接口，这里一次挂上；页面自带 fetch client（props 可选），无需注入。
+import { CostHistoryPage } from '../pages/d/costHistory/costHistory.js';
+import { QualityPolicyMaterialsPage } from '../pages/d/qualityPolicyMaterials/qualityPolicyMaterials.js';
+import { QuickStatsPage } from '../pages/d/quickStats/quickStats.js';
+import { SchedulingConflictPage } from '../pages/d/schedulingConflict/schedulingConflict.js';
 import { OrderTracePage } from '../pages/trace/orderTrace.js';
 // 2026-12-05 第十七节试点：模具试模记录（已按视觉稿骨架改造后挂载）
 import { MoldTrialPage } from '../pages/d/moldTrial/moldTrial.js';
@@ -294,5 +300,26 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
         http={liveClient as unknown as Parameters<typeof AluminiumExposurePage>[0]['http']}
       />
     ),
+  },
+  // ── P1 批次（2026-12-05）：源表齐的 4 页 ──────────────────────
+  {
+    path: '/finance/cost-history',
+    title: '历史期间成本',
+    render: () => <CostHistoryPage apiClient={liveClient} />,
+  },
+  {
+    path: '/quality/policy-materials',
+    title: '质量完整材料编制',
+    render: () => <QualityPolicyMaterialsPage http={liveClient} />,
+  },
+  {
+    path: '/page/quick-stats',
+    title: '统计小助手',
+    render: () => <QuickStatsPage client={liveClient} />,
+  },
+  {
+    path: '/planning/scheduling-conflicts',
+    title: '排程受阻',
+    render: () => <SchedulingConflictPage client={liveClient} />,
   },
 ];
