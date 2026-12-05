@@ -418,8 +418,8 @@ export function SpecEntryPage(props: SpecEntryPageProps): JSX.Element {
             <tr>
               <th>物料编码</th>
               <th>物料名称</th>
-              <th className="number">宽(mm)</th>
-              <th className="number">高(mm)</th>
+              <th className="number">宽(mm)（仅异形材有）</th>
+              <th className="number">高(mm)（仅异形材有）</th>
               <th className="number">长(mm)</th>
               <th className="number">单支重量(kg)</th>
               <th>长度公差</th>

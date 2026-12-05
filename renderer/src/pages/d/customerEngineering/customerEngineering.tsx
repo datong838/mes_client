@@ -418,7 +418,7 @@ export function CustomerEngineeringPage(props: CustomerEngineeringPageProps): Re
                   <th>客户</th>
                   <th>客户产品</th>
                   <th>客户模具编号</th>
-                  <th>模具尺寸</th>
+                  <th>模具尺寸（老库几乎无）</th>
                   <th>材质</th>
                   <th>颜色</th>
                   <th className="number">膜厚</th>
