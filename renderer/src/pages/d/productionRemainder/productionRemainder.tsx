@@ -348,7 +348,7 @@ export function ProductionRemainderPageView(props: ProductionRemainderProps): JS
             <th className="number">剩余数量</th>
             <th>单位</th>
             <th>状态</th>
-            <th>更新时间</th>
+            <th>更新时间（无：派生量）</th>
           </tr>
         </thead>
         <tbody>

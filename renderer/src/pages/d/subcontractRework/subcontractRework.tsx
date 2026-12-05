@@ -388,7 +388,7 @@ export function SubcontractReworkPage(props: SubcontractReworkPageProps): JSX.El
             <th>数量</th>
             <th>返工原因</th>
             <th>状态</th>
-            <th>更新时间</th>
+            <th>更新时间（老库无）</th>
             <th>操作</th>
           </tr>
         </thead>

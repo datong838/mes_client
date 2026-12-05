@@ -26,6 +26,7 @@ const sampleResult: EngineeringTaskRouteListResult = {
       routeName: '标准路线',
       status: '05',
       updatedAt: '',
+      dueDate: '',
     },
   ],
 };

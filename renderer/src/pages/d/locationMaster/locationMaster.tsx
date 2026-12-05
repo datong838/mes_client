@@ -422,7 +422,7 @@ export function LocationMasterPage(props: LocationMasterPageProps): JSX.Element 
               <th>仓库</th>
               <th>库区</th>
               <th>状态</th>
-              <th>更新时间</th>
+              <th>更新时间（老库无）</th>
               <th>操作</th>
             </tr>
           </thead>

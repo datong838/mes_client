@@ -419,7 +419,7 @@ export function ReviewFactoryWalkthrough(props: ReviewFactoryWalkthroughProps): 
               <th>检查项</th>
               <th>负责人</th>
               <th>状态</th>
-              <th>更新时间</th>
+              <th>更新时间（评审后才有）</th>
               <th>操作</th>
             </tr>
           </thead>

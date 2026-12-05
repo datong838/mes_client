@@ -13,6 +13,8 @@ export interface EngineeringTaskRouteItem {
   /** 老库 khddnr.zt 原值（实测值域 02/04/05/06），无字典，不猜业务含义 */
   status: '02' | '04' | '05' | '06';
   updatedAt: string;
+  /** 计划交期（老库 jhsj，19,959/19,959 有值）；「更新时间」老库没有，这一列用它 */
+  dueDate?: string;
 }
 
 export interface EngineeringTaskRouteListResult {
@@ -152,6 +154,7 @@ export function validateListResult(result: unknown): EngineeringTaskRouteListRes
       routeName: item.routeName,
       status: item.status,
       updatedAt: item.updatedAt,
+      dueDate: typeof item.dueDate === 'string' ? item.dueDate : '',
     };
   });
   return { items, total: payload.total };
@@ -240,7 +243,9 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
           <>
             数据口径：19,959 条订单行（<code>khddnr</code>）真实数据；路线缺 <code>gyPath</code>（仅 30%）时按产品代码 +
             模号从工艺路线表（<code>produceRoadMap</code>）重建工序链；状态为老库 <code>zt</code> 原值（02/04/05/06，无字典不猜义）；
-            「mz」为老库数值原值（疑似单重，无字典）；更新时间老库全空，显示为 —。
+            「mz」为老库数值原值（疑似单重，无字典）；
+            <strong>老库没有「更新时间」字段</strong>（lastUpdateDate 0/19,959 有值），所以这一列改看
+            <strong>计划交期 jhsj</strong>（19,959/19,959 有值）——空着不如给一个真有的时间。
           </>
         }
         tabs={[
@@ -326,7 +331,7 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
               <th>mz（原值）</th>
               <th>路线</th>
               <th>状态</th>
-              <th>更新时间</th>
+              <th>计划交期（老库 jhsj）</th>
             </tr>
           </thead>
           <tbody>
@@ -343,7 +348,7 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
                   <td>{item.processMaterial}</td>
                   <td>{item.routeName}</td>
                   <td>{statusLabel(item.status)}</td>
-                  <td>{item.updatedAt || '—'}</td>
+                  <td>{item.dueDate || item.updatedAt || '—'}</td>
                 </tr>
               ))
             )}

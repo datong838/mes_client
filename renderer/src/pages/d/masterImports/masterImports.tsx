@@ -368,7 +368,7 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
               <th>来源表</th>
               <th>行数</th>
               <th>状态</th>
-              <th>更新时间</th>
+              <th>更新时间（老库无）</th>
             </tr>
           </thead>
           <tbody>

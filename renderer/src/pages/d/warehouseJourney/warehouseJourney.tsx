@@ -292,7 +292,7 @@ export function WarehouseJourney({ client, initialQuery }: WarehouseJourneyProps
             <th>待交付</th>
             <th>已交付</th>
             <th>状态</th>
-            <th>更新时间</th>
+            <th>更新时间（老库无）</th>
           </tr>
         </thead>
         <tbody>
