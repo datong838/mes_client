@@ -198,7 +198,7 @@ export function createInspectionService(client: HttpClient): InspectionService {
       if (!v.ok) {
         throw new ApiClientError(v.code ?? 'E_INVALID', v.message ?? '参数非法', 400);
       }
-      const res = await client.post<SubmitResultResponse>('/api/inspection/submitResult', {
+      const res = await client.post<SubmitResultResponse>('/api/tnet/inspection/submitResult', {
         orderNo: payload.orderNo.trim(),
         materialCode: payload.materialCode.trim(),
         batchNo: payload.batchNo.trim(),

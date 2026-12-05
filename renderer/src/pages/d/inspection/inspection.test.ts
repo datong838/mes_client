@@ -95,7 +95,8 @@ describe('createInspectionService', () => {
     const res: SubmitResultResponse = await service.submitResult(makePayload());
     expect(res.success).toBe(true);
     expect(client.post).toHaveBeenCalledWith(
-      '/api/inspection/submitResult',
+      // 2026-12-05：后端 handler 挂在 /api/tnet 下（/api/inspection/* 只到契约层，没有实现）
+      '/api/tnet/inspection/submitResult',
       expect.objectContaining({
         orderNo: 'PO-1001',
         materialCode: 'M-001',
