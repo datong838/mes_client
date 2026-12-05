@@ -389,6 +389,10 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
             <>
               暂收是「我收到了」，不是「我认了」——点数、外观、检验之后才算入库上架。
               金额口径：单头 / 行金额差 &lt;0.04%，可比；状态只标老库原码 <code>01</code>，不猜成「已入库」。
+              <br />
+              <strong>「退货」一列恒为「—」不是缺数据</strong>：老库入库明细（<code>clrkdnr</code>）没有退货标志字段，
+              入库来源（<code>rkly</code>）1 万行里只有 <code>01</code> 一个值，即历史上没有退货入库单；
+              本系统新录入的入库单才有退货标记，录入后会正常显示徽章。
             </>
           }
           aside={
@@ -413,7 +417,7 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
                   <th className="number">数量</th>
                   <th className="number">金额</th>
                   <th>状态</th>
-                  <th>退货（老库无此标志）</th>
+                  <th>退货</th>
                   <th>明细</th>
                 </tr>
               </thead>
