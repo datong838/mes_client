@@ -22,6 +22,7 @@ import { SchedulingConflictPage } from '../pages/d/schedulingConflict/scheduling
 import { TransportHandoffPage } from '../pages/d/transportHandoff/transportHandoff.js';
 import { BillTrackingPage } from '../pages/d/billTracking/billTracking.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
+import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { OrderTracePage } from '../pages/trace/orderTrace.js';
 // 2026-12-05 第十七节试点：模具试模记录（已按视觉稿骨架改造后挂载）
 import { MoldTrialPage } from '../pages/d/moldTrial/moldTrial.js';
@@ -351,5 +352,10 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/quality/inspection-pending',
     title: '本单来料待检资料',
     render: () => <InspectionPage />,
+  },
+  {
+    path: '/production/correction-journey',
+    title: '生产记录差异跟进',
+    render: () => <CorrectionJourneyPage client={liveClient} />,
   },
 ];

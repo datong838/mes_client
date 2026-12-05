@@ -268,6 +268,7 @@ export function CorrectionJourneyPage({ client }: CorrectionJourneyPageProps): J
         </div>
       ) : null}
 
+      <div className="table-scroll">
       <table className="correction-journey-table">
         <thead>
           <tr>
@@ -324,6 +325,7 @@ export function CorrectionJourneyPage({ client }: CorrectionJourneyPageProps): J
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="correction-journey-pager">
         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}>
