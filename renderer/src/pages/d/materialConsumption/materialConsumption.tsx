@@ -457,7 +457,9 @@ export function MaterialConsumptionPage(props: MaterialConsumptionPageProps): JS
             <strong>消耗按实领算，不按 BOM 倒推。</strong> 领了多少就是消耗多少。BOM 是应该用多少，两者的差才是损耗与超耗——倒推会把损耗抹平，永远查不出问题。
           </p>
           <p>
-            <strong>金额受单价口径影响。</strong> 同一物料不同批次单价可能不同，汇总金额要先确认是按加权还是按最新价，否则跨期比较会失真。
+            <strong>金额 = 消耗量 × 该物料最近一次有效采购价</strong>（口径 A，采购明细 <code>cljhcgdnr.cgxj</code>，取制单日期最新的一条）。
+            这是「按现价折算」的口径：物料历史价格变动不会回流到已发生的消耗上，跨期比较要看的是「量」。
+            没有采购价的物料（如周转箱这类不采购的物资）金额显示<strong>「来源缺失」</strong>，不按 0 计。
           </p>
         </ProtoSection>
       </ProtoPage>

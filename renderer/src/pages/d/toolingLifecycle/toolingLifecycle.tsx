@@ -499,7 +499,7 @@ export function ToolingLifecyclePage(props: ToolingLifecyclePageProps): React.Re
     '工装名称',
     '使用次数',
     '设计寿命',
-    '剩余寿命',
+    '剩余寿命（需录设计寿命）',
     '维护次数',
     '受控复用',
     '寿命状态',

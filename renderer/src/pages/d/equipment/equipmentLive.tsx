@@ -290,13 +290,13 @@ export const ToolingLifecycleLivePage: React.FC = () => (
       },
       {
         key: 'remain',
-        title: '剩余寿命',
+        title: '剩余寿命（需录设计寿命）',
         align: 'right',
         render: (r) => (r.remainingLife === null ? '—' : num(r.remainingLife, 0)),
       },
       {
         key: 'rate',
-        title: '寿命使用率',
+        title: '寿命使用率（需录设计寿命）',
         align: 'right',
         render: (r) => (r.lifeRate === null ? '—' : `${num(r.lifeRate * 100, 1)}%`),
       },

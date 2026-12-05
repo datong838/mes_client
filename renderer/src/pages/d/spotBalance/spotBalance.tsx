@@ -261,7 +261,7 @@ export function SpotBalancePage(props: SpotBalancePageProps): React.ReactElement
             <th>物料编码</th>
             <th>币种</th>
             <th className="number">结存(kg)</th>
-            <th className="number">冻结(kg)</th>
+            <th className="number">冻结(kg)（老库无）</th>
             <th className="number">估值(元)</th>
             <th>取价日期</th>
           </tr>

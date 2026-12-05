@@ -355,7 +355,7 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
             <th className="number">账面余额</th>
             <th className="number">未结余额</th>
             <th className="number">汇率</th>
-            <th className="number">调整后余额</th>
+            <th className="number">调整后余额（调整后才有）</th>
             <th>备注</th>
           </tr>
         </thead>

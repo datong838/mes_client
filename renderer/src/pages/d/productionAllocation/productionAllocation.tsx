@@ -465,7 +465,7 @@ export function ProductionAllocationPage(props: ProductionAllocationPageProps): 
                 <th>产品名称</th>
                 <th>排模号</th>
                 <th className="number">需求量(kg)</th>
-                <th className="number">已派(kg)</th>
+                <th className="number">已派(kg)（需求未回写）</th>
                 <th>交期</th>
                 <th className="number">逾期</th>
                 <th className="number">订单行</th>

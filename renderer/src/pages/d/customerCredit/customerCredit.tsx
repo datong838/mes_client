@@ -387,7 +387,7 @@ export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactE
                 <th className="number">账期天数</th>
                 <th className="number">超期停货</th>
                 <th className="number">老库额度</th>
-                <th className="number">已评审额度</th>
+                <th className="number">已评审额度（评审后才有）</th>
                 <th>税号</th>
                 <th>销售员</th>
               </tr>
