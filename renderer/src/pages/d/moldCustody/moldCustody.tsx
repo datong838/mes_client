@@ -123,6 +123,15 @@ export const CATEGORY_LABEL: Record<MoldOutRow['category'], string> = {
 };
 
 /** 在外天数：未回厂的模具从发出日算到今天。 */
+/** 已回厂的在外天数 = 回厂日 − 发出日；缺一头就返回 null（不编）。 */
+export function daysSpent(row: MoldOutRow): number | null {
+  if (!row.sentAt || !row.finishedAt) return null;
+  const from = Date.parse(`${row.sentAt}T00:00:00`);
+  const to = Date.parse(`${row.finishedAt}T00:00:00`);
+  if (Number.isNaN(from) || Number.isNaN(to)) return null;
+  return Math.max(0, Math.round((to - from) / 86400000));
+}
+
 export function daysOut(row: MoldOutRow, today = localToday()): number {
   if (!row.sentAt) return 0;
   const from = new Date(`${row.sentAt}T00:00:00`);
@@ -564,6 +573,8 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
                         <strong>{daysOut(r)} 天（超 90 天）</strong>
                       ) : r.isOpen ? (
                         `${daysOut(r)} 天`
+                      ) : daysSpent(r) !== null ? (
+                        <span className="subtle">{daysSpent(r)} 天（已回）</span>
                       ) : (
                         '—'
                       )}

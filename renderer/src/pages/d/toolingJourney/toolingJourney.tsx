@@ -421,10 +421,10 @@ export function ToolingJourneyPage(props: ToolingJourneyPageProps): React.ReactE
                 <th>登记日期</th>
                 <th>处置类型</th>
                 <th>原因</th>
-                <th className="number">产出重量</th>
-                <th>参数（外径/内径/厚度）</th>
-                <th>设备</th>
-                <th>班组</th>
+                <th className="number">产出重量（94%为0）</th>
+                <th>参数（外径/内径/厚度）（多数无）</th>
+                <th>设备（多数无）</th>
+                <th>班组（91%为空）</th>
               </tr>
             </thead>
             <tbody>
