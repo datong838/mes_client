@@ -377,6 +377,7 @@ export function BillTrackingPage({ httpClient }: BillTrackingPageProps): React.R
         </div>
       ) : null}
 
+      <div className="table-scroll">
       <table className="bill-tracking-table">
         <thead>
           <tr>
@@ -396,11 +397,11 @@ export function BillTrackingPage({ httpClient }: BillTrackingPageProps): React.R
             data.rows.map((row) => (
               <tr key={row.billNo} data-testid={`bill-row-${row.billNo}`}>
                 <td>{row.billNo}</td>
-                <td>{row.drawer}</td>
+                <td>{row.drawer || '来源缺失'}</td>
                 <td>{row.payee}</td>
                 <td>{formatAmount(row.amount, row.currency)}</td>
                 <td>{row.issueDate}</td>
-                <td>{row.dueDate}</td>
+                <td>{row.dueDate || '来源缺失'}</td>
                 <td>{STATUS_LABEL[row.status]}</td>
                 <td>{row.lastFollowUpAt ?? '-'}</td>
                 <td>
@@ -428,6 +429,7 @@ export function BillTrackingPage({ httpClient }: BillTrackingPageProps): React.R
           )}
         </tbody>
       </table>
+      </div>
 
       <footer className="bill-tracking-pager">
         <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>

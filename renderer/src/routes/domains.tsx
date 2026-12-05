@@ -20,6 +20,7 @@ import { QualityPolicyMaterialsPage } from '../pages/d/qualityPolicyMaterials/qu
 import { QuickStatsPage } from '../pages/d/quickStats/quickStats.js';
 import { SchedulingConflictPage } from '../pages/d/schedulingConflict/schedulingConflict.js';
 import { TransportHandoffPage } from '../pages/d/transportHandoff/transportHandoff.js';
+import { BillTrackingPage } from '../pages/d/billTracking/billTracking.js';
 import { OrderTracePage } from '../pages/trace/orderTrace.js';
 // 2026-12-05 第十七节试点：模具试模记录（已按视觉稿骨架改造后挂载）
 import { MoldTrialPage } from '../pages/d/moldTrial/moldTrial.js';
@@ -75,6 +76,17 @@ export interface DomainRoute {
   title: string;
   render: () => React.ReactElement;
 }
+
+/**
+ * 票据页的服务层用的是「相对 API_BASE 的路径」（`http.get('/list')`），
+ * 而 liveClient 只认绝对路径或裸路径。直接注入 liveClient 会把 `/list` 拼成 `/api/tnet/list`，
+ * 后端返回 404 但页面只显示「暂无数据」—— 这里的适配器负责补上前缀。
+ */
+const billTrackingHttp = {
+  get: <T,>(path: string, params?: Record<string, string | number | undefined>) =>
+    liveClient.get<T>(`billTracking${path}`, params),
+  post: <T,>(path: string, body?: unknown) => liveClient.post<T>(`billTracking${path}`, body),
+};
 
 export const DOMAIN_ROUTES: DomainRoute[] = [
   {
@@ -328,5 +340,10 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/logistics/transport-handoff',
     title: '配车与运输交接',
     render: () => <TransportHandoffPage http={liveClient} />,
+  },
+  {
+    path: '/finance/bill-tracking',
+    title: '承兑票据跟进',
+    render: () => <BillTrackingPage httpClient={billTrackingHttp} />,
   },
 ];
