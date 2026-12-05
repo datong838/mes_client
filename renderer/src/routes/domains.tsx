@@ -26,6 +26,7 @@ import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJo
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
 import { OrderAssistComparePage } from '../pages/d/orderAssistCompare/orderAssistCompare.js';
 import { EngineeringJourneyLive } from '../pages/d/engineeringJourney/engineeringJourneyLive.js';
+import { LaborQuotaPage } from '../pages/d/laborQuota/laborQuota.js';
 import { CorrectionRecoveryPage } from '../pages/d/correctionRecovery/correctionRecovery.js';
 import { SyncReviewPage } from '../pages/u/syncReview/syncReview.js';
 import { ImprovementJourneyPage } from '../pages/n/improvementJourney/improvementJourney.js';
@@ -422,5 +423,11 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/engineering/journey',
     title: '从客户要求到生产准备',
     render: () => <EngineeringJourneyLive />,
+  },
+  // A1 决策落地（2026-12-05）：员工定额——统计给建议值兜底，人工可改
+  {
+    path: '/hr/labor-quota',
+    title: '员工定额',
+    render: () => <LaborQuotaPage />,
   },
 ];

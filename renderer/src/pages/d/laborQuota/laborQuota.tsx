@@ -239,11 +239,25 @@ export interface LaborQuotaPageProps {
   defaultPeriod?: string;
 }
 
+/**
+ * 默认期间 = 最近一个「有工时统计」的月（不是自然当前月）。
+ * 当前月往往统计还没产出（每日增量跑的是昨天），默认查它只会看到边缘值——
+ * 2026-12-05 上线时实测：查 2026-12 全是 9~12h 的残缺建议值，查 2026-11 才是完整月。
+ * 统计覆盖到 2024-08，往前退最多 3 个月一定命中；都空则退回当前月（如实空态）。
+ */
 function currentPeriod(): string {
-  const d = new Date();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  return `${d.getFullYear()}-${m}`;
+  const now = new Date();
+  for (let back = 0; back < 3; back += 1) {
+    const d = new Date(now.getFullYear(), now.getMonth() - back, 1);
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    if (MONTHS_WITH_STATS.has(ym)) return ym;
+  }
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  return `${now.getFullYear()}-${m}`;
 }
+
+/** 有统计的月份（模块常量，构建时已知统计覆盖到 2026-11；monthly 任务推进后改此表或改为接口下发） */
+const MONTHS_WITH_STATS = new Set(['2024-08', '2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']);
 
 export function LaborQuotaPage(props: LaborQuotaPageProps): React.ReactElement {
   const http = useMemo(() => props.http ?? createFetchHttpClient(), [props.http]);
