@@ -27,6 +27,11 @@ import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js'
 import { OrderAssistComparePage } from '../pages/d/orderAssistCompare/orderAssistCompare.js';
 import { EngineeringJourneyLive } from '../pages/d/engineeringJourney/engineeringJourneyLive.js';
 import { LaborQuotaPage } from '../pages/d/laborQuota/laborQuota.js';
+import { MeterReadingPage } from '../pages/d/meterReading/meterReading.js';
+import { QualityStandardsPage } from '../pages/d/qualityStandards/qualityStandards.js';
+import { QualityExemptionPage } from '../pages/d/qualityExemption/qualityExemption.js';
+import { InterfaceStatesPage } from '../pages/d/interfaceStates/interfaceStates.js';
+import { OfflineQueuePage } from '../pages/d/offlineQueue/offlineQueue.js';
 import { CorrectionRecoveryPage } from '../pages/d/correctionRecovery/correctionRecovery.js';
 import { SyncReviewPage } from '../pages/u/syncReview/syncReview.js';
 import { ImprovementJourneyPage } from '../pages/n/improvementJourney/improvementJourney.js';
@@ -429,5 +434,31 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/hr/labor-quota',
     title: '员工定额',
     render: () => <LaborQuotaPage />,
+  },
+  // ── C 组（2026-12-05 决策：按产品能力做，台账空=正常）──────────
+  {
+    path: '/energy/meter-readings',
+    title: '抄表记录',
+    render: () => <MeterReadingPage apiClient={liveClient as never} />,
+  },
+  {
+    path: '/quality/standards',
+    title: '来料检验标准',
+    render: () => <QualityStandardsPage />,
+  },
+  {
+    path: '/quality/exemption-scope',
+    title: '免检范围',
+    render: () => <QualityExemptionPage client={liveClient as never} />,
+  },
+  {
+    path: '/terminal/interface-states',
+    title: '终端接口状态',
+    render: () => <InterfaceStatesPage client={liveClient as never} />,
+  },
+  {
+    path: '/terminal/offline-queue',
+    title: '弱网记录队列',
+    render: () => <OfflineQueuePage api={liveClient as never} />,
   },
 ];
