@@ -24,6 +24,7 @@ import { BillTrackingPage } from '../pages/d/billTracking/billTracking.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
+import { OrderAssistComparePage } from '../pages/d/orderAssistCompare/orderAssistCompare.js';
 import { CorrectionRecoveryPage } from '../pages/d/correctionRecovery/correctionRecovery.js';
 import { SyncReviewPage } from '../pages/u/syncReview/syncReview.js';
 import { ImprovementJourneyPage } from '../pages/n/improvementJourney/improvementJourney.js';
@@ -406,5 +407,13 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/workbench/session-preview',
     title: '会话预览',
     render: () => <SessionPreviewPage client={liveClient as unknown as Parameters<typeof SessionPreviewPage>[0]['client']} />,
+  },
+  // ── A 层清账（2026-12-05 十七节审计后的重核）──────────────────
+  // orderAssistCompare：后端是「按 orderId 查询」的正常接口（十七节报 400 是因为没传必填参数），
+  // 页面契约完全对齐，直接挂。默认单号取库里有数据的 2025071968。
+  {
+    path: '/order/assist-compare',
+    title: '订单辅助对比',
+    render: () => <OrderAssistComparePage client={liveClient} orderId="2025071968" />,
   },
 ];
