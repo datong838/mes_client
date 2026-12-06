@@ -1,0 +1,8 @@
+/* 收盘整理：近 5 日比例走势（条形，纯 CSS，不引图表库） */
+.hc-trend{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}
+.hc-trend li{display:grid;grid-template-columns:48px 1fr 46px;align-items:center;gap:8px;font-size:11px;color:#7a8aa3}
+.hc-trend li>span{font-variant-numeric:tabular-nums}
+.hc-bar{height:8px;border-radius:5px;background:#eef2f9;overflow:hidden}
+.hc-bar i{display:block;height:100%;border-radius:5px;background:var(--blue)}
+.hc-bar i.is-low{background:#d08a1a}
+.hc-trend em{font-style:normal;text-align:right;color:#22344f;font-variant-numeric:tabular-nums}

@@ -88,6 +88,37 @@ import InvoicingWorkspace from '../pages/d/invoicingVisual/InvoicingWorkspace.js
 import PeriodCloseWorkspace from '../pages/d/periodCloseVisual/PeriodCloseWorkspace.js';
 import CostingWorkspace from '../pages/d/costingVisual/CostingWorkspace.js';
 import ExpensesWorkspace from '../pages/d/expensesVisual/ExpensesWorkspace.js';
+import OpeningStocktake from '../pages/d/openingBalanceVisual/OpeningStocktake.js';
+import OpeningShipment from '../pages/d/openingBalanceVisual/OpeningShipment.js';
+import OpeningReceivable from '../pages/d/openingBalanceVisual/OpeningReceivable.js';
+import OpeningPayable from '../pages/d/openingBalanceVisual/OpeningPayable.js';
+import WorkOrderSummary from '../pages/d/workOrderSummaryVisual/WorkOrderSummary.js';
+import OperationLog from '../pages/d/operationLogVisual/OperationLog.js';
+import OrderCalendar from '../pages/d/calendarVisual/OrderCalendar.js';
+import ProductionCalendar from '../pages/d/calendarVisual/ProductionCalendar.js';
+import MaterialCalendar from '../pages/d/calendarVisual/MaterialCalendar.js';
+import OrderTransfer from '../pages/d/orderTransferVisual/OrderTransfer.js';
+import StockLedger from '../pages/d/stockLedgerVisual/StockLedger.js';
+import UnstartedDemand from '../pages/d/unstartedDemandVisual/UnstartedDemand.js';
+import TheoreticalStock from '../pages/d/theoreticalStockVisual/TheoreticalStock.js';
+import MaterialVariance from '../pages/d/materialVarianceVisual/MaterialVariance.js';
+import SpotBalance from '../pages/d/spotBalanceVisual/SpotBalance.js';
+import ProductFlowBalance from '../pages/d/productFlowBalanceVisual/ProductFlowBalance.js';
+import MaterialStats from '../pages/d/materialStatsVisual/MaterialStats.js';
+import YieldException from '../pages/d/yieldExceptionVisual/YieldException.js';
+import JobSystem from '../pages/d/jobSystemVisual/JobSystem.js';
+import LaborQuota from '../pages/d/laborQuotaVisual/LaborQuota.js';
+import SalesFeeSettlement from '../pages/d/salesFeeSettlementVisual/SalesFeeSettlement.js';
+import PayableImport from '../pages/d/payableImportVisual/PayableImport.js';
+import AluminiumPrice from '../pages/d/aluminiumPriceVisual/AluminiumPrice.js';
+import FuturesBook from '../pages/d/futuresBookVisual/FuturesBook.js';
+import HedgeClosing from '../pages/d/hedgeClosingVisual/HedgeClosing.js';
+import CustomerReconciliation from '../pages/d/customerReconciliationVisual/CustomerReconciliation.js';
+import AuxMaterial from '../pages/d/auxMaterialVisual/AuxMaterial.js';
+import CorrectionRecoveryWorkspace from '../pages/d/correctionRecoveryVisual/CorrectionRecoveryWorkspace.js';
+import RecoveryExecutionWorkspace from '../pages/d/recoveryVisual/RecoveryExecutionWorkspace.js';
+import RecoveryPlanningWorkspace from '../pages/d/recoveryVisual/RecoveryPlanningWorkspace.js';
+import ProductionPlanIntakeWorkspaceAlias from '../pages/d/productionSourcesVisual/ProductionPlanIntakeWorkspace.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
@@ -772,6 +803,162 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/page/expenses',
     title: '费用、报销与用途控制',
     render: () => <ExpensesWorkspace />,
+  },
+  // ── 九十四节：31 散页（期初/台账/日历/统计/价格/回收等专项页）──
+  {
+    path: '/page/planning-legacy-preview',
+    title: '历史固定布局预览',
+    render: () => <ProductionPlanIntakeWorkspaceAlias planning />,
+  },
+  {
+    path: '/page/opening-stocktake',
+    title: '期初盘点',
+    render: () => <OpeningStocktake />,
+  },
+  {
+    path: '/page/opening-shipment',
+    title: '期初发货',
+    render: () => <OpeningShipment />,
+  },
+  {
+    path: '/page/opening-receivable',
+    title: '期初应收',
+    render: () => <OpeningReceivable />,
+  },
+  {
+    path: '/page/opening-payable',
+    title: '期初应付',
+    render: () => <OpeningPayable />,
+  },
+  {
+    path: '/page/work-order-summary',
+    title: '作业令汇总',
+    render: () => <WorkOrderSummary />,
+  },
+  {
+    path: '/page/operation-log',
+    title: '操作日志',
+    render: () => <OperationLog />,
+  },
+  {
+    path: '/page/order-calendar',
+    title: '订单日历',
+    render: () => <OrderCalendar />,
+  },
+  {
+    path: '/page/production-calendar',
+    title: '生产日历',
+    render: () => <ProductionCalendar />,
+  },
+  {
+    path: '/page/material-calendar',
+    title: '物料日历',
+    render: () => <MaterialCalendar />,
+  },
+  {
+    path: '/page/order-transfer',
+    title: '订单调拨',
+    render: () => <OrderTransfer />,
+  },
+  {
+    path: '/page/stock-ledger',
+    title: '库存账',
+    render: () => <StockLedger />,
+  },
+  {
+    path: '/page/unstarted-demand',
+    title: '未产需求',
+    render: () => <UnstartedDemand />,
+  },
+  {
+    path: '/page/theoretical-stock',
+    title: '理论库存',
+    render: () => <TheoreticalStock />,
+  },
+  {
+    path: '/page/material-variance',
+    title: '材料差异',
+    render: () => <MaterialVariance />,
+  },
+  {
+    path: '/page/spot-balance',
+    title: '现货余额',
+    render: () => <SpotBalance />,
+  },
+  {
+    path: '/page/product-flow-balance',
+    title: '流转平衡',
+    render: () => <ProductFlowBalance />,
+  },
+  {
+    path: '/page/material-stats',
+    title: '材质统计',
+    render: () => <MaterialStats />,
+  },
+  {
+    path: '/page/yield-exception',
+    title: '成品率异常',
+    render: () => <YieldException />,
+  },
+  {
+    path: '/page/job-system',
+    title: '作业体系',
+    render: () => <JobSystem />,
+  },
+  {
+    path: '/page/labor-quota',
+    title: '工时定额',
+    render: () => <LaborQuota />,
+  },
+  {
+    path: '/page/sales-fee-settlement',
+    title: '业务费结算',
+    render: () => <SalesFeeSettlement />,
+  },
+  {
+    path: '/page/payable-import',
+    title: '应付导入',
+    render: () => <PayableImport />,
+  },
+  {
+    path: '/page/aluminium-price',
+    title: '铝价行情',
+    render: () => <AluminiumPrice />,
+  },
+  {
+    path: '/page/futures-book',
+    title: '期货账本',
+    render: () => <FuturesBook />,
+  },
+  {
+    path: '/page/hedge-closing',
+    title: '套保平仓',
+    render: () => <HedgeClosing />,
+  },
+  {
+    path: '/page/customer-reconciliation',
+    title: '客户对账',
+    render: () => <CustomerReconciliation />,
+  },
+  {
+    path: '/page/aux-material',
+    title: '辅料管理',
+    render: () => <AuxMaterial />,
+  },
+  {
+    path: '/page/correction-recovery',
+    title: '审计恢复',
+    render: () => <CorrectionRecoveryWorkspace />,
+  },
+  {
+    path: '/page/recovery-execution',
+    title: '恢复执行',
+    render: () => <RecoveryExecutionWorkspace />,
+  },
+  {
+    path: '/page/recovery-scheduling',
+    title: '恢复排程',
+    render: () => <RecoveryPlanningWorkspace />,
   },
   // ── 八十四节：产品与工程域子工作区（视觉稿 engineering-bundle / engineering-parameters / engineering-change）──
   {

@@ -1,0 +1,79 @@
+/* 调拨订单：只在 .ot 内生效 */
+.ot{padding-bottom:10px}
+.ot-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;padding-bottom:12px}
+.ot-head h1{font-size:25px;line-height:1.35;margin:2px 0 6px;letter-spacing:-.4px;color:var(--ink)}
+.ot-sub{font-size:12.5px;line-height:1.75;color:var(--muted);max-width:780px}
+.ot-sum{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr));gap:8px;min-width:360px}
+.ot-sum>div{border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px}
+.ot-sum span{display:block;font-size:10.5px;color:var(--muted)}
+.ot-sum strong{display:block;font-size:19px;line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums}
+.ot-sum small{display:block;font-size:10px;color:#93a0b8}
+
+.ot-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(290px,1fr);gap:12px;align-items:start}
+.ot-list{min-width:0;display:grid;gap:8px}
+.ot-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ot-chips{display:flex;gap:6px;flex-wrap:wrap}
+.ot-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 9px;border:1px solid #e0e8f4;border-radius:13px;background:#fff;color:#33456b;white-space:nowrap}
+.ot-chip strong{font-size:10.5px;color:#6b80aa;font-weight:500}
+.ot-chip[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff}
+.ot-chip[aria-pressed="true"] strong{color:#dbe5f7}
+.ot-search{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#5b6d88;flex:1;min-width:190px}
+.ot-search input{flex:1;min-width:0;height:30px;padding:2px 9px;border:1px solid #cedcf2;border-radius:7px;font-size:12px;color:#22344f}
+
+.ot-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:#fff}
+.ot-table{table-layout:fixed;width:100%;min-width:720px;font-size:12px}
+.ot-table th{height:auto!important;padding:9px 8px;font-size:11px;font-weight:600;color:#617392;background:#f5f8fd;border-top:0;text-align:left}
+.ot-table td{height:auto!important;padding:7px 8px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;border-top:1px solid var(--line)}
+.ot-table tbody tr{height:auto!important}
+.ot-table tbody tr.is-selected{background:#f3f7ff;box-shadow:inset 3px 0 0 var(--blue)}
+.ot-table .is-num{text-align:right;font-variant-numeric:tabular-nums}
+.ot-key{font-size:12px;color:#294e9a;text-decoration:underline;text-decoration-color:#c9d8f5;text-underline-offset:2px}
+.ot-route{font-size:11.5px;color:#33456b;display:grid;line-height:1.35}
+.ot-route span{overflow:hidden;text-overflow:ellipsis}
+.ot-route em{font-style:normal;color:#5b6d88;overflow:hidden;text-overflow:ellipsis}
+.ot-route em::first-letter{color:#a3aec4}
+.ot-badge{display:inline-flex;font-size:10.5px;padding:2px 7px;border-radius:11px;border:1px solid transparent;white-space:nowrap}
+.ot-badge.is-ok{color:#16835b;background:#effbf5;border-color:#cbeadb}
+.ot-badge.is-run{color:#27489c;background:var(--blue-light);border-color:#c9d8f5}
+.ot-badge.is-draft{color:#8a5410;background:#fdf7ec;border-color:#f0dfb4}
+.ot-badge.is-off{color:#6b7280;background:#f3f5f9;border-color:#e2e8f2}
+
+.ot-detail{border:1px solid var(--line);border-radius:9px;background:#fff;padding:11px;display:grid;gap:9px;align-content:start;min-width:0}
+.ot-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ot-detail-head small{display:block;font-size:10.5px;color:#8b98b3}
+.ot-detail-head strong{display:block;font-size:16px;color:var(--ink);margin-top:2px}
+.ot-facts{display:grid;gap:4px;margin:0;padding:7px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ot-facts>div{display:flex;justify-content:space-between;gap:8px;font-size:11.5px}
+.ot-facts dt{color:#7a8aa3;margin:0;flex-shrink:0}
+.ot-facts dd{margin:0;color:#22344f;text-align:right;overflow-wrap:anywhere}
+.ot-block{display:grid;gap:4px}
+.ot-block-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ot-block-head strong{font-size:12px;color:var(--ink)}
+.ot-block-head small{font-size:10.5px;color:#8b98b3}
+.ot-issues{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ot-issues li{display:flex;gap:5px;align-items:flex-start;font-size:11px;line-height:1.5;color:#8a5410;background:#fdf7ec;border-radius:5px;padding:5px 7px}
+.ot-ok{display:flex;gap:5px;align-items:center;font-size:11px;color:#16835b;background:#effbf5;border-radius:5px;padding:5px 7px}
+.ot-actions{display:flex;gap:6px;flex-wrap:wrap}
+.ot-btn{min-height:31px;padding:5px 11px;font-size:12px}
+.ot-muted{font-size:11px;line-height:1.6;color:#93a0b8}
+.ot-confirm{display:grid;gap:7px;padding:9px 10px;border:1px solid #f0dfb4;border-radius:8px;background:#fffbf0}
+.ot-confirm>p{display:grid;gap:3px}
+.ot-confirm>p strong{font-size:12px;color:#7a4a08}
+.ot-confirm>p small{font-size:11px;line-height:1.6;color:#8a5410}
+.ot-confirm>div{display:flex;gap:6px;justify-content:flex-end}
+.ot-fold{border-top:1px solid var(--line);padding-top:6px}
+.ot-fold>summary{font-size:11.5px;color:#5b6d88;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.ot-fold>summary::-webkit-details-marker{display:none}
+.ot-fold>summary::after{content:'展开 ▾';font-size:10.5px;color:#9aa7bf}
+.ot-fold[open]>summary::after{content:'收起 ▴'}
+.ot-fold ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}
+.ot-fold li{display:grid;gap:1px;font-size:11px;line-height:1.6}
+.ot-fold li strong{color:#33456b}
+.ot-fold li span{color:#5b6d88}
+.ot-toast{position:fixed;z-index:200;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:8px;background:#263951;color:#fff;font-size:12px;box-shadow:0 5px 20px #182a4324;max-width:calc(100vw - 32px)}
+.ot-toast button{color:#cfe0ff;font-size:11.5px;margin-left:4px}
+.ot-toast button:hover{text-decoration:underline}
+
+@media(max-width:1240px){.ot-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.ot-sum{grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;width:100%}.ot-sum strong{font-size:16px}}
+@media(max-width:600px){.ot-head h1{font-size:21px}.ot-search{flex:1 0 100%}}

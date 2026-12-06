@@ -1,0 +1,56 @@
+{
+  "id": "DEMO-RECOVERY5-INDEPENDENT-RELEASE-APPROVAL",
+  "status": "approved",
+  "reviewer": "陆正 · 独立排程审查",
+  "recordedAt": "2026-10-26T03:15:00Z",
+  "source": "具名合成审核原件，独立于原reopen批准；仅本案固定输入及3+2集合",
+  "intent": {
+    "businessDate": "2026-10-26",
+    "reason": "本案恢复5支按固定新候选3支与2支采纳",
+    "payload": {
+      "candidateRevision": {
+        "id": "DEMO-RECOVERY5-CANDIDATE-REV",
+        "expectedVersion": "1"
+      },
+      "simulationId": "DEMO-RECOVERY5-SIMULATION",
+      "inputSnapshotId": "DEMO-RECOVERY5-INPUT-1",
+      "inputDigest": "40ac0ca2525d86a5c7059dc1b99e01e701a0836994733eb97c2cf4cbe63fe02c",
+      "candidateAssignmentIds": [
+        "DEMO-RECOVERY5-CANDIDATE-1",
+        "DEMO-RECOVERY5-CANDIDATE-2"
+      ],
+      "materialReservationPolicyRevisionId": "DEMO-RECOVERY5-RESERVATION-POLICY-R2",
+      "startPolicyRevisionId": "DEMO-RECOVERY5-START-POLICY-R5",
+      "commitmentMode": "confirmed",
+      "cutoverAt": "2026-10-27T00:00:00Z"
+    }
+  },
+  "dependencies": {
+    "snapshotDigest": "40ac0ca2525d86a5c7059dc1b99e01e701a0836994733eb97c2cf4cbe63fe02c",
+    "candidateDigest": "d5ea2afc1d29ee12e30a81f81f29de449b4edfeed7cba9940ee4026b40ac4644",
+    "sourceVersion": "1",
+    "predicatesVersion": "1",
+    "resourceVersion": "1",
+    "capacity": {
+      "id": "DEMO-NEW-REOPEN-CAPACITY-reopen",
+      "expectedVersion": "1",
+      "quantity": "5",
+      "used": "0"
+    },
+    "customer": {
+      "applicationId": "DEMO-RECOVERY5-CUSTOMER-USE",
+      "revision": "3",
+      "scope": "DEMO-RECOVERY5-CUSTOMER-SCOPE",
+      "eligibility": "eligible"
+    },
+    "policies": {
+      "scheduling": "DEMO-RECOVERY5-SCHEDULE-POLICY-R4",
+      "completion": "DEMO-RECOVERY5-COMPLETION-POLICY-R3",
+      "algorithm": "DEMO-RECOVERY5-ALGORITHM-R2",
+      "reservation": "DEMO-RECOVERY5-RESERVATION-POLICY-R2",
+      "start": "DEMO-RECOVERY5-START-POLICY-R5"
+    }
+  },
+  "intentDigest": "f23d1802a244f1454c8f0a7f3c8d1f683da248ff47f3a70ad6033b0c04920f61",
+  "dependencyDigest": "5a92c248d84b17512686ab0ec22cbd67d35e03eb076ac75ca5b34d21d7a32008"
+}

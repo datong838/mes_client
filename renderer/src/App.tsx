@@ -1,5 +1,6 @@
 import React from 'react';
 import { RouterProvider } from './router.js';
+import { TaskJourneyProvider } from './components/visualShared/TaskJourney.js';
 
 export interface AppProps {
   /** Optional initial route override, primarily for tests. */
@@ -14,7 +15,9 @@ export interface AppProps {
 export function App({ initialPath }: AppProps): React.ReactElement {
   return (
     <div className="app-root" data-testid="app-root">
-      <RouterProvider initialPath={initialPath} />
+      <TaskJourneyProvider>
+        <RouterProvider initialPath={initialPath} />
+      </TaskJourneyProvider>
     </div>
   );
 }

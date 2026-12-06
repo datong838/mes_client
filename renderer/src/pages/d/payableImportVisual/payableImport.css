@@ -1,0 +1,6 @@
+/* 应付导入：批次留痕列表 */
+.pi-batch{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.pi-batch li{display:grid;gap:1px;font-size:10.5px;line-height:1.55;padding:5px 7px;border:1px solid #eef2f9;border-radius:6px;background:#fbfcfe}
+.pi-batch b{font-size:11px;color:#33456b;font-variant-numeric:tabular-nums}
+.pi-batch span{color:#7a8aa3}
+.pi-batch em{font-style:normal;color:#5b6d88}
