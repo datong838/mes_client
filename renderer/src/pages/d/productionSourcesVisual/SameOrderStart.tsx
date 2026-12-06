@@ -15,7 +15,7 @@ import {readReleasedProduction} from './productionReleasedHandoffModel';
 import {initialSameOrderStart,sameOrderStartReducer,readSameOrderStart,sameOrderStartFrame} from './sameOrderStartModel';
 import './productionSources.css';
 import './sameOrderStart.css';
-import '../../shared/sectionTabs.css';
+import '../../../components/visualShared/sectionTabs.css';
 const at=x=>x?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(x)):'时点未核齐';
 const scenes=[['normal','当前现场依据完整'],['missing','完整现场来源未齐'],['qualification','实际员工资格失效'],['shift','实际员工不在当班'],['mold','实体模具未到位'],['placement','材料现场到位未知'],['quality','材料生产用途受限'],['customer','客户开工用途受限'],['period','业务期间关闭'],['occupied','资源有其他活跃占用'],['unobserved','当前现场认知未知'],['incompleteHolds','完整占用集合未齐'],['stale','现场观察已过期'],['changed','读取后现场版本变化']];
 export default function SameOrderStart({productionSource,order,releaseLedger}){

@@ -48,6 +48,9 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    // 视觉稿域组件会引用项目根的契约 JSON（system/新MES系统设计/...），
+    // 默认 fs 只允许 root 内——放开到 mrpmes 根（2026-12-06 域级移植需要）。
+    fs: { allow: [resolve(HERE, '../../')] },
     proxy: {
       // 后端默认端口 8080（src/index.ts: arg('--port','8080')）
       '/api': { target: 'http://127.0.0.1:8080', changeOrigin: false },
