@@ -1,0 +1,62 @@
+[
+  {
+    "code": "delivery.approveNotice",
+    "av": "AV458-f74fa9f01e5ab83c85ce",
+    "unit": "UNIT515-494cbcf48679e6a6f2be3caa",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "delivery.postShipment",
+    "av": "AV458-e48ec0ac7bc8c6c8b514",
+    "unit": "UNIT515-4ec0d97ae7276c0045ac520e",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "delivery.closeNoticeScope",
+    "av": "AV458-ecb21e389d77371cd735",
+    "unit": "UNIT515-73ac1f589a99e06cfd9f8bd3",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "delivery.notice.createDraft",
+    "av": "AV458-b8212f30699b1050ef41",
+    "unit": "UNIT515-e1932e03bfa3ff356a1443f4",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "delivery.notice.reviseDraft",
+    "av": "AV458-4e8c9736e093aacb21f6",
+    "unit": "UNIT515-61c009fde19f302468ed3153",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "delivery.reopenClosedNotice",
+    "av": "AV458-cdef9c148b3955fe139a",
+    "unit": "UNIT515-61228876bf54a8f607935fe8",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "delivery.changeApprovedNotice",
+    "av": "AV458-fd72780f9ab67676be6a",
+    "unit": "UNIT515-13440445c4f86e69d48a7c31",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "material.prepareNativeAttributionPlan",
+    "av": "AV433-f88629179e731a558d80",
+    "unit": "UNIT433-f88629179e731a558d800ea2",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "material.applyNativeAttributionPlan",
+    "av": "AV433-62991a213104c306f169",
+    "unit": "UNIT433-62991a213104c306f16968c8",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "delivery.postPieceShipment",
+    "av": "AV436-979194a06eabc2a12598",
+    "unit": "UNIT436-979194a06eabc2a125981246",
+    "nativeResultInstancePointer": "/result"
+  }
+]

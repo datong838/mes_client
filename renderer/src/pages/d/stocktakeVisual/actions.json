@@ -1,0 +1,50 @@
+[
+  {
+    "code": "inventory.count.createDraft",
+    "av": "AV458-dfbd61ad477a2e449cf0",
+    "unit": "UNIT515-a8a0df067b637089fee3cc0e",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "inventory.count.reviseDraft",
+    "av": "AV458-3b436343e58967919b8c",
+    "unit": "UNIT515-851c8f4e697eb1faad587658",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "inventory.openCount",
+    "av": "AV458-3ee84d468b029fd9036c",
+    "unit": "UNIT515-bffd5794281bcdf70fc9cb4d",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "inventory.recordPhysicalCount",
+    "av": "AV458-fdc701f9cb5a72547735",
+    "unit": "UNIT515-766b2462ac8990d38147484b",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "inventory.recordDiscoveredCountLine",
+    "av": "AV458-b8b5cfb3af2870d63ba5",
+    "unit": "UNIT515-4d08913e9cedc1d7444e6235",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "inventory.recordRecount",
+    "av": "AV458-ba5eeb0ebff2976140b9",
+    "unit": "UNIT515-04be675234280be2639c455d",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "inventory.approveCount",
+    "av": "AV458-8308ddf0695576ecf0db",
+    "unit": "UNIT515-ec3f74e9c400494aed1234e5",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "inventory.postCountAdjustment",
+    "av": "AV458-a8d465d002a7d7c24b2b",
+    "unit": "UNIT515-090efdd41b0ab011860b0887",
+    "nativeResultInstancePointer": "/result"
+  }
+]

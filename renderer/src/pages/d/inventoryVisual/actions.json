@@ -1,0 +1,86 @@
+[
+  {
+    "code": "inventory.moveLocation",
+    "av": "AV458-9194194ebae98ba1baf0",
+    "unit": "UNIT515-fd430f97722cf96a7cda0391",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "inventory.reserveDimensions",
+    "av": "AV458-91583c2c874250146380",
+    "unit": "UNIT515-ba3440331e2a6b94c028917c",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "inventory.releaseDimensionReservation",
+    "av": "AV458-05f76247e940df67659f",
+    "unit": "UNIT515-266e562ee317cc859db0edf2",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "inventory.reconcileDimensionAvailability",
+    "av": "AV458-1c512c1b0e0393b86f3a",
+    "unit": "UNIT515-5cb1d7e7fc6019e89badaed4",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "inventory.issueReserved",
+    "av": "AV458-eb749a84f56d52a5b56d",
+    "unit": "UNIT515-a9cb90aa422e4a5043f6dc01",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "inventory.returnMaterial",
+    "av": "AV458-a037b4922c991ea8bb7d",
+    "unit": "UNIT515-8473e839a923d88b570d880f",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "material.transferCustody",
+    "av": "AV458-3d33d1b4c2d3d3d6131f",
+    "unit": "UNIT515-1e4993339dedae7580569444",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "material.reverseCustodyTransfer",
+    "av": "AV458-d5cfdd97d85f52e954ff",
+    "unit": "UNIT515-33ddb5700a858d7d1e68f88e",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "code": "master.location.createDraft",
+    "av": "AV460-1e8f8c1f66e48360c29d",
+    "unit": "UNIT515-8085be3183bab0bb31b2a7e3",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "master.location.publishDraft",
+    "av": "AV460-3ec182ef022afd8cf467",
+    "unit": "UNIT515-e63f739826d5f829373762e9",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "master.location.reviseDraft",
+    "av": "AV460-7e8ae22d0cb951b4fa06",
+    "unit": "UNIT515-2ca1c24a3f59fc8d78e93ae1",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "master.warehouse.createDraft",
+    "av": "AV460-943746a1ff9dec747c94",
+    "unit": "UNIT515-ac1f5c49677198737808eefb",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "master.warehouse.publishDraft",
+    "av": "AV460-72fa2f4b57677f157d22",
+    "unit": "UNIT515-8c7a05d3abbec281a98eaed3",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "master.warehouse.reviseDraft",
+    "av": "AV460-df15ba93b85b6b6227c1",
+    "unit": "UNIT515-9caf2bb739eeb6f001765438",
+    "nativeResultInstancePointer": "/result/businessResult"
+  }
+]

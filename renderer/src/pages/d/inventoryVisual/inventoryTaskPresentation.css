@@ -1,0 +1,73 @@
+.inventory-menu>.inventory-tip>.inventory-task,.inventory-task-options>.inventory-tip>.inventory-task{grid-template-columns:minmax(0,1fr) auto;gap:7px 8px;padding:14px}.inventory-menu .inventory-task>strong{grid-column:1}.inventory-menu .inventory-task>small{grid-column:1;line-height:1.7}.inventory-menu .inventory-task>svg{grid-column:2;grid-row:1/3;align-self:center}.inventory-definition-nav{border-top:1px solid #e5ebf3;margin:20px 0;padding-top:18px}.inventory-definition-nav>summary{cursor:pointer;font-size:13px;font-weight:600;color:#4a6386}.inventory-definition-nav>p{font-size:11px;line-height:1.8;color:#778aae}.inventory-definition-nav .inventory-master-nav{margin-top:16px}.inventory-retained-result{border:1px solid #dbe3f1;background:#f3f6fd;color:#3f506f;border-radius:10px;padding:17px;margin:18px 0;font-size:12px;line-height:1.8}.inventory-retained-result p{margin:7px 0}.inventory-retained-result small{font-size:11px}.inventory-history-row>header{display:grid;gap:7px}.inventory-history-row h3{font-size:16px;line-height:1.6;margin:0;color:#354f71}.inventory-result-row>p.inventory-history-summary{font-size:13px;color:#405d7b;background:#f5f8fc;padding:13px;border-radius:8px;line-height:1.9}.inventory-history-facts{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px 14px;margin:4px 0 10px;line-height:1.8;overflow-wrap:anywhere}.inventory-history-facts dt{font-size:11px;color:#778aae}.inventory-history-facts dd{margin:0;color:#466181}.inventory-history-detail{border-top:1px solid #e5ebf3;padding-top:12px}.inventory-history-detail summary{cursor:pointer;font-size:12px;color:#3c5c86}.inventory-history-detail .inventory-object-list{margin-top:15px}.inventory-summary button{height:100%;overflow-wrap:anywhere}.inventory-summary>.inventory-tip{align-self:stretch}
+@media(max-width:760px){.inventory-history-facts{grid-template-columns:1fr;gap:4px}.inventory-history-facts dd{margin-bottom:8px}}@media(max-width:480px){.inventory-summary{grid-template-columns:1fr}.inventory-summary button{grid-template-columns:1fr auto;align-items:center;gap:12px;padding:15px}.inventory-summary strong{font-size:15px}.inventory-summary span{font-size:11px}}
+
+.inventory-menu>.inventory-tip{width:100%}
+
+/* FI: clarify the existing stock, reservation and custody summary without changing quantities. */
+.inventory-workspace .inventory-summary button{gap:10px;min-height:110px}
+.inventory-workspace .inventory-summary span{font-size:14px;line-height:1.6;color:#405976}
+.inventory-workspace .inventory-summary strong{font-size:20px;line-height:1.5;color:#233f60;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.inventory-workspace .inventory-summary button{grid-template-columns:minmax(0,1fr);min-height:96px;gap:8px}.inventory-workspace .inventory-summary strong{font-size:18px}}
+
+/* FJ: keep native keyboard order and all actions while shortening narrow-screen navigation. */
+.inventory-scroll-hint{display:none}
+.inventory-task-options>.inventory-tip{display:flex;width:100%;margin-bottom:12px}
+.inventory-summary:focus-visible,.inventory-task-options:focus-visible{outline:2px solid #27489c;outline-offset:3px}
+@media(max-width:760px){
+ .inventory-scroll-hint{display:block;font-size:13px;line-height:1.7;color:#405976;margin:8px 0 12px}
+ .inventory-workspace .inventory-summary{display:flex;overflow-x:auto;gap:12px;padding:4px 4px 12px;margin-inline:-4px;scroll-snap-type:x proximity}
+ .inventory-workspace .inventory-summary>.inventory-tip{flex:0 0 85%;scroll-snap-align:start}
+ .inventory-workspace .inventory-summary button{min-height:110px}
+ .inventory-task-options{display:grid;grid-auto-flow:column;grid-auto-columns:210px;overflow-x:auto;gap:10px;padding:4px 4px 12px;scroll-snap-type:x proximity}
+ .inventory-task-options>.inventory-tip{margin:0;scroll-snap-align:start}
+ .inventory-task-options .inventory-task{height:100%;min-height:96px}
+}
+
+/* FL: readable inventory evidence and handoff sheets on narrow screens. */
+@media(max-width:760px){
+ .inventory-workspace .inventory-sheet>header{padding:18px;gap:12px;flex-shrink:0}
+ .inventory-workspace .inventory-sheet>header>div{min-width:0}
+ .inventory-workspace .inventory-sheet header small{font-size:14px;line-height:1.6;color:#526681}
+ .inventory-workspace .inventory-sheet h2{font-size:20px;line-height:1.5;overflow-wrap:anywhere}
+ .inventory-workspace .inventory-icon{width:48px;height:48px;flex:none;display:grid;place-items:center}
+ .inventory-workspace .inventory-sheet-content{min-height:0;padding:18px;font-size:15px;line-height:1.85;overflow-wrap:anywhere}
+ .inventory-workspace .inventory-sheet-content .facts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:8px 0 20px}
+ .inventory-workspace .inventory-sheet-content .facts dt{font-size:14px;line-height:1.7;color:#526681;font-weight:600;margin-top:12px}
+ .inventory-workspace .inventory-sheet-content .facts dd{font-size:16px;line-height:1.8;color:#233f60;margin:0;overflow-wrap:anywhere}
+ .inventory-workspace .inventory-sheet-content .button{min-height:56px;font-size:16px;line-height:1.6;padding:12px;white-space:normal}
+ .inventory-workspace .inventory-route-item{min-height:80px;gap:12px;padding:16px}
+ .inventory-workspace .inventory-route-item>strong{font-size:16px;line-height:1.65}
+ .inventory-workspace .inventory-route-item small{font-size:14px;line-height:1.7;color:#526681}
+ .inventory-workspace .inventory-result-row{padding:16px;font-size:15px;line-height:1.8}
+ .inventory-workspace .inventory-result-row strong{font-size:16px;line-height:1.7}
+ .inventory-workspace .inventory-result-row p{font-size:15px;line-height:1.85;color:#526681}
+ .inventory-workspace .inventory-sheet-content .inventory-object small{font-size:14px;line-height:1.7}
+ .inventory-workspace .inventory-sheet-content .inventory-object strong{font-size:16px;line-height:1.8}
+ .inventory-workspace .inventory-sheet-content :is(.inventory-query,.inline-note){font-size:15px;line-height:1.8}
+}
+
+/* FK: narrow inventory forms retain their existing inputs, guards and effects. */
+@media(max-width:760px){
+ .inventory-workspace .inventory-main h2{font-size:20px;line-height:1.5}
+ .inventory-workspace .inventory-main .inventory-section-head>.link{min-height:48px;font-size:15px;line-height:1.6;padding:10px;border:1px solid #dce4ee;border-radius:8px}
+ .inventory-workspace :is(.inventory-form>label,.inventory-form-row>label){font-size:16px;line-height:1.75;color:#405976;min-width:0}
+ .inventory-workspace .inventory-form :is(input:not([type=checkbox]),select,textarea){min-height:56px;font-size:16px;line-height:1.6;padding:12px;max-width:100%}
+ .inventory-workspace .inventory-form input[type=checkbox]{width:24px;height:24px;flex:none}
+ .inventory-workspace .inventory-form label.inventory-check{font-size:15px;line-height:1.8}
+ .inventory-workspace .inventory-context{font-size:14px;line-height:1.8;color:#526681}
+ .inventory-workspace .inventory-context :is(strong,small){font-size:14px;line-height:1.8;color:#526681}
+ .inventory-workspace .inventory-subhead{flex-wrap:wrap;gap:8px;font-size:16px}
+ .inventory-workspace .inventory-subhead h3{font-size:17px;line-height:1.6}
+ .inventory-workspace .inventory-members label{min-height:68px;box-sizing:border-box;padding:16px}
+ .inventory-workspace .inventory-members strong{font-size:16px;line-height:1.6}
+ .inventory-workspace .inventory-members small{font-size:14px;line-height:1.7;color:#526681}
+ .inventory-workspace .inventory-actions{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+ .inventory-workspace .inventory-actions>.button{min-height:56px;font-size:16px;line-height:1.6;white-space:normal;padding:12px;max-width:100%}
+ .inventory-workspace .inventory-actions>small{font-size:13px;line-height:1.7}
+ .inventory-workspace .inventory-main :is(.inventory-empty,.inventory-error,.inventory-source-incomplete,.inline-note){font-size:15px;line-height:1.8;overflow-wrap:anywhere}
+ .inventory-workspace .inventory-warning{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px}
+ .inventory-workspace .inventory-warning>.link{grid-column:2;margin-left:0;min-height:48px;font-size:15px;line-height:1.6}
+ .inventory-workspace .inventory-footer>.link{min-height:48px;display:flex;align-items:center;font-size:15px;line-height:1.6;white-space:normal;text-align:left}
+ .inventory-workspace .inventory-definition-state header strong{font-size:16px}
+ .inventory-workspace .inventory-definition-state :is(small,header>span){font-size:14px;line-height:1.7}
+}

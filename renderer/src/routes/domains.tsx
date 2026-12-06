@@ -37,6 +37,11 @@ import ProcurementWorkspace from '../pages/d/procurementVisual/ProcurementWorksp
 import PurchaseOrderWorkspace from '../pages/d/purchaseOrderVisual/PurchaseOrderWorkspace.js';
 import SubcontractingWorkspace from '../pages/d/subcontractingVisual/SubcontractingWorkspace.js';
 import MaterialConversionWorkspace from '../pages/d/materialConversionVisual/MaterialConversionWorkspace.js';
+import ReceivingWorkspace from '../pages/d/receivingVisual/ReceivingWorkspace.js';
+import InventoryWorkspace from '../pages/d/inventoryVisual/InventoryWorkspace.js';
+import StocktakeWorkspace from '../pages/d/stocktakeVisual/StocktakeWorkspace.js';
+import ShippingWorkspace from '../pages/d/shippingVisual/ShippingWorkspace.js';
+import TransportDeliveryWorkspace from '../pages/d/transportDeliveryVisual/TransportDeliveryWorkspace.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
@@ -458,6 +463,32 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/page/material-conversion',
     title: '废铝换棒与转换',
     render: () => <MaterialConversionWorkspace />,
+  },
+  // ── 八十七节：物料与仓储域五页签（视觉稿 warehouse / inventory / stocktake / shipping / transport-delivery）──
+  {
+    path: '/page/warehouse',
+    title: '暂收实收与计价',
+    render: () => <ReceivingWorkspace />,
+  },
+  {
+    path: '/page/inventory',
+    title: '库存作业与领退',
+    render: () => <InventoryWorkspace />,
+  },
+  {
+    path: '/page/stocktake',
+    title: '盘点与差额处理',
+    render: () => <StocktakeWorkspace />,
+  },
+  {
+    path: '/page/shipping',
+    title: '发货通知与实际出库',
+    render: () => <ShippingWorkspace />,
+  },
+  {
+    path: '/page/transport-delivery',
+    title: '运输、签收、退回与费用',
+    render: () => <TransportDeliveryWorkspace />,
   },
   // ── 八十四节：产品与工程域子工作区（视觉稿 engineering-bundle / engineering-parameters / engineering-change）──
   {

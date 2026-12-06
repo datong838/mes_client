@@ -1,0 +1,2 @@
+/* 单据冻结提示条：与发货页同一套措辞与颜色，跨页保持一致 */
+.freeze-notice{margin:0 0 12px;font-size:12px;line-height:1.7;color:#8a5410;background:#fdf7ec;border-left:3px solid #ecc78d;border-radius:0 6px 6px 0;padding:9px 11px}

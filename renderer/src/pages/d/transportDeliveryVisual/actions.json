@@ -1,0 +1,122 @@
+[
+  {
+    "code": "return.approve",
+    "av": "AV458-2043a0fe2ee456c72cd5",
+    "unit": "UNIT515-b5dcc052f61eb2024c9ab613",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "return.receiveIsolated",
+    "av": "AV458-a8e541af78d7fcfc1f8e",
+    "unit": "UNIT515-52e4846b8b2f520be29dba63",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "return.dispose",
+    "av": "AV458-c25bfb8b68cd0428abe5",
+    "unit": "UNIT515-9c61bcdde15ec6d5f5378f47",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.consignment.register",
+    "av": "AV458-d4c741d8d22d91bc7951",
+    "unit": "UNIT515-aadb01521ce602ed7ba52b08",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.event.admit",
+    "av": "AV458-1c4d2aa3af1386b20a72",
+    "unit": "UNIT515-b0a668427d1a5cfd0d9246f7",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.freight.applyExpense",
+    "av": "AV458-84841bde28b23329cb36",
+    "unit": "UNIT515-f2372c595d83af4549f38afe",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.route.publish",
+    "av": "AV458-7335641ea5cc4089a4b4",
+    "unit": "UNIT515-47cc70b82dfa47b08f95b07b",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.freight.approve",
+    "av": "AV458-880e1e6c111a073619df",
+    "unit": "UNIT515-185c793f31c6d7cdf36e9dcf",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "expense.createDraft",
+    "av": "AV458-45b93c130cc04359c4a5",
+    "unit": "UNIT515-9ef303e192128c97cb412a1e",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.freight.createDraft",
+    "av": "AV458-ded1406767bb611db6cf",
+    "unit": "UNIT515-6cd92977ec5c7ec05afa15ac",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.event.revokeAdmission",
+    "av": "AV458-e826af2430c659ee07d2",
+    "unit": "UNIT515-36280560de47ef74928d90be",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "expense.reviseDraft",
+    "av": "AV458-a660bb7897927978849d",
+    "unit": "UNIT515-c9167725e8a863e20dcb14e0",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.freight.reviseDraft",
+    "av": "AV458-c86113992f9fc9b0f804",
+    "unit": "UNIT515-2d044473277632f06b6ea341",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "expense.approvePost",
+    "av": "AV458-46f1f2f1f7b4f77fef23",
+    "unit": "UNIT515-ef6bbfb0bb02ec67f14af999",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.route.createDraft",
+    "av": "AV458-5537f11fbabea86aa0a6",
+    "unit": "UNIT515-7ceaf92f220601e9eb0ed0bc",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.route.reviseDraft",
+    "av": "AV458-066a2e64d01d183aa169",
+    "unit": "UNIT515-7ee70891f66dabf74bd3267e",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.event.record",
+    "av": "AV458-1722193fbf1dde4fb740",
+    "unit": "UNIT515-4551281843021ad68fec8edd",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.trip.cancelUnstarted",
+    "av": "AV458-f43dd94bf710086e3de0",
+    "unit": "UNIT515-9c79aff05cb34957359f7452",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.trip.close",
+    "av": "AV458-d90c264ea9ae8410e144",
+    "unit": "UNIT515-2bd6698442fcc301194ccdad",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "code": "transport.freight.reverseExpense",
+    "av": "AV458-155a3daea888a694f510",
+    "unit": "UNIT515-ccb572287be7ecbabd48e2f6",
+    "nativeResultInstancePointer": "/result/businessResult"
+  }
+]
