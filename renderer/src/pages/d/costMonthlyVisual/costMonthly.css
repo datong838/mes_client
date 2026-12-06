@@ -1,0 +1,8 @@
+/* 成本月度汇总：只在 rp 骨架上补三处，不另立一套 */
+.cm-per{font-style:normal;font-size:11px;font-weight:500;color:var(--muted);margin-left:2px}
+.cm-f{display:block;font-size:10px;color:var(--muted);line-height:1.5;margin-top:1px}
+.cm-total td{font-weight:700;border-top:2px solid var(--line);background:#f8fafd}
+@media(max-width:600px){.cm-f{font-size:9.5px}}
+/* 环比方向：涨红跌绿（成本涨不利、跌有利，方向仍按国内习惯上色） */
+.cm-up{color:#a74c3d}
+.cm-down{color:#16835b}

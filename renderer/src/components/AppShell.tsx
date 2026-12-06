@@ -151,8 +151,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/production/correction-recovery', short: '恢复', label: '审计恢复与安全诊断', group: '治理' },
 
   // ── 汇总与商业 ──
-  { path: '/stock/material-consumption', short: '消耗', label: '物料消耗统计', group: '汇总与商业' },
-  { path: '/finance/cost-history', short: '月成本', label: '成本月度汇总', group: '汇总与商业' },
+  { path: '/page/material-consumption', short: '消耗', label: '物料消耗统计', group: '汇总与商业' },
+  { path: '/page/cost-history', short: '月成本', label: '成本月度汇总', group: '汇总与商业' },
   { path: '/page/quick-stats', short: '小助手', label: '统计小助手', group: '汇总与商业' },
   { path: '/page/controlled-output', short: '报表', label: '报表与经营', group: '汇总与商业' },
   { path: '/page/customer-service', short: '服务', label: '企业服务与模型额度', group: '汇总与商业' },

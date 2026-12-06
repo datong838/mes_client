@@ -72,6 +72,10 @@ import ManagementOverviewWorkspace from '../pages/d/managementOverviewVisual/Man
 import ImprovementCasesWorkspace from '../pages/d/improvementCasesVisual/ImprovementCasesWorkspace.js';
 import PriceRiskPlanWorkspace from '../pages/d/priceRiskPlanVisual/PriceRiskPlanWorkspace.js';
 import ControlledOutputWorkspace from '../pages/d/controlledOutputVisual/ControlledOutputWorkspace.js';
+import CustomerServiceWorkspace from '../pages/d/customerServiceVisual/CustomerServiceWorkspace.js';
+import QuickStats from '../pages/d/quickStatsVisual/QuickStats.js';
+import MaterialConsumption from '../pages/d/materialConsumptionVisual/MaterialConsumption.js';
+import CostMonthly from '../pages/d/costMonthlyVisual/CostMonthly.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
@@ -673,6 +677,27 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/page/controlled-output',
     title: '模板与受控输出',
     render: () => <ControlledOutputWorkspace />,
+  },
+  // ── 九十二节：汇总组收尾（视觉稿 customer-service）──
+  {
+    path: '/page/customer-service',
+    title: '企业服务与模型额度',
+    render: () => <CustomerServiceWorkspace />,
+  },
+  {
+    path: '/page/quick-stats',
+    title: '统计小助手',
+    render: () => <QuickStats />,
+  },
+  {
+    path: '/page/material-consumption',
+    title: '物料消耗统计',
+    render: () => <MaterialConsumption />,
+  },
+  {
+    path: '/page/cost-history',
+    title: '成本月度汇总',
+    render: () => <CostMonthly />,
   },
   // ── 八十四节：产品与工程域子工作区（视觉稿 engineering-bundle / engineering-parameters / engineering-change）──
   {
