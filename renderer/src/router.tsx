@@ -2,6 +2,7 @@ import React from 'react';
 import { AppShell } from './components/AppShell.js';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary.js';
 import { SystemOverview } from './components/SystemOverview.js';
+import { RoleHome } from './pages/d/roleHome/roleHome.js';
 import { GENERATED_ROUTES } from './routes/generated.js';
 import { DOMAIN_ROUTES } from './routes/domains.js';
 import { GENERATED_CLIENT_ROUTES } from './routes/generatedClient.js';
@@ -107,28 +108,7 @@ export function normalizePath(raw: string | undefined | null): string {
 }
 
 function WorkbenchRoute(): React.ReactElement {
-  return (
-    <section id="workbench" className="workbench" data-testid="workbench">
-      <header className="page-heading">
-        <div className="title-row">
-          <h1>我的工作</h1>
-        </div>
-        <p className="subtle">旭德智造 MES · 制造协同工作空间：先看数据，再进业务模块。</p>
-      </header>
-      <main className="workbench__body" data-testid="workbench-body">
-        <SystemOverview />
-        <p className="workbench__placeholder">从左侧选择业务模块，或点上方的数据卡直达对应页面。</p>
-        <ul className="workbench__links" data-testid="workbench-links">
-          {WORKBENCH_LINKS.map((l) => (
-            <li key={l.path}>
-              <a href={`#${l.path}`}>{l.label}</a>
-              <span className="workbench__note"> — {l.note}</span>
-            </li>
-          ))}
-        </ul>
-      </main>
-    </section>
-  );
+  return <RoleHome />;
 }
 
 function NotFoundRoute({ path }: { path: string }): React.ReactElement {

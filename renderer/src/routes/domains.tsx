@@ -21,6 +21,7 @@ import { QuickStatsPage } from '../pages/d/quickStats/quickStats.js';
 import { SchedulingConflictPage } from '../pages/d/schedulingConflict/schedulingConflict.js';
 import { TransportHandoffPage } from '../pages/d/transportHandoff/transportHandoff.js';
 import { BillTrackingPage } from '../pages/d/billTracking/billTracking.js';
+import { YieldExceptionPage } from '../pages/d/yieldException/yieldException.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
@@ -104,6 +105,13 @@ const billTrackingHttp = {
   get: <T,>(path: string, params?: Record<string, string | number | undefined>) =>
     liveClient.get<T>(`billTracking${path}`, params),
   post: <T,>(path: string, body?: unknown) => liveClient.post<T>(`billTracking${path}`, body),
+};
+
+/** 成品率页（A2 决策）组件打绝对路径 `/api/tnet/yield-exception/...`，liveClient 只认相对 tnet 路径——剥前缀适配。 */
+const yieldExceptionHttp = {
+  get: <T,>(path: string, params?: Record<string, string | number | undefined>) =>
+    liveClient.get<T>(path.replace('/api/tnet/', ''), params),
+  post: <T,>(path: string, body?: unknown) => liveClient.post<T>(path.replace('/api/tnet/', ''), body),
 };
 
 export const DOMAIN_ROUTES: DomainRoute[] = [
@@ -363,6 +371,11 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/finance/bill-tracking',
     title: '承兑票据跟进',
     render: () => <BillTrackingPage httpClient={billTrackingHttp} />,
+  },
+  {
+    path: '/production/yield-exception',
+    title: '异常成品率',
+    render: () => <YieldExceptionPage httpClient={yieldExceptionHttp} />,
   },
   {
     path: '/quality/inspection-pending',

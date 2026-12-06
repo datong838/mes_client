@@ -26,8 +26,11 @@ function jsToTs(): Plugin {
     enforce: 'pre',
     resolveId(source, importer) {
       if (!importer || !source.startsWith('.')) return null;
-      if (!/\.(js|jsx)$/.test(source)) return null;
-      const base = resolve(dirname(importer.split('?')[0]), source);
+      // 坑（2026-12-06）：HMR 重导入带 ?t= 查询串（roleProfiles.js?t=179…），
+      // 正则 $ 锚匹配不到 → 映射失效 404。先剥查询串再判定。
+      const clean = source.split('?')[0];
+      if (!/\.(js|jsx)$/.test(clean)) return null;
+      const base = resolve(dirname(importer.split('?')[0]), clean);
       const candidates = [
         base.replace(/\.jsx?$/, '.tsx'),
         base.replace(/\.jsx?$/, '.ts'),
