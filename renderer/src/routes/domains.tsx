@@ -50,6 +50,19 @@ import InspectionRoot from '../pages/d/inspectionVisual/InspectionRoot.js';
 import QualityWorkspace from '../pages/d/qualityFull/QualityWorkspace.js';
 import QualityScopeWorkspace from '../pages/d/qualityScopeVisual/QualityScopeWorkspace.js';
 import QualityCaseWorkspace from '../pages/d/qualityCaseVisual/QualityCaseWorkspace.js';
+import EquipmentCareWorkspace from '../pages/d/equipmentCareVisual/EquipmentCareWorkspace.js';
+import EquipmentMaintenanceWorkspace from '../pages/d/equipmentMaintenanceVisual/EquipmentMaintenanceWorkspace.js';
+import EquipmentQualificationWorkspace from '../pages/d/equipmentQualificationVisual/EquipmentQualificationWorkspace.js';
+import EnergyMeteringWorkspace from '../pages/d/energyMeteringVisual/EnergyMeteringWorkspace.js';
+import EnergyAllocationWorkspace from '../pages/d/energyAllocationVisual/EnergyAllocationWorkspace.js';
+import ToolingWorkspace from '../pages/d/toolingVisual/ToolingWorkspace.js';
+import ToolingCustodyWorkspace from '../pages/d/toolingCustodyVisual/ToolingCustodyWorkspace.js';
+import ToolingLifecycleWorkspace from '../pages/d/toolingLifecycleVisual/ToolingLifecycleWorkspace.js';
+import PeopleQualificationsWorkspace from '../pages/d/peopleVisual/PeopleQualificationsWorkspace.js';
+import PayrollCalculationWorkspace from '../pages/d/payrollCalculationVisual/PayrollCalculationWorkspace.js';
+import PayrollSettlementWorkspace from '../pages/d/payrollSettlementVisual/PayrollSettlementWorkspace.js';
+import DocumentReviewWorkspace from '../pages/d/documentReviewVisual/DocumentReviewWorkspace.js';
+import KnowledgeWikiWorkspace from '../pages/d/knowledgeWikiVisual/KnowledgeWikiWorkspace.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
@@ -539,6 +552,72 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/page/quality-case',
     title: '客诉与整改验证',
     render: () => <QualityCaseWorkspace />,
+  },
+  // ── 九十节：资源与支撑域（设备 5 页签 / 模具 3 页签 / 人事 3 页签 / 文件知识 2 页签）──
+  {
+    path: '/page/equipment',
+    title: '设备定义、能力与投用',
+    render: () => <EquipmentCareWorkspace />,
+  },
+  {
+    path: '/page/equipment-maintenance',
+    title: '报障、维修与备件',
+    render: () => <EquipmentMaintenanceWorkspace />,
+  },
+  {
+    path: '/page/equipment-qualification',
+    title: '独立复验与有限恢复',
+    render: () => <EquipmentQualificationWorkspace />,
+  },
+  {
+    path: '/page/energy-metering',
+    title: '表计与读数',
+    render: () => <EnergyMeteringWorkspace />,
+  },
+  {
+    path: '/page/energy-allocation',
+    title: '能源分摊与估值',
+    render: () => <EnergyAllocationWorkspace />,
+  },
+  {
+    path: '/page/tooling',
+    title: '模具定义与技术验收',
+    render: () => <ToolingWorkspace />,
+  },
+  {
+    path: '/page/tooling-custody',
+    title: '借还、位置与实际交接',
+    render: () => <ToolingCustodyWorkspace />,
+  },
+  {
+    path: '/page/tooling-lifecycle',
+    title: '使用、维修与受控复用',
+    render: () => <ToolingLifecycleWorkspace />,
+  },
+  {
+    path: '/page/people',
+    title: '任职与资格',
+    render: () => <PeopleQualificationsWorkspace />,
+  },
+  {
+    path: '/page/payroll-calculation',
+    title: '工资与提成草算',
+    render: () => <PayrollCalculationWorkspace />,
+  },
+  {
+    path: '/page/payroll-settlement',
+    title: '工资发布与清偿',
+    render: () => <PayrollSettlementWorkspace />,
+  },
+  {
+    path: '/page/document-review',
+    title: '文件与审阅',
+    render: () => <DocumentReviewWorkspace />,
+  },
+  {
+    path: '/page/knowledge-wiki',
+    title: '岗位知识库',
+    render: () => <KnowledgeWikiWorkspace />,
   },
   // ── 八十四节：产品与工程域子工作区（视觉稿 engineering-bundle / engineering-parameters / engineering-change）──
   {

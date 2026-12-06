@@ -1,0 +1,171 @@
+.wikiui-workspace{color:#18354a;font-size:14px;line-height:1.65;min-width:0}.wikiui-heading{display:flex;justify-content:space-between;gap:24px;margin-bottom:24px}.wikiui-heading h1{font-size:28px;margin:4px 0 8px}.wikiui-heading p{margin:0;color:#627589}.wikiui-eyebrow{font-size:12px;letter-spacing:.12em;color:#27489c!important}.wikiui-badge{font-size:12px;padding:6px 10px;color:#27489c;background:#edf1fa;border:1px solid #d0d9ec;border-radius:8px;height:fit-content;white-space:nowrap}.wikiui-route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:20px 0}.wikiui-route button{display:flex;align-items:flex-start;gap:9px;width:100%;height:100%;text-align:left;background:#fff;border:1px solid #d5ddee;border-radius:10px;padding:12px;color:inherit;font-size:14px;cursor:pointer}.wikiui-route button b{color:#27489c}.wikiui-route small{display:block;color:#687e90;font-size:12px;line-height:1.5;margin-top:6px}.wikiui-route i{margin-left:auto}.wikiui-toolbar{display:flex;gap:18px;align-items:end;padding:16px;background:#edf3f6;border-radius:12px}.wikiui-toolbar p{max-width:400px;font-size:12px;color:#627589}.wikiui-field{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:0;margin:8px 0 16px}.wikiui-field input,.wikiui-field select,.wikiui-field textarea{font:inherit;font-size:14px;background:#fff;border:1px solid #bdced8;border-radius:7px;padding:9px;color:#18354a;min-width:0;max-width:100%}.wikiui-field textarea{min-height:78px}.wikiui-tabs{display:flex;gap:9px;margin:20px 0}.wikiui-tabs button{padding:10px 18px;background:#fff;border:1px solid #d1daec;border-radius:8px;font:inherit;color:inherit;cursor:pointer}.wikiui-tabs .wikiui-active{background:#27489c;color:#fff;border-color:#27489c}.wikiui-columns{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start}.wikiui-section{padding:22px;margin:0 0 20px}.wikiui-section h2,.wikiui-guide h2,.wikiui-detail h2{font-size:19px;margin:0 0 14px}.wikiui-section-head{display:flex;gap:14px;justify-content:space-between;align-items:start}.wikiui-guide{padding:22px;position:sticky;top:20px}.wikiui-guide ol{padding-left:20px}.wikiui-guide li{margin-bottom:15px}.wikiui-guide p{font-size:13px}.wikiui-workspace table{border-collapse:collapse;width:100%;font-size:13px;margin:16px 0}.wikiui-workspace th,.wikiui-workspace td{padding:11px 9px;text-align:left;border-bottom:1px solid #dce5ea;vertical-align:top;overflow-wrap:anywhere}.wikiui-workspace th{background:#f3f6fd;color:#617b8a;font-size:12px}.wikiui-workspace td small{display:block;font-size:12px;color:#667f8d;margin-top:5px}.wikiui-equation{background:#f0f4fb;border-left:3px solid #27489c;padding:16px;display:flex;flex-direction:column;gap:6px}.wikiui-budget{display:grid;grid-template-columns:1fr 1fr;gap:14px}.wikiui-budget>div{border:1px solid #d6deef;background:#f5f7fd;padding:16px;border-radius:10px;display:flex;flex-direction:column;gap:6px}.wikiui-budget span{font-size:12px}.wikiui-budget strong{font-size:21px;color:#27489c}.wikiui-form{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.wikiui-check{display:flex;gap:10px;align-items:start;margin:16px 0;font-size:13px}.wikiui-check input{margin-top:6px}.wikiui-actions,.wikiui-history{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.wikiui-ready{color:#27489c}.wikiui-warning{color:#966128}.wikiui-alert{padding:16px;border:1px solid #dcc78a;background:#fffae9;border-radius:9px}.wikiui-detail{padding:24px;outline:0;margin-top:20px}.wikiui-detail pre{font-size:12px;background:#eef3f7;padding:16px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:450px;overflow:auto}.wikiui-hint{position:relative;display:inline-flex;max-width:100%}.wikiui-route>.wikiui-hint{display:block}.wikiui-tooltip{position:absolute;z-index:35;bottom:calc(100% + 8px);left:0;min-width:210px;max-width:min(330px,75vw);background:#1c3f8f;color:white;padding:10px 12px;border-radius:8px;box-shadow:0 5px 18px #14384d26;font-size:12px;line-height:1.6;white-space:normal;font-weight:400}.wikiui-workspace button:focus-visible,.wikiui-workspace input:focus-visible,.wikiui-workspace select:focus-visible,.wikiui-workspace textarea:focus-visible{outline:3px solid #8496b8;outline-offset:3px}.wikiui-workspace button:disabled{opacity:.55;cursor:not-allowed}.wikiui-result h2:focus,.wikiui-detail:focus{outline:2px solid #899bbc;outline-offset:5px}@media(max-width:1150px){.wikiui-columns{grid-template-columns:1fr}.wikiui-guide{position:static}.wikiui-route{grid-template-columns:repeat(2,minmax(0,1fr))}.wikiui-toolbar{flex-wrap:wrap}.wikiui-heading{flex-direction:column}}@media(max-width:650px){.wikiui-form,.wikiui-budget,.wikiui-route{grid-template-columns:1fr}.wikiui-tabs{flex-wrap:wrap}.wikiui-section{padding:14px}.wikiui-workspace table{display:block;overflow:auto}}
+.wikiui-workspace .button{font-size:13px;line-height:1.5}.wikiui-workspace .facts dt{font-size:12px}.wikiui-workspace .facts dd{font-size:13px;overflow-wrap:anywhere}
+
+.wikiui-track{display:flex;gap:12px;align-items:center;padding:18px;background:#f0f3fb;border:1px solid #cdd7eb;border-radius:10px}.wikiui-track>div{display:flex;flex-direction:column;flex:1;gap:7px}.wikiui-track small{font-size:12px;color:#61749a}.wikiui-approval{padding:14px;border-left:3px solid #27489c;background:#f0f4fb}.wikiui-task-list{margin-top:20px}.wikiui-task-list>div{padding:16px 0;border-top:1px solid #dce5ea;display:flex;justify-content:space-between;gap:16px}.wikiui-task-list p{margin:5px 0;color:#617c8d;font-size:13px}.wikiui-task-list small{font-size:12px;overflow-wrap:anywhere}.wikiui-task-list .wikiui-actions{flex-wrap:nowrap;align-self:center}.wikiui-workspace pre{font-size:12px;background:#eef3f7;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:450px;overflow:auto}.wikiui-workspace .inline-note{font-size:13px}@media(max-width:800px){.wikiui-track{flex-direction:column;align-items:stretch}.wikiui-task-list>div{flex-direction:column}.wikiui-task-list .wikiui-actions{align-self:flex-start;flex-wrap:wrap}}
+
+/* Keep the workspace grid items within the available client width. Tables scroll locally. */
+.wikiui-columns>main,.wikiui-columns>aside{min-width:0;max-width:100%}.wikiui-section,.wikiui-guide{min-width:0;box-sizing:border-box;overflow-wrap:anywhere}.wikiui-workspace table{max-width:100%}.wikiui-section-head{flex-wrap:wrap}
+
+/* Align the active knowledge task with the selected product navigation. */
+.wikiui-tabs .wikiui-active{background:#eef2ff;border-color:#8293ee;color:#354dc7;font-weight:600}
+.wikiui-tabs button:focus-visible{outline:3px solid #8ea3f4;outline-offset:2px}
+@media(max-width:650px){.wikiui-section:has(>table tbody input[type="checkbox"])>.wikiui-section-head>h2::after{content:"左右滑动查看候选及采纳 →";display:block;margin-top:6px;font-size:12px;font-weight:400;color:#52647c}}
+@media(max-width:650px){.wikiui-section>table:has(tbody input[type="checkbox"]) th:nth-child(3),.wikiui-section>table:has(tbody input[type="checkbox"]) td:nth-child(3){position:sticky;left:0;z-index:1;background:#fff;min-width:145px;max-width:160px;white-space:normal;overflow-wrap:anywhere;box-shadow:2px 0 5px #1c2f5012}.wikiui-section>table:has(tbody input[type="checkbox"]) th:nth-child(3){z-index:2;background:#f3f6fd}}
+.wikiui-section>table:has(tbody input[type="checkbox"]) tbody td:last-child>label:has(>input[type="checkbox"]){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;box-sizing:border-box}.wikiui-section>table:has(tbody input[type="checkbox"]) tbody td:last-child>label:has(>input[type="checkbox"])>input[type="checkbox"]{width:18px;height:18px;margin:0}
+
+/* Read the granted revision's applicability beside its article body. */
+/* The extraction review shows existing candidate content before the existing adoption action. */
+.wikiui-extraction .wikiui-extraction-heading{min-width:0}
+.wikiui-extraction .wikiui-extraction-heading>small{display:block;color:#445678;font-size:13px;font-weight:700;margin-bottom:.35rem}
+.wikiui-extraction .wikiui-extraction-heading h2{margin-bottom:.55rem}
+.wikiui-extraction .wikiui-extract-state{display:inline-block;padding:.3rem .65rem;background:#eef3f7;color:#3d4e6e;border:1px solid #dce4f1;border-radius:999px;font-size:13px;line-height:1.7}
+.wikiui-extraction .wikiui-extracted-content{margin-top:.7rem;border-top:1px solid #dfe6f3;padding-top:.5rem}
+.wikiui-extraction .wikiui-extracted-content>summary{cursor:pointer;color:#35445f;font-weight:600;font-size:14px;line-height:1.8;padding:.3rem 0}
+.wikiui-extraction .wikiui-extracted-content>p{white-space:pre-wrap;line-height:1.85;background:#f5f7fd;border-left:3px solid #8598ba;padding:.7rem .8rem;margin:.6rem 0;overflow-wrap:anywhere}
+@media(max-width:650px){.wikiui-extraction .wikiui-section-head{flex-wrap:wrap}.wikiui-extraction .wikiui-extracted-content>summary{min-height:44px;box-sizing:border-box;padding:.6rem 0}.wikiui-extraction .wikiui-extracted-content>p{padding:.6rem;font-size:14px;line-height:1.85}}
+
+.wikiui-workspace .wikiui-reading-basis{padding:16px 18px;margin:14px 0 18px;border:1px solid #dbe3f1;border-radius:10px;background:#f5f7fd}
+.wikiui-workspace .wikiui-reading-basis dl{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:14px 20px;margin:0}
+.wikiui-workspace .wikiui-reading-basis dl>div{min-width:0}.wikiui-workspace .wikiui-reading-basis dt{font-size:12px;color:#617b8a;margin-bottom:5px}.wikiui-workspace .wikiui-reading-basis dd{margin:0;font-size:14px;color:#274c60;overflow-wrap:anywhere}
+.wikiui-workspace .wikiui-reading-basis .wikiui-reading-window{grid-column:1/-1;border-top:1px solid #dce6ec;padding-top:12px}.wikiui-workspace .wikiui-reading-window dd{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px;font-variant-numeric:tabular-nums}.wikiui-workspace .wikiui-reading-window dd>span{font-size:12px;color:#617b8a}
+@media(max-width:650px){.wikiui-workspace .wikiui-reading-basis dl{grid-template-columns:minmax(0,1fr)}.wikiui-workspace .wikiui-reading-window dd{flex-direction:column;gap:2px}}
+.kwik-ai{margin:12px 0;padding:4px 16px 12px;border:1px solid var(--blue-line);border-radius:12px;background:var(--blue-soft);color:var(--ink)}.kwik-ai summary{font-weight:700;color:var(--blue);min-height:44px;display:flex;align-items:center;cursor:pointer}.kwik-ai ol{display:grid;gap:8px;margin:12px 0;padding-left:22px}.kwik-ai-sample{margin:12px 0;padding:0 12px 10px;background:#fff;border:1px solid var(--blue-line);border-radius:8px}.kwik-ai-sample dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.kwik-ai-sample dl>div{min-width:0;padding:10px;background:var(--blue-soft);border-radius:6px}.kwik-ai-choice [role=group]{display:flex;flex-wrap:wrap;gap:8px}.kwik-ai-choice button{min-height:44px;padding:8px 12px;border:1px solid var(--blue-line);background:#fff;color:var(--blue)}.kwik-ai-choice button[aria-pressed=true]{background:var(--blue);color:#fff}@media(max-width:360px){.kwik-ai{padding:4px 12px 12px}.kwik-ai-sample dl{grid-template-columns:1fr}}
+.kwik-ai{padding:0;background:linear-gradient(135deg,#f6f8ff,#f8fcff);border-color:#cddaf4;color:#263d62;overflow:hidden}.kwik-ai>summary{display:flex;gap:12px;padding:16px;list-style:none;color:#263d62}.kwik-ai>summary::-webkit-details-marker{display:none}.kwik-ai-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#27489c;color:#fff;font-size:19px;flex:none}.kwik-ai-title{display:grid;gap:3px;flex:1;min-width:0}.kwik-ai-title strong{font-size:14px}.kwik-ai-title small{font-size:11px;font-weight:400;color:#647c9c}.kwik-ai-badge{font-size:10px;color:#5269a5;background:#e8edff;border-radius:999px;padding:5px 8px;white-space:nowrap}.kwik-ai-body{padding:0 16px 16px}.kwik-ai-context{display:grid;gap:6px;margin:0;padding:14px;border:1px solid #e1e8f5;border-radius:10px;background:#fff;line-height:1.6}.kwik-ai-context strong{font-size:11px;color:#6b80aa}.kwik-ai-context span{font-size:13px}.kwik-ai-body ol{font-size:12px;line-height:1.6;color:#526b8c}.kwik-ai-foot{font-size:11px;color:#647c9c}.kwik-ai-sample{border-color:#e1e8f5}@media(max-width:480px){.kwik-ai>summary{padding:14px}.kwik-ai-body{padding:0 14px 14px}}
+.kwik-ai-handoff{margin:12px 0;padding:14px;border:1px solid #d7e3f5;border-radius:10px;background:#fff;color:#344e70}.kwik-ai-handoff strong{font-size:13px;color:#37578c}.kwik-ai-handoff p{margin:8px 0;font-size:12px;line-height:1.6}.kwik-ai-handoff small{font-size:11px;color:#647c9c}
+
+/* 阅读正文和窄屏工作区 */
+.wikiui-workspace .wikiui-reading-body{max-width:72ch;margin:18px 0;padding:20px;border:1px solid #e0e8ed;border-radius:10px;background:#fff;line-height:1.9;overflow-wrap:anywhere}
+@media(max-width:650px){
+ .wikiui-workspace .wikiui-heading{gap:10px;margin-bottom:16px}
+ .wikiui-workspace .wikiui-heading h1{font-size:23px;line-height:1.3}
+ .wikiui-workspace .wikiui-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:16px 0;padding:2px 2px 8px;scrollbar-width:thin}
+ .wikiui-workspace .wikiui-tabs button{flex:0 0 auto;min-height:44px;padding:9px 13px;white-space:nowrap}
+ .wikiui-workspace .wikiui-section-head{flex-wrap:wrap;align-items:center;gap:8px}
+ .wikiui-workspace .wikiui-section-head h2{margin-bottom:0}
+ .wikiui-workspace .wikiui-reading-basis{padding:14px;margin:12px 0}
+ .wikiui-workspace .wikiui-reading-body{padding:16px;margin:14px 0;font-size:15px;line-height:1.85}
+ .wikiui-workspace .wikiui-field select,.wikiui-workspace .wikiui-field input{min-height:44px}
+}
+
+.wikiui-reader-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0;color:#617b8a;font-size:13px}.wikiui-reader-tools span{margin-right:auto}.wikiui-reader-tools button{min-height:40px;padding:8px 12px;border:1px solid #bdced8;border-radius:7px;background:#fff;color:#1c3f8f;font:inherit;cursor:pointer}.wikiui-reader-tools button[aria-pressed=true]{background:#ecf1f9;border-color:#8294b7}.wikiui-workspace .wikiui-reading-body-large{font-size:19px;line-height:2}@media(max-width:650px){.wikiui-reader-tools span{flex-basis:100%}.wikiui-reader-tools button{min-height:44px}.wikiui-workspace .wikiui-reading-body-large{font-size:19px}}
+
+.wikiui-return-article{min-height:44px;margin:0 0 16px;padding:9px 14px;border:1px solid #bdced8;border-radius:7px;background:#fff;color:#1c3f8f;font:inherit;cursor:pointer}@media(max-width:650px){.wikiui-return-article{width:100%}}
+
+/* 岗位知识文章 */
+.wiki-review{background:#fff;border:1px solid #dce5ef;border-radius:14px;padding:22px;color:#243650;margin:16px 0}.wiki-review-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.wiki-review-head small,.wiki-review aside small{color:#647b93}.wiki-review-head h2{margin:6px 0;font-size:21px}.wiki-review-head p{margin:5px 0 16px;color:#64788f}.wiki-review-head>span{background:#edf4ff;color:#285f9c;border-radius:20px;padding:6px 10px;font-size:13px}.wiki-review-grid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px}.wiki-review-scroll,.wiki-review aside{border:1px solid #e0e8f1;border-radius:9px;overflow:hidden}.wiki-review table{width:100%;border-collapse:collapse;text-align:left}.wiki-review th,.wiki-review td{padding:14px 12px;border-bottom:1px solid #edf1f6;white-space:nowrap}.wiki-review th{background:#f7f9fc;color:#64788f;font-size:13px}.wiki-review td button{border:0;background:transparent;color:#245d9d;font-weight:600;cursor:pointer;min-height:44px;padding:8px 0}.wiki-review aside{background:#fafcff;padding:16px;display:flex;flex-direction:column;gap:9px}.wiki-review aside strong{font-size:16px}.wiki-review aside p{color:#627991;font-size:13px;line-height:1.5;margin:0}.wiki-review aside button{background:#2e65ae;border:0;border-radius:8px;color:#fff;min-height:44px;padding:10px 12px;cursor:pointer;font-weight:600}.wiki-review button:disabled{opacity:.5}.wiki-review-note{font-size:13px;color:#627991;margin:14px 0 0}@media(max-width:760px){.wiki-review{padding:16px}.wiki-review-head{flex-wrap:wrap}.wiki-review-grid{grid-template-columns:1fr}.wiki-review-scroll{overflow-x:auto}.wiki-review table{min-width:620px}}
+/* 响应式收敛：1024 / 768 / 480 三档，页面级不横向溢出 */
+@media(max-width:1024px){.wikiui-form,.wikiui-budget{grid-template-columns:1fr}.wikiui-route{grid-template-columns:repeat(2,minmax(0,1fr))}.wikiui-workspace table{max-width:100%}.wikiui-toolbar{gap:10px}}
+@media(max-width:768px){.wikiui-workspace{padding-left:12px;padding-right:12px}.wikiui-form,.wikiui-budget,.wikiui-route{grid-template-columns:1fr}.wikiui-tabs{flex-wrap:wrap}.wikiui-workspace table{display:block;max-width:100%;overflow-x:auto;white-space:normal}.wikiui-workspace td,.wikiui-workspace th{white-space:normal;min-width:0;overflow-wrap:anywhere}.wikiui-task-list>div{flex-direction:column}.wikiui-task-list .wikiui-actions{align-self:flex-start}}
+@media(max-width:480px){.wikiui-section{padding:12px}.wikiui-form,.wikiui-budget,.wikiui-route{grid-template-columns:1fr}.wikiui-task-list .wikiui-actions .button{width:100%;max-width:100%}.wikiui-workspace{padding-left:10px;padding-right:10px}.wiki-review-scroll{overflow-x:auto}}
+
+/* UI 化：状态行 / 面板 / 筛选 / 表格 / 状态徽标 / 操作条 */
+.ui-state{margin:6px 0 0;padding:8px 12px;border-left:3px solid var(--blue);background:var(--blue-soft);color:var(--ink);font-size:12px;line-height:1.6}
+.ui-panel{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:0}
+.ui-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ui-panel-head h2{margin:0;font-size:15px}
+.ui-panel-head span{color:var(--muted);font-size:12px}
+.ui-filter{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:10px;padding:11px;border:1px solid var(--blue-line);border-radius:8px;background:var(--canvas)}
+.ui-filter label{display:grid;gap:5px;min-width:140px;color:var(--muted);font-size:11px;font-weight:650}
+.ui-filter input,.ui-filter select{width:100%;box-sizing:border-box;min-height:33px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+.ui-filter>button{min-height:33px;padding:7px 14px;border:1px solid var(--blue-line);border-radius:7px;background:#fff;color:var(--blue-dark);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.ui-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.ui-table{width:100%;border-collapse:collapse;font-size:12px}
+.ui-table th{padding:9px 11px;background:var(--canvas);color:var(--muted);font-size:11px;font-weight:700;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+.ui-table td{padding:10px 11px;border-bottom:1px solid var(--line);color:var(--ink);line-height:1.5;vertical-align:middle}
+.ui-table tbody tr:last-child td{border-bottom:0}
+.ui-table tbody tr:hover{background:var(--blue-soft)}
+.ui-table td strong{color:var(--blue-dark)}
+.ui-link{padding:0;border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;text-decoration:none}
+.ui-badge{display:inline-flex;padding:3px 9px;border:1px solid var(--blue-line);border-radius:999px;background:var(--blue-light);color:var(--blue-dark);font-size:11px;font-weight:650;white-space:nowrap}
+.ui-badge[data-tone=success]{border-color:var(--blue);background:var(--canvas);color:var(--blue)}
+.ui-badge[data-tone=warning]{border-color:var(--warning);background:var(--blue-soft);color:var(--ink)}
+.ui-badge[data-tone=danger]{border-color:var(--danger);background:var(--blue-soft);color:var(--danger)}
+.ui-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ui-actions button{min-height:36px;padding:8px 13px;border:1px solid var(--blue-line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.ui-actions button.ui-primary{border-color:var(--blue);background:var(--blue);color:#fff}
+.ui-hint{margin:10px 0 0;padding:8px 11px;border-left:3px solid var(--warning);background:var(--blue-soft);color:var(--ink);font-size:12px;line-height:1.6}
+@media(max-width:1024px){.ui-panel{padding:13px}}
+@media(max-width:768px){.ui-table thead{display:none}.ui-table,.ui-table tbody,.ui-table tr,.ui-table td{display:block;width:100%;box-sizing:border-box}.ui-table tr{padding:8px 11px;border-bottom:1px solid var(--line)}.ui-table tr:last-child{border-bottom:0}.ui-table td{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border:0;text-align:right}.ui-table td::before{content:attr(data-label);flex:none;color:var(--muted);font-size:11px;text-align:left}.ui-table-wrap{overflow-x:visible}}
+@media(max-width:480px){.ui-filter label{min-width:0;flex:1 1 100%}.ui-filter>button{width:100%}.ui-actions button{flex:1 1 45%}.ui-panel{padding:12px}}
+
+/* ===== 知识库目录（KB-D/R/C 库表 · 单库文章 · 文章阅读 三级视图）===== */
+.kb-dir{min-width:0}
+.kb-dir .kb-back{min-height:40px;margin:0 0 14px;padding:8px 14px;border:1px solid var(--blue-line);border-radius:8px;background:#fff;color:var(--blue-dark);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.kb-dir .kb-back:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.kb-dir .kb-dir-sub{display:block;color:var(--muted);font-size:12px;line-height:1.6;margin:4px 0 0}
+.kb-dir-count{margin:12px 0 16px;font-size:13px;color:var(--ink)}
+.kb-group{margin:18px 0}
+.kb-group>h3{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:15px;color:var(--blue-dark)}
+.kb-group>h3 small{color:var(--muted);font-size:12px;font-weight:400}
+/* 六类色点（term/sop/policy/faq/case/training） */
+.kb-cats{display:inline-flex;gap:8px;flex-wrap:wrap}
+.kb-cat{display:inline-flex;align-items:center;gap:4px}
+.kb-cat i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.kb-cat small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kb-cat-term i{background:var(--blue)}
+.kb-cat-sop i{background:#8f6bd6}
+.kb-cat-policy i{background:#52658a}
+.kb-cat-faq i{background:#c99327}
+.kb-cat-case i{background:#c96b74}
+.kb-cat-training i{background:#5b86c3}
+.kb-cat-badge{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:11px;font-weight:650;color:var(--ink)}
+.kb-cat-badge i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.kb-cat-badge-term i{background:var(--blue)}
+.kb-cat-badge-sop i{background:#8f6bd6}
+.kb-cat-badge-policy i{background:#52658a}
+.kb-cat-badge-faq i{background:#c99327}
+.kb-cat-badge-case i{background:#c96b74}
+.kb-cat-badge-training i{background:#5b86c3}
+/* 状态徽章沿用 ui-badge token 色 */
+.kb-status-success{border-color:var(--blue);background:var(--canvas);color:var(--blue)}
+.kb-status-warning{border-color:var(--warning);background:var(--blue-soft);color:var(--ink)}
+.kb-status-danger{border-color:var(--danger);background:var(--blue-soft);color:var(--danger)}
+/* 单库视图 */
+.kb-lib-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 12px}
+.kb-lib-head h2{margin:0;font-size:18px}
+.kb-lib-head small{color:var(--muted);font-size:12px}
+.kb-lib-mounts{margin:0 0 12px;font-size:12px;color:var(--muted)}
+.kb-lib-foot,.kb-article-foot{margin:14px 0 0;padding:9px 12px;border-left:3px solid var(--warning);background:var(--blue-soft);color:var(--ink);font-size:12px;line-height:1.6}
+/* 文章阅读视图 */
+.kb-article-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.kb-article-head h2{margin:0;font-size:19px;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.kb-article-head small{color:var(--muted);font-size:12px}
+.kb-article-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 18px;margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--canvas)}
+.kb-article-fields dt{font-size:11px;color:var(--muted);margin-bottom:4px}
+.kb-article-fields dd{margin:0;font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+.kb-article-points h3{margin:0 0 10px;font-size:14px;color:var(--blue-dark)}
+.kb-article-points ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.kb-article-points li{font-size:13px;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}
+.kb-muted{color:var(--muted)}
+/* 窄屏：表格转卡片（复用 ui-table 768px 卡片模式，补充目录自身收窄） */
+@media(max-width:768px){
+ .kb-dir .kb-lib-head{gap:8px}
+ .kb-article-fields{grid-template-columns:1fr 1fr}
+ .kb-cats{gap:7px}
+}
+@media(max-width:480px){
+ .kb-article-fields{grid-template-columns:1fr;padding:12px}
+ .kb-article-head h2{font-size:17px}
+}
+
+.kb-directory-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .75rem;
+  padding: 0;
+}
+.kb-directory-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .85rem;
+  border: 1px solid var(--blue-line);
+  border-radius: .65rem;
+}
+.kb-directory-list li small {
+  display: block;
+  margin-top: .3rem;
+}
