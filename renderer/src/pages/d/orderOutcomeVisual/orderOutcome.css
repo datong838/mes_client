@@ -1,0 +1,6 @@
+.order-outcome .oj-order button { border: 0; padding: 0; margin-top: 6px; background: transparent; color:#385dc2; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+.order-outcome .oj-order button:focus-visible { outline: 3px solid #9ab3f2; outline-offset: 3px; }
+
+/* 批次明细表主体样式随 ../orderJourney/orderBatchBranch.css（BatchBranchBlock）加载；本域收口页面级断点。 */
+.qj-page-head h1{font-size:24px}
+@media(max-width:480px){.qj-page-head h1{font-size:20px}}

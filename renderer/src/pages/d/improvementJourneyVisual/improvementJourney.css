@@ -1,0 +1,4 @@
+.improvement-related{display:grid;gap:8px;min-width:min(100%,340px)}.improvement-related details{border:1px solid #dce5f2;border-radius:8px;background:#fff}.improvement-related summary{padding:10px 12px;color:#385e9f;font-weight:600;cursor:pointer}.improvement-related details div{display:grid;gap:8px;padding:4px 12px 12px}
+@media(max-width:1024px){.improvement-related{min-width:0}}
+@media(max-width:768px){.improvement-related summary{padding:10px 12px}}
+@media(max-width:480px){.improvement-related details div{padding:4px 10px 10px}}

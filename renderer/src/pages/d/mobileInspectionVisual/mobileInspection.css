@@ -1,0 +1,15 @@
+.mobile-inspection-record{margin:16px 0;padding:14px;border:1px solid #d8e5f2;border-radius:10px;background:#f8fbff}.mobile-inspection-record summary{font-weight:600;color:#245b93;cursor:pointer}.mobile-inspection-record dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}.mobile-inspection-record dt{font-size:13px;color:#64748b}.mobile-inspection-record dd{margin:4px 0 0;font-weight:600}.mobile-inspection-record p{font-size:13px;color:#64748b}
+
+.mobile-inspection-empty{text-align:center;padding:24px 16px}.mobile-inspection-empty p{color:#64748b;margin:8px 0 14px}.mobile-inspection-empty button{min-height:44px;padding:10px 16px;border:1px solid #9bb9d9;border-radius:8px;background:#fff;color:#245b93;font:inherit;cursor:pointer}.mobile-inspection-empty button:focus-visible{outline:3px solid #8db6ed;outline-offset:2px}
+
+.mobile-inspection-measure-check{margin-top:12px;padding:12px;border:1px solid #dce5f1;border-radius:8px;background:#f3f7fb}.mobile-inspection-measure-check p,.mobile-inspection-measure-check small{color:#60748c;line-height:1.6}.mobile-inspection-measure-check button{display:block;min-height:44px;margin-top:10px;padding:9px 14px;border:1px solid #9bb9d9;border-radius:8px;background:#fff;color:#245b93;font:inherit;cursor:pointer}.mobile-inspection-measure-check button:focus-visible{outline:3px solid #8db6ed;outline-offset:2px}
+
+.mobile-inspection-switch{display:flex;align-items:center;gap:12px;margin:16px 0;color:#52667a}.mobile-inspection-switch button{min-height:48px;padding:8px 16px;border:1px solid #a7bdcb;border-radius:8px;background:#fff;color:#315c73;cursor:pointer}.mobile-inspection-switch button:disabled{color:#788baf;background:#f3f5f7;cursor:not-allowed}.mobile-inspection-switch button:focus-visible{outline:3px solid #8db6ed;outline-offset:2px}
+
+.mobile-inspection-measure-preview{margin:12px 0;padding:12px;border:1px solid #d8e5ec;border-radius:9px;background:#f7fafc}.mobile-inspection-measure-preview dl{display:grid;gap:8px}.mobile-inspection-measure-preview dl div{display:grid;gap:3px}.mobile-inspection-measure-preview dt,.mobile-inspection-measure-preview small{color:#60748a}.mobile-inspection-measure-preview dd{margin:0;overflow-wrap:anywhere}
+
+.mobile-inspection-measure-status{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:999px;background:#e7f0fb;color:#315f91;font-size:12px;font-weight:500;vertical-align:middle}
+/* 检验任务列表：平实小字与窄屏密度，用 aria-label 限定本页，避免影响共享卡片样式 */
+.mobile-task-list[aria-label="检验任务"] .mobile-task-card{gap:8px}
+.mobile-task-list[aria-label="检验任务"] .mobile-task-document{font-size:12.5px;line-height:1.45;letter-spacing:0;overflow-wrap:anywhere;text-wrap:pretty}
+@media(max-width:600px){.mobile-task-list[aria-label="检验任务"] .mobile-task-card{gap:7px;padding:13px}.mobile-task-list[aria-label="检验任务"] .mobile-task-document{font-size:12px;line-height:1.4}}

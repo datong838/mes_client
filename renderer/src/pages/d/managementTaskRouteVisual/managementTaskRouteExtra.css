@@ -1,0 +1,4 @@
+.management-route-next{margin:16px 0;padding:14px;border:1px solid #dce5f1;border-radius:8px;background:#f8fbff}.management-route-next h3{font-size:15px;margin:0}.management-route-next p{color:#60748c;line-height:1.6}.management-route-switch{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.management-route-switch button{min-height:44px;padding:9px 12px;border:1px solid #9bb9d9;border-radius:8px;background:#fff;color:#245b93;font:inherit;cursor:pointer}.management-route-switch button:focus-visible{outline:3px solid #8db6ed;outline-offset:2px}@media(max-width:600px){.management-route-switch button{flex:1 1 100%}}
+@media(max-width:1024px){.management-route-next{margin:14px 0;padding:13px}}
+@media(max-width:768px){.management-route-next{padding:12px}.management-route-switch{margin:10px 0}}
+@media(max-width:480px){.management-route-next h3{font-size:14px}.management-route-switch button{width:100%}}

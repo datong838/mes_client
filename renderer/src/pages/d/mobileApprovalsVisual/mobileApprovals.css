@@ -1,0 +1,30 @@
+.mobile-approval-checks{margin-top:14px;padding:12px;border:1px solid #dce5f2;border-radius:9px;background:#f8faff}.mobile-approval-checks summary{color:var(--blue);font-weight:650;cursor:pointer}.mobile-approval-checks label{display:flex;align-items:center;gap:10px;min-height:44px;color:#324964}.mobile-approval-checks input{width:18px;height:18px;accent-color:var(--blue)}.mobile-approval-checks small{display:block;color:#72849c;line-height:1.5}
+.mobile-approval-search{display:block;margin:14px 0;color:#617795;font-size:13px;font-weight:650}.mobile-approval-search input{display:block;box-sizing:border-box;width:100%;margin-top:8px;padding:12px;border:1px solid #d7e2f1;border-radius:8px;background:#fff;color:#263c5b;font:inherit;font-weight:400}
+
+.mobile-approval-results{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#60748c;font-size:13px}.mobile-approval-results button{min-height:44px;padding:8px 12px;border:1px solid #9bb9d9;border-radius:8px;background:#fff;color:#245b93;font:inherit;cursor:pointer}.mobile-approval-progress{color:#345b87;font-size:13px;font-weight:650}.mobile-approval-results button:focus-visible{outline:3px solid #8db6ed;outline-offset:2px}
+
+.mobile-approval-switch{display:flex;align-items:center;gap:12px;margin:16px 0;color:#52667a}.mobile-approval-switch button{min-height:44px;padding:8px 16px;border:1px solid #c9d6e1;border-radius:8px;background:#fff;color:#184c73;cursor:pointer}.mobile-approval-switch button:disabled{color:#788baf;background:#f3f5f7;cursor:not-allowed}.mobile-approval-switch span{font-size:14px}
+
+/* P02 自适应：1024 / 768 / 480 三档，卡片不横向溢出、小字不折行。 */
+@media(max-width:1024px){
+ .mobile-tasks{max-width:560px}
+ .mobile-approval-results{flex-wrap:wrap}
+}
+@media(max-width:768px){
+ .mobile-tasks{max-width:100%;border-radius:0;border-left:0;border-right:0}
+ .mobile-approval-switch{flex-wrap:wrap;gap:8px}
+ .mobile-task-detail dd,.mobile-tasks-header span{overflow-wrap:anywhere;line-height:1.6}
+}
+@media(max-width:480px){
+ .mobile-tasks{padding:16px 12px 88px}
+ .mobile-tasks-header{flex-wrap:wrap}
+ .mobile-tasks-header span{font-size:12px}
+ .mobile-task-count strong{font-size:20px}
+ .mobile-approval-checks label{min-height:40px;font-size:12px}
+ .mobile-approval-switch button{flex:1 1 40%;padding:8px}
+ .mobile-approval-progress,.mobile-approval-results{font-size:12px}
+
+/* 待办表格主体样式随 ../endpointOverview/endpointOverview.css（TodoTable）加载；本域收口页面级断点。 */
+.qj-page-head h1{font-size:24px}
+@media(max-width:480px){.qj-page-head h1{font-size:20px}}
+}

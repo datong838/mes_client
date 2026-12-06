@@ -1,0 +1,47 @@
+/* 配色只取 :root token：语义色调由全局色板派生，不另立色值。 */
+:root{--pq-warn-soft:color-mix(in srgb,var(--warning) 9%,#fff);--pq-warn-line:color-mix(in srgb,var(--warning) 32%,#fff);--pq-warn-ink:color-mix(in srgb,var(--warning) 62%,var(--ink));--pq-ok-soft:color-mix(in srgb,var(--blue) 9%,#fff);--pq-ok-line:color-mix(in srgb,var(--blue) 30%,#fff);--pq-ok-ink:color-mix(in srgb,var(--blue) 72%,var(--ink));--pq-stop-soft:color-mix(in srgb,var(--danger) 8%,#fff);--pq-stop-line:color-mix(in srgb,var(--danger) 30%,#fff);--pq-stop-ink:color-mix(in srgb,var(--danger) 68%,var(--ink));--pq-body:color-mix(in srgb,var(--ink) 78%,#fff);--pq-soft:color-mix(in srgb,var(--blue-light) 34%,#fff);--pq-white:#fff}
+
+/* 首屏待办：单据编号 + 金额/数量 + 期间 + 责任岗 + 状态 */
+.pq-todo{display:grid;gap:8px;margin-top:11px}
+.pq-todo-item{display:grid;gap:5px;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--pq-white);font:inherit;color:var(--pq-body);cursor:pointer}
+.pq-todo-item:hover{border-color:var(--blue-line)}
+.pq-todo-item[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft)}
+.pq-todo-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pq-todo-line strong{font-size:13px;font-weight:600}
+.pq-todo-line em{font-style:normal;font-size:11px;color:var(--muted)}
+.pq-todo-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--muted)}
+.pq-todo-meta b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.pq-todo-meta span{white-space:nowrap}
+
+/* 台账明细表 */
+.pq-ledger{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.pq-ledger th,.pq-ledger td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left;font-size:12px;color:var(--ink);background:transparent;height:auto;white-space:nowrap}
+.pq-ledger th{color:var(--muted);font-weight:550;background:var(--canvas)}
+.pq-ledger td.num{text-align:right}
+.pq-ledger-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--pq-white)}
+
+/* 结果区：本次填写做了什么 / 明确不做什么 */
+.pq-outcome{padding:13px 14px;border:1px solid var(--pq-ok-line);border-radius:var(--radius);background:var(--pq-ok-soft);font-size:12px;line-height:1.8;color:var(--pq-body)}
+.pq-outcome strong{display:block;color:var(--ink);font-size:13px;margin-bottom:5px}
+.pq-outcome p{margin:3px 0}
+.pq-outcome.hold{border-color:var(--pq-warn-line);background:var(--pq-warn-soft);color:var(--pq-warn-ink)}
+.pq-outcome.hold strong{color:var(--pq-warn-ink)}
+.pq-outcome.stop{border-color:var(--pq-stop-line);background:var(--pq-stop-soft);color:var(--pq-stop-ink)}
+.pq-outcome.stop strong{color:var(--pq-stop-ink)}
+
+/* 例外区：可评审的边界与风险 */
+.pq-exception{display:grid;gap:8px;margin-top:11px}
+.pq-exception article{padding:11px 12px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:var(--radius);background:var(--pq-white);font-size:12px;line-height:1.75;color:var(--pq-body)}
+.pq-exception article strong{display:block;color:var(--ink);font-size:12.5px;margin-bottom:4px}
+.pq-exception article.warn{border-left-color:var(--warning)}
+.pq-exception article.stop{border-left-color:var(--danger)}
+.pq-exception article.ok{border-left-color:var(--blue)}
+
+/* 遮蔽字段：工资等敏感数值不向非本人展示 */
+.pq-masked{letter-spacing:.08em;color:var(--muted)}
+.pq-note{margin:12px 0 0;padding:11px 13px;border:1px solid var(--blue-line);border-radius:var(--radius);background:var(--pq-soft);font-size:12px;line-height:1.75;color:var(--pq-body)}
+
+@media(max-width:1024px){.pq-todo-item{padding:11px}.pq-ledger{font-size:11.5px}}
+@media(max-width:768px){.pq-todo-meta{font-size:10.5px;gap:4px 10px}.pq-outcome{padding:12px}}
+@media(max-width:480px){.pq-todo-item{padding:10px}.pq-todo-line strong{font-size:12.5px}.pq-ledger{font-size:11px}.pq-ledger th,.pq-ledger td{padding:7px 7px}.pq-outcome{padding:11px 12px}.pq-exception article{padding:10px 11px}.pq-note{padding:10px 11px}}
+@media(max-width:390px){.pq-todo-meta{gap:3px 8px;font-size:10px}.pq-ledger{font-size:10.5px}}

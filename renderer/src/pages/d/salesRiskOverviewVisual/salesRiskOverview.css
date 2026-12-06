@@ -1,0 +1,2 @@
+.sales-risk-overview .oj-order button { border: 0; padding: 0; margin-top: 6px; background: transparent; color:#385dc2; font: inherit; text-align: left; cursor: pointer; text-decoration: underline; }
+.sales-risk-overview .oj-order button:focus-visible { outline: 3px solid #9ab3f2; outline-offset: 3px; }

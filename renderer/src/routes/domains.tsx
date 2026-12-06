@@ -118,6 +118,38 @@ import AuxMaterial from '../pages/d/auxMaterialVisual/AuxMaterial.js';
 import CorrectionRecoveryWorkspace from '../pages/d/correctionRecoveryVisual/CorrectionRecoveryWorkspace.js';
 import RecoveryExecutionWorkspace from '../pages/d/recoveryVisual/RecoveryExecutionWorkspace.js';
 import RecoveryPlanningWorkspace from '../pages/d/recoveryVisual/RecoveryPlanningWorkspace.js';
+import PurchaseTaskRoute from '../pages/d/purchaseTaskRouteVisual/PurchaseTaskRoute.js';
+import FinanceTaskRoute from '../pages/d/financeTaskRouteVisual/FinanceTaskRoute.js';
+import QualityTaskRoute from '../pages/d/qualityTaskRouteVisual/QualityTaskRoute.js';
+import WarehouseTaskRoute from '../pages/d/warehouseTaskRouteVisual/WarehouseTaskRoute.js';
+import EngineeringTaskRoute from '../pages/d/engineeringTaskRouteVisual/EngineeringTaskRoute.js';
+import PeopleTaskRoute from '../pages/d/peopleTaskRouteVisual/PeopleTaskRoute.js';
+import DocumentTaskRoute from '../pages/d/documentTaskRouteVisual/DocumentTaskRoute.js';
+import EquipmentTaskRoute from '../pages/d/equipmentTaskRouteVisual/EquipmentTaskRoute.js';
+import ManagementTaskRoute from '../pages/d/managementTaskRouteVisual/ManagementTaskRoute.js';
+import ToolingTaskRoute from '../pages/d/toolingTaskRouteVisual/ToolingTaskRoute.js';
+import AdminTaskRoute from '../pages/d/adminTaskRouteVisual/AdminTaskRoute.js';
+import ProductionTaskRoute from '../pages/d/productionTaskRouteVisual/ProductionTaskRoute.js';
+import EquipmentFaultJourney from '../pages/d/equipmentFaultJourneyVisual/EquipmentFaultJourney.js';
+import QualityExceptionJourney from '../pages/d/qualityExceptionJourneyVisual/QualityExceptionJourney.js';
+import ImprovementJourney2 from '../pages/d/improvementJourneyVisual/ImprovementJourney.js';
+import PlanningJourney2 from '../pages/d/planningJourneyVisual/PlanningJourney.js';
+import CorrectionJourney2 from '../pages/d/correctionJourneyVisual/CorrectionJourney.js';
+import ComplaintJourney2 from '../pages/d/complaintJourneyVisual/ComplaintJourney.js';
+import OrderPreparation from '../pages/d/orderPreparationVisual/OrderPreparation.js';
+import OrderChangePreview from '../pages/d/orderChangePreviewVisual/OrderChangePreview.js';
+import QualityDispositionPreview from '../pages/d/qualityDispositionPreviewVisual/QualityDispositionPreview.js';
+import ExpensePreview from '../pages/d/expensePreviewVisual/ExpensePreview.js';
+import EnergyAllocationPreview from '../pages/d/energyAllocationPreviewVisual/EnergyAllocationPreview.js';
+import SalesRiskOverview from '../pages/d/salesRiskOverviewVisual/SalesRiskOverview.js';
+import OrderOutcome from '../pages/d/orderOutcomeVisual/OrderOutcome.js';
+import MobileTasks from '../pages/d/mobileTasksVisual/MobileTasks.js';
+import MobileReceiving from '../pages/d/mobileReceivingVisual/MobileReceiving.js';
+import MobileInspection from '../pages/d/mobileInspectionVisual/MobileInspection.js';
+import MobileApprovals from '../pages/d/mobileApprovalsVisual/MobileApprovals.js';
+import ShopFloor from '../pages/d/shopFloorVisual/ShopFloor.js';
+import RuleComparison2 from '../pages/d/ruleComparisonVisual/RuleComparison.js';
+import PlanningComparison from '../pages/d/planningComparisonVisual/PlanningComparison.js';
 import TransportPreviewV from '../pages/d/transportPreviewVisual/TransportPreview.js';
 import ApprovalCenterV from '../pages/d/approvalCenterVisual/ApprovalCenter.js';
 import ReportPreviewV from '../pages/d/reportPreviewVisual/ReportPreview.js';
@@ -1280,6 +1312,167 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/page/report-preview',
     title: 'report-preview',
     render: () => <ReportPreviewV />,
+  },
+  // ── 九十六节：最后 32 特殊页（task-route/journey 内联包装/preview/mobile/shop-floor）──
+  {
+    path: '/page/purchase-task-route',
+    title: 'purchase-task-route',
+    render: () => <PurchaseTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/finance-task-route',
+    title: 'finance-task-route',
+    render: () => <FinanceTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/quality-task-route',
+    title: 'quality-task-route',
+    render: () => <QualityTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/warehouse-task-route',
+    title: 'warehouse-task-route',
+    render: () => <WarehouseTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/engineering-task-route',
+    title: 'engineering-task-route',
+    render: () => <EngineeringTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/people-task-route',
+    title: 'people-task-route',
+    render: () => <PeopleTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/document-task-route',
+    title: 'document-task-route',
+    render: () => <DocumentTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/equipment-task-route',
+    title: 'equipment-task-route',
+    render: () => <EquipmentTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/management-task-route',
+    title: 'management-task-route',
+    render: () => <ManagementTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/tooling-task-route',
+    title: 'tooling-task-route',
+    render: () => <ToolingTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/admin-task-route',
+    title: 'admin-task-route',
+    render: () => <AdminTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/production-task-route',
+    title: 'production-task-route',
+    render: () => <ProductionTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/equipment-fault-journey',
+    title: 'equipment-fault-journey',
+    render: () => <EquipmentFaultJourney onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/quality-exception-journey',
+    title: 'quality-exception-journey',
+    render: () => <QualityExceptionJourney onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/improvement-journey',
+    title: 'improvement-journey',
+    render: () => <ImprovementJourney2 onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/planning-journey',
+    title: 'planning-journey',
+    render: () => <PlanningJourney2 onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/correction-journey',
+    title: 'correction-journey',
+    render: () => <CorrectionJourney2 onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/complaint-journey',
+    title: 'complaint-journey',
+    render: () => <ComplaintJourney2 onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/order-preparation',
+    title: 'order-preparation',
+    render: () => <OrderPreparation onOpen={() => {}} />,
+  },
+  {
+    path: '/page/order-change-preview',
+    title: 'order-change-preview',
+    render: () => <OrderChangePreview onOpen={() => {}} />,
+  },
+  {
+    path: '/page/quality-disposition-preview',
+    title: 'quality-disposition-preview',
+    render: () => <QualityDispositionPreview onOpen={() => {}} />,
+  },
+  {
+    path: '/page/expense-preview',
+    title: 'expense-preview',
+    render: () => <ExpensePreview onOpen={() => {}} />,
+  },
+  {
+    path: '/page/energy-allocation-preview',
+    title: 'energy-allocation-preview',
+    render: () => <EnergyAllocationPreview onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/sales-risk-overview',
+    title: 'sales-risk-overview',
+    render: () => <SalesRiskOverview onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/order-outcome',
+    title: 'order-outcome',
+    render: () => <OrderOutcome onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/mobile-tasks',
+    title: 'mobile-tasks',
+    render: () => <MobileTasks />,
+  },
+  {
+    path: '/page/mobile-receiving',
+    title: 'mobile-receiving',
+    render: () => <MobileReceiving onOpen={() => {}} />,
+  },
+  {
+    path: '/page/mobile-inspection',
+    title: 'mobile-inspection',
+    render: () => <MobileInspection onOpen={() => {}} />,
+  },
+  {
+    path: '/page/mobile-approvals',
+    title: 'mobile-approvals',
+    render: () => <MobileApprovals onOpen={() => {}} />,
+  },
+  {
+    path: '/page/shop-floor',
+    title: 'shop-floor',
+    render: () => <ShopFloor onOpen={() => {}} />,
+  },
+  {
+    path: '/page/rule-comparison',
+    title: 'rule-comparison',
+    render: () => <RuleComparison2 />,
+  },
+  {
+    path: '/page/planning-comparison',
+    title: 'planning-comparison',
+    render: () => <PlanningComparison onOpen={() => {}} />,
   },
 
   // ── 九十五节：227 demo/preview/review 散页（视觉稿条件分支全量）──
