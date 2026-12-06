@@ -1,0 +1,14 @@
+// @ts-nocheck — 视觉稿移植（九十一节）
+// Presentation only. Source cards never grant approval, scope or runtime authority.
+const branchNames={core:'工厂基础资料',profileAdoption:'规则验证能力采纳',trustGovernance:'发行信任治理',routeParameterProfile:'工序参数清单',samplingMethod:'采样方法',samplingMethodAvailability:'采样方法可用性',qualityExemptionScope:'质量豁免范围'};
+const familyNames={cutting:'一维切料',quality_obligation:'质量义务',quality_exemption_scope:'质量豁免范围'};
+const typeNames={workflowPolicyRevisionId:'审核工作流政策',validationPolicyRevisionId:'材料校验政策',simulationSuiteRevisionId:'业务模拟场景套件',validationSuiteRevisionId:'校验场景套件',publishCommandRevisionId:'发布办理合同',governancePolicyRevisionId:'独立治理政策',governanceOperation:'本次治理操作',draftId:'办理草稿身份',definition:'规则定义',ruleRevision:'规则修订',ruleControl:'规则使用状态',draft:'办理草稿',draftRevisionId:'草稿修订',approvalBinding:'限定批准',approvalRequest:'审批申请',approvalInstance:'审批实例',approvalRef:'审批实例',approvalStep:'本次审核步骤',dependencySnapshot:'依赖资料快照',dependencySnapshotId:'依赖资料快照',inputSchemaRevisionId:'输入资料格式',expectedSchemaRevisionId:'独立预期结果格式',policyRevisionId:'评估政策',draftPolicyRevisionId:'草稿编制政策',evaluationPolicyRevision:'评估政策',validationPolicyRevision:'校验政策',workflowPolicyRevision:'审核工作流',sourceDocumentRevisionId:'来源文件修订',profileRevisionId:'验证能力修订',profileAdoptionId:'能力采纳记录',publisherKeyRevisionId:'发行公钥修订',publisherKeyControl:'发行公钥状态',profileControl:'验证能力状态',impactSnapshot:'影响分析',sourcePackageRevisionId:'受理资料包修订',validationRunId:'校验报告',simulationRunId:'业务模拟报告',scopeConflictRunId:'范围核对报告',currentScopeConflictRunId:'当前范围核对报告',validationReportId:'材料核查报告',submissionId:'原送审记录',targetCommandRevisionId:'正式办理合同修订',engineManifestRevisionId:'引擎实现清单',baselineRevision:'历史基线',baselineRuleRevisionId:'历史规则基线',governingApprovalRevision:'独立处置批准',previousRetirementResolutionId:'原退役预约',retirementImpactRunId:'退役影响报告',governingApprovalId:'独立治理批准'};
+const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':x&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
+export function referenceSummary(key,value,fixture,{working=false}={}){
+ const expected=fixture.request?.payload?.[key],matches=expected!==undefined&&canonical(value)===canonical(expected),id=value&&typeof value==='object'?value.id:value;
+ const family=fixture.lifecycle?(branchNames[fixture.branch]||fixture.label||'本任务'):fixture.group==='trust'?'发行信任治理':familyNames[fixture.original?.profileBinding?.parameterFamily]||fixture.label||'本任务';
+ const role=fixture.original?.schemaMappings?.find(x=>x.schemaRevisionId===id);
+ const type=typeNames[key]||'关联资料';
+ const kind=matches?'fixed':working&&id!=='UNREGISTERED-OTHER-ORIGINAL'?'working':'unmatched';
+ return {title:matches?`${family} · ${type}`:kind==='working'?`本轮草稿 · ${type}`:'当前引用与本任务固定资料不一致',kind,matches,id,version:value&&typeof value==='object'?value.expectedVersion:null,schemaCode:role?.schemaCode||null,schemaVersion:role?.version||null,type,expected};
+}

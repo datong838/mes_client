@@ -1,0 +1,1229 @@
+{
+  "synthetic": true,
+  "day": "2026-10-26",
+  "reason": "按原验证与批准核本次完整范围",
+  "now": "2026-10-26T10:00:00+08:00",
+  "scope": {
+    "siteIds": [
+      "TERM-SITE-01"
+    ],
+    "departmentIds": [
+      "TERM-DEPT-WORKSHOP"
+    ]
+  },
+  "policy": "TERM-POLICY-R4",
+  "actor": "TERM-DEVICE-STEWARD",
+  "approver": "TERM-INDEPENDENT-APPROVER",
+  "verifier": "TERM-TRUSTED-VERIFIER",
+  "read": {
+    "observedAt": "2026-10-26T10:00:00+08:00",
+    "complete": true,
+    "hasMore": false
+  },
+  "cases": {
+    "terminal": {
+      "key": "terminal",
+      "code": "terminal.enrollAuthorized",
+      "payload": {
+        "clientInstanceId": "WS-2026-NEW-01",
+        "publicIdentityDigest": "8bbc8cd912ae215b2369f4998564e8d3dc35824b6dcfcdc47674c30df75b953c",
+        "verificationReceiptId": "TERM-TERMINAL-VERIFICATION",
+        "policyRevisionId": "TERM-POLICY-R4"
+      },
+      "details": {
+        "label": "已独立批准的新车间终端",
+        "naturalIdentityAbsent": true,
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "issuedCredentials": false
+      },
+      "verification": {
+        "id": "TERM-TERMINAL-VERIFICATION",
+        "purpose": "terminal_enroll",
+        "candidate": {
+          "clientInstanceId": "WS-2026-NEW-01",
+          "publicIdentityDigest": "8bbc8cd912ae215b2369f4998564e8d3dc35824b6dcfcdc47674c30df75b953c",
+          "verificationReceiptId": "TERM-TERMINAL-VERIFICATION",
+          "policyRevisionId": "TERM-POLICY-R4"
+        },
+        "candidate_digest": "e3ab2e33812fbae74452953f9fddbf8c84de2c9fc20f8fc98a4f6ba2ed2d35ee",
+        "scope_digest": "0baeedfc2f71c7e07df436677cd292ade6b5a875b4ebd0f4329b2845d2eb146c",
+        "public_identity_digest": "8bbc8cd912ae215b2369f4998564e8d3dc35824b6dcfcdc47674c30df75b953c",
+        "proof_digest": "b61589ca388f0171904938d62aaad7cd411dc130463d7f44d61b3c5d885d6e58",
+        "verdict": "verified",
+        "verified_at": "2026-10-26T10:00:00+08:00",
+        "expires_at": "2026-11-26T10:00:00+08:00",
+        "verifier_actor_id": "TERM-TRUSTED-VERIFIER",
+        "used_by_receipt_id": null,
+        "version": "3"
+      },
+      "approval": {
+        "id": "TERM-2026-terminal-APPROVAL",
+        "command": "terminal.enrollAuthorized",
+        "payload": {
+          "clientInstanceId": "WS-2026-NEW-01",
+          "publicIdentityDigest": "8bbc8cd912ae215b2369f4998564e8d3dc35824b6dcfcdc47674c30df75b953c",
+          "verificationReceiptId": "TERM-TERMINAL-VERIFICATION",
+          "policyRevisionId": "TERM-POLICY-R4"
+        },
+        "actor": "TERM-DEVICE-STEWARD",
+        "approvedBy": "TERM-INDEPENDENT-APPROVER",
+        "businessDate": "2026-10-26",
+        "reason": "按原验证与批准核本次完整范围",
+        "status": "approved",
+        "startsAt": "2026-10-26T10:00:00+08:00",
+        "expiresAt": "2026-11-26T10:00:00+08:00",
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "sourceSnapshot": {
+          "label": "已独立批准的新车间终端",
+          "naturalIdentityAbsent": true,
+          "scope": {
+            "siteIds": [
+              "TERM-SITE-01"
+            ],
+            "departmentIds": [
+              "TERM-DEPT-WORKSHOP"
+            ]
+          },
+          "issuedCredentials": false
+        },
+        "sourceSnapshotDigest": "9918048cf3c9486befd9a1bf202f3c966572e260f8807d9481de3129a38e39b9"
+      }
+    },
+    "device": {
+      "key": "device",
+      "code": "sourceDevice.registerAuthorized",
+      "payload": {
+        "originSystem": "EDGE-SOURCE",
+        "sourceCode": "SCALE-NEW-01",
+        "deviceKind": "meter",
+        "publicIdentityDigest": "dde454290c9dbee576fe61f8b5921a770ed11ebfcdc2863181ec113f8cad0613",
+        "verificationReceiptId": "TERM-DEVICE-VERIFICATION",
+        "policyRevisionId": "TERM-POLICY-R4"
+      },
+      "details": {
+        "label": "已独立批准的逻辑称重来源",
+        "naturalIdentityAbsent": true,
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "physicalEquipmentQualification": "尚未由本登记证明"
+      },
+      "verification": {
+        "id": "TERM-DEVICE-VERIFICATION",
+        "purpose": "device_register",
+        "candidate": {
+          "originSystem": "EDGE-SOURCE",
+          "sourceCode": "SCALE-NEW-01",
+          "deviceKind": "meter",
+          "publicIdentityDigest": "dde454290c9dbee576fe61f8b5921a770ed11ebfcdc2863181ec113f8cad0613",
+          "verificationReceiptId": "TERM-DEVICE-VERIFICATION",
+          "policyRevisionId": "TERM-POLICY-R4"
+        },
+        "candidate_digest": "598336d2b706b4c40975438aec6f7731df5305a0a73f9920fac05f4848aa2b80",
+        "scope_digest": "0baeedfc2f71c7e07df436677cd292ade6b5a875b4ebd0f4329b2845d2eb146c",
+        "public_identity_digest": "dde454290c9dbee576fe61f8b5921a770ed11ebfcdc2863181ec113f8cad0613",
+        "proof_digest": "2a62ec17665fee6eef7dc03293dbfb801f1de63ca07f133ef7e3bc1138b7f297",
+        "verdict": "verified",
+        "verified_at": "2026-10-26T10:00:00+08:00",
+        "expires_at": "2026-11-26T10:00:00+08:00",
+        "verifier_actor_id": "TERM-TRUSTED-VERIFIER",
+        "used_by_receipt_id": null,
+        "version": "3"
+      },
+      "approval": {
+        "id": "TERM-2026-device-APPROVAL",
+        "command": "sourceDevice.registerAuthorized",
+        "payload": {
+          "originSystem": "EDGE-SOURCE",
+          "sourceCode": "SCALE-NEW-01",
+          "deviceKind": "meter",
+          "publicIdentityDigest": "dde454290c9dbee576fe61f8b5921a770ed11ebfcdc2863181ec113f8cad0613",
+          "verificationReceiptId": "TERM-DEVICE-VERIFICATION",
+          "policyRevisionId": "TERM-POLICY-R4"
+        },
+        "actor": "TERM-DEVICE-STEWARD",
+        "approvedBy": "TERM-INDEPENDENT-APPROVER",
+        "businessDate": "2026-10-26",
+        "reason": "按原验证与批准核本次完整范围",
+        "status": "approved",
+        "startsAt": "2026-10-26T10:00:00+08:00",
+        "expiresAt": "2026-11-26T10:00:00+08:00",
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "sourceSnapshot": {
+          "label": "已独立批准的逻辑称重来源",
+          "naturalIdentityAbsent": true,
+          "scope": {
+            "siteIds": [
+              "TERM-SITE-01"
+            ],
+            "departmentIds": [
+              "TERM-DEPT-WORKSHOP"
+            ]
+          },
+          "physicalEquipmentQualification": "尚未由本登记证明"
+        },
+        "sourceSnapshotDigest": "851ae422282e07f388ea362f11ea69189dc1d4824bca5298976d0be1f37ec802"
+      }
+    },
+    "capture": {
+      "key": "capture",
+      "code": "device.bindAuthorized",
+      "payload": {
+        "terminal": {
+          "id": "TERM-2026-capture-TERMINAL",
+          "expectedVersion": "4"
+        },
+        "deviceFingerprint": "6c5f38a1cf6c6399b800890a769d5b7f9e5271e1dd4d561a654228994b7fc25a",
+        "bindingKind": "meter",
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "capabilityPolicyRevisionId": "TERM-POLICY-R4",
+        "challengeResponseDigest": "a697a1b1b04bb1ccfd106160d6937ec0fecfa67a82ff99ce28f96d5355286f6d",
+        "device": {
+          "id": "TERM-2026-capture-DEVICE",
+          "expectedVersion": "7"
+        },
+        "verificationReceiptId": "TERM-2026-capture-VERIFICATION",
+        "direction": "capture",
+        "nativeSchemaRevisionId": "TERM-METER-NATIVE-R2",
+        "startsAt": "2026-10-26T10:00:00+08:00",
+        "expiresAt": "2026-11-26T10:00:00+08:00"
+      },
+      "details": {
+        "label": "采集绑定：一厂称重",
+        "terminalObservedRef": {
+          "id": "TERM-2026-capture-TERMINAL",
+          "expectedVersion": "4"
+        },
+        "deviceObservedRef": {
+          "id": "TERM-2026-capture-DEVICE",
+          "expectedVersion": "7"
+        },
+        "terminalState": "active",
+        "deviceState": "active",
+        "activeCaptureBindings": [],
+        "completeAffectedSet": true,
+        "scopeSemantics": "同维度允许项、不同维度共同满足"
+      },
+      "verification": {
+        "id": "TERM-2026-capture-VERIFICATION",
+        "purpose": "device_bind",
+        "candidate": {
+          "terminal": {
+            "id": "TERM-2026-capture-TERMINAL",
+            "expectedVersion": "4"
+          },
+          "deviceFingerprint": "6c5f38a1cf6c6399b800890a769d5b7f9e5271e1dd4d561a654228994b7fc25a",
+          "bindingKind": "meter",
+          "scope": {
+            "siteIds": [
+              "TERM-SITE-01"
+            ],
+            "departmentIds": [
+              "TERM-DEPT-WORKSHOP"
+            ]
+          },
+          "capabilityPolicyRevisionId": "TERM-POLICY-R4",
+          "challengeResponseDigest": "a697a1b1b04bb1ccfd106160d6937ec0fecfa67a82ff99ce28f96d5355286f6d",
+          "device": {
+            "id": "TERM-2026-capture-DEVICE",
+            "expectedVersion": "7"
+          },
+          "verificationReceiptId": "TERM-2026-capture-VERIFICATION",
+          "direction": "capture",
+          "nativeSchemaRevisionId": "TERM-METER-NATIVE-R2",
+          "startsAt": "2026-10-26T10:00:00+08:00",
+          "expiresAt": "2026-11-26T10:00:00+08:00"
+        },
+        "candidate_digest": "d360573b81695e861f7389e16fcc0e7839996ac542e6be7c6d418992337cacda",
+        "scope_digest": "0baeedfc2f71c7e07df436677cd292ade6b5a875b4ebd0f4329b2845d2eb146c",
+        "public_identity_digest": "68d5815bd6b39ed409f347dc3050e4fad700e742740ce049924f86cf5a6c5bcc",
+        "proof_digest": "a697a1b1b04bb1ccfd106160d6937ec0fecfa67a82ff99ce28f96d5355286f6d",
+        "verdict": "verified",
+        "verified_at": "2026-10-26T10:00:00+08:00",
+        "expires_at": "2026-11-26T10:00:00+08:00",
+        "verifier_actor_id": "TERM-TRUSTED-VERIFIER",
+        "used_by_receipt_id": null,
+        "version": "3"
+      },
+      "approval": {
+        "id": "TERM-2026-capture-APPROVAL",
+        "command": "device.bindAuthorized",
+        "payload": {
+          "terminal": {
+            "id": "TERM-2026-capture-TERMINAL",
+            "expectedVersion": "4"
+          },
+          "deviceFingerprint": "6c5f38a1cf6c6399b800890a769d5b7f9e5271e1dd4d561a654228994b7fc25a",
+          "bindingKind": "meter",
+          "scope": {
+            "siteIds": [
+              "TERM-SITE-01"
+            ],
+            "departmentIds": [
+              "TERM-DEPT-WORKSHOP"
+            ]
+          },
+          "capabilityPolicyRevisionId": "TERM-POLICY-R4",
+          "challengeResponseDigest": "a697a1b1b04bb1ccfd106160d6937ec0fecfa67a82ff99ce28f96d5355286f6d",
+          "device": {
+            "id": "TERM-2026-capture-DEVICE",
+            "expectedVersion": "7"
+          },
+          "verificationReceiptId": "TERM-2026-capture-VERIFICATION",
+          "direction": "capture",
+          "nativeSchemaRevisionId": "TERM-METER-NATIVE-R2",
+          "startsAt": "2026-10-26T10:00:00+08:00",
+          "expiresAt": "2026-11-26T10:00:00+08:00"
+        },
+        "actor": "TERM-DEVICE-STEWARD",
+        "approvedBy": "TERM-INDEPENDENT-APPROVER",
+        "businessDate": "2026-10-26",
+        "reason": "按原验证与批准核本次完整范围",
+        "status": "approved",
+        "startsAt": "2026-10-26T10:00:00+08:00",
+        "expiresAt": "2026-11-26T10:00:00+08:00",
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "sourceSnapshot": {
+          "label": "采集绑定：一厂称重",
+          "terminalObservedRef": {
+            "id": "TERM-2026-capture-TERMINAL",
+            "expectedVersion": "4"
+          },
+          "deviceObservedRef": {
+            "id": "TERM-2026-capture-DEVICE",
+            "expectedVersion": "7"
+          },
+          "terminalState": "active",
+          "deviceState": "active",
+          "activeCaptureBindings": [],
+          "completeAffectedSet": true,
+          "scopeSemantics": "同维度允许项、不同维度共同满足"
+        },
+        "sourceSnapshotDigest": "5651a850d5547ce78eb513f186b78a2a824f61c43e14b39a59afff23898cf0bc"
+      }
+    },
+    "replay": {
+      "key": "replay",
+      "code": "device.bindAuthorized",
+      "payload": {
+        "terminal": {
+          "id": "TERM-2026-replay-TERMINAL",
+          "expectedVersion": "4"
+        },
+        "deviceFingerprint": "1b35d050a534d4e260c4f3a9c0aa9b80f82aed438acba88dca09647f11a56abf",
+        "bindingKind": "meter",
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "capabilityPolicyRevisionId": "TERM-POLICY-R4",
+        "challengeResponseDigest": "f49aa3261d80d66b4b49838f634d4db11edd6135521e8f4da5c27e7bc200db4c",
+        "device": {
+          "id": "TERM-2026-replay-DEVICE",
+          "expectedVersion": "7"
+        },
+        "verificationReceiptId": "TERM-2026-replay-VERIFICATION",
+        "direction": "replay",
+        "nativeSchemaRevisionId": "TERM-METER-NATIVE-R2",
+        "startsAt": "2026-10-26T10:00:00+08:00",
+        "expiresAt": "2026-11-26T10:00:00+08:00"
+      },
+      "details": {
+        "label": "重放绑定：原来源对账",
+        "terminalObservedRef": {
+          "id": "TERM-2026-replay-TERMINAL",
+          "expectedVersion": "4"
+        },
+        "deviceObservedRef": {
+          "id": "TERM-2026-replay-DEVICE",
+          "expectedVersion": "7"
+        },
+        "terminalState": "active",
+        "deviceState": "active",
+        "activeCaptureBindings": [],
+        "completeAffectedSet": true,
+        "scopeSemantics": "同维度允许项、不同维度共同满足"
+      },
+      "verification": {
+        "id": "TERM-2026-replay-VERIFICATION",
+        "purpose": "device_bind",
+        "candidate": {
+          "terminal": {
+            "id": "TERM-2026-replay-TERMINAL",
+            "expectedVersion": "4"
+          },
+          "deviceFingerprint": "1b35d050a534d4e260c4f3a9c0aa9b80f82aed438acba88dca09647f11a56abf",
+          "bindingKind": "meter",
+          "scope": {
+            "siteIds": [
+              "TERM-SITE-01"
+            ],
+            "departmentIds": [
+              "TERM-DEPT-WORKSHOP"
+            ]
+          },
+          "capabilityPolicyRevisionId": "TERM-POLICY-R4",
+          "challengeResponseDigest": "f49aa3261d80d66b4b49838f634d4db11edd6135521e8f4da5c27e7bc200db4c",
+          "device": {
+            "id": "TERM-2026-replay-DEVICE",
+            "expectedVersion": "7"
+          },
+          "verificationReceiptId": "TERM-2026-replay-VERIFICATION",
+          "direction": "replay",
+          "nativeSchemaRevisionId": "TERM-METER-NATIVE-R2",
+          "startsAt": "2026-10-26T10:00:00+08:00",
+          "expiresAt": "2026-11-26T10:00:00+08:00"
+        },
+        "candidate_digest": "ab12462f5e5524447d3ac8971f093acc95268781970cbe2b4f152514b274924b",
+        "scope_digest": "0baeedfc2f71c7e07df436677cd292ade6b5a875b4ebd0f4329b2845d2eb146c",
+        "public_identity_digest": "9c41196eeb549253adff12d66972c5f8231a6328a0e39280550ee82d83da2332",
+        "proof_digest": "f49aa3261d80d66b4b49838f634d4db11edd6135521e8f4da5c27e7bc200db4c",
+        "verdict": "verified",
+        "verified_at": "2026-10-26T10:00:00+08:00",
+        "expires_at": "2026-11-26T10:00:00+08:00",
+        "verifier_actor_id": "TERM-TRUSTED-VERIFIER",
+        "used_by_receipt_id": null,
+        "version": "3"
+      },
+      "approval": {
+        "id": "TERM-2026-replay-APPROVAL",
+        "command": "device.bindAuthorized",
+        "payload": {
+          "terminal": {
+            "id": "TERM-2026-replay-TERMINAL",
+            "expectedVersion": "4"
+          },
+          "deviceFingerprint": "1b35d050a534d4e260c4f3a9c0aa9b80f82aed438acba88dca09647f11a56abf",
+          "bindingKind": "meter",
+          "scope": {
+            "siteIds": [
+              "TERM-SITE-01"
+            ],
+            "departmentIds": [
+              "TERM-DEPT-WORKSHOP"
+            ]
+          },
+          "capabilityPolicyRevisionId": "TERM-POLICY-R4",
+          "challengeResponseDigest": "f49aa3261d80d66b4b49838f634d4db11edd6135521e8f4da5c27e7bc200db4c",
+          "device": {
+            "id": "TERM-2026-replay-DEVICE",
+            "expectedVersion": "7"
+          },
+          "verificationReceiptId": "TERM-2026-replay-VERIFICATION",
+          "direction": "replay",
+          "nativeSchemaRevisionId": "TERM-METER-NATIVE-R2",
+          "startsAt": "2026-10-26T10:00:00+08:00",
+          "expiresAt": "2026-11-26T10:00:00+08:00"
+        },
+        "actor": "TERM-DEVICE-STEWARD",
+        "approvedBy": "TERM-INDEPENDENT-APPROVER",
+        "businessDate": "2026-10-26",
+        "reason": "按原验证与批准核本次完整范围",
+        "status": "approved",
+        "startsAt": "2026-10-26T10:00:00+08:00",
+        "expiresAt": "2026-11-26T10:00:00+08:00",
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "sourceSnapshot": {
+          "label": "重放绑定：原来源对账",
+          "terminalObservedRef": {
+            "id": "TERM-2026-replay-TERMINAL",
+            "expectedVersion": "4"
+          },
+          "deviceObservedRef": {
+            "id": "TERM-2026-replay-DEVICE",
+            "expectedVersion": "7"
+          },
+          "terminalState": "active",
+          "deviceState": "active",
+          "activeCaptureBindings": [],
+          "completeAffectedSet": true,
+          "scopeSemantics": "同维度允许项、不同维度共同满足"
+        },
+        "sourceSnapshotDigest": "c479fd0b7bc370ace57f52e40bb75355ba6262dc1f115dc2d3038b1c63b33d68"
+      }
+    },
+    "output": {
+      "key": "output",
+      "code": "device.bindAuthorized",
+      "payload": {
+        "terminal": {
+          "id": "TERM-2026-output-TERMINAL",
+          "expectedVersion": "4"
+        },
+        "deviceFingerprint": "94705e0ae068b8c2a216183ddbf4e9e9caeada0366eecf867bcfcf08f270e907",
+        "bindingKind": "printer",
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "capabilityPolicyRevisionId": "TERM-POLICY-R4",
+        "challengeResponseDigest": "a5421463f220767414a308311ee1376ef8d4e8be612a1ee796c3976dfb42ffd5",
+        "device": {
+          "id": "TERM-2026-output-DEVICE",
+          "expectedVersion": "7"
+        },
+        "verificationReceiptId": "TERM-2026-output-VERIFICATION",
+        "direction": "output",
+        "startsAt": "2026-10-26T10:00:00+08:00",
+        "expiresAt": "2026-11-26T10:00:00+08:00"
+      },
+      "details": {
+        "label": "输出绑定：标签打印机",
+        "terminalObservedRef": {
+          "id": "TERM-2026-output-TERMINAL",
+          "expectedVersion": "4"
+        },
+        "deviceObservedRef": {
+          "id": "TERM-2026-output-DEVICE",
+          "expectedVersion": "7"
+        },
+        "terminalState": "active",
+        "deviceState": "active",
+        "activeCaptureBindings": [],
+        "completeAffectedSet": true,
+        "scopeSemantics": "同维度允许项、不同维度共同满足"
+      },
+      "verification": {
+        "id": "TERM-2026-output-VERIFICATION",
+        "purpose": "device_bind",
+        "candidate": {
+          "terminal": {
+            "id": "TERM-2026-output-TERMINAL",
+            "expectedVersion": "4"
+          },
+          "deviceFingerprint": "94705e0ae068b8c2a216183ddbf4e9e9caeada0366eecf867bcfcf08f270e907",
+          "bindingKind": "printer",
+          "scope": {
+            "siteIds": [
+              "TERM-SITE-01"
+            ],
+            "departmentIds": [
+              "TERM-DEPT-WORKSHOP"
+            ]
+          },
+          "capabilityPolicyRevisionId": "TERM-POLICY-R4",
+          "challengeResponseDigest": "a5421463f220767414a308311ee1376ef8d4e8be612a1ee796c3976dfb42ffd5",
+          "device": {
+            "id": "TERM-2026-output-DEVICE",
+            "expectedVersion": "7"
+          },
+          "verificationReceiptId": "TERM-2026-output-VERIFICATION",
+          "direction": "output",
+          "startsAt": "2026-10-26T10:00:00+08:00",
+          "expiresAt": "2026-11-26T10:00:00+08:00"
+        },
+        "candidate_digest": "946fc045b29a10f63a1274b6b5f9689e36ec0432e550dcd1111ef1aba672be12",
+        "scope_digest": "0baeedfc2f71c7e07df436677cd292ade6b5a875b4ebd0f4329b2845d2eb146c",
+        "public_identity_digest": "d46a1560565ce7471e032a35f2ef16a99feac2349fbce6fb22e7d2b8651d7f29",
+        "proof_digest": "a5421463f220767414a308311ee1376ef8d4e8be612a1ee796c3976dfb42ffd5",
+        "verdict": "verified",
+        "verified_at": "2026-10-26T10:00:00+08:00",
+        "expires_at": "2026-11-26T10:00:00+08:00",
+        "verifier_actor_id": "TERM-TRUSTED-VERIFIER",
+        "used_by_receipt_id": null,
+        "version": "3"
+      },
+      "approval": {
+        "id": "TERM-2026-output-APPROVAL",
+        "command": "device.bindAuthorized",
+        "payload": {
+          "terminal": {
+            "id": "TERM-2026-output-TERMINAL",
+            "expectedVersion": "4"
+          },
+          "deviceFingerprint": "94705e0ae068b8c2a216183ddbf4e9e9caeada0366eecf867bcfcf08f270e907",
+          "bindingKind": "printer",
+          "scope": {
+            "siteIds": [
+              "TERM-SITE-01"
+            ],
+            "departmentIds": [
+              "TERM-DEPT-WORKSHOP"
+            ]
+          },
+          "capabilityPolicyRevisionId": "TERM-POLICY-R4",
+          "challengeResponseDigest": "a5421463f220767414a308311ee1376ef8d4e8be612a1ee796c3976dfb42ffd5",
+          "device": {
+            "id": "TERM-2026-output-DEVICE",
+            "expectedVersion": "7"
+          },
+          "verificationReceiptId": "TERM-2026-output-VERIFICATION",
+          "direction": "output",
+          "startsAt": "2026-10-26T10:00:00+08:00",
+          "expiresAt": "2026-11-26T10:00:00+08:00"
+        },
+        "actor": "TERM-DEVICE-STEWARD",
+        "approvedBy": "TERM-INDEPENDENT-APPROVER",
+        "businessDate": "2026-10-26",
+        "reason": "按原验证与批准核本次完整范围",
+        "status": "approved",
+        "startsAt": "2026-10-26T10:00:00+08:00",
+        "expiresAt": "2026-11-26T10:00:00+08:00",
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "sourceSnapshot": {
+          "label": "输出绑定：标签打印机",
+          "terminalObservedRef": {
+            "id": "TERM-2026-output-TERMINAL",
+            "expectedVersion": "4"
+          },
+          "deviceObservedRef": {
+            "id": "TERM-2026-output-DEVICE",
+            "expectedVersion": "7"
+          },
+          "terminalState": "active",
+          "deviceState": "active",
+          "activeCaptureBindings": [],
+          "completeAffectedSet": true,
+          "scopeSemantics": "同维度允许项、不同维度共同满足"
+        },
+        "sourceSnapshotDigest": "db4bcf99c93f4a337bc72c8ed47a73a1a8a0f33f9fb10f2ed35b684e14a30702"
+      }
+    },
+    "scheduled": {
+      "key": "scheduled",
+      "code": "device.bindAuthorized",
+      "payload": {
+        "terminal": {
+          "id": "TERM-2026-scheduled-TERMINAL",
+          "expectedVersion": "4"
+        },
+        "deviceFingerprint": "dd58fb726cdf79ddabe306a137720745debeef5fc356f9b1e1de75d50d139eb2",
+        "bindingKind": "meter",
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "capabilityPolicyRevisionId": "TERM-POLICY-R4",
+        "challengeResponseDigest": "098968e0e1b8d8abc8c63dcfdf5663266312d8936916ba18106174430bb204cc",
+        "device": {
+          "id": "TERM-2026-scheduled-DEVICE",
+          "expectedVersion": "7"
+        },
+        "verificationReceiptId": "TERM-2026-scheduled-VERIFICATION",
+        "direction": "capture",
+        "nativeSchemaRevisionId": "TERM-METER-NATIVE-R2",
+        "startsAt": "2026-10-27T10:00:00+08:00",
+        "expiresAt": "2026-11-26T10:00:00+08:00"
+      },
+      "details": {
+        "label": "明日生效：待启用的采集绑定",
+        "terminalObservedRef": {
+          "id": "TERM-2026-scheduled-TERMINAL",
+          "expectedVersion": "4"
+        },
+        "deviceObservedRef": {
+          "id": "TERM-2026-scheduled-DEVICE",
+          "expectedVersion": "7"
+        },
+        "terminalState": "active",
+        "deviceState": "active",
+        "activeCaptureBindings": [],
+        "completeAffectedSet": true,
+        "scopeSemantics": "同维度允许项、不同维度共同满足"
+      },
+      "verification": {
+        "id": "TERM-2026-scheduled-VERIFICATION",
+        "purpose": "device_bind",
+        "candidate": {
+          "terminal": {
+            "id": "TERM-2026-scheduled-TERMINAL",
+            "expectedVersion": "4"
+          },
+          "deviceFingerprint": "dd58fb726cdf79ddabe306a137720745debeef5fc356f9b1e1de75d50d139eb2",
+          "bindingKind": "meter",
+          "scope": {
+            "siteIds": [
+              "TERM-SITE-01"
+            ],
+            "departmentIds": [
+              "TERM-DEPT-WORKSHOP"
+            ]
+          },
+          "capabilityPolicyRevisionId": "TERM-POLICY-R4",
+          "challengeResponseDigest": "098968e0e1b8d8abc8c63dcfdf5663266312d8936916ba18106174430bb204cc",
+          "device": {
+            "id": "TERM-2026-scheduled-DEVICE",
+            "expectedVersion": "7"
+          },
+          "verificationReceiptId": "TERM-2026-scheduled-VERIFICATION",
+          "direction": "capture",
+          "nativeSchemaRevisionId": "TERM-METER-NATIVE-R2",
+          "startsAt": "2026-10-27T10:00:00+08:00",
+          "expiresAt": "2026-11-26T10:00:00+08:00"
+        },
+        "candidate_digest": "1887f29c8068d96c3253f7444a414efd2ef3e41c5d8fa3d8a06347bb9aba1243",
+        "scope_digest": "0baeedfc2f71c7e07df436677cd292ade6b5a875b4ebd0f4329b2845d2eb146c",
+        "public_identity_digest": "72866f6c346ef6bb44d03cb03b77a0f045a7c2c5c307496bd4a83e66e69b13ae",
+        "proof_digest": "098968e0e1b8d8abc8c63dcfdf5663266312d8936916ba18106174430bb204cc",
+        "verdict": "verified",
+        "verified_at": "2026-10-26T10:00:00+08:00",
+        "expires_at": "2026-11-26T10:00:00+08:00",
+        "verifier_actor_id": "TERM-TRUSTED-VERIFIER",
+        "used_by_receipt_id": null,
+        "version": "3"
+      },
+      "approval": {
+        "id": "TERM-2026-scheduled-APPROVAL",
+        "command": "device.bindAuthorized",
+        "payload": {
+          "terminal": {
+            "id": "TERM-2026-scheduled-TERMINAL",
+            "expectedVersion": "4"
+          },
+          "deviceFingerprint": "dd58fb726cdf79ddabe306a137720745debeef5fc356f9b1e1de75d50d139eb2",
+          "bindingKind": "meter",
+          "scope": {
+            "siteIds": [
+              "TERM-SITE-01"
+            ],
+            "departmentIds": [
+              "TERM-DEPT-WORKSHOP"
+            ]
+          },
+          "capabilityPolicyRevisionId": "TERM-POLICY-R4",
+          "challengeResponseDigest": "098968e0e1b8d8abc8c63dcfdf5663266312d8936916ba18106174430bb204cc",
+          "device": {
+            "id": "TERM-2026-scheduled-DEVICE",
+            "expectedVersion": "7"
+          },
+          "verificationReceiptId": "TERM-2026-scheduled-VERIFICATION",
+          "direction": "capture",
+          "nativeSchemaRevisionId": "TERM-METER-NATIVE-R2",
+          "startsAt": "2026-10-27T10:00:00+08:00",
+          "expiresAt": "2026-11-26T10:00:00+08:00"
+        },
+        "actor": "TERM-DEVICE-STEWARD",
+        "approvedBy": "TERM-INDEPENDENT-APPROVER",
+        "businessDate": "2026-10-26",
+        "reason": "按原验证与批准核本次完整范围",
+        "status": "approved",
+        "startsAt": "2026-10-26T10:00:00+08:00",
+        "expiresAt": "2026-11-26T10:00:00+08:00",
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "sourceSnapshot": {
+          "label": "明日生效：待启用的采集绑定",
+          "terminalObservedRef": {
+            "id": "TERM-2026-scheduled-TERMINAL",
+            "expectedVersion": "4"
+          },
+          "deviceObservedRef": {
+            "id": "TERM-2026-scheduled-DEVICE",
+            "expectedVersion": "7"
+          },
+          "terminalState": "active",
+          "deviceState": "active",
+          "activeCaptureBindings": [],
+          "completeAffectedSet": true,
+          "scopeSemantics": "同维度允许项、不同维度共同满足"
+        },
+        "sourceSnapshotDigest": "479f85f8c7ece0ee5297654dc8a98682defb407b1f7e8ac118362b3b12e9d394"
+      }
+    },
+    "revoke-terminal": {
+      "key": "revoke-terminal",
+      "code": "sourceIdentity.revokeAuthorized",
+      "payload": {
+        "targetKind": "terminal",
+        "terminal": {
+          "id": "TERM-REVOKE-TERMINAL",
+          "expectedVersion": "8"
+        },
+        "policyRevisionId": "TERM-POLICY-R4"
+      },
+      "details": {
+        "label": "撤销旧车间终端及其2个绑定",
+        "targetState": "active",
+        "affectedBindings": [
+          {
+            "id": "TERM-2026-terminal-AFFECTED-0",
+            "version": "2",
+            "state": "active",
+            "scope": {
+              "siteIds": [
+                "TERM-SITE-01"
+              ],
+              "departmentIds": [
+                "TERM-DEPT-WORKSHOP"
+              ]
+            }
+          },
+          {
+            "id": "TERM-2026-terminal-AFFECTED-1",
+            "version": "3",
+            "state": "active",
+            "scope": {
+              "siteIds": [
+                "TERM-SITE-01"
+              ],
+              "departmentIds": [
+                "TERM-DEPT-WORKSHOP"
+              ]
+            }
+          }
+        ],
+        "completeAffectedSet": true,
+        "oldCaptureCount": 5,
+        "oldConsumptionCount": 3,
+        "proof": "已有5份历史原始来源与3份正式消费；仅计数导航，不读取原始秘密"
+      },
+      "verification": null,
+      "approval": {
+        "id": "TERM-2026-revoke-terminal-APPROVAL",
+        "command": "sourceIdentity.revokeAuthorized",
+        "payload": {
+          "targetKind": "terminal",
+          "terminal": {
+            "id": "TERM-REVOKE-TERMINAL",
+            "expectedVersion": "8"
+          },
+          "policyRevisionId": "TERM-POLICY-R4"
+        },
+        "actor": "TERM-DEVICE-STEWARD",
+        "approvedBy": "TERM-INDEPENDENT-APPROVER",
+        "businessDate": "2026-10-26",
+        "reason": "按原验证与批准核本次完整范围",
+        "status": "approved",
+        "startsAt": "2026-10-26T10:00:00+08:00",
+        "expiresAt": "2026-11-26T10:00:00+08:00",
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "sourceSnapshot": {
+          "label": "撤销旧车间终端及其2个绑定",
+          "targetState": "active",
+          "affectedBindings": [
+            {
+              "id": "TERM-2026-terminal-AFFECTED-0",
+              "version": "2",
+              "state": "active",
+              "scope": {
+                "siteIds": [
+                  "TERM-SITE-01"
+                ],
+                "departmentIds": [
+                  "TERM-DEPT-WORKSHOP"
+                ]
+              }
+            },
+            {
+              "id": "TERM-2026-terminal-AFFECTED-1",
+              "version": "3",
+              "state": "active",
+              "scope": {
+                "siteIds": [
+                  "TERM-SITE-01"
+                ],
+                "departmentIds": [
+                  "TERM-DEPT-WORKSHOP"
+                ]
+              }
+            }
+          ],
+          "completeAffectedSet": true,
+          "oldCaptureCount": 5,
+          "oldConsumptionCount": 3,
+          "proof": "已有5份历史原始来源与3份正式消费；仅计数导航，不读取原始秘密"
+        },
+        "sourceSnapshotDigest": "a4dabac62e3550fc8cc5c3921942a6b60dbbe0423760175fed8e206a494f3f44"
+      }
+    },
+    "revoke-device": {
+      "key": "revoke-device",
+      "code": "sourceIdentity.revokeAuthorized",
+      "payload": {
+        "targetKind": "device",
+        "device": {
+          "id": "TERM-REVOKE-DEVICE",
+          "expectedVersion": "6"
+        },
+        "policyRevisionId": "TERM-POLICY-R4"
+      },
+      "details": {
+        "label": "撤销旧称重来源及其3个绑定",
+        "targetState": "active",
+        "affectedBindings": [
+          {
+            "id": "TERM-2026-device-AFFECTED-0",
+            "version": "2",
+            "state": "active",
+            "scope": {
+              "siteIds": [
+                "TERM-SITE-01"
+              ],
+              "departmentIds": [
+                "TERM-DEPT-WORKSHOP"
+              ]
+            }
+          },
+          {
+            "id": "TERM-2026-device-AFFECTED-1",
+            "version": "3",
+            "state": "active",
+            "scope": {
+              "siteIds": [
+                "TERM-SITE-01"
+              ],
+              "departmentIds": [
+                "TERM-DEPT-WORKSHOP"
+              ]
+            }
+          },
+          {
+            "id": "TERM-2026-device-AFFECTED-2",
+            "version": "4",
+            "state": "active",
+            "scope": {
+              "siteIds": [
+                "TERM-SITE-01"
+              ],
+              "departmentIds": [
+                "TERM-DEPT-WORKSHOP"
+              ]
+            }
+          }
+        ],
+        "completeAffectedSet": true,
+        "oldCaptureCount": 5,
+        "oldConsumptionCount": 3,
+        "proof": "已有5份历史原始来源与3份正式消费；仅计数导航，不读取原始秘密"
+      },
+      "verification": null,
+      "approval": {
+        "id": "TERM-2026-revoke-device-APPROVAL",
+        "command": "sourceIdentity.revokeAuthorized",
+        "payload": {
+          "targetKind": "device",
+          "device": {
+            "id": "TERM-REVOKE-DEVICE",
+            "expectedVersion": "6"
+          },
+          "policyRevisionId": "TERM-POLICY-R4"
+        },
+        "actor": "TERM-DEVICE-STEWARD",
+        "approvedBy": "TERM-INDEPENDENT-APPROVER",
+        "businessDate": "2026-10-26",
+        "reason": "按原验证与批准核本次完整范围",
+        "status": "approved",
+        "startsAt": "2026-10-26T10:00:00+08:00",
+        "expiresAt": "2026-11-26T10:00:00+08:00",
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "sourceSnapshot": {
+          "label": "撤销旧称重来源及其3个绑定",
+          "targetState": "active",
+          "affectedBindings": [
+            {
+              "id": "TERM-2026-device-AFFECTED-0",
+              "version": "2",
+              "state": "active",
+              "scope": {
+                "siteIds": [
+                  "TERM-SITE-01"
+                ],
+                "departmentIds": [
+                  "TERM-DEPT-WORKSHOP"
+                ]
+              }
+            },
+            {
+              "id": "TERM-2026-device-AFFECTED-1",
+              "version": "3",
+              "state": "active",
+              "scope": {
+                "siteIds": [
+                  "TERM-SITE-01"
+                ],
+                "departmentIds": [
+                  "TERM-DEPT-WORKSHOP"
+                ]
+              }
+            },
+            {
+              "id": "TERM-2026-device-AFFECTED-2",
+              "version": "4",
+              "state": "active",
+              "scope": {
+                "siteIds": [
+                  "TERM-SITE-01"
+                ],
+                "departmentIds": [
+                  "TERM-DEPT-WORKSHOP"
+                ]
+              }
+            }
+          ],
+          "completeAffectedSet": true,
+          "oldCaptureCount": 5,
+          "oldConsumptionCount": 3,
+          "proof": "已有5份历史原始来源与3份正式消费；仅计数导航，不读取原始秘密"
+        },
+        "sourceSnapshotDigest": "bf0d9763d3db7a5721aaa1ed476527fa765e64a24be4355ae4a234178aab3618"
+      }
+    },
+    "revoke-binding": {
+      "key": "revoke-binding",
+      "code": "sourceIdentity.revokeAuthorized",
+      "payload": {
+        "targetKind": "binding",
+        "binding": {
+          "id": "TERM-REVOKE-BINDING",
+          "expectedVersion": "3"
+        },
+        "policyRevisionId": "TERM-POLICY-R4"
+      },
+      "details": {
+        "label": "仅撤销原打印输出绑定",
+        "targetState": "active",
+        "affectedBindings": [
+          {
+            "id": "TERM-2026-binding-AFFECTED-0",
+            "version": "2",
+            "state": "active",
+            "scope": {
+              "siteIds": [
+                "TERM-SITE-01"
+              ],
+              "departmentIds": [
+                "TERM-DEPT-WORKSHOP"
+              ]
+            }
+          }
+        ],
+        "completeAffectedSet": true,
+        "oldCaptureCount": 5,
+        "oldConsumptionCount": 3,
+        "proof": "已有5份历史原始来源与3份正式消费；仅计数导航，不读取原始秘密"
+      },
+      "verification": null,
+      "approval": {
+        "id": "TERM-2026-revoke-binding-APPROVAL",
+        "command": "sourceIdentity.revokeAuthorized",
+        "payload": {
+          "targetKind": "binding",
+          "binding": {
+            "id": "TERM-REVOKE-BINDING",
+            "expectedVersion": "3"
+          },
+          "policyRevisionId": "TERM-POLICY-R4"
+        },
+        "actor": "TERM-DEVICE-STEWARD",
+        "approvedBy": "TERM-INDEPENDENT-APPROVER",
+        "businessDate": "2026-10-26",
+        "reason": "按原验证与批准核本次完整范围",
+        "status": "approved",
+        "startsAt": "2026-10-26T10:00:00+08:00",
+        "expiresAt": "2026-11-26T10:00:00+08:00",
+        "scope": {
+          "siteIds": [
+            "TERM-SITE-01"
+          ],
+          "departmentIds": [
+            "TERM-DEPT-WORKSHOP"
+          ]
+        },
+        "sourceSnapshot": {
+          "label": "仅撤销原打印输出绑定",
+          "targetState": "active",
+          "affectedBindings": [
+            {
+              "id": "TERM-2026-binding-AFFECTED-0",
+              "version": "2",
+              "state": "active",
+              "scope": {
+                "siteIds": [
+                  "TERM-SITE-01"
+                ],
+                "departmentIds": [
+                  "TERM-DEPT-WORKSHOP"
+                ]
+              }
+            }
+          ],
+          "completeAffectedSet": true,
+          "oldCaptureCount": 5,
+          "oldConsumptionCount": 3,
+          "proof": "已有5份历史原始来源与3份正式消费；仅计数导航，不读取原始秘密"
+        },
+        "sourceSnapshotDigest": "07e955806fb4969ab4281cabd4670967c7a2e05535dfa9f3720601b54b178bf3"
+      }
+    }
+  },
+  "bindings": {},
+  "event": {
+    "id": "TERM-COMMITTED-EVENT",
+    "event_key": "demo-handover-20261026-01",
+    "aggregate_type": "receipt",
+    "aggregate_id": "TERM-RECEIPT-41",
+    "aggregate_version": "6",
+    "sourceCommand": "receipt.confirmActual",
+    "actionVariantKey": "AV458-28b059d9138b99b41a98",
+    "eventSchemaUri": "urn:mrpmes:warehouse481:event.AV458-28b059d9138b99b41a98",
+    "projectionIsPartial": true,
+    "occurred_at": "2026-10-26T10:00:00+08:00",
+    "status": "pending",
+    "domainFactCommitted": true,
+    "sourceKind": "合成既存收货确认事件",
+    "minimumSummary": "原收货单需要仓储与质量岗位核对后继责任",
+    "notARuntimeSecret": true
+  },
+  "template": {
+    "id": "TERM-NOTICE-TEMPLATE-R3",
+    "name": "实收后续责任提醒",
+    "purposes": [
+      "task_handover",
+      "exception"
+    ],
+    "allowedFields": [
+      "单据编号",
+      "业务阶段",
+      "责任提示"
+    ],
+    "sensitiveFieldsExcluded": [
+      "价格",
+      "账户",
+      "工资",
+      "完整事件原文"
+    ],
+    "expiresAt": "2026-11-26T10:00:00+08:00"
+  },
+  "recipients": [
+    {
+      "id": "TERM-USER-WAREHOUSE",
+      "name": "仓储责任人",
+      "role": "仓储岗位",
+      "authorized": true,
+      "scope": {
+        "siteIds": [
+          "TERM-SITE-01"
+        ],
+        "departmentIds": [
+          "TERM-DEPT-WORKSHOP"
+        ]
+      },
+      "fields": [
+        "单据编号",
+        "业务阶段",
+        "仓储交接提示"
+      ],
+      "title": "实收后续责任提醒",
+      "body": "收货单41已确认实际接收，请核后续仓储责任。质量状态须另查原结果。"
+    },
+    {
+      "id": "TERM-USER-QUALITY",
+      "name": "质量责任人",
+      "role": "质量岗位",
+      "authorized": true,
+      "scope": {
+        "siteIds": [
+          "TERM-SITE-01"
+        ],
+        "departmentIds": [
+          "TERM-DEPT-WORKSHOP"
+        ]
+      },
+      "fields": [
+        "单据编号",
+        "业务阶段",
+        "质量用途提示"
+      ],
+      "title": "质量后续核对提醒",
+      "body": "收货单41有待质量岗位核对后续用途，实收不代表已经质量放行。"
+    },
+    {
+      "id": "TERM-USER-OUTSIDE",
+      "name": "其他场地账号",
+      "role": "范围外用户",
+      "authorized": false,
+      "scope": {
+        "siteIds": [
+          "TERM-SITE-OTHER"
+        ]
+      },
+      "fields": []
+    }
+  ]
+}

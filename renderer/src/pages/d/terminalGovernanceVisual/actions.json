@@ -1,0 +1,1446 @@
+[
+  {
+    "code": "device.bindAuthorized",
+    "unit": "UNIT515-6a06a54c52f56bfe6ac42be5",
+    "av": "AV460-649c4a908dc6a061f88f",
+    "caller": "interactive_subtask",
+    "source": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview516/P3-平台身份导入纠正139/139准确入口职责来源与最小差异目录516.json",
+      "sha256": "d68e10931f7c7c72bdf6afdf87b1f5808976d09576e626c0af82e518b9459d31",
+      "pointer": "/entries/28"
+    },
+    "businessOriginal": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "sha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "pointer": "/$defs/419c335e8aed753115183328"
+    },
+    "businessNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "u21-core.1.native464.source139.487"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "businessDate": {
+          "type": "string",
+          "format": "date",
+          "description": "主体经营日历业务日；不会决定created_at分区"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "原因；审批和审计用途"
+        },
+        "approvalRef": {
+          "type": "string",
+          "format": "uuid",
+          "description": "服务端核验的批准身份"
+        },
+        "dependencySnapshotId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "跨对象读取快照身份"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "terminal": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "业务对象ID"
+                },
+                "expectedVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                  "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                }
+              },
+              "required": [
+                "id",
+                "expectedVersion"
+              ]
+            },
+            "deviceFingerprint": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "受控设备指纹摘要"
+            },
+            "bindingKind": {
+              "type": "string",
+              "enum": [
+                "printer",
+                "scanner",
+                "meter",
+                "workstation",
+                "plc",
+                "gateway"
+              ],
+              "description": "有限设备用途"
+            },
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "siteIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "工厂范围"
+                  },
+                  "description": "工厂范围"
+                },
+                "departmentIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "部门范围"
+                  },
+                  "description": "部门范围"
+                },
+                "subjectIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "有限业务对象桥身份"
+                  },
+                  "description": "有限业务对象桥身份"
+                },
+                "roleIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "岗位范围"
+                  },
+                  "description": "岗位范围"
+                }
+              },
+              "required": [],
+              "anyOf": [
+                {
+                  "required": [
+                    "siteIds"
+                  ]
+                },
+                {
+                  "required": [
+                    "departmentIds"
+                  ]
+                },
+                {
+                  "required": [
+                    "subjectIds"
+                  ]
+                },
+                {
+                  "required": [
+                    "roleIds"
+                  ]
+                }
+              ]
+            },
+            "capabilityPolicyRevisionId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "设备/原生工具策略"
+            },
+            "challengeResponseDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "一次性绑定挑战响应"
+            },
+            "device": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "expectedVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                  "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                }
+              },
+              "required": [
+                "id",
+                "expectedVersion"
+              ]
+            },
+            "verificationReceiptId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "direction": {
+              "enum": [
+                "capture",
+                "replay",
+                "output"
+              ]
+            },
+            "nativeSchemaRevisionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "startsAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+            }
+          },
+          "required": [
+            "terminal",
+            "deviceFingerprint",
+            "bindingKind",
+            "scope",
+            "capabilityPolicyRevisionId",
+            "challengeResponseDigest",
+            "device",
+            "verificationReceiptId",
+            "direction",
+            "startsAt",
+            "expiresAt"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "direction": {
+                    "enum": [
+                      "capture",
+                      "replay"
+                    ]
+                  }
+                },
+                "required": [
+                  "direction"
+                ]
+              },
+              "then": {
+                "required": [
+                  "nativeSchemaRevisionId"
+                ],
+                "properties": {
+                  "scope": {
+                    "required": [
+                      "siteIds"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "nativeSchemaRevisionId"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "idempotencyKey",
+        "businessDate",
+        "reason",
+        "payload",
+        "approvalRef"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:mrpmes:native489:fork:419c335e8aed753115183328",
+      "title": "绑定受控设备终端请求",
+      "description": "128：terminal/device真已登记ref，verificationReceipt及原proof摘要/scope符合，client hash不独立自证"
+    },
+    "responseOriginal": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/bind464/contracts/version.fork.bundle.schema.json",
+      "sha256": "0cb46abbafd5a44faa79582ca265a595e3abb0082fd838fb7f2e4868b0394f2d",
+      "pointer": "/$defs/3b0316bbaddaf3ca0c3d58d9"
+    },
+    "responseNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "completed"
+        },
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "receiptId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "全时间稳定命令回执ID"
+            },
+            "commandCode": {
+              "const": "device.bindAuthorized"
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "description": "原始命令键"
+            },
+            "resultKind": {
+              "const": "recorded"
+            },
+            "completedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+              "description": "服务端完成时间"
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "affectedObjects": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "items": {
+                "$ref": "urn:mrpmes:bind464:committed.objects"
+              },
+              "description": "只返回有权读取的对象摘要"
+            }
+          },
+          "required": [
+            "receiptId",
+            "commandCode",
+            "idempotencyKey",
+            "resultKind",
+            "completedAt",
+            "replayed",
+            "affectedObjects"
+          ]
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "deviceBindingId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "bindingVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 19,
+              "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+              "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+            },
+            "state": {
+              "enum": [
+                "scheduled",
+                "active"
+              ]
+            }
+          },
+          "required": [
+            "deviceBindingId",
+            "bindingVersion",
+            "state"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "receipt",
+        "result"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:mrpmes:bind464:fork:3b0316bbaddaf3ca0c3d58d9",
+      "title": "绑定受控设备终端响应"
+    },
+    "currentObligations": "同tenant真实terminal/device/version与验证purpose、candidate_digest、scope、public proof、verifier、expires_at及used_by_receipt；绑定direction/native_schema/starts_at/expires_at和完整scope按当前policy核。撤回目标分terminal/device/binding，取实际受影响binding全集，禁止靠客户端fingerprint自证。",
+    "sourceSelection": {
+      "common": "当前真实tenant/actor/exact entry/字段目的及授权七集合按415/495选取；具名文档按原Schema/producer受权解码，不把family全词汇装入每次请求。",
+      "missing": "需要的当前父/版本/具名内容缺行或未采全则incomplete/reprepare；只有原新建分支允许确证absence，不造version0或未来UUID。",
+      "alwaysCurrent": [
+        "source_identity_verification"
+      ],
+      "targetCurrent": [
+        "terminal_identity",
+        "source_device_identity",
+        "source_device_binding",
+        "source_binding_scope"
+      ],
+      "predicate": "enroll/register：同候选natural identity/public digest/验证purpose/CAS或真实absence；binding：同terminal/device/version/native schema/方向/时窗，capture唯一活动路径；revoke：只原targetKind关联target及完整受影响bindings，保source_event全历史，不查所有设备原始payload。"
+    }
+  },
+  {
+    "code": "notification.publishScoped",
+    "unit": "UNIT515-620d3bdee7c25c80d48912ac",
+    "av": "AV460-8976ad9c39b9e298286f",
+    "caller": "interactive_subtask",
+    "source": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview516/P3-平台身份导入纠正139/139准确入口职责来源与最小差异目录516.json",
+      "sha256": "d68e10931f7c7c72bdf6afdf87b1f5808976d09576e626c0af82e518b9459d31",
+      "pointer": "/entries/48"
+    },
+    "businessOriginal": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "sha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "pointer": "/$defs/6bde26eebf1c150076777225"
+    },
+    "businessNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "u21-core.1.source139.487"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "businessDate": {
+          "type": "string",
+          "format": "date",
+          "description": "主体经营日历业务日；不会决定created_at分区"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "原因；审批和审计用途"
+        },
+        "approvalRef": {
+          "type": "string",
+          "format": "uuid",
+          "description": "服务端核验的批准身份"
+        },
+        "dependencySnapshotId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "跨对象读取快照身份"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "businessEventId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "真实业务事件来源"
+            },
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "siteIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "工厂范围"
+                  },
+                  "description": "工厂范围"
+                },
+                "departmentIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "部门范围"
+                  },
+                  "description": "部门范围"
+                },
+                "subjectIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "有限业务对象桥身份"
+                  },
+                  "description": "有限业务对象桥身份"
+                },
+                "roleIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "岗位范围"
+                  },
+                  "description": "岗位范围"
+                }
+              },
+              "required": [],
+              "anyOf": [
+                {
+                  "required": [
+                    "siteIds"
+                  ]
+                },
+                {
+                  "required": [
+                    "departmentIds"
+                  ]
+                },
+                {
+                  "required": [
+                    "subjectIds"
+                  ]
+                },
+                {
+                  "required": [
+                    "roleIds"
+                  ]
+                }
+              ]
+            },
+            "recipientUserIds": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "description": "有限接收人"
+              },
+              "description": "有限接收人"
+            },
+            "templateRevisionId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "受控通知模板"
+            },
+            "purpose": {
+              "type": "string",
+              "enum": [
+                "task_handover",
+                "exception",
+                "policy_notice",
+                "safety"
+              ],
+              "description": "通知用途"
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+              "description": "待办通知时限"
+            }
+          },
+          "required": [
+            "businessEventId",
+            "scope",
+            "recipientUserIds",
+            "templateRevisionId",
+            "purpose",
+            "expiresAt"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "idempotencyKey",
+        "businessDate",
+        "reason",
+        "payload"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:mrpmes:native489:fork:6bde26eebf1c150076777225",
+      "title": "发布范围内业务通知请求"
+    },
+    "responseOriginal": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/bind464/contracts/version.fork.bundle.schema.json",
+      "sha256": "0cb46abbafd5a44faa79582ca265a595e3abb0082fd838fb7f2e4868b0394f2d",
+      "pointer": "/$defs/701aea25c42e6f4ddb9a4351"
+    },
+    "responseNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "completed"
+        },
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "receiptId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "全时间稳定命令回执ID"
+            },
+            "commandCode": {
+              "const": "notification.publishScoped"
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "description": "原始命令键"
+            },
+            "resultKind": {
+              "const": "recorded"
+            },
+            "completedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+              "description": "服务端完成时间"
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "affectedObjects": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "items": {
+                "$ref": "urn:mrpmes:bind464:committed.objects"
+              },
+              "description": "只返回有权读取的对象摘要"
+            }
+          },
+          "required": [
+            "receiptId",
+            "commandCode",
+            "idempotencyKey",
+            "resultKind",
+            "completedAt",
+            "replayed",
+            "affectedObjects"
+          ]
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "noticeBatchId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "通知批次"
+            }
+          },
+          "required": [
+            "noticeBatchId"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "receipt",
+        "result"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:mrpmes:bind464:fork:701aea25c42e6f4ddb9a4351",
+      "title": "发布范围内业务通知响应"
+    },
+    "currentObligations": "真实businessEventId对应已提交事件，scope/recipientUserIds/templateRevisionId/purpose/expiresAt受准；每受众对象/字段权限按发送和阅读时核，不能将event payload整包推给所有管理员。",
+    "sourceSelection": {
+      "common": "当前真实tenant/actor/exact entry/字段目的及授权七集合按415/495选取；具名文档按原Schema/producer受权解码，不把family全词汇装入每次请求。",
+      "missing": "需要的当前父/版本/具名内容缺行或未采全则incomplete/reprepare；只有原新建分支允许确证absence，不造version0或未来UUID。",
+      "alwaysCurrent": [
+        "outbox_event",
+        "user_account"
+      ],
+      "predicate": "B.businessEventId实际已提交事件/对应领域事实、recipient/scope/template/purpose与expiresAt；每recipient最小字段；business_notice是本TX实际新结果，不要求未来noticeBatch。"
+    }
+  },
+  {
+    "code": "sourceDevice.registerAuthorized",
+    "unit": "UNIT515-f102e1fab3e6d784a338b41f",
+    "av": "AV460-503ee788439bb03dbfe7",
+    "caller": "interactive_subtask",
+    "source": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview516/P3-平台身份导入纠正139/139准确入口职责来源与最小差异目录516.json",
+      "sha256": "d68e10931f7c7c72bdf6afdf87b1f5808976d09576e626c0af82e518b9459d31",
+      "pointer": "/entries/125"
+    },
+    "businessOriginal": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "sha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "pointer": "/$defs/636fa8bada28d4d7ed364598"
+    },
+    "businessNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "u21-core.1.source139.487"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "businessDate": {
+          "type": "string",
+          "format": "date",
+          "description": "主体经营日历业务日；不会决定created_at分区"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "原因；审批和审计用途"
+        },
+        "approvalRef": {
+          "type": "string",
+          "format": "uuid",
+          "description": "服务端核验的批准身份"
+        },
+        "dependencySnapshotId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "跨对象读取快照身份"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "originSystem": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "sourceCode": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "deviceKind": {
+              "enum": [
+                "printer",
+                "scanner",
+                "meter",
+                "workstation",
+                "plc",
+                "gateway"
+              ]
+            },
+            "publicIdentityDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "verificationReceiptId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "policyRevisionId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "originSystem",
+            "sourceCode",
+            "deviceKind",
+            "publicIdentityDigest",
+            "verificationReceiptId",
+            "policyRevisionId"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "idempotencyKey",
+        "businessDate",
+        "reason",
+        "payload",
+        "approvalRef"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:mrpmes:native489:fork:636fa8bada28d4d7ed364598",
+      "title": "sourceDevice.registerAuthorized request",
+      "description": "128/MEM-0061：真实来源身份与原事件；source capture非业务过账，审批/验证scope和nonce不能自声明"
+    },
+    "responseOriginal": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/bind464/contracts/version.fork.bundle.schema.json",
+      "sha256": "0cb46abbafd5a44faa79582ca265a595e3abb0082fd838fb7f2e4868b0394f2d",
+      "pointer": "/$defs/39d762dd2cfacc50017793fc"
+    },
+    "responseNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "completed"
+        },
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "receiptId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "全时间稳定命令回执ID"
+            },
+            "commandCode": {
+              "const": "sourceDevice.registerAuthorized"
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "description": "原始命令键"
+            },
+            "resultKind": {
+              "const": "registered"
+            },
+            "completedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+              "description": "服务端完成时间"
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "affectedObjects": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "items": {
+                "$ref": "urn:mrpmes:bind464:committed.objects"
+              },
+              "description": "只返回有权读取的对象摘要"
+            }
+          },
+          "required": [
+            "receiptId",
+            "commandCode",
+            "idempotencyKey",
+            "resultKind",
+            "completedAt",
+            "replayed",
+            "affectedObjects"
+          ]
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "deviceId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "deviceVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 19,
+              "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+              "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+            },
+            "state": {
+              "const": "active"
+            }
+          },
+          "required": [
+            "deviceId",
+            "deviceVersion",
+            "state"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "receipt",
+        "result"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:mrpmes:bind464:fork:39d762dd2cfacc50017793fc",
+      "title": "sourceDevice.registerAuthorized response",
+      "description": "128/MEM-0061：真实来源身份与原事件；source capture非业务过账，审批/验证scope和nonce不能自声明"
+    },
+    "currentObligations": "同tenant真实terminal/device/version与验证purpose、candidate_digest、scope、public proof、verifier、expires_at及used_by_receipt；绑定direction/native_schema/starts_at/expires_at和完整scope按当前policy核。撤回目标分terminal/device/binding，取实际受影响binding全集，禁止靠客户端fingerprint自证。",
+    "sourceSelection": {
+      "common": "当前真实tenant/actor/exact entry/字段目的及授权七集合按415/495选取；具名文档按原Schema/producer受权解码，不把family全词汇装入每次请求。",
+      "missing": "需要的当前父/版本/具名内容缺行或未采全则incomplete/reprepare；只有原新建分支允许确证absence，不造version0或未来UUID。",
+      "alwaysCurrent": [
+        "source_identity_verification"
+      ],
+      "targetCurrent": [
+        "source_device_identity"
+      ],
+      "predicate": "enroll/register：同候选natural identity/public digest/验证purpose/CAS或真实absence；binding：同terminal/device/version/native schema/方向/时窗，capture唯一活动路径；revoke：只原targetKind关联target及完整受影响bindings，保source_event全历史，不查所有设备原始payload。"
+    }
+  },
+  {
+    "code": "sourceIdentity.revokeAuthorized",
+    "unit": "UNIT515-0ae8bb89c4c68f1efe2282ab",
+    "av": "AV460-9152ad4c4288a4ef7ad6",
+    "caller": "interactive_subtask",
+    "source": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview516/P3-平台身份导入纠正139/139准确入口职责来源与最小差异目录516.json",
+      "sha256": "d68e10931f7c7c72bdf6afdf87b1f5808976d09576e626c0af82e518b9459d31",
+      "pointer": "/entries/126"
+    },
+    "businessOriginal": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "sha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "pointer": "/$defs/b82c4f8a39aea06b94ff30e3"
+    },
+    "businessNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "u21-core.1.native464.source139.487"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "businessDate": {
+          "type": "string",
+          "format": "date",
+          "description": "主体经营日历业务日；不会决定created_at分区"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "原因；审批和审计用途"
+        },
+        "approvalRef": {
+          "type": "string",
+          "format": "uuid",
+          "description": "服务端核验的批准身份"
+        },
+        "dependencySnapshotId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "跨对象读取快照身份"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "targetKind": {
+              "enum": [
+                "terminal",
+                "device",
+                "binding"
+              ]
+            },
+            "terminal": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "expectedVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                  "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                }
+              },
+              "required": [
+                "id",
+                "expectedVersion"
+              ]
+            },
+            "device": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "expectedVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                  "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                }
+              },
+              "required": [
+                "id",
+                "expectedVersion"
+              ]
+            },
+            "binding": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "expectedVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                  "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                }
+              },
+              "required": [
+                "id",
+                "expectedVersion"
+              ]
+            },
+            "policyRevisionId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "targetKind",
+            "policyRevisionId"
+          ],
+          "oneOf": [
+            {
+              "properties": {
+                "targetKind": {
+                  "const": "terminal"
+                }
+              },
+              "required": [
+                "terminal"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "device"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "binding"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "properties": {
+                "targetKind": {
+                  "const": "device"
+                }
+              },
+              "required": [
+                "device"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "terminal"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "binding"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "properties": {
+                "targetKind": {
+                  "const": "binding"
+                }
+              },
+              "required": [
+                "binding"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "terminal"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "device"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "idempotencyKey",
+        "businessDate",
+        "reason",
+        "payload",
+        "approvalRef"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:mrpmes:native489:fork:b82c4f8a39aea06b94ff30e3",
+      "title": "sourceIdentity.revokeAuthorized request",
+      "description": "128/MEM-0061：真实来源身份与原事件；source capture非业务过账，审批/验证scope和nonce不能自声明"
+    },
+    "responseOriginal": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/bind464/contracts/version.fork.bundle.schema.json",
+      "sha256": "0cb46abbafd5a44faa79582ca265a595e3abb0082fd838fb7f2e4868b0394f2d",
+      "pointer": "/$defs/ae7ed7fdfc1f7a2cd1a2852f"
+    },
+    "responseNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "completed"
+        },
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "receiptId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "全时间稳定命令回执ID"
+            },
+            "commandCode": {
+              "const": "sourceIdentity.revokeAuthorized"
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "description": "原始命令键"
+            },
+            "resultKind": {
+              "const": "revoked"
+            },
+            "completedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+              "description": "服务端完成时间"
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "affectedObjects": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "items": {
+                "$ref": "urn:mrpmes:bind464:committed.objects"
+              },
+              "description": "只返回有权读取的对象摘要"
+            }
+          },
+          "required": [
+            "receiptId",
+            "commandCode",
+            "idempotencyKey",
+            "resultKind",
+            "completedAt",
+            "replayed",
+            "affectedObjects"
+          ]
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "targetKind": {
+              "enum": [
+                "terminal",
+                "device",
+                "binding"
+              ]
+            },
+            "targetId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "targetVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 19,
+              "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+              "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+            },
+            "revokedBindingCount": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "targetKind",
+            "targetId",
+            "targetVersion",
+            "revokedBindingCount"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "receipt",
+        "result"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:mrpmes:bind464:fork:ae7ed7fdfc1f7a2cd1a2852f",
+      "title": "sourceIdentity.revokeAuthorized response",
+      "description": "128/MEM-0061：真实来源身份与原事件；source capture非业务过账，审批/验证scope和nonce不能自声明"
+    },
+    "currentObligations": "同tenant真实terminal/device/version与验证purpose、candidate_digest、scope、public proof、verifier、expires_at及used_by_receipt；绑定direction/native_schema/starts_at/expires_at和完整scope按当前policy核。撤回目标分terminal/device/binding，取实际受影响binding全集，禁止靠客户端fingerprint自证。",
+    "sourceSelection": {
+      "common": "当前真实tenant/actor/exact entry/字段目的及授权七集合按415/495选取；具名文档按原Schema/producer受权解码，不把family全词汇装入每次请求。",
+      "missing": "需要的当前父/版本/具名内容缺行或未采全则incomplete/reprepare；只有原新建分支允许确证absence，不造version0或未来UUID。",
+      "alwaysCurrent": [],
+      "targetCurrent": [
+        "terminal_identity",
+        "source_device_identity",
+        "source_device_binding",
+        "source_binding_scope"
+      ],
+      "predicate": "enroll/register：同候选natural identity/public digest/验证purpose/CAS或真实absence；binding：同terminal/device/version/native schema/方向/时窗，capture唯一活动路径；revoke：只原targetKind关联target及完整受影响bindings，保source_event全历史，不查所有设备原始payload。"
+    }
+  },
+  {
+    "code": "terminal.enrollAuthorized",
+    "unit": "UNIT515-3a62d63e55a2de8946a6043b",
+    "av": "AV460-cf2594ef3bbc3be1b55d",
+    "caller": "interactive_subtask",
+    "source": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview516/P3-平台身份导入纠正139/139准确入口职责来源与最小差异目录516.json",
+      "sha256": "d68e10931f7c7c72bdf6afdf87b1f5808976d09576e626c0af82e518b9459d31",
+      "pointer": "/entries/127"
+    },
+    "businessOriginal": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "sha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "pointer": "/$defs/72389ada2f0b9c3760686e40"
+    },
+    "businessNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "u21-core.1.source139.487"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "businessDate": {
+          "type": "string",
+          "format": "date",
+          "description": "主体经营日历业务日；不会决定created_at分区"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "原因；审批和审计用途"
+        },
+        "approvalRef": {
+          "type": "string",
+          "format": "uuid",
+          "description": "服务端核验的批准身份"
+        },
+        "dependencySnapshotId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "跨对象读取快照身份"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clientInstanceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "publicIdentityDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "verificationReceiptId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "policyRevisionId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "clientInstanceId",
+            "publicIdentityDigest",
+            "verificationReceiptId",
+            "policyRevisionId"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "idempotencyKey",
+        "businessDate",
+        "reason",
+        "payload",
+        "approvalRef"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:mrpmes:native489:fork:72389ada2f0b9c3760686e40",
+      "title": "terminal.enrollAuthorized request",
+      "description": "128/MEM-0061：真实来源身份与原事件；source capture非业务过账，审批/验证scope和nonce不能自声明"
+    },
+    "responseOriginal": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/bind464/contracts/version.fork.bundle.schema.json",
+      "sha256": "0cb46abbafd5a44faa79582ca265a595e3abb0082fd838fb7f2e4868b0394f2d",
+      "pointer": "/$defs/bf7534794e2f6e665f484b69"
+    },
+    "responseNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "completed"
+        },
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "receiptId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "全时间稳定命令回执ID"
+            },
+            "commandCode": {
+              "const": "terminal.enrollAuthorized"
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "description": "原始命令键"
+            },
+            "resultKind": {
+              "const": "registered"
+            },
+            "completedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+              "description": "服务端完成时间"
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "affectedObjects": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "items": {
+                "$ref": "urn:mrpmes:bind464:committed.objects"
+              },
+              "description": "只返回有权读取的对象摘要"
+            }
+          },
+          "required": [
+            "receiptId",
+            "commandCode",
+            "idempotencyKey",
+            "resultKind",
+            "completedAt",
+            "replayed",
+            "affectedObjects"
+          ]
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "terminalId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "terminalVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 19,
+              "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+              "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+            },
+            "state": {
+              "const": "active"
+            }
+          },
+          "required": [
+            "terminalId",
+            "terminalVersion",
+            "state"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "receipt",
+        "result"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:mrpmes:bind464:fork:bf7534794e2f6e665f484b69",
+      "title": "terminal.enrollAuthorized response",
+      "description": "128/MEM-0061：真实来源身份与原事件；source capture非业务过账，审批/验证scope和nonce不能自声明"
+    },
+    "currentObligations": "同tenant真实terminal/device/version与验证purpose、candidate_digest、scope、public proof、verifier、expires_at及used_by_receipt；绑定direction/native_schema/starts_at/expires_at和完整scope按当前policy核。撤回目标分terminal/device/binding，取实际受影响binding全集，禁止靠客户端fingerprint自证。",
+    "sourceSelection": {
+      "common": "当前真实tenant/actor/exact entry/字段目的及授权七集合按415/495选取；具名文档按原Schema/producer受权解码，不把family全词汇装入每次请求。",
+      "missing": "需要的当前父/版本/具名内容缺行或未采全则incomplete/reprepare；只有原新建分支允许确证absence，不造version0或未来UUID。",
+      "alwaysCurrent": [
+        "source_identity_verification"
+      ],
+      "targetCurrent": [
+        "terminal_identity"
+      ],
+      "predicate": "enroll/register：同候选natural identity/public digest/验证purpose/CAS或真实absence；binding：同terminal/device/version/native schema/方向/时窗，capture唯一活动路径；revoke：只原targetKind关联target及完整受影响bindings，保source_event全历史，不查所有设备原始payload。"
+    }
+  }
+]

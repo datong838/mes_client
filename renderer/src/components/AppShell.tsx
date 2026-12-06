@@ -49,6 +49,15 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/page/payroll-settlement', 'people'],
   ['/page/document-review', 'document-review'],
   ['/page/knowledge-wiki', 'document-review'],
+  ['/page/rule-drafts', 'configuration'],
+  ['/page/quality-policy-materials', 'configuration'],
+  ['/page/master-imports', 'configuration'],
+  ['/page/terminal-governance', 'configuration'],
+  ['/page/configuration-governance', 'configuration'],
+  ['/page/management-overview', 'reports'],
+  ['/page/improvement-cases', 'reports'],
+  ['/page/price-risk-plan', 'reports'],
+  ['/page/controlled-output', 'document-review'],
   ['/planning', 'planning'],
   ['/production', 'production'],
   ['/equipment/tooling', 'tooling'],
@@ -107,7 +116,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/page/production', short: '生产', label: '生产执行', group: '业务办理' },
   { path: '/page/inspection-standards', short: '质量', label: '质量与处置', group: '业务办理' },
   { path: '/finance/task-route', short: '资金', label: '资金与核销', group: '业务办理' },
-  { path: '/page/work-order-summary', short: '作业令', label: '作业令汇总', group: '业务办理' },
+  { path: '/page/management-overview', short: '经营', label: '经营指标与风险', group: '汇总与商业' },
   { path: '/page/order-transfer', short: '调拨', label: '调拨订单', group: '业务办理' },
   { path: '/stock/flow-balance', short: '库存账', label: '库存账表', group: '业务办理' },
   { path: '/page/unstarted-demand', short: '未产', label: '未产订单余量', group: '业务办理' },
@@ -135,7 +144,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
   // ── 治理 ──
   { path: '/system/role-browse', short: '权限', label: '账号与权限', group: '治理' },
-  { path: '/page/configuration-governance', short: '配置', label: '配置与终端', group: '治理' },
+  { path: '/page/master-imports', short: '配置', label: '配置与终端', group: '治理' },
   { path: '/stock/location-master', short: '库位', label: '库位主数据', group: '治理' },
   { path: '/page/opening-balance', short: '期初', label: '期初建账', group: '治理' },
   { path: '/page/operation-log', short: '日志', label: '操作日志', group: '治理' },
@@ -145,7 +154,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/stock/material-consumption', short: '消耗', label: '物料消耗统计', group: '汇总与商业' },
   { path: '/finance/cost-history', short: '月成本', label: '成本月度汇总', group: '汇总与商业' },
   { path: '/page/quick-stats', short: '小助手', label: '统计小助手', group: '汇总与商业' },
-  { path: '/page/reporting', short: '报表', label: '报表与经营', group: '汇总与商业' },
+  { path: '/page/controlled-output', short: '报表', label: '报表与经营', group: '汇总与商业' },
   { path: '/page/customer-service', short: '服务', label: '企业服务与模型额度', group: '汇总与商业' },
 ];
 

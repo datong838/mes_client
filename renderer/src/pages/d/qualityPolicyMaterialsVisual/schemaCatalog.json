@@ -1,0 +1,2061 @@
+{
+  "meaning": "Exact original291 B/R shapes; prototype_local_v3, not selected native489 public identity",
+  "entries": [
+    {
+      "family": "qualityObligation",
+      "phase": "createDraft",
+      "semanticCommand": "rule.qualityObligation.createDraft",
+      "identityKind": "prototype_local_v3",
+      "publicUnit": null,
+      "publicAV": null,
+      "requestPin": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/quality-exemption-design/native-materialization291/rule.qualityObligation.createDraft.request.schema.json",
+        "pointer": "",
+        "sha256": "3060f363a9663702b19e5e497f563988795782b9e37f35446a62df90c252e379"
+      },
+      "requestSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-quality-policy.3"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "definition": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expectedVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 19,
+                    "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                    "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion"
+                ]
+              },
+              "profileRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "engineManifestRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "ruleKind": {
+                "const": "quality_obligation"
+              },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "algorithm": {
+                    "const": "mes.quality.obligation-union.1"
+                  },
+                  "mergeMode": {
+                    "const": "union_all_applicable_bindings"
+                  },
+                  "conflictMode": {
+                    "const": "deny"
+                  },
+                  "missingEvidenceMode": {
+                    "const": "incomplete"
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "dutyKey": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "authorityKind": {
+                          "enum": [
+                            "regulatory",
+                            "customer",
+                            "product",
+                            "company",
+                            "operation"
+                          ]
+                        },
+                        "sourceDocumentRevisionIds": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 1000,
+                          "uniqueItems": true,
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "requiredInspectionScope": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "all_applicable_quality_set_members"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "explicit_operation_types"
+                                },
+                                "operationTypeIds": {
+                                  "type": "array",
+                                  "minItems": 1,
+                                  "maxItems": 1000,
+                                  "uniqueItems": true,
+                                  "items": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "operationTypeIds"
+                              ]
+                            }
+                          ]
+                        },
+                        "waivability": {
+                          "enum": [
+                            "nonwaivable",
+                            "requires_explicit_exemption"
+                          ]
+                        },
+                        "purposes": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 3,
+                          "uniqueItems": true,
+                          "items": {
+                            "enum": [
+                              "production",
+                              "specified_customer",
+                              "specified_operation"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "dutyKey",
+                        "authorityKind",
+                        "sourceDocumentRevisionIds",
+                        "requiredInspectionScope",
+                        "waivability",
+                        "purposes"
+                      ],
+                      "allOf": [
+                        {
+                          "if": {
+                            "properties": {
+                              "authorityKind": {
+                                "enum": [
+                                  "regulatory",
+                                  "customer"
+                                ]
+                              }
+                            }
+                          },
+                          "then": {
+                            "properties": {
+                              "waivability": {
+                                "const": "nonwaivable"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "algorithm",
+                  "mergeMode",
+                  "conflictMode",
+                  "missingEvidenceMode",
+                  "entries"
+                ]
+              },
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "legalEntityId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "siteId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "itemId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "specRevisionId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "partnerId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "operationTypeId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+                  },
+                  "endsAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                },
+                "required": [
+                  "legalEntityId",
+                  "siteId",
+                  "itemId",
+                  "specRevisionId",
+                  "partnerId",
+                  "operationTypeId",
+                  "startsAt",
+                  "endsAt",
+                  "priority"
+                ]
+              },
+              "sourceEvidenceRevisionIds": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1000,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "profileAdoptionId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "definition",
+              "profileRevisionId",
+              "engineManifestRevisionId",
+              "ruleKind",
+              "parameters",
+              "scope",
+              "sourceEvidenceRevisionIds",
+              "profileAdoptionId"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "idempotencyKey",
+          "businessDate",
+          "reason",
+          "payload"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:u21:quality-policy-native:rule.qualityObligation.createDraft.request.schema.json"
+      },
+      "responsePin": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/quality-exemption-design/native-materialization291/rule.qualityObligation.createDraft.response.schema.json",
+        "pointer": "",
+        "sha256": "46203b3aebc7d1a4332a7214f59766c2be863ef604f9de52ee1310cc3cb06ba6"
+      },
+      "responseSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "completed"
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "receiptId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "commandCode": {
+                "const": "rule.qualityObligation.createDraft"
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+              },
+              "idempotencyKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "replayed": {
+                "type": "boolean"
+              },
+              "resultKind": {
+                "const": "quality_policy_draft"
+              },
+              "affectedObjects": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "objectType": {
+                      "const": "domain_draft"
+                    },
+                    "objectId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 19,
+                      "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                      "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                    }
+                  },
+                  "required": [
+                    "objectType",
+                    "objectId",
+                    "committedVersion"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "receiptId",
+              "commandCode",
+              "completedAt",
+              "idempotencyKey",
+              "replayed",
+              "resultKind",
+              "affectedObjects"
+            ]
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "draftId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "draftRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 19,
+                "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+              },
+              "definitionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "schemaRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "ruleKind": {
+                "const": "quality_obligation"
+              },
+              "profileAdoptionId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "draftId",
+              "draftRevisionId",
+              "version",
+              "definitionId",
+              "contentDigest",
+              "schemaRevisionId",
+              "ruleKind",
+              "profileAdoptionId"
+            ]
+          },
+          "schemaVersion": {
+            "const": "u21-quality-policy.3"
+          }
+        },
+        "required": [
+          "status",
+          "receipt",
+          "result",
+          "schemaVersion"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:u21:quality-policy-native:rule.qualityObligation.createDraft.response.schema.json"
+      }
+    },
+    {
+      "family": "qualityObligation",
+      "phase": "reviseDraft",
+      "semanticCommand": "rule.qualityObligation.reviseDraft",
+      "identityKind": "prototype_local_v3",
+      "publicUnit": null,
+      "publicAV": null,
+      "requestPin": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/quality-exemption-design/native-materialization291/rule.qualityObligation.reviseDraft.request.schema.json",
+        "pointer": "",
+        "sha256": "98f0b60a0519dc45d6fcd399afc26dd9a6dae81019696bf619de2ea1713f8c48"
+      },
+      "requestSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-quality-policy.3"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "definition": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expectedVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 19,
+                    "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                    "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion"
+                ]
+              },
+              "profileRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "engineManifestRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "ruleKind": {
+                "const": "quality_obligation"
+              },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "algorithm": {
+                    "const": "mes.quality.obligation-union.1"
+                  },
+                  "mergeMode": {
+                    "const": "union_all_applicable_bindings"
+                  },
+                  "conflictMode": {
+                    "const": "deny"
+                  },
+                  "missingEvidenceMode": {
+                    "const": "incomplete"
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "dutyKey": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "authorityKind": {
+                          "enum": [
+                            "regulatory",
+                            "customer",
+                            "product",
+                            "company",
+                            "operation"
+                          ]
+                        },
+                        "sourceDocumentRevisionIds": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 1000,
+                          "uniqueItems": true,
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "requiredInspectionScope": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "all_applicable_quality_set_members"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "explicit_operation_types"
+                                },
+                                "operationTypeIds": {
+                                  "type": "array",
+                                  "minItems": 1,
+                                  "maxItems": 1000,
+                                  "uniqueItems": true,
+                                  "items": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "operationTypeIds"
+                              ]
+                            }
+                          ]
+                        },
+                        "waivability": {
+                          "enum": [
+                            "nonwaivable",
+                            "requires_explicit_exemption"
+                          ]
+                        },
+                        "purposes": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 3,
+                          "uniqueItems": true,
+                          "items": {
+                            "enum": [
+                              "production",
+                              "specified_customer",
+                              "specified_operation"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "dutyKey",
+                        "authorityKind",
+                        "sourceDocumentRevisionIds",
+                        "requiredInspectionScope",
+                        "waivability",
+                        "purposes"
+                      ],
+                      "allOf": [
+                        {
+                          "if": {
+                            "properties": {
+                              "authorityKind": {
+                                "enum": [
+                                  "regulatory",
+                                  "customer"
+                                ]
+                              }
+                            }
+                          },
+                          "then": {
+                            "properties": {
+                              "waivability": {
+                                "const": "nonwaivable"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "algorithm",
+                  "mergeMode",
+                  "conflictMode",
+                  "missingEvidenceMode",
+                  "entries"
+                ]
+              },
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "legalEntityId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "siteId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "itemId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "specRevisionId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "partnerId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "operationTypeId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+                  },
+                  "endsAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                },
+                "required": [
+                  "legalEntityId",
+                  "siteId",
+                  "itemId",
+                  "specRevisionId",
+                  "partnerId",
+                  "operationTypeId",
+                  "startsAt",
+                  "endsAt",
+                  "priority"
+                ]
+              },
+              "sourceEvidenceRevisionIds": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1000,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "draft": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expectedVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 19,
+                    "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                    "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion"
+                ]
+              },
+              "previousDraftRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "profileAdoptionId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "definition",
+              "profileRevisionId",
+              "engineManifestRevisionId",
+              "ruleKind",
+              "parameters",
+              "scope",
+              "sourceEvidenceRevisionIds",
+              "draft",
+              "previousDraftRevisionId",
+              "profileAdoptionId"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "idempotencyKey",
+          "businessDate",
+          "reason",
+          "payload"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:u21:quality-policy-native:rule.qualityObligation.reviseDraft.request.schema.json"
+      },
+      "responsePin": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/quality-exemption-design/native-materialization291/rule.qualityObligation.reviseDraft.response.schema.json",
+        "pointer": "",
+        "sha256": "92842f36167f91c586a0d19487e85f6aa614002645e71272f81529062f6b633b"
+      },
+      "responseSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "completed"
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "receiptId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "commandCode": {
+                "const": "rule.qualityObligation.reviseDraft"
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+              },
+              "idempotencyKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "replayed": {
+                "type": "boolean"
+              },
+              "resultKind": {
+                "const": "quality_policy_draft"
+              },
+              "affectedObjects": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "objectType": {
+                      "const": "domain_draft"
+                    },
+                    "objectId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 19,
+                      "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                      "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                    }
+                  },
+                  "required": [
+                    "objectType",
+                    "objectId",
+                    "committedVersion"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "receiptId",
+              "commandCode",
+              "completedAt",
+              "idempotencyKey",
+              "replayed",
+              "resultKind",
+              "affectedObjects"
+            ]
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "draftId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "draftRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 19,
+                "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+              },
+              "definitionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "schemaRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "ruleKind": {
+                "const": "quality_obligation"
+              },
+              "profileAdoptionId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "draftId",
+              "draftRevisionId",
+              "version",
+              "definitionId",
+              "contentDigest",
+              "schemaRevisionId",
+              "ruleKind",
+              "profileAdoptionId"
+            ]
+          },
+          "schemaVersion": {
+            "const": "u21-quality-policy.3"
+          }
+        },
+        "required": [
+          "status",
+          "receipt",
+          "result",
+          "schemaVersion"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:u21:quality-policy-native:rule.qualityObligation.reviseDraft.response.schema.json"
+      }
+    },
+    {
+      "family": "qualityExemptionScope",
+      "phase": "createDraft",
+      "semanticCommand": "rule.qualityExemptionScope.createDraft",
+      "identityKind": "prototype_local_v3",
+      "publicUnit": null,
+      "publicAV": null,
+      "requestPin": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/quality-exemption-design/native-materialization291/rule.qualityExemptionScope.createDraft.request.schema.json",
+        "pointer": "",
+        "sha256": "ddee3a561c01f23eaba19f2c4437c84a9208465a928923418cb4b5d94e3ff9d3"
+      },
+      "requestSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-quality-policy.3"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "definition": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expectedVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 19,
+                    "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                    "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion"
+                ]
+              },
+              "profileRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "engineManifestRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "ruleKind": {
+                "const": "quality_exemption_scope"
+              },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "algorithm": {
+                    "const": "mes.quality.exemption-scope.1"
+                  },
+                  "coverageMode": {
+                    "const": "require_all_applicable_members"
+                  },
+                  "nonwaivableMode": {
+                    "const": "deny_nonwaivable"
+                  },
+                  "allowedBasisModes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "items": {
+                      "enum": [
+                        "quality_set_scope",
+                        "item_policy_scope"
+                      ]
+                    },
+                    "uniqueItems": true
+                  },
+                  "allowedPurposes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "items": {
+                      "enum": [
+                        "production",
+                        "specified_customer",
+                        "specified_operation"
+                      ]
+                    },
+                    "uniqueItems": true
+                  },
+                  "maxValiditySeconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 31536000
+                  },
+                  "restoreLimitOnReversal": {
+                    "type": "boolean"
+                  },
+                  "restoreCondition": {
+                    "const": "actual_return_to_original_lot_balance_entity_uom_scope"
+                  },
+                  "maximumAuthorizedQuantity": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "value": {
+                            "type": "string",
+                            "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                            "not": {
+                              "pattern": "^0(?:\\.0+)?$"
+                            }
+                          },
+                          "uomId": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "uomId"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "independentApproval": {
+                    "const": "required"
+                  },
+                  "parameterProfile": {
+                    "const": "quality_exemption_scope.parameters.v2"
+                  },
+                  "issuedStockUseLifetime": {
+                    "enum": [
+                      "until_consumed",
+                      "fixed_deadline"
+                    ]
+                  },
+                  "issuedStockLifetimeSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "basisRevocationEffect": {
+                    "enum": [
+                      "future_release_only",
+                      "hold_unconsumed_allocations"
+                    ]
+                  }
+                },
+                "required": [
+                  "algorithm",
+                  "coverageMode",
+                  "nonwaivableMode",
+                  "allowedBasisModes",
+                  "allowedPurposes",
+                  "maxValiditySeconds",
+                  "restoreLimitOnReversal",
+                  "restoreCondition",
+                  "maximumAuthorizedQuantity",
+                  "independentApproval",
+                  "parameterProfile",
+                  "issuedStockUseLifetime",
+                  "issuedStockLifetimeSeconds",
+                  "basisRevocationEffect"
+                ],
+                "description": "275 受控政策参数候选，期限上限31536000为待企业评审产品限制；候选未联合注册/未source准入/非运行许可",
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "issuedStockUseLifetime": {
+                          "const": "until_consumed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "issuedStockLifetimeSeconds": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "issuedStockLifetimeSeconds": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 2147483647
+                        }
+                      }
+                    }
+                  }
+                ],
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$id": "urn:mrpmes:u21:scope-ledger-role:quality-exemption-design/scope-ledger-roles/quality_exemption_scope.parameters.v2.schema.json"
+              },
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "legalEntityId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "siteId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "itemId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "specRevisionId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "partnerId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "operationTypeId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+                  },
+                  "endsAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                },
+                "required": [
+                  "legalEntityId",
+                  "siteId",
+                  "itemId",
+                  "specRevisionId",
+                  "partnerId",
+                  "operationTypeId",
+                  "startsAt",
+                  "endsAt",
+                  "priority"
+                ]
+              },
+              "sourceEvidenceRevisionIds": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1000,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "profileAdoptionId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "definition",
+              "profileRevisionId",
+              "engineManifestRevisionId",
+              "ruleKind",
+              "parameters",
+              "scope",
+              "sourceEvidenceRevisionIds",
+              "profileAdoptionId"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "idempotencyKey",
+          "businessDate",
+          "reason",
+          "payload"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:u21:quality-policy-native:rule.qualityExemptionScope.createDraft.request.schema.json"
+      },
+      "responsePin": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/quality-exemption-design/native-materialization291/rule.qualityExemptionScope.createDraft.response.schema.json",
+        "pointer": "",
+        "sha256": "6b4b3fbe25e16ed3597a71d4891aa9da76f53227791d01cc7d3802814ddb5998"
+      },
+      "responseSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "completed"
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "receiptId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "commandCode": {
+                "const": "rule.qualityExemptionScope.createDraft"
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+              },
+              "idempotencyKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "replayed": {
+                "type": "boolean"
+              },
+              "resultKind": {
+                "const": "quality_policy_draft"
+              },
+              "affectedObjects": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "objectType": {
+                      "const": "domain_draft"
+                    },
+                    "objectId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 19,
+                      "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                      "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                    }
+                  },
+                  "required": [
+                    "objectType",
+                    "objectId",
+                    "committedVersion"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "receiptId",
+              "commandCode",
+              "completedAt",
+              "idempotencyKey",
+              "replayed",
+              "resultKind",
+              "affectedObjects"
+            ]
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "draftId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "draftRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 19,
+                "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+              },
+              "definitionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "schemaRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "ruleKind": {
+                "const": "quality_exemption_scope"
+              },
+              "profileAdoptionId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "draftId",
+              "draftRevisionId",
+              "version",
+              "definitionId",
+              "contentDigest",
+              "schemaRevisionId",
+              "ruleKind",
+              "profileAdoptionId"
+            ]
+          },
+          "schemaVersion": {
+            "const": "u21-quality-policy.3"
+          }
+        },
+        "required": [
+          "status",
+          "receipt",
+          "result",
+          "schemaVersion"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:u21:quality-policy-native:rule.qualityExemptionScope.createDraft.response.schema.json"
+      }
+    },
+    {
+      "family": "qualityExemptionScope",
+      "phase": "reviseDraft",
+      "semanticCommand": "rule.qualityExemptionScope.reviseDraft",
+      "identityKind": "prototype_local_v3",
+      "publicUnit": null,
+      "publicAV": null,
+      "requestPin": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/quality-exemption-design/native-materialization291/rule.qualityExemptionScope.reviseDraft.request.schema.json",
+        "pointer": "",
+        "sha256": "19fa471079531139e1e6401141405d88bf18c80807757a9b0da3bd821d26bfd8"
+      },
+      "requestSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-quality-policy.3"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "definition": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expectedVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 19,
+                    "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                    "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion"
+                ]
+              },
+              "profileRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "engineManifestRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "ruleKind": {
+                "const": "quality_exemption_scope"
+              },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "algorithm": {
+                    "const": "mes.quality.exemption-scope.1"
+                  },
+                  "coverageMode": {
+                    "const": "require_all_applicable_members"
+                  },
+                  "nonwaivableMode": {
+                    "const": "deny_nonwaivable"
+                  },
+                  "allowedBasisModes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "items": {
+                      "enum": [
+                        "quality_set_scope",
+                        "item_policy_scope"
+                      ]
+                    },
+                    "uniqueItems": true
+                  },
+                  "allowedPurposes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "items": {
+                      "enum": [
+                        "production",
+                        "specified_customer",
+                        "specified_operation"
+                      ]
+                    },
+                    "uniqueItems": true
+                  },
+                  "maxValiditySeconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 31536000
+                  },
+                  "restoreLimitOnReversal": {
+                    "type": "boolean"
+                  },
+                  "restoreCondition": {
+                    "const": "actual_return_to_original_lot_balance_entity_uom_scope"
+                  },
+                  "maximumAuthorizedQuantity": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "value": {
+                            "type": "string",
+                            "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                            "not": {
+                              "pattern": "^0(?:\\.0+)?$"
+                            }
+                          },
+                          "uomId": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "uomId"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "independentApproval": {
+                    "const": "required"
+                  },
+                  "parameterProfile": {
+                    "const": "quality_exemption_scope.parameters.v2"
+                  },
+                  "issuedStockUseLifetime": {
+                    "enum": [
+                      "until_consumed",
+                      "fixed_deadline"
+                    ]
+                  },
+                  "issuedStockLifetimeSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "basisRevocationEffect": {
+                    "enum": [
+                      "future_release_only",
+                      "hold_unconsumed_allocations"
+                    ]
+                  }
+                },
+                "required": [
+                  "algorithm",
+                  "coverageMode",
+                  "nonwaivableMode",
+                  "allowedBasisModes",
+                  "allowedPurposes",
+                  "maxValiditySeconds",
+                  "restoreLimitOnReversal",
+                  "restoreCondition",
+                  "maximumAuthorizedQuantity",
+                  "independentApproval",
+                  "parameterProfile",
+                  "issuedStockUseLifetime",
+                  "issuedStockLifetimeSeconds",
+                  "basisRevocationEffect"
+                ],
+                "description": "275 受控政策参数候选，期限上限31536000为待企业评审产品限制；候选未联合注册/未source准入/非运行许可",
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "issuedStockUseLifetime": {
+                          "const": "until_consumed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "issuedStockLifetimeSeconds": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "issuedStockLifetimeSeconds": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 2147483647
+                        }
+                      }
+                    }
+                  }
+                ],
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$id": "urn:mrpmes:u21:scope-ledger-role:quality-exemption-design/scope-ledger-roles/quality_exemption_scope.parameters.v2.schema.json"
+              },
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "legalEntityId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "siteId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "itemId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "specRevisionId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "partnerId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "operationTypeId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+                  },
+                  "endsAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                },
+                "required": [
+                  "legalEntityId",
+                  "siteId",
+                  "itemId",
+                  "specRevisionId",
+                  "partnerId",
+                  "operationTypeId",
+                  "startsAt",
+                  "endsAt",
+                  "priority"
+                ]
+              },
+              "sourceEvidenceRevisionIds": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1000,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "draft": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expectedVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 19,
+                    "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                    "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion"
+                ]
+              },
+              "previousDraftRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "profileAdoptionId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "definition",
+              "profileRevisionId",
+              "engineManifestRevisionId",
+              "ruleKind",
+              "parameters",
+              "scope",
+              "sourceEvidenceRevisionIds",
+              "draft",
+              "previousDraftRevisionId",
+              "profileAdoptionId"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "idempotencyKey",
+          "businessDate",
+          "reason",
+          "payload"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:u21:quality-policy-native:rule.qualityExemptionScope.reviseDraft.request.schema.json"
+      },
+      "responsePin": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/quality-exemption-design/native-materialization291/rule.qualityExemptionScope.reviseDraft.response.schema.json",
+        "pointer": "",
+        "sha256": "14980cd9c812e2edd212b33e7e6c02e0dae5780d98937d166e3e51cdc9f46dae"
+      },
+      "responseSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "completed"
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "receiptId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "commandCode": {
+                "const": "rule.qualityExemptionScope.reviseDraft"
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+              },
+              "idempotencyKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "replayed": {
+                "type": "boolean"
+              },
+              "resultKind": {
+                "const": "quality_policy_draft"
+              },
+              "affectedObjects": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "objectType": {
+                      "const": "domain_draft"
+                    },
+                    "objectId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 19,
+                      "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                      "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+                    }
+                  },
+                  "required": [
+                    "objectType",
+                    "objectId",
+                    "committedVersion"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "receiptId",
+              "commandCode",
+              "completedAt",
+              "idempotencyKey",
+              "replayed",
+              "resultKind",
+              "affectedObjects"
+            ]
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "draftId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "draftRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 19,
+                "pattern": "^(?:[1-9][0-9]{0,17}|9223372036854775807|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6])$",
+                "description": "实际正BIGINT业务CAS的十进制字符串，不JS number"
+              },
+              "definitionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "schemaRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "ruleKind": {
+                "const": "quality_exemption_scope"
+              },
+              "profileAdoptionId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "draftId",
+              "draftRevisionId",
+              "version",
+              "definitionId",
+              "contentDigest",
+              "schemaRevisionId",
+              "ruleKind",
+              "profileAdoptionId"
+            ]
+          },
+          "schemaVersion": {
+            "const": "u21-quality-policy.3"
+          }
+        },
+        "required": [
+          "status",
+          "receipt",
+          "result",
+          "schemaVersion"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:u21:quality-policy-native:rule.qualityExemptionScope.reviseDraft.response.schema.json"
+      }
+    }
+  ]
+}

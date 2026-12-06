@@ -1,0 +1,42 @@
+{
+  "authorityCode": "QPOL-EXTERNAL-TEACHING-ROOT-1",
+  "synthetic": true,
+  "purpose": "quality_v3_author_prerequisite_only",
+  "tenantId": "d84859b0-e405-4591-81fa-eb1ea2e72394",
+  "publicKeySpkiBase64": "MCowBQYDK2VwAyEApSTjBki/xgrJxSgD4cM4h6SfPS5KcTcAfDdQoCcnn9g=",
+  "publicKeyDigest": "2058dc294e615261903af177a597e602b243d4d7c0720805f18ded46db5cab20",
+  "validFrom": "2026-10-20T00:00:00.000000Z",
+  "validUntil": "2027-10-20T00:00:00.000000Z",
+  "permittedFamilies": [
+    "quality_obligation",
+    "quality_exemption_scope"
+  ],
+  "permittedPurpose": "validation",
+  "independentPeople": [
+    {
+      "actorId": "b6cdf892-7bd2-40b5-80de-f9c5906adb14",
+      "personId": "employee:d664960e-fce6-493d-888e-5f315e6a5ab5"
+    },
+    {
+      "actorId": "2e8b9218-cef9-4265-8f20-2aea886ccc80",
+      "personId": "employee:e101aee4-0e0a-41c0-823b-f59681f25fa3"
+    }
+  ],
+  "recordingBoundary": "teaching root pinned outside package; no enterprise credentials; no future material approval",
+  "rootPolicyAttestationDigest": "4d499bb9c51420f846a59f84071ec04e7cd487df0951d7e39fd141dde6dcbfa8",
+  "rootPolicySignature": "/RO1CutCigFLJ7z1IRCQtKIgKjoupKkFgPZVZhwc69BSiaSluPF4KDLYb9bsJml5lBnvNGZCLyofHb150bYqAQ==",
+  "permittedIssuerKeys": [
+    {
+      "keyRevisionId": "b2d768b3-51a9-4863-8c8c-cb3c11b79d7a",
+      "publicKeyDigest": "2e76a7b893e69983eeeb455534afc295aef70c809a7c599048a51e7fe72c42e1",
+      "parameterFamily": "quality_obligation",
+      "allowedPurpose": "validation"
+    },
+    {
+      "keyRevisionId": "9f320a0d-1484-438a-8baf-46aa4639798d",
+      "publicKeyDigest": "45c842dbec6aa677a65a976aa449afbeaec89a8a3e599d3de97c00bee3520a48",
+      "parameterFamily": "quality_exemption_scope",
+      "allowedPurpose": "validation"
+    }
+  ]
+}

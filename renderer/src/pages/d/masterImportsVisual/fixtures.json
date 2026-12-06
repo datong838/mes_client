@@ -1,0 +1,943 @@
+{
+  "synthetic": true,
+  "tenant": "DEMO-ADM02-TENANT",
+  "actor": "DEMO-ADM02-MAINTAINER",
+  "approver": "DEMO-ADM02-INDEPENDENT-APPROVER",
+  "effectiveAt": "2026-10-26T10:00:00+08:00",
+  "day": "2026-10-26",
+  "reason": "依独立原件核对本次完整范围",
+  "scope": {
+    "siteIds": [
+      "DEMO-ADM02-SITE-01"
+    ]
+  },
+  "policy": "DEMO-ADM02-POLICY-R3",
+  "evidence": [
+    "DEMO-ADM02-EVIDENCE-R2"
+  ],
+  "sourceRead": {
+    "observedAt": "2026-10-26T10:00:00+08:00",
+    "complete": true,
+    "hasMore": false
+  },
+  "masters": {
+    "legalEntity": {
+      "fields": {
+        "code": "DEMO-LE-01",
+        "name": "示例精工有限公司",
+        "functionalCurrency": "CNY"
+      },
+      "target": {
+        "id": "DEMO-ADM02-LEGAL-01",
+        "expectedVersion": "7"
+      },
+      "body": {
+        "target": {
+          "id": "DEMO-ADM02-LEGAL-01",
+          "expectedVersion": "7"
+        },
+        "fields": {
+          "code": "DEMO-LE-01",
+          "name": "示例精工有限公司（名称修订）",
+          "functionalCurrency": "CNY"
+        },
+        "sourceEvidenceRevisionIds": [
+          "DEMO-ADM02-EVIDENCE-R2"
+        ],
+        "policyRevisionId": "DEMO-ADM02-POLICY-R3"
+      },
+      "draft": {
+        "id": "DEMO-ADM02-legalEntity-APPROVED-DRAFT",
+        "version": "3",
+        "revisionId": "DEMO-ADM02-legalEntity-DRAFT-R3",
+        "kind": "legalEntity",
+        "changeKind": "amend",
+        "body": {
+          "target": {
+            "id": "DEMO-ADM02-LEGAL-01",
+            "expectedVersion": "7"
+          },
+          "fields": {
+            "code": "DEMO-LE-01",
+            "name": "示例精工有限公司（名称修订）",
+            "functionalCurrency": "CNY"
+          },
+          "sourceEvidenceRevisionIds": [
+            "DEMO-ADM02-EVIDENCE-R2"
+          ],
+          "policyRevisionId": "DEMO-ADM02-POLICY-R3"
+        },
+        "contentDigest": "befbea411eea92cf11e45b887ea479aedf56e0904d3112ed503bd6a245cf14dd",
+        "dependencySnapshotId": "DEMO-ADM02-legalEntity-DEPENDENCY-2",
+        "validationReportId": "DEMO-ADM02-legalEntity-REPORT-2",
+        "published": false
+      },
+      "current": {
+        "id": "DEMO-ADM02-LEGAL-01",
+        "expectedVersion": "7",
+        "fields": {
+          "code": "DEMO-LE-01",
+          "name": "示例精工有限公司",
+          "functionalCurrency": "CNY"
+        },
+        "hasTransactions": true,
+        "calendarUsed": false
+      }
+    },
+    "site": {
+      "fields": {
+        "code": "DEMO-SITE-01",
+        "name": "示例一厂",
+        "timezone": "Asia/Shanghai"
+      },
+      "target": {
+        "id": "DEMO-ADM02-SITE-01",
+        "expectedVersion": "7"
+      },
+      "body": {
+        "target": {
+          "id": "DEMO-ADM02-SITE-01",
+          "expectedVersion": "7"
+        },
+        "fields": {
+          "code": "DEMO-SITE-01",
+          "name": "示例一厂（名称修订）",
+          "timezone": "Asia/Shanghai"
+        },
+        "sourceEvidenceRevisionIds": [
+          "DEMO-ADM02-EVIDENCE-R2"
+        ],
+        "policyRevisionId": "DEMO-ADM02-POLICY-R3"
+      },
+      "draft": {
+        "id": "DEMO-ADM02-site-APPROVED-DRAFT",
+        "version": "3",
+        "revisionId": "DEMO-ADM02-site-DRAFT-R3",
+        "kind": "site",
+        "changeKind": "amend",
+        "body": {
+          "target": {
+            "id": "DEMO-ADM02-SITE-01",
+            "expectedVersion": "7"
+          },
+          "fields": {
+            "code": "DEMO-SITE-01",
+            "name": "示例一厂（名称修订）",
+            "timezone": "Asia/Shanghai"
+          },
+          "sourceEvidenceRevisionIds": [
+            "DEMO-ADM02-EVIDENCE-R2"
+          ],
+          "policyRevisionId": "DEMO-ADM02-POLICY-R3"
+        },
+        "contentDigest": "1dd3c8e5f297db6b83332eb595a6a7a8c80701f60f30bcc8ab49c69caa1512de",
+        "dependencySnapshotId": "DEMO-ADM02-site-DEPENDENCY-2",
+        "validationReportId": "DEMO-ADM02-site-REPORT-2",
+        "published": false
+      },
+      "current": {
+        "id": "DEMO-ADM02-SITE-01",
+        "expectedVersion": "7",
+        "fields": {
+          "code": "DEMO-SITE-01",
+          "name": "示例一厂",
+          "timezone": "Asia/Shanghai"
+        },
+        "hasTransactions": false,
+        "calendarUsed": true
+      }
+    }
+  },
+  "bindings": {
+    "legalEntity": {
+      "id": "DEMO-ADM02-legalEntity-PUBLISH-APPROVAL",
+      "command": "master.legalEntity.publishDraft",
+      "approvedBy": "DEMO-ADM02-INDEPENDENT-APPROVER",
+      "actor": "DEMO-ADM02-MAINTAINER",
+      "status": "approved",
+      "expiresAt": "2026-10-26T18:00:00+08:00",
+      "businessDate": "2026-10-26",
+      "reason": "依独立原件核对本次完整范围",
+      "payload": {
+        "draft": {
+          "id": "DEMO-ADM02-legalEntity-APPROVED-DRAFT",
+          "expectedVersion": "3"
+        },
+        "contentDigest": "befbea411eea92cf11e45b887ea479aedf56e0904d3112ed503bd6a245cf14dd",
+        "dependencySnapshotId": "DEMO-ADM02-legalEntity-DEPENDENCY-2",
+        "effectiveAt": "2026-10-26T10:00:00+08:00",
+        "validationReportId": "DEMO-ADM02-legalEntity-REPORT-2"
+      },
+      "body": {
+        "target": {
+          "id": "DEMO-ADM02-LEGAL-01",
+          "expectedVersion": "7"
+        },
+        "fields": {
+          "code": "DEMO-LE-01",
+          "name": "示例精工有限公司（名称修订）",
+          "functionalCurrency": "CNY"
+        },
+        "sourceEvidenceRevisionIds": [
+          "DEMO-ADM02-EVIDENCE-R2"
+        ],
+        "policyRevisionId": "DEMO-ADM02-POLICY-R3"
+      },
+      "bodyDigest": "befbea411eea92cf11e45b887ea479aedf56e0904d3112ed503bd6a245cf14dd",
+      "revisionId": "DEMO-ADM02-legalEntity-DRAFT-R3",
+      "target": {
+        "id": "DEMO-ADM02-LEGAL-01",
+        "expectedVersion": "7"
+      },
+      "scope": {
+        "siteIds": [
+          "DEMO-ADM02-SITE-01"
+        ]
+      }
+    },
+    "site": {
+      "id": "DEMO-ADM02-site-PUBLISH-APPROVAL",
+      "command": "master.site.publishDraft",
+      "approvedBy": "DEMO-ADM02-INDEPENDENT-APPROVER",
+      "actor": "DEMO-ADM02-MAINTAINER",
+      "status": "approved",
+      "expiresAt": "2026-10-26T18:00:00+08:00",
+      "businessDate": "2026-10-26",
+      "reason": "依独立原件核对本次完整范围",
+      "payload": {
+        "draft": {
+          "id": "DEMO-ADM02-site-APPROVED-DRAFT",
+          "expectedVersion": "3"
+        },
+        "contentDigest": "1dd3c8e5f297db6b83332eb595a6a7a8c80701f60f30bcc8ab49c69caa1512de",
+        "dependencySnapshotId": "DEMO-ADM02-site-DEPENDENCY-2",
+        "effectiveAt": "2026-10-26T10:00:00+08:00",
+        "validationReportId": "DEMO-ADM02-site-REPORT-2"
+      },
+      "body": {
+        "target": {
+          "id": "DEMO-ADM02-SITE-01",
+          "expectedVersion": "7"
+        },
+        "fields": {
+          "code": "DEMO-SITE-01",
+          "name": "示例一厂（名称修订）",
+          "timezone": "Asia/Shanghai"
+        },
+        "sourceEvidenceRevisionIds": [
+          "DEMO-ADM02-EVIDENCE-R2"
+        ],
+        "policyRevisionId": "DEMO-ADM02-POLICY-R3"
+      },
+      "bodyDigest": "1dd3c8e5f297db6b83332eb595a6a7a8c80701f60f30bcc8ab49c69caa1512de",
+      "revisionId": "DEMO-ADM02-site-DRAFT-R3",
+      "target": {
+        "id": "DEMO-ADM02-SITE-01",
+        "expectedVersion": "7"
+      },
+      "scope": {
+        "siteIds": [
+          "DEMO-ADM02-SITE-01"
+        ]
+      }
+    },
+    "importWHOLE": {
+      "id": "DEMO-ADM02-WHOLE-ROOT1-IMPORT-APPROVAL",
+      "command": "import.commitValidated",
+      "businessDate": "2026-10-26",
+      "reason": "依独立原件核对本次完整范围",
+      "payload": {
+        "previewBatch": {
+          "id": "DEMO-ADM02-WHOLE-ROOT1-BATCH",
+          "expectedVersion": "2"
+        },
+        "validatedDigest": "abf27925f2b0102921179a0b63bf7d708024737fd327c3d5c8af3d72ec65e72d",
+        "sourceWatermarkDigest": "9992b6ca0c85af31c7222ba31a0eff7cc10bb1c346b101bc226ecb63649a547f",
+        "atomicityMode": "whole_batch",
+        "rowKeys": [
+          "法人-1",
+          "法人-2"
+        ],
+        "targetCommandCode": "master.legalEntity.createDraft",
+        "importTargetManifestRevisionId": "DEMO-ADM02-MANIFEST-R9",
+        "inputSet": {
+          "id": "DEMO-ADM02-WHOLE-ROOT1-INPUT",
+          "contentDigest": "b562c2e17846cafbb442eef515f34803bb7d4b87e53aaca165317b4b0b7ef46b"
+        },
+        "rowRevisionRefs": [
+          {
+            "sourceRowKey": "法人-1",
+            "rowId": "DEMO-ADM02-WHOLE-ROOT1-ROW-0",
+            "rowRevisionId": "DEMO-ADM02-WHOLE-ROOT1-ROW-0-R1",
+            "normalizedRequestDigest": "79bb33370f2533a74a7bcc35a3964782fc9543d38cc57c18874424ecccb843fa"
+          },
+          {
+            "sourceRowKey": "法人-2",
+            "rowId": "DEMO-ADM02-WHOLE-ROOT1-ROW-1",
+            "rowRevisionId": "DEMO-ADM02-WHOLE-ROOT1-ROW-1-R1",
+            "normalizedRequestDigest": "d969f90107bb8bbda34590fbfef9bc57d3daf7192eef666881a22bfd60882110"
+          }
+        ]
+      },
+      "sourceSnapshot": {
+        "id": "DEMO-ADM02-WHOLE-ROOT1-BATCH",
+        "version": "2",
+        "inputSetId": "DEMO-ADM02-WHOLE-ROOT1-INPUT",
+        "inputSetDigest": "b562c2e17846cafbb442eef515f34803bb7d4b87e53aaca165317b4b0b7ef46b",
+        "validatedDigest": "abf27925f2b0102921179a0b63bf7d708024737fd327c3d5c8af3d72ec65e72d",
+        "sourceWatermarkDigest": "9992b6ca0c85af31c7222ba31a0eff7cc10bb1c346b101bc226ecb63649a547f",
+        "fileRevisionId": "DEMO-ADM02-WHOLE-ROOT1-FILE-R1",
+        "fileDigest": "0ca2f76db0d362d8b306ec8f6329a797ffcb8bbbcaa755e466d051c3b39690a2",
+        "templateRevisionId": "DEMO-ADM02-LEGAL-TEMPLATE-R4",
+        "templateDigest": "3c5462d0d88867921e3c9efef1c91526aa636aba8c428dcdf484f5a6791ad03c",
+        "manifestItemId": "DEMO-ADM02-LEGAL-MANIFEST-ITEM",
+        "scope": {
+          "siteIds": [
+            "DEMO-ADM02-SITE-01"
+          ]
+        },
+        "mode": "whole_batch",
+        "rows": [
+          {
+            "sourceRowKey": "法人-1",
+            "rowId": "DEMO-ADM02-WHOLE-ROOT1-ROW-0",
+            "rowRevisionId": "DEMO-ADM02-WHOLE-ROOT1-ROW-0-R1",
+            "normalizedRequestDigest": "79bb33370f2533a74a7bcc35a3964782fc9543d38cc57c18874424ecccb843fa",
+            "request": {
+              "businessDate": "2026-10-26",
+              "idempotencyKey": "import-legal-b487da2786eaf5a6775766995faf1bbbfb947bd04fe0dd37321ac96bae847f29",
+              "payload": {
+                "fields": {
+                  "code": "DEMO-NEW-LE-A",
+                  "functionalCurrency": "CNY",
+                  "name": "示例华东分公司"
+                },
+                "policyRevisionId": "DEMO-ADM02-POLICY-R3",
+                "sourceEvidenceRevisionIds": [
+                  "DEMO-ADM02-EVIDENCE-R2"
+                ]
+              },
+              "reason": "依独立原件核对本次完整范围",
+              "schemaVersion": "u21-core.1.native464.source139.487"
+            }
+          },
+          {
+            "sourceRowKey": "法人-2",
+            "rowId": "DEMO-ADM02-WHOLE-ROOT1-ROW-1",
+            "rowRevisionId": "DEMO-ADM02-WHOLE-ROOT1-ROW-1-R1",
+            "normalizedRequestDigest": "d969f90107bb8bbda34590fbfef9bc57d3daf7192eef666881a22bfd60882110",
+            "request": {
+              "businessDate": "2026-10-26",
+              "idempotencyKey": "import-legal-8cd59704240036ec4225e726f72cbace96458be8f1f65aa25e81fe8cb6c552e4",
+              "payload": {
+                "fields": {
+                  "code": "DEMO-NEW-LE-B",
+                  "functionalCurrency": "CNY",
+                  "name": "示例华南分公司"
+                },
+                "policyRevisionId": "DEMO-ADM02-POLICY-R3",
+                "sourceEvidenceRevisionIds": [
+                  "DEMO-ADM02-EVIDENCE-R2"
+                ]
+              },
+              "reason": "依独立原件核对本次完整范围",
+              "schemaVersion": "u21-core.1.native464.source139.487"
+            }
+          }
+        ],
+        "status": "validated",
+        "sourceRead": {
+          "observedAt": "2026-10-26T10:00:00+08:00",
+          "complete": true,
+          "hasMore": false
+        }
+      },
+      "sourceDigest": "3da1c807c25b47f27e3edac59b3164f5171de7f7aea080717723d21eda0d8228",
+      "approvedBy": "DEMO-ADM02-INDEPENDENT-APPROVER",
+      "actor": "DEMO-ADM02-MAINTAINER",
+      "status": "approved",
+      "scope": {
+        "siteIds": [
+          "DEMO-ADM02-SITE-01"
+        ]
+      }
+    },
+    "importUNITS": {
+      "id": "DEMO-ADM02-UNITS-ROOT1-IMPORT-APPROVAL",
+      "command": "import.commitValidated",
+      "businessDate": "2026-10-26",
+      "reason": "依独立原件核对本次完整范围",
+      "payload": {
+        "previewBatch": {
+          "id": "DEMO-ADM02-UNITS-ROOT1-BATCH",
+          "expectedVersion": "2"
+        },
+        "validatedDigest": "9f799023fd901382388ea962b74f8a9094feb569d6849f178ee09a87e157acef",
+        "sourceWatermarkDigest": "2e395348906ba5c1799e83e095ba1d08b895aee94017ad8a72bc6a23d10565b0",
+        "atomicityMode": "per_row",
+        "rowKeys": [
+          "法人-1",
+          "法人-2"
+        ],
+        "targetCommandCode": "master.legalEntity.createDraft",
+        "importTargetManifestRevisionId": "DEMO-ADM02-MANIFEST-R9",
+        "inputSet": {
+          "id": "DEMO-ADM02-UNITS-ROOT1-INPUT",
+          "contentDigest": "0f2a718200455c2089079fd0116dd30cf344839fd05d6016b987a8a0723d09f2"
+        },
+        "rowRevisionRefs": [
+          {
+            "sourceRowKey": "法人-1",
+            "rowId": "DEMO-ADM02-UNITS-ROOT1-ROW-0",
+            "rowRevisionId": "DEMO-ADM02-UNITS-ROOT1-ROW-0-R1",
+            "normalizedRequestDigest": "79bb33370f2533a74a7bcc35a3964782fc9543d38cc57c18874424ecccb843fa"
+          },
+          {
+            "sourceRowKey": "法人-2",
+            "rowId": "DEMO-ADM02-UNITS-ROOT1-ROW-1",
+            "rowRevisionId": "DEMO-ADM02-UNITS-ROOT1-ROW-1-R1",
+            "normalizedRequestDigest": "d969f90107bb8bbda34590fbfef9bc57d3daf7192eef666881a22bfd60882110"
+          }
+        ]
+      },
+      "sourceSnapshot": {
+        "id": "DEMO-ADM02-UNITS-ROOT1-BATCH",
+        "version": "2",
+        "inputSetId": "DEMO-ADM02-UNITS-ROOT1-INPUT",
+        "inputSetDigest": "0f2a718200455c2089079fd0116dd30cf344839fd05d6016b987a8a0723d09f2",
+        "validatedDigest": "9f799023fd901382388ea962b74f8a9094feb569d6849f178ee09a87e157acef",
+        "sourceWatermarkDigest": "2e395348906ba5c1799e83e095ba1d08b895aee94017ad8a72bc6a23d10565b0",
+        "fileRevisionId": "DEMO-ADM02-UNITS-ROOT1-FILE-R1",
+        "fileDigest": "0ca2f76db0d362d8b306ec8f6329a797ffcb8bbbcaa755e466d051c3b39690a2",
+        "templateRevisionId": "DEMO-ADM02-LEGAL-TEMPLATE-R4",
+        "templateDigest": "3c5462d0d88867921e3c9efef1c91526aa636aba8c428dcdf484f5a6791ad03c",
+        "manifestItemId": "DEMO-ADM02-LEGAL-MANIFEST-ITEM",
+        "scope": {
+          "siteIds": [
+            "DEMO-ADM02-SITE-01"
+          ]
+        },
+        "mode": "per_row",
+        "rows": [
+          {
+            "sourceRowKey": "法人-1",
+            "rowId": "DEMO-ADM02-UNITS-ROOT1-ROW-0",
+            "rowRevisionId": "DEMO-ADM02-UNITS-ROOT1-ROW-0-R1",
+            "normalizedRequestDigest": "79bb33370f2533a74a7bcc35a3964782fc9543d38cc57c18874424ecccb843fa",
+            "request": {
+              "businessDate": "2026-10-26",
+              "idempotencyKey": "import-legal-b487da2786eaf5a6775766995faf1bbbfb947bd04fe0dd37321ac96bae847f29",
+              "payload": {
+                "fields": {
+                  "code": "DEMO-NEW-LE-A",
+                  "functionalCurrency": "CNY",
+                  "name": "示例华东分公司"
+                },
+                "policyRevisionId": "DEMO-ADM02-POLICY-R3",
+                "sourceEvidenceRevisionIds": [
+                  "DEMO-ADM02-EVIDENCE-R2"
+                ]
+              },
+              "reason": "依独立原件核对本次完整范围",
+              "schemaVersion": "u21-core.1.native464.source139.487"
+            }
+          },
+          {
+            "sourceRowKey": "法人-2",
+            "rowId": "DEMO-ADM02-UNITS-ROOT1-ROW-1",
+            "rowRevisionId": "DEMO-ADM02-UNITS-ROOT1-ROW-1-R1",
+            "normalizedRequestDigest": "d969f90107bb8bbda34590fbfef9bc57d3daf7192eef666881a22bfd60882110",
+            "request": {
+              "businessDate": "2026-10-26",
+              "idempotencyKey": "import-legal-8cd59704240036ec4225e726f72cbace96458be8f1f65aa25e81fe8cb6c552e4",
+              "payload": {
+                "fields": {
+                  "code": "DEMO-NEW-LE-B",
+                  "functionalCurrency": "CNY",
+                  "name": "示例华南分公司"
+                },
+                "policyRevisionId": "DEMO-ADM02-POLICY-R3",
+                "sourceEvidenceRevisionIds": [
+                  "DEMO-ADM02-EVIDENCE-R2"
+                ]
+              },
+              "reason": "依独立原件核对本次完整范围",
+              "schemaVersion": "u21-core.1.native464.source139.487"
+            }
+          }
+        ],
+        "status": "validated",
+        "sourceRead": {
+          "observedAt": "2026-10-26T10:00:00+08:00",
+          "complete": true,
+          "hasMore": false
+        }
+      },
+      "sourceDigest": "02b569fdd1067173dcf6a894d49a48537937c57b03cb28213fc123d9e48240c1",
+      "approvedBy": "DEMO-ADM02-INDEPENDENT-APPROVER",
+      "actor": "DEMO-ADM02-MAINTAINER",
+      "status": "approved",
+      "scope": {
+        "siteIds": [
+          "DEMO-ADM02-SITE-01"
+        ]
+      }
+    },
+    "opening": {
+      "id": "DEMO-ADM02-OPENING-APPROVAL",
+      "command": "opening.approveBatch",
+      "businessDate": "2026-10-26",
+      "reason": "依独立原件核对本次完整范围",
+      "payload": {
+        "openingPreviewBatch": {
+          "id": "DEMO-ADM02-OPENING-PREVIEW",
+          "expectedVersion": "4"
+        },
+        "openingKinds": [
+          "physical_stock",
+          "inventory_value"
+        ],
+        "asOf": "2026-10-25T23:59:59+08:00",
+        "scope": {
+          "siteIds": [
+            "DEMO-ADM02-SITE-01"
+          ]
+        },
+        "sourceDigest": "7bf6902788c797b897b808b2317fd7890e0124bf1db3a05bbb84ea40e9841d38",
+        "reconciliationReportId": "DEMO-ADM02-OPENING-REPORT-3"
+      },
+      "inputSetId": "DEMO-ADM02-OPENING-INPUT-3",
+      "approvedBy": "DEMO-ADM02-INDEPENDENT-APPROVER",
+      "actor": "DEMO-ADM02-MAINTAINER",
+      "status": "approved"
+    },
+    "retireApprove": {
+      "id": "DEMO-ADM02-RETIRE-DECISION-AUTHORITY",
+      "command": "masterData.approveRetirement",
+      "businessDate": "2026-10-26",
+      "reason": "依独立原件核对本次完整范围",
+      "payload": {
+        "retirementRequest": {
+          "id": "DEMO-ADM02-RETIRE-EXISTING-REQUEST",
+          "expectedVersion": "4"
+        },
+        "referenceSnapshotDigest": "93e3b25a0aed2dc35805360d862b54fccf0f3072c3fe4a8c4232ea6f25e91869",
+        "continuationDigest": "11065dc466d161958d3b4190285b47090abec32db1e09fe9e228ca6d287e016f",
+        "effectiveAt": "2026-10-26T10:00:00+08:00"
+      },
+      "subject": {
+        "id": "DEMO-ADM02-ITEM-SUBJECT",
+        "expectedVersion": "1"
+      },
+      "domainRoot": {
+        "subject_kind": "item",
+        "object_id": "DEMO-ADM02-ITEM-PACK-OLD",
+        "domainExpectedVersion": "6",
+        "catalogueExpectedVersion": "1",
+        "name": "旧款包装辅料"
+      },
+      "approvedBy": "DEMO-ADM02-INDEPENDENT-APPROVER",
+      "actor": "DEMO-ADM02-MAINTAINER",
+      "status": "approved"
+    },
+    "retireApply": {
+      "id": "DEMO-ADM02-RETIRE-EXISTING-APPROVAL",
+      "command": "masterData.applyRetirement",
+      "businessDate": "2026-10-26",
+      "reason": "依独立原件核对本次完整范围",
+      "payload": {
+        "retirementRequest": {
+          "id": "DEMO-ADM02-RETIRE-EXISTING-APPROVED",
+          "expectedVersion": "5"
+        },
+        "subject": {
+          "id": "DEMO-ADM02-ITEM-SUBJECT",
+          "expectedVersion": "1"
+        },
+        "referenceSnapshotDigest": "93e3b25a0aed2dc35805360d862b54fccf0f3072c3fe4a8c4232ea6f25e91869",
+        "approvedScopeDigest": "a2937fa188940ac752aaa5976e9353dbe6965f0deb66a3daa77e3501b97fcb79"
+      },
+      "domainRoot": {
+        "subject_kind": "item",
+        "object_id": "DEMO-ADM02-ITEM-PACK-OLD",
+        "domainExpectedVersion": "6",
+        "catalogueExpectedVersion": "1",
+        "name": "旧款包装辅料"
+      },
+      "approvedBy": "DEMO-ADM02-INDEPENDENT-APPROVER",
+      "actor": "DEMO-ADM02-MAINTAINER",
+      "status": "approved"
+    }
+  },
+  "importTemplate": {
+    "id": "DEMO-ADM02-LEGAL-TEMPLATE-R4",
+    "code": "法人身份草稿导入",
+    "content_digest": "3c5462d0d88867921e3c9efef1c91526aa636aba8c428dcdf484f5a6791ad03c",
+    "manifestItemId": "DEMO-ADM02-LEGAL-MANIFEST-ITEM",
+    "manifestRevisionId": "DEMO-ADM02-MANIFEST-R9",
+    "datasetRevision": {
+      "id": "DEMO-ADM02-LEGAL-DATASET-R2",
+      "expectedVersion": "2"
+    },
+    "schemaVersion": "demo.legal-csv.1",
+    "target": {
+      "commandRevisionId": "DEMO-ADM02-LEGAL-CREATE-COMMAND-R1",
+      "requestSchemaRevisionId": "DEMO-ADM02-LEGAL-CREATE-SCHEMA-R1",
+      "fullSchemaDigest": "cc0fe817d5e4e5ab34629c3af04ede64c7bfe39c728d2f4500653e9f3748b971",
+      "schemaVersion": "u21-core.1.native464.source139.487",
+      "branchPointer": "/$defs/71f048bdf33b5802dd5c0ee8",
+      "branchDigest": "9e54b95073b0c1329949b7a46818a75206973834b32578efb73c599eb88cc1c3"
+    },
+    "mapping": {
+      "code": "第1列 → 主体代码",
+      "name": "第2列 → 法定名称",
+      "functionalCurrency": "第3列 → 本位币"
+    },
+    "allowWholeBatch": true,
+    "allowPerRow": true,
+    "limits": {
+      "units": 20,
+      "bytes": 8192
+    },
+    "syntheticMappingContent": {
+      "columns": [
+        "主体代码",
+        "法定名称",
+        "本位币"
+      ],
+      "target": "AV460-7641232b7f836ae0beab",
+      "mapping": {
+        "code": 0,
+        "name": 1,
+        "functionalCurrency": 2
+      }
+    }
+  },
+  "csv": "DEMO-NEW-LE-A,示例华东分公司,CNY\nDEMO-NEW-LE-B,示例华南分公司,CNY",
+  "importWHOLE": {
+    "id": "DEMO-ADM02-WHOLE-ROOT1-BATCH",
+    "version": "2",
+    "inputSetId": "DEMO-ADM02-WHOLE-ROOT1-INPUT",
+    "inputSetDigest": "b562c2e17846cafbb442eef515f34803bb7d4b87e53aaca165317b4b0b7ef46b",
+    "validatedDigest": "abf27925f2b0102921179a0b63bf7d708024737fd327c3d5c8af3d72ec65e72d",
+    "sourceWatermarkDigest": "9992b6ca0c85af31c7222ba31a0eff7cc10bb1c346b101bc226ecb63649a547f",
+    "fileRevisionId": "DEMO-ADM02-WHOLE-ROOT1-FILE-R1",
+    "fileDigest": "0ca2f76db0d362d8b306ec8f6329a797ffcb8bbbcaa755e466d051c3b39690a2",
+    "templateRevisionId": "DEMO-ADM02-LEGAL-TEMPLATE-R4",
+    "templateDigest": "3c5462d0d88867921e3c9efef1c91526aa636aba8c428dcdf484f5a6791ad03c",
+    "manifestItemId": "DEMO-ADM02-LEGAL-MANIFEST-ITEM",
+    "scope": {
+      "siteIds": [
+        "DEMO-ADM02-SITE-01"
+      ]
+    },
+    "mode": "whole_batch",
+    "rows": [
+      {
+        "sourceRowKey": "法人-1",
+        "rowId": "DEMO-ADM02-WHOLE-ROOT1-ROW-0",
+        "rowRevisionId": "DEMO-ADM02-WHOLE-ROOT1-ROW-0-R1",
+        "normalizedRequestDigest": "79bb33370f2533a74a7bcc35a3964782fc9543d38cc57c18874424ecccb843fa",
+        "request": {
+          "businessDate": "2026-10-26",
+          "idempotencyKey": "import-legal-b487da2786eaf5a6775766995faf1bbbfb947bd04fe0dd37321ac96bae847f29",
+          "payload": {
+            "fields": {
+              "code": "DEMO-NEW-LE-A",
+              "functionalCurrency": "CNY",
+              "name": "示例华东分公司"
+            },
+            "policyRevisionId": "DEMO-ADM02-POLICY-R3",
+            "sourceEvidenceRevisionIds": [
+              "DEMO-ADM02-EVIDENCE-R2"
+            ]
+          },
+          "reason": "依独立原件核对本次完整范围",
+          "schemaVersion": "u21-core.1.native464.source139.487"
+        }
+      },
+      {
+        "sourceRowKey": "法人-2",
+        "rowId": "DEMO-ADM02-WHOLE-ROOT1-ROW-1",
+        "rowRevisionId": "DEMO-ADM02-WHOLE-ROOT1-ROW-1-R1",
+        "normalizedRequestDigest": "d969f90107bb8bbda34590fbfef9bc57d3daf7192eef666881a22bfd60882110",
+        "request": {
+          "businessDate": "2026-10-26",
+          "idempotencyKey": "import-legal-8cd59704240036ec4225e726f72cbace96458be8f1f65aa25e81fe8cb6c552e4",
+          "payload": {
+            "fields": {
+              "code": "DEMO-NEW-LE-B",
+              "functionalCurrency": "CNY",
+              "name": "示例华南分公司"
+            },
+            "policyRevisionId": "DEMO-ADM02-POLICY-R3",
+            "sourceEvidenceRevisionIds": [
+              "DEMO-ADM02-EVIDENCE-R2"
+            ]
+          },
+          "reason": "依独立原件核对本次完整范围",
+          "schemaVersion": "u21-core.1.native464.source139.487"
+        }
+      }
+    ],
+    "status": "validated",
+    "sourceRead": {
+      "observedAt": "2026-10-26T10:00:00+08:00",
+      "complete": true,
+      "hasMore": false
+    }
+  },
+  "importUNITS": {
+    "id": "DEMO-ADM02-UNITS-ROOT1-BATCH",
+    "version": "2",
+    "inputSetId": "DEMO-ADM02-UNITS-ROOT1-INPUT",
+    "inputSetDigest": "0f2a718200455c2089079fd0116dd30cf344839fd05d6016b987a8a0723d09f2",
+    "validatedDigest": "9f799023fd901382388ea962b74f8a9094feb569d6849f178ee09a87e157acef",
+    "sourceWatermarkDigest": "2e395348906ba5c1799e83e095ba1d08b895aee94017ad8a72bc6a23d10565b0",
+    "fileRevisionId": "DEMO-ADM02-UNITS-ROOT1-FILE-R1",
+    "fileDigest": "0ca2f76db0d362d8b306ec8f6329a797ffcb8bbbcaa755e466d051c3b39690a2",
+    "templateRevisionId": "DEMO-ADM02-LEGAL-TEMPLATE-R4",
+    "templateDigest": "3c5462d0d88867921e3c9efef1c91526aa636aba8c428dcdf484f5a6791ad03c",
+    "manifestItemId": "DEMO-ADM02-LEGAL-MANIFEST-ITEM",
+    "scope": {
+      "siteIds": [
+        "DEMO-ADM02-SITE-01"
+      ]
+    },
+    "mode": "per_row",
+    "rows": [
+      {
+        "sourceRowKey": "法人-1",
+        "rowId": "DEMO-ADM02-UNITS-ROOT1-ROW-0",
+        "rowRevisionId": "DEMO-ADM02-UNITS-ROOT1-ROW-0-R1",
+        "normalizedRequestDigest": "79bb33370f2533a74a7bcc35a3964782fc9543d38cc57c18874424ecccb843fa",
+        "request": {
+          "businessDate": "2026-10-26",
+          "idempotencyKey": "import-legal-b487da2786eaf5a6775766995faf1bbbfb947bd04fe0dd37321ac96bae847f29",
+          "payload": {
+            "fields": {
+              "code": "DEMO-NEW-LE-A",
+              "functionalCurrency": "CNY",
+              "name": "示例华东分公司"
+            },
+            "policyRevisionId": "DEMO-ADM02-POLICY-R3",
+            "sourceEvidenceRevisionIds": [
+              "DEMO-ADM02-EVIDENCE-R2"
+            ]
+          },
+          "reason": "依独立原件核对本次完整范围",
+          "schemaVersion": "u21-core.1.native464.source139.487"
+        }
+      },
+      {
+        "sourceRowKey": "法人-2",
+        "rowId": "DEMO-ADM02-UNITS-ROOT1-ROW-1",
+        "rowRevisionId": "DEMO-ADM02-UNITS-ROOT1-ROW-1-R1",
+        "normalizedRequestDigest": "d969f90107bb8bbda34590fbfef9bc57d3daf7192eef666881a22bfd60882110",
+        "request": {
+          "businessDate": "2026-10-26",
+          "idempotencyKey": "import-legal-8cd59704240036ec4225e726f72cbace96458be8f1f65aa25e81fe8cb6c552e4",
+          "payload": {
+            "fields": {
+              "code": "DEMO-NEW-LE-B",
+              "functionalCurrency": "CNY",
+              "name": "示例华南分公司"
+            },
+            "policyRevisionId": "DEMO-ADM02-POLICY-R3",
+            "sourceEvidenceRevisionIds": [
+              "DEMO-ADM02-EVIDENCE-R2"
+            ]
+          },
+          "reason": "依独立原件核对本次完整范围",
+          "schemaVersion": "u21-core.1.native464.source139.487"
+        }
+      }
+    ],
+    "status": "validated",
+    "sourceRead": {
+      "observedAt": "2026-10-26T10:00:00+08:00",
+      "complete": true,
+      "hasMore": false
+    }
+  },
+  "opening": {
+    "id": "DEMO-ADM02-OPENING-PREVIEW",
+    "version": "4",
+    "inputSetId": "DEMO-ADM02-OPENING-INPUT-3",
+    "scope": {
+      "siteIds": [
+        "DEMO-ADM02-SITE-01"
+      ]
+    },
+    "asOf": "2026-10-25T23:59:59+08:00",
+    "complete": true,
+    "rows": [
+      {
+        "sourceId": "DEMO-ADM02-LEGACY-STOCK-001",
+        "kind": "physical_stock",
+        "quantity": "100",
+        "unit": "kg",
+        "owner": "示例精工",
+        "custodian": "一厂仓储",
+        "location": "原料库A01",
+        "outsideQuantity": "0",
+        "reservedQuantity": "20",
+        "currency": null
+      },
+      {
+        "sourceId": "DEMO-ADM02-LEGACY-VALUE-001",
+        "kind": "inventory_value",
+        "amount": "2600.00",
+        "currency": "CNY",
+        "quantity": null,
+        "unit": null,
+        "owner": "示例精工",
+        "custodian": "一厂仓储"
+      }
+    ],
+    "reconciliationReportId": "DEMO-ADM02-OPENING-REPORT-3",
+    "status": "reconciled",
+    "sourceDigest": "7bf6902788c797b897b808b2317fd7890e0124bf1db3a05bbb84ea40e9841d38"
+  },
+  "retirement": {
+    "subject": {
+      "id": "DEMO-ADM02-ITEM-SUBJECT",
+      "expectedVersion": "1"
+    },
+    "typedParent": {
+      "subject_kind": "item",
+      "object_id": "DEMO-ADM02-ITEM-PACK-OLD",
+      "domainExpectedVersion": "6",
+      "catalogueExpectedVersion": "1",
+      "name": "旧款包装辅料"
+    },
+    "effectiveAt": "2026-10-26T10:00:00+08:00",
+    "referenceRead": {
+      "complete": true,
+      "hasMore": false,
+      "observedAt": "2026-10-26T10:00:00+08:00",
+      "sourceCutoff": "2026-10-26T10:00:00+08:00",
+      "allMatchingCount": 2,
+      "rows": [
+        {
+          "id": "DEMO-ADM02-HISTORY-RECEIPT",
+          "kind": "历史收货",
+          "retained": true
+        },
+        {
+          "id": "DEMO-ADM02-EXISTING-ORDER-SUBJECT",
+          "kind": "既存订单收尾",
+          "retained": true
+        }
+      ]
+    },
+    "continuationScopes": [
+      {
+        "subjectId": "DEMO-ADM02-EXISTING-ORDER-SUBJECT",
+        "allowedCommandCode": "order.close",
+        "startsAt": "2026-10-26T10:00:00+08:00",
+        "endsAt": "2026-11-02T10:00:00+08:00"
+      }
+    ],
+    "policyRevisionId": "DEMO-ADM02-RETIRE-POLICY-R2",
+    "referenceSnapshotDigest": "93e3b25a0aed2dc35805360d862b54fccf0f3072c3fe4a8c4232ea6f25e91869",
+    "continuationDigest": "11065dc466d161958d3b4190285b47090abec32db1e09fe9e228ca6d287e016f",
+    "approvedScopeDigest": "a2937fa188940ac752aaa5976e9353dbe6965f0deb66a3daa77e3501b97fcb79",
+    "request": {
+      "id": "DEMO-ADM02-RETIRE-EXISTING-REQUEST",
+      "version": "4",
+      "status": "requested",
+      "subject": {
+        "id": "DEMO-ADM02-ITEM-SUBJECT",
+        "expectedVersion": "1"
+      },
+      "typedParent": {
+        "subject_kind": "item",
+        "object_id": "DEMO-ADM02-ITEM-PACK-OLD",
+        "domainExpectedVersion": "6",
+        "catalogueExpectedVersion": "1",
+        "name": "旧款包装辅料"
+      },
+      "effectiveAt": "2026-10-26T10:00:00+08:00",
+      "referenceRead": {
+        "complete": true,
+        "hasMore": false,
+        "observedAt": "2026-10-26T10:00:00+08:00",
+        "sourceCutoff": "2026-10-26T10:00:00+08:00",
+        "allMatchingCount": 2,
+        "rows": [
+          {
+            "id": "DEMO-ADM02-HISTORY-RECEIPT",
+            "kind": "历史收货",
+            "retained": true
+          },
+          {
+            "id": "DEMO-ADM02-EXISTING-ORDER-SUBJECT",
+            "kind": "既存订单收尾",
+            "retained": true
+          }
+        ]
+      },
+      "continuationScopes": [
+        {
+          "subjectId": "DEMO-ADM02-EXISTING-ORDER-SUBJECT",
+          "allowedCommandCode": "order.close",
+          "startsAt": "2026-10-26T10:00:00+08:00",
+          "endsAt": "2026-11-02T10:00:00+08:00"
+        }
+      ],
+      "policyRevisionId": "DEMO-ADM02-RETIRE-POLICY-R2",
+      "referenceSnapshotDigest": "93e3b25a0aed2dc35805360d862b54fccf0f3072c3fe4a8c4232ea6f25e91869",
+      "continuationDigest": "11065dc466d161958d3b4190285b47090abec32db1e09fe9e228ca6d287e016f",
+      "approvedScopeDigest": "a2937fa188940ac752aaa5976e9353dbe6965f0deb66a3daa77e3501b97fcb79"
+    },
+    "approved": {
+      "id": "DEMO-ADM02-RETIRE-EXISTING-APPROVED",
+      "version": "5",
+      "status": "approved",
+      "subject": {
+        "id": "DEMO-ADM02-ITEM-SUBJECT",
+        "expectedVersion": "1"
+      },
+      "typedParent": {
+        "subject_kind": "item",
+        "object_id": "DEMO-ADM02-ITEM-PACK-OLD",
+        "domainExpectedVersion": "6",
+        "catalogueExpectedVersion": "1",
+        "name": "旧款包装辅料"
+      },
+      "effectiveAt": "2026-10-26T10:00:00+08:00",
+      "referenceRead": {
+        "complete": true,
+        "hasMore": false,
+        "observedAt": "2026-10-26T10:00:00+08:00",
+        "sourceCutoff": "2026-10-26T10:00:00+08:00",
+        "allMatchingCount": 2,
+        "rows": [
+          {
+            "id": "DEMO-ADM02-HISTORY-RECEIPT",
+            "kind": "历史收货",
+            "retained": true
+          },
+          {
+            "id": "DEMO-ADM02-EXISTING-ORDER-SUBJECT",
+            "kind": "既存订单收尾",
+            "retained": true
+          }
+        ]
+      },
+      "continuationScopes": [
+        {
+          "subjectId": "DEMO-ADM02-EXISTING-ORDER-SUBJECT",
+          "allowedCommandCode": "order.close",
+          "startsAt": "2026-10-26T10:00:00+08:00",
+          "endsAt": "2026-11-02T10:00:00+08:00"
+        }
+      ],
+      "policyRevisionId": "DEMO-ADM02-RETIRE-POLICY-R2",
+      "referenceSnapshotDigest": "93e3b25a0aed2dc35805360d862b54fccf0f3072c3fe4a8c4232ea6f25e91869",
+      "continuationDigest": "11065dc466d161958d3b4190285b47090abec32db1e09fe9e228ca6d287e016f",
+      "approvedScopeDigest": "a2937fa188940ac752aaa5976e9353dbe6965f0deb66a3daa77e3501b97fcb79"
+    }
+  }
+}

@@ -63,6 +63,15 @@ import PayrollCalculationWorkspace from '../pages/d/payrollCalculationVisual/Pay
 import PayrollSettlementWorkspace from '../pages/d/payrollSettlementVisual/PayrollSettlementWorkspace.js';
 import DocumentReviewWorkspace from '../pages/d/documentReviewVisual/DocumentReviewWorkspace.js';
 import KnowledgeWikiWorkspace from '../pages/d/knowledgeWikiVisual/KnowledgeWikiWorkspace.js';
+import RuleDraftsWorkspace from '../pages/d/ruleDraftsVisual/RuleDraftsWorkspace.js';
+import QualityPolicyMaterialsWorkspace from '../pages/d/qualityPolicyMaterialsVisual/QualityPolicyMaterialsWorkspace.js';
+import MasterImportsVisualWorkspace from '../pages/d/masterImportsVisual/MasterImportsWorkspace.js';
+import TerminalGovernanceWorkspace from '../pages/d/terminalGovernanceVisual/TerminalGovernanceWorkspace.js';
+import ConfigurationGovernanceWorkspace from '../pages/d/configurationGovernanceVisual/ConfigurationGovernanceWorkspace.js';
+import ManagementOverviewWorkspace from '../pages/d/managementOverviewVisual/ManagementOverviewWorkspace.js';
+import ImprovementCasesWorkspace from '../pages/d/improvementCasesVisual/ImprovementCasesWorkspace.js';
+import PriceRiskPlanWorkspace from '../pages/d/priceRiskPlanVisual/PriceRiskPlanWorkspace.js';
+import ControlledOutputWorkspace from '../pages/d/controlledOutputVisual/ControlledOutputWorkspace.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
@@ -618,6 +627,52 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/page/knowledge-wiki',
     title: '岗位知识库',
     render: () => <KnowledgeWikiWorkspace />,
+  },
+  // ── 九十一节：治理域 5 页签 + 汇总与商业 4 页签 ──
+  {
+    path: '/page/rule-drafts',
+    title: '规则参数编制',
+    render: () => <RuleDraftsWorkspace />,
+  },
+  {
+    path: '/page/quality-policy-materials',
+    title: '质量完整材料编制',
+    render: () => <QualityPolicyMaterialsWorkspace />,
+  },
+  {
+    path: '/page/master-imports',
+    title: '主资料与受控导入',
+    render: () => <MasterImportsVisualWorkspace />,
+  },
+  {
+    path: '/page/terminal-governance',
+    title: '终端设备与内部通知',
+    render: () => <TerminalGovernanceWorkspace />,
+  },
+  {
+    path: '/page/configuration-governance',
+    title: '校验审批与能力治理',
+    render: () => <ConfigurationGovernanceWorkspace />,
+  },
+  {
+    path: '/page/management-overview',
+    title: '经营指标与风险解释',
+    render: () => <ManagementOverviewWorkspace />,
+  },
+  {
+    path: '/page/improvement-cases',
+    title: '跨部门决策与改进闭环',
+    render: () => <ImprovementCasesWorkspace />,
+  },
+  {
+    path: '/page/price-risk-plan',
+    title: '价格敞口套保与资金计划',
+    render: () => <PriceRiskPlanWorkspace />,
+  },
+  {
+    path: '/page/controlled-output',
+    title: '模板与受控输出',
+    render: () => <ControlledOutputWorkspace />,
   },
   // ── 八十四节：产品与工程域子工作区（视觉稿 engineering-bundle / engineering-parameters / engineering-change）──
   {

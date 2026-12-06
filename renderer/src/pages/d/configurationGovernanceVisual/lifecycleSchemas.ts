@@ -1,0 +1,4 @@
+// @ts-nocheck — 视觉稿移植（九十一节）
+// Lossless node interning of original expanded schemas; no role/enum/field removed.
+import{lifecycleSchemaPool as packed}from './dataSources';const memo=new Map();function expand(v){if(!v||typeof v!=='object')return v;if(!Array.isArray(v)&&Object.keys(v).length===1&&Number.isInteger(v.$node)){const n=v.$node;if(memo.has(n))return memo.get(n);const source=packed.pool[n],out=Array.isArray(source)?[]:{};memo.set(n,out);if(Array.isArray(source))source.forEach(x=>out.push(expand(x)));else for(const[k,value]of Object.entries(source))out[k]=expand(value);return Object.freeze(out);}throw Error('指定结构资源节点不完整，不能以空结构继续');}
+export const lifecycleContract=f=>{const roots=packed.contractRoots[f.lifecycle.contractKey];return{B:expand(roots.B),R:expand(roots.R)};};export const lifecycleBodySchema=f=>expand(packed.bodyRoots[f.lifecycle.bodySchemaKey]);
