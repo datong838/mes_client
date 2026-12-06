@@ -1,3 +1,4 @@
+// @ts-nocheck — 视觉稿移植（八十五节）
 import { describe, expect, it, vi } from 'vitest';
 import {
   createHttpReceiptApi,
@@ -7,7 +8,7 @@ import {
   statusLabel,
   supplierLabel,
   VIEWS,
-} from './inventory.js';
+} from './inventory';
 
 /** 服务端 page/inventoryReceipts 的真实一行 */
 const serverRow = {

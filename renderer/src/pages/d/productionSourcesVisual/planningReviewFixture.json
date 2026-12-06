@@ -1,0 +1,59 @@
+{
+  "localOnly": true,
+  "scope": "本单完整三工序候选的单步独立审核合成样例；不是全企业审批路线或真实IAM权限",
+  "workflow": {
+    "code": "PLN02-INDEPENDENT-RELEASE",
+    "version": "1",
+    "nodeId": "PLN02-SUPERVISOR-NODE-1",
+    "commandCode": "schedule.release",
+    "commandRevisionId": "PLN02-RELEASE-COMMAND-R1",
+    "materialReservationPolicyRevisionId": "PLN02-RESERVATION-POLICY-R1",
+    "startPolicyRevisionId": "PLN02-START-POLICY-R1",
+    "releaseReason": "按本单固定候选完整采纳三道工序"
+  },
+  "actors": {
+    "planner": {
+      "actorId": "PLN02-PLAN-ACTOR",
+      "employeeId": "PLN02-PLAN-EMPLOYEE",
+      "displayName": "张计划",
+      "roleName": "计划编制岗",
+      "read": true,
+      "prepare": true,
+      "review": false,
+      "revoke": false,
+      "validFrom": "2026-10-01T00:00:00+08:00",
+      "validUntil": "2026-12-01T00:00:00+08:00",
+      "productionOrderId": "PLN01-PRODUCTION-ORDER-A",
+      "qualificationState": "qualified"
+    },
+    "supervisor": {
+      "actorId": "PLN02-REVIEW-ACTOR",
+      "employeeId": "PLN02-REVIEW-EMPLOYEE",
+      "displayName": "王主管",
+      "roleName": "独立排程主管",
+      "read": true,
+      "prepare": false,
+      "review": true,
+      "revoke": true,
+      "validFrom": "2026-10-01T00:00:00+08:00",
+      "validUntil": "2026-12-01T00:00:00+08:00",
+      "productionOrderId": "PLN01-PRODUCTION-ORDER-A",
+      "qualificationState": "qualified"
+    },
+    "samePerson": {
+      "actorId": "PLN02-PLAN-ALIAS",
+      "employeeId": "PLN02-PLAN-EMPLOYEE",
+      "displayName": "张主管（同一员工别名）",
+      "roleName": "同人别名反例",
+      "read": true,
+      "prepare": false,
+      "review": true,
+      "revoke": false,
+      "validFrom": "2026-10-01T00:00:00+08:00",
+      "validUntil": "2026-12-01T00:00:00+08:00",
+      "productionOrderId": "PLN01-PRODUCTION-ORDER-A",
+      "qualificationState": "qualified"
+    }
+  },
+  "clock": "2026-10-26T10:20:00+08:00"
+}

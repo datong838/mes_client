@@ -1,0 +1,40 @@
+// @ts-nocheck — 视觉稿移植（八十五节）
+import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
+import ProductionScheduleRelease from './ProductionScheduleRelease';
+import React,{useState,useRef,useEffect} from 'react';
+import {useWorkspaceReducer} from '../customerDemand/WorkspaceSession';
+import {inputDigest,canonicalInput} from './productionPlanningInputs';
+import {initialCandidateReview,candidateReviewReducer,reviewActors,reviewScope,reviewCurrentSource,preparationIssues,currentCandidateRequest,approvalValidity} from './productionCandidateReviewModel';
+import OriginalFacts from '../../../components/visualShared/OriginalFacts';
+const time=x=>x.replace('T',' ');
+export default function ProductionCandidateReview({snapshot,result,currentInputs,canRead,productionSource,releaseLedger,releaseDispatch}){
+ const [s,dispatch]=useWorkspaceReducer(`pln02-review:${snapshot.sources.productionOrderId}`,candidateReviewReducer,initialCandidateReview),[busy,setBusy]=useState(false),busyRef=useRef(false);
+ const actor=reviewActors[s.actor],matchedRequest=currentCandidateRequest(s,result),pendingRequest=s.pending?s.requests.find(x=>x.id===s.pending.requestId):null,request=pendingRequest??matchedRequest,pending=!!pendingRequest,issues=preparationIssues(snapshot,result,currentInputs),validity=approvalValidity(request,currentInputs,snapshot,result,s.clock);
+ const adopted=!releaseLedger?.pending&&releaseLedger?.releases.find(x=>x.simulationId===result.id);
+ const expired=!!request?.approval?.active&&Date.parse(s.clock)>=Date.parse(request.approval.validUntil),canPrepare=!request||request.status==='rejected'||!!request.approval&&(!request.approval.active||expired);
+ const context={snapshot,result,current:currentInputs,canRead};
+ const contextRef=useRef(null),alive=useRef(true);contextRef.current=canonicalInput({intent:reviewScope(snapshot,result),source:reviewCurrentSource(currentInputs),canRead,actor:s.actor,clock:s.clock,reason:s.reason});useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+ async function prepare(){if(busyRef.current)return;if(issues.length)return;busyRef.current=true;setBusy(true);try{const preparedFrame=contextRef.current,intent=reviewScope(snapshot,result),source=reviewCurrentSource(currentInputs);const [intentHash,sourceHash]=await Promise.all([inputDigest(intent),inputDigest(source)]);if(!alive.current)return;if(contextRef.current!==preparedFrame){dispatch({type:'ERROR',value:'材料、岗位或原因在准备中变化，未建立申请，请重核。'});return;}dispatch({type:'PREPARE',...context,intentCanonical:canonicalInput(intent),sourceCanonical:canonicalInput(source),intentDigest:intentHash,sourceDigest:sourceHash});}catch{if(alive.current)dispatch({type:'ERROR',value:'未能固定本次申请，请保留原材料重核。'});}finally{busyRef.current=false;if(alive.current)setBusy(false);}}
+ if(!canRead)return null;
+ const viewRequest=pending?{id:request.id,status:'unknown',intent:request.intent,preparedAt:request.preparedAt,preparedBy:request.preparedBy}:request;
+ return <section className="candidate-review"><div className="sources-section-heading"><h3>本候选独立审核</h3><span className="sources-state">{pending?'原审核结果待核':releaseLedger?.pending?'原排程释放待核 · 保原批准记录':adopted?'本批准已用于安排 · 见释放回执':!request?'尚未申请':request.status==='rejected'?'已退回，须重新准备':request.approval?.active?(validity.valid?'独立批准已记录 · 未释放':'原批准当前不可执行'):request.approval?'原批准已撤销':'等待独立审核'}</span></div>
+ <div className="sources-form-grid"><p>当前办理：{actor.roleName} · {actor.displayName}</p><DesignTool title="排程独立审核岗位"><label>当前办理岗位<select value={s.actor} onChange={e=>dispatch({type:'ACTOR',value:e.target.value})}>{Object.entries(reviewActors).map(([key,a])=><option key={key} value={key}>{a.roleName} · {a.displayName}</option>)}</select></label></DesignTool><label>申请原因<textarea value={s.reason} disabled={busy||!canPrepare||pending} onChange={e=>dispatch({type:'TEXT',key:'reason',value:e.target.value})}/></label></div>
+ <p>候选编制：{(pending?request.candidateAuthor:result.createdBy)?.displayName??'原身份未取得'} · 原候选修订第{pending?request.intent.candidateRevision.expectedVersion:result.candidateRevision?.version??'未知'}版 · 本次完整范围{pending?request.intent.candidateAssignmentIds.length:result.assignments.length}道工序。</p>
+ <p>审核业务时点 {time(s.clock)}{request&&<> · 原申请截止 {time(request.validUntil)}</>}</p>
+ <DesignTool title="排程审核时点与职责反例"><div className="ui-panel"><div className="ui-panel-head"><h2>职责分离与有效时段</h2><span>3 条这一步能办什么</span></div><p className="ui-hint">本例由计划岗准备、另一实际员工担任独立排程主管；仅换账号别名或显示名不算独立。</p><p className="ui-hint">批准绑定本修订及全部候选，不产生正式安排。</p><p className="ui-hint">业务资料身份不是真实IAM授权。</p><label>业务时点案例<select value={s.clock} onChange={e=>dispatch({type:'CLOCK',value:e.target.value})}><option value="2026-10-26T10:20:00+08:00">原有效窗内</option><option value="2026-10-26T11:11:00+08:00">已超过原来源与批准截止</option></select></label></div></DesignTool>
+ {!adopted&&!releaseLedger?.pending&&issues.length>0&&<div className="sources-alert"><strong>审核材料尚未齐</strong><ul>{issues.map(x=><li key={x}>{x}</li>)}</ul></div>}
+ {!pending&&canPrepare&&<div className="sources-actions"><button className="button primary" disabled={busy||!actor.prepare||issues.length>0} onClick={prepare}>准备本候选独立审核申请</button></div>}
+ {request&&<><dl className="facts sources-facts"><div><dt>申请人</dt><dd>{request.preparedBy.displayName}</dd></div><div><dt>审核范围</dt><dd>本单{request.intent.candidateAssignmentIds.length}条候选 · 修订第{request.intent.candidateRevision.expectedVersion}版</dd></div></dl>
+ {pending?<div className="sources-alert" role="status"><h3>原审核结果仍待核</h3><p>原尝试 {s.pending.key}；只能查原决定，不能再批准一次。</p><div className="sources-actions"><button className="button primary" onClick={()=>dispatch({type:'QUERY',...context,completed:true})}>查询原审核结果</button><DesignTool title="原结果查询分支"><button className="button" onClick={()=>dispatch({type:'QUERY',...context,completed:false})}>核对原审核：仍未确定</button><button className="button primary" onClick={()=>dispatch({type:'QUERY',...context,completed:true})}>核对原审核：取得原确定回执</button></DesignTool></div></div>:<>
+ {request.status==='pending'&&<><label>独立审核意见<textarea value={s.opinion} onChange={e=>dispatch({type:'TEXT',key:'opinion',value:e.target.value})}/></label><div className="sources-actions"><button className="button primary" disabled={!actor.review||busy} onClick={()=>dispatch({type:'DECIDE',...context,approved:true})}>独立审核通过</button><button className="button" disabled={!actor.review||busy} onClick={()=>dispatch({type:'DECIDE',...context,approved:false})}>退回计划岗补齐</button><DesignTool title="原结果未知注入"><button className="button" disabled={!actor.review||busy} onClick={()=>dispatch({type:'DECIDE',...context,approved:true,unknown:true})}>审核后结果未知</button></DesignTool></div></>}
+ {request.decisions.map(x=><div className="inline-note" key={x.id}>原审核决定：{x.status==='approved'?'通过':'退回'} · {x.reviewer.displayName} · {x.opinion}</div>)}
+ {request.approval&&!adopted&&!releaseLedger?.pending&&<><p className={validity.valid?'inline-note':'sources-alert'} role="status">{validity.message}</p>{request.approval.active&&<button className="button" disabled={!actor.revoke} onClick={()=>dispatch({type:'REVOKE',...context})}>撤销本候选独立批准</button>}</>}
+ </>}
+ <details className="sources-original"><summary>核对原审核申请、决定与范围绑定</summary><OriginalFacts value={viewRequest}/><pre>{JSON.stringify(viewRequest,null,2)}</pre></details>
+ </>}
+ {s.error&&<p className="sources-alert" role="alert">{s.error}</p>}
+ {s.requests.filter(x=>x.id!==request?.id).length>0&&<details className="sources-original"><summary>查看本单此前审核申请与原决定（{s.requests.filter(x=>x.id!==request?.id).length}份）</summary><OriginalFacts value={s.requests.filter(x=>x.id!==request?.id)}/><pre>{JSON.stringify(s.requests.filter(x=>x.id!==request?.id),null,2)}</pre></details>}
+ <p>独立批准只授权本范围。实际安排、预约和材料预留以以下释放回执为准；审核决定本身不产生这些事实。</p>
+ <ProductionScheduleRelease snapshot={snapshot} result={result} request={matchedRequest} reviewPending={!!s.pending} current={currentInputs} productionSource={productionSource} canRead={canRead} ledger={releaseLedger} dispatch={releaseDispatch}/>
+ </section>;
+}

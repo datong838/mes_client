@@ -1,0 +1,108 @@
+.execution-lifecycle .lifecycle-holds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.execution-lifecycle .lifecycle-holds article{border:1px solid #dfe4ec;border-radius:10px;padding:16px}
+.execution-lifecycle .lifecycle-holds h3{margin:0 0 10px}
+.execution-lifecycle .lifecycle-plan{padding:12px 16px;background:#f5f7fd;border-left:3px solid #8497b9;margin:16px 0}
+.execution-lifecycle .lifecycle-history-scroll{overflow-x:auto}
+.execution-lifecycle .lifecycle-history-table{width:100%;min-width:760px;border-collapse:collapse}
+.execution-lifecycle .lifecycle-history-table th,.execution-lifecycle .lifecycle-history-table td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #e4ebf2;font-size:12px;line-height:1.55}
+.execution-lifecycle .lifecycle-history-table th{background:#f4f7fc;color:#63789a;font-weight:500;white-space:nowrap}
+.execution-lifecycle .lifecycle-history-table td strong{font-size:12.5px;color:#16263d}
+.execution-lifecycle .lifecycle-reason{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#41546f}
+.execution-lifecycle .lifecycle-history-table code{display:block;color:#365074;overflow-wrap:anywhere}
+.execution-lifecycle .lifecycle-history-table .sources-original{min-width:150px}
+.execution-lifecycle .lifecycle-history-table .sources-original>summary{min-height:36px;color:#1c3f8f;cursor:pointer}
+.execution-lifecycle .lifecycle-history-table .sources-facts{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 10px;margin:8px 0;font-size:11.5px}
+.execution-lifecycle .lifecycle-history-note{margin:12px 0 0;color:#667a9a;font-size:12px}
+.execution-lifecycle .lifecycle-now{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:12px 0;padding:12px 14px;border:1px solid #dce5f3;border-radius:9px;background:#f7faff}
+.execution-lifecycle .lifecycle-now small{display:block;font-size:11px;font-weight:700;color:#6b80aa}
+.execution-lifecycle .lifecycle-now strong{display:block;margin-top:3px;font-size:14px;color:#16263d}
+.execution-lifecycle .lifecycle-now p{margin:4px 0 0;font-size:12px;line-height:1.55;color:#41546f}
+.execution-lifecycle .lifecycle-now .button{min-height:40px;white-space:nowrap}
+.execution-lifecycle .lifecycle-next-action{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:14px 0;padding:14px 16px;border:1px solid #ead8ac;border-radius:9px;background:#fffaf0}
+.execution-lifecycle .lifecycle-next-action small{display:block;font-size:11px;font-weight:700;color:#8a6231}
+.execution-lifecycle .lifecycle-next-action strong{display:block;margin-top:3px;font-size:14px;color:#4f3a17}
+.execution-lifecycle .lifecycle-next-action p{margin:4px 0 0;font-size:12px;line-height:1.55;color:#6f5a38}
+.execution-lifecycle .lifecycle-next-action .button{min-height:40px;white-space:nowrap}
+.execution-lifecycle .lifecycle-action-hint{margin:6px 0 0;font-size:11.5px;line-height:1.55;color:#6b80aa}
+@media(max-width:760px){.execution-lifecycle .lifecycle-now,.execution-lifecycle .lifecycle-next-action{align-items:flex-start;flex-direction:column}.execution-lifecycle .lifecycle-now .button,.execution-lifecycle .lifecycle-next-action .button{width:100%;justify-content:center}}
+.execution-lifecycle pre{max-height:400px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.execution-lifecycle .lifecycle-holds{grid-template-columns:minmax(0,1fr)}.execution-lifecycle .sources-actions{flex-direction:column;align-items:stretch}.execution-lifecycle button,.execution-lifecycle select{min-height:44px}}
+
+/* 本次登记回执：说明写到哪、影响哪张表 */
+.execution-lifecycle .lifecycle-receipt{margin:14px 0;padding:14px 16px;border:1px solid #cfdcf2;border-radius:12px;background:#f6f9fe}
+.execution-lifecycle .lifecycle-receipt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.execution-lifecycle .lifecycle-receipt-head small{display:block;font-size:11.5px;color:#27489c;font-weight:700}
+.execution-lifecycle .lifecycle-receipt-head strong{display:block;margin-top:3px;font-size:14px;color:#22344f}
+.execution-lifecycle .lifecycle-receipt-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#41546f;background:#fff;border:1px solid #dbe4f3;border-radius:6px;padding:4px 8px;overflow-wrap:anywhere}
+.execution-lifecycle .lifecycle-receipt-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 16px;margin:0 0 10px}
+.execution-lifecycle .lifecycle-receipt-facts>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:baseline;padding:3px 0;border-bottom:1px dashed #e2e9f4;min-width:0}
+.execution-lifecycle .lifecycle-receipt-facts .is-wide{grid-column:1/-1}
+.execution-lifecycle .lifecycle-receipt-facts dt{font-size:11px;color:#6b80aa;white-space:nowrap}
+.execution-lifecycle .lifecycle-receipt-facts dd{margin:0;font-size:12.5px;color:#22344f;overflow-wrap:anywhere}
+.execution-lifecycle .lifecycle-receipt-where{padding:10px 12px;border:1px solid #dbe4f3;border-radius:8px;background:#fff}
+.execution-lifecycle .lifecycle-receipt-where p{margin:0 0 6px;font-size:12px;color:#27489c}
+.execution-lifecycle .lifecycle-receipt-where ol{margin:0 0 8px;padding-left:18px;display:grid;gap:4px}
+.execution-lifecycle .lifecycle-receipt-where li{font-size:12.5px;line-height:1.6;color:#22344f}
+.execution-lifecycle .lifecycle-receipt-none{margin:0!important;font-size:11.5px!important;color:#6b80aa!important}
+@media(max-width:760px){.execution-lifecycle .lifecycle-receipt-facts{grid-template-columns:minmax(0,1fr)}}
+
+/* 待登记事实：核对通过后给对象、依据、有效窗与影响 */
+.execution-lifecycle .lifecycle-plan.is-ready{border-left-color:#27489c;background:#f4f8ff}
+.execution-lifecycle .lifecycle-plan.is-blocked{border-left-color:#c08a3e;background:#fdf9f2}
+.execution-lifecycle .lifecycle-plan h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:13px}
+.execution-lifecycle .lifecycle-plan-ok{font-size:11px;font-weight:700;color:#27489c;background:#e4ecfb;border-radius:999px;padding:2px 8px}
+.execution-lifecycle .lifecycle-plan-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 16px;margin:0 0 10px}
+.execution-lifecycle .lifecycle-plan-facts>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:baseline;padding:3px 0;border-bottom:1px dashed #dde5f2;min-width:0}
+.execution-lifecycle .lifecycle-plan-facts dt{font-size:11px;color:#6b80aa;white-space:nowrap}
+.execution-lifecycle .lifecycle-plan-facts dd{margin:0;font-size:12.5px;color:#22344f;overflow-wrap:anywhere}
+.execution-lifecycle .lifecycle-plan-effect{margin:0;padding:8px 10px;border-radius:8px;background:#fff;border:1px solid #dbe4f3;font-size:12.5px;line-height:1.6;color:#22344f}
+.execution-lifecycle .lifecycle-plan-effect strong{display:inline-block;margin-right:6px;color:#27489c}
+.execution-lifecycle .lifecycle-plan-warn{margin:8px 0 0;font-size:12px;line-height:1.55;color:#8a5410}
+.execution-lifecycle .lifecycle-plan-hint{margin:8px 0 0;font-size:11.5px;line-height:1.55;color:#6b80aa}
+.execution-lifecycle .lifecycle-reason-field{display:grid;gap:6px;margin:12px 0}
+.execution-lifecycle .lifecycle-reason-head{display:flex;align-items:baseline;gap:8px;font-size:12px;color:#41546f;font-weight:700}
+.execution-lifecycle .lifecycle-reason-head em{font-style:normal;font-size:10.5px;font-weight:700;color:#8a5410;background:#fdf3e3;border-radius:999px;padding:1px 7px}
+.execution-lifecycle .lifecycle-reason-head small{margin-left:auto;font-weight:400;font-size:11px;color:#6b80aa}
+.execution-lifecycle .lifecycle-field-error{display:block;font-weight:400;font-size:11.5px;line-height:1.5;color:#8a5410}
+@media(max-width:760px){.execution-lifecycle .lifecycle-plan-facts{grid-template-columns:minmax(0,1fr)}}
+.execution-lifecycle .lifecycle-plan-ok.is-pending{color:#6b80aa;background:#eef2f8}
+
+/* 车间端扫码核对设备对象 */
+.execution-lifecycle .lifecycle-scan{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;margin:10px 0 0;padding:10px;border:1px dashed #cfdaee;border-radius:8px;background:#fff}
+.execution-lifecycle .lifecycle-scan-view{display:grid;align-content:center;justify-items:center;gap:6px;padding:10px 8px;border:1px solid #dbe4f3;border-radius:8px;background:repeating-linear-gradient(135deg,#eef3fc 0 10px,#f7faff 10px 20px)}
+.execution-lifecycle .lifecycle-scan-frame{position:relative;display:block;width:82px;height:40px}
+.execution-lifecycle .lifecycle-scan-frame i{position:absolute;width:10px;height:10px;border:2px solid #4a6dbd}
+.execution-lifecycle .lifecycle-scan-frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.execution-lifecycle .lifecycle-scan-frame i:nth-child(2){right:0;bottom:0;border-left:0;border-top:0}
+.execution-lifecycle .lifecycle-scan-bars{width:76px;height:16px;border-radius:2px;opacity:.7;background:repeating-linear-gradient(90deg,#22344f 0 2px,transparent 2px 5px,#22344f 5px 6px,transparent 6px 10px)}
+.execution-lifecycle .lifecycle-scan-view small{font-size:10.5px;color:#41546f;overflow-wrap:anywhere;text-align:center}
+.execution-lifecycle .lifecycle-scan-body{display:grid;gap:6px;min-width:0}
+.execution-lifecycle .lifecycle-scan-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0;font-size:12px;font-weight:700;color:#22344f}
+.execution-lifecycle .lifecycle-scan-head span{font-weight:400;font-size:11px;color:#6b80aa}
+.execution-lifecycle .lifecycle-scan-actions{display:flex;gap:8px;flex-wrap:wrap}
+.execution-lifecycle .lifecycle-scan-actions .button{min-height:34px;font-size:12px}
+.execution-lifecycle .lifecycle-scan-ok{margin:0;font-size:12px;font-weight:600;color:#27489c}
+.execution-lifecycle .lifecycle-scan-err{margin:0;font-size:12px;font-weight:600;color:#8a5410}
+.execution-lifecycle .lifecycle-scan-tip{margin:0;font-size:11px;line-height:1.5;color:#6b80aa}
+@media(max-width:760px){.execution-lifecycle .lifecycle-scan{grid-template-columns:minmax(0,1fr)}}
+.execution-lifecycle .lifecycle-reason-field textarea[aria-invalid='true']{border-color:#c08a3e;background:#fffdf8}
+.execution-lifecycle .lifecycle-scan-frame i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.execution-lifecycle .lifecycle-scan-frame i:nth-child(4){right:0;top:0;border-left:0;border-bottom:0}
+
+/* 历史记录是查询不是办理：默认收起，标题带条数，展开才占高度 */
+.lifecycle-history>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;
+  list-style:none;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#f8fafd;font-size:13px;font-weight:600;color:var(--ink)}
+.lifecycle-history>summary::-webkit-details-marker{display:none}
+.lifecycle-history>summary::before{content:'▸';color:var(--muted);font-size:11px;margin-right:6px}
+.lifecycle-history[open]>summary::before{content:'▾'}
+.lifecycle-history>summary span{font-weight:400;font-size:11.5px;color:var(--muted)}
+.lifecycle-history[open]>summary{margin-bottom:10px}
+
+/* 历史记录是查询不是办理：默认收起，标题带条数，展开才占高度 */
+.lifecycle-history>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;
+  list-style:none;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#f8fafd;font-size:13px;font-weight:600;color:var(--ink)}
+.lifecycle-history>summary::-webkit-details-marker{display:none}
+.lifecycle-history>summary::before{content:'▸';color:var(--muted);font-size:11px;margin-right:6px}
+.lifecycle-history[open]>summary::before{content:'▾'}
+.lifecycle-history>summary span{font-weight:400;font-size:11.5px;color:var(--muted)}
+.lifecycle-history[open]>summary{margin-bottom:10px}

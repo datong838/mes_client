@@ -1,0 +1,242 @@
+{
+  "localOnly": true,
+  "scope": "同单首次执行后当前阶段与实物占用合成来源，不是正式MES事务服务",
+  "productionOrderId": "PLN01-PRODUCTION-ORDER-A",
+  "workOperationId": "PLN01-PRODUCTION-ORDER-A-OP-EXTRUDE",
+  "actor": {
+    "actorId": "PLN03-SHOP-ACTOR",
+    "employeeId": "PLN03-SHOP-EMPLOYEE",
+    "displayName": "孙班长",
+    "recordFacts": true,
+    "admitProduction": true,
+    "clear": true,
+    "observe": true
+  },
+  "employee": {
+    "id": "PLN04-EMPLOYEE-CHEN",
+    "resourceId": "PLN01-WORKER-1",
+    "state": "eligible",
+    "qualification": "qualified",
+    "shiftStart": "2026-11-02T08:00:00+08:00",
+    "shiftEnd": "2026-11-02T16:00:00+08:00"
+  },
+  "resourceMasters": [
+    {
+      "id": "PLN01-PRESS-1",
+      "version": "1",
+      "mode": "exclusive",
+      "currentEligible": true
+    },
+    {
+      "id": "PLN01-DIE-1",
+      "version": "1",
+      "mode": "exclusive",
+      "currentEligible": true
+    },
+    {
+      "id": "PLN01-WORKER-1",
+      "version": "3",
+      "mode": "exclusive",
+      "currentEligible": true
+    }
+  ],
+  "complete": true,
+  "predicates": {
+    "otherHoldsComplete": true,
+    "otherHolds": [],
+    "otherBookingsComplete": true,
+    "otherBookings": [],
+    "custodyBudgetComplete": true,
+    "useEvents": [],
+    "returnEvents": [],
+    "transfers": []
+  },
+  "period": {
+    "id": "DEMO-PERIOD-202611",
+    "version": "1",
+    "state": "open"
+  },
+  "qualityPurpose": {
+    "purpose": "production",
+    "state": "eligible",
+    "complete": true
+  },
+  "policy": {
+    "phaseRevisionId": "PLN05-PHASE-POLICY-R1",
+    "finishRevisionId": "PLN05-FINISH-POLICY-R1",
+    "clearRevisionId": "PLN05-CLEAR-POLICY-R1",
+    "observeRevisionId": "PLN05-OBSERVE-POLICY-R1",
+    "productionResources": [
+      "PLN01-PRESS-1",
+      "PLN01-DIE-1",
+      "PLN01-WORKER-1"
+    ],
+    "holdResources": [
+      "PLN01-PRESS-1",
+      "PLN01-DIE-1"
+    ],
+    "clearApproval": "not_required_for_this_witnessed_same_site_scope",
+    "setupAndProductionResourcesMode": "exclusive",
+    "observationMaxAgeSeconds": "1800"
+  },
+  "events": {
+    "production": {
+      "kind": "phase",
+      "label": "准备完成，进入挤压生产",
+      "occurredAt": "2026-11-02T08:15:00+08:00",
+      "recordedAt": "2026-11-02T08:16:00+08:00",
+      "validUntil": "2026-11-02T08:20:00+08:00",
+      "evidence": {
+        "id": "PLN05-EVIDENCE-PRODUCTION-R1",
+        "workOperationId": "PLN01-PRODUCTION-ORDER-A-OP-EXTRUDE",
+        "actualEmployeeId": "PLN04-EMPLOYEE-CHEN",
+        "actorId": "PLN03-SHOP-ACTOR",
+        "occurredAt": "2026-11-02T08:15:00+08:00",
+        "kind": "phase",
+        "complete": true,
+        "phaseKind": "production"
+      },
+      "reason": "准备完成，进入挤压生产；按本单原执行与真实现场证据登记",
+      "phaseKind": "production"
+    },
+    "pause": {
+      "kind": "phase",
+      "label": "暂停挤压，员工离开设备",
+      "occurredAt": "2026-11-02T08:30:00+08:00",
+      "recordedAt": "2026-11-02T08:31:00+08:00",
+      "validUntil": "2026-11-02T08:35:00+08:00",
+      "evidence": {
+        "id": "PLN05-EVIDENCE-PAUSE-R1",
+        "workOperationId": "PLN01-PRODUCTION-ORDER-A-OP-EXTRUDE",
+        "actualEmployeeId": "PLN04-EMPLOYEE-CHEN",
+        "actorId": "PLN03-SHOP-ACTOR",
+        "occurredAt": "2026-11-02T08:30:00+08:00",
+        "kind": "phase",
+        "complete": true,
+        "phaseKind": "hold"
+      },
+      "reason": "暂停挤压，员工离开设备；按本单原执行与真实现场证据登记",
+      "phaseKind": "hold",
+      "clearEvidence": {
+        "id": "PLN05-WORKER-LEFT-0830-R1",
+        "resourceId": "PLN01-WORKER-1",
+        "occurredAt": "2026-11-02T08:30:00+08:00",
+        "complete": true,
+        "meaning": "本员工已实际离开本执行占用，设备和模具仍留在原位"
+      }
+    },
+    "observeWorker": {
+      "kind": "observe",
+      "label": "登记员工返回后的空闲观察",
+      "occurredAt": "2026-11-02T08:44:00+08:00",
+      "recordedAt": "2026-11-02T08:45:00+08:00",
+      "validUntil": "2026-11-02T08:49:00+08:00",
+      "evidence": {
+        "id": "PLN05-EVIDENCE-OBSERVEWORKER-R1",
+        "workOperationId": "PLN01-PRODUCTION-ORDER-A-OP-EXTRUDE",
+        "actualEmployeeId": "PLN04-EMPLOYEE-CHEN",
+        "actorId": "PLN03-SHOP-ACTOR",
+        "occurredAt": "2026-11-02T08:44:00+08:00",
+        "kind": "observe",
+        "complete": true,
+        "resourceId": "PLN01-WORKER-1",
+        "observedState": "idle"
+      },
+      "reason": "登记员工返回后的空闲观察；按本单原执行与真实现场证据登记",
+      "resourceId": "PLN01-WORKER-1"
+    },
+    "resume": {
+      "kind": "phase",
+      "label": "员工返回，恢复挤压生产",
+      "occurredAt": "2026-11-02T08:45:00+08:00",
+      "recordedAt": "2026-11-02T08:46:00+08:00",
+      "validUntil": "2026-11-02T08:50:00+08:00",
+      "evidence": {
+        "id": "PLN05-EVIDENCE-RESUME-R1",
+        "workOperationId": "PLN01-PRODUCTION-ORDER-A-OP-EXTRUDE",
+        "actualEmployeeId": "PLN04-EMPLOYEE-CHEN",
+        "actorId": "PLN03-SHOP-ACTOR",
+        "occurredAt": "2026-11-02T08:45:00+08:00",
+        "kind": "phase",
+        "complete": true,
+        "phaseKind": "production"
+      },
+      "reason": "员工返回，恢复挤压生产；按本单原执行与真实现场证据登记",
+      "phaseKind": "production"
+    },
+    "finish": {
+      "kind": "finish",
+      "label": "登记本段挤压实际结束",
+      "occurredAt": "2026-11-02T10:10:00+08:00",
+      "recordedAt": "2026-11-02T10:11:00+08:00",
+      "validUntil": "2026-11-02T10:15:00+08:00",
+      "evidence": {
+        "id": "PLN05-EVIDENCE-FINISH-R1",
+        "workOperationId": "PLN01-PRODUCTION-ORDER-A-OP-EXTRUDE",
+        "actualEmployeeId": "PLN04-EMPLOYEE-CHEN",
+        "actorId": "PLN03-SHOP-ACTOR",
+        "occurredAt": "2026-11-02T10:10:00+08:00",
+        "kind": "finish",
+        "complete": true
+      },
+      "reason": "登记本段挤压实际结束；按本单原执行与真实现场证据登记"
+    },
+    "clearPress": {
+      "kind": "clear",
+      "label": "清空挤压机实际占用",
+      "occurredAt": "2026-11-02T10:12:00+08:00",
+      "recordedAt": "2026-11-02T10:13:00+08:00",
+      "validUntil": "2026-11-02T10:17:00+08:00",
+      "evidence": {
+        "id": "PLN05-EVIDENCE-CLEARPRESS-R1",
+        "workOperationId": "PLN01-PRODUCTION-ORDER-A-OP-EXTRUDE",
+        "actualEmployeeId": "PLN04-EMPLOYEE-CHEN",
+        "actorId": "PLN03-SHOP-ACTOR",
+        "occurredAt": "2026-11-02T10:12:00+08:00",
+        "kind": "clear",
+        "complete": true,
+        "resourceId": "PLN01-PRESS-1"
+      },
+      "reason": "清空挤压机实际占用；按本单原执行与真实现场证据登记",
+      "resourceId": "PLN01-PRESS-1"
+    },
+    "clearMold": {
+      "kind": "clear",
+      "label": "清空实体模具实际占用",
+      "occurredAt": "2026-11-02T10:13:00+08:00",
+      "recordedAt": "2026-11-02T10:14:00+08:00",
+      "validUntil": "2026-11-02T10:18:00+08:00",
+      "evidence": {
+        "id": "PLN05-EVIDENCE-CLEARMOLD-R1",
+        "workOperationId": "PLN01-PRODUCTION-ORDER-A-OP-EXTRUDE",
+        "actualEmployeeId": "PLN04-EMPLOYEE-CHEN",
+        "actorId": "PLN03-SHOP-ACTOR",
+        "occurredAt": "2026-11-02T10:13:00+08:00",
+        "kind": "clear",
+        "complete": true,
+        "resourceId": "PLN01-DIE-1"
+      },
+      "reason": "清空实体模具实际占用；按本单原执行与真实现场证据登记",
+      "resourceId": "PLN01-DIE-1"
+    },
+    "clearWorker": {
+      "kind": "clear",
+      "label": "清空实际员工占用",
+      "occurredAt": "2026-11-02T10:14:00+08:00",
+      "recordedAt": "2026-11-02T10:15:00+08:00",
+      "validUntil": "2026-11-02T10:19:00+08:00",
+      "evidence": {
+        "id": "PLN05-EVIDENCE-CLEARWORKER-R1",
+        "workOperationId": "PLN01-PRODUCTION-ORDER-A-OP-EXTRUDE",
+        "actualEmployeeId": "PLN04-EMPLOYEE-CHEN",
+        "actorId": "PLN03-SHOP-ACTOR",
+        "occurredAt": "2026-11-02T10:14:00+08:00",
+        "kind": "clear",
+        "complete": true,
+        "resourceId": "PLN01-WORKER-1"
+      },
+      "reason": "清空实际员工占用；按本单原执行与真实现场证据登记",
+      "resourceId": "PLN01-WORKER-1"
+    }
+  }
+}

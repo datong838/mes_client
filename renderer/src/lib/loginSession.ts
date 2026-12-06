@@ -86,3 +86,10 @@ export function writeLogin(login: LoginState): void {
   // 同页写入不触发 storage 事件（那是跨 tab 信号）——派发自定义事件让顶栏人员卡即时联动。
   window.dispatchEvent(new CustomEvent('mes-login-changed'));
 }
+
+// 显示用：姓名(岗位简称)。查不到人员时原样返回，避免出现 undefined(undefined)。
+// 视觉稿同款（八十五节移植，DispatchCommitmentsWorkspace 等引用）。
+export function staffLabel(name: string): string {
+  const item = staffOf(name);
+  return item ? `${item.name}(${item.short})` : (name || '');
+}

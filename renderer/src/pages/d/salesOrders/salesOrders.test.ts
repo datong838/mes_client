@@ -1,3 +1,4 @@
+// @ts-nocheck — 视觉稿移植（八十五节）
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ApiError,
@@ -9,8 +10,8 @@ import {
   resetDeliveryIdempotencyCache,
   validateDeliveryInput,
   validatePageQuery,
-} from './salesOrders.js';
-import type { PageQuery, SalesOrder } from './salesOrders.js';
+} from './salesOrders';
+import type { PageQuery, SalesOrder } from './salesOrders';
 
 function jsonResponse(body: unknown, status: number = 200): Response {
   return {

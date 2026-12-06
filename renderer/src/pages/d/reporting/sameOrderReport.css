@@ -1,0 +1,58 @@
+.same-report-workspace{min-width:0}.same-report-labor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.same-report-labor>div{padding:16px;border:1px solid #e2e7ef;border-radius:8px;display:flex;flex-direction:column;gap:8px;font-size:13px}.same-report-labor span{color:#7689a2}.same-report-workspace .report-check{display:flex;align-items:flex-start;gap:9px}.same-report-workspace .report-check input{margin-top:6px}.same-report-workspace a.button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;text-align:center}.same-report-workspace .report-section>header{flex-wrap:wrap}.same-report-workspace .report-error{overflow-wrap:anywhere}@media(max-width:700px){.same-report-labor{grid-template-columns:minmax(0,1fr)}.same-report-workspace .report-actions a.button{width:100%;min-height:44px}}
+
+.same-report-workspace .sources-original pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:360px;overflow:auto}
+
+/* FC: explicit presentation presets; task, permissions and receipt remain shared. */
+.same-report-workspace[data-report-layout=touch]{max-width:1040px;margin-inline:auto;font-size:18px;line-height:1.75}
+.same-report-workspace[data-report-layout=mobile]{max-width:640px;margin-inline:auto;font-size:16px;line-height:1.75}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) .report-section{padding:24px}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) .report-section>header{gap:12px;align-items:flex-start}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) h2{font-size:24px;line-height:1.5}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) h3{font-size:21px;line-height:1.5}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) .output-plan-facts{gap:12px;margin:20px 0}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) .output-plan-facts>div{padding:16px;border:1px solid #dce4ee;border-radius:10px;background:#f8faff}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) .output-plan-facts dt{font-size:15px;color:#405976}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) .output-plan-facts dd{font-size:20px;line-height:1.6;color:#233f60;margin-top:8px}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) summary{min-height:56px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #dce4ee;border-radius:8px;font-size:17px;line-height:1.6;cursor:pointer}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) summary::before{content:'▸';flex:none;color:#58739a}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) details[open]>summary::before{content:'▾'}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) .report-actions{gap:12px;margin:18px 0}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) :is(.button,.report-actions .button){min-height:56px;padding:12px 18px;font-size:17px;line-height:1.6;white-space:normal}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) :is(input:not([type=checkbox]),select,textarea){min-height:56px;font-size:18px;padding:12px}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) input[type=checkbox]{width:24px;height:24px;flex:none}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) :is(.output-plan-grid label,.report-reason,.report-check){font-size:16px;line-height:1.75}
+.same-report-workspace[data-report-layout=mobile] :is(.output-plan-grid,.output-plan-facts,.same-report-labor){grid-template-columns:minmax(0,1fr)}
+.same-report-workspace[data-report-layout=mobile] .report-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+.same-report-workspace[data-report-layout=mobile] .report-section{padding:18px}
+.same-report-workspace[data-report-layout=mobile] .output-plan-facts dd{font-size:19px}
+@media(max-width:700px){.same-report-workspace[data-report-layout=touch] :is(.output-plan-grid,.output-plan-facts,.same-report-labor){grid-template-columns:minmax(0,1fr)}}
+
+/* FE: reuse the same presets for existing draft inputs, without changing form state. */
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) .report-fields label{font-size:16px;line-height:1.75;min-width:0}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) .report-fields :is(input,output){box-sizing:border-box;width:100%;min-width:0}
+.same-report-workspace[data-report-layout=mobile] .report-fields{grid-template-columns:minmax(0,1fr)}
+@media(max-width:700px){.same-report-workspace[data-report-layout=touch] .report-fields{grid-template-columns:minmax(0,1fr)}}
+
+/* FF: retain the three existing correction scopes in the same presentation presets. */
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) [aria-label="原报工三模式更正"]>label:not(.report-check){display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.75}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) [aria-label="原报工三模式更正"]>label:not(.report-check)>input{box-sizing:border-box;width:100%;min-width:0}
+
+/* FG: correction result facts use the same readable sizes as the report presets. */
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) .report-correction-results small{font-size:15px;line-height:1.6;color:#405976}
+.same-report-workspace:is([data-report-layout=touch],[data-report-layout=mobile]) .report-correction-results strong{font-size:20px;line-height:1.6}
+.same-report-workspace[data-report-layout=mobile] .report-correction-results strong{font-size:19px}
+
+.same-report-workspace .report-ai-example{margin:16px 0;padding:12px 16px;border:1px solid #c3d4e4;border-radius:10px;background:#f4f8fc;color:#293f59}.same-report-workspace .report-ai-example summary{min-height:44px;box-sizing:border-box;cursor:pointer;font-weight:700;line-height:1.6}.same-report-workspace .report-ai-example p,.same-report-workspace .report-ai-example dd{font-size:14px;line-height:1.7}.same-report-workspace .report-ai-example [role=group]{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.same-report-workspace .report-ai-example button{min-height:44px;padding:8px 12px;border:1px solid #95aac5;border-radius:7px;background:#fff;color:#253e60;font:inherit;cursor:pointer}.same-report-workspace .report-ai-example button[aria-pressed=true]{background:#345a93;color:#fff;border-color:#345a93}.same-report-workspace .report-ai-example :is(button,summary):focus-visible{outline:3px solid #91b6ed;outline-offset:3px}.same-report-workspace .report-ai-example dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px}.same-report-workspace .report-ai-example dd{margin:0;overflow-wrap:anywhere}.same-report-workspace .report-ai-example small{display:block;color:#415a74;line-height:1.6}
+/* 报工草稿助手：限定于既有独立示例 */
+.same-report-workspace .report-ai-example{border-color:#cddaf4;border-radius:14px;background:linear-gradient(135deg,#f6f8ff,#f8fcff);color:#263d62}.same-report-workspace .report-ai-example>summary{display:flex;align-items:center;gap:12px;list-style:none}.same-report-workspace .report-ai-example>summary::-webkit-details-marker{display:none}.same-report-workspace .report-ai-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#27489c;color:#fff;font-size:19px;flex:none}.same-report-workspace .report-ai-title{display:grid;gap:3px;flex:1;min-width:0}.same-report-workspace .report-ai-title small{font-size:11px;font-weight:400;color:#647c9c}.same-report-workspace .report-ai-badge{font-size:10px;color:#5269a5;background:#e8edff;border-radius:999px;padding:5px 8px;white-space:nowrap}.same-report-workspace .report-ai-example dl{padding:14px;border:1px solid #e1e8f5;border-radius:10px;background:#fff}.same-report-workspace .report-ai-example button[aria-pressed=true]{background:#eaf0ff;color:#314da9;border-color:#27489c}@media(max-width:480px){.same-report-workspace .report-ai-example [role=group]{display:grid;grid-template-columns:1fr}.same-report-workspace .report-ai-example button{text-align:left}}
+/* 响应式收敛：1024 / 768 / 480 三档，页面级不横向溢出 */
+@media(max-width:1024px){.same-report-labor{grid-template-columns:minmax(0,1fr)}.same-report-workspace table{max-width:100%}}
+@media(max-width:768px){.same-report-workspace{padding-left:12px;padding-right:12px}.same-report-workspace table{display:block;max-width:100%;overflow-x:auto;white-space:normal}.same-report-workspace td,.same-report-workspace th{white-space:normal;min-width:0;overflow-wrap:anywhere}.same-report-workspace .report-fields{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.same-report-workspace .surface{padding:12px}.same-report-workspace{padding-left:10px;padding-right:10px}.same-report-workspace .report-actions a.button{width:100%}}
+
+.report-class{margin:14px 0;padding:14px 16px;border:1px solid #dde6f0;border-radius:10px;background:#fbfcfe}
+.report-class-head{display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.report-class-head strong{font-size:14px;color:#243650}
+.report-class-head span{font-size:12px;color:#64788f}
+.report-class-sum{margin:10px 0 6px;font-size:13px;font-weight:600;color:#1f6b3a}
+.report-class-sum.is-bad{color:#b3261e}

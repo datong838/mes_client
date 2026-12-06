@@ -29,6 +29,10 @@ import ProductSpecificationWorkspace from '../pages/d/productSpecification/Produ
 import EngineeringBundleWorkspace from '../pages/d/engineeringBundle/EngineeringBundleWorkspace.js';
 import ParameterProfilesWorkspace from '../pages/d/parameterProfiles/ParameterProfilesWorkspace.js';
 import EngineeringChangeWorkspace from '../pages/d/engineeringChangeVisual/EngineeringChangeWorkspace.js';
+import ProductionSourcesWorkspace from '../pages/d/productionSourcesVisual/ProductionSourcesWorkspace.js';
+import ProductionPlanIntakeWorkspace from '../pages/d/productionSourcesVisual/ProductionPlanIntakeWorkspace.js';
+import DispatchCommitmentsWorkspace from '../pages/d/dispatchCommitmentsVisual/DispatchCommitmentsWorkspace.js';
+import ProductionRemainderWorkspace from '../pages/d/productionRemainderVisual/ProductionRemainderWorkspace.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
@@ -403,6 +407,32 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/page/product-specification',
     title: '产品与工程',
     render: () => <ProductSpecificationWorkspace />,
+  },
+  // ── 八十五节：计划与排程域五页签（视觉稿 production-sources / production-plan-intake / planning / dispatch-commitments / production-remainder）──
+  {
+    path: '/page/production-sources',
+    title: '需求齐套与生产来源',
+    render: () => <ProductionSourcesWorkspace />,
+  },
+  {
+    path: '/page/production-plan-intake',
+    title: '生产单排程接收',
+    render: () => <ProductionPlanIntakeWorkspace />,
+  },
+  {
+    path: '/page/planning',
+    title: '冻结仿真与排程',
+    render: () => <ProductionPlanIntakeWorkspace planning />,
+  },
+  {
+    path: '/page/dispatch-commitments',
+    title: '派工分解与资源材料承诺',
+    render: () => <DispatchCommitmentsWorkspace />,
+  },
+  {
+    path: '/page/production-remainder',
+    title: '余量重排、关闭与重开',
+    render: () => <ProductionRemainderWorkspace />,
   },
   // ── 八十四节：产品与工程域子工作区（视觉稿 engineering-bundle / engineering-parameters / engineering-change）──
   {

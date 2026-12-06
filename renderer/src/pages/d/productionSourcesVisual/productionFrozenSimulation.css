@@ -1,0 +1,41 @@
+.intake-simulation h3{margin-top:18px}
+.intake-simulation p{overflow-wrap:anywhere}
+.intake-simulation select{min-width:0;max-width:100%}
+.intake-simulation td small{display:block;white-space:normal}
+@media(max-width:760px){.intake-simulation tbody td:nth-child(3){grid-column:1/-1}.intake-simulation .sources-actions{align-items:stretch}.intake-simulation .sources-actions .button{min-height:44px}}
+
+.intake-preparation .intake-simulation.surface{padding:0;border:0;box-shadow:none;background:transparent;margin:18px 0 0}
+.intake-simulation .simulation-mobile-label{display:none}
+@media(max-width:760px){.intake-simulation .simulation-mobile-label{display:block;color:#68798c;margin-bottom:3px}}
+
+@media(max-width:760px){.candidate-review select,.candidate-review button{min-height:44px}}
+
+.production-candidate-timeline{margin:24px 0;border:1px solid #dce5ed;border-radius:10px;padding:16px;background:#fbfcff;min-width:0}
+.production-timeline-scroll{overflow-x:auto;padding:10px 20px 8px 0}
+.production-timeline-grid{min-width:640px}
+.production-timeline-row{display:grid;grid-template-columns:180px minmax(0,1fr);min-height:56px;border-bottom:1px solid #e1e8f1;align-items:center;gap:16px}
+.production-timeline-row>strong{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.production-timeline-axis,.production-timeline-track{position:relative;height:48px}
+.production-timeline-axis{height:24px;color:#64748b;font-size:12px}
+.production-timeline-axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.production-timeline-track{background:repeating-linear-gradient(90deg,#e1e8f1 0px,#e1e8f1 1px,transparent 1px,transparent 16.6667%)}
+.production-timeline-track button{position:absolute;top:3px;height:42px;border:1px solid #27489c;border-radius:5px;background:#e9edff;color:#273ca4;font-weight:600;cursor:pointer;white-space:nowrap;padding:0 6px;min-width:0}
+.production-timeline-track button[aria-pressed=true],.production-timeline-track button:hover{background:#27489c;color:white}
+.production-timeline-track button:focus-visible{outline:3px solid #2338ba;outline-offset:2px}
+@media(max-width:760px){.production-candidate-timeline{padding:12px}.production-timeline-row{grid-template-columns:150px minmax(0,1fr)}.production-timeline-track button{min-height:44px}}
+
+.production-timeline-mobile-hint{display:none}
+.production-timeline-scroll:focus-visible{outline:2px solid #27489c;outline-offset:3px}
+@media(max-width:760px){.production-candidate-timeline .production-timeline-mobile-hint{display:block;color:#64748b;font-size:12px}}
+
+.production-candidate-timeline .inline-note{display:block}
+.production-candidate-timeline .inline-note>strong{display:block;margin-bottom:8px}
+.production-candidate-timeline .inline-note p{margin:6px 0}
+@media(max-width:760px){.production-candidate-timeline .inline-note .button{display:block;width:100%;margin-top:12px;white-space:normal;min-height:44px}}
+
+/* Separate candidate review from the execution handoff without implying approval. */
+.intake-simulation > .candidate-review{margin-top:28px;padding-top:20px;border-top:1px solid #d5deeb;min-width:0}
+.intake-simulation > .candidate-review > .candidate-release{margin-top:24px;padding:18px;border:1px solid #d5deeb;border-radius:10px;background:#f7f9fd;min-width:0}
+.intake-simulation > .candidate-review > .sources-section-heading,.intake-simulation .candidate-release > .sources-section-heading{align-items:flex-start;flex-wrap:wrap;gap:12px}
+.intake-simulation > .candidate-review > .sources-section-heading h3,.intake-simulation .candidate-release > .sources-section-heading h3{margin:0}
+@media(max-width:760px){.intake-simulation > .candidate-review > .candidate-release{padding:12px}.intake-simulation .candidate-release .sources-actions .button{white-space:normal;max-width:100%}}

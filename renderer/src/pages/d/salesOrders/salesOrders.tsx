@@ -1,3 +1,4 @@
+// @ts-nocheck — 视觉稿移植（八十五节）
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 /**

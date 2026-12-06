@@ -1,0 +1,207 @@
+{
+  "localOnly": true,
+  "scope": "单张合成生产单100支；仅本地设计样例，不是正式读取合同或运行授权",
+  "productionOrderId": "PLN01-PRODUCTION-ORDER-A",
+  "siteId": "PLN01-SITE-A",
+  "engineering": {
+    "spec": "PLN01-SPEC-R7",
+    "route": "PLN01-ROUTE-R4",
+    "bom": "PLN01-BOM-R6",
+    "state": "effective",
+    "epoch": "4",
+    "specVersion": "7",
+    "routeVersion": "4",
+    "bomVersion": "6"
+  },
+  "horizon": {
+    "start": "2026-11-02T08:00:00+08:00",
+    "end": "2026-11-02T16:00:00+08:00"
+  },
+  "capture": {
+    "observedAt": "2026-10-26T10:10:00+08:00",
+    "expiresAt": "2026-10-26T11:10:00+08:00",
+    "epoch": "2",
+    "complete": true
+  },
+  "resources": [
+    {
+      "id": "PLN01-PRESS-1",
+      "name": "挤压机1",
+      "kind": "equipment",
+      "version": "1",
+      "capacityRevision": "PLN01-PRESS-CAP-R2",
+      "calendarRevision": "PLN01-PRESS-CAL-R3",
+      "capabilityRevision": "PLN01-EXTRUDE-CAP-R5",
+      "nodes": [
+        "EXTRUDE"
+      ],
+      "constraintsEpoch": "4",
+      "bookings": [],
+      "holds": [],
+      "predicatesComplete": true,
+      "calendarStart": "2026-11-02T08:00:00+08:00",
+      "calendarEnd": "2026-11-02T16:00:00+08:00"
+    },
+    {
+      "id": "PLN01-AGE-1",
+      "name": "时效炉1",
+      "kind": "equipment",
+      "version": "2",
+      "capacityRevision": "PLN01-AGE-CAP-R1",
+      "calendarRevision": "PLN01-AGE-CAL-R2",
+      "capabilityRevision": "PLN01-AGE-CAPABILITY-R2",
+      "nodes": [
+        "AGE"
+      ],
+      "constraintsEpoch": "3",
+      "bookings": [],
+      "holds": [],
+      "predicatesComplete": true,
+      "calendarStart": "2026-11-02T08:00:00+08:00",
+      "calendarEnd": "2026-11-02T16:00:00+08:00"
+    },
+    {
+      "id": "PLN01-DIE-1",
+      "name": "本单6063模具",
+      "kind": "mold",
+      "version": "1",
+      "capacityRevision": "PLN01-DIE-CAP-R1",
+      "calendarRevision": "PLN01-DIE-CAL-R2",
+      "nodes": [
+        "EXTRUDE"
+      ],
+      "constraintsEpoch": "2",
+      "bookings": [],
+      "holds": [],
+      "predicatesComplete": true,
+      "calendarStart": "2026-11-02T08:00:00+08:00",
+      "calendarEnd": "2026-11-02T16:00:00+08:00"
+    },
+    {
+      "id": "PLN01-WORKER-1",
+      "name": "陈工 · 实际作业员工",
+      "kind": "employee",
+      "version": "3",
+      "capacityRevision": "PLN01-EMP-CAP-R1",
+      "calendarRevision": "PLN01-EMP-CAL-R3",
+      "nodes": [
+        "EXTRUDE",
+        "AGE",
+        "PACK"
+      ],
+      "constraintsEpoch": "5",
+      "bookings": [],
+      "holds": [],
+      "predicatesComplete": true,
+      "calendarStart": "2026-11-02T08:00:00+08:00",
+      "calendarEnd": "2026-11-02T16:00:00+08:00",
+      "qualification": {
+        "id": "PLN01-EMP-QUAL-R2",
+        "state": "qualified",
+        "validUntil": "2026-11-03T00:00:00+08:00",
+        "nodes": [
+          "EXTRUDE",
+          "AGE",
+          "PACK"
+        ]
+      },
+      "employment": {
+        "id": "PLN01-EMP-FRAME-1",
+        "purpose": "production",
+        "state": "eligible",
+        "headVersion": "7",
+        "epoch": "4",
+        "validFrom": "2026-10-01T00:00:00+08:00",
+        "validUntil": "2026-12-01T00:00:00+08:00"
+      }
+    }
+  ],
+  "material": {
+    "balanceId": "PLN01-BALANCE-AL6063",
+    "version": "9",
+    "lotId": "PLN01-LOT-6063",
+    "quantity": "500",
+    "otherReserved": "180",
+    "uom": "kg",
+    "quality": {
+      "id": "PLN01-MATERIAL-USE-R2",
+      "purpose": "production",
+      "state": "eligible"
+    },
+    "recipe": {
+      "id": "PLN01-BOM-R6",
+      "forNode": "EXTRUDE",
+      "forQuantity": "100",
+      "forUom": "PLN01-UOM-PIECE",
+      "requiredQuantity": "320",
+      "requiredUom": "kg"
+    },
+    "reservationPredicate": {
+      "id": "PLN01-RESERVATION-SCOPE-1",
+      "complete": true,
+      "rows": [
+        {
+          "id": "PLN01-EXISTING-RESERVATION-1",
+          "quantity": "180"
+        }
+      ]
+    }
+  },
+  "policies": {
+    "schedule": "PLN01-SCHEDULE-POLICY-R1",
+    "completion": "PLN01-COMPLETION-POLICY-R1",
+    "algorithm": "PLN01-SIMULATION-ALGORITHM-R2",
+    "objectives": {
+      "dueDate": "1",
+      "changeover": "0",
+      "energy": "0"
+    }
+  },
+  "siteVersion": "2",
+  "itemId": "PLN01-ITEM-6063",
+  "itemVersion": "8",
+  "simulationRules": {
+    "localOnly": true,
+    "algorithmRevisionId": "PLN01-SIMULATION-ALGORITHM-R2",
+    "method": "finite_serial_earliest_slot_v1",
+    "dueAt": "2026-11-02T17:00:00+08:00",
+    "energyModel": null,
+    "profiles": [
+      {
+        "nodeKey": "EXTRUDE",
+        "primaryResourceId": "PLN01-PRESS-1",
+        "capabilityRevisionId": "PLN01-EXTRUDE-CAP-R5",
+        "ratePerHour": "50",
+        "quantityUom": "PLN01-UOM-PIECE",
+        "setupMinutes": 15,
+        "waitAfterPredecessorMinutes": 0,
+        "auxiliaryResourceIds": [
+          "PLN01-DIE-1",
+          "PLN01-WORKER-1"
+        ]
+      },
+      {
+        "nodeKey": "AGE",
+        "primaryResourceId": "PLN01-AGE-1",
+        "capabilityRevisionId": "PLN01-AGE-CAPABILITY-R2",
+        "ratePerHour": "100",
+        "quantityUom": "PLN01-UOM-PIECE",
+        "setupMinutes": 0,
+        "waitAfterPredecessorMinutes": 60,
+        "auxiliaryResourceIds": [
+          "PLN01-WORKER-1"
+        ]
+      },
+      {
+        "nodeKey": "PACK",
+        "primaryResourceId": "PLN01-WORKER-1",
+        "capabilityRevisionId": null,
+        "ratePerHour": "100",
+        "quantityUom": "PLN01-UOM-PIECE",
+        "setupMinutes": 0,
+        "waitAfterPredecessorMinutes": 0,
+        "auxiliaryResourceIds": []
+      }
+    ]
+  }
+}
