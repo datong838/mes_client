@@ -50,7 +50,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/page/collaboration', short: '协同', label: '跨岗协同', group: '我的' },
 
   // ── 业务办理 ──
-  { path: '/page/demand-conversion', short: '需求', label: '客户与需求', group: '业务办理' },
+  { path: '/page/customer-demand', short: '需求', label: '客户与需求', group: '业务办理' },
   { path: '/page/product-specification', short: '工程', label: '产品与工程', group: '业务办理' },
   { path: '/planning/calendar', short: '计划', label: '计划与排程', group: '业务办理' },
   { path: '/purchase/order-review', short: '采购', label: '采购与供应', group: '业务办理' },

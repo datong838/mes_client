@@ -1,0 +1,751 @@
+{
+  "revision": "Q2-P07.01-demand-import-local-1",
+  "scope": "One exact inner identity, not public importBatch read.2 or a trusted writer",
+  "readingCatalog": {
+    "sha256": "c14d0dbe503cdfe97c3d6bf1b3ca3a71902e59a402342ecbd9f3d60e72247c9d"
+  },
+  "identity": {
+    "unitKey": "UNIT515-b28352eb36bbbea13c57077f",
+    "actionVariantKey": "AV458-dfe9751dec222642d2c0",
+    "commandCode": "demand.importPreview",
+    "pageId": "SAL-01",
+    "originalMode": "interactive_main",
+    "futureMode": "interactive_main",
+    "newSubmissionAllowed": true,
+    "designCandidateSelected": true,
+    "inheritFrom": {
+      "source": "base515",
+      "pointer": "/entries/2"
+    },
+    "runtimePermissionIssued": false
+  },
+  "selectionChain": [
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview516/主代理集中合并/213准确采用及全613身份候选516.json",
+      "pointer": "/entries/2",
+      "sha256": "85db1bcf7e3a1d33207c9c41d11dcfa29b3abba400b15846c0a8dca7fa4dd0ee"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview515/主代理财务准确选择/213原单元准确设计采用与剩余213目录515.json",
+      "pointer": "/entries/2",
+      "sha256": "169d44c889664307eca6c2c73167208194efaa5420017f9952d8e06d9c2078ca"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview515/主代理财务准确选择/213原单元准确设计采用与剩余213目录515.json",
+      "pointer": "/overrides/56",
+      "sha256": "169d44c889664307eca6c2c73167208194efaa5420017f9952d8e06d9c2078ca"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview515/P1-需求订单工程75/75准确入口业务来源写者岗位精简目录515.json",
+      "sha256": "87e368d6cab32c77d884933d1bbdc28bd0e073a3ccc856896c2dd54ee7d004d0",
+      "pointer": "/entries/2"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/eventAdopt502/618入口仅48事件角色修正设计选择502.json",
+      "sha256": "9f550d162fbe10c196d944da2089c4aab89c780386ea554939d3026e9a7786b1",
+      "pointer": "/entries/2"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/finalReview517/主代理集中采用/56工作区613原单元22输出39知识库现行联合选择517.json",
+      "pointer": "/pages/0/actualActions/2",
+      "sha256": "43eb7f622d64f1ddebfeaf2c93a9b14a006fa17348ce82c88eda1f6ae598282c"
+    }
+  ],
+  "roles": {
+    "pureBusiness": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/chain436/contracts/business.demand.importPreview.schema.json",
+      "pointer": "",
+      "sha256": "5fb4e9717bd75b283eef868898a2bfc297fc26b075c15bbbd0bfec959d42bec6",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "chain436-business.1"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entryCode": {
+            "const": "demand.importPreview"
+          },
+          "wireVersion": {
+            "const": "u22-sales-engineering-plan.design.1"
+          },
+          "business": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "businessDate": {
+                "type": "string",
+                "format": "date",
+                "description": "主体经营日历业务日；不会决定created_at分区"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "description": "原因；审批和审计用途"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "fileRevisionId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "受权上传文件版"
+                  },
+                  "fileDigest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$",
+                    "description": "文件内容摘要"
+                  },
+                  "templateRevisionId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "受控导入模板版"
+                  },
+                  "datasetSchemaVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "需求输入结构版本"
+                  },
+                  "sourceSystem": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "授权来源系统"
+                  },
+                  "duplicatePolicy": {
+                    "type": "string",
+                    "enum": [
+                      "reject",
+                      "reuse_identical"
+                    ],
+                    "description": "相同来源键处理方式"
+                  },
+                  "legalEntityId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "目标法律主体"
+                  },
+                  "siteId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "业务工厂"
+                  }
+                },
+                "required": [
+                  "fileRevisionId",
+                  "fileDigest",
+                  "templateRevisionId",
+                  "datasetSchemaVersion",
+                  "sourceSystem",
+                  "duplicatePolicy",
+                  "legalEntityId",
+                  "siteId"
+                ]
+              }
+            },
+            "required": [
+              "businessDate",
+              "reason",
+              "payload"
+            ],
+            "title": "需求导入预览请求"
+          },
+          "captureDependentProofsAllowed": {
+            "const": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tenantId",
+          "actorId",
+          "entryCode",
+          "wireVersion",
+          "business",
+          "captureDependentProofsAllowed"
+        ],
+        "$id": "urn:mrpmes:chain436:business.demand.importPreview",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+          "pointer": "/$defs/logical-AV458-dfe9751dec222642d2c0/properties/business",
+          "ref": "urn:mrpmes:chain436:business.demand.importPreview",
+          "targetPath": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/chain436/contracts/business.demand.importPreview.schema.json",
+          "targetPointer": ""
+        }
+      ]
+    },
+    "logicalRequest": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+      "pointer": "/$defs/logical-AV458-dfe9751dec222642d2c0",
+      "sha256": "4003579f9173a7be95d18bbadc2f1975ffd67e03d8084a21858189410ec433d7",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "mes.logical-business.design.509.1"
+          },
+          "actionVariantKey": {
+            "const": "AV458-dfe9751dec222642d2c0"
+          },
+          "commandCode": {
+            "const": "demand.importPreview"
+          },
+          "business": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "schemaVersion": {
+                "const": "chain436-business.1"
+              },
+              "tenantId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "actorId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "entryCode": {
+                "const": "demand.importPreview"
+              },
+              "wireVersion": {
+                "const": "u22-sales-engineering-plan.design.1"
+              },
+              "business": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "businessDate": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "主体经营日历业务日；不会决定created_at分区"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "原因；审批和审计用途"
+                  },
+                  "payload": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fileRevisionId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "受权上传文件版"
+                      },
+                      "fileDigest": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$",
+                        "description": "文件内容摘要"
+                      },
+                      "templateRevisionId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "受控导入模板版"
+                      },
+                      "datasetSchemaVersion": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000,
+                        "description": "需求输入结构版本"
+                      },
+                      "sourceSystem": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000,
+                        "description": "授权来源系统"
+                      },
+                      "duplicatePolicy": {
+                        "type": "string",
+                        "enum": [
+                          "reject",
+                          "reuse_identical"
+                        ],
+                        "description": "相同来源键处理方式"
+                      },
+                      "legalEntityId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "目标法律主体"
+                      },
+                      "siteId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "业务工厂"
+                      }
+                    },
+                    "required": [
+                      "fileRevisionId",
+                      "fileDigest",
+                      "templateRevisionId",
+                      "datasetSchemaVersion",
+                      "sourceSystem",
+                      "duplicatePolicy",
+                      "legalEntityId",
+                      "siteId"
+                    ]
+                  }
+                },
+                "required": [
+                  "businessDate",
+                  "reason",
+                  "payload"
+                ],
+                "title": "需求导入预览请求"
+              },
+              "captureDependentProofsAllowed": {
+                "const": false
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "tenantId",
+              "actorId",
+              "entryCode",
+              "wireVersion",
+              "business",
+              "captureDependentProofsAllowed"
+            ],
+            "$id": "urn:mrpmes:chain436:business.demand.importPreview",
+            "$schema": "https://json-schema.org/draft/2020-12/schema"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "actionVariantKey",
+          "commandCode",
+          "business"
+        ],
+        "$id": "urn:mrpmes:boundary509:logical-AV458-dfe9751dec222642d2c0",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+          "pointer": "/$defs/logical-AV458-dfe9751dec222642d2c0/properties/business",
+          "ref": "urn:mrpmes:chain436:business.demand.importPreview",
+          "targetPath": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/chain436/contracts/business.demand.importPreview.schema.json",
+          "targetPointer": ""
+        }
+      ]
+    },
+    "nativeRequest": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "pointer": "/$defs/8e338d4a82047ca645fd4eb3/$defs/n67b3f1e50ab111a9746d2e73",
+      "sha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u22-chain436-native.design.1.native464"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date",
+            "description": "主体经营日历业务日；不会决定created_at分区"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "原因；审批和审计用途"
+          },
+          "approvalRef": {
+            "type": "string",
+            "format": "uuid",
+            "description": "服务端核验的批准身份"
+          },
+          "dependencySnapshotId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "跨对象读取快照身份"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "fileRevisionId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "受权上传文件版"
+              },
+              "fileDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "文件内容摘要"
+              },
+              "templateRevisionId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "受控导入模板版"
+              },
+              "datasetSchemaVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "description": "需求输入结构版本"
+              },
+              "sourceSystem": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "description": "授权来源系统"
+              },
+              "duplicatePolicy": {
+                "type": "string",
+                "enum": [
+                  "reject",
+                  "reuse_identical"
+                ],
+                "description": "相同来源键处理方式"
+              },
+              "legalEntityId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "目标法律主体"
+              },
+              "siteId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "业务工厂"
+              }
+            },
+            "required": [
+              "fileRevisionId",
+              "fileDigest",
+              "templateRevisionId",
+              "datasetSchemaVersion",
+              "sourceSystem",
+              "duplicatePolicy",
+              "legalEntityId",
+              "siteId"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "idempotencyKey",
+          "businessDate",
+          "reason",
+          "payload"
+        ],
+        "title": "需求导入预览请求"
+      },
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+          "pointer": "/$defs/783bfe95173fe2359de5b251/properties/nativeInput",
+          "ref": "urn:mrpmes:native489:fork:8e338d4a82047ca645fd4eb3#/$defs/n1103adbc7fab074a8592f78e",
+          "targetPath": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+          "targetPointer": "/$defs/8e338d4a82047ca645fd4eb3/$defs/n1103adbc7fab074a8592f78e"
+        },
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+          "pointer": "/$defs/8e338d4a82047ca645fd4eb3/$defs/n1103adbc7fab074a8592f78e/properties/nativeRequest",
+          "ref": "urn:mrpmes:native489:fork:8e338d4a82047ca645fd4eb3#/$defs/n67b3f1e50ab111a9746d2e73",
+          "targetPath": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+          "targetPointer": "/$defs/8e338d4a82047ca645fd4eb3/$defs/n67b3f1e50ab111a9746d2e73"
+        }
+      ]
+    },
+    "nativeResponse": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+      "pointer": "/$defs/output-5d1eca6be5a506acfce2a405/$defs/n31ff09f7a28acb9420f86c6b",
+      "sha256": "4003579f9173a7be95d18bbadc2f1975ffd67e03d8084a21858189410ec433d7",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "completed"
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "receiptId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "全时间稳定命令回执ID"
+              },
+              "commandCode": {
+                "const": "demand.importPreview"
+              },
+              "idempotencyKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "description": "原始命令键"
+              },
+              "resultKind": {
+                "const": "preview"
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+                "description": "服务端完成时间"
+              },
+              "replayed": {
+                "type": "boolean"
+              },
+              "affectedObjects": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 500,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "objectType": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "description": "注册对象类型"
+                    },
+                    "objectId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "对象ID"
+                    },
+                    "version": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 19,
+                      "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                      "description": "提交后的版本；新协议精确BIGINT字符串"
+                    }
+                  },
+                  "required": [
+                    "objectType",
+                    "objectId",
+                    "version"
+                  ]
+                },
+                "description": "只返回有权读取的对象摘要"
+              }
+            },
+            "required": [
+              "receiptId",
+              "commandCode",
+              "idempotencyKey",
+              "resultKind",
+              "completedAt",
+              "replayed",
+              "affectedObjects"
+            ]
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "previewBatchId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "持久化预览批次"
+              },
+              "validationRows": {
+                "type": "array",
+                "maxItems": 500,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "sourceRowKey": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "description": "源文件稳定行身份"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "valid",
+                        "invalid",
+                        "duplicate_identical",
+                        "duplicate_conflict"
+                      ],
+                      "description": "行状态"
+                    },
+                    "errorCodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000,
+                        "description": "可解释字段错误"
+                      }
+                    }
+                  },
+                  "required": [
+                    "sourceRowKey",
+                    "status",
+                    "errorCodes"
+                  ]
+                }
+              },
+              "hasMore": {
+                "type": "boolean"
+              },
+              "nextCursor": {
+                "type": "string",
+                "minLength": 1,
+                "description": "受权分页游标；只访问同冻结结果，不能改变过滤条件"
+              }
+            },
+            "required": [
+              "previewBatchId",
+              "validationRows",
+              "hasMore"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "hasMore": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "hasMore"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "nextCursor"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "receipt",
+          "result"
+        ],
+        "title": "需求导入预览响应"
+      },
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+          "pointer": "/$defs/domain-response-AV458-dfe9751dec222642d2c0/properties/nativeResult/properties/nativeResponse",
+          "ref": "urn:mrpmes:boundary509:output-5d1eca6be5a506acfce2a405#/$defs/n31ff09f7a28acb9420f86c6b",
+          "targetPath": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+          "targetPointer": "/$defs/output-5d1eca6be5a506acfce2a405/$defs/n31ff09f7a28acb9420f86c6b"
+        }
+      ]
+    },
+    "nativeBusinessResult": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+      "pointer": "/$defs/output-5d1eca6be5a506acfce2a405/$defs/n31ff09f7a28acb9420f86c6b/properties/result",
+      "sha256": "4003579f9173a7be95d18bbadc2f1975ffd67e03d8084a21858189410ec433d7",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "previewBatchId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "持久化预览批次"
+          },
+          "validationRows": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "sourceRowKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "description": "源文件稳定行身份"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "valid",
+                    "invalid",
+                    "duplicate_identical",
+                    "duplicate_conflict"
+                  ],
+                  "description": "行状态"
+                },
+                "errorCodes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "可解释字段错误"
+                  }
+                }
+              },
+              "required": [
+                "sourceRowKey",
+                "status",
+                "errorCodes"
+              ]
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "type": "string",
+            "minLength": 1,
+            "description": "受权分页游标；只访问同冻结结果，不能改变过滤条件"
+          }
+        },
+        "required": [
+          "previewBatchId",
+          "validationRows",
+          "hasMore"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "hasMore": {
+                  "const": true
+                }
+              },
+              "required": [
+                "hasMore"
+              ]
+            },
+            "then": {
+              "required": [
+                "nextCursor"
+              ]
+            }
+          }
+        ]
+      },
+      "referenceTrace": []
+    }
+  }
+}
