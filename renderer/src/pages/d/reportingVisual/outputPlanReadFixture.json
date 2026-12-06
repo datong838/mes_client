@@ -1,0 +1,22 @@
+{
+  "localOnly": true,
+  "scope": "explicit synthetic first output definition for same-order extrusion; no real service admission",
+  "captureId": "PLN06-OUTPUT-SOURCE-1",
+  "capturedAt": "2026-11-02T10:16:00+08:00",
+  "validUntil": "2026-11-02T10:21:00+08:00",
+  "productionOrderId": "PLN01-PRODUCTION-ORDER-A",
+  "workOperationId": "PLN01-PRODUCTION-ORDER-A-OP-EXTRUDE",
+  "itemId": "PLN01-ITEM-6063",
+  "specRevisionId": "PLN01-SPEC-R7",
+  "uomId": "PLN01-UOM-PIECE",
+  "algorithm": {"id": "PLN06-SELECTED-OUTPUT-ALG-R1", "version": "1", "state": "approved", "mode": "selected_output", "driverSlot": "MAIN", "nativeUomId": "PLN01-UOM-PIECE", "completionUomId": "PLN01-UOM-PIECE", "conversion": "identity_same_uom"},
+  "policy": {"id": "PLN06-OUTPUT-POLICY-R1", "version": "1", "state": "approved", "initialOnly": true, "noPriorOutputPlan": true, "fullImpactRead": true, "allowInitialDefinitionForExistingExecution": true, "changesExistingProductionFacts": false},
+  "approval": {"id": "PLN06-OUTPUT-APPROVAL-R1", "approvedBy": "PLN06-ENGINEERING-REVIEWER-WANG", "approvedAt": "2026-11-02T10:15:00+08:00", "state": "approved", "workOperationId": "PLN01-PRODUCTION-ORDER-A-OP-EXTRUDE", "slotCode": "MAIN", "itemId": "PLN01-ITEM-6063", "specRevisionId": "PLN01-SPEC-R7", "uomId": "PLN01-UOM-PIECE", "plannedQuantity": "100", "outputRole": "main", "completionRole": "driver", "algorithmRevisionId": "PLN06-SELECTED-OUTPUT-ALG-R1", "policyRevisionId": "PLN06-OUTPUT-POLICY-R1", "existingExecutionImpact": "first_definition_only_no_rewrite"},
+  "actor": {"id": "PLN06-ENGINEERING-PUBLISHER-LIN", "name": "林工", "mayRead": true, "mayPublish": true},
+  "scopeComplete": true,
+  "periodOpen": true,
+  "priorOutputPlans": [],
+  "existingReports": [],
+  "otherImpactedObjects": [],
+  "note": "预置独立工程批准只覆盖本次具名100支主产定义。不是从生产来源批准、排程批准或员工任职推得；本页不签批准、不产生实际产量。"
+}

@@ -1,0 +1,56 @@
+/* P21 平台治理共享表层：首屏待办 + 例外与结果。只用 :root token。 */
+.pf-card{border:1px solid var(--line);border-radius:10px;background:var(--canvas);padding:16px 18px;display:grid;gap:12px}
+.pf-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.pf-card-head h2{margin:0;font-size:16px;line-height:1.5}
+.pf-card-head p{margin:5px 0 0;font-size:12px;line-height:1.7;color:var(--muted)}
+.pf-count{padding:3px 10px;border:1px solid var(--blue-line);border-radius:999px;background:var(--blue-light);color:var(--blue);font-size:12px;white-space:nowrap}
+.pf-card-note{margin:0;font-size:12px;line-height:1.7;color:var(--muted)}
+.pf-empty{margin:0;font-size:13px;color:var(--muted)}
+.pf-table{display:grid;gap:6px}
+.pf-tr{display:grid;grid-template-columns:130px minmax(0,1fr) 176px 124px 100px;gap:10px;align-items:center;text-align:left;font:inherit;color:var(--ink)}
+.pf-tr.pf-th{padding:0 10px;font-size:11px;color:var(--muted)}
+.pf-tr:not(.pf-th){padding:11px 10px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--blue) 4%,var(--canvas));cursor:pointer}
+.pf-tr:not(.pf-th):hover{border-color:var(--blue-line);background:var(--blue-soft)}
+.pf-tr.is-active{border-color:var(--blue);background:var(--blue-light)}
+.pf-no{font-size:12px;font-weight:600;color:var(--blue);overflow-wrap:anywhere}
+.pf-name strong{display:block;font-size:13px;line-height:1.5}
+.pf-name small{display:block;margin-top:3px;font-size:11px;color:var(--muted);line-height:1.6}
+.pf-amount{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.pf-amount small{display:block;margin-top:3px;font-size:11px;color:var(--muted)}
+.pf-owner{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.pf-state{justify-self:start;padding:3px 9px;border-radius:999px;background:var(--blue-light);color:var(--blue);font-size:11px;white-space:nowrap}
+.pf-state.is-warn{background:color-mix(in srgb,var(--warning) 14%,var(--canvas));color:var(--warning)}
+.pf-state.is-danger{background:color-mix(in srgb,var(--danger) 12%,var(--canvas));color:var(--danger)}
+.pf-state.is-done{background:color-mix(in srgb,var(--blue) 12%,var(--canvas));color:var(--blue)}
+.pf-notices{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.pf-notice{padding:11px 13px;border-left:3px solid var(--blue-line);border-radius:0 8px 8px 0;background:var(--blue-soft)}
+.pf-notice strong{display:block;font-size:13px;line-height:1.5}
+.pf-notice p{margin:4px 0 0;font-size:12px;line-height:1.7;color:var(--muted)}
+.pf-notice.is-warn{border-left-color:var(--warning);background:color-mix(in srgb,var(--warning) 8%,var(--canvas))}
+.pf-notice.is-danger{border-left-color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,var(--canvas))}
+.pf-notice.is-done{border-left-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--canvas))}
+@media(max-width:1024px){.pf-tr{grid-template-columns:118px minmax(0,1fr) 158px 106px 90px;gap:9px}}
+@media(max-width:768px){.pf-tr.pf-th{display:none}.pf-tr:not(.pf-th){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"no state" "name name" "amount owner";gap:5px 10px;padding:11px 12px}.pf-no{grid-area:no}.pf-name{grid-area:name}.pf-amount{grid-area:amount}.pf-owner{grid-area:owner;align-self:end;text-align:right}.pf-state{grid-area:state}}
+@media(max-width:480px){.pf-card{padding:14px 15px}.pf-tr:not(.pf-th){padding:10px 11px}.pf-state{white-space:normal}.pf-notice{padding:10px 11px}}
+
+/* 待办可折叠：与维修/能源页同一套折叠样式 */
+.pf-card>summary.pf-card-head{list-style:none;cursor:pointer}
+.pf-card>summary.pf-card-head::-webkit-details-marker{display:none}
+.pf-card>summary.pf-card-head::after{content:"展开 ▾";font-size:12px;color:#5b6d88;margin-left:auto;padding-left:12px}
+.pf-card[open]>summary.pf-card-head::after{content:"收起 ▴"}
+
+/* 紧凑待办（is-dense）：五列保留，行高压到 52px，长串不撑高 */
+.pf-card.is-dense{padding:12px 14px;gap:8px}
+.pf-card.is-dense .pf-card-head h2{font-size:15px}
+.pf-card.is-dense .pf-card-head p{margin:3px 0 0;font-size:11.5px;line-height:1.5}
+.pf-card.is-dense .pf-table{gap:6px}
+@media(min-width:769px){.pf-card.is-dense .pf-tr{grid-template-columns:112px minmax(0,1fr) 150px 100px 104px;gap:8px}}
+.pf-card.is-dense .pf-tr:not(.pf-th){min-height:48px;padding:5px 8px}
+.pf-card.is-dense .pf-tr.pf-th{min-height:0;padding:0 8px 4px}
+.pf-card.is-dense .pf-name strong{font-size:12.5px;line-height:1.4}
+.pf-card.is-dense .pf-name small{margin-top:2px;font-size:10.5px;line-height:1.45}
+.pf-card.is-dense .pf-no{font-size:11.5px}
+.pf-card.is-dense .pf-amount{font-size:11.5px;line-height:1.45}
+.pf-card.is-dense .pf-amount small{margin-top:2px;font-size:10.5px}
+.pf-card.is-dense .pf-owner{font-size:11.5px}
+.pf-card.is-dense .pf-state{font-size:10.5px;padding:2px 7px;white-space:normal;line-height:1.35;justify-self:start;max-width:100%;overflow-wrap:anywhere}

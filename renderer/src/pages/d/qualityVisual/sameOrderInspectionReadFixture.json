@@ -1,0 +1,137 @@
+{
+  "localOnly": true,
+  "sourceKind": "explicit synthetic current lot, published inspection plan, sample obligations and employment/policy read; not native source139 service",
+  "productionOrderId": "PLN01-PRODUCTION-ORDER-A",
+  "workOperationId": "PLN01-PRODUCTION-ORDER-A-OP-EXTRUDE",
+  "capturedAt": "2026-11-02T10:40:00+08:00",
+  "validUntil": "2026-11-02T10:55:00+08:00",
+  "occurredAt": "2026-11-02T10:45:00+08:00",
+  "site": {
+    "id": "DEMO-SITE-1",
+    "version": "2"
+  },
+  "lot": {
+    "id": "PLN07-OUTPUT-LOT-EXTRUDE-1",
+    "version": "4",
+    "itemId": "PLN01-ITEM-6063",
+    "specRevisionId": "PLN01-SPEC-R7",
+    "qualityStatus": "pending",
+    "quantity": "100",
+    "uomId": "PLN01-UOM-PIECE",
+    "measuredWeightKg": "300",
+    "locationId": "PLN07-PENDING-LOCATION"
+  },
+  "period": {
+    "state": "open",
+    "version": "3"
+  },
+  "plan": {
+    "id": "PLN09-EXTRUSION-PLAN-R3",
+    "version": "3",
+    "revisionNo": "3",
+    "status": "published",
+    "specRevisionId": "PLN01-SPEC-R7",
+    "operationKey": "EXTRUDE",
+    "complete": true,
+    "engineeringApprovalId": "PLN09-PLAN-INDEPENDENT-APPROVAL",
+    "items": [
+      {
+        "id": "PLN09-PLAN-THICKNESS",
+        "revisionId": "PLN09-THICKNESS-R3",
+        "label": "壁厚",
+        "kind": "numeric_nonnegative",
+        "uomId": "PLN09-UOM-MM",
+        "uomLabel": "毫米",
+        "sources": [
+          {
+            "id": "PLN09-SOURCE-PRODUCT",
+            "label": "合成产品尺寸要求",
+            "minimumSampleSize": 2,
+            "required": true,
+            "lower": "0.90",
+            "upper": "1.10"
+          },
+          {
+            "id": "PLN09-SOURCE-WORKSHOP",
+            "label": "合成车间控制要求",
+            "minimumSampleSize": 5,
+            "required": true,
+            "lower": "0.95",
+            "upper": "1.05"
+          }
+        ],
+        "methodRevisionId": "PLN09-WALL-METHOD-R2"
+      }
+    ]
+  },
+  "method": {
+    "id": "PLN09-WALL-METHOD-R2",
+    "state": "active",
+    "controlVersion": "4",
+    "label": "壁厚非破坏测量",
+    "destructive": false,
+    "sharingAllowed": true,
+    "samplePieceUomId": "PLN09-SAMPLE-UOM-PIECE",
+    "requiresInstrument": true,
+    "sopRevisionId": "PLN09-WALL-SOP-R2",
+    "allowedInstrumentIds": [
+      "PLN09-THICKNESS-GAUGE-1"
+    ]
+  },
+  "samplingPolicy": {
+    "id": "PLN09-SAMPLING-POLICY-R1",
+    "state": "approved",
+    "mode": "compatible_shared",
+    "windowStart": "2026-11-02T10:45:00+08:00",
+    "windowEnd": "2026-11-02T12:45:00+08:00"
+  },
+  "assignedInspector": {
+    "id": "PLN09-INSPECTOR-CHEN",
+    "version": "6",
+    "name": "陈检验",
+    "state": "eligible",
+    "validFrom": "2026-11-02T08:00:00+08:00",
+    "validTo": "2026-11-02T16:00:00+08:00"
+  },
+  "actors": {
+    "compiler": {
+      "id": "PLN09-DISPATCH-LIN",
+      "employeeId": "PLN09-EMPLOYEE-LIN",
+      "name": "林质检 · 任务编制岗"
+    },
+    "approver": {
+      "id": "PLN09-QUALITY-WANG",
+      "employeeId": "PLN09-EMPLOYEE-WANG",
+      "name": "王质管 · 独立审核岗"
+    },
+    "executor": {
+      "id": "PLN09-EXECUTOR-ZHOU",
+      "employeeId": "PLN09-EMPLOYEE-ZHOU",
+      "name": "周分派 · 任务开启岗"
+    }
+  },
+  "scheduledAt": "2026-11-02T10:50:00+08:00",
+  "policy": {
+    "draftRevisionId": "PLN09-INSPECTION-DRAFT-POLICY-R1",
+    "approvalRevisionId": "PLN09-INSPECTION-APPROVAL-POLICY-R1",
+    "requiresIndependentApproval": true,
+    "kind": "quality.inspection"
+  },
+  "budget": {
+    "complete": true,
+    "existingInspections": [],
+    "outputReversals": [],
+    "qualityChanges": [],
+    "lotTransfers": []
+  },
+  "reportLineData": {
+    "state": "confirmed",
+    "rowVersion": "1",
+    "quantity": "100",
+    "uomId": "PLN01-UOM-PIECE",
+    "weightKg": "300",
+    "qualityStatus": "pending",
+    "currentObservationId": "PLN09-REPORT-LINE-DATA-CURRENT",
+    "sourceKind": "explicit independent synthetic current production_report_line_data row_version and values; original receipt is not backfilled"
+  }
+}

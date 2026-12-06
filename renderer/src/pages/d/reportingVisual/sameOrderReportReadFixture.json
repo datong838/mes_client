@@ -1,0 +1,134 @@
+{
+  "localOnly": true,
+  "sourceKind": "explicit same-order manual report current read and independent measurement; not modern source139 service",
+  "productionOrderId": "PLN01-PRODUCTION-ORDER-A",
+  "workOperationId": "PLN01-PRODUCTION-ORDER-A-OP-EXTRUDE",
+  "capturedAt": "2026-11-02T10:24:00+08:00",
+  "validUntil": "2026-11-02T10:29:00+08:00",
+  "actor": {
+    "id": "PLN07-SHOP-RECORDER-SUN",
+    "name": "孙班长",
+    "mayRead": true,
+    "maySubmit": true
+  },
+  "period": {
+    "state": "open",
+    "version": "4",
+    "scopes": [
+      "production",
+      "inventory",
+      "cost"
+    ]
+  },
+  "measurement": {
+    "documentRevisionId": "PLN07-EXTRUDE-MEASUREMENT-R1",
+    "occurredAt": "2026-11-02T10:10:00+08:00",
+    "outputQuantity": "100",
+    "outputUomId": "PLN01-UOM-PIECE",
+    "outputWeightKg": "300",
+    "pieceCount": "100",
+    "usedQuantity": "300",
+    "usedUomId": "PLN01-UOM-KG",
+    "usedRawMemberIds": [
+      "PLN01-RAW-BAR-19",
+      "PLN01-RAW-BAR-20",
+      "PLN01-RAW-BAR-21",
+      "PLN01-RAW-BAR-22",
+      "PLN01-RAW-BAR-23",
+      "PLN01-RAW-BAR-24",
+      "PLN01-RAW-BAR-25",
+      "PLN01-RAW-BAR-26",
+      "PLN01-RAW-BAR-27",
+      "PLN01-RAW-BAR-28",
+      "PLN01-RAW-BAR-29",
+      "PLN01-RAW-BAR-30",
+      "PLN01-RAW-BAR-31",
+      "PLN01-RAW-BAR-32",
+      "PLN01-RAW-BAR-33",
+      "PLN01-RAW-BAR-34",
+      "PLN01-RAW-BAR-35",
+      "PLN01-RAW-BAR-36",
+      "PLN01-RAW-BAR-37",
+      "PLN01-RAW-BAR-38",
+      "PLN01-RAW-BAR-39",
+      "PLN01-RAW-BAR-40",
+      "PLN01-RAW-BAR-41",
+      "PLN01-RAW-BAR-42",
+      "PLN01-RAW-BAR-43",
+      "PLN01-RAW-BAR-44",
+      "PLN01-RAW-BAR-45",
+      "PLN01-RAW-BAR-46",
+      "PLN01-RAW-BAR-47",
+      "PLN01-RAW-BAR-48"
+    ],
+    "nonRecoverableLossKg": "0",
+    "evidenceState": "confirmed",
+    "outputLotId": "PLN07-OUTPUT-LOT-EXTRUDE-1",
+    "outputLotState": "existing_pending",
+    "outputDimensionMode": "native_only",
+    "destinationLocationId": "PLN07-PENDING-LOCATION",
+    "labor": [
+      {
+        "employeeId": "PLN04-EMPLOYEE-CHEN",
+        "startsAt": "2026-11-02T08:00:00+08:00",
+        "endsAt": "2026-11-02T08:30:00+08:00",
+        "actualMinutes": "30",
+        "allocatedMinutes": "30",
+        "isLeader": false
+      },
+      {
+        "employeeId": "PLN04-EMPLOYEE-CHEN",
+        "startsAt": "2026-11-02T08:45:00+08:00",
+        "endsAt": "2026-11-02T10:10:00+08:00",
+        "actualMinutes": "85",
+        "allocatedMinutes": "85",
+        "isLeader": false
+      }
+    ]
+  },
+  "policy": {
+    "id": "PLN07-MANUAL-REPORT-POLICY-R1",
+    "executionRevisionId": "PLN07-ENDED-EXECUTION-REPORT-R1",
+    "consumptionRevisionId": "PLN07-STAGED-USE-POLICY-R1",
+    "allocationRevisionId": "PLN07-ORDER-STOCK-ALLOCATION-R1",
+    "conversionRevisionId": "PLN07-SAME-UOM-COMPLETION-R1",
+    "laborRevisionId": "PLN07-HISTORICAL-LABOR-R1",
+    "manualApproval": "not_required_in_this_actor_and_measurement_scope",
+    "lateEndedExecutionReportAllowed": true,
+    "pendingCountsForProgress": true,
+    "newOutputQuality": "pending",
+    "sourceEvent": "not_applicable_manual_no_device_event",
+    "newReportScope": "one stable measured physical occurrence only",
+    "outputWeightIndependentMeasurement": true
+  },
+  "budget": {
+    "complete": true,
+    "otherUses": [],
+    "returns": [],
+    "transfers": [],
+    "reversals": [],
+    "otherReports": [],
+    "closedOrTransferredAssignments": [],
+    "payrollFacts": [],
+    "costSettlements": [],
+    "materialRestrictionState": "eligible",
+    "ordinaryRootNeed": "zero_because_all_selected_material_has_live_scope_accounts",
+    "scopeCurrentVersion": "1",
+    "scopeReadState": "eligible",
+    "sourceObservedAt": "2026-11-02T10:23:00+08:00"
+  },
+  "employeeAtOccurrence": {
+    "employeeId": "PLN04-EMPLOYEE-CHEN",
+    "state": "eligible",
+    "shift": "PLN04-SHIFT-20261102-A",
+    "purpose": "record_actual_past_work"
+  },
+  "customerPurpose": "eligible",
+  "outputItemPolicy": {
+    "itemId": "PLN01-ITEM-6063",
+    "specRevisionId": "PLN01-SPEC-R7",
+    "dimensionMode": "native_only",
+    "scope": "explicit product stock policy; not inherited from raw-bar group mode"
+  },
+  "notice": "计数100支、实测300千克和实际耗300千克为独立具名记录，不由计划/领料比例推算。此有限例为普通原量unclassified use，质量受准份额用真实custody scope账户与30根实物子集；不伪造material classified flow。"
+}

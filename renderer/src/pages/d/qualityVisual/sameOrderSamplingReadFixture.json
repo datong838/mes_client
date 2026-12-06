@@ -1,0 +1,241 @@
+{
+  "localOnly": true,
+  "sourceKind": "explicit synthetic original sampling intake, original plan-publish binding list and current method/employee/handling read; not native source139 or physical sensor",
+  "capturedAt": "2026-11-02T02:53:00.000000Z",
+  "validUntil": "2026-11-02T03:00:00.000000Z",
+  "recordedAt": "2026-11-02T02:54:00.000000Z",
+  "actor": {
+    "id": "PLN10-LAB-RECORDER-LIN",
+    "employeeId": "PLN10-EMPLOYEE-RECORDER-LIN",
+    "name": "林记录 · 采样登记岗",
+    "mayRecord": true
+  },
+  "actualCollector": {
+    "id": "PLN10-COLLECTOR-LIU",
+    "name": "刘采样",
+    "state": "eligible",
+    "validFrom": "2026-11-02T00:00:00.000000Z",
+    "validTo": "2026-11-02T08:00:00.000000Z"
+  },
+  "input": {
+    "id": "PLN10-ACTUAL-COLLECTION-INPUT-R1",
+    "receiptId": "PLN10-INPUT-RECEIVE-RECEIPT",
+    "state": "received",
+    "sourceSystem": "local-lab-synthetic",
+    "sourceKey": "EXTRUDE-A-20261102-FIRST",
+    "collectedAt": "2026-11-02T02:52:00.000000Z",
+    "actualCollectorId": "PLN10-COLLECTOR-LIU",
+    "lotId": "PLN07-OUTPUT-LOT-EXTRUDE-1",
+    "planRevisionId": "PLN09-EXTRUSION-PLAN-R3",
+    "requirements": [
+      {
+        "criterionSourceId": "PLN09-SOURCE-PRODUCT",
+        "methodBindingId": "PLN10-BINDING-PRODUCT",
+        "samplePieceKeys": [
+          "SAMPLE-1",
+          "SAMPLE-2"
+        ]
+      },
+      {
+        "criterionSourceId": "PLN09-SOURCE-WORKSHOP",
+        "methodBindingId": "PLN10-BINDING-WORKSHOP",
+        "samplePieceKeys": [
+          "SAMPLE-1",
+          "SAMPLE-2",
+          "SAMPLE-3",
+          "SAMPLE-4",
+          "SAMPLE-5"
+        ]
+      }
+    ],
+    "inspectionId": "PLN09-PLN01-PRODUCTION-ORDER-A-DRAFT-1-OPEN-INSPECTION"
+  },
+  "method": {
+    "id": "PLN09-WALL-METHOD-R2",
+    "state": "active",
+    "controlVersion": "4",
+    "destructive": false,
+    "sharingAllowed": true,
+    "samplePieceUomId": "PLN09-SAMPLE-UOM-PIECE",
+    "sopRevisionId": "PLN09-WALL-SOP-R2"
+  },
+  "sop": {
+    "id": "PLN09-WALL-SOP-R2",
+    "state": "approved",
+    "bytesVerified": true
+  },
+  "publication": {
+    "planRevisionId": "PLN09-EXTRUSION-PLAN-R3",
+    "approvalId": "PLN09-PLAN-INDEPENDENT-APPROVAL",
+    "originReceiptId": "PLN10-ORIGINAL-PLAN-PUBLISH-RECEIPT",
+    "state": "complete_original_binding_list",
+    "originalRegisteredAt": "2026-10-30T01:00:00.000000Z",
+    "bindings": [
+      {
+        "id": "PLN10-BINDING-PRODUCT",
+        "criterionSourceId": "PLN09-SOURCE-PRODUCT",
+        "planItemId": "PLN09-PLAN-THICKNESS",
+        "planRevisionId": "PLN09-EXTRUSION-PLAN-R3",
+        "characteristicId": "PLN10-WALL-CHARACTERISTIC",
+        "characteristicRevisionId": "PLN10-WALL-CHARACTERISTIC-R1",
+        "valueKind": "numeric_nonnegative",
+        "measurementUomId": "PLN09-UOM-MM",
+        "methodRevisionId": "PLN09-WALL-METHOD-R2",
+        "samplePieceUomId": "PLN09-SAMPLE-UOM-PIECE",
+        "destructive": false,
+        "isDefault": true,
+        "selectionPolicyCode": "default_only"
+      },
+      {
+        "id": "PLN10-BINDING-WORKSHOP",
+        "criterionSourceId": "PLN09-SOURCE-WORKSHOP",
+        "planItemId": "PLN09-PLAN-THICKNESS",
+        "planRevisionId": "PLN09-EXTRUSION-PLAN-R3",
+        "characteristicId": "PLN10-WALL-CHARACTERISTIC",
+        "characteristicRevisionId": "PLN10-WALL-CHARACTERISTIC-R1",
+        "valueKind": "numeric_nonnegative",
+        "measurementUomId": "PLN09-UOM-MM",
+        "methodRevisionId": "PLN09-WALL-METHOD-R2",
+        "samplePieceUomId": "PLN09-SAMPLE-UOM-PIECE",
+        "destructive": false,
+        "isDefault": true,
+        "selectionPolicyCode": "default_only"
+      }
+    ]
+  },
+  "handling": {
+    "id": "PLN10-NONDESTRUCTIVE-HANDLING-R1",
+    "state": "approved",
+    "retentionHours": 24,
+    "maximumPhysicalAttempts": 2,
+    "requiresRetestApproval": true,
+    "nonDestructiveReuseAllowed": true
+  },
+  "handover": {
+    "id": "PLN10-HANDOVER-INPUT-R1",
+    "state": "confirmed",
+    "keeperId": "PLN10-KEEPER-ZHOU",
+    "keeperName": "周保管",
+    "storageLocationId": "PLN10-LAB-SAMPLE-CABINET-A",
+    "locationName": "实验室留样柜A",
+    "acceptedAt": "2026-11-02T02:52:30.000000Z",
+    "sampleCodes": [
+      "DEMO-EXTRUDE-20261102-S01",
+      "DEMO-EXTRUDE-20261102-S02",
+      "DEMO-EXTRUDE-20261102-S03",
+      "DEMO-EXTRUDE-20261102-S04",
+      "DEMO-EXTRUDE-20261102-S05"
+    ]
+  },
+  "currentBudget": {
+    "complete": true,
+    "existingCollections": [],
+    "repeatedSourceKeys": [],
+    "inspectionCorrections": [],
+    "outputReversals": []
+  },
+  "pieces": [
+    {
+      "clientPieceKey": "SAMPLE-1",
+      "sampleCode": "DEMO-EXTRUDE-20261102-S01",
+      "collectedAt": "2026-11-02T02:52:10.000000Z",
+      "collectedById": "PLN10-COLLECTOR-LIU",
+      "handlingPolicyRevisionId": "PLN10-NONDESTRUCTIVE-HANDLING-R1",
+      "custody": {
+        "kind": "confirmed_storage",
+        "keeperId": "PLN10-KEEPER-ZHOU",
+        "storageLocationId": "PLN10-LAB-SAMPLE-CABINET-A",
+        "handoverInputRevisionId": "PLN10-HANDOVER-INPUT-R1"
+      }
+    },
+    {
+      "clientPieceKey": "SAMPLE-2",
+      "sampleCode": "DEMO-EXTRUDE-20261102-S02",
+      "collectedAt": "2026-11-02T02:52:11.000000Z",
+      "collectedById": "PLN10-COLLECTOR-LIU",
+      "handlingPolicyRevisionId": "PLN10-NONDESTRUCTIVE-HANDLING-R1",
+      "custody": {
+        "kind": "confirmed_storage",
+        "keeperId": "PLN10-KEEPER-ZHOU",
+        "storageLocationId": "PLN10-LAB-SAMPLE-CABINET-A",
+        "handoverInputRevisionId": "PLN10-HANDOVER-INPUT-R1"
+      }
+    },
+    {
+      "clientPieceKey": "SAMPLE-3",
+      "sampleCode": "DEMO-EXTRUDE-20261102-S03",
+      "collectedAt": "2026-11-02T02:52:12.000000Z",
+      "collectedById": "PLN10-COLLECTOR-LIU",
+      "handlingPolicyRevisionId": "PLN10-NONDESTRUCTIVE-HANDLING-R1",
+      "custody": {
+        "kind": "confirmed_storage",
+        "keeperId": "PLN10-KEEPER-ZHOU",
+        "storageLocationId": "PLN10-LAB-SAMPLE-CABINET-A",
+        "handoverInputRevisionId": "PLN10-HANDOVER-INPUT-R1"
+      }
+    },
+    {
+      "clientPieceKey": "SAMPLE-4",
+      "sampleCode": "DEMO-EXTRUDE-20261102-S04",
+      "collectedAt": "2026-11-02T02:52:13.000000Z",
+      "collectedById": "PLN10-COLLECTOR-LIU",
+      "handlingPolicyRevisionId": "PLN10-NONDESTRUCTIVE-HANDLING-R1",
+      "custody": {
+        "kind": "confirmed_storage",
+        "keeperId": "PLN10-KEEPER-ZHOU",
+        "storageLocationId": "PLN10-LAB-SAMPLE-CABINET-A",
+        "handoverInputRevisionId": "PLN10-HANDOVER-INPUT-R1"
+      }
+    },
+    {
+      "clientPieceKey": "SAMPLE-5",
+      "sampleCode": "DEMO-EXTRUDE-20261102-S05",
+      "collectedAt": "2026-11-02T02:52:14.000000Z",
+      "collectedById": "PLN10-COLLECTOR-LIU",
+      "handlingPolicyRevisionId": "PLN10-NONDESTRUCTIVE-HANDLING-R1",
+      "custody": {
+        "kind": "confirmed_storage",
+        "keeperId": "PLN10-KEEPER-ZHOU",
+        "storageLocationId": "PLN10-LAB-SAMPLE-CABINET-A",
+        "handoverInputRevisionId": "PLN10-HANDOVER-INPUT-R1"
+      }
+    }
+  ],
+  "physicalObservations": [
+    {
+      "clientPieceKey": "SAMPLE-1",
+      "sampleCode": "DEMO-EXTRUDE-20261102-S01",
+      "physicalStatus": "available",
+      "observedAt": "2026-11-02T02:52:30.000000Z",
+      "evidenceId": "PLN10-PHYSICAL-OBS-1"
+    },
+    {
+      "clientPieceKey": "SAMPLE-2",
+      "sampleCode": "DEMO-EXTRUDE-20261102-S02",
+      "physicalStatus": "available",
+      "observedAt": "2026-11-02T02:52:30.000000Z",
+      "evidenceId": "PLN10-PHYSICAL-OBS-2"
+    },
+    {
+      "clientPieceKey": "SAMPLE-3",
+      "sampleCode": "DEMO-EXTRUDE-20261102-S03",
+      "physicalStatus": "available",
+      "observedAt": "2026-11-02T02:52:30.000000Z",
+      "evidenceId": "PLN10-PHYSICAL-OBS-3"
+    },
+    {
+      "clientPieceKey": "SAMPLE-4",
+      "sampleCode": "DEMO-EXTRUDE-20261102-S04",
+      "physicalStatus": "available",
+      "observedAt": "2026-11-02T02:52:30.000000Z",
+      "evidenceId": "PLN10-PHYSICAL-OBS-4"
+    },
+    {
+      "clientPieceKey": "SAMPLE-5",
+      "sampleCode": "DEMO-EXTRUDE-20261102-S05",
+      "physicalStatus": "available",
+      "observedAt": "2026-11-02T02:52:30.000000Z",
+      "evidenceId": "PLN10-PHYSICAL-OBS-5"
+    }
+  ]
+}

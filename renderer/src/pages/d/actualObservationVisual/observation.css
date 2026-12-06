@@ -1,0 +1,45 @@
+.actual-observation{max-width:1100px;margin:auto;padding:24px;color:#20334d;font-size:15px;line-height:1.65}.actual-observation section,.actual-observation details{background:white;border:1px solid #dbe3ee;border-radius:16px;padding:20px;margin:18px 0}.actual-observation h1{font-size:28px}.actual-observation h2{font-size:20px}.actual-observation summary{cursor:pointer;font-weight:650}.actual-observation dl{display:grid;grid-template-columns:170px 1fr;gap:10px}.actual-observation dd{margin:0;overflow-wrap:anywhere}.actual-observation label{display:block;margin:18px 0}.actual-observation select,.actual-observation input:not([type=checkbox]){display:block;width:100%;max-width:500px;padding:12px;border:1px solid #b7c7da;border-radius:9px;font:inherit}.actual-observation button{font:inherit;padding:11px 16px;border:1px solid #adbed3;border-radius:9px;background:#f5f8fd;color:#20334d;cursor:pointer}.actual-observation button:disabled{opacity:.55;cursor:not-allowed}.observation-tabs{display:flex;gap:12px;flex-wrap:wrap}.actual-observation button[aria-pressed=true]{background:#224b78;color:white}.observation-note{padding:14px;background:#eaf3fa;border-radius:10px}.actual-observation a{display:inline-block;padding:12px 0}.actual-observation :focus-visible{outline:3px solid #27489c;outline-offset:3px}@media(max-width:600px){.actual-observation{padding:14px}.actual-observation dl{grid-template-columns:1fr;gap:4px}.actual-observation dd{margin-bottom:12px}.actual-observation section{padding:16px}}
+
+/* 当前现场与登记表单并列，历史效力与当前认知分别呈现。 */
+.actual-observation{max-width:none;padding:0}.actual-observation .observation-route{padding:10px 14px;border-radius:7px;margin:14px 0}.observation-workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}.actual-observation .observation-workbench>section{margin:0;min-width:0;border-radius:9px}.actual-observation dl{grid-template-columns:145px minmax(0,1fr);font-size:13px}.observation-stale{padding:10px 12px;border:1px solid #e9d5a4;border-radius:7px;background:#fffaf0;font-size:13px;line-height:1.8}.actual-observation .observation-workbench h2{font-size:18px;margin-bottom:14px}.observation-workbench button{font-size:13px}@media(max-width:900px){.observation-workbench{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.actual-observation dl{grid-template-columns:minmax(0,1fr)}}
+
+.actual-observation section[aria-label="当前现场"]>h2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.observation-state{font-size:13px;white-space:nowrap;font-weight:500;padding:4px 8px;border:1px solid #d5e1ef;background:#eef3fa;border-radius:6px;color:#365574}
+
+/* 现场触摸目标覆盖整个标签，保留原登记/权限逻辑。 */
+.actual-observation button,.actual-observation select,.actual-observation input:not([type=checkbox]),.actual-observation a{min-height:44px}.actual-observation .evidence-check{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 0;cursor:pointer}.actual-observation .evidence-check input{width:20px;height:20px;flex-shrink:0;margin:3px 0 0}
+.observation-ai{margin:12px 0;padding:4px 16px 12px;border:1px solid var(--blue-line);border-radius:12px;background:var(--blue-soft);color:var(--ink)}.observation-ai summary{font-weight:700;color:var(--blue);min-height:44px;display:flex;align-items:center;cursor:pointer}.observation-ai ol{display:grid;gap:8px;margin:12px 0;padding-left:22px}.observation-ai-sample{margin:12px 0;padding:0 12px 10px;background:#fff;border:1px solid var(--blue-line);border-radius:8px}.observation-ai-sample dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.observation-ai-sample dl>div{min-width:0;padding:10px;background:var(--blue-soft);border-radius:6px}.observation-ai-choice [role=group]{display:flex;flex-wrap:wrap;gap:8px}.observation-ai-choice button{min-height:44px;padding:8px 12px;border:1px solid var(--blue-line);background:#fff;color:var(--blue)}.observation-ai-choice button[aria-pressed=true]{background:var(--blue);color:#fff}@media(max-width:360px){.observation-ai{padding:4px 12px 12px}.observation-ai-sample dl{grid-template-columns:1fr}}
+.observation-detail-switch { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.observation-detail-switch button { min-height: 42px; padding: .6rem .8rem; border: 1px solid #d1daec; border-radius: 7px; background: #fff; color:#3b4c6a; cursor: pointer; }
+.actual-observation .observation-detail-switch button[aria-pressed="true"] { border-color: #47597c; background: #eef2fa; color:#1c3f8f; }
+.observation-detail-switch button:focus-visible { outline: 3px solid #9eaecd; outline-offset: 2px; }
+.observation-detail-view { display: grid; gap: .35rem; margin: .7rem 0; padding: .8rem; border-radius: 8px; background: #f2f5fd; color:#51648a; }
+.observation-detail-view strong { color:#313f5a; }
+/* UI 化：状态行 / 关联单据表 / 状态徽标 / 筛选 / 操作条 */
+.ui-state{margin:6px 0 0;padding:8px 12px;border-left:3px solid var(--blue);background:var(--blue-soft);color:var(--ink);font-size:12px;line-height:1.6}
+.ui-panel{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:0}
+.ui-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ui-panel-head h2{margin:0;font-size:15px}
+.ui-panel-head span{color:var(--muted);font-size:12px}
+.ui-filter{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:10px;padding:11px;border:1px solid var(--blue-line);border-radius:8px;background:var(--canvas)}
+.ui-filter label{display:grid;gap:5px;min-width:140px;color:var(--muted);font-size:11px;font-weight:650}
+.ui-filter input,.ui-filter select{width:100%;box-sizing:border-box;min-height:33px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+.ui-filter>button{min-height:33px;padding:7px 14px;border:1px solid var(--blue-line);border-radius:7px;background:#fff;color:var(--blue-dark);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.ui-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.ui-table{width:100%;border-collapse:collapse;font-size:12px}
+.ui-table th{padding:9px 11px;background:var(--canvas);color:var(--muted);font-size:11px;font-weight:700;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+.ui-table td{padding:10px 11px;border-bottom:1px solid var(--line);color:var(--ink);line-height:1.5;vertical-align:middle}
+.ui-table tbody tr:last-child td{border-bottom:0}
+.ui-table tbody tr:hover{background:var(--blue-soft)}
+.ui-table td strong{color:var(--blue-dark)}
+.ui-link{padding:0;border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;text-decoration:none}
+.ui-badge{display:inline-flex;padding:3px 9px;border:1px solid var(--blue-line);border-radius:999px;background:var(--blue-light);color:var(--blue-dark);font-size:11px;font-weight:650;white-space:nowrap}
+.ui-badge[data-tone=success]{border-color:var(--blue);background:var(--canvas);color:var(--blue)}
+.ui-badge[data-tone=warning]{border-color:var(--warning);background:var(--blue-soft);color:var(--ink)}
+.ui-badge[data-tone=danger]{border-color:var(--danger);background:var(--blue-soft);color:var(--danger)}
+.ui-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ui-actions button{min-height:36px;padding:8px 13px;border:1px solid var(--blue-line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.ui-actions button.ui-primary{border-color:var(--blue);background:var(--blue);color:#fff}
+.ui-hint{margin:10px 0 0;padding:8px 11px;border-left:3px solid var(--warning);background:var(--blue-soft);color:var(--ink);font-size:12px;line-height:1.6}
+@media(max-width:1024px){.ui-panel{padding:13px}}
+@media(max-width:768px){.ui-table thead{display:none}.ui-table,.ui-table tbody,.ui-table tr,.ui-table td{display:block;width:100%;box-sizing:border-box}.ui-table tr{padding:8px 11px;border-bottom:1px solid var(--line)}.ui-table tr:last-child{border-bottom:0}.ui-table td{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border:0;text-align:right}.ui-table td::before{content:attr(data-label);flex:none;color:var(--muted);font-size:11px;text-align:left}.ui-table-wrap{overflow-x:visible}}
+@media(max-width:480px){.ui-filter label{min-width:0;flex:1 1 100%}.ui-filter>button{width:100%}.ui-actions button{flex:1 1 45%}.ui-panel{padding:12px}}

@@ -1,0 +1,42 @@
+.rework-preparation { min-width: 0; }
+.rework-preparation>label:not(.msv-checkbox) { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+.rework-preparation select,.rework-preparation input:not([type="checkbox"]) { min-height: 44px; max-width: 100%; box-sizing: border-box; border: 1px solid #bccbdd; border-radius: 6px; background: white; color:inherit; padding: 10px; font: inherit; }
+.rework-preparation-table { max-width: 100%; overflow-x: auto; margin: 16px 0; }
+.rework-preparation table { border-collapse: collapse; width: 100%; min-width: 740px; }
+.rework-preparation caption { text-align: left; color:#58677c; padding: 10px 0; }
+.rework-preparation th,.rework-preparation td { text-align: left; vertical-align: top; padding: 12px; border-bottom: 1px solid #dbe4ef; }
+.rework-preparation th { background: #f5f7fc; }
+.rework-preparation td input,.rework-preparation td select { display: block; width: 100%; margin-bottom: 8px; }
+.rework-preparation td textarea { min-width: 220px; }
+.rework-preparation button { min-height: 44px; }
+.rework-preparation select:focus-visible,.rework-preparation input:focus-visible { outline: 3px solid #27489c; outline-offset: 2px; }
+
+.rework-preparation-readonly { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; color:#26364b; }
+.rework-preparation td .rework-preparation-readonly { min-width: 220px; }
+.rework-preparation .msv-checkbox { flex-direction: row; align-items: flex-start; text-align: left; }
+.rework-preparation .msv-checkbox input { flex: 0 0 auto; margin-top: 4px; }
+
+/* The material step follows the original schedule; avoid a fourth inset card. */
+.rework-material-issue.msv-card { padding: 20px 0; border: 0; border-top: 1px solid #dbe4ef; border-radius: 0; box-shadow: none; background: transparent; }
+.rework-material-issue .same-followup-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 20px; margin: 20px 0; }
+.rework-material-issue .same-followup-facts>div { padding: 12px; background: #f5f7fc; border-radius: 6px; }
+.rework-material-issue .same-followup-facts dt { color:#58677c; }
+.rework-material-issue .same-followup-facts dd { margin: 8px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.rework-material-issue article { border-bottom: 1px solid #dbe4ef; padding: 12px 0; }
+@media(max-width:600px) { .rework-material-issue .same-followup-facts { grid-template-columns: minmax(0,1fr); } }
+
+.rework-execution-step { min-width: 0; border-top: 1px solid #dbe4ef; margin-top: 24px; padding: 20px 0; }
+.rework-execution-step>details { margin: 16px 0; }
+.rework-execution-step details>section { border-top: 1px solid #dbe4ef; padding: 12px 0; }
+
+.rework-active-resources { list-style: none; padding: 0; }
+.rework-active-resources li { padding: 12px; border-bottom: 1px solid #dbe4ef; overflow-wrap: anywhere; }
+
+/* Reinspection is part of this report, not a new inset application shell. */
+.rework-execution-step .method-standard-workspace { padding: 0; margin: 0; max-width: none; }
+@media(max-width:600px) {
+ .rework-execution-step .method-standard-workspace .msv-card { padding: 12px; }
+ .rework-execution-step .method-standard-workspace>header { gap: 10px; }
+}
+/* The schedule continues the same batch; keep one outer preparation card. */
+.rework-preparation>.rework-preparation.msv-card { padding: 20px 0; border: 0; border-top: 1px solid #dbe4ef; border-radius: 0; box-shadow: none; background: transparent; }

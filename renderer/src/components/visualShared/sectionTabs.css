@@ -1,0 +1,14 @@
+/* 工作区内的"一屏一件事"页签：planning / production 等长页共用同一套视觉 */
+.stage-tabs{display:flex;gap:8px;margin:14px 0 16px;padding-bottom:2px;overflow-x:auto;scrollbar-width:thin}
+.stage-tab{display:grid;gap:2px;text-align:left;box-sizing:border-box;min-width:200px;flex:0 0 auto;
+  border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;cursor:pointer;font:inherit}
+.stage-tab:hover{border-color:#b9cbe6;background:#fafcff}
+.stage-tab[aria-selected="true"]{border-color:var(--blue);background:#f4f8ff;box-shadow:inset 0 -2px 0 var(--blue)}
+.stage-tab strong{font-size:13px;color:var(--ink);line-height:1.3}
+.stage-tab[aria-selected="true"] strong{color:var(--blue)}
+.stage-tab span{font-size:11px;color:var(--muted);line-height:1.5}
+.stage-tab em{font-size:11px;font-style:normal;font-weight:600;color:#3f5a80;line-height:1.5}
+@media(max-width:760px){
+  .stage-tab{min-width:150px;padding:8px 10px}
+  .stage-tab span{display:none}
+}

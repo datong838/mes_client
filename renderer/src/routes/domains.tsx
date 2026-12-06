@@ -42,6 +42,9 @@ import InventoryWorkspace from '../pages/d/inventoryVisual/InventoryWorkspace.js
 import StocktakeWorkspace from '../pages/d/stocktakeVisual/StocktakeWorkspace.js';
 import ShippingWorkspace from '../pages/d/shippingVisual/ShippingWorkspace.js';
 import TransportDeliveryWorkspace from '../pages/d/transportDeliveryVisual/TransportDeliveryWorkspace.js';
+import ExecutionEntry from '../pages/d/executionVisual/ExecutionEntry.js';
+import ReportingWorkspace from '../pages/d/reportingVisual/ReportingWorkspace.js';
+import ActualObservationWorkspace from '../pages/d/actualObservationVisual/ActualObservationWorkspace.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
@@ -489,6 +492,22 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/page/transport-delivery',
     title: '运输、签收、退回与费用',
     render: () => <TransportDeliveryWorkspace />,
+  },
+  // ── 八十八节：生产执行域三页签（视觉稿 production / reporting / actual-observation）──
+  {
+    path: '/page/production',
+    title: '现场执行与占用',
+    render: () => <ExecutionEntry />,
+  },
+  {
+    path: '/page/reporting',
+    title: '人工自动报工与纠正',
+    render: () => <ReportingWorkspace />,
+  },
+  {
+    path: '/page/actual-observation',
+    title: '现场观察与交接',
+    render: () => <ActualObservationWorkspace />,
   },
   // ── 八十四节：产品与工程域子工作区（视觉稿 engineering-bundle / engineering-parameters / engineering-change）──
   {
