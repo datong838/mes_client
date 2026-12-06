@@ -117,7 +117,8 @@ function metricValue(def: { dimension: string; match?: string }, role: RoleEntry
 export function RoleHome(): React.ReactElement {
   const [login, setLogin] = useState<LoginState>(() => readLogin());
   const [mode, setMode] = useState<ModeKey>('tasks');
-  const [bucket, setBucket] = useState<string | null>(null);
+  /** 筛选桶（视觉稿 openBucket 口径：{dimension, match, label} 三元组，不是裸字符串）。 */
+  const [bucket, setBucket] = useState<{ dimension: string; match?: string; label: string } | null>(null);
   const [focusTask, setFocusTask] = useState('');
   const [query, setQuery] = useState('');
 
@@ -129,13 +130,33 @@ export function RoleHome(): React.ReactElement {
     tone: 'plan', badge: '岗', tagline: role.goal, metricDefs: [] as Array<{ label: string; dimension: string; match?: string; note: string }>, entryNote: '',
   };
 
+  /** 视觉稿 bucketMatch：dimension=kind 按 kind 精确匹配；dimension=stage 按 stage 包含匹配；total 不筛。 */
+  const bucketMatch = (t: RoleTask, b: { dimension: string; match?: string } | null): boolean => {
+    if (!b) return true;
+    if (b.dimension === 'total') return true;
+    if (b.dimension === 'kind') return (t.kind ?? '') === (b.match ?? '');
+    if (b.dimension === 'stage') return (t.stage ?? '').includes(b.match ?? '');
+    return true;
+  };
+
   const filtered = useMemo(() => {
-    let rows = role.tasks;
-    if (bucket) {
-      rows = rows.filter((t) => (t.kind ?? '').includes(bucket) || (t.stage ?? '').includes(bucket));
-    }
-    return rows;
+    if (!bucket) return role.tasks;
+    return role.tasks.filter((t) => bucketMatch(t, bucket));
   }, [role, bucket]);
+
+  /**
+   * 指标卡 → 待办表联动（视觉稿 openBucket 三动作）：
+   * ① 切 mode='objects'（聚焦待办事项视图）② 设 bucket 筛选 ③ focusTask 对准首项（AI 核对区跟随）。
+   * total 维度点开 = 看全部（清筛选），同视觉稿。
+   */
+  const openBucket = (def: { label: string; dimension: string; match?: string }): void => {
+    if (bucket && bucket.label === def.label) { setBucket(null); return; } // 再点一次取消
+    const next = def.dimension === 'total' ? null : { dimension: def.dimension, match: def.match, label: def.label };
+    const list = (next ? role.tasks.filter((t) => bucketMatch(t, next)) : role.tasks);
+    setBucket(next);
+    setMode('objects');
+    setFocusTask(list[0]?.document ?? '');
+  };
 
   const workspaceRows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -197,8 +218,8 @@ export function RoleHome(): React.ReactElement {
               <button
                 key={def.label}
                 type="button"
-                className={`role-home-metric${bucket && bucket === (def.match ?? def.label) ? ' is-on' : ''}`}
-                onClick={() => setBucket(bucket === (def.match ?? def.label) ? null : def.match ?? def.label)}
+                className={`role-home-metric${bucket && bucket.label === def.label ? ' is-on' : ''}`}
+                onClick={() => openBucket(def)}
                 title={`${def.note}；点一下看这 ${value} 项`}
                 data-testid={`role-metric-${def.label}`}
               >
@@ -274,23 +295,28 @@ export function RoleHome(): React.ReactElement {
 
       {mode === 'tasks' || mode === 'objects' ? (
         <>
-          {/* ⑤ 待办任务（surface：队列摘要 + 表） */}
+          {/* ⑤ 待办任务（surface：队列摘要 + 表）—— 视觉稿口径：list-head 带 local 说明 + bucket chip 带 AI 对准信息 */}
           <section className="surface" data-testid="role-tasks">
             <div className="role-home-list-head">
-              <h2>待办任务</h2>
+              <div>
+                <h2>待办任务</h2>
+                <span className="role-home-local">
+                  按当前办理记录继续{role.tasks.length ? ` · 本岗 ${role.tasks.length} 项${bucket ? `，当前显示 ${filtered.length} 项` : ''}` : ''}
+                </span>
+              </div>
               <div className="role-home-list-actions">
-                <button type="button" className="button" onClick={() => setBucket(null)}>清筛选</button>
+                <button type="button" className="button" onClick={() => setMode('workspaces')} title="选择其他工作区">选择其他工作区</button>
               </div>
             </div>
-            <p className="role-home-queue-summary">
+            {bucket ? (
+              <p className="role-home-bucket-chip" role="status">
+                已按「{bucket.label}」筛选 · 显示 {filtered.length} 项{focusTask ? ` · AI 已对准 ${focusTask}` : ''}
+                <button type="button" onClick={() => setBucket(null)}>看全部 {role.tasks.length} 项</button>
+              </p>
+            ) : null}
+            <p className="role-home-queue-summary" role="status">
               共 {filtered.length} 项待办任务 · 按交期排序 · 办完当前环节回到本页看下一项
             </p>
-            {bucket ? (
-              <div className="role-home-bucket-chip">
-                <span>筛「{bucket}」</span>
-                <button type="button" onClick={() => setBucket(null)}>清筛选</button>
-              </div>
-            ) : null}
             <div className="role-home-table-scroll">
               <table data-testid="role-task-table">
                 <thead>
@@ -318,7 +344,7 @@ export function RoleHome(): React.ReactElement {
                 </tbody>
               </table>
             </div>
-          <p className="role-home-task-foot">本岗 {filtered.length} 项待办；每项已标当前状态与下一步责任岗，数量与状态以对应工作区记录为准。</p>
+          <p className="role-home-task-foot">本岗 {role.tasks.length} 项待办{bucket ? `，当前按「${bucket.label}」显示 ${filtered.length} 项` : ''}；每项已标当前状态与下一步责任岗，数量与状态以对应工作区记录为准。</p>
 
           {/* ⑤.2 关闭余量恢复与重新排程（视觉稿待办区第二张表 + 恢复步骤 details） */}
           {role.id === 'ROLE-06' ? (
