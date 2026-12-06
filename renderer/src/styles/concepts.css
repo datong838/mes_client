@@ -87,27 +87,30 @@
 
 /* ---- 指标块 ----
  * 注意：:not(.live-kpis) 必须保留——`.live-kpis` 是容器（grid），
- * 若被这条 flex-column 规则命中，指标卡会变成纵向堆叠（2026-12-03 实测踩过）。 */
-[class*='kpi']:not(.live-kpis),
-[class*='metric'],
-[class*='stat'] {
+ * 若被这条 flex-column 规则命中，指标卡会变成纵向堆叠（2026-12-03 实测踩过）。
+ * 2026-12-06 再踩同款：[class*='metric'] 属性选择器不认词边界，把视觉稿的
+ * .role-home-id-metrics（横排指标容器）也撞成 column。加 :not([class*='role-home-'])
+ * 排除视觉稿体系类名（role-home 前缀的布局以 roleTaskHome.css 为准）。 */
+[class*='kpi']:not(.live-kpis):not([class*='role-home-']),
+[class*='metric']:not([class*='role-home-']),
+[class*='stat']:not([class*='role-home-']) {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-[class*='kpi'] [class*='value'],
-[class*='metric'] [class*='value'],
-[class*='stat'] [class*='value'] {
+[class*='kpi']:not([class*='role-home-']) [class*='value'],
+[class*='metric']:not([class*='role-home-']) [class*='value'],
+[class*='stat']:not([class*='role-home-']) [class*='value'] {
   font-size: 20px;
   font-weight: 650;
   letter-spacing: -0.3px;
   color: var(--ink);
 }
 
-[class*='kpi'] [class*='label'],
-[class*='metric'] [class*='label'],
-[class*='stat'] [class*='label'] {
+[class*='kpi']:not([class*='role-home-']) [class*='label'],
+[class*='metric']:not([class*='role-home-']) [class*='label'],
+[class*='stat']:not([class*='role-home-']) [class*='label'] {
   font-size: 11px;
   color: var(--muted);
 }
