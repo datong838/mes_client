@@ -1,0 +1,11 @@
+// @ts-nocheck — 视觉稿移植
+// 提交凭据的只读验证：协同来源核对要确认「这次提交/评审/发布确实发生过」。
+// 从 localEngineeringBundleLifecycle.js 拆出，是为了打断
+//   lifecycle → cohortSource → lifecycle 的循环引用：
+// 循环一旦成立，接收岗位读资料的链会把整套发布/评审/撤回（含 479KB 校验器实现）重新拖进来。
+import {engineeringCanonical as canonical} from './localEngineeringCodec';
+import {owners,observe,same,submissionProofs,auth} from './localEngineeringLifecycleState';
+
+export function sameRevocationScope(p,r){return !!r&&r.target.controlId===p.control.id&&r.target.controlVersion===p.control.version&&r.target.bundleRevisionId===p.bundle.bundleRow.id&&r.target.submissionResolutionId===p.submission.resolution.id&&r.target.approvalId===p.approval.id&&r.target.bindingId===p.binding?.id&&r.target.bindingVersion===p.binding?.lifecycle_version&&r.target.commandRevisionId===p.commands.withdraw.id&&r.target.policyRevisionId===p.policies.workflowRevisionId&&same(r.policy,actualWithdrawalPolicy(p,'revoke_before_publish'));}
+export function revocationAuthorityCurrent(p,s){const r=p.revocation;return !!(s.readable&&s.workflowCurrent&&r&&p.control.state==='approved'&&sameRevocationScope(p,r)&&r.state==='approved'&&r.authorityEpoch===p.epoch&&same(r.sourceFrame,s.frame)&&p.received.has(canonical(['local.engineering.bundle.reviewRevocation',r.reviewKey]))&&r.binding?.state==='active'&&Date.now()>=Date.parse(r.binding.startsAt)&&Date.now()<Date.parse(r.binding.expiresAt));}
+export function readLocalEngineeringBundleSubmissionProof(proof){const t=submissionProofs.get(proof);if(!t||!owners.has(t.handle))return null;const p=owners.get(t.handle);if(!p.writer||!p.reader||p.role!==t.role||!['submitter','reviewer','publisher'].includes(t.role)||!same(auth(p),t.auth)||p.bundle?.bundleRow.id!==t.bundleRevisionId)return null;if(t.action==='withdraw'&&t.decision==='revoke_before_publish'&&!revocationAuthorityCurrent(p,observe(p)))return null;if(t.action==='publish'&&(p.control?.state!=='approved'||p.binding?.state!=='active'||!observe(p).current||Date.now()<Date.parse(p.binding.starts_at)||Date.now()>=Date.parse(p.binding.expires_at)||Date.now()>=Date.parse(p.validation.report.expires_at)))return null;return Object.freeze({sourceReader:p.sourceReader,bundleRevisionId:t.bundleRevisionId,receiptId:t.receiptId,action:t.action,decision:t.decision||null});}

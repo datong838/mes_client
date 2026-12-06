@@ -1,0 +1,579 @@
+{
+  "description": "独立具名既存合成草稿/报告/依赖/批准；不是本页新建修订产生，非真实UUID/Schema/服务批准",
+  "families": {
+    "parameter": {
+      "form": {
+        "sourceReady": true,
+        "authority": true,
+        "dependenciesFresh": true,
+        "effectiveAt": "2026-10-26T16:00",
+        "reason": "发布既存已独立批准的parameter固定草稿，保准确原范围与生效声明。",
+        "code": "DEMO-EXISTING-APPROVED-SURFACE-PARAM",
+        "valueType": "enum",
+        "uom": "um",
+        "scopeKind": "spec",
+        "required": true,
+        "allowedText": "本色,黑色",
+        "approvalObservation": "active"
+      },
+      "draft": {
+        "id": "DEMO-EXISTING-APPROVED-PARAMETER-DRAFT",
+        "version": "6",
+        "revision": "DEMO-EXISTING-APPROVED-PARAMETER-T4",
+        "body": {
+          "code": "DEMO-EXISTING-APPROVED-SURFACE-PARAM",
+          "valueType": "enum",
+          "scopeKind": "spec",
+          "required": true,
+          "allowedValues": [
+            "本色",
+            "黑色"
+          ],
+          "validationPolicyRevisionId": "DEMO-PARAMETER-VALIDATION-POLICY",
+          "sourcePolicyRevisionId": "DEMO-PARAMETER-SOURCE-POLICY"
+        },
+        "digest": "d73a06a71402c5178a13274510e80feb63d81a519dfa2e70673a7de91eff806b",
+        "changeKind": null
+      },
+      "dependency": {
+        "id": "DEMO-EXISTING-PARAMETER-DEPENDENCY",
+        "draftId": "DEMO-EXISTING-APPROVED-PARAMETER-DRAFT",
+        "draftRevisionId": "DEMO-EXISTING-APPROVED-PARAMETER-T4",
+        "contentDigest": "d73a06a71402c5178a13274510e80feb63d81a519dfa2e70673a7de91eff806b",
+        "originalSourceComplete": true,
+        "target": null
+      },
+      "dependencyDigest": "93ff1451f5b6a94653c95206f0b73e8156ba269d1009d3b75b1dad1040589b0f",
+      "report": {
+        "id": "DEMO-EXISTING-PARAMETER-REPORT-PASSED",
+        "draftId": "DEMO-EXISTING-APPROVED-PARAMETER-DRAFT",
+        "draftRevisionId": "DEMO-EXISTING-APPROVED-PARAMETER-T4",
+        "contentDigest": "d73a06a71402c5178a13274510e80feb63d81a519dfa2e70673a7de91eff806b",
+        "dependencySnapshotId": "DEMO-EXISTING-PARAMETER-DEPENDENCY",
+        "dependencyDigest": "93ff1451f5b6a94653c95206f0b73e8156ba269d1009d3b75b1dad1040589b0f",
+        "outcome": "passed"
+      },
+      "reportDigest": "b1eceae8b154d3b2cdb66af7c71dc7a233c040fefce34fa787fcfd6bb9ffe436",
+      "approval": {
+        "id": "DEMO-INDEPENDENT-PARAMETER-PUBLISH-APPROVAL-T4",
+        "status": "approved",
+        "binding": {
+          "command": "dictionary.engineeringParameter.publishDraft",
+          "draft": {
+            "id": "DEMO-EXISTING-APPROVED-PARAMETER-DRAFT",
+            "expectedVersion": "6",
+            "revisionId": "DEMO-EXISTING-APPROVED-PARAMETER-T4"
+          },
+          "contentDigest": "d73a06a71402c5178a13274510e80feb63d81a519dfa2e70673a7de91eff806b",
+          "frozenBody": {
+            "code": "DEMO-EXISTING-APPROVED-SURFACE-PARAM",
+            "valueType": "enum",
+            "scopeKind": "spec",
+            "required": true,
+            "allowedValues": [
+              "本色",
+              "黑色"
+            ],
+            "validationPolicyRevisionId": "DEMO-PARAMETER-VALIDATION-POLICY",
+            "sourcePolicyRevisionId": "DEMO-PARAMETER-SOURCE-POLICY"
+          },
+          "validationReportId": "DEMO-EXISTING-PARAMETER-REPORT-PASSED",
+          "validationReportDigest": "b1eceae8b154d3b2cdb66af7c71dc7a233c040fefce34fa787fcfd6bb9ffe436",
+          "dependencySnapshotId": "DEMO-EXISTING-PARAMETER-DEPENDENCY",
+          "dependencyDigest": "93ff1451f5b6a94653c95206f0b73e8156ba269d1009d3b75b1dad1040589b0f",
+          "target": null,
+          "effectiveAt": null,
+          "reason": "发布既存已独立批准的parameter固定草稿，保准确原范围与生效声明。"
+        }
+      },
+      "archives": [
+        {
+          "id": "DEMO-EXISTING-PARAMETER-BODY-T4",
+          "body": "{\"code\":\"DEMO-EXISTING-APPROVED-SURFACE-PARAM\",\"valueType\":\"enum\",\"scopeKind\":\"spec\",\"required\":true,\"allowedValues\":[\"本色\",\"黑色\"],\"validationPolicyRevisionId\":\"DEMO-PARAMETER-VALIDATION-POLICY\",\"sourcePolicyRevisionId\":\"DEMO-PARAMETER-SOURCE-POLICY\"}",
+          "sha256": "d73a06a71402c5178a13274510e80feb63d81a519dfa2e70673a7de91eff806b",
+          "localOnly": true
+        },
+        {
+          "id": "DEMO-EXISTING-PARAMETER-DEPENDENCY-ARCHIVE",
+          "body": "{\"id\":\"DEMO-EXISTING-PARAMETER-DEPENDENCY\",\"draftId\":\"DEMO-EXISTING-APPROVED-PARAMETER-DRAFT\",\"draftRevisionId\":\"DEMO-EXISTING-APPROVED-PARAMETER-T4\",\"contentDigest\":\"d73a06a71402c5178a13274510e80feb63d81a519dfa2e70673a7de91eff806b\",\"originalSourceComplete\":true,\"target\":null}",
+          "sha256": "93ff1451f5b6a94653c95206f0b73e8156ba269d1009d3b75b1dad1040589b0f",
+          "localOnly": true
+        },
+        {
+          "id": "DEMO-EXISTING-PARAMETER-REPORT-ARCHIVE",
+          "body": "{\"id\":\"DEMO-EXISTING-PARAMETER-REPORT-PASSED\",\"draftId\":\"DEMO-EXISTING-APPROVED-PARAMETER-DRAFT\",\"draftRevisionId\":\"DEMO-EXISTING-APPROVED-PARAMETER-T4\",\"contentDigest\":\"d73a06a71402c5178a13274510e80feb63d81a519dfa2e70673a7de91eff806b\",\"dependencySnapshotId\":\"DEMO-EXISTING-PARAMETER-DEPENDENCY\",\"dependencyDigest\":\"93ff1451f5b6a94653c95206f0b73e8156ba269d1009d3b75b1dad1040589b0f\",\"outcome\":\"passed\"}",
+          "sha256": "b1eceae8b154d3b2cdb66af7c71dc7a233c040fefce34fa787fcfd6bb9ffe436",
+          "localOnly": true
+        }
+      ]
+    },
+    "conversion": {
+      "form": {
+        "sourceReady": true,
+        "authority": true,
+        "dependenciesFresh": true,
+        "effectiveAt": "2026-10-26T16:00",
+        "reason": "发布既存已独立批准的conversion固定草稿，保准确原范围与生效声明。",
+        "caseId": "length",
+        "from": "m",
+        "to": "mm",
+        "factor": "1000",
+        "basis": "exact",
+        "validFrom": "2026-10-01",
+        "validTo": "2026-12-31",
+        "previewQuantity": "1",
+        "evidence": true,
+        "approvalObservation": "active"
+      },
+      "draft": {
+        "id": "DEMO-EXISTING-APPROVED-CONVERSION-DRAFT",
+        "version": "6",
+        "revision": "DEMO-EXISTING-APPROVED-CONVERSION-T4",
+        "body": {
+          "item": {
+            "id": "DEMO-ITEM-REFERENCE-6063",
+            "expectedVersion": "8"
+          },
+          "fromUom": {
+            "id": "DEMO-UOM-M",
+            "expectedVersion": "4"
+          },
+          "toUom": {
+            "id": "DEMO-UOM-MM",
+            "expectedVersion": "6"
+          },
+          "factor": "1000",
+          "basis": "exact",
+          "validFrom": "2026-10-01",
+          "validTo": "2026-12-31",
+          "basisEvidenceRevisionIds": [
+            "DEMO-UNIT-DEFINITION-EXACT"
+          ],
+          "sourcePolicyRevisionId": "DEMO-ITEM-CONVERSION-SOURCE-POLICY"
+        },
+        "digest": "5a4b15be8931590eacfd44d9f03855456e760d9b18649ee46f1a24bfd56434ca",
+        "changeKind": null
+      },
+      "dependency": {
+        "id": "DEMO-EXISTING-CONVERSION-DEPENDENCY",
+        "draftId": "DEMO-EXISTING-APPROVED-CONVERSION-DRAFT",
+        "draftRevisionId": "DEMO-EXISTING-APPROVED-CONVERSION-T4",
+        "contentDigest": "5a4b15be8931590eacfd44d9f03855456e760d9b18649ee46f1a24bfd56434ca",
+        "originalSourceComplete": true,
+        "target": null
+      },
+      "dependencyDigest": "37c1ae4266e2aa54a34f2e76011ab83983e8b2e9b113ca7f1eec154a67cf9516",
+      "report": {
+        "id": "DEMO-EXISTING-CONVERSION-REPORT-PASSED",
+        "draftId": "DEMO-EXISTING-APPROVED-CONVERSION-DRAFT",
+        "draftRevisionId": "DEMO-EXISTING-APPROVED-CONVERSION-T4",
+        "contentDigest": "5a4b15be8931590eacfd44d9f03855456e760d9b18649ee46f1a24bfd56434ca",
+        "dependencySnapshotId": "DEMO-EXISTING-CONVERSION-DEPENDENCY",
+        "dependencyDigest": "37c1ae4266e2aa54a34f2e76011ab83983e8b2e9b113ca7f1eec154a67cf9516",
+        "outcome": "passed"
+      },
+      "reportDigest": "0f67db881b7e129c4ff4a1f1c2f82d9285c285db496ece5a71c2882a0d55ac32",
+      "approval": {
+        "id": "DEMO-INDEPENDENT-CONVERSION-PUBLISH-APPROVAL-T4",
+        "status": "approved",
+        "binding": {
+          "command": "dictionary.itemUomConversion.publishDraft",
+          "draft": {
+            "id": "DEMO-EXISTING-APPROVED-CONVERSION-DRAFT",
+            "expectedVersion": "6",
+            "revisionId": "DEMO-EXISTING-APPROVED-CONVERSION-T4"
+          },
+          "contentDigest": "5a4b15be8931590eacfd44d9f03855456e760d9b18649ee46f1a24bfd56434ca",
+          "frozenBody": {
+            "item": {
+              "id": "DEMO-ITEM-REFERENCE-6063",
+              "expectedVersion": "8"
+            },
+            "fromUom": {
+              "id": "DEMO-UOM-M",
+              "expectedVersion": "4"
+            },
+            "toUom": {
+              "id": "DEMO-UOM-MM",
+              "expectedVersion": "6"
+            },
+            "factor": "1000",
+            "basis": "exact",
+            "validFrom": "2026-10-01",
+            "validTo": "2026-12-31",
+            "basisEvidenceRevisionIds": [
+              "DEMO-UNIT-DEFINITION-EXACT"
+            ],
+            "sourcePolicyRevisionId": "DEMO-ITEM-CONVERSION-SOURCE-POLICY"
+          },
+          "validationReportId": "DEMO-EXISTING-CONVERSION-REPORT-PASSED",
+          "validationReportDigest": "0f67db881b7e129c4ff4a1f1c2f82d9285c285db496ece5a71c2882a0d55ac32",
+          "dependencySnapshotId": "DEMO-EXISTING-CONVERSION-DEPENDENCY",
+          "dependencyDigest": "37c1ae4266e2aa54a34f2e76011ab83983e8b2e9b113ca7f1eec154a67cf9516",
+          "target": null,
+          "effectiveAt": null,
+          "reason": "发布既存已独立批准的conversion固定草稿，保准确原范围与生效声明。"
+        }
+      },
+      "archives": [
+        {
+          "id": "DEMO-EXISTING-CONVERSION-BODY-T4",
+          "body": "{\"item\":{\"id\":\"DEMO-ITEM-REFERENCE-6063\",\"expectedVersion\":\"8\"},\"fromUom\":{\"id\":\"DEMO-UOM-M\",\"expectedVersion\":\"4\"},\"toUom\":{\"id\":\"DEMO-UOM-MM\",\"expectedVersion\":\"6\"},\"factor\":\"1000\",\"basis\":\"exact\",\"validFrom\":\"2026-10-01\",\"validTo\":\"2026-12-31\",\"basisEvidenceRevisionIds\":[\"DEMO-UNIT-DEFINITION-EXACT\"],\"sourcePolicyRevisionId\":\"DEMO-ITEM-CONVERSION-SOURCE-POLICY\"}",
+          "sha256": "5a4b15be8931590eacfd44d9f03855456e760d9b18649ee46f1a24bfd56434ca",
+          "localOnly": true
+        },
+        {
+          "id": "DEMO-EXISTING-CONVERSION-DEPENDENCY-ARCHIVE",
+          "body": "{\"id\":\"DEMO-EXISTING-CONVERSION-DEPENDENCY\",\"draftId\":\"DEMO-EXISTING-APPROVED-CONVERSION-DRAFT\",\"draftRevisionId\":\"DEMO-EXISTING-APPROVED-CONVERSION-T4\",\"contentDigest\":\"5a4b15be8931590eacfd44d9f03855456e760d9b18649ee46f1a24bfd56434ca\",\"originalSourceComplete\":true,\"target\":null}",
+          "sha256": "37c1ae4266e2aa54a34f2e76011ab83983e8b2e9b113ca7f1eec154a67cf9516",
+          "localOnly": true
+        },
+        {
+          "id": "DEMO-EXISTING-CONVERSION-REPORT-ARCHIVE",
+          "body": "{\"id\":\"DEMO-EXISTING-CONVERSION-REPORT-PASSED\",\"draftId\":\"DEMO-EXISTING-APPROVED-CONVERSION-DRAFT\",\"draftRevisionId\":\"DEMO-EXISTING-APPROVED-CONVERSION-T4\",\"contentDigest\":\"5a4b15be8931590eacfd44d9f03855456e760d9b18649ee46f1a24bfd56434ca\",\"dependencySnapshotId\":\"DEMO-EXISTING-CONVERSION-DEPENDENCY\",\"dependencyDigest\":\"37c1ae4266e2aa54a34f2e76011ab83983e8b2e9b113ca7f1eec154a67cf9516\",\"outcome\":\"passed\"}",
+          "sha256": "0f67db881b7e129c4ff4a1f1c2f82d9285c285db496ece5a71c2882a0d55ac32",
+          "localOnly": true
+        }
+      ]
+    },
+    "item": {
+      "form": {
+        "sourceReady": true,
+        "authority": true,
+        "dependenciesFresh": true,
+        "effectiveAt": "2026-10-26T16:00",
+        "reason": "发布既存已独立批准的item固定草稿，保准确原范围与生效声明。",
+        "targetMode": "create",
+        "code": "DEMO-EXISTING-APPROVED-ITEM",
+        "name": "既存获准6063物料",
+        "itemKind": "profile",
+        "categoryCode": "AL-PROFILE",
+        "primary": "piece",
+        "trackingMode": "lot",
+        "approvalObservation": "active"
+      },
+      "draft": {
+        "id": "DEMO-EXISTING-APPROVED-ITEM-DRAFT",
+        "version": "6",
+        "revision": "DEMO-EXISTING-APPROVED-ITEM-T4",
+        "body": {
+          "fields": {
+            "code": "DEMO-EXISTING-APPROVED-ITEM",
+            "name": "既存获准6063物料",
+            "itemKind": "profile",
+            "categoryCode": "AL-PROFILE",
+            "primaryUomId": {
+              "id": "DEMO-UOM-PIECE",
+              "expectedVersion": "3"
+            },
+            "trackingMode": "lot"
+          },
+          "sourceEvidenceRevisionIds": [
+            "DEMO-MASTER-SOURCE-ITEM"
+          ],
+          "policyRevisionId": "DEMO-MASTER-POLICY-ITEM"
+        },
+        "digest": "bc72fc12d2942b674eb24598fd11a4c4b7eaf9703c31c1fa338cf8de77afed2f",
+        "changeKind": "create"
+      },
+      "dependency": {
+        "id": "DEMO-EXISTING-ITEM-DEPENDENCY",
+        "draftId": "DEMO-EXISTING-APPROVED-ITEM-DRAFT",
+        "draftRevisionId": "DEMO-EXISTING-APPROVED-ITEM-T4",
+        "contentDigest": "bc72fc12d2942b674eb24598fd11a4c4b7eaf9703c31c1fa338cf8de77afed2f",
+        "originalSourceComplete": true,
+        "target": null
+      },
+      "dependencyDigest": "ed9bf44d569a711e2ae2d4c5a7e66e483ebe874e7f7b808d441b0b9cb77007f1",
+      "report": {
+        "id": "DEMO-EXISTING-ITEM-REPORT-PASSED",
+        "draftId": "DEMO-EXISTING-APPROVED-ITEM-DRAFT",
+        "draftRevisionId": "DEMO-EXISTING-APPROVED-ITEM-T4",
+        "contentDigest": "bc72fc12d2942b674eb24598fd11a4c4b7eaf9703c31c1fa338cf8de77afed2f",
+        "dependencySnapshotId": "DEMO-EXISTING-ITEM-DEPENDENCY",
+        "dependencyDigest": "ed9bf44d569a711e2ae2d4c5a7e66e483ebe874e7f7b808d441b0b9cb77007f1",
+        "outcome": "passed"
+      },
+      "reportDigest": "c25427d899fc397cc3f228881e06889a8b8b648f5549a8a4ec22cba93d7b97fe",
+      "approval": {
+        "id": "DEMO-INDEPENDENT-ITEM-PUBLISH-APPROVAL-T4",
+        "status": "approved",
+        "binding": {
+          "command": "master.item.publishDraft",
+          "draft": {
+            "id": "DEMO-EXISTING-APPROVED-ITEM-DRAFT",
+            "expectedVersion": "6",
+            "revisionId": "DEMO-EXISTING-APPROVED-ITEM-T4"
+          },
+          "contentDigest": "bc72fc12d2942b674eb24598fd11a4c4b7eaf9703c31c1fa338cf8de77afed2f",
+          "frozenBody": {
+            "fields": {
+              "code": "DEMO-EXISTING-APPROVED-ITEM",
+              "name": "既存获准6063物料",
+              "itemKind": "profile",
+              "categoryCode": "AL-PROFILE",
+              "primaryUomId": {
+                "id": "DEMO-UOM-PIECE",
+                "expectedVersion": "3"
+              },
+              "trackingMode": "lot"
+            },
+            "sourceEvidenceRevisionIds": [
+              "DEMO-MASTER-SOURCE-ITEM"
+            ],
+            "policyRevisionId": "DEMO-MASTER-POLICY-ITEM"
+          },
+          "validationReportId": "DEMO-EXISTING-ITEM-REPORT-PASSED",
+          "validationReportDigest": "c25427d899fc397cc3f228881e06889a8b8b648f5549a8a4ec22cba93d7b97fe",
+          "dependencySnapshotId": "DEMO-EXISTING-ITEM-DEPENDENCY",
+          "dependencyDigest": "ed9bf44d569a711e2ae2d4c5a7e66e483ebe874e7f7b808d441b0b9cb77007f1",
+          "target": null,
+          "effectiveAt": "2026-10-26T16:00:00+08:00",
+          "reason": "发布既存已独立批准的item固定草稿，保准确原范围与生效声明。"
+        }
+      },
+      "archives": [
+        {
+          "id": "DEMO-EXISTING-ITEM-BODY-T4",
+          "body": "{\"fields\":{\"code\":\"DEMO-EXISTING-APPROVED-ITEM\",\"name\":\"既存获准6063物料\",\"itemKind\":\"profile\",\"categoryCode\":\"AL-PROFILE\",\"primaryUomId\":{\"id\":\"DEMO-UOM-PIECE\",\"expectedVersion\":\"3\"},\"trackingMode\":\"lot\"},\"sourceEvidenceRevisionIds\":[\"DEMO-MASTER-SOURCE-ITEM\"],\"policyRevisionId\":\"DEMO-MASTER-POLICY-ITEM\"}",
+          "sha256": "bc72fc12d2942b674eb24598fd11a4c4b7eaf9703c31c1fa338cf8de77afed2f",
+          "localOnly": true
+        },
+        {
+          "id": "DEMO-EXISTING-ITEM-DEPENDENCY-ARCHIVE",
+          "body": "{\"id\":\"DEMO-EXISTING-ITEM-DEPENDENCY\",\"draftId\":\"DEMO-EXISTING-APPROVED-ITEM-DRAFT\",\"draftRevisionId\":\"DEMO-EXISTING-APPROVED-ITEM-T4\",\"contentDigest\":\"bc72fc12d2942b674eb24598fd11a4c4b7eaf9703c31c1fa338cf8de77afed2f\",\"originalSourceComplete\":true,\"target\":null}",
+          "sha256": "ed9bf44d569a711e2ae2d4c5a7e66e483ebe874e7f7b808d441b0b9cb77007f1",
+          "localOnly": true
+        },
+        {
+          "id": "DEMO-EXISTING-ITEM-REPORT-ARCHIVE",
+          "body": "{\"id\":\"DEMO-EXISTING-ITEM-REPORT-PASSED\",\"draftId\":\"DEMO-EXISTING-APPROVED-ITEM-DRAFT\",\"draftRevisionId\":\"DEMO-EXISTING-APPROVED-ITEM-T4\",\"contentDigest\":\"bc72fc12d2942b674eb24598fd11a4c4b7eaf9703c31c1fa338cf8de77afed2f\",\"dependencySnapshotId\":\"DEMO-EXISTING-ITEM-DEPENDENCY\",\"dependencyDigest\":\"ed9bf44d569a711e2ae2d4c5a7e66e483ebe874e7f7b808d441b0b9cb77007f1\",\"outcome\":\"passed\"}",
+          "sha256": "c25427d899fc397cc3f228881e06889a8b8b648f5549a8a4ec22cba93d7b97fe",
+          "localOnly": true
+        }
+      ]
+    },
+    "identity": {
+      "form": {
+        "sourceReady": true,
+        "authority": true,
+        "dependenciesFresh": true,
+        "effectiveAt": "2026-10-26T16:00",
+        "reason": "发布既存已独立批准的identity固定草稿，保准确原范围与生效声明。",
+        "targetMode": "create",
+        "code": "DEMO-EXISTING-APPROVED-SPEC-IDENTITY",
+        "item": "DEMO-ITEM-REFERENCE-6063",
+        "customer": "DEMO-CUSTOMER-A",
+        "customerItemCode": "CUSTOMER-A-EXISTING-APPROVED",
+        "approvalObservation": "active"
+      },
+      "draft": {
+        "id": "DEMO-EXISTING-APPROVED-IDENTITY-DRAFT",
+        "version": "6",
+        "revision": "DEMO-EXISTING-APPROVED-IDENTITY-T4",
+        "body": {
+          "fields": {
+            "itemId": {
+              "id": "DEMO-ITEM-REFERENCE-6063",
+              "expectedVersion": "8"
+            },
+            "customerId": {
+              "id": "DEMO-CUSTOMER-A",
+              "expectedVersion": "7"
+            },
+            "code": "DEMO-EXISTING-APPROVED-SPEC-IDENTITY",
+            "customerItemCode": "CUSTOMER-A-EXISTING-APPROVED"
+          },
+          "sourceEvidenceRevisionIds": [
+            "DEMO-MASTER-SOURCE-IDENTITY"
+          ],
+          "policyRevisionId": "DEMO-MASTER-POLICY-IDENTITY"
+        },
+        "digest": "429a0fa772df74a01679dc3ad901fb21dc0b7e90e4f4f212827bdae7dbd232ab",
+        "changeKind": "create"
+      },
+      "dependency": {
+        "id": "DEMO-EXISTING-IDENTITY-DEPENDENCY",
+        "draftId": "DEMO-EXISTING-APPROVED-IDENTITY-DRAFT",
+        "draftRevisionId": "DEMO-EXISTING-APPROVED-IDENTITY-T4",
+        "contentDigest": "429a0fa772df74a01679dc3ad901fb21dc0b7e90e4f4f212827bdae7dbd232ab",
+        "originalSourceComplete": true,
+        "target": null
+      },
+      "dependencyDigest": "4e8449e5df7ea8d0cf62729efece57f9041f596d4d048283b34bd452ffb985dd",
+      "report": {
+        "id": "DEMO-EXISTING-IDENTITY-REPORT-PASSED",
+        "draftId": "DEMO-EXISTING-APPROVED-IDENTITY-DRAFT",
+        "draftRevisionId": "DEMO-EXISTING-APPROVED-IDENTITY-T4",
+        "contentDigest": "429a0fa772df74a01679dc3ad901fb21dc0b7e90e4f4f212827bdae7dbd232ab",
+        "dependencySnapshotId": "DEMO-EXISTING-IDENTITY-DEPENDENCY",
+        "dependencyDigest": "4e8449e5df7ea8d0cf62729efece57f9041f596d4d048283b34bd452ffb985dd",
+        "outcome": "passed"
+      },
+      "reportDigest": "165c22dbf08fad5c0e1081a8d226808126de51d461df797912bc487bd2069fec",
+      "approval": {
+        "id": "DEMO-INDEPENDENT-IDENTITY-PUBLISH-APPROVAL-T4",
+        "status": "approved",
+        "binding": {
+          "command": "master.productSpec.publishDraft",
+          "draft": {
+            "id": "DEMO-EXISTING-APPROVED-IDENTITY-DRAFT",
+            "expectedVersion": "6",
+            "revisionId": "DEMO-EXISTING-APPROVED-IDENTITY-T4"
+          },
+          "contentDigest": "429a0fa772df74a01679dc3ad901fb21dc0b7e90e4f4f212827bdae7dbd232ab",
+          "frozenBody": {
+            "fields": {
+              "itemId": {
+                "id": "DEMO-ITEM-REFERENCE-6063",
+                "expectedVersion": "8"
+              },
+              "customerId": {
+                "id": "DEMO-CUSTOMER-A",
+                "expectedVersion": "7"
+              },
+              "code": "DEMO-EXISTING-APPROVED-SPEC-IDENTITY",
+              "customerItemCode": "CUSTOMER-A-EXISTING-APPROVED"
+            },
+            "sourceEvidenceRevisionIds": [
+              "DEMO-MASTER-SOURCE-IDENTITY"
+            ],
+            "policyRevisionId": "DEMO-MASTER-POLICY-IDENTITY"
+          },
+          "validationReportId": "DEMO-EXISTING-IDENTITY-REPORT-PASSED",
+          "validationReportDigest": "165c22dbf08fad5c0e1081a8d226808126de51d461df797912bc487bd2069fec",
+          "dependencySnapshotId": "DEMO-EXISTING-IDENTITY-DEPENDENCY",
+          "dependencyDigest": "4e8449e5df7ea8d0cf62729efece57f9041f596d4d048283b34bd452ffb985dd",
+          "target": null,
+          "effectiveAt": "2026-10-26T16:00:00+08:00",
+          "reason": "发布既存已独立批准的identity固定草稿，保准确原范围与生效声明。"
+        }
+      },
+      "archives": [
+        {
+          "id": "DEMO-EXISTING-IDENTITY-BODY-T4",
+          "body": "{\"fields\":{\"itemId\":{\"id\":\"DEMO-ITEM-REFERENCE-6063\",\"expectedVersion\":\"8\"},\"customerId\":{\"id\":\"DEMO-CUSTOMER-A\",\"expectedVersion\":\"7\"},\"code\":\"DEMO-EXISTING-APPROVED-SPEC-IDENTITY\",\"customerItemCode\":\"CUSTOMER-A-EXISTING-APPROVED\"},\"sourceEvidenceRevisionIds\":[\"DEMO-MASTER-SOURCE-IDENTITY\"],\"policyRevisionId\":\"DEMO-MASTER-POLICY-IDENTITY\"}",
+          "sha256": "429a0fa772df74a01679dc3ad901fb21dc0b7e90e4f4f212827bdae7dbd232ab",
+          "localOnly": true
+        },
+        {
+          "id": "DEMO-EXISTING-IDENTITY-DEPENDENCY-ARCHIVE",
+          "body": "{\"id\":\"DEMO-EXISTING-IDENTITY-DEPENDENCY\",\"draftId\":\"DEMO-EXISTING-APPROVED-IDENTITY-DRAFT\",\"draftRevisionId\":\"DEMO-EXISTING-APPROVED-IDENTITY-T4\",\"contentDigest\":\"429a0fa772df74a01679dc3ad901fb21dc0b7e90e4f4f212827bdae7dbd232ab\",\"originalSourceComplete\":true,\"target\":null}",
+          "sha256": "4e8449e5df7ea8d0cf62729efece57f9041f596d4d048283b34bd452ffb985dd",
+          "localOnly": true
+        },
+        {
+          "id": "DEMO-EXISTING-IDENTITY-REPORT-ARCHIVE",
+          "body": "{\"id\":\"DEMO-EXISTING-IDENTITY-REPORT-PASSED\",\"draftId\":\"DEMO-EXISTING-APPROVED-IDENTITY-DRAFT\",\"draftRevisionId\":\"DEMO-EXISTING-APPROVED-IDENTITY-T4\",\"contentDigest\":\"429a0fa772df74a01679dc3ad901fb21dc0b7e90e4f4f212827bdae7dbd232ab\",\"dependencySnapshotId\":\"DEMO-EXISTING-IDENTITY-DEPENDENCY\",\"dependencyDigest\":\"4e8449e5df7ea8d0cf62729efece57f9041f596d4d048283b34bd452ffb985dd\",\"outcome\":\"passed\"}",
+          "sha256": "165c22dbf08fad5c0e1081a8d226808126de51d461df797912bc487bd2069fec",
+          "localOnly": true
+        }
+      ]
+    },
+    "unit": {
+      "form": {
+        "sourceReady": true,
+        "authority": true,
+        "dependenciesFresh": true,
+        "effectiveAt": "2026-10-26T16:00",
+        "reason": "发布既存已独立批准的unit固定草稿，保准确原范围与生效声明。",
+        "targetMode": "create",
+        "code": "DEMO-EXISTING-APPROVED-PACK",
+        "name": "既存获准包单位",
+        "dimension": "count",
+        "scaleDigits": "0",
+        "approvalObservation": "active"
+      },
+      "draft": {
+        "id": "DEMO-EXISTING-APPROVED-UNIT-DRAFT",
+        "version": "6",
+        "revision": "DEMO-EXISTING-APPROVED-UNIT-T4",
+        "body": {
+          "fields": {
+            "code": "DEMO-EXISTING-APPROVED-PACK",
+            "name": "既存获准包单位",
+            "dimension": "count",
+            "scaleDigits": 0
+          },
+          "sourceEvidenceRevisionIds": [
+            "DEMO-MASTER-SOURCE-UNIT"
+          ],
+          "policyRevisionId": "DEMO-MASTER-POLICY-UNIT"
+        },
+        "digest": "8435f1fe1dd0f003729ad35189bbeaf26acb11ca3603c438bef7eaac9d958b3a",
+        "changeKind": "create"
+      },
+      "dependency": {
+        "id": "DEMO-EXISTING-UNIT-DEPENDENCY",
+        "draftId": "DEMO-EXISTING-APPROVED-UNIT-DRAFT",
+        "draftRevisionId": "DEMO-EXISTING-APPROVED-UNIT-T4",
+        "contentDigest": "8435f1fe1dd0f003729ad35189bbeaf26acb11ca3603c438bef7eaac9d958b3a",
+        "originalSourceComplete": true,
+        "target": null
+      },
+      "dependencyDigest": "f94f33d4ed954202993ed05ceb89ccf9e7d85f4ddded78e985c7774d4385b084",
+      "report": {
+        "id": "DEMO-EXISTING-UNIT-REPORT-PASSED",
+        "draftId": "DEMO-EXISTING-APPROVED-UNIT-DRAFT",
+        "draftRevisionId": "DEMO-EXISTING-APPROVED-UNIT-T4",
+        "contentDigest": "8435f1fe1dd0f003729ad35189bbeaf26acb11ca3603c438bef7eaac9d958b3a",
+        "dependencySnapshotId": "DEMO-EXISTING-UNIT-DEPENDENCY",
+        "dependencyDigest": "f94f33d4ed954202993ed05ceb89ccf9e7d85f4ddded78e985c7774d4385b084",
+        "outcome": "passed"
+      },
+      "reportDigest": "495924ed55821e50cfe10326166ab0d1b8bb25675ef879fe2b3a342bf4dd23dc",
+      "approval": {
+        "id": "DEMO-INDEPENDENT-UNIT-PUBLISH-APPROVAL-T4",
+        "status": "approved",
+        "binding": {
+          "command": "master.uom.publishDraft",
+          "draft": {
+            "id": "DEMO-EXISTING-APPROVED-UNIT-DRAFT",
+            "expectedVersion": "6",
+            "revisionId": "DEMO-EXISTING-APPROVED-UNIT-T4"
+          },
+          "contentDigest": "8435f1fe1dd0f003729ad35189bbeaf26acb11ca3603c438bef7eaac9d958b3a",
+          "frozenBody": {
+            "fields": {
+              "code": "DEMO-EXISTING-APPROVED-PACK",
+              "name": "既存获准包单位",
+              "dimension": "count",
+              "scaleDigits": 0
+            },
+            "sourceEvidenceRevisionIds": [
+              "DEMO-MASTER-SOURCE-UNIT"
+            ],
+            "policyRevisionId": "DEMO-MASTER-POLICY-UNIT"
+          },
+          "validationReportId": "DEMO-EXISTING-UNIT-REPORT-PASSED",
+          "validationReportDigest": "495924ed55821e50cfe10326166ab0d1b8bb25675ef879fe2b3a342bf4dd23dc",
+          "dependencySnapshotId": "DEMO-EXISTING-UNIT-DEPENDENCY",
+          "dependencyDigest": "f94f33d4ed954202993ed05ceb89ccf9e7d85f4ddded78e985c7774d4385b084",
+          "target": null,
+          "effectiveAt": "2026-10-26T16:00:00+08:00",
+          "reason": "发布既存已独立批准的unit固定草稿，保准确原范围与生效声明。"
+        }
+      },
+      "archives": [
+        {
+          "id": "DEMO-EXISTING-UNIT-BODY-T4",
+          "body": "{\"fields\":{\"code\":\"DEMO-EXISTING-APPROVED-PACK\",\"name\":\"既存获准包单位\",\"dimension\":\"count\",\"scaleDigits\":0},\"sourceEvidenceRevisionIds\":[\"DEMO-MASTER-SOURCE-UNIT\"],\"policyRevisionId\":\"DEMO-MASTER-POLICY-UNIT\"}",
+          "sha256": "8435f1fe1dd0f003729ad35189bbeaf26acb11ca3603c438bef7eaac9d958b3a",
+          "localOnly": true
+        },
+        {
+          "id": "DEMO-EXISTING-UNIT-DEPENDENCY-ARCHIVE",
+          "body": "{\"id\":\"DEMO-EXISTING-UNIT-DEPENDENCY\",\"draftId\":\"DEMO-EXISTING-APPROVED-UNIT-DRAFT\",\"draftRevisionId\":\"DEMO-EXISTING-APPROVED-UNIT-T4\",\"contentDigest\":\"8435f1fe1dd0f003729ad35189bbeaf26acb11ca3603c438bef7eaac9d958b3a\",\"originalSourceComplete\":true,\"target\":null}",
+          "sha256": "f94f33d4ed954202993ed05ceb89ccf9e7d85f4ddded78e985c7774d4385b084",
+          "localOnly": true
+        },
+        {
+          "id": "DEMO-EXISTING-UNIT-REPORT-ARCHIVE",
+          "body": "{\"id\":\"DEMO-EXISTING-UNIT-REPORT-PASSED\",\"draftId\":\"DEMO-EXISTING-APPROVED-UNIT-DRAFT\",\"draftRevisionId\":\"DEMO-EXISTING-APPROVED-UNIT-T4\",\"contentDigest\":\"8435f1fe1dd0f003729ad35189bbeaf26acb11ca3603c438bef7eaac9d958b3a\",\"dependencySnapshotId\":\"DEMO-EXISTING-UNIT-DEPENDENCY\",\"dependencyDigest\":\"f94f33d4ed954202993ed05ceb89ccf9e7d85f4ddded78e985c7774d4385b084\",\"outcome\":\"passed\"}",
+          "sha256": "495924ed55821e50cfe10326166ab0d1b8bb25675ef879fe2b3a342bf4dd23dc",
+          "localOnly": true
+        }
+      ]
+    }
+  }
+}

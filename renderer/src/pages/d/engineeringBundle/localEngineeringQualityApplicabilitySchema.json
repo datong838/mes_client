@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LOCAL exact-source quality applicability material",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "algorithmCode": {
+      "const": "all_applicable_v1"
+    },
+    "purpose": {
+      "const": "plan_source_participation_not_lot_release"
+    },
+    "sourceRules": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ruleKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "groupKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "sourceLineKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "characteristicRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "criterionMode": {
+            "enum": [
+              "range",
+              "lower_only",
+              "upper_only",
+              "record_only",
+              "exact",
+              "approved_set",
+              "evidence_policy"
+            ]
+          },
+          "standardOrigin": {
+            "enum": [
+              "national",
+              "internal",
+              "customer",
+              "industry",
+              "enterprise",
+              "regulation"
+            ]
+          },
+          "decision": {
+            "enum": [
+              "include",
+              "record_only"
+            ]
+          },
+          "mandatory": {
+            "type": "boolean"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "ruleKey",
+          "groupKey",
+          "sourceLineKey",
+          "characteristicRevisionId",
+          "criterionMode",
+          "standardOrigin",
+          "decision",
+          "mandatory",
+          "priority",
+          "reason"
+        ]
+      }
+    }
+  },
+  "required": [
+    "title",
+    "algorithmCode",
+    "purpose",
+    "sourceRules"
+  ]
+}

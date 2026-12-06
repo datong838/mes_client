@@ -1,0 +1,3492 @@
+{
+  "revision": "Q2-P08.01-spec-contracts-1",
+  "scope": "eight preserved inner/replay projections plus two current logical509 projections; not full five-role writer authority",
+  "identities": {
+    "create": {
+      "command": "engineering.spec.createDraft",
+      "unit": "UNIT515-82fa978c06bb4ca7fb4a3e92",
+      "av": "AV458-0a1628776a9a78b5dc64",
+      "selection": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview516/主代理集中合并/213准确采用及全613身份候选516.json",
+        "pointer": "/entries/30",
+        "sha256": "85db1bcf7e3a1d33207c9c41d11dcfa29b3abba400b15846c0a8dca7fa4dd0ee"
+      },
+      "selectedBusinessReview": "typed参数与定义版、真实单位/图纸和specPolicy；数量/重量/长度不混。",
+      "schemas": {
+        "pureBusiness": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": "chain436-business.1"
+            },
+            "tenantId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "actorId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "entryCode": {
+              "const": "engineering.spec.createDraft"
+            },
+            "wireVersion": {
+              "const": "u22-sales-engineering-plan.design.1"
+            },
+            "business": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "businessDate": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "主体经营日历业务日；不会决定created_at分区"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "description": "原因；审批和审计用途"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "spec": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "业务对象ID"
+                        },
+                        "expectedVersion": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 19,
+                          "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                          "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "expectedVersion"
+                      ]
+                    },
+                    "alloyGrade": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "description": "合金牌号"
+                    },
+                    "temper": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "description": "状态"
+                    },
+                    "surfaceCode": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "description": "表面处理定义"
+                    },
+                    "colorCode": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "description": "颜色定义"
+                    },
+                    "lengthMm": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                      "description": "长度mm；领域守卫要求严格大于0"
+                    },
+                    "lengthToleranceMm": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                      "description": "公差绝对值mm；非负，上限numeric(20,6)"
+                    },
+                    "linearMassKgM": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                      "description": "候选米重kg/m；非负，上限numeric(20,6)"
+                    },
+                    "pieceMassKg": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                      "description": "候选单件重kg；非负，上限numeric(20,6)"
+                    },
+                    "coatingUm": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                      "description": "涂层厚度μm；非负，上限numeric(20,6)"
+                    },
+                    "hardnessRequirement": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "description": "受控硬度要求"
+                    },
+                    "piecesPerPack": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "包装件数",
+                      "maximum": 2147483647
+                    },
+                    "parameters": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 500,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "definitionId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "受控工程参数定义"
+                          },
+                          "valueKind": {
+                            "type": "string",
+                            "enum": [
+                              "numeric",
+                              "text",
+                              "boolean"
+                            ],
+                            "description": "定义的参数类型"
+                          },
+                          "numberValue": {
+                            "type": "string",
+                            "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                          },
+                          "uomId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "数值参数单位"
+                          },
+                          "textValue": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "description": "枚举/文本值"
+                          },
+                          "booleanValue": {
+                            "type": "boolean"
+                          },
+                          "definitionRevisionId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "同definition的固定已发布类型/单位/范围修订；不按当前头解释历史"
+                          }
+                        },
+                        "required": [
+                          "definitionId",
+                          "valueKind",
+                          "definitionRevisionId"
+                        ],
+                        "oneOf": [
+                          {
+                            "properties": {
+                              "valueKind": {
+                                "const": "numeric"
+                              }
+                            },
+                            "required": [
+                              "numberValue",
+                              "uomId"
+                            ],
+                            "not": {
+                              "anyOf": [
+                                {
+                                  "required": [
+                                    "textValue"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "booleanValue"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "properties": {
+                              "valueKind": {
+                                "const": "text"
+                              }
+                            },
+                            "required": [
+                              "textValue"
+                            ],
+                            "not": {
+                              "anyOf": [
+                                {
+                                  "required": [
+                                    "numberValue"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "booleanValue"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "uomId"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "properties": {
+                              "valueKind": {
+                                "const": "boolean"
+                              }
+                            },
+                            "required": [
+                              "booleanValue"
+                            ],
+                            "not": {
+                              "anyOf": [
+                                {
+                                  "required": [
+                                    "numberValue"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "textValue"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "uomId"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "description": "类型化工程参数，不开放任意requirements JSON"
+                    },
+                    "drawingRevisionIds": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 500,
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "受权已检疫图纸版"
+                      },
+                      "description": "受权已检疫图纸版",
+                      "uniqueItems": true
+                    },
+                    "draftPolicyRevisionId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "本域草稿结构及验证政策"
+                    },
+                    "engineeringSpecPolicyRevisionId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "真实已发布适用工程规格政策修订，服务器唯一选定核对，不由caller挑宽松profile"
+                    }
+                  },
+                  "required": [
+                    "spec",
+                    "parameters",
+                    "drawingRevisionIds",
+                    "draftPolicyRevisionId",
+                    "engineeringSpecPolicyRevisionId"
+                  ]
+                }
+              },
+              "required": [
+                "businessDate",
+                "reason",
+                "payload"
+              ],
+              "title": "工程规格修订建立草稿请求"
+            },
+            "captureDependentProofsAllowed": {
+              "const": false
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "tenantId",
+            "actorId",
+            "entryCode",
+            "wireVersion",
+            "business",
+            "captureDependentProofsAllowed"
+          ],
+          "$id": "urn:mrpmes:chain436:business.engineering.spec.createDraft",
+          "$schema": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "logical": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": "mes.logical-replay.design.428.1"
+            },
+            "actionVariantKey": {
+              "const": "AV458-0a1628776a9a78b5dc64"
+            },
+            "commandCode": {
+              "const": "engineering.spec.createDraft"
+            },
+            "business": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "schemaVersion": {
+                  "const": "chain436-business.1"
+                },
+                "tenantId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "actorId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "entryCode": {
+                  "const": "engineering.spec.createDraft"
+                },
+                "wireVersion": {
+                  "const": "u22-sales-engineering-plan.design.1"
+                },
+                "business": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "businessDate": {
+                      "type": "string",
+                      "format": "date",
+                      "description": "主体经营日历业务日；不会决定created_at分区"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "description": "原因；审批和审计用途"
+                    },
+                    "payload": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "spec": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "description": "业务对象ID"
+                            },
+                            "expectedVersion": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 19,
+                              "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                              "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "expectedVersion"
+                          ]
+                        },
+                        "alloyGrade": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "合金牌号"
+                        },
+                        "temper": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "状态"
+                        },
+                        "surfaceCode": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "表面处理定义"
+                        },
+                        "colorCode": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "颜色定义"
+                        },
+                        "lengthMm": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "长度mm；领域守卫要求严格大于0"
+                        },
+                        "lengthToleranceMm": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "公差绝对值mm；非负，上限numeric(20,6)"
+                        },
+                        "linearMassKgM": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "候选米重kg/m；非负，上限numeric(20,6)"
+                        },
+                        "pieceMassKg": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "候选单件重kg；非负，上限numeric(20,6)"
+                        },
+                        "coatingUm": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "涂层厚度μm；非负，上限numeric(20,6)"
+                        },
+                        "hardnessRequirement": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000,
+                          "description": "受控硬度要求"
+                        },
+                        "piecesPerPack": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "包装件数",
+                          "maximum": 2147483647
+                        },
+                        "parameters": {
+                          "type": "array",
+                          "minItems": 0,
+                          "maxItems": 500,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "definitionId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "受控工程参数定义"
+                              },
+                              "valueKind": {
+                                "type": "string",
+                                "enum": [
+                                  "numeric",
+                                  "text",
+                                  "boolean"
+                                ],
+                                "description": "定义的参数类型"
+                              },
+                              "numberValue": {
+                                "type": "string",
+                                "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                              },
+                              "uomId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "数值参数单位"
+                              },
+                              "textValue": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 2000,
+                                "description": "枚举/文本值"
+                              },
+                              "booleanValue": {
+                                "type": "boolean"
+                              },
+                              "definitionRevisionId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "同definition的固定已发布类型/单位/范围修订；不按当前头解释历史"
+                              }
+                            },
+                            "required": [
+                              "definitionId",
+                              "valueKind",
+                              "definitionRevisionId"
+                            ],
+                            "oneOf": [
+                              {
+                                "properties": {
+                                  "valueKind": {
+                                    "const": "numeric"
+                                  }
+                                },
+                                "required": [
+                                  "numberValue",
+                                  "uomId"
+                                ],
+                                "not": {
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "textValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "booleanValue"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "properties": {
+                                  "valueKind": {
+                                    "const": "text"
+                                  }
+                                },
+                                "required": [
+                                  "textValue"
+                                ],
+                                "not": {
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "numberValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "booleanValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "uomId"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "properties": {
+                                  "valueKind": {
+                                    "const": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "booleanValue"
+                                ],
+                                "not": {
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "numberValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "textValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "uomId"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "description": "类型化工程参数，不开放任意requirements JSON"
+                        },
+                        "drawingRevisionIds": {
+                          "type": "array",
+                          "minItems": 0,
+                          "maxItems": 500,
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "受权已检疫图纸版"
+                          },
+                          "description": "受权已检疫图纸版",
+                          "uniqueItems": true
+                        },
+                        "draftPolicyRevisionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "本域草稿结构及验证政策"
+                        },
+                        "engineeringSpecPolicyRevisionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "真实已发布适用工程规格政策修订，服务器唯一选定核对，不由caller挑宽松profile"
+                        }
+                      },
+                      "required": [
+                        "spec",
+                        "parameters",
+                        "drawingRevisionIds",
+                        "draftPolicyRevisionId",
+                        "engineeringSpecPolicyRevisionId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "businessDate",
+                    "reason",
+                    "payload"
+                  ],
+                  "title": "工程规格修订建立草稿请求"
+                },
+                "captureDependentProofsAllowed": {
+                  "const": false
+                }
+              },
+              "required": [
+                "schemaVersion",
+                "tenantId",
+                "actorId",
+                "entryCode",
+                "wireVersion",
+                "business",
+                "captureDependentProofsAllowed"
+              ],
+              "$id": "urn:mrpmes:chain436:business.engineering.spec.createDraft",
+              "$schema": "https://json-schema.org/draft/2020-12/schema"
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "actionVariantKey",
+            "commandCode",
+            "business",
+            "idempotencyKey"
+          ],
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "urn:mrpmes:envelope428:logical-AV458-0a1628776a9a78b5dc64"
+        },
+        "currentLogical509": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": "mes.logical-business.design.509.1"
+            },
+            "actionVariantKey": {
+              "const": "AV458-0a1628776a9a78b5dc64"
+            },
+            "commandCode": {
+              "const": "engineering.spec.createDraft"
+            },
+            "business": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "schemaVersion": {
+                  "const": "chain436-business.1"
+                },
+                "tenantId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "actorId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "entryCode": {
+                  "const": "engineering.spec.createDraft"
+                },
+                "wireVersion": {
+                  "const": "u22-sales-engineering-plan.design.1"
+                },
+                "business": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "businessDate": {
+                      "type": "string",
+                      "format": "date",
+                      "description": "主体经营日历业务日；不会决定created_at分区"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "description": "原因；审批和审计用途"
+                    },
+                    "payload": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "spec": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "description": "业务对象ID"
+                            },
+                            "expectedVersion": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 19,
+                              "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                              "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "expectedVersion"
+                          ]
+                        },
+                        "alloyGrade": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "合金牌号"
+                        },
+                        "temper": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "状态"
+                        },
+                        "surfaceCode": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "表面处理定义"
+                        },
+                        "colorCode": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "颜色定义"
+                        },
+                        "lengthMm": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "长度mm；领域守卫要求严格大于0"
+                        },
+                        "lengthToleranceMm": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "公差绝对值mm；非负，上限numeric(20,6)"
+                        },
+                        "linearMassKgM": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "候选米重kg/m；非负，上限numeric(20,6)"
+                        },
+                        "pieceMassKg": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "候选单件重kg；非负，上限numeric(20,6)"
+                        },
+                        "coatingUm": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "涂层厚度μm；非负，上限numeric(20,6)"
+                        },
+                        "hardnessRequirement": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000,
+                          "description": "受控硬度要求"
+                        },
+                        "piecesPerPack": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "包装件数",
+                          "maximum": 2147483647
+                        },
+                        "parameters": {
+                          "type": "array",
+                          "minItems": 0,
+                          "maxItems": 500,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "definitionId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "受控工程参数定义"
+                              },
+                              "valueKind": {
+                                "type": "string",
+                                "enum": [
+                                  "numeric",
+                                  "text",
+                                  "boolean"
+                                ],
+                                "description": "定义的参数类型"
+                              },
+                              "numberValue": {
+                                "type": "string",
+                                "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                              },
+                              "uomId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "数值参数单位"
+                              },
+                              "textValue": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 2000,
+                                "description": "枚举/文本值"
+                              },
+                              "booleanValue": {
+                                "type": "boolean"
+                              },
+                              "definitionRevisionId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "同definition的固定已发布类型/单位/范围修订；不按当前头解释历史"
+                              }
+                            },
+                            "required": [
+                              "definitionId",
+                              "valueKind",
+                              "definitionRevisionId"
+                            ],
+                            "oneOf": [
+                              {
+                                "properties": {
+                                  "valueKind": {
+                                    "const": "numeric"
+                                  }
+                                },
+                                "required": [
+                                  "numberValue",
+                                  "uomId"
+                                ],
+                                "not": {
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "textValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "booleanValue"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "properties": {
+                                  "valueKind": {
+                                    "const": "text"
+                                  }
+                                },
+                                "required": [
+                                  "textValue"
+                                ],
+                                "not": {
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "numberValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "booleanValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "uomId"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "properties": {
+                                  "valueKind": {
+                                    "const": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "booleanValue"
+                                ],
+                                "not": {
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "numberValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "textValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "uomId"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "description": "类型化工程参数，不开放任意requirements JSON"
+                        },
+                        "drawingRevisionIds": {
+                          "type": "array",
+                          "minItems": 0,
+                          "maxItems": 500,
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "受权已检疫图纸版"
+                          },
+                          "description": "受权已检疫图纸版",
+                          "uniqueItems": true
+                        },
+                        "draftPolicyRevisionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "本域草稿结构及验证政策"
+                        },
+                        "engineeringSpecPolicyRevisionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "真实已发布适用工程规格政策修订，服务器唯一选定核对，不由caller挑宽松profile"
+                        }
+                      },
+                      "required": [
+                        "spec",
+                        "parameters",
+                        "drawingRevisionIds",
+                        "draftPolicyRevisionId",
+                        "engineeringSpecPolicyRevisionId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "businessDate",
+                    "reason",
+                    "payload"
+                  ],
+                  "title": "工程规格修订建立草稿请求"
+                },
+                "captureDependentProofsAllowed": {
+                  "const": false
+                }
+              },
+              "required": [
+                "schemaVersion",
+                "tenantId",
+                "actorId",
+                "entryCode",
+                "wireVersion",
+                "business",
+                "captureDependentProofsAllowed"
+              ],
+              "$id": "urn:mrpmes:chain436:business.engineering.spec.createDraft",
+              "$schema": "https://json-schema.org/draft/2020-12/schema"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "actionVariantKey",
+            "commandCode",
+            "business"
+          ],
+          "$id": "urn:mrpmes:boundary509:logical-AV458-0a1628776a9a78b5dc64",
+          "$schema": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "nativeRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": "u22-chain436-native.design.1.native464"
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "businessDate": {
+              "type": "string",
+              "format": "date",
+              "description": "主体经营日历业务日；不会决定created_at分区"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "description": "原因；审批和审计用途"
+            },
+            "approvalRef": {
+              "type": "string",
+              "format": "uuid",
+              "description": "服务端核验的批准身份"
+            },
+            "dependencySnapshotId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "跨对象读取快照身份"
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "spec": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "业务对象ID"
+                    },
+                    "expectedVersion": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 19,
+                      "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                      "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "expectedVersion"
+                  ]
+                },
+                "alloyGrade": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "合金牌号"
+                },
+                "temper": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "状态"
+                },
+                "surfaceCode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "表面处理定义"
+                },
+                "colorCode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "颜色定义"
+                },
+                "lengthMm": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                  "description": "长度mm；领域守卫要求严格大于0"
+                },
+                "lengthToleranceMm": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                  "description": "公差绝对值mm；非负，上限numeric(20,6)"
+                },
+                "linearMassKgM": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                  "description": "候选米重kg/m；非负，上限numeric(20,6)"
+                },
+                "pieceMassKg": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                  "description": "候选单件重kg；非负，上限numeric(20,6)"
+                },
+                "coatingUm": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                  "description": "涂层厚度μm；非负，上限numeric(20,6)"
+                },
+                "hardnessRequirement": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "description": "受控硬度要求"
+                },
+                "piecesPerPack": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "包装件数",
+                  "maximum": 2147483647
+                },
+                "parameters": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "definitionId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "受控工程参数定义"
+                      },
+                      "valueKind": {
+                        "type": "string",
+                        "enum": [
+                          "numeric",
+                          "text",
+                          "boolean"
+                        ],
+                        "description": "定义的参数类型"
+                      },
+                      "numberValue": {
+                        "type": "string",
+                        "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                      },
+                      "uomId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "数值参数单位"
+                      },
+                      "textValue": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000,
+                        "description": "枚举/文本值"
+                      },
+                      "booleanValue": {
+                        "type": "boolean"
+                      },
+                      "definitionRevisionId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "同definition的固定已发布类型/单位/范围修订；不按当前头解释历史"
+                      }
+                    },
+                    "required": [
+                      "definitionId",
+                      "valueKind",
+                      "definitionRevisionId"
+                    ],
+                    "oneOf": [
+                      {
+                        "properties": {
+                          "valueKind": {
+                            "const": "numeric"
+                          }
+                        },
+                        "required": [
+                          "numberValue",
+                          "uomId"
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "textValue"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "booleanValue"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "properties": {
+                          "valueKind": {
+                            "const": "text"
+                          }
+                        },
+                        "required": [
+                          "textValue"
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "numberValue"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "booleanValue"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "uomId"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "properties": {
+                          "valueKind": {
+                            "const": "boolean"
+                          }
+                        },
+                        "required": [
+                          "booleanValue"
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "numberValue"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "textValue"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "uomId"
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "description": "类型化工程参数，不开放任意requirements JSON"
+                },
+                "drawingRevisionIds": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "受权已检疫图纸版"
+                  },
+                  "description": "受权已检疫图纸版",
+                  "uniqueItems": true
+                },
+                "draftPolicyRevisionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "本域草稿结构及验证政策"
+                },
+                "engineeringSpecPolicyRevisionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "真实已发布适用工程规格政策修订，服务器唯一选定核对，不由caller挑宽松profile"
+                }
+              },
+              "required": [
+                "spec",
+                "parameters",
+                "drawingRevisionIds",
+                "draftPolicyRevisionId",
+                "engineeringSpecPolicyRevisionId"
+              ]
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "idempotencyKey",
+            "businessDate",
+            "reason",
+            "payload"
+          ],
+          "title": "工程规格修订建立草稿请求"
+        },
+        "nativeResponse": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "const": "completed"
+            },
+            "receipt": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "receiptId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "全时间稳定命令回执ID"
+                },
+                "commandCode": {
+                  "const": "engineering.spec.createDraft"
+                },
+                "idempotencyKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "原始命令键"
+                },
+                "resultKind": {
+                  "const": "draft"
+                },
+                "completedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+                  "description": "服务端完成时间"
+                },
+                "replayed": {
+                  "type": "boolean"
+                },
+                "affectedObjects": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "objectType": {
+                        "const": "domain_draft"
+                      },
+                      "objectId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "revisionRef": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "const": "cas"
+                          },
+                          "committedVersion": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 19,
+                            "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                            "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "committedVersion"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "objectType",
+                      "objectId",
+                      "revisionRef"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "receiptId",
+                "commandCode",
+                "idempotencyKey",
+                "resultKind",
+                "completedAt",
+                "replayed",
+                "affectedObjects"
+              ]
+            },
+            "result": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "draftId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "draftVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                  "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                },
+                "draftRevisionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "本次新写固定正文身份"
+                },
+                "contentDigest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "engineeringSpecPolicyRevisionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "state": {
+                  "const": "draft"
+                }
+              },
+              "required": [
+                "draftId",
+                "draftVersion",
+                "draftRevisionId",
+                "contentDigest",
+                "engineeringSpecPolicyRevisionId",
+                "state"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "receipt",
+            "result"
+          ],
+          "title": "工程规格修订建立草稿响应"
+        }
+      }
+    },
+    "revise": {
+      "command": "engineering.spec.reviseDraft",
+      "unit": "UNIT515-2525375fc9810e2d52c36060",
+      "av": "AV458-28d3be8ec5610f14cb5a",
+      "selection": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview516/主代理集中合并/213准确采用及全613身份候选516.json",
+        "pointer": "/entries/31",
+        "sha256": "85db1bcf7e3a1d33207c9c41d11dcfa29b3abba400b15846c0a8dca7fa4dd0ee"
+      },
+      "selectedBusinessReview": "保原digest/CAS，改字段使旧验证/批准重新判断，已发布固定spec不覆写。",
+      "schemas": {
+        "pureBusiness": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": "chain436-business.1"
+            },
+            "tenantId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "actorId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "entryCode": {
+              "const": "engineering.spec.reviseDraft"
+            },
+            "wireVersion": {
+              "const": "u22-sales-engineering-plan.design.1"
+            },
+            "business": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "businessDate": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "主体经营日历业务日；不会决定created_at分区"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "description": "原因；审批和审计用途"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "spec": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "业务对象ID"
+                        },
+                        "expectedVersion": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 19,
+                          "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                          "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "expectedVersion"
+                      ]
+                    },
+                    "alloyGrade": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "description": "合金牌号"
+                    },
+                    "temper": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "description": "状态"
+                    },
+                    "surfaceCode": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "description": "表面处理定义"
+                    },
+                    "colorCode": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "description": "颜色定义"
+                    },
+                    "lengthMm": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                      "description": "长度mm；领域守卫要求严格大于0"
+                    },
+                    "lengthToleranceMm": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                      "description": "公差绝对值mm；非负，上限numeric(20,6)"
+                    },
+                    "linearMassKgM": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                      "description": "候选米重kg/m；非负，上限numeric(20,6)"
+                    },
+                    "pieceMassKg": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                      "description": "候选单件重kg；非负，上限numeric(20,6)"
+                    },
+                    "coatingUm": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                      "description": "涂层厚度μm；非负，上限numeric(20,6)"
+                    },
+                    "hardnessRequirement": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "description": "受控硬度要求"
+                    },
+                    "piecesPerPack": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "包装件数",
+                      "maximum": 2147483647
+                    },
+                    "parameters": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 500,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "definitionId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "受控工程参数定义"
+                          },
+                          "valueKind": {
+                            "type": "string",
+                            "enum": [
+                              "numeric",
+                              "text",
+                              "boolean"
+                            ],
+                            "description": "定义的参数类型"
+                          },
+                          "numberValue": {
+                            "type": "string",
+                            "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                          },
+                          "uomId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "数值参数单位"
+                          },
+                          "textValue": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "description": "枚举/文本值"
+                          },
+                          "booleanValue": {
+                            "type": "boolean"
+                          },
+                          "definitionRevisionId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "同definition的固定已发布类型/单位/范围修订；不按当前头解释历史"
+                          }
+                        },
+                        "required": [
+                          "definitionId",
+                          "valueKind",
+                          "definitionRevisionId"
+                        ],
+                        "oneOf": [
+                          {
+                            "properties": {
+                              "valueKind": {
+                                "const": "numeric"
+                              }
+                            },
+                            "required": [
+                              "numberValue",
+                              "uomId"
+                            ],
+                            "not": {
+                              "anyOf": [
+                                {
+                                  "required": [
+                                    "textValue"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "booleanValue"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "properties": {
+                              "valueKind": {
+                                "const": "text"
+                              }
+                            },
+                            "required": [
+                              "textValue"
+                            ],
+                            "not": {
+                              "anyOf": [
+                                {
+                                  "required": [
+                                    "numberValue"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "booleanValue"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "uomId"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "properties": {
+                              "valueKind": {
+                                "const": "boolean"
+                              }
+                            },
+                            "required": [
+                              "booleanValue"
+                            ],
+                            "not": {
+                              "anyOf": [
+                                {
+                                  "required": [
+                                    "numberValue"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "textValue"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "uomId"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "description": "类型化工程参数，不开放任意requirements JSON"
+                    },
+                    "drawingRevisionIds": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 500,
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "受权已检疫图纸版"
+                      },
+                      "description": "受权已检疫图纸版",
+                      "uniqueItems": true
+                    },
+                    "draftPolicyRevisionId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "本域草稿结构及验证政策"
+                    },
+                    "draft": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "业务对象ID"
+                        },
+                        "expectedVersion": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 19,
+                          "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                          "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "expectedVersion"
+                      ]
+                    },
+                    "contentDigest": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$",
+                      "description": "替代完整正文摘要"
+                    },
+                    "engineeringSpecPolicyRevisionId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "真实已发布适用工程规格政策修订，服务器唯一选定核对，不由caller挑宽松profile"
+                    }
+                  },
+                  "required": [
+                    "spec",
+                    "parameters",
+                    "drawingRevisionIds",
+                    "draftPolicyRevisionId",
+                    "draft",
+                    "contentDigest",
+                    "engineeringSpecPolicyRevisionId"
+                  ]
+                }
+              },
+              "required": [
+                "businessDate",
+                "reason",
+                "payload"
+              ],
+              "title": "工程规格修订完整修改草稿请求"
+            },
+            "captureDependentProofsAllowed": {
+              "const": false
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "tenantId",
+            "actorId",
+            "entryCode",
+            "wireVersion",
+            "business",
+            "captureDependentProofsAllowed"
+          ],
+          "$id": "urn:mrpmes:chain436:business.engineering.spec.reviseDraft",
+          "$schema": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "logical": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": "mes.logical-replay.design.428.1"
+            },
+            "actionVariantKey": {
+              "const": "AV458-28d3be8ec5610f14cb5a"
+            },
+            "commandCode": {
+              "const": "engineering.spec.reviseDraft"
+            },
+            "business": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "schemaVersion": {
+                  "const": "chain436-business.1"
+                },
+                "tenantId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "actorId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "entryCode": {
+                  "const": "engineering.spec.reviseDraft"
+                },
+                "wireVersion": {
+                  "const": "u22-sales-engineering-plan.design.1"
+                },
+                "business": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "businessDate": {
+                      "type": "string",
+                      "format": "date",
+                      "description": "主体经营日历业务日；不会决定created_at分区"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "description": "原因；审批和审计用途"
+                    },
+                    "payload": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "spec": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "description": "业务对象ID"
+                            },
+                            "expectedVersion": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 19,
+                              "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                              "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "expectedVersion"
+                          ]
+                        },
+                        "alloyGrade": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "合金牌号"
+                        },
+                        "temper": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "状态"
+                        },
+                        "surfaceCode": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "表面处理定义"
+                        },
+                        "colorCode": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "颜色定义"
+                        },
+                        "lengthMm": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "长度mm；领域守卫要求严格大于0"
+                        },
+                        "lengthToleranceMm": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "公差绝对值mm；非负，上限numeric(20,6)"
+                        },
+                        "linearMassKgM": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "候选米重kg/m；非负，上限numeric(20,6)"
+                        },
+                        "pieceMassKg": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "候选单件重kg；非负，上限numeric(20,6)"
+                        },
+                        "coatingUm": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "涂层厚度μm；非负，上限numeric(20,6)"
+                        },
+                        "hardnessRequirement": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000,
+                          "description": "受控硬度要求"
+                        },
+                        "piecesPerPack": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "包装件数",
+                          "maximum": 2147483647
+                        },
+                        "parameters": {
+                          "type": "array",
+                          "minItems": 0,
+                          "maxItems": 500,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "definitionId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "受控工程参数定义"
+                              },
+                              "valueKind": {
+                                "type": "string",
+                                "enum": [
+                                  "numeric",
+                                  "text",
+                                  "boolean"
+                                ],
+                                "description": "定义的参数类型"
+                              },
+                              "numberValue": {
+                                "type": "string",
+                                "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                              },
+                              "uomId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "数值参数单位"
+                              },
+                              "textValue": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 2000,
+                                "description": "枚举/文本值"
+                              },
+                              "booleanValue": {
+                                "type": "boolean"
+                              },
+                              "definitionRevisionId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "同definition的固定已发布类型/单位/范围修订；不按当前头解释历史"
+                              }
+                            },
+                            "required": [
+                              "definitionId",
+                              "valueKind",
+                              "definitionRevisionId"
+                            ],
+                            "oneOf": [
+                              {
+                                "properties": {
+                                  "valueKind": {
+                                    "const": "numeric"
+                                  }
+                                },
+                                "required": [
+                                  "numberValue",
+                                  "uomId"
+                                ],
+                                "not": {
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "textValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "booleanValue"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "properties": {
+                                  "valueKind": {
+                                    "const": "text"
+                                  }
+                                },
+                                "required": [
+                                  "textValue"
+                                ],
+                                "not": {
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "numberValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "booleanValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "uomId"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "properties": {
+                                  "valueKind": {
+                                    "const": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "booleanValue"
+                                ],
+                                "not": {
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "numberValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "textValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "uomId"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "description": "类型化工程参数，不开放任意requirements JSON"
+                        },
+                        "drawingRevisionIds": {
+                          "type": "array",
+                          "minItems": 0,
+                          "maxItems": 500,
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "受权已检疫图纸版"
+                          },
+                          "description": "受权已检疫图纸版",
+                          "uniqueItems": true
+                        },
+                        "draftPolicyRevisionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "本域草稿结构及验证政策"
+                        },
+                        "draft": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "description": "业务对象ID"
+                            },
+                            "expectedVersion": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 19,
+                              "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                              "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "expectedVersion"
+                          ]
+                        },
+                        "contentDigest": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$",
+                          "description": "替代完整正文摘要"
+                        },
+                        "engineeringSpecPolicyRevisionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "真实已发布适用工程规格政策修订，服务器唯一选定核对，不由caller挑宽松profile"
+                        }
+                      },
+                      "required": [
+                        "spec",
+                        "parameters",
+                        "drawingRevisionIds",
+                        "draftPolicyRevisionId",
+                        "draft",
+                        "contentDigest",
+                        "engineeringSpecPolicyRevisionId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "businessDate",
+                    "reason",
+                    "payload"
+                  ],
+                  "title": "工程规格修订完整修改草稿请求"
+                },
+                "captureDependentProofsAllowed": {
+                  "const": false
+                }
+              },
+              "required": [
+                "schemaVersion",
+                "tenantId",
+                "actorId",
+                "entryCode",
+                "wireVersion",
+                "business",
+                "captureDependentProofsAllowed"
+              ],
+              "$id": "urn:mrpmes:chain436:business.engineering.spec.reviseDraft",
+              "$schema": "https://json-schema.org/draft/2020-12/schema"
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "actionVariantKey",
+            "commandCode",
+            "business",
+            "idempotencyKey"
+          ],
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "urn:mrpmes:envelope428:logical-AV458-28d3be8ec5610f14cb5a"
+        },
+        "currentLogical509": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": "mes.logical-business.design.509.1"
+            },
+            "actionVariantKey": {
+              "const": "AV458-28d3be8ec5610f14cb5a"
+            },
+            "commandCode": {
+              "const": "engineering.spec.reviseDraft"
+            },
+            "business": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "schemaVersion": {
+                  "const": "chain436-business.1"
+                },
+                "tenantId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "actorId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "entryCode": {
+                  "const": "engineering.spec.reviseDraft"
+                },
+                "wireVersion": {
+                  "const": "u22-sales-engineering-plan.design.1"
+                },
+                "business": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "businessDate": {
+                      "type": "string",
+                      "format": "date",
+                      "description": "主体经营日历业务日；不会决定created_at分区"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "description": "原因；审批和审计用途"
+                    },
+                    "payload": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "spec": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "description": "业务对象ID"
+                            },
+                            "expectedVersion": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 19,
+                              "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                              "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "expectedVersion"
+                          ]
+                        },
+                        "alloyGrade": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "合金牌号"
+                        },
+                        "temper": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "状态"
+                        },
+                        "surfaceCode": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "表面处理定义"
+                        },
+                        "colorCode": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "颜色定义"
+                        },
+                        "lengthMm": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "长度mm；领域守卫要求严格大于0"
+                        },
+                        "lengthToleranceMm": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "公差绝对值mm；非负，上限numeric(20,6)"
+                        },
+                        "linearMassKgM": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "候选米重kg/m；非负，上限numeric(20,6)"
+                        },
+                        "pieceMassKg": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "候选单件重kg；非负，上限numeric(20,6)"
+                        },
+                        "coatingUm": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "description": "涂层厚度μm；非负，上限numeric(20,6)"
+                        },
+                        "hardnessRequirement": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000,
+                          "description": "受控硬度要求"
+                        },
+                        "piecesPerPack": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "包装件数",
+                          "maximum": 2147483647
+                        },
+                        "parameters": {
+                          "type": "array",
+                          "minItems": 0,
+                          "maxItems": 500,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "definitionId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "受控工程参数定义"
+                              },
+                              "valueKind": {
+                                "type": "string",
+                                "enum": [
+                                  "numeric",
+                                  "text",
+                                  "boolean"
+                                ],
+                                "description": "定义的参数类型"
+                              },
+                              "numberValue": {
+                                "type": "string",
+                                "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                              },
+                              "uomId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "数值参数单位"
+                              },
+                              "textValue": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 2000,
+                                "description": "枚举/文本值"
+                              },
+                              "booleanValue": {
+                                "type": "boolean"
+                              },
+                              "definitionRevisionId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "同definition的固定已发布类型/单位/范围修订；不按当前头解释历史"
+                              }
+                            },
+                            "required": [
+                              "definitionId",
+                              "valueKind",
+                              "definitionRevisionId"
+                            ],
+                            "oneOf": [
+                              {
+                                "properties": {
+                                  "valueKind": {
+                                    "const": "numeric"
+                                  }
+                                },
+                                "required": [
+                                  "numberValue",
+                                  "uomId"
+                                ],
+                                "not": {
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "textValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "booleanValue"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "properties": {
+                                  "valueKind": {
+                                    "const": "text"
+                                  }
+                                },
+                                "required": [
+                                  "textValue"
+                                ],
+                                "not": {
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "numberValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "booleanValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "uomId"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "properties": {
+                                  "valueKind": {
+                                    "const": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "booleanValue"
+                                ],
+                                "not": {
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "numberValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "textValue"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "uomId"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "description": "类型化工程参数，不开放任意requirements JSON"
+                        },
+                        "drawingRevisionIds": {
+                          "type": "array",
+                          "minItems": 0,
+                          "maxItems": 500,
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "受权已检疫图纸版"
+                          },
+                          "description": "受权已检疫图纸版",
+                          "uniqueItems": true
+                        },
+                        "draftPolicyRevisionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "本域草稿结构及验证政策"
+                        },
+                        "draft": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "description": "业务对象ID"
+                            },
+                            "expectedVersion": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 19,
+                              "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                              "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "expectedVersion"
+                          ]
+                        },
+                        "contentDigest": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$",
+                          "description": "替代完整正文摘要"
+                        },
+                        "engineeringSpecPolicyRevisionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "真实已发布适用工程规格政策修订，服务器唯一选定核对，不由caller挑宽松profile"
+                        }
+                      },
+                      "required": [
+                        "spec",
+                        "parameters",
+                        "drawingRevisionIds",
+                        "draftPolicyRevisionId",
+                        "draft",
+                        "contentDigest",
+                        "engineeringSpecPolicyRevisionId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "businessDate",
+                    "reason",
+                    "payload"
+                  ],
+                  "title": "工程规格修订完整修改草稿请求"
+                },
+                "captureDependentProofsAllowed": {
+                  "const": false
+                }
+              },
+              "required": [
+                "schemaVersion",
+                "tenantId",
+                "actorId",
+                "entryCode",
+                "wireVersion",
+                "business",
+                "captureDependentProofsAllowed"
+              ],
+              "$id": "urn:mrpmes:chain436:business.engineering.spec.reviseDraft",
+              "$schema": "https://json-schema.org/draft/2020-12/schema"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "actionVariantKey",
+            "commandCode",
+            "business"
+          ],
+          "$id": "urn:mrpmes:boundary509:logical-AV458-28d3be8ec5610f14cb5a",
+          "$schema": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "nativeRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": "u22-chain436-native.design.1.native464"
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "businessDate": {
+              "type": "string",
+              "format": "date",
+              "description": "主体经营日历业务日；不会决定created_at分区"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "description": "原因；审批和审计用途"
+            },
+            "approvalRef": {
+              "type": "string",
+              "format": "uuid",
+              "description": "服务端核验的批准身份"
+            },
+            "dependencySnapshotId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "跨对象读取快照身份"
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "spec": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "业务对象ID"
+                    },
+                    "expectedVersion": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 19,
+                      "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                      "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "expectedVersion"
+                  ]
+                },
+                "alloyGrade": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "合金牌号"
+                },
+                "temper": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "状态"
+                },
+                "surfaceCode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "表面处理定义"
+                },
+                "colorCode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "颜色定义"
+                },
+                "lengthMm": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                  "description": "长度mm；领域守卫要求严格大于0"
+                },
+                "lengthToleranceMm": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                  "description": "公差绝对值mm；非负，上限numeric(20,6)"
+                },
+                "linearMassKgM": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                  "description": "候选米重kg/m；非负，上限numeric(20,6)"
+                },
+                "pieceMassKg": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                  "description": "候选单件重kg；非负，上限numeric(20,6)"
+                },
+                "coatingUm": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                  "description": "涂层厚度μm；非负，上限numeric(20,6)"
+                },
+                "hardnessRequirement": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "description": "受控硬度要求"
+                },
+                "piecesPerPack": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "包装件数",
+                  "maximum": 2147483647
+                },
+                "parameters": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "definitionId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "受控工程参数定义"
+                      },
+                      "valueKind": {
+                        "type": "string",
+                        "enum": [
+                          "numeric",
+                          "text",
+                          "boolean"
+                        ],
+                        "description": "定义的参数类型"
+                      },
+                      "numberValue": {
+                        "type": "string",
+                        "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                      },
+                      "uomId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "数值参数单位"
+                      },
+                      "textValue": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000,
+                        "description": "枚举/文本值"
+                      },
+                      "booleanValue": {
+                        "type": "boolean"
+                      },
+                      "definitionRevisionId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "同definition的固定已发布类型/单位/范围修订；不按当前头解释历史"
+                      }
+                    },
+                    "required": [
+                      "definitionId",
+                      "valueKind",
+                      "definitionRevisionId"
+                    ],
+                    "oneOf": [
+                      {
+                        "properties": {
+                          "valueKind": {
+                            "const": "numeric"
+                          }
+                        },
+                        "required": [
+                          "numberValue",
+                          "uomId"
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "textValue"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "booleanValue"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "properties": {
+                          "valueKind": {
+                            "const": "text"
+                          }
+                        },
+                        "required": [
+                          "textValue"
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "numberValue"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "booleanValue"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "uomId"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "properties": {
+                          "valueKind": {
+                            "const": "boolean"
+                          }
+                        },
+                        "required": [
+                          "booleanValue"
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "numberValue"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "textValue"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "uomId"
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "description": "类型化工程参数，不开放任意requirements JSON"
+                },
+                "drawingRevisionIds": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "受权已检疫图纸版"
+                  },
+                  "description": "受权已检疫图纸版",
+                  "uniqueItems": true
+                },
+                "draftPolicyRevisionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "本域草稿结构及验证政策"
+                },
+                "draft": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "业务对象ID"
+                    },
+                    "expectedVersion": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 19,
+                      "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                      "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "expectedVersion"
+                  ]
+                },
+                "contentDigest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$",
+                  "description": "替代完整正文摘要"
+                },
+                "engineeringSpecPolicyRevisionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "真实已发布适用工程规格政策修订，服务器唯一选定核对，不由caller挑宽松profile"
+                }
+              },
+              "required": [
+                "spec",
+                "parameters",
+                "drawingRevisionIds",
+                "draftPolicyRevisionId",
+                "draft",
+                "contentDigest",
+                "engineeringSpecPolicyRevisionId"
+              ]
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "idempotencyKey",
+            "businessDate",
+            "reason",
+            "payload"
+          ],
+          "title": "工程规格修订完整修改草稿请求"
+        },
+        "nativeResponse": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "const": "completed"
+            },
+            "receipt": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "receiptId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "全时间稳定命令回执ID"
+                },
+                "commandCode": {
+                  "const": "engineering.spec.reviseDraft"
+                },
+                "idempotencyKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "原始命令键"
+                },
+                "resultKind": {
+                  "const": "draft"
+                },
+                "completedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+                  "description": "服务端完成时间"
+                },
+                "replayed": {
+                  "type": "boolean"
+                },
+                "affectedObjects": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "objectType": {
+                        "const": "domain_draft"
+                      },
+                      "objectId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "revisionRef": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "const": "cas"
+                          },
+                          "committedVersion": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 19,
+                            "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                            "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "committedVersion"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "objectType",
+                      "objectId",
+                      "revisionRef"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "receiptId",
+                "commandCode",
+                "idempotencyKey",
+                "resultKind",
+                "completedAt",
+                "replayed",
+                "affectedObjects"
+              ]
+            },
+            "result": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "draftId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "draftVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                  "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                },
+                "draftRevisionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "本次新写固定正文身份"
+                },
+                "contentDigest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "engineeringSpecPolicyRevisionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "state": {
+                  "const": "draft"
+                }
+              },
+              "required": [
+                "draftId",
+                "draftVersion",
+                "draftRevisionId",
+                "contentDigest",
+                "engineeringSpecPolicyRevisionId",
+                "state"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "receipt",
+            "result"
+          ],
+          "title": "工程规格修订完整修改草稿响应"
+        }
+      }
+    }
+  },
+  "manifest": [
+    {
+      "command": "engineering.spec.createDraft",
+      "role": "pureBusiness",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/chain436/contracts/business.engineering.spec.createDraft.schema.json",
+      "sha256": "05818babe172aefd74072a881d03b8b542cf3b121120842b69e513c2f1f24f13",
+      "pointer": "",
+      "referenceTrace": []
+    },
+    {
+      "command": "engineering.spec.createDraft",
+      "role": "logical",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "sha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "pointer": "/$defs/logical-AV458-0a1628776a9a78b5dc64",
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+          "pointer": "/$defs/logical-AV458-0a1628776a9a78b5dc64/properties/business",
+          "ref": "urn:mrpmes:chain436:business.engineering.spec.createDraft"
+        }
+      ]
+    },
+    {
+      "command": "engineering.spec.createDraft",
+      "role": "currentLogical509",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+      "sha256": "4003579f9173a7be95d18bbadc2f1975ffd67e03d8084a21858189410ec433d7",
+      "pointer": "/$defs/logical-AV458-0a1628776a9a78b5dc64",
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+          "pointer": "/$defs/logical-AV458-0a1628776a9a78b5dc64/properties/business",
+          "ref": "urn:mrpmes:chain436:business.engineering.spec.createDraft"
+        }
+      ]
+    },
+    {
+      "command": "engineering.spec.createDraft",
+      "role": "nativeRequest",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "sha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "pointer": "/$defs/8e338d4a82047ca645fd4eb3/$defs/nbcd422e557e25298b91613c5",
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+          "pointer": "/$defs/0a37818b7788d316a21fbd4f/properties/nativeInput",
+          "ref": "urn:mrpmes:native489:fork:8e338d4a82047ca645fd4eb3#/$defs/n28cca6fa1cf6cb8c87340cea"
+        },
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+          "pointer": "/$defs/8e338d4a82047ca645fd4eb3/$defs/n28cca6fa1cf6cb8c87340cea/properties/nativeRequest",
+          "ref": "urn:mrpmes:native489:fork:8e338d4a82047ca645fd4eb3#/$defs/nbcd422e557e25298b91613c5"
+        }
+      ]
+    },
+    {
+      "command": "engineering.spec.createDraft",
+      "role": "nativeResponse",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+      "sha256": "4003579f9173a7be95d18bbadc2f1975ffd67e03d8084a21858189410ec433d7",
+      "pointer": "/$defs/output-5d1eca6be5a506acfce2a405/$defs/nd417f464ba3dd19ab76091a4",
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+          "pointer": "/$defs/domain-response-AV458-0a1628776a9a78b5dc64/properties/nativeResult/properties/nativeResponse",
+          "ref": "urn:mrpmes:boundary509:output-5d1eca6be5a506acfce2a405#/$defs/nd417f464ba3dd19ab76091a4"
+        }
+      ]
+    },
+    {
+      "command": "engineering.spec.reviseDraft",
+      "role": "pureBusiness",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/chain436/contracts/business.engineering.spec.reviseDraft.schema.json",
+      "sha256": "0e9bfcf8c2b0f7deac5dea2b943e8dae4bf9bc6477cffb51f7bc5e7c981bcd08",
+      "pointer": "",
+      "referenceTrace": []
+    },
+    {
+      "command": "engineering.spec.reviseDraft",
+      "role": "logical",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "sha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "pointer": "/$defs/logical-AV458-28d3be8ec5610f14cb5a",
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+          "pointer": "/$defs/logical-AV458-28d3be8ec5610f14cb5a/properties/business",
+          "ref": "urn:mrpmes:chain436:business.engineering.spec.reviseDraft"
+        }
+      ]
+    },
+    {
+      "command": "engineering.spec.reviseDraft",
+      "role": "currentLogical509",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+      "sha256": "4003579f9173a7be95d18bbadc2f1975ffd67e03d8084a21858189410ec433d7",
+      "pointer": "/$defs/logical-AV458-28d3be8ec5610f14cb5a",
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+          "pointer": "/$defs/logical-AV458-28d3be8ec5610f14cb5a/properties/business",
+          "ref": "urn:mrpmes:chain436:business.engineering.spec.reviseDraft"
+        }
+      ]
+    },
+    {
+      "command": "engineering.spec.reviseDraft",
+      "role": "nativeRequest",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "sha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "pointer": "/$defs/8e338d4a82047ca645fd4eb3/$defs/nb29a2c2f1a25e6c4cde78105",
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+          "pointer": "/$defs/306936f953fbf958b8a04ed1/properties/nativeInput",
+          "ref": "urn:mrpmes:native489:fork:8e338d4a82047ca645fd4eb3#/$defs/nfcc9eb151a0b61baf55dfb75"
+        },
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+          "pointer": "/$defs/8e338d4a82047ca645fd4eb3/$defs/nfcc9eb151a0b61baf55dfb75/properties/nativeRequest",
+          "ref": "urn:mrpmes:native489:fork:8e338d4a82047ca645fd4eb3#/$defs/nb29a2c2f1a25e6c4cde78105"
+        }
+      ]
+    },
+    {
+      "command": "engineering.spec.reviseDraft",
+      "role": "nativeResponse",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+      "sha256": "4003579f9173a7be95d18bbadc2f1975ffd67e03d8084a21858189410ec433d7",
+      "pointer": "/$defs/output-5d1eca6be5a506acfce2a405/$defs/ncd5b996ee5f64bece69915ea",
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+          "pointer": "/$defs/domain-response-AV458-28d3be8ec5610f14cb5a/properties/nativeResult/properties/nativeResponse",
+          "ref": "urn:mrpmes:boundary509:output-5d1eca6be5a506acfce2a405#/$defs/ncd5b996ee5f64bece69915ea"
+        }
+      ]
+    }
+  ],
+  "contentCodec": {
+    "contentContractCode": "chain436-draft-content/engineering.spec.1",
+    "contentSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spec": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "业务对象ID"
+            },
+            "expectedVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 19,
+              "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+              "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+            }
+          },
+          "required": [
+            "id",
+            "expectedVersion"
+          ]
+        },
+        "alloyGrade": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "合金牌号"
+        },
+        "temper": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "状态"
+        },
+        "surfaceCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "表面处理定义"
+        },
+        "colorCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "颜色定义"
+        },
+        "lengthMm": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+          "description": "长度mm；领域守卫要求严格大于0"
+        },
+        "lengthToleranceMm": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+          "description": "公差绝对值mm；非负，上限numeric(20,6)"
+        },
+        "linearMassKgM": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+          "description": "候选米重kg/m；非负，上限numeric(20,6)"
+        },
+        "pieceMassKg": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+          "description": "候选单件重kg；非负，上限numeric(20,6)"
+        },
+        "coatingUm": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+          "description": "涂层厚度μm；非负，上限numeric(20,6)"
+        },
+        "hardnessRequirement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "受控硬度要求"
+        },
+        "piecesPerPack": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "包装件数",
+          "maximum": 2147483647
+        },
+        "parameters": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "definitionId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "受控工程参数定义"
+              },
+              "valueKind": {
+                "type": "string",
+                "enum": [
+                  "numeric",
+                  "text",
+                  "boolean"
+                ],
+                "description": "定义的参数类型"
+              },
+              "numberValue": {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+              },
+              "uomId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "数值参数单位"
+              },
+              "textValue": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "description": "枚举/文本值"
+              },
+              "booleanValue": {
+                "type": "boolean"
+              },
+              "definitionRevisionId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "同definition的固定已发布类型/单位/范围修订；不按当前头解释历史"
+              }
+            },
+            "required": [
+              "definitionId",
+              "valueKind",
+              "definitionRevisionId"
+            ],
+            "oneOf": [
+              {
+                "properties": {
+                  "valueKind": {
+                    "const": "numeric"
+                  }
+                },
+                "required": [
+                  "numberValue",
+                  "uomId"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "textValue"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "booleanValue"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "valueKind": {
+                    "const": "text"
+                  }
+                },
+                "required": [
+                  "textValue"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "numberValue"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "booleanValue"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "uomId"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "valueKind": {
+                    "const": "boolean"
+                  }
+                },
+                "required": [
+                  "booleanValue"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "numberValue"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "textValue"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "uomId"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "description": "类型化工程参数，不开放任意requirements JSON"
+        },
+        "drawingRevisionIds": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 500,
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "受权已检疫图纸版"
+          },
+          "description": "受权已检疫图纸版",
+          "uniqueItems": true
+        },
+        "draftPolicyRevisionId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "本域草稿结构及验证政策"
+        },
+        "engineeringSpecPolicyRevisionId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "真实已发布适用工程规格政策修订，服务器唯一选定核对，不由caller挑宽松profile"
+        }
+      },
+      "required": [
+        "spec",
+        "parameters",
+        "drawingRevisionIds",
+        "draftPolicyRevisionId",
+        "engineeringSpecPolicyRevisionId"
+      ],
+      "$id": "urn:mrpmes:chain436:content.engineering.spec",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "lineRoles": [],
+    "manifest": [
+      {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/chain436/contracts/content.engineering.spec.schema.json",
+        "pointer": "",
+        "sha256": "e638480b467d4b6c43ed716b82ecb16aa3b0f54ee52f32a43c42552150e71464"
+      },
+      {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/chain436/八族草稿固定正文与六类行内容Schema目录.json",
+        "pointer": "/families/3",
+        "sha256": "d95ef2c53e9889ef99bf4b722d335748b3d95fb06f0e1d1eb1dd831f6251f106"
+      }
+    ],
+    "note": "No top-level line role is registered for this family; this does not prove all nested engineering_parameter_value mappings or outer draftContent/lineCodecRegistry implemented."
+  },
+  "sources": [
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "sha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "sha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+      "sha256": "4003579f9173a7be95d18bbadc2f1975ffd67e03d8084a21858189410ec433d7"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview516/主代理集中合并/213准确采用及全613身份候选516.json",
+      "sha256": "85db1bcf7e3a1d33207c9c41d11dcfa29b3abba400b15846c0a8dca7fa4dd0ee"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview515/主代理财务准确选择/213原单元准确设计采用与剩余213目录515.json",
+      "sha256": "169d44c889664307eca6c2c73167208194efaa5420017f9952d8e06d9c2078ca"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview515/P1-需求订单工程75/75准确入口业务来源写者岗位精简目录515.json",
+      "sha256": "87e368d6cab32c77d884933d1bbdc28bd0e073a3ccc856896c2dd54ee7d004d0"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/chain436/contracts/content.engineering.spec.schema.json",
+      "sha256": "e638480b467d4b6c43ed716b82ecb16aa3b0f54ee52f32a43c42552150e71464"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/chain436/八族草稿固定正文与六类行内容Schema目录.json",
+      "sha256": "d95ef2c53e9889ef99bf4b722d335748b3d95fb06f0e1d1eb1dd831f6251f106"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/chain436/contracts/business.engineering.spec.createDraft.schema.json",
+      "sha256": "05818babe172aefd74072a881d03b8b542cf3b121120842b69e513c2f1f24f13"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/chain436/contracts/business.engineering.spec.reviseDraft.schema.json",
+      "sha256": "0e9bfcf8c2b0f7deac5dea2b943e8dae4bf9bc6477cffb51f7bc5e7c981bcd08"
+    }
+  ]
+}

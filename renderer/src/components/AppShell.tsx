@@ -11,6 +11,9 @@ import { BusinessChainNavigation } from './chainNav/ChainNavigationPanel.js';
 const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/page/demand-conversion', 'customer-demand'],
   ['/page/product-specification', 'product-specification'],
+  ['/page/engineering-bundle', 'product-specification'],
+  ['/page/engineering-parameters', 'product-specification'],
+  ['/page/engineering-change', 'product-specification'],
   ['/planning', 'planning'],
   ['/production', 'production'],
   ['/equipment/tooling', 'tooling'],
@@ -29,6 +32,17 @@ function visualDomainOf(path: string): string {
   if (path === '/' || path === '/workbench') return 'workbench';
   const hit = VISUAL_DOMAIN.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`));
   return hit ? hit[1] : 'workbench';
+}
+
+/**
+ * 业务 hash 路径 → 视觉稿页面 route（BusinessChainNavigation 的 route prop 用页面级 route，
+ * parentRoute 用域 id——视觉稿 App.jsx 711/779 双参口径）。
+ * /page/<name> → <name>；/quality/<x> 等域内多页 → 取段名（flowData 未收录时 bcn 自动降级 standalone）。
+ */
+function pageRouteOf(path: string): string {
+  if (path === '/' || path === '/workbench') return 'workbench';
+  const seg = path.split('/').filter(Boolean);
+  return seg[seg.length - 1] || 'workbench';
 }
 
 export interface NavItem {
@@ -298,7 +312,13 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
           </div>
         </div>
         {/* 业务链定位（视觉稿 App.jsx 779 行同款位置：topbar 之后、内容之前，全站级） */}
-        <BusinessChainNavigation route={visualDomainOf(path)} parentRoute={null} />
+        {/* 视觉稿口径（App.jsx 711/779）：route=页面 route（hash 尾段），parentRoute=域 id。
+            本侧业务路径 → 视觉稿 route：/page/<name> 取 <name>；/quality/x → quality 域页签名另查；
+            工程域 4 页签已挂 /page/engineering-bundle|parameters|change，与 flowData route 同名。 */}
+        <BusinessChainNavigation
+          route={pageRouteOf(path)}
+          parentRoute={visualDomainOf(path)}
+        />
         <div className="app-content">
           {children}
           <TableAutoPager />

@@ -1,0 +1,74 @@
+{
+  "profile": "engineering.product-spec.source.local.1",
+  "modelPointer": "/tables/17",
+  "modelSha256": "46f27b78129a99f35cf7b4ee1eadb09676d2f748ea7a001dbc0916ce5930ad63",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "updated_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "row_version": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]*$",
+        "maxLength": 19
+      },
+      "item_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "customer_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "code": {
+        "type": "string",
+        "maxLength": 64,
+        "minLength": 1
+      },
+      "customer_item_code": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 200
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "status": {
+        "enum": [
+          "active",
+          "inactive"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "tenant_id",
+      "created_at",
+      "updated_at",
+      "row_version",
+      "item_id",
+      "customer_id",
+      "code",
+      "customer_item_code",
+      "status"
+    ]
+  }
+}

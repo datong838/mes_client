@@ -1,0 +1,138 @@
+{
+  "description": "独立合成既存原计划及已存在独立批准；不是本页新预览生成，不是运行许可",
+  "plan": {
+    "id": "PLAN-2026-EXISTING-AE",
+    "version": "1",
+    "oldSpec": {
+      "id": "SPEC-2026-FIXED-R7",
+      "expectedVersion": "4",
+      "product": "PROD-2026-A",
+      "label": "原规格R7",
+      "route": "ROUTE-2026-R11"
+    },
+    "newSpec": {
+      "id": "SPEC-2026-FIXED-R8",
+      "expectedVersion": "2",
+      "product": "PROD-2026-A",
+      "label": "已独立发布规格R8",
+      "route": "ROUTE-2026-R12"
+    },
+    "cutoverAt": "2026-11-01T08:00:00+08:00",
+    "targets": [
+      {
+        "id": "TASK-2026-A",
+        "version": "8",
+        "label": "订单A / 未释放任务",
+        "state": "planned",
+        "spec": "SPEC-2026-FIXED-R7",
+        "route": "ROUTE-2026-R11",
+        "reported": "0",
+        "stockFacts": [],
+        "payrollFacts": [],
+        "reason": "本例可按原计划/独立批准切换未来引用。"
+      },
+      {
+        "id": "TASK-2026-E",
+        "version": "4",
+        "label": "订单E / 另一未释放任务",
+        "state": "planned",
+        "spec": "SPEC-2026-FIXED-R7",
+        "route": "ROUTE-2026-R11",
+        "reported": "0",
+        "stockFacts": [],
+        "payrollFacts": [],
+        "reason": "不同订单独立身份，不以相同日期合并。"
+      }
+    ],
+    "blockingTaskIds": [],
+    "inputDigest": "bba2903638c26f68829f720dafaf79ec9bd656051a30757cc552f8d14371b955",
+    "contentDigest": "406550319d04688e01f620631398a0154d7c9c023fbddbb7fb1d101409c0596c",
+    "dependencyDigest": "069f0e68e2498a75c969d1a3bff3b50a33ff36a5d4b4223e0120f6c432f4951d",
+    "sourceScenario": "unchanged",
+    "applied": false,
+    "existingSource": true
+  },
+  "approval": {
+    "id": "APPR-2026-EXISTING-AE",
+    "status": "approved",
+    "binding": {
+      "planId": "PLAN-2026-EXISTING-AE",
+      "planVersion": "1",
+      "contentDigest": "406550319d04688e01f620631398a0154d7c9c023fbddbb7fb1d101409c0596c",
+      "inputDigest": "bba2903638c26f68829f720dafaf79ec9bd656051a30757cc552f8d14371b955",
+      "targetTaskVersions": [
+        {
+          "id": "TASK-2026-A",
+          "expectedVersion": "8"
+        },
+        {
+          "id": "TASK-2026-E",
+          "expectedVersion": "4"
+        }
+      ],
+      "dependencyDigest": "069f0e68e2498a75c969d1a3bff3b50a33ff36a5d4b4223e0120f6c432f4951d",
+      "cutoverAt": "2026-11-01T08:00:00+08:00",
+      "oldSpecRevision": {
+        "id": "SPEC-2026-FIXED-R7",
+        "expectedVersion": "4",
+        "product": "PROD-2026-A",
+        "label": "原规格R7",
+        "route": "ROUTE-2026-R11"
+      },
+      "newSpecRevision": {
+        "id": "SPEC-2026-FIXED-R8",
+        "expectedVersion": "2",
+        "product": "PROD-2026-A",
+        "label": "已独立发布规格R8",
+        "route": "ROUTE-2026-R12"
+      },
+      "targetFacts": [
+        {
+          "id": "TASK-2026-A",
+          "version": "8",
+          "label": "订单A / 未释放任务",
+          "state": "planned",
+          "spec": "SPEC-2026-FIXED-R7",
+          "route": "ROUTE-2026-R11",
+          "reported": "0",
+          "stockFacts": [],
+          "payrollFacts": [],
+          "reason": "本例可按原计划/独立批准切换未来引用。"
+        },
+        {
+          "id": "TASK-2026-E",
+          "version": "4",
+          "label": "订单E / 另一未释放任务",
+          "state": "planned",
+          "spec": "SPEC-2026-FIXED-R7",
+          "route": "ROUTE-2026-R11",
+          "reported": "0",
+          "stockFacts": [],
+          "payrollFacts": [],
+          "reason": "不同订单独立身份，不以相同日期合并。"
+        }
+      ],
+      "sourceScenario": "unchanged"
+    }
+  },
+  "archives": [
+    {
+      "id": "INPUT-2026-CHG-AE",
+      "body": "{\"oldSpec\":{\"id\":\"SPEC-2026-FIXED-R7\",\"expectedVersion\":\"4\",\"product\":\"PROD-2026-A\",\"label\":\"原规格R7\",\"route\":\"ROUTE-2026-R11\"},\"newSpec\":{\"id\":\"SPEC-2026-FIXED-R8\",\"expectedVersion\":\"2\",\"product\":\"PROD-2026-A\",\"label\":\"已独立发布规格R8\",\"route\":\"ROUTE-2026-R12\"},\"cutoverAt\":\"2026-11-01T08:00:00+08:00\",\"targets\":[{\"id\":\"TASK-2026-A\",\"version\":\"8\",\"label\":\"订单A / 未释放任务\",\"state\":\"planned\",\"spec\":\"SPEC-2026-FIXED-R7\",\"route\":\"ROUTE-2026-R11\",\"reported\":\"0\",\"stockFacts\":[],\"payrollFacts\":[],\"reason\":\"本例可按原计划/独立批准切换未来引用。\"},{\"id\":\"TASK-2026-E\",\"version\":\"4\",\"label\":\"订单E / 另一未释放任务\",\"state\":\"planned\",\"spec\":\"SPEC-2026-FIXED-R7\",\"route\":\"ROUTE-2026-R11\",\"reported\":\"0\",\"stockFacts\":[],\"payrollFacts\":[],\"reason\":\"不同订单独立身份，不以相同日期合并。\"}],\"complete\":true}",
+      "sha256": "bba2903638c26f68829f720dafaf79ec9bd656051a30757cc552f8d14371b955",
+      "localOnly": true
+    },
+    {
+      "id": "DEP-2026-CHG-AE",
+      "body": "{\"targets\":[{\"id\":\"TASK-2026-A\",\"version\":\"8\",\"label\":\"订单A / 未释放任务\",\"state\":\"planned\",\"spec\":\"SPEC-2026-FIXED-R7\",\"route\":\"ROUTE-2026-R11\",\"reported\":\"0\",\"stockFacts\":[],\"payrollFacts\":[],\"reason\":\"本例可按原计划/独立批准切换未来引用。\"},{\"id\":\"TASK-2026-E\",\"version\":\"4\",\"label\":\"订单E / 另一未释放任务\",\"state\":\"planned\",\"spec\":\"SPEC-2026-FIXED-R7\",\"route\":\"ROUTE-2026-R11\",\"reported\":\"0\",\"stockFacts\":[],\"payrollFacts\":[],\"reason\":\"不同订单独立身份，不以相同日期合并。\"}],\"sourceScenario\":\"unchanged\",\"qualificationSource\":\"same\"}",
+      "sha256": "069f0e68e2498a75c969d1a3bff3b50a33ff36a5d4b4223e0120f6c432f4951d",
+      "localOnly": true
+    },
+    {
+      "id": "BODY-2026-CHG-AE",
+      "body": "{\"oldSpec\":{\"id\":\"SPEC-2026-FIXED-R7\",\"expectedVersion\":\"4\",\"product\":\"PROD-2026-A\",\"label\":\"原规格R7\",\"route\":\"ROUTE-2026-R11\"},\"newSpec\":{\"id\":\"SPEC-2026-FIXED-R8\",\"expectedVersion\":\"2\",\"product\":\"PROD-2026-A\",\"label\":\"已独立发布规格R8\",\"route\":\"ROUTE-2026-R12\"},\"cutoverAt\":\"2026-11-01T08:00:00+08:00\",\"targets\":[{\"id\":\"TASK-2026-A\",\"version\":\"8\",\"label\":\"订单A / 未释放任务\",\"state\":\"planned\",\"spec\":\"SPEC-2026-FIXED-R7\",\"route\":\"ROUTE-2026-R11\",\"reported\":\"0\",\"stockFacts\":[],\"payrollFacts\":[],\"reason\":\"本例可按原计划/独立批准切换未来引用。\"},{\"id\":\"TASK-2026-E\",\"version\":\"4\",\"label\":\"订单E / 另一未释放任务\",\"state\":\"planned\",\"spec\":\"SPEC-2026-FIXED-R7\",\"route\":\"ROUTE-2026-R11\",\"reported\":\"0\",\"stockFacts\":[],\"payrollFacts\":[],\"reason\":\"不同订单独立身份，不以相同日期合并。\"}],\"blockingTaskIds\":[],\"inputSnapshotDigest\":\"bba2903638c26f68829f720dafaf79ec9bd656051a30757cc552f8d14371b955\",\"dependencyDigest\":\"069f0e68e2498a75c969d1a3bff3b50a33ff36a5d4b4223e0120f6c432f4951d\"}",
+      "sha256": "406550319d04688e01f620631398a0154d7c9c023fbddbb7fb1d101409c0596c",
+      "localOnly": true
+    }
+  ]
+}

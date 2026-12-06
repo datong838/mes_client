@@ -1,0 +1,195 @@
+{
+  "permit": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "approval": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedVersion": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "id",
+          "expectedVersion"
+        ]
+      },
+      "binding": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedVersion": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "id",
+          "expectedVersion"
+        ]
+      }
+    },
+    "required": [
+      "approval",
+      "binding"
+    ]
+  },
+  "result": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "resolutionId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "conversionId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "bundleRevisionId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "bundleControlId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "bundleControlVersion": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]*$"
+      },
+      "state": {
+        "const": "published"
+      },
+      "receiptId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "formalRevisions": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "enum": [
+                "spec",
+                "route",
+                "bom",
+                "quality"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revisionNo": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "role",
+            "id",
+            "revisionNo"
+          ]
+        }
+      },
+      "mappingCount": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "memberTransitions": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "enum": [
+                "spec",
+                "route",
+                "bom",
+                "quality"
+              ]
+            },
+            "draftId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "fromVersion": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "toVersion": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          },
+          "required": [
+            "role",
+            "draftId",
+            "fromVersion",
+            "toVersion"
+          ]
+        }
+      },
+      "effectiveAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "convertedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "localDesignContract": {
+        "const": "engineering.bundle.publication-design.local.1"
+      },
+      "nativeModelCompatible": {
+        "const": false
+      },
+      "enterpriseIssued": {
+        "const": false
+      }
+    },
+    "required": [
+      "resolutionId",
+      "conversionId",
+      "bundleRevisionId",
+      "bundleControlId",
+      "bundleControlVersion",
+      "state",
+      "receiptId",
+      "formalRevisions",
+      "mappingCount",
+      "memberTransitions",
+      "effectiveAt",
+      "convertedAt",
+      "localDesignContract",
+      "nativeModelCompatible",
+      "enterpriseIssued"
+    ]
+  }
+}

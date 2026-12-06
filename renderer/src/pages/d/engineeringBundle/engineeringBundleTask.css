@@ -1,0 +1,40 @@
+.emt .engineering-bundle-task { font-size: 14px; }
+.engineering-bundle-task > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.engineering-bundle-task > header h3 { margin: 0; }
+.engineering-bundle-task > header > span { padding: 6px 10px; border: 1px solid #dce2ee; border-radius: 6px; background: #f5f7fb; color:#475569; font-size: 13px; }
+.emt .engineering-bundle-task p { font-size: 14px; line-height: 1.7; }
+.engineering-bundle-task > details { margin: 12px 0; }
+.engineering-bundle-task [role="alert"] { color:#a12824; }
+.engineering-bundle-task textarea { min-height: 86px; }
+@media (max-width: 640px) { .engineering-bundle-task .emt-actions { align-items: stretch; } .engineering-bundle-task .emt-actions > button { min-height: 44px; } }
+
+.emt .engineering-bundle-task button { font-size: 14px; min-height: 44px; }
+.eb-publication-details { margin-top: 18px; padding-top: 16px; border-top: 1px solid #dce2ee; }
+.eb-publication-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.eb-publication-filters button[aria-pressed="true"] { background: #eef0ff; color:#3544a8; border-color: #8793da; }
+.eb-publication-mappings { width: 100%; table-layout: fixed; }
+.eb-publication-mappings caption { text-align: left; font-weight: 600; padding: 8px 0; }
+.eb-publication-mappings th:nth-child(1) { width: 22%; }
+.eb-publication-mappings th:nth-child(2) { width: 30%; }
+.emt .engineering-bundle-task .eb-publication-mappings :is(th,td) { overflow-wrap: anywhere; vertical-align: top; }
+.eb-publication-mappings small { display: block; margin-top: 6px; }
+.eb-publication-mappings details { margin-top: 8px; }
+.eb-publication-details dl { margin: 12px 0; }
+.eb-publication-details dd { margin: 4px 0 12px; overflow-wrap: anywhere; font-size: 13px; }
+.eb-publication-read-time { color:#526078; }
+/* Override the legacy workspace-wide 12px !important only for this task. */
+.specification-workspace .emt .engineering-bundle-task :is(p,button,label,input,textarea,select) { font-size: 14px !important; }
+@media (max-width: 640px) {
+ .emt .engineering-bundle-task .eb-publication-mappings { min-width: 0; }
+ .emt .engineering-bundle-task .eb-publication-mappings :is(th,td) { min-width: 0; white-space: normal; padding: 10px 6px; }
+ .eb-publication-filters button { flex: 1 1 140px; }
+ .emt .csr:has(.engineering-bundle-task), .emt .csr > .cohort-adoption:has(.engineering-bundle-task) { border: 0; padding: 0; box-shadow: none; }
+ .emt .engineering-bundle-task { padding: 12px; }
+ .emt .engineering-bundle-task > header { gap: 10px; }
+}
+
+@media (max-width: 640px) {
+ .emt .engineering-bundle-task .eb-policy-table { min-width: 0; width: 100%; table-layout: fixed; }
+ .emt .engineering-bundle-task .eb-policy-table :is(th,td) { min-width: 0; padding: 10px 8px; white-space: normal; overflow-wrap: anywhere; }
+ .emt .engineering-bundle-task .eb-policy-table :is(th,td):first-child { width: 35%; }
+}

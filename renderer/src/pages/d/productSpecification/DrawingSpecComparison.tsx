@@ -1,0 +1,5 @@
+// @ts-nocheck — 视觉稿域级移植（八十四节）
+import React,{useState} from 'react';
+import './drawingSpecComparison.css';
+const parameters=[{name:'成品长度',drawing:'6,000 毫米',spec:'6,000 毫米',note:'对照数值一致，仍需核对适用图纸版本。'},{name:'长度公差',drawing:'± 2 毫米',spec:'待填写',note:'规格尚未填写，请人工核对图纸后填写。'},{name:'合金牌号',drawing:'6063',spec:'6063',note:'对照牌号一致，需核对完整技术要求。'}];
+export default function DrawingSpecComparison(){const [selected,setSelected]=useState(1);const current=parameters[selected];return <details className="drawing-spec-comparison"><summary>图纸与规格对照 · 长度公差待填写</summary><p>本次案例 · 与当前规格草稿无自动关联，查看不代表批准。</p><div className="dsc-tabs" role="group" aria-label="选择参数">{parameters.map((item,index)=><button type="button" key={item.name} aria-pressed={selected===index} onClick={()=>setSelected(index)}>{item.name}</button>)}</div><div className="dsc-grid"><section><small>图纸 A-01 · 对照版本 A</small><h3>{current.name}</h3><strong>{current.drawing}</strong></section><section><small>产品规格 · 对照草稿</small><h3>{current.name}</h3><strong>{current.spec}</strong></section></div><p className="dsc-note" role="status">{current.note}</p></details>}

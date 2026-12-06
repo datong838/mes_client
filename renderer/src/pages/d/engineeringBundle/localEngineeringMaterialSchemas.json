@@ -1,0 +1,465 @@
+{
+  "profile": "engineering.materials.local.1",
+  "schemas": {
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "dimension": {
+          "type": "string",
+          "enum": [
+            "length",
+            "temperature",
+            "mass",
+            "count",
+            "coating",
+            "dimensionless"
+          ]
+        },
+        "scale": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        }
+      },
+      "required": [
+        "code",
+        "label",
+        "dimension",
+        "scale"
+      ]
+    },
+    "characteristic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "valueKind": {
+          "type": "string",
+          "enum": [
+            "numeric",
+            "text",
+            "boolean",
+            "evidence"
+          ]
+        },
+        "numberDomain": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "signed",
+                "nonnegative"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unitRevisionId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "permittedCriterionModes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "range",
+              "lower_only",
+              "upper_only",
+              "record_only",
+              "exact",
+              "approved_set",
+              "evidence_policy"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "code",
+        "label",
+        "valueKind",
+        "numberDomain",
+        "unitRevisionId",
+        "definition",
+        "permittedCriterionModes"
+      ]
+    },
+    "standard_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "characteristicRevisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "internal",
+            "enterprise",
+            "customer",
+            "national",
+            "industry",
+            "regulation"
+          ]
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100000
+        },
+        "purpose": {
+          "const": "local_engineering_standard_definition"
+        }
+      },
+      "required": [
+        "title",
+        "characteristicRevisionId",
+        "origin",
+        "body",
+        "purpose"
+      ]
+    },
+    "sampling_method": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "valueKind": {
+          "type": "string",
+          "enum": [
+            "numeric",
+            "text",
+            "boolean",
+            "evidence"
+          ]
+        },
+        "characteristicRevisionIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "sopBody": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100000
+        },
+        "windowProtocol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "destructive": {
+          "type": "boolean"
+        },
+        "consumptionRule": {
+          "type": "string",
+          "enum": [
+            "no_physical_consumption",
+            "record_physical_consumption"
+          ]
+        },
+        "alternativeUse": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "code",
+        "label",
+        "valueKind",
+        "characteristicRevisionIds",
+        "sopBody",
+        "windowProtocol",
+        "destructive",
+        "consumptionRule",
+        "alternativeUse"
+      ]
+    },
+    "coverage_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "routeStepKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "inspectionRequirement": {
+                "type": "string",
+                "enum": [
+                  "inspect",
+                  "exempt"
+                ]
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            },
+            "required": [
+              "routeStepKey",
+              "inspectionRequirement",
+              "rationale"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "purpose": {
+          "const": "same_bundle_route_coverage_no_lot_release"
+        }
+      },
+      "required": [
+        "title",
+        "steps",
+        "purpose"
+      ]
+    },
+    "sampling_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "sampleSizeMinimum": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "sampleSizeMaximum": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "sharingMode": {
+          "type": "string",
+          "enum": [
+            "independent",
+            "shared_group"
+          ]
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "title",
+        "sampleSizeMinimum",
+        "sampleSizeMaximum",
+        "sharingMode",
+        "rationale"
+      ]
+    },
+    "criterion_resolver_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "algorithmCode": {
+          "const": "all_applicable_v1"
+        },
+        "conflictRule": {
+          "const": "reject_conflicting_criteria"
+        },
+        "missingRule": {
+          "const": "incomplete"
+        },
+        "purpose": {
+          "const": "plan_definition_not_measurement_execution"
+        }
+      },
+      "required": [
+        "title",
+        "algorithmCode",
+        "conflictRule",
+        "missingRule",
+        "purpose"
+      ]
+    },
+    "exemption_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "routeStepKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 1,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "effect": {
+          "const": "plan_group_only_no_lot_quantity_release"
+        }
+      },
+      "required": [
+        "title",
+        "routeStepKeys",
+        "rationale",
+        "effect"
+      ]
+    },
+    "draft_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "allowSuspendedFixedMethods": {
+          "type": "boolean"
+        },
+        "requiredCoverage": {
+          "const": "every_route_step_exactly_once"
+        },
+        "sourceAuthority": {
+          "const": "same_opaque_spec_route_current"
+        },
+        "purpose": {
+          "const": "local_bundle_quality_draft"
+        }
+      },
+      "required": [
+        "title",
+        "allowSuspendedFixedMethods",
+        "requiredCoverage",
+        "sourceAuthority",
+        "purpose"
+      ]
+    },
+    "evidence_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "acceptedMedia": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "text",
+              "image",
+              "document"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "requiredContent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "purpose": {
+          "const": "plan_evidence_criterion_no_result_fabrication"
+        }
+      },
+      "required": [
+        "title",
+        "acceptedMedia",
+        "requiredContent",
+        "purpose"
+      ]
+    }
+  }
+}

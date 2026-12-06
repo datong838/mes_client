@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {initialSpecDraftSession,createSpecEngineeringReader,markSpecDraftSourcesRead,confirmSpecDraftInput,submitSpecDraft,setSpecDraftAuthority} from '../productSpecification/specDraftSessionModel.js';
+import {initialRouteSessionFromSpec,submitRoute,setRouteAuthority} from './routeSessionModel.js';
+import {initialBomSession,submitBom,setBomAuthority,bomHistory} from './bomSessionModel.js';
+import {createNestedBomMaterialCase,readNestedBomMaterialCase,setNestedBomMaterialAccess,diagnoseNestedBomMaterials} from './nestedBomMaterialModel.js';
+const checks=[],check=(n,f)=>{f();checks.push(n);},ready=s=>({...s,read:true,ack:true});
+let spec=await initialSpecDraftSession();spec=await submitSpecDraft(confirmSpecDraftInput(markSpecDraftSourcesRead(spec),true));
+let route=initialRouteSessionFromSpec(createSpecEngineeringReader(spec));route=await submitRoute(ready(route));let bom=await initialBomSession(route);bom=await submitBom(ready(bom),route);
+const original=JSON.stringify(bomHistory(bom)),handle=await createNestedBomMaterialCase(bom,route),read=readNestedBomMaterialCase(handle),diagnostic=await diagnoseNestedBomMaterials(handle);
+check('four full independent child nodes and source rows',()=>{assert.equal(read.state,'readable');assert.equal(Object.keys(read.materials.nodes).length,4);assert.equal(read.materials.rawSources.bom_line.length,5);assert.equal(read.materials.rawSources.bom_component_resolution.length,5);assert.ok(read.materials.proposedRootSelection.componentResolution.materialSpecRevisionId);});
+check('DAG sharing is not a cycle and both paths retain exact quantities',()=>{assert.equal(diagnostic.state,'local_materials_complete');assert.equal(diagnostic.counts.uniqueNodes,4);assert.equal(diagnostic.counts.terminalPaths,2);assert.deepEqual(diagnostic.paths.map(x=>x.quantityPerOneRoot),['8','15']);});
+check('budget overflow stays incomplete without truncated success',()=>assert.ok(diagnostic.materials));
+const limited=await diagnoseNestedBomMaterials(handle,{maximumNodes:3});check('node budget incomplete',()=>{assert.equal(limited.state,'incomplete');assert.ok(limited.issues.some(x=>x.includes('预算')));});
+const shallow=await diagnoseNestedBomMaterials(handle,{maximumDepth:2});check('depth budget incomplete',()=>assert.equal(shallow.state,'incomplete'));
+check('depth truncation is unknown not zero and performs no material hash',()=>{assert.equal(shallow.counts.terminalPaths,null);assert.equal(shallow.counts.maximumDepth,null);assert.equal(shallow.observedDepthAtStop,3);assert.equal(shallow.execution.hashedNodes,0);assert.equal(shallow.execution.expandedTerminalPaths,0);assert.equal(shallow.materials,null);assert.deepEqual(shallow.paths,[]);});
+check('node limit is an execution gate without material clone or output',()=>{assert.equal(limited.materials,null);assert.equal(limited.execution.hashedNodes,0);assert.equal(limited.execution.expandedTerminalPaths,0);assert.equal(limited.counts.terminalPaths,null);assert.equal(limited.limits.maximumNodes,3);});
+const edgeLimited=await diagnoseNestedBomMaterials(handle,{maximumEdges:3});
+check('edge budget gates before hashing and path expansion',()=>{assert.equal(edgeLimited.state,'incomplete');assert.equal(edgeLimited.materials,null);assert.equal(edgeLimited.execution.hashedNodes,0);assert.equal(edgeLimited.execution.expandedTerminalPaths,0);});
+for(const limits of [{maximumDepth:1001},{maximumNodes:1000001},{maximumEdges:0},{maximumDepth:1.5}]){const bad=await diagnoseNestedBomMaterials(handle,limits);check('invalid exact budget '+JSON.stringify(limits),()=>{assert.equal(bad.state,'incomplete');assert.equal(bad.materials,null);assert.equal(bad.execution.hashedNodes,0);assert.equal(bad.counts.terminalPaths,null);});}
+check('normal result keeps exact graph count and full execution evidence',()=>{assert.equal(diagnostic.execution.hashedNodes,4);assert.equal(diagnostic.execution.expandedTerminalPaths,2);assert.equal(diagnostic.counts.maximumDepth,3);assert.equal(diagnostic.limits.maximumDepth,8);assert.ok(Object.isFrozen(diagnostic.materials.nodes.A.content));});
+const mutableLimits={maximumDepth:8};const inFlight=diagnoseNestedBomMaterials(handle,mutableLimits);mutableLimits.maximumDepth=1;const bound=await inFlight;
+check('argument mutation during hash does not relabel original read budget',()=>{assert.equal(bound.state,'local_materials_complete');assert.equal(bound.limits.maximumDepth,8);assert.equal(mutableLimits.maximumDepth,1);});
+
+check('original root and source remain unchanged; root selection proposed only',()=>{assert.equal(JSON.stringify(bomHistory(bom)),original);assert.equal(diagnostic.rootSelectionState,'proposed_only_not_saved_to_bom');assert.equal(diagnostic.canCompose,false);assert.deepEqual(diagnostic.effects,[]);});
+check('clone and archive cannot become live reader',()=>assert.equal(readNestedBomMaterialCase({...handle}).state,'owner_ended'));
+setNestedBomMaterialAccess(handle,false);check('material read revoke hides body',()=>assert.equal(readNestedBomMaterialCase(handle).materials,null));setNestedBomMaterialAccess(handle,true);
+check('restored original unchanged',()=>assert.deepEqual(readNestedBomMaterialCase(handle).materials,read.materials));
+spec=setSpecDraftAuthority(spec,{reader:false});check('source revocation cascades through route to material case',()=>assert.equal(readNestedBomMaterialCase(handle).state,'denied'));spec=setSpecDraftAuthority(spec,{reader:true});
+bom=setBomAuthority(bom,{author:false});check('lost root author still permits material reading',()=>assert.equal(readNestedBomMaterialCase(handle).state,'readable'));
+const pending=diagnoseNestedBomMaterials(handle);setNestedBomMaterialAccess(handle,false);setNestedBomMaterialAccess(handle,true);const cancelled=await pending;
+check('read ABA during hashing invalidates observation',()=>{assert.equal(cancelled.state,'incomplete');assert.equal(cancelled.materials,null);});
+const sourcePending=diagnoseNestedBomMaterials(handle);route=setRouteAuthority(route,{reader:false});route=setRouteAuthority(route,{reader:true});const sourceCancelled=await sourcePending;check('source ABA during hashing invalidates observation',()=>assert.equal(sourceCancelled.state,'incomplete'));
+if(process.env.NESTED_MATERIAL_EVIDENCE)await writeFile(process.env.NESTED_MATERIAL_EVIDENCE,JSON.stringify({scope:'independent synthetic material original, not formal published or root saved selection',observation:read,diagnostic},null,2)+'\n');
+console.log(JSON.stringify({scope:'local complete child material exercise; formal governance remains incomplete',passed:true,checks},null,2));

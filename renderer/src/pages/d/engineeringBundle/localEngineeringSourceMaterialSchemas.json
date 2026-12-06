@@ -1,0 +1,675 @@
+{
+  "profile": "engineering.source-observations.local.1",
+  "boundary": "new actual controlled LOCAL assertions about exact native source occurrences; do not rewrite native IDs or claim their original versions were issued by this owner",
+  "schemas": {
+    "native_unit_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nativeUnitId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "dimension": {
+          "type": "string",
+          "enum": [
+            "length",
+            "temperature",
+            "temperature_delta",
+            "mass",
+            "count",
+            "dimensionless"
+          ]
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "nativeUnitId",
+        "code",
+        "label",
+        "dimension",
+        "precision",
+        "meaning"
+      ]
+    },
+    "native_parameter_definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nativeDefinitionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "nativeRevisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scopeKind": {
+          "type": "string",
+          "enum": [
+            "spec",
+            "route"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "valueKind": {
+          "type": "string",
+          "enum": [
+            "numeric",
+            "text",
+            "boolean"
+          ]
+        },
+        "numberDomain": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "signed",
+                "nonnegative"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nativeUnitId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allowedTextValues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "textMaximumCodepoints": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "nativeDefinitionId",
+        "nativeRevisionId",
+        "scopeKind",
+        "code",
+        "label",
+        "valueKind",
+        "numberDomain",
+        "nativeUnitId",
+        "minimum",
+        "maximum",
+        "allowedTextValues",
+        "textMaximumCodepoints",
+        "meaning"
+      ]
+    },
+    "native_operation_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nativeOperationType": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "expectedVersion": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          },
+          "required": [
+            "id",
+            "expectedVersion"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "processPurpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "allowSubcontract": {
+          "type": "boolean"
+        },
+        "minimumStandardMinutes": {
+          "type": "string",
+          "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+        },
+        "maximumYieldRatio": {
+          "type": "string",
+          "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "nativeOperationType",
+        "code",
+        "label",
+        "processPurpose",
+        "allowSubcontract",
+        "minimumStandardMinutes",
+        "maximumYieldRatio",
+        "meaning"
+      ]
+    },
+    "native_parameter_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nativeRevisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "nativeOperationType": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "expectedVersion": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          },
+          "required": [
+            "id",
+            "expectedVersion"
+          ]
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "definitionRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "required": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "definitionRevisionId",
+              "required"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "unknownDefinitions": {
+          "const": "reject"
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "nativeRevisionId",
+        "nativeOperationType",
+        "members",
+        "unknownDefinitions",
+        "meaning"
+      ]
+    },
+    "native_drawing_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nativeRevisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "mediaType": {
+          "const": "application/json"
+        },
+        "bodyText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100000
+        },
+        "quarantinePurpose": {
+          "const": "local_json_bytes_only_no_enterprise_upload"
+        },
+        "sourceMeaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "nativeRevisionId",
+        "title",
+        "mediaType",
+        "bodyText",
+        "quarantinePurpose",
+        "sourceMeaning"
+      ]
+    },
+    "native_draft_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nativeRevisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "domain": {
+          "type": "string",
+          "enum": [
+            "spec",
+            "route",
+            "bom"
+          ]
+        },
+        "maximumLines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "maximumKeyCodepoints": {
+          "const": 128
+        },
+        "requireFullReplacement": {
+          "const": true
+        },
+        "preservePreviousRevision": {
+          "const": true
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "nativeRevisionId",
+        "domain",
+        "maximumLines",
+        "maximumKeyCodepoints",
+        "requireFullReplacement",
+        "preservePreviousRevision",
+        "meaning"
+      ]
+    },
+    "native_spec_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nativeRevisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "nativeSpec": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "expectedVersion": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          },
+          "required": [
+            "id",
+            "expectedVersion"
+          ]
+        },
+        "requiredBuiltinFields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "alloyGrade",
+              "temper",
+              "surfaceCode",
+              "colorCode",
+              "lengthMm",
+              "lengthToleranceMm",
+              "linearMassKgM",
+              "pieceMassKg",
+              "coatingUm",
+              "hardnessRequirement",
+              "piecesPerPack"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "requiredDefinitionRevisionIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 0,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "optionalDefinitionRevisionIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 0,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "requireDrawing": {
+          "type": "boolean"
+        },
+        "customerRequirement": {
+          "type": "string",
+          "enum": [
+            "not_required",
+            "required"
+          ]
+        },
+        "alloyGrades": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "minItems": 0,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "tempers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "minItems": 0,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "surfaceCodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "minItems": 0,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "colorCodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "minItems": 0,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "nativeRevisionId",
+        "nativeSpec",
+        "requiredBuiltinFields",
+        "requiredDefinitionRevisionIds",
+        "optionalDefinitionRevisionIds",
+        "requireDrawing",
+        "customerRequirement",
+        "alloyGrades",
+        "tempers",
+        "surfaceCodes",
+        "colorCodes",
+        "meaning"
+      ]
+    },
+    "native_material_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nativeItem": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "expectedVersion": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          },
+          "required": [
+            "id",
+            "expectedVersion"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nativeUom": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "expectedVersion": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          },
+          "required": [
+            "id",
+            "expectedVersion"
+          ]
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "terminal_input",
+            "component"
+          ]
+        },
+        "materialMeaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "nativeItem",
+        "label",
+        "nativeUom",
+        "classification",
+        "materialMeaning"
+      ]
+    },
+    "native_bom_quantity_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nativeRevisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "maximumQuantityPrecision": {
+          "const": 6
+        },
+        "positiveBasisRequired": {
+          "const": true
+        },
+        "scrapRatioMinimum": {
+          "const": "0"
+        },
+        "scrapRatioMaximum": {
+          "const": "1"
+        },
+        "fixedAndFormulaRemainDistinct": {
+          "const": true
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "nativeRevisionId",
+        "maximumQuantityPrecision",
+        "positiveBasisRequired",
+        "scrapRatioMinimum",
+        "scrapRatioMaximum",
+        "fixedAndFormulaRemainDistinct",
+        "meaning"
+      ]
+    },
+    "native_terminal_input_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nativeRevisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "nativeItemIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "effect": {
+          "const": "terminal_material_no_child_bom_expansion"
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "nativeRevisionId",
+        "nativeItemIds",
+        "effect",
+        "meaning"
+      ]
+    }
+  }
+}

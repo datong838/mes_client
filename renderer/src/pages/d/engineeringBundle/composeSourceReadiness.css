@@ -1,0 +1,24 @@
+.csr{min-width:0;max-width:100%;box-sizing:border-box}.csr .emt-table-scroll{overflow-x:auto;max-width:100%;min-width:0}.csr table{min-width:560px;table-layout:fixed}.csr th,.csr td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}.csr li{line-height:1.8;margin:8px 0;overflow-wrap:anywhere}.csr button:disabled{opacity:.65}.csr .emt-actions{flex-wrap:wrap}
+.csr table{width:100%;border-collapse:collapse;font-size:13px}.csr th,.csr td{padding:12px;border:1px solid #e0e6f1;text-align:left}.csr th{background:#f4f7fc}.csr .emt-table-scroll{border:1px solid #dfe7f4;border-radius:6px}.csr summary{cursor:pointer;color:#3156ad}.csr details{margin:18px 0}
+.quality-method-draft [role=tab][aria-selected=true]{background:#eef2ff;color:#27489c;border-color:#27489c;font-weight:600}
+
+.csr .csr-reference-table th:nth-child(1){width:14%}.csr .csr-reference-table th:nth-child(2){width:12%}.csr .csr-reference-table th:nth-child(3){width:14%}.csr .csr-reference-table th:nth-child(4){width:60%}
+
+.csr .csr-reference-table th{white-space:normal;overflow-wrap:anywhere}
+
+.cohort-adoption .emt-form{align-items:start}.cohort-adoption .emt-field{align-content:start;grid-auto-rows:max-content;gap:7px}.cohort-adoption input{height:44px;min-height:44px}.cohort-adoption textarea{height:90px;min-height:90px}
+.csr .csr-issue-detail{margin:10px 0 0}.csr .csr-issue-detail ul{padding-left:20px;margin:8px 0}.csr .csr-issue-detail li{line-height:1.5;margin:6px 0}
+@media (max-width: 640px){
+ .csr .csr-member-table,.csr .csr-reference-table{min-width:0;table-layout:auto}
+ .csr .csr-member-table thead,.csr .csr-reference-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .csr .csr-member-table tbody,.csr .csr-reference-table tbody,.csr .csr-member-table tr,.csr .csr-reference-table tr{display:block}
+ .csr .csr-member-table tr,.csr .csr-reference-table tr{border-bottom:1px solid #dfe7f4;padding:8px 12px}
+ .csr .csr-member-table tr:last-child,.csr .csr-reference-table tr:last-child{border-bottom:0}
+ .csr .csr-member-table td,.csr .csr-reference-table td{display:grid;grid-template-columns:minmax(5.5rem,30%) minmax(0,1fr);gap:8px;padding:7px 0;border:0}
+ .csr .csr-member-table td::before,.csr .csr-reference-table td::before{content:attr(data-label);color:#53647e;font-weight:600}
+ .csr .csr-reference-table td:last-child{display:block}
+ .csr .csr-reference-table td:last-child::before{display:block;margin-bottom:5px}
+}
+@media (max-width: 640px){
+ .csr .csr-member-table tbody tr,.csr .csr-reference-table tbody tr{height:auto}
+}

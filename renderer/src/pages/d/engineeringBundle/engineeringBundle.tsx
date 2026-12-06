@@ -1,5 +1,6 @@
+// @ts-nocheck — 视觉稿移植
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { statusLabel } from '../../../lib/statusLabel.js';
+import { statusLabel } from '../../../lib/statusLabel';
 
 /**
  * D.page.engineeringBundle (module TNET, domain page)

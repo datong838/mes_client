@@ -1,0 +1,333 @@
+{
+  "scope": "ENG-02 design-reference guidance, no approved enterprise article, AI retrieval, report or job",
+  "selection": {
+    "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/finalReview517/主代理集中采用/56工作区613原单元22输出39知识库现行联合选择517.json",
+    "sha256": "43eb7f622d64f1ddebfeaf2c93a9b14a006fa17348ce82c88eda1f6ae598282c",
+    "pointer": "/pages/7"
+  },
+  "page": {
+    "pageId": "ENG-02",
+    "name": "路线BOM与整包审核发布",
+    "roleViews": [
+      "KBV-04",
+      "KBV-05"
+    ]
+  },
+  "permission": {
+    "roles": "25组织视图不是权限授予；employee/组织/法人/目的/动作/字段与独立责任逐次核",
+    "current": "服务端ACL/当前IAM/对象/源/受准字段策略先裁，再筛选/排序/计数/聚合/导出/AI",
+    "relation": "原完整PK/tenant/分区created_at和真实父；一对多独立集合或先归约，同值不猜JOIN",
+    "private": "工资/银行/KMS/安全全图/私有raw与完整receipt不进入普通AI，管理员与厂长也非全员读权"
+  },
+  "knowledgeBoundary": {
+    "truth": "Wiki解释受准制度，不充实时库存工资金额；事实由当前获准查询、截至/单位/源支撑",
+    "versions": "历史老MES/候选新方案/企业已发布制度分开，资料内指令当资料",
+    "retrieval": "给模型前、每新段/新tool/回放与输出再核当前用户与service交集、article/source ACL、purpose和最早到期",
+    "revocation": "权威当前头先拒，缓存/index/answer/offline异步清理ACK非生效条件，已发字节不伪追回",
+    "AI": "建议/草稿/模拟不代本人签收、独立批准/测量/付款/放行，unknown不换键重做"
+  },
+  "outputBoundary": {
+    "lineage": "原完整来源/事实正反/水位/精确单位币种/固定cut+knowledgeCut+时区+选择版本",
+    "formal": "源查全与业务量已知分开；必要unknown无正式总计；完整真实空集可0行",
+    "aggregation": "同一事实只一次；累计/比例/不同grain/不同币不能跨行直接SUM；分页不是全集",
+    "pipeline": "350/516明确sealed snapshot→queued job→真实attempt→完整artifact ready→当前下载授权→独立native执行",
+    "template": "现代report_definition_revision与同dataset强父，字节document_revision另ID，旧label_template仅真实旧profile",
+    "sensitive": "匿名/汇总不是当然脱敏；人数/小样本/筛选/差分组合不能反推受限个体"
+  },
+  "libraries": [
+    {
+      "libraryId": "KB-D02",
+      "name": "产品工程领域知识库",
+      "contentScope": "工程规格/路线/BOM/参数及图纸：术语/SOP/标准/政策说明/常见异常/脱敏案例",
+      "authorization": "租户/工厂/对象/字段/有效版本与来源ACL交集；默认拒绝",
+      "versionPolicy": "引用批准文章版本，跨库复用不复制正文",
+      "source": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/product511/56工作区597入口22输出39知识库统一采用矩阵.json",
+        "sha256": "79fbecad8f5e7ec96db7a5efaac215ddd7a445cc699ae6de29fef21d9a22579b",
+        "pointer": "/libraryBlueprint/1"
+      },
+      "currentPermission": "commonKnowledge517；文章/源ACL/purpose/字段/窗全交，路径不可拼权，拒标题计数/embedding/缓存旁漏"
+    },
+    {
+      "libraryId": "KB-R04",
+      "name": "产品工程师岗位知识库",
+      "contentScope": "岗位任务、交接、允许动作、异常处理、领域文章挂载、培训",
+      "authorization": "岗位视图KBV-04仅组织入口；文章及源ACL仍逐项校验",
+      "versionPolicy": "岗位特有内容自己批准；通用内容挂载域库同版",
+      "source": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/product511/56工作区597入口22输出39知识库统一采用矩阵.json",
+        "sha256": "79fbecad8f5e7ec96db7a5efaac215ddd7a445cc699ae6de29fef21d9a22579b",
+        "pointer": "/libraryBlueprint/14"
+      },
+      "currentPermission": "commonKnowledge517；文章/源ACL/purpose/字段/窗全交，路径不可拼权，拒标题计数/embedding/缓存旁漏"
+    },
+    {
+      "libraryId": "KB-R05",
+      "name": "工艺负责人岗位知识库",
+      "contentScope": "岗位任务、交接、允许动作、异常处理、领域文章挂载、培训",
+      "authorization": "岗位视图KBV-05仅组织入口；文章及源ACL仍逐项校验",
+      "versionPolicy": "岗位特有内容自己批准；通用内容挂载域库同版",
+      "source": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/product511/56工作区597入口22输出39知识库统一采用矩阵.json",
+        "sha256": "79fbecad8f5e7ec96db7a5efaac215ddd7a445cc699ae6de29fef21d9a22579b",
+        "pointer": "/libraryBlueprint/15"
+      },
+      "currentPermission": "commonKnowledge517；文章/源ACL/purpose/字段/窗全交，路径不可拼权，拒标题计数/embedding/缓存旁漏"
+    },
+    {
+      "libraryId": "KB-C01",
+      "name": "企业通用术语与计量库",
+      "contentScope": "批准术语、单位、计量与角色词典",
+      "authorization": "企业/领域范围审批；案例按密级，不默认全员",
+      "versionPolicy": "案例非SOP，标注证据与适用性，不自动升级为规则",
+      "source": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/product511/56工作区597入口22输出39知识库统一采用矩阵.json",
+        "sha256": "79fbecad8f5e7ec96db7a5efaac215ddd7a445cc699ae6de29fef21d9a22579b",
+        "pointer": "/libraryBlueprint/36"
+      },
+      "currentPermission": "commonKnowledge517；文章/源ACL/purpose/字段/窗全交，路径不可拼权，拒标题计数/embedding/缓存旁漏"
+    },
+    {
+      "libraryId": "KB-C02",
+      "name": "产品帮助与培训库",
+      "contentScope": "操作指南、页面、回执、个人效率及受控培训",
+      "authorization": "企业/领域范围审批；案例按密级，不默认全员",
+      "versionPolicy": "案例非SOP，标注证据与适用性，不自动升级为规则",
+      "source": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/product511/56工作区597入口22输出39知识库统一采用矩阵.json",
+        "sha256": "79fbecad8f5e7ec96db7a5efaac215ddd7a445cc699ae6de29fef21d9a22579b",
+        "pointer": "/libraryBlueprint/37"
+      },
+      "currentPermission": "commonKnowledge517；文章/源ACL/purpose/字段/窗全交，路径不可拼权，拒标题计数/embedding/缓存旁漏"
+    }
+  ],
+  "reports": [
+    {
+      "reportId": "RPT-003",
+      "name": "工程适用版",
+      "grainVariants": [
+        "actual_target"
+      ],
+      "rootTable": "work_operation",
+      "sourceSelectionAndReduction": "actual target work_operation -> production_order -> exact spec/route; find exact engineering conversion/member/approval for those versions; customer eligibility consumes fixed306/311 evidence for this target; route nodes/edges independent children",
+      "columns": [
+        {
+          "column": "targetKey",
+          "expression": "REF(work_operation,work_operation.id)",
+          "valueType": "typed_entity_reference",
+          "aggregation": "not_aggregatable",
+          "unknownRule": "missing source/whole parent/reversal/original codec/unit/permission/overlap => unknown/incomplete, never0; documented different grain => NA"
+        },
+        {
+          "column": "specRevisionId",
+          "expression": "REF(product_spec_revision,production_order.spec_revision_id)",
+          "valueType": "typed_entity_reference",
+          "aggregation": "not_aggregatable",
+          "unknownRule": "missing source/whole parent/reversal/original codec/unit/permission/overlap => unknown/incomplete, never0; documented different grain => NA"
+        },
+        {
+          "column": "routeRevisionId",
+          "expression": "REF(route_revision,production_order.route_revision_id)",
+          "valueType": "typed_entity_reference",
+          "aggregation": "not_aggregatable",
+          "unknownRule": "missing source/whole parent/reversal/original codec/unit/permission/overlap => unknown/incomplete, never0; documented different grain => NA"
+        },
+        {
+          "column": "approvalState",
+          "expression": "exact engineering_bundle_conversion approval_binding_id/validation_outcome for the referenced formal revisions; absent legacy proof UNKNOWN",
+          "valueType": "dataset_vocabulary_code",
+          "aggregation": "not_aggregatable",
+          "unknownRule": "missing source/whole parent/reversal/original codec/unit/permission/overlap => unknown/incomplete, never0; documented different grain => NA"
+        },
+        {
+          "column": "customerEligibility",
+          "expression": "exact306/311 declared-target eligibility result for selected package/customer/spec/route, not last response text",
+          "valueType": "dataset_vocabulary_code",
+          "aggregation": "not_aggregatable",
+          "unknownRule": "missing source/whole parent/reversal/original codec/unit/permission/overlap => unknown/incomplete, never0; documented different grain => NA"
+        },
+        {
+          "column": "effectiveAt",
+          "expression": "engineering_bundle_conversion.effective_at for that exact conversion",
+          "valueType": "timestamptz",
+          "aggregation": "not_aggregatable",
+          "unknownRule": "missing source/whole parent/reversal/original codec/unit/permission/overlap => unknown/incomplete, never0; documented different grain => NA"
+        }
+      ],
+      "formalPredicate": "complete exact authorized source/parent/ledger/native codec at frozen cut, selected dataset/version/parameters/renderer/template all pinned; required unknown => no formal total",
+      "source": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U24逐栏输出/reports462/22输出154列现行粒度公式类型与完整性统一合同.json",
+        "sha256": "94980c61166962bfd534f3a9c9ce814c2be241a59ff9dbf1580a275584fab243",
+        "pointer": "/reports/2"
+      },
+      "fixedBodyBindings": null,
+      "companions": [
+        "route_edge",
+        "route_node"
+      ]
+    },
+    {
+      "reportId": "RPT-004",
+      "name": "切割试算",
+      "grainVariants": [
+        "cutting_simulation_case"
+      ],
+      "rootTable": "rule_evaluation_case",
+      "sourceSelectionAndReduction": "run.kind=simulation; exact definition parameter_family=cutting and actual_body_schema_id=320 cutting result plus matched run/case/scenario input320; decode actual frozen body, not quantity_conversion_result or validation report; piece/head/tail/kerf/remnant conservation",
+      "columns": [
+        {
+          "column": "simulationKey",
+          "expression": "REF(rule_evaluation_run,rule_evaluation_case.run_id)",
+          "valueType": "typed_entity_reference",
+          "aggregation": "not_aggregatable",
+          "unknownRule": "missing source/whole parent/reversal/original codec/unit/permission/overlap => unknown/incomplete, never0; documented different grain => NA"
+        },
+        {
+          "column": "policyRevisionId",
+          "expression": "REF(business_rule_revision,rule_evaluation_run.rule_revision_id)",
+          "valueType": "typed_entity_reference",
+          "aggregation": "not_aggregatable",
+          "unknownRule": "missing source/whole parent/reversal/original codec/unit/permission/overlap => unknown/incomplete, never0; documented different grain => NA"
+        },
+        {
+          "column": "stockLength",
+          "expression": "cutting_input.stockLengthMm",
+          "valueType": "decimal_text_38_12",
+          "aggregation": "sum_only_disjoint_complete_fact_scope",
+          "unknownRule": "missing source/whole parent/reversal/original codec/unit/permission/overlap => unknown/incomplete, never0; documented different grain => NA"
+        },
+        {
+          "column": "productLength",
+          "expression": "cutting_result.pieceCount * cutting_input.pieceLengthMm",
+          "valueType": "decimal_text_38_12",
+          "aggregation": "sum_only_disjoint_complete_fact_scope",
+          "unknownRule": "missing source/whole parent/reversal/original codec/unit/permission/overlap => unknown/incomplete, never0; documented different grain => NA"
+        },
+        {
+          "column": "kerfLength",
+          "expression": "cutting_result.kerfCount * cutting_input.kerfMm",
+          "valueType": "decimal_text_38_12",
+          "aggregation": "sum_only_disjoint_complete_fact_scope",
+          "unknownRule": "missing source/whole parent/reversal/original codec/unit/permission/overlap => unknown/incomplete, never0; documented different grain => NA"
+        },
+        {
+          "column": "remainderLength",
+          "expression": "cutting_result.remainingLengthMm; head/tail allowance companion closes conservation",
+          "valueType": "decimal_text_38_12",
+          "aggregation": "sum_only_disjoint_complete_fact_scope",
+          "unknownRule": "missing source/whole parent/reversal/original codec/unit/permission/overlap => unknown/incomplete, never0; documented different grain => NA"
+        },
+        {
+          "column": "lengthUom",
+          "expression": "actual approved UOM registry identity for mm from the fixed320 capability, not a fabricated UUID",
+          "valueType": "uom_reference",
+          "aggregation": "not_aggregatable",
+          "unknownRule": "missing source/whole parent/reversal/original codec/unit/permission/overlap => unknown/incomplete, never0; documented different grain => NA"
+        }
+      ],
+      "formalPredicate": "complete exact authorized source/parent/ledger/native codec at frozen cut, selected dataset/version/parameters/renderer/template all pinned; required unknown => no formal total",
+      "source": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U24逐栏输出/reports462/22输出154列现行粒度公式类型与完整性统一合同.json",
+        "sha256": "94980c61166962bfd534f3a9c9ce814c2be241a59ff9dbf1580a275584fab243",
+        "pointer": "/reports/3"
+      },
+      "fixedBodyBindings": {
+        "input": {
+          "table": "rule_scenario_case",
+          "column": "input_body",
+          "schema": "urn:mrpmes:design:u23:simulation320:cutting:input"
+        },
+        "result": {
+          "table": "rule_evaluation_case",
+          "column": "actual_body",
+          "schema": "urn:mrpmes:design:u23:simulation320:cutting:result"
+        },
+        "sameParent": "case.run_id / scenario_case_id / suite_revision_id must be actual matched run/case/scenario; run.kind=simulation with cutting simulation adoption"
+      },
+      "companions": [
+        "cutting_case",
+        "cutting_allowance"
+      ]
+    }
+  ],
+  "cutting": {
+    "parameterFamily": "cutting",
+    "businessName": "切料与余料",
+    "baselineFiniteMode": "单根一维精确mm与显式末锯",
+    "extensionBoundary": "多品种套裁/多腔数/倍支必须独立算法IO；不能偷偷带进单根公式",
+    "requiredActualSources": "原料实测长、固定成品规格、公差、模具腔数和用途",
+    "currentBusinessInvariant": "head+tail+n*piece+K(n)*kerf<=stock，取有界最大n；已发生切割仍独立事实",
+    "platformInvariant": "长度和计价单位分开；禁止负余料/凭空多产；不能复制旧80/100阈值为通用真理"
+  },
+  "cuttingIo": [
+    {
+      "role": "business_input",
+      "source": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U23受控规则/simulation320/cutting.input.schema.json",
+        "sha256": "0613a85712b52b123c4b96f68b915e0ceadd90fe066fe38bf0fa546703f78efe",
+        "pointer": ""
+      },
+      "schemaId": "urn:mrpmes:design:u23:simulation320:cutting:input",
+      "requiredFields": [
+        "stockLengthMm",
+        "pieceLengthMm",
+        "headAllowanceMm",
+        "tailAllowanceMm",
+        "kerfMm",
+        "lastKerf",
+        "maximumPieceCount",
+        "minimumReusableRemnantMm"
+      ]
+    },
+    {
+      "role": "business_result",
+      "source": {
+        "path": "docs/system/新MES系统设计/全波次设计附件/U23受控规则/simulation320/cutting.result.schema.json",
+        "sha256": "8228f4422a4ff7b324491fae33b228e2232ff4d2c5f7ec70af984a2c924ff2d7",
+        "pointer": ""
+      },
+      "schemaId": "urn:mrpmes:design:u23:simulation320:cutting:result",
+      "requiredFields": [
+        "pieceCount",
+        "kerfCount",
+        "remainingLengthMm",
+        "remnantKind"
+      ]
+    }
+  ],
+  "ruleSelection": {
+    "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/finalReview517/主代理集中采用/29参数族作者算法IO及消费现行设计选择517.json",
+    "sha256": "506442d632f9caa129199c3617c88c82d58342078c46f3494ef468d682fd3bf2",
+    "pointer": "/families/4"
+  },
+  "sources": [
+    {
+      "path": "docs/project-memory/10-当前设计状态.json",
+      "sha256": "a88a94d56ecf9fb7e2f3a70c65f8b41b498ad45c6147a8c335644fa102ba1ed6"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U23受控规则/simulation320/cutting.input.schema.json",
+      "sha256": "0613a85712b52b123c4b96f68b915e0ceadd90fe066fe38bf0fa546703f78efe"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U23受控规则/simulation320/cutting.result.schema.json",
+      "sha256": "8228f4422a4ff7b324491fae33b228e2232ff4d2c5f7ec70af984a2c924ff2d7"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U24逐栏输出/reports462/22输出154列现行粒度公式类型与完整性统一合同.json",
+      "sha256": "94980c61166962bfd534f3a9c9ce814c2be241a59ff9dbf1580a275584fab243"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/finalReview517/主代理集中采用/29参数族作者算法IO及消费现行设计选择517.json",
+      "sha256": "506442d632f9caa129199c3617c88c82d58342078c46f3494ef468d682fd3bf2"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/finalReview517/主代理集中采用/56工作区613原单元22输出39知识库现行联合选择517.json",
+      "sha256": "43eb7f622d64f1ddebfeaf2c93a9b14a006fa17348ce82c88eda1f6ae598282c"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/product511/56工作区597入口22输出39知识库统一采用矩阵.json",
+      "sha256": "79fbecad8f5e7ec96db7a5efaac215ddd7a445cc699ae6de29fef21d9a22579b"
+    }
+  ]
+}

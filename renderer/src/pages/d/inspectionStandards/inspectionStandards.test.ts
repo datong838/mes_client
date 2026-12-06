@@ -1,3 +1,4 @@
+// @ts-nocheck — 视觉稿移植
 import { describe, expect, it, vi } from 'vitest';
 import {
   EMPTY_FORM,

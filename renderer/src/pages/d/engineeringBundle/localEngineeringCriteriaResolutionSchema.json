@@ -1,0 +1,824 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "resolutions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "groupKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "characteristicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "characteristicRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "valueKind": {
+            "enum": [
+              "numeric",
+              "text",
+              "boolean",
+              "evidence"
+            ]
+          },
+          "resolverPolicyRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "algorithmCode": {
+            "const": "all_applicable_v1"
+          },
+          "sourceLineKeys": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "clientLineKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "characteristic": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "expectedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "expectedVersion"
+                  ]
+                },
+                "characteristicRevisionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "valueKind": {
+                  "enum": [
+                    "numeric",
+                    "text",
+                    "boolean",
+                    "evidence"
+                  ]
+                },
+                "criterionMode": {
+                  "enum": [
+                    "range",
+                    "lower_only",
+                    "upper_only",
+                    "record_only",
+                    "exact",
+                    "approved_set",
+                    "evidence_policy"
+                  ]
+                },
+                "numberDomain": {
+                  "enum": [
+                    "signed",
+                    "nonnegative"
+                  ]
+                },
+                "uom": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "expectedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "expectedVersion"
+                  ]
+                },
+                "lowerLimit": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                },
+                "upperLimit": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                },
+                "expectedText": {
+                  "type": "string"
+                },
+                "expectedBoolean": {
+                  "type": "boolean"
+                },
+                "acceptedTextValues": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "evidencePolicyRevisionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sampleSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "standardOrigin": {
+                  "enum": [
+                    "national",
+                    "internal",
+                    "customer",
+                    "industry",
+                    "enterprise",
+                    "regulation"
+                  ]
+                },
+                "evidenceRevisionIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "samplingMethods": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "selectionPolicyCode": {
+                      "enum": [
+                        "default_only",
+                        "listed_alternative"
+                      ]
+                    },
+                    "methods": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 64,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "methodRevisionId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "isDefault": {
+                            "type": "boolean"
+                          },
+                          "sortNo": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 2147483647
+                          }
+                        },
+                        "required": [
+                          "methodRevisionId",
+                          "isDefault",
+                          "sortNo"
+                        ]
+                      },
+                      "contains": {
+                        "type": "object",
+                        "properties": {
+                          "isDefault": {
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "isDefault"
+                        ]
+                      },
+                      "minContains": 1,
+                      "maxContains": 1
+                    }
+                  },
+                  "required": [
+                    "selectionPolicyCode",
+                    "methods"
+                  ]
+                }
+              },
+              "required": [
+                "clientLineKey",
+                "characteristic",
+                "characteristicRevisionId",
+                "valueKind",
+                "criterionMode",
+                "sampleSize",
+                "required",
+                "standardOrigin",
+                "evidenceRevisionIds",
+                "samplingMethods"
+              ],
+              "oneOf": [
+                {
+                  "properties": {
+                    "valueKind": {
+                      "const": "numeric"
+                    }
+                  },
+                  "required": [
+                    "numberDomain",
+                    "uom"
+                  ],
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "criterionMode": {
+                          "const": "range"
+                        }
+                      },
+                      "required": [
+                        "lowerLimit",
+                        "upperLimit"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "criterionMode": {
+                          "const": "lower_only"
+                        }
+                      },
+                      "required": [
+                        "lowerLimit"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "upperLimit"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "properties": {
+                        "criterionMode": {
+                          "const": "upper_only"
+                        }
+                      },
+                      "required": [
+                        "upperLimit"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "lowerLimit"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "properties": {
+                        "criterionMode": {
+                          "const": "record_only"
+                        }
+                      },
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "lowerLimit"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "upperLimit"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "expectedText"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "expectedBoolean"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "acceptedTextValues"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "evidencePolicyRevisionId"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "properties": {
+                    "valueKind": {
+                      "const": "text"
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "criterionMode": {
+                          "const": "exact"
+                        }
+                      },
+                      "required": [
+                        "expectedText"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "acceptedTextValues"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "properties": {
+                        "criterionMode": {
+                          "const": "approved_set"
+                        }
+                      },
+                      "required": [
+                        "acceptedTextValues"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "expectedText"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "properties": {
+                        "criterionMode": {
+                          "const": "record_only"
+                        }
+                      },
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "expectedText"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "acceptedTextValues"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "numberDomain"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "uom"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "lowerLimit"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "upperLimit"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "expectedBoolean"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "evidencePolicyRevisionId"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "properties": {
+                    "valueKind": {
+                      "const": "boolean"
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "criterionMode": {
+                          "const": "exact"
+                        }
+                      },
+                      "required": [
+                        "expectedBoolean"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "criterionMode": {
+                          "const": "record_only"
+                        }
+                      },
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "expectedBoolean"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "numberDomain"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "uom"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "lowerLimit"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "upperLimit"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "expectedText"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "acceptedTextValues"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "evidencePolicyRevisionId"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "properties": {
+                    "valueKind": {
+                      "const": "evidence"
+                    },
+                    "criterionMode": {
+                      "const": "evidence_policy"
+                    }
+                  },
+                  "required": [
+                    "evidencePolicyRevisionId"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "numberDomain"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "uom"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "lowerLimit"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "upperLimit"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "expectedText"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "expectedBoolean"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "acceptedTextValues"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "resolved": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "lowerLimit": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "upperLimit": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^-?(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "acceptedTextValues": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expectedBoolean": {
+                "oneOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "evidencePolicyRevisionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "lowerLimit",
+              "upperLimit",
+              "acceptedTextValues",
+              "expectedBoolean",
+              "evidencePolicyRevisionIds"
+            ]
+          },
+          "applicability": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "state": {
+                "enum": [
+                  "established",
+                  "unresolved"
+                ]
+              },
+              "basis": {
+                "type": "string"
+              },
+              "methodRevisionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "defaultMethodRevisionId": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "basis",
+              "methodRevisionIds",
+              "defaultMethodRevisionId"
+            ]
+          },
+          "recordOnly": {
+            "type": "boolean"
+          },
+          "collectionRequired": {
+            "type": "boolean"
+          },
+          "minimumSampleSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "collectionMode": {
+            "const": "per_source_tasks"
+          },
+          "samplingTasks": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "sourceLineKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "sampleSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "samplingMethods": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "selectionPolicyCode": {
+                      "enum": [
+                        "default_only",
+                        "listed_alternative"
+                      ]
+                    },
+                    "methods": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 64,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "methodRevisionId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "isDefault": {
+                            "type": "boolean"
+                          },
+                          "sortNo": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 2147483647
+                          }
+                        },
+                        "required": [
+                          "methodRevisionId",
+                          "isDefault",
+                          "sortNo"
+                        ]
+                      },
+                      "contains": {
+                        "type": "object",
+                        "properties": {
+                          "isDefault": {
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "isDefault"
+                        ]
+                      },
+                      "minContains": 1,
+                      "maxContains": 1
+                    }
+                  },
+                  "required": [
+                    "selectionPolicyCode",
+                    "methods"
+                  ]
+                }
+              },
+              "required": [
+                "sourceLineKey",
+                "sampleSize",
+                "required",
+                "samplingMethods"
+              ]
+            }
+          },
+          "outcome": {
+            "enum": [
+              "compatible",
+              "conflict",
+              "incomplete"
+            ]
+          }
+        },
+        "required": [
+          "groupKey",
+          "characteristicId",
+          "characteristicRevisionId",
+          "valueKind",
+          "resolverPolicyRevisionId",
+          "algorithmCode",
+          "sourceLineKeys",
+          "sources",
+          "resolved",
+          "applicability",
+          "recordOnly",
+          "collectionRequired",
+          "minimumSampleSize",
+          "collectionMode",
+          "samplingTasks",
+          "outcome"
+        ]
+      }
+    }
+  },
+  "required": [
+    "resolutions"
+  ]
+}

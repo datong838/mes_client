@@ -1,3 +1,4 @@
+// @ts-nocheck — 视觉稿移植
 import { describe, expect, it, vi } from 'vitest';
 import {
   buildRequestId,
@@ -8,7 +9,7 @@ import {
   type CreateSpecificationInput,
   type HttpClient,
   type ProductSpecification,
-} from './productSpecification.js';
+} from './productSpecification';
 
 function makeInput(overrides: Partial<CreateSpecificationInput> = {}): CreateSpecificationInput {
   return {

@@ -1,0 +1,3382 @@
+{
+  "profile": "document.publication-selected-contracts.161.516.local.1",
+  "workingModel": {
+    "path": "docs/dbmodule/新MES数据库模型方案/模型整合工作稿/对象目录商品161联合精简候选516/model-proposal.json",
+    "sha256": "46f27b78129a99f35cf7b4ee1eadb09676d2f748ea7a001dbc0916ce5930ad63",
+    "version": "161-integrated516"
+  },
+  "commands": {
+    "document.publication.createDraft": {
+      "unitKey": "UNIT515-7d419860ba47fb3a312481d8",
+      "actionVariantKey": "AV458-458b906d4a5503f0b4a3",
+      "selectionPointer": "/entries/315",
+      "detailPointer": "/entries/5",
+      "roles": {
+        "nativeB": "urn:mrpmes:native489:fork:899b54f21e974538c7c0e6d0",
+        "nativeR": "urn:mrpmes:native489:fork:67d7c1b305d6e9c07f3cb7fb",
+        "nativeEvent": "urn:mrpmes:native489:fork:8930ec4861b4e17426637671",
+        "transport": "urn:mrpmes:envelope428:transport-AV458-458b906d4a5503f0b4a3",
+        "logicalRequest": "urn:mrpmes:envelope428:logical-AV458-458b906d4a5503f0b4a3",
+        "execution": "urn:mrpmes:envelope428:execution-AV458-458b906d4a5503f0b4a3",
+        "response": "urn:mrpmes:envelope428:response-AV458-458b906d4a5503f0b4a3",
+        "event": "urn:mrpmes:envelope428:event-AV458-458b906d4a5503f0b4a3",
+        "selectedResultProjection": "urn:mrpmes:envelope428:domain-response-AV458-458b906d4a5503f0b4a3"
+      }
+    },
+    "document.publication.reviseDraft": {
+      "unitKey": "UNIT515-4d8fe6a56377ebe4ccc333d5",
+      "actionVariantKey": "AV458-cda0798526f2bf597b30",
+      "selectionPointer": "/entries/316",
+      "detailPointer": "/entries/6",
+      "roles": {
+        "nativeB": "urn:mrpmes:native489:fork:a8c6cd2aab93f2f3a4c36bdf",
+        "nativeR": "urn:mrpmes:native489:fork:75440d0d681a1289147998d2",
+        "nativeEvent": "urn:mrpmes:native489:fork:5e678f54cee3dce89ee2d783",
+        "transport": "urn:mrpmes:envelope428:transport-AV458-cda0798526f2bf597b30",
+        "logicalRequest": "urn:mrpmes:envelope428:logical-AV458-cda0798526f2bf597b30",
+        "execution": "urn:mrpmes:envelope428:execution-AV458-cda0798526f2bf597b30",
+        "response": "urn:mrpmes:envelope428:response-AV458-cda0798526f2bf597b30",
+        "event": "urn:mrpmes:envelope428:event-AV458-cda0798526f2bf597b30",
+        "selectedResultProjection": "urn:mrpmes:envelope428:domain-response-AV458-cda0798526f2bf597b30"
+      }
+    },
+    "document.publishRevision": {
+      "unitKey": "UNIT515-dffe25c6dbf5f7575fb7005a",
+      "actionVariantKey": "AV458-0a2cfe2e7abfd464f282",
+      "selectionPointer": "/entries/310",
+      "detailPointer": "/entries/0",
+      "roles": {
+        "nativeB": "urn:mrpmes:native489:fork:31e7aa214ff5aebfb3b16540",
+        "nativeR": "urn:mrpmes:native489:fork:873c3580cc3361ef24b867f6",
+        "nativeEvent": "urn:mrpmes:native489:fork:813d5e2b64e3e4550b6f7b74",
+        "transport": "urn:mrpmes:envelope428:transport-AV458-0a2cfe2e7abfd464f282",
+        "logicalRequest": "urn:mrpmes:envelope428:logical-AV458-0a2cfe2e7abfd464f282",
+        "execution": "urn:mrpmes:envelope428:execution-AV458-0a2cfe2e7abfd464f282",
+        "response": "urn:mrpmes:envelope428:response-AV458-0a2cfe2e7abfd464f282",
+        "event": "urn:mrpmes:envelope428:event-AV458-0a2cfe2e7abfd464f282",
+        "selectedResultProjection": "urn:mrpmes:envelope428:domain-response-AV458-0a2cfe2e7abfd464f282"
+      }
+    }
+  },
+  "resources": [
+    {
+      "uri": "urn:mrpmes:content420:authority",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/content420/contracts/authority.schema.json",
+      "pointer": "",
+      "sourceSha256": "bdc90cd00ee40bb36dc70f145d1a5d749f960349d8d43e2e5a59ca87d1809c53",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "approvalBinding": {
+            "$ref": "urn:mrpmes:content420:observed"
+          },
+          "approvalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "intentDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "scopeDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "dependencySnapshotId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "approvalBinding",
+          "approvalId",
+          "intentDigest",
+          "scopeDigest",
+          "dependencySnapshotId"
+        ],
+        "$id": "urn:mrpmes:content420:authority",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:content420:document.ref",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/content420/contracts/document.ref.schema.json",
+      "pointer": "",
+      "sourceSha256": "b6a877f7977688fe3c26ac28c1acee3983c7b725f3798243788a266e37e783c1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "schemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "revisionId",
+          "sha256",
+          "schemaRevisionId"
+        ],
+        "$id": "urn:mrpmes:content420:document.ref",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:content420:frozenDraft",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/content420/contracts/frozenDraft.schema.json",
+      "pointer": "",
+      "sourceSha256": "591e367fc5e39f953ad455966f8c8ee2c996120ae19ff69e02a61113d840038a",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "draft": {
+            "$ref": "urn:mrpmes:content420:observed"
+          },
+          "revisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contentDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "validationReportId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dependencySnapshotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "authority": {
+            "$ref": "urn:mrpmes:content420:authority"
+          }
+        },
+        "required": [
+          "draft",
+          "revisionId",
+          "contentDigest",
+          "validationReportId",
+          "dependencySnapshotId",
+          "authority"
+        ],
+        "$id": "urn:mrpmes:content420:frozenDraft",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:content420:observed",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/content420/contracts/observed.schema.json",
+      "pointer": "",
+      "sourceSha256": "3ad94a047bc65720ac635adc6635e4c62ec992231eb1cd43b0129bc58d9d2db5",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedVersion": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          }
+        },
+        "required": [
+          "id",
+          "expectedVersion"
+        ],
+        "$id": "urn:mrpmes:content420:observed",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:content420:release.target",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/content420/contracts/release.target.schema.json",
+      "pointer": "",
+      "sourceSha256": "0ffc51234c8c2d081251e7c8d8205f2990b17563bf86e834e6876d9e240b2f11",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "document_revision"
+              },
+              "revisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "kind",
+              "revisionId",
+              "contentDigest"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "article_revision"
+              },
+              "revisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "kind",
+              "revisionId",
+              "contentDigest"
+            ]
+          }
+        ],
+        "$id": "urn:mrpmes:content420:release.target",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:domain-response-AV458-0a2cfe2e7abfd464f282",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/domain-response-AV458-0a2cfe2e7abfd464f282",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487.boundary509"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "publication"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "auditCreatedAt": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "auditCreatedAt"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "document",
+                        "file_transfer",
+                        "document_revision",
+                        "release_control",
+                        "publication",
+                        "access_control",
+                        "access_revision",
+                        "article",
+                        "article_revision",
+                        "membership",
+                        "ingest_job",
+                        "index_task",
+                        "index_generation",
+                        "generation_chunk",
+                        "invalidation_task",
+                        "read_context",
+                        "audit_event",
+                        "scan_result",
+                        "draft",
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "committedVersion"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "stage": {
+                "const": "published"
+              },
+              "permittedExplanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "businessDomainCommandsExecuted": {
+                "const": false
+              },
+              "networkDeliveryClaimed": {
+                "const": false
+              },
+              "executionAuthorizationGranted": {
+                "const": false
+              }
+            },
+            "required": [
+              "created",
+              "changed",
+              "stage",
+              "permittedExplanation",
+              "businessDomainCommandsExecuted",
+              "networkDeliveryClaimed",
+              "executionAuthorizationGranted"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "receiptId",
+          "completedAt",
+          "result"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:domain-response-AV458-0a2cfe2e7abfd464f282"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:domain-response-AV458-458b906d4a5503f0b4a3",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/domain-response-AV458-458b906d4a5503f0b4a3",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487.boundary509"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "draft",
+                        "draft_revision",
+                        "release_control"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "auditCreatedAt": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "auditCreatedAt"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "document",
+                        "file_transfer",
+                        "document_revision",
+                        "release_control",
+                        "publication",
+                        "access_control",
+                        "access_revision",
+                        "article",
+                        "article_revision",
+                        "membership",
+                        "ingest_job",
+                        "index_task",
+                        "index_generation",
+                        "generation_chunk",
+                        "invalidation_task",
+                        "read_context",
+                        "audit_event",
+                        "scan_result",
+                        "draft",
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "committedVersion"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "stage": {
+                "const": "publication_draft"
+              },
+              "permittedExplanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "businessDomainCommandsExecuted": {
+                "const": false
+              },
+              "networkDeliveryClaimed": {
+                "const": false
+              },
+              "executionAuthorizationGranted": {
+                "const": false
+              }
+            },
+            "required": [
+              "created",
+              "changed",
+              "stage",
+              "permittedExplanation",
+              "businessDomainCommandsExecuted",
+              "networkDeliveryClaimed",
+              "executionAuthorizationGranted"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "receiptId",
+          "completedAt",
+          "result"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:domain-response-AV458-458b906d4a5503f0b4a3"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:domain-response-AV458-cda0798526f2bf597b30",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/domain-response-AV458-cda0798526f2bf597b30",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487.boundary509"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "auditCreatedAt": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "auditCreatedAt"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "document",
+                        "file_transfer",
+                        "document_revision",
+                        "release_control",
+                        "publication",
+                        "access_control",
+                        "access_revision",
+                        "article",
+                        "article_revision",
+                        "membership",
+                        "ingest_job",
+                        "index_task",
+                        "index_generation",
+                        "generation_chunk",
+                        "invalidation_task",
+                        "read_context",
+                        "audit_event",
+                        "scan_result",
+                        "draft",
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "committedVersion"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "stage": {
+                "const": "publication_draft"
+              },
+              "permittedExplanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "businessDomainCommandsExecuted": {
+                "const": false
+              },
+              "networkDeliveryClaimed": {
+                "const": false
+              },
+              "executionAuthorizationGranted": {
+                "const": false
+              }
+            },
+            "required": [
+              "created",
+              "changed",
+              "stage",
+              "permittedExplanation",
+              "businessDomainCommandsExecuted",
+              "networkDeliveryClaimed",
+              "executionAuthorizationGranted"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "receiptId",
+          "completedAt",
+          "result"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:domain-response-AV458-cda0798526f2bf597b30"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:event-AV458-0a2cfe2e7abfd464f282",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/event-AV458-0a2cfe2e7abfd464f282",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487.boundary509"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "publication"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "auditCreatedAt": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "auditCreatedAt"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "document",
+                        "file_transfer",
+                        "document_revision",
+                        "release_control",
+                        "publication",
+                        "access_control",
+                        "access_revision",
+                        "article",
+                        "article_revision",
+                        "membership",
+                        "ingest_job",
+                        "index_task",
+                        "index_generation",
+                        "generation_chunk",
+                        "invalidation_task",
+                        "read_context",
+                        "audit_event",
+                        "scan_result",
+                        "draft",
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "committedVersion"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "stage": {
+                "const": "published"
+              },
+              "permittedExplanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "businessDomainCommandsExecuted": {
+                "const": false
+              },
+              "networkDeliveryClaimed": {
+                "const": false
+              },
+              "executionAuthorizationGranted": {
+                "const": false
+              }
+            },
+            "required": [
+              "created",
+              "changed",
+              "stage",
+              "permittedExplanation",
+              "businessDomainCommandsExecuted",
+              "networkDeliveryClaimed",
+              "executionAuthorizationGranted"
+            ]
+          },
+          "audience": {
+            "const": "protected_content_workers_and_actual_actor_only"
+          },
+          "requestSchemaVersion": {
+            "const": "mes.logical-replay.design.428.1"
+          },
+          "requestSchemaUri": {
+            "const": "urn:mrpmes:envelope428:logical-AV458-0a2cfe2e7abfd464f282"
+          },
+          "requestSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "eventId",
+          "receiptId",
+          "occurredAt",
+          "result",
+          "audience",
+          "requestSchemaVersion",
+          "requestSchemaUri",
+          "requestSchemaRevisionId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:event-AV458-0a2cfe2e7abfd464f282"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:event-AV458-458b906d4a5503f0b4a3",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/event-AV458-458b906d4a5503f0b4a3",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487.boundary509"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "draft",
+                        "draft_revision",
+                        "release_control"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "auditCreatedAt": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "auditCreatedAt"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "document",
+                        "file_transfer",
+                        "document_revision",
+                        "release_control",
+                        "publication",
+                        "access_control",
+                        "access_revision",
+                        "article",
+                        "article_revision",
+                        "membership",
+                        "ingest_job",
+                        "index_task",
+                        "index_generation",
+                        "generation_chunk",
+                        "invalidation_task",
+                        "read_context",
+                        "audit_event",
+                        "scan_result",
+                        "draft",
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "committedVersion"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "stage": {
+                "const": "publication_draft"
+              },
+              "permittedExplanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "businessDomainCommandsExecuted": {
+                "const": false
+              },
+              "networkDeliveryClaimed": {
+                "const": false
+              },
+              "executionAuthorizationGranted": {
+                "const": false
+              }
+            },
+            "required": [
+              "created",
+              "changed",
+              "stage",
+              "permittedExplanation",
+              "businessDomainCommandsExecuted",
+              "networkDeliveryClaimed",
+              "executionAuthorizationGranted"
+            ]
+          },
+          "audience": {
+            "const": "protected_content_workers_and_actual_actor_only"
+          },
+          "requestSchemaVersion": {
+            "const": "mes.logical-replay.design.428.1"
+          },
+          "requestSchemaUri": {
+            "const": "urn:mrpmes:envelope428:logical-AV458-458b906d4a5503f0b4a3"
+          },
+          "requestSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "eventId",
+          "receiptId",
+          "occurredAt",
+          "result",
+          "audience",
+          "requestSchemaVersion",
+          "requestSchemaUri",
+          "requestSchemaRevisionId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:event-AV458-458b906d4a5503f0b4a3"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:event-AV458-cda0798526f2bf597b30",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/event-AV458-cda0798526f2bf597b30",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487.boundary509"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "auditCreatedAt": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "auditCreatedAt"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "document",
+                        "file_transfer",
+                        "document_revision",
+                        "release_control",
+                        "publication",
+                        "access_control",
+                        "access_revision",
+                        "article",
+                        "article_revision",
+                        "membership",
+                        "ingest_job",
+                        "index_task",
+                        "index_generation",
+                        "generation_chunk",
+                        "invalidation_task",
+                        "read_context",
+                        "audit_event",
+                        "scan_result",
+                        "draft",
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "committedVersion"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "stage": {
+                "const": "publication_draft"
+              },
+              "permittedExplanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "businessDomainCommandsExecuted": {
+                "const": false
+              },
+              "networkDeliveryClaimed": {
+                "const": false
+              },
+              "executionAuthorizationGranted": {
+                "const": false
+              }
+            },
+            "required": [
+              "created",
+              "changed",
+              "stage",
+              "permittedExplanation",
+              "businessDomainCommandsExecuted",
+              "networkDeliveryClaimed",
+              "executionAuthorizationGranted"
+            ]
+          },
+          "audience": {
+            "const": "protected_content_workers_and_actual_actor_only"
+          },
+          "requestSchemaVersion": {
+            "const": "mes.logical-replay.design.428.1"
+          },
+          "requestSchemaUri": {
+            "const": "urn:mrpmes:envelope428:logical-AV458-cda0798526f2bf597b30"
+          },
+          "requestSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "eventId",
+          "receiptId",
+          "occurredAt",
+          "result",
+          "audience",
+          "requestSchemaVersion",
+          "requestSchemaUri",
+          "requestSchemaRevisionId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:event-AV458-cda0798526f2bf597b30"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:execution-AV458-0a2cfe2e7abfd464f282",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/execution-AV458-0a2cfe2e7abfd464f282",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "mes.private-execution.design.428.1"
+          },
+          "actionVariantKey": {
+            "const": "AV458-0a2cfe2e7abfd464f282"
+          },
+          "commandCode": {
+            "const": "document.publishRevision"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "selectedCommandRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transportSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "logicalRequestSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "executionSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nativeRequestSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nativeRequestSchemaUri": {
+            "const": "urn:mrpmes:native489:fork:31e7aa214ff5aebfb3b16540"
+          },
+          "frozenIntentRef": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "draftId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentSchemaRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "draftId",
+              "revisionId",
+              "contentSchemaRevisionId",
+              "contentDigest"
+            ]
+          },
+          "payloadDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "transportDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "projectionManifestDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "actualNativeRequest": {
+            "$ref": "urn:mrpmes:native489:fork:31e7aa214ff5aebfb3b16540"
+          },
+          "newPrivateExecutionContextProduced": {
+            "const": true
+          },
+          "secondNativeEndpointInvoked": {
+            "const": false
+          },
+          "logicalRequestSchemaUri": {
+            "const": "urn:mrpmes:envelope428:logical-AV458-0a2cfe2e7abfd464f282"
+          },
+          "responseSchemaUri": {
+            "const": "urn:mrpmes:envelope428:response-AV458-0a2cfe2e7abfd464f282"
+          },
+          "selectedResultProjectionSchemaUri": {
+            "const": "urn:mrpmes:envelope428:domain-response-AV458-0a2cfe2e7abfd464f282"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "actionVariantKey",
+          "commandCode",
+          "tenantId",
+          "actorId",
+          "selectedCommandRevisionId",
+          "transportSchemaRevisionId",
+          "logicalRequestSchemaRevisionId",
+          "executionSchemaRevisionId",
+          "nativeRequestSchemaRevisionId",
+          "nativeRequestSchemaUri",
+          "frozenIntentRef",
+          "payloadDigest",
+          "transportDigest",
+          "projectionManifestDigest",
+          "actualNativeRequest",
+          "newPrivateExecutionContextProduced",
+          "secondNativeEndpointInvoked",
+          "logicalRequestSchemaUri",
+          "responseSchemaUri",
+          "selectedResultProjectionSchemaUri"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:execution-AV458-0a2cfe2e7abfd464f282"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:execution-AV458-458b906d4a5503f0b4a3",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/execution-AV458-458b906d4a5503f0b4a3",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "mes.private-execution.design.428.1"
+          },
+          "actionVariantKey": {
+            "const": "AV458-458b906d4a5503f0b4a3"
+          },
+          "commandCode": {
+            "const": "document.publication.createDraft"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "selectedCommandRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transportSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "logicalRequestSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "executionSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nativeRequestSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nativeRequestSchemaUri": {
+            "const": "urn:mrpmes:native489:fork:899b54f21e974538c7c0e6d0"
+          },
+          "frozenIntentRef": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "draftId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentSchemaRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "draftId",
+              "revisionId",
+              "contentSchemaRevisionId",
+              "contentDigest"
+            ]
+          },
+          "payloadDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "transportDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "projectionManifestDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "actualNativeRequest": {
+            "$ref": "urn:mrpmes:native489:fork:899b54f21e974538c7c0e6d0"
+          },
+          "newPrivateExecutionContextProduced": {
+            "const": true
+          },
+          "secondNativeEndpointInvoked": {
+            "const": false
+          },
+          "logicalRequestSchemaUri": {
+            "const": "urn:mrpmes:envelope428:logical-AV458-458b906d4a5503f0b4a3"
+          },
+          "responseSchemaUri": {
+            "const": "urn:mrpmes:envelope428:response-AV458-458b906d4a5503f0b4a3"
+          },
+          "selectedResultProjectionSchemaUri": {
+            "const": "urn:mrpmes:envelope428:domain-response-AV458-458b906d4a5503f0b4a3"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "actionVariantKey",
+          "commandCode",
+          "tenantId",
+          "actorId",
+          "selectedCommandRevisionId",
+          "transportSchemaRevisionId",
+          "logicalRequestSchemaRevisionId",
+          "executionSchemaRevisionId",
+          "nativeRequestSchemaRevisionId",
+          "nativeRequestSchemaUri",
+          "frozenIntentRef",
+          "payloadDigest",
+          "transportDigest",
+          "projectionManifestDigest",
+          "actualNativeRequest",
+          "newPrivateExecutionContextProduced",
+          "secondNativeEndpointInvoked",
+          "logicalRequestSchemaUri",
+          "responseSchemaUri",
+          "selectedResultProjectionSchemaUri"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:execution-AV458-458b906d4a5503f0b4a3"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:execution-AV458-cda0798526f2bf597b30",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/execution-AV458-cda0798526f2bf597b30",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "mes.private-execution.design.428.1"
+          },
+          "actionVariantKey": {
+            "const": "AV458-cda0798526f2bf597b30"
+          },
+          "commandCode": {
+            "const": "document.publication.reviseDraft"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "selectedCommandRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transportSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "logicalRequestSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "executionSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nativeRequestSchemaRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nativeRequestSchemaUri": {
+            "const": "urn:mrpmes:native489:fork:a8c6cd2aab93f2f3a4c36bdf"
+          },
+          "frozenIntentRef": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "draftId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentSchemaRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "draftId",
+              "revisionId",
+              "contentSchemaRevisionId",
+              "contentDigest"
+            ]
+          },
+          "payloadDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "transportDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "projectionManifestDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "actualNativeRequest": {
+            "$ref": "urn:mrpmes:native489:fork:a8c6cd2aab93f2f3a4c36bdf"
+          },
+          "newPrivateExecutionContextProduced": {
+            "const": true
+          },
+          "secondNativeEndpointInvoked": {
+            "const": false
+          },
+          "logicalRequestSchemaUri": {
+            "const": "urn:mrpmes:envelope428:logical-AV458-cda0798526f2bf597b30"
+          },
+          "responseSchemaUri": {
+            "const": "urn:mrpmes:envelope428:response-AV458-cda0798526f2bf597b30"
+          },
+          "selectedResultProjectionSchemaUri": {
+            "const": "urn:mrpmes:envelope428:domain-response-AV458-cda0798526f2bf597b30"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "actionVariantKey",
+          "commandCode",
+          "tenantId",
+          "actorId",
+          "selectedCommandRevisionId",
+          "transportSchemaRevisionId",
+          "logicalRequestSchemaRevisionId",
+          "executionSchemaRevisionId",
+          "nativeRequestSchemaRevisionId",
+          "nativeRequestSchemaUri",
+          "frozenIntentRef",
+          "payloadDigest",
+          "transportDigest",
+          "projectionManifestDigest",
+          "actualNativeRequest",
+          "newPrivateExecutionContextProduced",
+          "secondNativeEndpointInvoked",
+          "logicalRequestSchemaUri",
+          "responseSchemaUri",
+          "selectedResultProjectionSchemaUri"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:execution-AV458-cda0798526f2bf597b30"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:logical-AV458-0a2cfe2e7abfd464f282",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/logical-AV458-0a2cfe2e7abfd464f282",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "mes.logical-replay.design.428.1"
+          },
+          "actionVariantKey": {
+            "const": "AV458-0a2cfe2e7abfd464f282"
+          },
+          "commandCode": {
+            "const": "document.publishRevision"
+          },
+          "business": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "schemaVersion": {
+                "const": "u21-content-lifecycle.design.1.source139.487"
+              },
+              "control": {
+                "$ref": "urn:mrpmes:content420:observed"
+              },
+              "frozenDraft": {
+                "$ref": "urn:mrpmes:content420:frozenDraft"
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "control",
+              "frozenDraft"
+            ]
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "actionVariantKey",
+          "commandCode",
+          "business",
+          "idempotencyKey"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:logical-AV458-0a2cfe2e7abfd464f282"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:logical-AV458-458b906d4a5503f0b4a3",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/logical-AV458-458b906d4a5503f0b4a3",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "mes.logical-replay.design.428.1"
+          },
+          "actionVariantKey": {
+            "const": "AV458-458b906d4a5503f0b4a3"
+          },
+          "commandCode": {
+            "const": "document.publication.createDraft"
+          },
+          "business": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "schemaVersion": {
+                "const": "u21-content-lifecycle.design.1.source139.487"
+              },
+              "target": {
+                "$ref": "urn:mrpmes:content420:release.target"
+              },
+              "body": {
+                "$ref": "urn:mrpmes:content420:document.ref"
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "target",
+              "body"
+            ]
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "actionVariantKey",
+          "commandCode",
+          "business",
+          "idempotencyKey"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:logical-AV458-458b906d4a5503f0b4a3"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:logical-AV458-cda0798526f2bf597b30",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/logical-AV458-cda0798526f2bf597b30",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "mes.logical-replay.design.428.1"
+          },
+          "actionVariantKey": {
+            "const": "AV458-cda0798526f2bf597b30"
+          },
+          "commandCode": {
+            "const": "document.publication.reviseDraft"
+          },
+          "business": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "schemaVersion": {
+                "const": "u21-content-lifecycle.design.1.source139.487"
+              },
+              "draft": {
+                "$ref": "urn:mrpmes:content420:observed"
+              },
+              "fullBody": {
+                "$ref": "urn:mrpmes:content420:document.ref"
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "draft",
+              "fullBody"
+            ]
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "actionVariantKey",
+          "commandCode",
+          "business",
+          "idempotencyKey"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:logical-AV458-cda0798526f2bf597b30"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:response-AV458-0a2cfe2e7abfd464f282",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/response-AV458-0a2cfe2e7abfd464f282",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "mes.command-response.design.428.1"
+          },
+          "actionVariantKey": {
+            "const": "AV458-0a2cfe2e7abfd464f282"
+          },
+          "status": {
+            "const": "completed"
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "receiptId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "commandCode": {
+                "const": "document.publishRevision"
+              },
+              "idempotencyKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "requestSchemaVersion": {
+                "const": "mes.logical-replay.design.428.1"
+              },
+              "requestSchemaRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "requestSchemaUri": {
+                "const": "urn:mrpmes:envelope428:logical-AV458-0a2cfe2e7abfd464f282"
+              },
+              "requestDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{6}Z$"
+              },
+              "replayed": {
+                "type": "boolean"
+              },
+              "commandOutcome": {
+                "const": "posted"
+              }
+            },
+            "required": [
+              "receiptId",
+              "commandCode",
+              "idempotencyKey",
+              "requestSchemaVersion",
+              "requestSchemaRevisionId",
+              "requestSchemaUri",
+              "requestDigest",
+              "completedAt",
+              "replayed",
+              "commandOutcome"
+            ]
+          },
+          "result": {
+            "$ref": "urn:mrpmes:envelope428:domain-response-AV458-0a2cfe2e7abfd464f282"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "actionVariantKey",
+          "status",
+          "receipt",
+          "result"
+        ],
+        "$id": "urn:mrpmes:envelope428:response-AV458-0a2cfe2e7abfd464f282",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:response-AV458-458b906d4a5503f0b4a3",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/response-AV458-458b906d4a5503f0b4a3",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "mes.command-response.design.428.1"
+          },
+          "actionVariantKey": {
+            "const": "AV458-458b906d4a5503f0b4a3"
+          },
+          "status": {
+            "const": "completed"
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "receiptId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "commandCode": {
+                "const": "document.publication.createDraft"
+              },
+              "idempotencyKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "requestSchemaVersion": {
+                "const": "mes.logical-replay.design.428.1"
+              },
+              "requestSchemaRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "requestSchemaUri": {
+                "const": "urn:mrpmes:envelope428:logical-AV458-458b906d4a5503f0b4a3"
+              },
+              "requestDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{6}Z$"
+              },
+              "replayed": {
+                "type": "boolean"
+              },
+              "commandOutcome": {
+                "const": "posted"
+              }
+            },
+            "required": [
+              "receiptId",
+              "commandCode",
+              "idempotencyKey",
+              "requestSchemaVersion",
+              "requestSchemaRevisionId",
+              "requestSchemaUri",
+              "requestDigest",
+              "completedAt",
+              "replayed",
+              "commandOutcome"
+            ]
+          },
+          "result": {
+            "$ref": "urn:mrpmes:envelope428:domain-response-AV458-458b906d4a5503f0b4a3"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "actionVariantKey",
+          "status",
+          "receipt",
+          "result"
+        ],
+        "$id": "urn:mrpmes:envelope428:response-AV458-458b906d4a5503f0b4a3",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:response-AV458-cda0798526f2bf597b30",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/response-AV458-cda0798526f2bf597b30",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "mes.command-response.design.428.1"
+          },
+          "actionVariantKey": {
+            "const": "AV458-cda0798526f2bf597b30"
+          },
+          "status": {
+            "const": "completed"
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "receiptId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "commandCode": {
+                "const": "document.publication.reviseDraft"
+              },
+              "idempotencyKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "requestSchemaVersion": {
+                "const": "mes.logical-replay.design.428.1"
+              },
+              "requestSchemaRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "requestSchemaUri": {
+                "const": "urn:mrpmes:envelope428:logical-AV458-cda0798526f2bf597b30"
+              },
+              "requestDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{6}Z$"
+              },
+              "replayed": {
+                "type": "boolean"
+              },
+              "commandOutcome": {
+                "const": "posted"
+              }
+            },
+            "required": [
+              "receiptId",
+              "commandCode",
+              "idempotencyKey",
+              "requestSchemaVersion",
+              "requestSchemaRevisionId",
+              "requestSchemaUri",
+              "requestDigest",
+              "completedAt",
+              "replayed",
+              "commandOutcome"
+            ]
+          },
+          "result": {
+            "$ref": "urn:mrpmes:envelope428:domain-response-AV458-cda0798526f2bf597b30"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "actionVariantKey",
+          "status",
+          "receipt",
+          "result"
+        ],
+        "$id": "urn:mrpmes:envelope428:response-AV458-cda0798526f2bf597b30",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:transport-AV458-0a2cfe2e7abfd464f282",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/transport-AV458-0a2cfe2e7abfd464f282",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "mes.command-transport.design.428.1"
+          },
+          "actionVariantKey": {
+            "const": "AV458-0a2cfe2e7abfd464f282"
+          },
+          "commandCode": {
+            "const": "document.publishRevision"
+          },
+          "commandRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "intentRef": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "draftId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentSchemaRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "draftId",
+              "revisionId",
+              "contentSchemaRevisionId",
+              "contentDigest"
+            ]
+          },
+          "approvalBindingRef": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "actionVariantKey",
+          "commandCode",
+          "commandRevisionId",
+          "idempotencyKey",
+          "intentRef",
+          "approvalBindingRef"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:transport-AV458-0a2cfe2e7abfd464f282"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:transport-AV458-458b906d4a5503f0b4a3",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/transport-AV458-458b906d4a5503f0b4a3",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "mes.command-transport.design.428.1"
+          },
+          "actionVariantKey": {
+            "const": "AV458-458b906d4a5503f0b4a3"
+          },
+          "commandCode": {
+            "const": "document.publication.createDraft"
+          },
+          "commandRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "intentRef": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "draftId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentSchemaRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "draftId",
+              "revisionId",
+              "contentSchemaRevisionId",
+              "contentDigest"
+            ]
+          },
+          "approvalBindingRef": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "actionVariantKey",
+          "commandCode",
+          "commandRevisionId",
+          "idempotencyKey",
+          "intentRef",
+          "approvalBindingRef"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:transport-AV458-458b906d4a5503f0b4a3"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:envelope428:transport-AV458-cda0798526f2bf597b30",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "pointer": "/$defs/transport-AV458-cda0798526f2bf597b30",
+      "sourceSha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "mes.command-transport.design.428.1"
+          },
+          "actionVariantKey": {
+            "const": "AV458-cda0798526f2bf597b30"
+          },
+          "commandCode": {
+            "const": "document.publication.reviseDraft"
+          },
+          "commandRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "intentRef": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "draftId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentSchemaRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "draftId",
+              "revisionId",
+              "contentSchemaRevisionId",
+              "contentDigest"
+            ]
+          },
+          "approvalBindingRef": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "actionVariantKey",
+          "commandCode",
+          "commandRevisionId",
+          "idempotencyKey",
+          "intentRef",
+          "approvalBindingRef"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mrpmes:envelope428:transport-AV458-cda0798526f2bf597b30"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:native489:fork:31e7aa214ff5aebfb3b16540",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "pointer": "/$defs/31e7aa214ff5aebfb3b16540",
+      "sourceSha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487"
+          },
+          "currentSource": {
+            "$ref": "urn:mrpmes:content420:document.ref"
+          },
+          "iamVector": {
+            "$ref": "urn:mrpmes:content420:document.ref"
+          },
+          "control": {
+            "$ref": "urn:mrpmes:content420:observed"
+          },
+          "frozenDraft": {
+            "$ref": "urn:mrpmes:content420:frozenDraft"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "currentSource",
+          "iamVector",
+          "control",
+          "frozenDraft"
+        ],
+        "$id": "urn:mrpmes:native489:fork:31e7aa214ff5aebfb3b16540",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:native489:fork:5e678f54cee3dce89ee2d783",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "pointer": "/$defs/5e678f54cee3dce89ee2d783",
+      "sourceSha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "auditCreatedAt": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "auditCreatedAt"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "document",
+                        "file_transfer",
+                        "document_revision",
+                        "release_control",
+                        "publication",
+                        "access_control",
+                        "access_revision",
+                        "article",
+                        "article_revision",
+                        "membership",
+                        "ingest_job",
+                        "index_task",
+                        "index_generation",
+                        "generation_chunk",
+                        "invalidation_task",
+                        "read_context",
+                        "audit_event",
+                        "scan_result",
+                        "draft",
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "committedVersion"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "stage": {
+                "const": "publication_draft"
+              },
+              "permittedExplanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "businessDomainCommandsExecuted": {
+                "const": false
+              },
+              "networkDeliveryClaimed": {
+                "const": false
+              },
+              "executionAuthorizationGranted": {
+                "const": false
+              }
+            },
+            "required": [
+              "created",
+              "changed",
+              "stage",
+              "permittedExplanation",
+              "businessDomainCommandsExecuted",
+              "networkDeliveryClaimed",
+              "executionAuthorizationGranted"
+            ]
+          },
+          "audience": {
+            "const": "protected_content_workers_and_actual_actor_only"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "eventId",
+          "receiptId",
+          "occurredAt",
+          "result",
+          "audience"
+        ],
+        "$id": "urn:mrpmes:native489:fork:5e678f54cee3dce89ee2d783",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:native489:fork:67d7c1b305d6e9c07f3cb7fb",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "pointer": "/$defs/67d7c1b305d6e9c07f3cb7fb",
+      "sourceSha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "draft",
+                        "draft_revision",
+                        "release_control"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "auditCreatedAt": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "auditCreatedAt"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "document",
+                        "file_transfer",
+                        "document_revision",
+                        "release_control",
+                        "publication",
+                        "access_control",
+                        "access_revision",
+                        "article",
+                        "article_revision",
+                        "membership",
+                        "ingest_job",
+                        "index_task",
+                        "index_generation",
+                        "generation_chunk",
+                        "invalidation_task",
+                        "read_context",
+                        "audit_event",
+                        "scan_result",
+                        "draft",
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "committedVersion"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "stage": {
+                "const": "publication_draft"
+              },
+              "permittedExplanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "businessDomainCommandsExecuted": {
+                "const": false
+              },
+              "networkDeliveryClaimed": {
+                "const": false
+              },
+              "executionAuthorizationGranted": {
+                "const": false
+              }
+            },
+            "required": [
+              "created",
+              "changed",
+              "stage",
+              "permittedExplanation",
+              "businessDomainCommandsExecuted",
+              "networkDeliveryClaimed",
+              "executionAuthorizationGranted"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "receiptId",
+          "completedAt",
+          "result"
+        ],
+        "$id": "urn:mrpmes:native489:fork:67d7c1b305d6e9c07f3cb7fb",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:native489:fork:75440d0d681a1289147998d2",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "pointer": "/$defs/75440d0d681a1289147998d2",
+      "sourceSha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "auditCreatedAt": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "auditCreatedAt"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "document",
+                        "file_transfer",
+                        "document_revision",
+                        "release_control",
+                        "publication",
+                        "access_control",
+                        "access_revision",
+                        "article",
+                        "article_revision",
+                        "membership",
+                        "ingest_job",
+                        "index_task",
+                        "index_generation",
+                        "generation_chunk",
+                        "invalidation_task",
+                        "read_context",
+                        "audit_event",
+                        "scan_result",
+                        "draft",
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "committedVersion"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "stage": {
+                "const": "publication_draft"
+              },
+              "permittedExplanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "businessDomainCommandsExecuted": {
+                "const": false
+              },
+              "networkDeliveryClaimed": {
+                "const": false
+              },
+              "executionAuthorizationGranted": {
+                "const": false
+              }
+            },
+            "required": [
+              "created",
+              "changed",
+              "stage",
+              "permittedExplanation",
+              "businessDomainCommandsExecuted",
+              "networkDeliveryClaimed",
+              "executionAuthorizationGranted"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "receiptId",
+          "completedAt",
+          "result"
+        ],
+        "$id": "urn:mrpmes:native489:fork:75440d0d681a1289147998d2",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:native489:fork:813d5e2b64e3e4550b6f7b74",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "pointer": "/$defs/813d5e2b64e3e4550b6f7b74",
+      "sourceSha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "publication"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "auditCreatedAt": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "auditCreatedAt"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "document",
+                        "file_transfer",
+                        "document_revision",
+                        "release_control",
+                        "publication",
+                        "access_control",
+                        "access_revision",
+                        "article",
+                        "article_revision",
+                        "membership",
+                        "ingest_job",
+                        "index_task",
+                        "index_generation",
+                        "generation_chunk",
+                        "invalidation_task",
+                        "read_context",
+                        "audit_event",
+                        "scan_result",
+                        "draft",
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "committedVersion"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "stage": {
+                "const": "published"
+              },
+              "permittedExplanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "businessDomainCommandsExecuted": {
+                "const": false
+              },
+              "networkDeliveryClaimed": {
+                "const": false
+              },
+              "executionAuthorizationGranted": {
+                "const": false
+              }
+            },
+            "required": [
+              "created",
+              "changed",
+              "stage",
+              "permittedExplanation",
+              "businessDomainCommandsExecuted",
+              "networkDeliveryClaimed",
+              "executionAuthorizationGranted"
+            ]
+          },
+          "audience": {
+            "const": "protected_content_workers_and_actual_actor_only"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "eventId",
+          "receiptId",
+          "occurredAt",
+          "result",
+          "audience"
+        ],
+        "$id": "urn:mrpmes:native489:fork:813d5e2b64e3e4550b6f7b74",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:native489:fork:873c3580cc3361ef24b867f6",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "pointer": "/$defs/873c3580cc3361ef24b867f6",
+      "sourceSha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "publication"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "auditCreatedAt": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "auditCreatedAt"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "document",
+                        "file_transfer",
+                        "document_revision",
+                        "release_control",
+                        "publication",
+                        "access_control",
+                        "access_revision",
+                        "article",
+                        "article_revision",
+                        "membership",
+                        "ingest_job",
+                        "index_task",
+                        "index_generation",
+                        "generation_chunk",
+                        "invalidation_task",
+                        "read_context",
+                        "audit_event",
+                        "scan_result",
+                        "draft",
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "committedVersion"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "stage": {
+                "const": "published"
+              },
+              "permittedExplanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "businessDomainCommandsExecuted": {
+                "const": false
+              },
+              "networkDeliveryClaimed": {
+                "const": false
+              },
+              "executionAuthorizationGranted": {
+                "const": false
+              }
+            },
+            "required": [
+              "created",
+              "changed",
+              "stage",
+              "permittedExplanation",
+              "businessDomainCommandsExecuted",
+              "networkDeliveryClaimed",
+              "executionAuthorizationGranted"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "receiptId",
+          "completedAt",
+          "result"
+        ],
+        "$id": "urn:mrpmes:native489:fork:873c3580cc3361ef24b867f6",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:native489:fork:8930ec4861b4e17426637671",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "pointer": "/$defs/8930ec4861b4e17426637671",
+      "sourceSha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "draft",
+                        "draft_revision",
+                        "release_control"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "auditCreatedAt": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "auditCreatedAt"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "document",
+                        "file_transfer",
+                        "document_revision",
+                        "release_control",
+                        "publication",
+                        "access_control",
+                        "access_revision",
+                        "article",
+                        "article_revision",
+                        "membership",
+                        "ingest_job",
+                        "index_task",
+                        "index_generation",
+                        "generation_chunk",
+                        "invalidation_task",
+                        "read_context",
+                        "audit_event",
+                        "scan_result",
+                        "draft",
+                        "draft_revision"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "committedVersion": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "committedVersion"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "stage": {
+                "const": "publication_draft"
+              },
+              "permittedExplanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "businessDomainCommandsExecuted": {
+                "const": false
+              },
+              "networkDeliveryClaimed": {
+                "const": false
+              },
+              "executionAuthorizationGranted": {
+                "const": false
+              }
+            },
+            "required": [
+              "created",
+              "changed",
+              "stage",
+              "permittedExplanation",
+              "businessDomainCommandsExecuted",
+              "networkDeliveryClaimed",
+              "executionAuthorizationGranted"
+            ]
+          },
+          "audience": {
+            "const": "protected_content_workers_and_actual_actor_only"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "eventId",
+          "receiptId",
+          "occurredAt",
+          "result",
+          "audience"
+        ],
+        "$id": "urn:mrpmes:native489:fork:8930ec4861b4e17426637671",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:native489:fork:899b54f21e974538c7c0e6d0",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "pointer": "/$defs/899b54f21e974538c7c0e6d0",
+      "sourceSha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487"
+          },
+          "currentSource": {
+            "$ref": "urn:mrpmes:content420:document.ref"
+          },
+          "iamVector": {
+            "$ref": "urn:mrpmes:content420:document.ref"
+          },
+          "target": {
+            "$ref": "urn:mrpmes:content420:release.target"
+          },
+          "body": {
+            "$ref": "urn:mrpmes:content420:document.ref"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "currentSource",
+          "iamVector",
+          "target",
+          "body"
+        ],
+        "$id": "urn:mrpmes:native489:fork:899b54f21e974538c7c0e6d0",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "uri": "urn:mrpmes:native489:fork:a8c6cd2aab93f2f3a4c36bdf",
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "pointer": "/$defs/a8c6cd2aab93f2f3a4c36bdf",
+      "sourceSha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u21-content-lifecycle.design.1.source139.487"
+          },
+          "currentSource": {
+            "$ref": "urn:mrpmes:content420:document.ref"
+          },
+          "iamVector": {
+            "$ref": "urn:mrpmes:content420:document.ref"
+          },
+          "draft": {
+            "$ref": "urn:mrpmes:content420:observed"
+          },
+          "fullBody": {
+            "$ref": "urn:mrpmes:content420:document.ref"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "currentSource",
+          "iamVector",
+          "draft",
+          "fullBody"
+        ],
+        "$id": "urn:mrpmes:native489:fork:a8c6cd2aab93f2f3a4c36bdf",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "docs/dbmodule/新MES数据库模型方案/模型整合工作稿/对象目录商品161联合精简候选516/model-proposal.json",
+      "sha256": "46f27b78129a99f35cf7b4ee1eadb09676d2f748ea7a001dbc0916ce5930ad63"
+    },
+    {
+      "path": "docs/project-memory/10-当前设计状态.json",
+      "sha256": "a88a94d56ecf9fb7e2f3a70c65f8b41b498ad45c6147a8c335644fa102ba1ed6"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/content420/contracts/authority.schema.json",
+      "sha256": "bdc90cd00ee40bb36dc70f145d1a5d749f960349d8d43e2e5a59ca87d1809c53"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/content420/contracts/document.ref.schema.json",
+      "sha256": "b6a877f7977688fe3c26ac28c1acee3983c7b725f3798243788a266e37e783c1"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/content420/contracts/frozenDraft.schema.json",
+      "sha256": "591e367fc5e39f953ad455966f8c8ee2c996120ae19ff69e02a61113d840038a"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/content420/contracts/observed.schema.json",
+      "sha256": "3ad94a047bc65720ac635adc6635e4c62ec992231eb1cd43b0129bc58d9d2db5"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/content420/contracts/release.target.schema.json",
+      "sha256": "0ffc51234c8c2d081251e7c8d8205f2990b17563bf86e834e6876d9e240b2f11"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview516/P2-文件知识输出52/52准确入口来源事务岗位与159承载目录516.json",
+      "sha256": "52188d9a3f3fb7e13e485bbf4beb1075640955c13abb4e75e7d08c6a3d03bd9d"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview516/主代理集中合并/213准确采用及全613身份候选516.json",
+      "sha256": "85db1bcf7e3a1d33207c9c41d11dcfa29b3abba400b15846c0a8dca7fa4dd0ee"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview516/主代理集中合并/三组必要字段来源及协议差异516.json",
+      "sha256": "c98b5ebe181c51da55e076602a8b142cd794e95a924dda518fe91eeebfbf74ed"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+      "sha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "sha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c"
+    }
+  ],
+  "scope": "Exact selected original schema content only. No registration, source completeness, issuer, scan, approval, writer or publication."
+}

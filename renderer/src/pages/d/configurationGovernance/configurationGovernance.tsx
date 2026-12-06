@@ -1,3 +1,4 @@
+// @ts-nocheck — 视觉稿移植
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 

@@ -1,0 +1,152 @@
+{
+  "profile": "engineering.decision-evidence.local.1",
+  "body": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "decision": {
+        "enum": [
+          "approve",
+          "return",
+          "reject"
+        ]
+      },
+      "opinion": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "findings": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "maxItems": 500
+      }
+    },
+    "required": [
+      "decision",
+      "opinion",
+      "findings"
+    ]
+  },
+  "business": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "businessDate": {
+        "type": "string",
+        "format": "date"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "approve",
+              "return",
+              "reject"
+            ]
+          },
+          "opinion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "maxItems": 500
+          }
+        },
+        "required": [
+          "decision",
+          "opinion",
+          "findings"
+        ]
+      }
+    },
+    "required": [
+      "businessDate",
+      "title",
+      "reason",
+      "payload"
+    ]
+  },
+  "result": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "documentRevisionId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "revisionNo": {
+        "const": 1
+      },
+      "documentState": {
+        "const": "draft"
+      },
+      "revisionState": {
+        "const": "draft"
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "byteSize": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]*$"
+      },
+      "purpose": {
+        "const": "decision"
+      },
+      "controlId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "submissionResolutionId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "reviewerId": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "required": [
+      "documentId",
+      "documentRevisionId",
+      "revisionNo",
+      "documentState",
+      "revisionState",
+      "sha256",
+      "byteSize",
+      "purpose",
+      "controlId",
+      "submissionResolutionId",
+      "reviewerId"
+    ]
+  }
+}

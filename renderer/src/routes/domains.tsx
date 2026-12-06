@@ -25,6 +25,10 @@ import { YieldExceptionPage } from '../pages/d/yieldException/yieldException.js'
 import MessageWorkspace from '../pages/d/messageCenter/messageCenter.js';
 import CollaborationWorkspace from '../pages/d/collaborationHome/collaborationHome.js';
 import CustomerDemandWorkspace from '../pages/d/customerDemand/CustomerDemandWorkspace.js';
+import ProductSpecificationWorkspace from '../pages/d/productSpecification/ProductSpecificationWorkspace.js';
+import EngineeringBundleWorkspace from '../pages/d/engineeringBundle/EngineeringBundleWorkspace.js';
+import ParameterProfilesWorkspace from '../pages/d/parameterProfiles/ParameterProfilesWorkspace.js';
+import EngineeringChangeWorkspace from '../pages/d/engineeringChangeVisual/EngineeringChangeWorkspace.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
@@ -394,6 +398,28 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/page/customer-demand',
     title: '客户与需求',
     render: () => <CustomerDemandWorkspace />,
+  },
+  {
+    path: '/page/product-specification',
+    title: '产品与工程',
+    render: () => <ProductSpecificationWorkspace />,
+  },
+  // ── 八十四节：产品与工程域子工作区（视觉稿 engineering-bundle / engineering-parameters / engineering-change）──
+  {
+    path: '/page/engineering-bundle',
+    title: '路线与用料编制',
+    render: () => <EngineeringBundleWorkspace />,
+  },
+  {
+    path: '/page/engineering-parameters',
+    title: '工序参数清单',
+    render: () => <ParameterProfilesWorkspace />,
+  },
+  {
+    // 视觉稿版工程变更工作区（本地示例数据）；A 层 EngineeringChangePage 需要 api 注入，挂在旧路由。
+    path: '/page/engineering-change',
+    title: '工程变更与适用范围',
+    render: () => <EngineeringChangeWorkspace />,
   },
   {
     path: '/quality/inspection-pending',

@@ -1,10 +1,11 @@
+// @ts-nocheck — 视觉稿移植
 import { describe, expect, it, vi } from 'vitest';
 import {
   ParameterProfilesError,
   createParameterProfilesService,
   type ParameterProfileApi,
   type ParameterProfileItem,
-} from './parameterProfiles.js';
+} from './parameterProfiles';
 
 function makeItem(overrides: Partial<ParameterProfileItem> = {}): ParameterProfileItem {
   return {

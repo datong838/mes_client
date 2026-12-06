@@ -1,0 +1,83 @@
+.spec-full{display:grid;gap:18px;min-width:0;color:#26384d;overflow-wrap:anywhere}.spec-full-card{padding:24px;min-width:0;box-sizing:border-box}.spec-full h2{font-size:23px;margin:0 0 12px}.spec-full h3{font-size:19px;margin:0 0 14px}.spec-full p{line-height:1.8}.spec-full button{font:inherit;min-height:42px;border:1px solid #c9d5e1;border-radius:8px;background:white;color:#29476a;padding:10px 14px;cursor:pointer}.spec-full button:disabled{opacity:.5;cursor:not-allowed}.spec-full button[aria-pressed=true]{background:#244f74;color:white}.spec-full-actions{display:flex;gap:12px;flex-wrap:wrap}.spec-full-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(216px,1fr));gap:14px 16px;align-items:start}
+.spec-full-grid>.spec-full-field:has(textarea){grid-column:span 2}
+@media(max-width:640px){.spec-full-grid>.spec-full-field:has(textarea){grid-column:auto}}.spec-full-field{display:grid;gap:7px;min-width:0;align-content:start}.spec-full-field>span{font-weight:600;font-size:14px}.spec-full-field input,.spec-full-field select,.spec-full-field textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #c9d5e1;border-radius:7px;padding:10px;font:inherit;background:white}.spec-full-field textarea{min-height:90px}.spec-full-parameter{padding:18px;margin:16px 0;border:1px solid #d7e0e9;border-radius:10px}
+/* 固定参数：三列卡片，避免逐项竖排把页面拉长 */
+.spec-full-params{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 6px;align-items:start}
+.spec-full-params .spec-full-parameter{margin:0;padding:12px 14px;min-width:0}
+.spec-full-params .spec-full-check{margin:0 0 6px;line-height:1.5;gap:8px;font-size:13px}
+.spec-full-params .spec-full-check input{margin-top:2px}
+.spec-full-params .spec-full-field{gap:4px}
+.spec-full-params .spec-full-field>span{font-size:12.5px;color:#4a5f7d}
+.spec-full-params .spec-full-field input,.spec-full-params .spec-full-field select{height:36px;min-height:36px;padding:6px 9px}
+.spec-full-params small{font-size:11.5px;line-height:1.55}
+.spec-full-params p{margin:5px 0 0;font-size:11.5px;line-height:1.55;color:#667b91}
+@media(max-width:1180px){.spec-full-params{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.spec-full-params{grid-template-columns:minmax(0,1fr)}}
+.spec-full-parameter small{display:block;color:#667b91;line-height:1.8}.spec-full-check{display:flex;gap:10px;align-items:flex-start;line-height:1.8;margin:16px 0}.spec-full-check input{margin-top:7px;flex:none}.spec-full-sources{display:grid;gap:12px;margin:18px 0}.spec-full pre{max-width:100%;max-height:600px;overflow:auto;white-space:pre;background:#f2f5f8;padding:15px;box-sizing:border-box;font:13px/1.6 monospace}.spec-full-json{min-height:350px!important;font:13px/1.6 monospace!important}.spec-full-pending{background:#fff9ee;border:1px solid #d4ab5b}.spec-full-pending code{display:block;overflow-wrap:anywhere}.spec-full-error,.spec-full-notice{border:1px solid #d6c095;border-radius:10px;padding:18px;line-height:1.8}.spec-full-error{background:#fff4e7}.spec-full-notice{background:#f0f4fb;border-color:#becae2}.spec-full :focus-visible{outline:3px solid #27489c;outline-offset:3px}@media(max-width:750px){.spec-full-grid{grid-template-columns:minmax(0,1fr)}.spec-full-card{padding:16px}.spec-full-route{display:grid;gap:8px}.spec-full-parameter{padding:12px}}
+
+/* The linked method task keeps the existing spec/route/BOM React owners.
+   Only the two ancestor return controls share a compact local row. */
+.specification-workspace:has(.emt){display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;padding-top:8px}
+.specification-workspace:has(.emt)>.spec-full{display:contents}
+.specification-workspace:has(.emt)>.spec-full>.eb-full-route{grid-column:1/-1}
+.specification-workspace:has(.emt)>.button,.specification-workspace:has(.emt)>.spec-full>button{justify-self:start;align-self:start;min-height:36px;padding:7px 11px;font-size:12px;border-radius:6px}
+.specification-workspace:has(.emt)>.spec-full>button{width:auto}
+.specification-workspace:has(.emt) .emt{margin-top:12px}
+@media(max-width:640px){.specification-workspace:has(.emt){grid-template-columns:minmax(0,1fr);gap:6px;padding-top:8px}.specification-workspace:has(.emt)>.button,.specification-workspace:has(.emt)>.spec-full>button{max-width:100%;text-align:left}}
+
+/* Keep single-line controls aligned with the top of multiline business reasons. */
+.spec-full-field input,.spec-full-field select{height:44px;min-height:44px;align-self:start}
+.spec-full-field textarea{resize:vertical}
+.spec-full-ai{margin:12px 0;padding:4px 16px 12px;border:1px solid var(--blue-line);border-radius:12px;background:var(--blue-soft);color:var(--ink)}.spec-full-ai summary{font-weight:700;color:var(--blue);min-height:44px;display:flex;align-items:center;cursor:pointer}.spec-full-ai ol{display:grid;gap:8px;margin:12px 0;padding-left:22px}.spec-full-ai-sample{margin:12px 0;padding:0 12px 10px;background:#fff;border:1px solid var(--blue-line);border-radius:8px}.spec-full-ai-sample dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.spec-full-ai-sample dl>div{min-width:0;padding:10px;background:var(--blue-soft);border-radius:6px}.spec-full-ai-choice [role=group]{display:flex;flex-wrap:wrap;gap:8px}.spec-full-ai-choice button{min-height:44px;padding:8px 12px;border:1px solid var(--blue-line);background:#fff;color:var(--blue)}.spec-full-ai-choice button[aria-pressed=true]{background:var(--blue);color:#fff}@media(max-width:360px){.spec-full-ai{padding:4px 12px 12px}.spec-full-ai-sample dl{grid-template-columns:1fr}}
+
+/* 规格编制：页内步骤导航 */
+.spec-full{position:relative}
+.spec-tabs{display:flex;gap:2px;flex-wrap:wrap;margin:4px 0 2px;padding:0;border:0;border-bottom:1px solid #dfe6f2;border-radius:0;background:transparent}
+.spec-tabs button{min-height:38px;padding:0 14px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#5b6d88;font-size:13px;cursor:pointer}
+.spec-tabs button:hover{background:#f5f8fd}
+.spec-tabs button[aria-pressed='true']{color:#27489c;font-weight:700;border-bottom-color:#27489c;background:transparent}
+/* 图纸卡：缩略示意 + 脱敏说明 */
+.spec-drawing{margin-top:8px}
+.spec-drawing-card{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:center;margin:10px 0 0;padding:10px;border:1px solid #e0e8f3;border-radius:10px;background:#fbfcfe}
+.spec-drawing-card svg{width:100%;height:auto;display:block;background:#fff;border:1px solid #e6edf7;border-radius:8px}
+.spec-drawing-card figcaption{display:grid;gap:4px;min-width:0}
+.spec-drawing-card figcaption strong{font-size:13px;color:#22344f}
+.spec-drawing-card figcaption span{font-size:12px;color:#5b6d88;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:760px){.spec-drawing-card{grid-template-columns:minmax(0,1fr)}}
+.spec-tabs-note{margin:6px 0 14px;font-size:11.5px;color:#6b80aa}
+/* 依据与要求：只读要求表（填写在技术要求段），格栅不用 table 以免行高被全局表样式压扁 */
+.spec-full-basis-table{margin:8px 0 10px;border:1px solid #e6edf7;border-radius:8px;overflow:hidden}
+.spec-full-basis-cap{margin:0;padding:8px 10px 4px;font-size:11.5px;color:#6b80aa;background:#fbfcfe}
+.spec-full-basis-head,.spec-full-basis-row{display:grid;grid-template-columns:88px minmax(0,1fr) 200px 168px;gap:10px;align-items:start}
+.spec-full-basis-head{padding:6px 10px;background:#f5f8fd;color:#27489c;font-size:12px;font-weight:700;border-top:1px solid #dfe6f2;border-bottom:1px solid #dfe6f2}
+.spec-full-basis-row{padding:7px 10px;border-bottom:1px solid #eef2f9;font-size:12.5px;color:#3b4d66;line-height:1.6}
+.spec-full-basis-row:last-child{border-bottom:0}
+.spec-full-basis-row b{font-weight:700;color:#22344f}
+.spec-full-basis-row span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+ .spec-full-basis-head{display:none}
+ .spec-full-basis-row{grid-template-columns:minmax(0,1fr);gap:2px;padding:8px 10px}
+ .spec-full-basis-row b{color:#27489c;font-size:12.5px;margin-bottom:2px}
+ .spec-full-basis-row span{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px}
+ .spec-full-basis-row span::before{content:attr(data-k);color:#6b80aa;font-size:11.5px;line-height:1.7}
+}
+/* 保存与版本：保存前四项核对 */
+.spec-full-gate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 14px;padding:0}
+.spec-full-gate>div{margin:0;padding:8px 10px;border:1px solid #e6edf7;border-radius:8px;background:#fbfcfe;min-width:0}
+.spec-full-gate dt{font-size:11.5px;color:#6b80aa;margin:0 0 3px}
+.spec-full-gate dd{margin:0;font-size:12.5px;color:#22344f;line-height:1.55;overflow-wrap:anywhere}
+.spec-full-subhead{margin:22px 0 8px!important;padding-top:14px;border-top:1px solid #eef2f9}
+@media(max-width:900px){.spec-full-gate{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.spec-full-gate{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ .spec-full-basis-table thead{display:none}
+ .spec-full-basis-table tr{display:block;padding:6px 0;border-bottom:1px solid #eef2f9}
+ .spec-full-basis-table tr:last-child{border-bottom:0}
+ .spec-full-basis-table td{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;border:0;padding:3px 2px}
+ .spec-full-basis-table td::before{content:attr(data-label);color:#6b80aa;font-size:11.5px;line-height:1.7}
+}
+
+/* 长表单：段标题吸顶，滑到中段仍知道在填哪一段 */
+.spec-full-card.spec-sticky{position:relative}
+.spec-full-card.spec-sticky>h3{position:sticky;top:0;z-index:3;margin:0 0 10px;padding:8px 0 6px;background:#fff;border-bottom:1px solid #eef2f9}
+@media(max-width:760px){.spec-full-card.spec-sticky>h3{top:0}}

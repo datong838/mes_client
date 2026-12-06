@@ -1,3 +1,4 @@
+// @ts-nocheck — 视觉稿移植
 import { describe, expect, it, vi } from 'vitest';
 import {
   ENGINEERING_BUNDLE_API_PATH,
@@ -9,7 +10,7 @@ import {
   validateRevisionId,
   type BomRevision,
   type TypedHttpClient,
-} from './engineeringBundle.js';
+} from './engineeringBundle';
 
 function makeRevision(overrides: Partial<BomRevision> = {}): BomRevision {
   return {

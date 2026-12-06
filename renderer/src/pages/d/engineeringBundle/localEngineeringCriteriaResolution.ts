@@ -1,0 +1,27 @@
+// @ts-nocheck — 视觉稿移植
+const methods=s=>({ids:s.samplingMethods.methods.map(m=>m.methodRevisionId).sort(),defaultId:s.samplingMethods.methods.find(m=>m.isDefault)?.methodRevisionId||null});
+const sameMethods=(a,b)=>JSON.stringify(methods(a))===JSON.stringify(methods(b));
+const parse=x=>{if(typeof x!=='string'||! /^-?(?:0|[1-9][0-9]{0,13})(?:\.[0-9]{1,6})?$/.test(x))return null;const negative=x.startsWith('-'),[a,b='']=x.replace(/^-/,'').split('.'),v=BigInt(a)*1000000n+BigInt(b.padEnd(6,'0'));return negative?-v:v;};
+const decimal=v=>{if(v===null)return null;const sign=v<0n?'-':'',n=v<0n?-v:v,f=String(n%1000000n).padStart(6,'0').replace(/0+$/,'');return sign+String(n/1000000n)+(f?'.'+f:'');};
+// All standards in the admitted group are applicable. `required` controls
+// collection and never silently excludes a source from the issued AND rule.
+// Original criteria and per-source sampling tasks are retained, even when a
+// scalar intersection cannot express their complete execution obligations.
+export function resolveLocalEngineeringCriteria(group,resolver){
+ const byCharacteristic=new Map(),resolutions=[],issues=[];
+ for(const standard of group.standards){const k=standard.characteristic.id;if(!byCharacteristic.has(k))byCharacteristic.set(k,[]);byCharacteristic.get(k).push(standard);}
+ for(const[characteristicId,sources]of byCharacteristic){const first=sources[0],localIssues=[],add=(rule,severity='error')=>localIssues.push({rule,severity}),kind=first.valueKind;let lower=kind==='numeric'&&first.numberDomain==='nonnegative'?0n:null,upper=null,textValues=null,expectedBoolean=null;const evidenceIds=new Set();
+  if(sources.some(s=>s.characteristicRevisionId!==first.characteristicRevisionId||s.valueKind!==kind||s.numberDomain!==first.numberDomain))add('criterion_equivalence_source_required','incomplete');if(sources.some(s=>s.uom?.id!==first.uom?.id))add('criterion_unit_conversion_or_scope_required','incomplete');if(sources.some(s=>!sameMethods(s,first)))add('criterion_method_condition_applicability_required','incomplete');const applicability={state:localIssues.length?'unresolved':'established',basis:'same admitted group/characteristic revision/domain/unit/complete fixed method binding under issued all_applicable_v1; no conditions inferred from labels or SOP prose',methodRevisionIds:methods(first).ids,defaultMethodRevisionId:methods(first).defaultId};if(localIssues.length)lower=null;
+  if(!localIssues.length)for(const s of sources){if(s.criterionMode==='record_only')continue;
+   if(kind==='numeric'){if(!['range','lower_only','upper_only'].includes(s.criterionMode)){add('criterion_numeric_mode');continue;}const lo=['range','lower_only'].includes(s.criterionMode)?parse(s.lowerLimit):null,hi=['range','upper_only'].includes(s.criterionMode)?parse(s.upperLimit):null;if(['range','lower_only'].includes(s.criterionMode)&&lo===null||['range','upper_only'].includes(s.criterionMode)&&hi===null){add('criterion_numeric_bound');continue;}if(lo!==null&&(lower===null||lo>lower))lower=lo;if(hi!==null&&(upper===null||hi<upper))upper=hi;
+   }else if(kind==='text'){let values;if(s.criterionMode==='exact'&&typeof s.expectedText==='string')values=[s.expectedText];else if(s.criterionMode==='approved_set'&&Array.isArray(s.acceptedTextValues)&&s.acceptedTextValues.every(x=>typeof x==='string'))values=s.acceptedTextValues;else{add('criterion_text_mode_or_values');continue;}textValues=textValues===null?new Set(values):new Set([...textValues].filter(x=>values.includes(x)));
+   }else if(kind==='boolean'){if(s.criterionMode!=='exact'||typeof s.expectedBoolean!=='boolean'){add('criterion_boolean_mode_or_value');continue;}if(expectedBoolean!==null&&expectedBoolean!==s.expectedBoolean)add('criterion_boolean_empty_intersection');expectedBoolean=s.expectedBoolean;
+   }else if(kind==='evidence'){if(s.criterionMode!=='evidence_policy'||typeof s.evidencePolicyRevisionId!=='string')add('criterion_evidence_policy');else evidenceIds.add(s.evidencePolicyRevisionId);
+   }else add('criterion_value_kind');
+  }
+  if(sources.every(s=>s.criterionMode==='record_only')){lower=null;upper=null;}if(lower!==null&&upper!==null&&lower>upper)add('criterion_numeric_empty_intersection');if(textValues!==null&&!textValues.size)add('criterion_text_empty_intersection');if(localIssues.some(x=>x.rule==='criterion_boolean_empty_intersection'))expectedBoolean=null;
+  const resolution={groupKey:group.clientGroupKey,characteristicId,characteristicRevisionId:first.characteristicRevisionId,valueKind:kind,resolverPolicyRevisionId:resolver.revisionId,algorithmCode:'all_applicable_v1',sourceLineKeys:sources.map(s=>s.clientLineKey),sources:structuredClone(sources),resolved:{lowerLimit:decimal(lower),upperLimit:decimal(upper),acceptedTextValues:textValues===null?null:[...textValues].sort(),expectedBoolean,evidencePolicyRevisionIds:[...evidenceIds].sort()},applicability,recordOnly:sources.every(s=>s.criterionMode==='record_only'),collectionRequired:sources.some(s=>s.required),minimumSampleSize:Math.max(...sources.map(s=>s.sampleSize)),collectionMode:'per_source_tasks',samplingTasks:sources.map(s=>({sourceLineKey:s.clientLineKey,sampleSize:s.sampleSize,required:s.required,samplingMethods:structuredClone(s.samplingMethods)})),outcome:localIssues.some(x=>x.severity==='incomplete')?'incomplete':localIssues.length?'conflict':'compatible'};
+  resolutions.push(resolution);for(const [rule,issue] of new Map(localIssues.map(x=>[x.rule,x])))issues.push({...issue,characteristicId});
+ }
+ return {resolutions,issues};
+}
