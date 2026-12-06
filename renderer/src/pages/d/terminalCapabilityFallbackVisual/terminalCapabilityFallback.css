@@ -1,0 +1,18 @@
+.tcf{max-width:1100px;margin:auto;padding:32px;color:var(--ink)}.tcf header,.tcf-heading{display:flex;justify-content:space-between;gap:20px;align-items:start}.tcf header p{color:var(--blue);font-weight:700}.tcf h1{font-size:30px;margin:8px 0}.tcf h2{font-size:20px;margin:0 0 8px}.tcf p,.tcf header span{color:#536b80;line-height:1.6}.tcf button{min-height:44px;padding:10px 16px;border:1px solid #c7d6df;background:white;color:var(--blue);border-radius:8px;cursor:pointer}.tcf section{margin-top:24px;padding:24px;border:1px solid #dce7ed;border-radius:14px;background:white}.tcf nav{display:flex;gap:8px}.tcf nav button[aria-pressed=true],.tcf button.tcf-primary{background:var(--blue);color:white;border-color:var(--blue)}.tcf-alert{padding:18px;background:var(--blue-soft);border:1px solid var(--blue-line);border-radius:10px;margin:18px 0}.tcf-alert p{margin:5px 0 0}.tcf-content{display:grid;grid-template-columns:2fr 1fr;gap:28px}.tcf label{display:grid;gap:7px;font-weight:700;margin-top:18px}.tcf input{box-sizing:border-box;width:100%;min-height:46px;padding:10px 12px;border:1px solid #b9cbd5;border-radius:8px;font:inherit}.tcf-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.tcf aside{padding:18px;background:var(--blue-soft);border-radius:10px;align-self:start}.tcf aside a{display:block;color:var(--blue);font-weight:700;margin:16px 0 8px}.tcf aside small{color:var(--muted)}.tcf-result{margin-top:16px;padding:14px;background:var(--blue-soft);border-radius:8px;line-height:1.6}.tcf-note{font-size:13px}.tcf button:focus-visible,.tcf a:focus-visible,.tcf input:focus-visible{outline:3px solid var(--blue-line);outline-offset:2px}@media(max-width:700px){.tcf{padding:18px 14px}.tcf header,.tcf-heading{flex-direction:column;align-items:stretch}.tcf header button{align-self:start}.tcf section{padding:18px}.tcf-content{grid-template-columns:1fr}.tcf-buttons button{flex:1}}
+@media(max-width:1024px){.tcf{padding:24px 18px}}
+@media(max-width:768px){.tcf-content{grid-template-columns:minmax(0,1fr)}.tcf{padding:20px 16px}}
+@media(max-width:480px){.tcf{padding:14px 12px}.tcf h1{font-size:23px}.tcf section{padding:14px}.tcf-buttons button{flex:1 1 100%}.tcf-alert,.tcf-result{padding:14px}.tcf label{font-size:13px}}
+
+.tcf-state{margin:8px 0 0;padding:9px 12px;border-left:3px solid var(--blue);background:var(--blue-soft);color:var(--ink);font-size:12px;line-height:1.65}
+.tcf-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:14px 0 0;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:var(--canvas)}
+.tcf-facts div{display:grid;gap:3px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.tcf-facts div:nth-last-child(-n+2){border-bottom:0}
+.tcf-facts dt{color:var(--muted);font-size:11px}
+.tcf-facts dd{margin:0;color:var(--ink);font-size:12px;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:700px){.tcf-facts{grid-template-columns:minmax(0,1fr)}.tcf-facts div:nth-last-child(-n+2){border-bottom:1px solid var(--line)}.tcf-facts div:last-child{border-bottom:0}}
+@media(max-width:480px){.tcf-state{font-size:11px}}
+
+/* 待办表格主体样式随 ../endpointOverview/endpointOverview.css（TodoTable）加载；本域收口页面级断点。 */
+.qj-page-head h1{font-size:24px}
+@media(max-width:480px){.qj-page-head h1{font-size:20px}}
+

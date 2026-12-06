@@ -2,7 +2,7 @@
 // Exact six business/result projections, with explicit local role simulation; no real writer or native issuer.
 import fixture from './organizationSources';
 import {canonical,digest} from './employeeArchiveCase';
-import {instant,dateOnly} from './peopleModel.js';
+import {instant,dateOnly} from './peopleModel';
 export {canonical,digest};
 export const identities=Object.freeze(Object.fromEntries([
  ['department','createDraft','UNIT515-d0b1656cd7bc954fd61648e6','AV460-a3f67517670c780c65b4'],['department','reviseDraft','UNIT515-dc1a761f62c26525dcc8f486','AV460-5e3a3d107f972f283316'],['department','publishDraft','UNIT515-3ea5dc522925e1b900cecf2a','AV460-3620a87f93311e1c5425'],

@@ -3,7 +3,7 @@
 import {readAssignmentPreparation,peopleFlowView} from './peopleFlowCase';
 import {takeAssignmentArchiveBasis} from './peopleCaseSources';
 import {canonical,digest} from './employeeArchiveCase';
-import {dateOnly,instant} from './peopleModel.js';
+import {dateOnly,instant} from './peopleModel';
 const vault=new Map(),version='p1901-assignment-material.3',clone=v=>structuredClone(v),uid=()=>crypto.randomUUID();
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 function store(s,v){const n=freeze(clone(s));v.head=canonical(n);return n;}

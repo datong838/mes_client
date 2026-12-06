@@ -12,7 +12,7 @@ const Coins=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 
 const GitBranch=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="4" cy="4" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="12" cy="8" r="1.5"/><path d="M4 5.5v5M5.5 4h3c2 0 3 1.5 3 2.5M8.5 8c1.5 0 2 0 2.5-.5"/></svg>;;
 import { useWorkspaceReducer, useWorkspaceState } from '../customerDemand/WorkspaceSession';
 import { roles, actions, tasks, route, initialAllocationState, allocationReducer, current, boundaryPreview, allocationPreview, balances, lineNet, expectedDelta, queueStatus, issue } from "./allocationModel";
-import { Queue, Notices } from '../maintenanceJourney/equipmentSurface';
+import { Queue, Notices } from '../maintenanceJourneyVisual/equipmentSurface';
 import "./energyAllocation.css";
 import {AiWorkspaceReview} from '../../../components/chainNav/AiReviewLink';
 

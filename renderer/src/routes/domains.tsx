@@ -118,6 +118,246 @@ import AuxMaterial from '../pages/d/auxMaterialVisual/AuxMaterial.js';
 import CorrectionRecoveryWorkspace from '../pages/d/correctionRecoveryVisual/CorrectionRecoveryWorkspace.js';
 import RecoveryExecutionWorkspace from '../pages/d/recoveryVisual/RecoveryExecutionWorkspace.js';
 import RecoveryPlanningWorkspace from '../pages/d/recoveryVisual/RecoveryPlanningWorkspace.js';
+import TransportPreviewV from '../pages/d/transportPreviewVisual/TransportPreview.js';
+import ApprovalCenterV from '../pages/d/approvalCenterVisual/ApprovalCenter.js';
+import ReportPreviewV from '../pages/d/reportPreviewVisual/ReportPreview.js';
+import OrderJourneyV from '../pages/d/orderJourneyVisual/OrderJourney.js';
+import EngineeringJourneyV from '../pages/d/engineeringJourneyVisual/EngineeringJourney.js';
+import PurchaseJourneyV from '../pages/d/purchaseJourneyVisual/PurchaseJourney.js';
+import QualityJourneyV from '../pages/d/qualityJourneyVisual/QualityJourney.js';
+import ProductionJourneyV from '../pages/d/productionJourneyVisual/ProductionJourney.js';
+import WarehouseJourneyV from '../pages/d/warehouseJourneyVisual/WarehouseJourney.js';
+import SettlementJourneyV from '../pages/d/settlementJourneyVisual/SettlementJourney.js';
+import MaintenanceJourneyV from '../pages/d/maintenanceJourneyVisual/MaintenanceJourney.js';
+import EnergyJourneyV from '../pages/d/energyJourneyVisual/EnergyJourney.js';
+import ToolingJourneyV from '../pages/d/toolingJourneyVisual/ToolingJourney.js';
+import DocumentJourneyV from '../pages/d/documentJourneyVisual/DocumentJourney.js';
+import SubcontractJourneyV from '../pages/d/subcontractJourneyVisual/SubcontractJourney.js';
+import PeopleJourneyV from '../pages/d/peopleJourneyVisual/PeopleJourney.js';
+import FactorySelectorReview from '../pages/d/factorySelectorReviewVisual/FactorySelectorReview.js';
+import TaskFilterRecoveryWorkspace from '../pages/d/taskFilterRecoveryWorkspaceVisual/TaskFilterRecoveryWorkspace.js';
+import DesignAttachments from '../pages/d/designAttachmentsVisual/DesignAttachments.js';
+import DesignVersions from '../pages/d/designVersionsVisual/DesignVersions.js';
+import DemandConversionDemo from '../pages/d/demandConversionDemoVisual/DemandConversionDemo.js';
+import QuoteReviewDemo from '../pages/d/quoteReviewDemoVisual/QuoteReviewDemo.js';
+import QuoteAdoptionDemo from '../pages/d/quoteAdoptionDemoVisual/QuoteAdoptionDemo.js';
+import OrderChangeScopeDemo from '../pages/d/orderChangeScopeDemoVisual/OrderChangeScopeDemo.js';
+import SalesReviewOverview from '../pages/d/salesReviewOverviewVisual/SalesReviewOverview.js';
+import CustomerDemandDraftDemo from '../pages/d/customerDemandDraftDemoVisual/CustomerDemandDraftDemo.js';
+import OrderDeliveryChangeDraftDemo from '../pages/d/orderDeliveryChangeDraftDemoVisual/OrderDeliveryChangeDraftDemo.js';
+import SalesDemandDemo from '../pages/d/salesDemandDemoVisual/SalesDemandDemo.js';
+import CustomerConfirmDemo from '../pages/d/customerConfirmDemoVisual/CustomerConfirmDemo.js';
+import MultiWindowDraftDemo from '../pages/d/multiWindowDraftDemoVisual/MultiWindowDraftDemo.js';
+import PrintFallbackDemo from '../pages/d/printFallbackDemoVisual/PrintFallbackDemo.js';
+import ScanFallbackDemo from '../pages/d/scanFallbackDemoVisual/ScanFallbackDemo.js';
+import OfflineQueueDemo from '../pages/d/offlineQueueDemoVisual/OfflineQueueDemo.js';
+import EndpointOverview from '../pages/d/endpointOverviewVisual/EndpointOverview.js';
+import SharedTerminalDemo from '../pages/d/sharedTerminalDemoVisual/SharedTerminalDemo.js';
+import SessionExpiryDemo from '../pages/d/sessionExpiryDemoVisual/SessionExpiryDemo.js';
+import MobileApprovalViewDemo from '../pages/d/mobileApprovalViewDemoVisual/MobileApprovalViewDemo.js';
+import TerminalVersionDemo from '../pages/d/terminalVersionDemoVisual/TerminalVersionDemo.js';
+import WarehouseSelectorReview from '../pages/d/warehouseSelectorReviewVisual/WarehouseSelectorReview.js';
+import ResourceSelectorReview from '../pages/d/resourceSelectorReviewVisual/ResourceSelectorReview.js';
+import CustomerSelectorReview from '../pages/d/customerSelectorReviewVisual/CustomerSelectorReview.js';
+import SupplierSelectorReviewVisual from '../pages/d/supplierSelectorReviewVisual/SupplierSelectorReview.js';
+import MaterialSelectorReview from '../pages/d/materialSelectorReviewVisual/MaterialSelectorReview.js';
+import QuantityUnitReview from '../pages/d/quantityUnitReviewVisual/QuantityUnitReview.js';
+import DesignOverview from '../pages/d/designOverviewVisual/DesignOverview.js';
+import DesignStates from '../pages/d/designStatesVisual/DesignStates.js';
+import DesignForms from '../pages/d/designFormsVisual/DesignForms.js';
+import SessionPreview from '../pages/d/sessionPreviewVisual/SessionPreview.js';
+import RoleTodoBrowseDemo from '../pages/d/roleTodoBrowseDemoVisual/RoleTodoBrowseDemo.js';
+import IncomingHandoffRouteDemo from '../pages/d/incomingHandoffRouteDemoVisual/IncomingHandoffRouteDemo.js';
+import TaskPreparationDemo from '../pages/d/taskPreparationDemoVisual/TaskPreparationDemo.js';
+import TaskHandoffTimelineDemo from '../pages/d/taskHandoffTimelineDemoVisual/TaskHandoffTimelineDemo.js';
+import CollaborationConversationWorkspace from '../pages/d/collaborationConversationWorkspaceVisual/CollaborationConversationWorkspace.js';
+import TaskSearch from '../pages/d/taskSearchVisual/TaskSearch.js';
+import BankAccountDemo from '../pages/d/bankAccountDemoVisual/BankAccountDemo.js';
+import PaymentAllocationDemo from '../pages/d/paymentAllocationDemoVisual/PaymentAllocationDemo.js';
+import CashHandoffDemo from '../pages/d/cashHandoffDemoVisual/CashHandoffDemo.js';
+import BillTrackingDemo from '../pages/d/billTrackingDemoVisual/BillTrackingDemo.js';
+import DeviceSyncWorkspace from '../pages/d/deviceSyncVisual/DeviceSyncWorkspace.js';
+import DelegationReviewDemo from '../pages/d/delegationReviewDemoVisual/DelegationReviewDemo.js';
+import ImportPreviewDemo from '../pages/d/importPreviewDemoVisual/ImportPreviewDemo.js';
+import ShopMaterialUseDemo from '../pages/d/shopMaterialUseDemoVisual/ShopMaterialUseDemo.js';
+import LaborEntryDemo from '../pages/d/laborEntryDemoVisual/LaborEntryDemo.js';
+import ShopObservationDemo from '../pages/d/shopObservationDemoVisual/ShopObservationDemo.js';
+import ReportAmendDemo from '../pages/d/reportAmendDemoVisual/ReportAmendDemo.js';
+import ShiftHandoffDemo from '../pages/d/shiftHandoffDemoVisual/ShiftHandoffDemo.js';
+import ShopStartCheckDemo from '../pages/d/shopStartCheckDemoVisual/ShopStartCheckDemo.js';
+import MobileInspectionDraftDemo from '../pages/d/mobileInspectionDraftDemoVisual/MobileInspectionDraftDemo.js';
+import ShopMaterialPickDraftDemo from '../pages/d/shopMaterialPickDraftDemoVisual/ShopMaterialPickDraftDemo.js';
+import ShiftTaskProgressDemo from '../pages/d/shiftTaskProgressDemoVisual/ShiftTaskProgressDemo.js';
+import WorkReportDemo from '../pages/d/workReportDemoVisual/WorkReportDemo.js';
+import SubcontractCostHandoffDemo from '../pages/d/subcontractCostHandoffDemoVisual/SubcontractCostHandoffDemo.js';
+import SubcontractReworkDemo from '../pages/d/subcontractReworkDemoVisual/SubcontractReworkDemo.js';
+import ProductionAllocationDemo from '../pages/d/productionAllocationDemoVisual/ProductionAllocationDemo.js';
+import SpecEntryDemo from '../pages/d/specEntryDemoVisual/SpecEntryDemo.js';
+import QuoteEntryDemo from '../pages/d/quoteEntryDemoVisual/QuoteEntryDemo.js';
+import OrderBatchPlanningDemo from '../pages/d/orderBatchPlanningDemoVisual/OrderBatchPlanningDemo.js';
+import ReviewQualityWalkthrough from '../pages/d/reviewQualityWalkthroughVisual/ReviewQualityWalkthrough.js';
+import OrderSecondDelivery from '../pages/d/orderSecondDeliveryVisual/OrderSecondDelivery.js';
+import MobileNoticeTodo from '../pages/d/mobileNoticeTodoVisual/MobileNoticeTodo.js';
+import TerminalCapabilityFallback from '../pages/d/terminalCapabilityFallbackVisual/TerminalCapabilityFallback.js';
+import PurchaseTableInteractionDemo from '../pages/d/purchaseTableInteractionDemoVisual/PurchaseTableInteractionDemo.js';
+import PurchaseStepFormDemo from '../pages/d/purchaseStepFormDemoVisual/PurchaseStepFormDemo.js';
+import PurchaseBulkEntry from '../pages/d/purchaseBulkEntryVisual/PurchaseBulkEntry.js';
+import ProductVersionComparison from '../pages/d/productVersionComparisonVisual/ProductVersionComparison.js';
+import OrderChangeHandoff from '../pages/d/orderChangeHandoffVisual/OrderChangeHandoff.js';
+import PurchaseDelayHandoff from '../pages/d/purchaseDelayHandoffVisual/PurchaseDelayHandoff.js';
+import ReviewBusinessBrowse from '../pages/d/reviewBusinessBrowseVisual/ReviewBusinessBrowse.js';
+import InterfaceStatesDemo from '../pages/d/interfaceStatesDemoVisual/InterfaceStatesDemo.js';
+import ReviewToolingWalkthrough from '../pages/d/reviewToolingWalkthroughVisual/ReviewToolingWalkthrough.js';
+import ReviewFinanceWalkthrough from '../pages/d/reviewFinanceWalkthroughVisual/ReviewFinanceWalkthrough.js';
+import ReviewEquipmentWalkthrough from '../pages/d/reviewEquipmentWalkthroughVisual/ReviewEquipmentWalkthrough.js';
+import EnergyReviewWalkthrough from '../pages/d/energyReviewWalkthroughVisual/EnergyReviewWalkthrough.js';
+import ReviewPurchaseSubcontract from '../pages/d/reviewPurchaseSubcontractVisual/ReviewPurchaseSubcontract.js';
+import PeopleReviewWalkthrough from '../pages/d/peopleReviewWalkthroughVisual/PeopleReviewWalkthrough.js';
+import KnowledgeTaskDemo from '../pages/d/knowledgeTaskDemoVisual/KnowledgeTaskDemo.js';
+import OrderAssistCompare from '../pages/d/orderAssistCompareVisual/OrderAssistCompare.js';
+import ReportCapabilityDemo from '../pages/d/reportCapabilityDemoVisual/ReportCapabilityDemo.js';
+import MobileTaskHandoffDraftDemo from '../pages/d/mobileTaskHandoffDraftDemoVisual/MobileTaskHandoffDraftDemo.js';
+import TerminalSyncRecordsDemo from '../pages/d/terminalSyncRecordsDemoVisual/TerminalSyncRecordsDemo.js';
+import CrossDeviceHandoffDemo from '../pages/d/crossDeviceHandoffDemoVisual/CrossDeviceHandoffDemo.js';
+import SharedDraftHandoffDemo from '../pages/d/sharedDraftHandoffDemoVisual/SharedDraftHandoffDemo.js';
+import SyncReviewDemo from '../pages/d/syncReviewDemoVisual/SyncReviewDemo.js';
+import DeliveryRiskDraftDemo from '../pages/d/deliveryRiskDraftDemoVisual/DeliveryRiskDraftDemo.js';
+import ImprovementVerificationDraftDemo from '../pages/d/improvementVerificationDraftDemoVisual/ImprovementVerificationDraftDemo.js';
+import ManagementDeliveryRiskDemo from '../pages/d/managementDeliveryRiskDemoVisual/ManagementDeliveryRiskDemo.js';
+import MobileImprovementProgressDemo from '../pages/d/mobileImprovementProgressDemoVisual/MobileImprovementProgressDemo.js';
+import AluminiumExposureDemo from '../pages/d/aluminiumExposureDemoVisual/AluminiumExposureDemo.js';
+import PurchaseRuleSimulationDemo from '../pages/d/purchaseRuleSimulationDemoVisual/PurchaseRuleSimulationDemo.js';
+import ReportColumnsDraftDemo from '../pages/d/reportColumnsDraftDemoVisual/ReportColumnsDraftDemo.js';
+import RuleReviewDemo from '../pages/d/ruleReviewDemoVisual/RuleReviewDemo.js';
+import MobileDocumentCommentDemo from '../pages/d/mobileDocumentCommentDemoVisual/MobileDocumentCommentDemo.js';
+import ReportOutputReviewDemo from '../pages/d/reportOutputReviewDemoVisual/ReportOutputReviewDemo.js';
+import EquipmentAvailabilityDemo from '../pages/d/equipmentAvailabilityDemoVisual/EquipmentAvailabilityDemo.js';
+import MobileRepairDraftDemo from '../pages/d/mobileRepairDraftDemoVisual/MobileRepairDraftDemo.js';
+import MeterReadingDemo from '../pages/d/meterReadingDemoVisual/MeterReadingDemo.js';
+import EmployeeQualificationDemo from '../pages/d/employeeQualificationDemoVisual/EmployeeQualificationDemo.js';
+import MobilePayrollQuestionDemo from '../pages/d/mobilePayrollQuestionDemoVisual/MobilePayrollQuestionDemo.js';
+import PayrollReviewDemo from '../pages/d/payrollReviewDemoVisual/PayrollReviewDemo.js';
+import PeriodReopenDemo from '../pages/d/periodReopenDemoVisual/PeriodReopenDemo.js';
+import CostCompletenessDemo from '../pages/d/costCompletenessDemoVisual/CostCompletenessDemo.js';
+import ForeignCurrencyMatchDemo from '../pages/d/foreignCurrencyMatchDemoVisual/ForeignCurrencyMatchDemo.js';
+import MobileCashHandoffDemo from '../pages/d/mobileCashHandoffDemoVisual/MobileCashHandoffDemo.js';
+import CashForecastReviewDemo from '../pages/d/cashForecastReviewDemoVisual/CashForecastReviewDemo.js';
+import InvoiceHistoryDemo from '../pages/d/invoiceHistoryDemoVisual/InvoiceHistoryDemo.js';
+import MobileExpenseDraftDemo from '../pages/d/mobileExpenseDraftDemoVisual/MobileExpenseDraftDemo.js';
+import SettlementSourcesDemo from '../pages/d/settlementSourcesDemoVisual/SettlementSourcesDemo.js';
+import MoldUsageDemo from '../pages/d/moldUsageDemoVisual/MoldUsageDemo.js';
+import MobileMoldHandoffDemo from '../pages/d/mobileMoldHandoffDemoVisual/MobileMoldHandoffDemo.js';
+import MoldRetirementDemo from '../pages/d/moldRetirementDemoVisual/MoldRetirementDemo.js';
+import MobilePickDemo from '../pages/d/mobilePickDemoVisual/MobilePickDemo.js';
+import TransportHandoffDemo from '../pages/d/transportHandoffDemoVisual/TransportHandoffDemo.js';
+import FreightHandoffDemo from '../pages/d/freightHandoffDemoVisual/FreightHandoffDemo.js';
+import WarehouseMobileReceivingDemo from '../pages/d/warehouseMobileReceivingDemoVisual/WarehouseMobileReceivingDemo.js';
+import InventoryReservationDemo from '../pages/d/inventoryReservationDemoVisual/InventoryReservationDemo.js';
+import StocktakeVarianceDemo from '../pages/d/stocktakeVarianceDemoVisual/StocktakeVarianceDemo.js';
+import SubcontractQualityDemo from '../pages/d/subcontractQualityDemoVisual/SubcontractQualityDemo.js';
+import SubcontractAgreementDemo from '../pages/d/subcontractAgreementDemoVisual/SubcontractAgreementDemo.js';
+import SubcontractDifferenceDemo from '../pages/d/subcontractDifferenceDemoVisual/SubcontractDifferenceDemo.js';
+import SubcontractDirectDemo from '../pages/d/subcontractDirectDemoVisual/SubcontractDirectDemo.js';
+import SubcontractMaterialsDemo from '../pages/d/subcontractMaterialsDemoVisual/SubcontractMaterialsDemo.js';
+import SubcontractReturnDemo from '../pages/d/subcontractReturnDemoVisual/SubcontractReturnDemo.js';
+import AluminiumExchangeDemo from '../pages/d/aluminiumExchangeDemoVisual/AluminiumExchangeDemo.js';
+import ExposureReviewDemo from '../pages/d/exposureReviewDemoVisual/ExposureReviewDemo.js';
+import FundPlanCompareDemo from '../pages/d/fundPlanCompareDemoVisual/FundPlanCompareDemo.js';
+import ManagementMetricsDemo from '../pages/d/managementMetricsDemoVisual/ManagementMetricsDemo.js';
+import ImprovementVerifyDemo from '../pages/d/improvementVerifyDemoVisual/ImprovementVerifyDemo.js';
+import ShippingPickDemo from '../pages/d/shippingPickDemoVisual/ShippingPickDemo.js';
+import DeliveryReturnDemo from '../pages/d/deliveryReturnDemoVisual/DeliveryReturnDemo.js';
+import WarehouseReceivingDemo from '../pages/d/warehouseReceivingDemoVisual/WarehouseReceivingDemo.js';
+import BlindStocktakeDemo from '../pages/d/blindStocktakeDemoVisual/BlindStocktakeDemo.js';
+import ResourceLoadDemo from '../pages/d/resourceLoadDemoVisual/ResourceLoadDemo.js';
+import ScheduleReviewDemo from '../pages/d/scheduleReviewDemoVisual/ScheduleReviewDemo.js';
+import SchedulingConflictDemo from '../pages/d/schedulingConflictDemoVisual/SchedulingConflictDemo.js';
+import ProductionRemainderDemo from '../pages/d/productionRemainderDemoVisual/ProductionRemainderDemo.js';
+import ProductionShortageReviewDemo from '../pages/d/productionShortageReviewDemoVisual/ProductionShortageReviewDemo.js';
+import ScheduleCandidateCompareDemo from '../pages/d/scheduleCandidateCompareDemoVisual/ScheduleCandidateCompareDemo.js';
+import PlanningReadinessDemo from '../pages/d/planningReadinessDemoVisual/PlanningReadinessDemo.js';
+import DispatchReadDemo from '../pages/d/dispatchReadDemoVisual/DispatchReadDemo.js';
+import ReportCorrectionPreview from '../pages/d/reportCorrectionPreviewVisual/ReportCorrectionPreview.js';
+import OrderHandoffDemo from '../pages/d/orderHandoffDemoVisual/OrderHandoffDemo.js';
+import OrderBatchReviewDemo from '../pages/d/orderBatchReviewDemoVisual/OrderBatchReviewDemo.js';
+import OrderReceiptFollowupDemo from '../pages/d/orderReceiptFollowupDemoVisual/OrderReceiptFollowupDemo.js';
+import OrderSettlementDemo from '../pages/d/orderSettlementDemoVisual/OrderSettlementDemo.js';
+import ReviewPortalVisual from '../pages/d/reviewPortalVisual/ReviewPortal.js';
+import ReviewProductionIndex from '../pages/d/reviewProductionIndexVisual/ReviewProductionIndex.js';
+import ReviewSupportIndex from '../pages/d/reviewSupportIndexVisual/ReviewSupportIndex.js';
+import ReviewRoleBrowse from '../pages/d/reviewRoleBrowseVisual/ReviewRoleBrowse.js';
+import ReviewStageBrowse from '../pages/d/reviewStageBrowseVisual/ReviewStageBrowse.js';
+import ReviewWalkthrough from '../pages/d/reviewWalkthroughVisual/ReviewWalkthrough.js';
+import ReviewOrderWalkthrough from '../pages/d/reviewOrderWalkthroughVisual/ReviewOrderWalkthrough.js';
+import ReviewFactoryWalkthrough from '../pages/d/reviewFactoryWalkthroughVisual/ReviewFactoryWalkthrough.js';
+import OrderAssistDemo from '../pages/d/orderAssistDemoVisual/OrderAssistDemo.js';
+import OutputHistoryDemo from '../pages/d/outputHistoryDemoVisual/OutputHistoryDemo.js';
+import EngineeringChangePreview from '../pages/d/engineeringChangePreviewVisual/EngineeringChangePreview.js';
+import CuttingPreview from '../pages/d/cuttingPreviewVisual/CuttingPreview.js';
+import SupplierComparison from '../pages/d/supplierComparisonVisual/SupplierComparison.js';
+import ReceivablePreview from '../pages/d/receivablePreviewVisual/ReceivablePreview.js';
+import CostAllocationDemo from '../pages/d/costAllocationDemoVisual/CostAllocationDemo.js';
+import CostHistoryDemo from '../pages/d/costHistoryDemoVisual/CostHistoryDemo.js';
+import CostSourcesDemo from '../pages/d/costSourcesDemoVisual/CostSourcesDemo.js';
+import PeriodReviewDemo from '../pages/d/periodReviewDemoVisual/PeriodReviewDemo.js';
+import CostComparison from '../pages/d/costComparisonVisual/CostComparison.js';
+import PayslipPreview from '../pages/d/payslipPreviewVisual/PayslipPreview.js';
+import RuleUsageDemo from '../pages/d/ruleUsageDemoVisual/RuleUsageDemo.js';
+import KnowledgeScopeDemo from '../pages/d/knowledgeScopeDemoVisual/KnowledgeScopeDemo.js';
+import FundPlanPreview from '../pages/d/fundPlanPreviewVisual/FundPlanPreview.js';
+import OperationsBoard from '../pages/d/operationsBoardVisual/OperationsBoard.js';
+import PurchaseQuoteCompareDemo from '../pages/d/purchaseQuoteCompareDemoVisual/PurchaseQuoteCompareDemo.js';
+import PurchaseOrderDraftDemo from '../pages/d/purchaseOrderDraftDemoVisual/PurchaseOrderDraftDemo.js';
+import PurchaseApprovalDemo from '../pages/d/purchaseApprovalDemoVisual/PurchaseApprovalDemo.js';
+import PurchaseRevisionDemo from '../pages/d/purchaseRevisionDemoVisual/PurchaseRevisionDemo.js';
+import PurchaseDemandAllocationDemo from '../pages/d/purchaseDemandAllocationDemoVisual/PurchaseDemandAllocationDemo.js';
+import SupplierDeliveryFollowupWorkspace from '../pages/d/supplierDeliveryFollowupWorkspaceVisual/SupplierDeliveryFollowupWorkspace.js';
+import PurchaseOrderReviewDraftDemo from '../pages/d/purchaseOrderReviewDraftDemoVisual/PurchaseOrderReviewDraftDemo.js';
+import PurchaseArrivalDifferenceWorkspace from '../pages/d/purchaseArrivalDifferenceWorkspaceVisual/PurchaseArrivalDifferenceWorkspace.js';
+import PurchaseRequestDemo from '../pages/d/purchaseRequestDemoVisual/PurchaseRequestDemo.js';
+import PurchaseDeliveryDemo from '../pages/d/purchaseDeliveryDemoVisual/PurchaseDeliveryDemo.js';
+import QualityDispositionSplitDemo from '../pages/d/qualityDispositionSplitDemoVisual/QualityDispositionSplitDemo.js';
+import QualityExemptionDemo from '../pages/d/qualityExemptionDemoVisual/QualityExemptionDemo.js';
+import InspectionMeasurementReviewDemo from '../pages/d/inspectionMeasurementReviewDemoVisual/InspectionMeasurementReviewDemo.js';
+import QualityExceptionFollowupDemo from '../pages/d/qualityExceptionFollowupDemoVisual/QualityExceptionFollowupDemo.js';
+import InspectionSamplingArrangementDemo from '../pages/d/inspectionSamplingArrangementDemoVisual/InspectionSamplingArrangementDemo.js';
+import ComplaintVerificationWorkspace from '../pages/d/complaintVerificationWorkspaceVisual/ComplaintVerificationWorkspace.js';
+import IncomingInspectionQueueDemo from '../pages/d/incomingInspectionQueueDemoVisual/IncomingInspectionQueueDemo.js';
+import NonconformingDispositionDraftDemo from '../pages/d/nonconformingDispositionDraftDemoVisual/NonconformingDispositionDraftDemo.js';
+import QualityStandardsDemo from '../pages/d/qualityStandardsDemoVisual/QualityStandardsDemo.js';
+import InspectionRetestDemo from '../pages/d/inspectionRetestDemoVisual/InspectionRetestDemo.js';
+import InspectionSamplesDemo from '../pages/d/inspectionSamplesDemoVisual/InspectionSamplesDemo.js';
+import ComplaintMeasuresDemo from '../pages/d/complaintMeasuresDemoVisual/ComplaintMeasuresDemo.js';
+import SettlementSourceDemo from '../pages/d/settlementSourceDemoVisual/SettlementSourceDemo.js';
+import TaxComparisonDemo from '../pages/d/taxComparisonDemoVisual/TaxComparisonDemo.js';
+import InvoiceMatchDemo from '../pages/d/invoiceMatchDemoVisual/InvoiceMatchDemo.js';
+import ExpenseReviewDemo from '../pages/d/expenseReviewDemoVisual/ExpenseReviewDemo.js';
+import ProcessRouteDraftDemo from '../pages/d/processRouteDraftDemoVisual/ProcessRouteDraftDemo.js';
+import EngineeringImpactReviewDemo from '../pages/d/engineeringImpactReviewDemoVisual/EngineeringImpactReviewDemo.js';
+import EngineeringReviewDemo from '../pages/d/engineeringReviewDemoVisual/EngineeringReviewDemo.js';
+import MaterialSubstitutionDemo from '../pages/d/materialSubstitutionDemoVisual/MaterialSubstitutionDemo.js';
+import EngineeringBomDemo from '../pages/d/engineeringBomDemoVisual/EngineeringBomDemo.js';
+import DrawingSpecDemo from '../pages/d/drawingSpecDemoVisual/DrawingSpecDemo.js';
+import MoldTrialDemo from '../pages/d/moldTrialDemoVisual/MoldTrialDemo.js';
+import MoldRepairDemo from '../pages/d/moldRepairDemoVisual/MoldRepairDemo.js';
+import MoldCustodyDemo from '../pages/d/moldCustodyDemoVisual/MoldCustodyDemo.js';
+import MoldLifeDemo from '../pages/d/moldLifeDemoVisual/MoldLifeDemo.js';
+import EquipmentMaintenancePlanDemo from '../pages/d/equipmentMaintenancePlanDemoVisual/EquipmentMaintenancePlanDemo.js';
+import EnergySharingDemo from '../pages/d/energySharingDemoVisual/EnergySharingDemo.js';
+import EquipmentFaultDraftDemo from '../pages/d/equipmentFaultDraftDemoVisual/EquipmentFaultDraftDemo.js';
+import EnergyUsageDraftDemo from '../pages/d/energyUsageDraftDemoVisual/EnergyUsageDraftDemo.js';
+import EquipmentRepairDemo from '../pages/d/equipmentRepairDemoVisual/EquipmentRepairDemo.js';
+import MeterReplacementDemo from '../pages/d/meterReplacementDemoVisual/MeterReplacementDemo.js';
+import PayrollSourcesDemo from '../pages/d/payrollSourcesDemoVisual/PayrollSourcesDemo.js';
+import PersonnelChangeDemo from '../pages/d/personnelChangeDemoVisual/PersonnelChangeDemo.js';
+import PayrollVarianceDemo from '../pages/d/payrollVarianceDemoVisual/PayrollVarianceDemo.js';
+import PayrollCorrectionDemo from '../pages/d/payrollCorrectionDemoVisual/PayrollCorrectionDemo.js';
+import PersonnelHistoryDemo from '../pages/d/personnelHistoryDemoVisual/PersonnelHistoryDemo.js';
+import PayslipAppealDemo from '../pages/d/payslipAppealDemoVisual/PayslipAppealDemo.js';
+import DocumentRevisionDraftDemo from '../pages/d/documentRevisionDraftDemoVisual/DocumentRevisionDraftDemo.js';
+import KnowledgeArticleDraftDemo from '../pages/d/knowledgeArticleDraftDemoVisual/KnowledgeArticleDraftDemo.js';
+import DocumentReviewDemo from '../pages/d/documentReviewDemoVisual/DocumentReviewDemo.js';
+import WikiDraftDemo from '../pages/d/wikiDraftDemoVisual/WikiDraftDemo.js';
 import ProductionPlanIntakeWorkspaceAlias from '../pages/d/productionSourcesVisual/ProductionPlanIntakeWorkspace.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
@@ -960,6 +1200,1225 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     title: '恢复排程',
     render: () => <RecoveryPlanningWorkspace />,
   },
+  // ── 九十五节补：journey 散页 ──
+  {
+    path: '/page/order-journey',
+    title: 'order-journey',
+    render: () => <OrderJourneyV onOpen={() => {}} />,
+  },
+  {
+    path: '/page/engineering-journey',
+    title: 'engineering-journey',
+    render: () => <EngineeringJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/purchase-journey',
+    title: 'purchase-journey',
+    render: () => <PurchaseJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/quality-journey',
+    title: 'quality-journey',
+    render: () => <QualityJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/production-journey',
+    title: 'production-journey',
+    render: () => <ProductionJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/warehouse-journey',
+    title: 'warehouse-journey',
+    render: () => <WarehouseJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/settlement-journey',
+    title: 'settlement-journey',
+    render: () => <SettlementJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/maintenance-journey',
+    title: 'maintenance-journey',
+    render: () => <MaintenanceJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/energy-journey',
+    title: 'energy-journey',
+    render: () => <EnergyJourneyV onOpen={() => {}} />,
+  },
+  {
+    path: '/page/tooling-journey',
+    title: 'tooling-journey',
+    render: () => <ToolingJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/document-journey',
+    title: 'document-journey',
+    render: () => <DocumentJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/subcontract-journey',
+    title: 'subcontract-journey',
+    render: () => <SubcontractJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/people-journey',
+    title: 'people-journey',
+    render: () => <PeopleJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/transport-preview',
+    title: 'transport-preview',
+    render: () => <TransportPreviewV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/approval-center',
+    title: 'approval-center',
+    render: () => <ApprovalCenterV onOpen={() => {}} />,
+  },
+  {
+    path: '/page/report-preview',
+    title: 'report-preview',
+    render: () => <ReportPreviewV />,
+  },
+
+  // ── 九十五节：227 demo/preview/review 散页（视觉稿条件分支全量）──
+  {
+    path: '/page/factory-selector-review',
+    title: 'factory-selector-review',
+    render: () => <FactorySelectorReview />,
+  },
+  {
+    path: '/page/task-filter-recovery-workspace',
+    title: 'task-filter-recovery-workspace',
+    render: () => <TaskFilterRecoveryWorkspace onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/design-attachments',
+    title: 'design-attachments',
+    render: () => <DesignAttachments onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/design-versions',
+    title: 'design-versions',
+    render: () => <DesignVersions />,
+  },
+  {
+    path: '/page/demand-conversion-demo',
+    title: 'demand-conversion-demo',
+    render: () => <DemandConversionDemo />,
+  },
+  {
+    path: '/page/quote-review-demo',
+    title: 'quote-review-demo',
+    render: () => <QuoteReviewDemo />,
+  },
+  {
+    path: '/page/quote-adoption-demo',
+    title: 'quote-adoption-demo',
+    render: () => <QuoteAdoptionDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/order-change-scope-demo',
+    title: 'order-change-scope-demo',
+    render: () => <OrderChangeScopeDemo />,
+  },
+  {
+    path: '/page/sales-review-overview',
+    title: 'sales-review-overview',
+    render: () => <SalesReviewOverview />,
+  },
+  {
+    path: '/page/customer-demand-draft-demo',
+    title: 'customer-demand-draft-demo',
+    render: () => <CustomerDemandDraftDemo />,
+  },
+  {
+    path: '/page/order-delivery-change-draft-demo',
+    title: 'order-delivery-change-draft-demo',
+    render: () => <OrderDeliveryChangeDraftDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/sales-demand-demo',
+    title: 'sales-demand-demo',
+    render: () => <SalesDemandDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/customer-confirm-demo',
+    title: 'customer-confirm-demo',
+    render: () => <CustomerConfirmDemo />,
+  },
+  {
+    path: '/page/multi-window-draft-demo',
+    title: 'multi-window-draft-demo',
+    render: () => <MultiWindowDraftDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/print-fallback-demo',
+    title: 'print-fallback-demo',
+    render: () => <PrintFallbackDemo />,
+  },
+  {
+    path: '/page/scan-fallback-demo',
+    title: 'scan-fallback-demo',
+    render: () => <ScanFallbackDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/offline-queue-demo',
+    title: 'offline-queue-demo',
+    render: () => <OfflineQueueDemo />,
+  },
+  {
+    path: '/page/endpoint-overview',
+    title: 'endpoint-overview',
+    render: () => <EndpointOverview />,
+  },
+  {
+    path: '/page/shared-terminal-demo',
+    title: 'shared-terminal-demo',
+    render: () => <SharedTerminalDemo />,
+  },
+  {
+    path: '/page/session-expiry-demo',
+    title: 'session-expiry-demo',
+    render: () => <SessionExpiryDemo />,
+  },
+  {
+    path: '/page/mobile-approval-view-demo',
+    title: 'mobile-approval-view-demo',
+    render: () => <MobileApprovalViewDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/terminal-version-demo',
+    title: 'terminal-version-demo',
+    render: () => <TerminalVersionDemo />,
+  },
+  {
+    path: '/page/warehouse-selector-review',
+    title: 'warehouse-selector-review',
+    render: () => <WarehouseSelectorReview onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/resource-selector-review',
+    title: 'resource-selector-review',
+    render: () => <ResourceSelectorReview />,
+  },
+  {
+    path: '/page/customer-selector-review',
+    title: 'customer-selector-review',
+    render: () => <CustomerSelectorReview onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/supplier-selector-review',
+    title: 'supplier-selector-review',
+    render: () => <SupplierSelectorReviewVisual />,
+  },
+  {
+    path: '/page/material-selector-review',
+    title: 'material-selector-review',
+    render: () => <MaterialSelectorReview onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/quantity-unit-review',
+    title: 'quantity-unit-review',
+    render: () => <QuantityUnitReview />,
+  },
+  {
+    path: '/page/design-overview',
+    title: 'design-overview',
+    render: () => <DesignOverview />,
+  },
+  {
+    path: '/page/design-states',
+    title: 'design-states',
+    render: () => <DesignStates onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/design-forms',
+    title: 'design-forms',
+    render: () => <DesignForms />,
+  },
+  {
+    path: '/page/session-preview',
+    title: 'session-preview',
+    render: () => <SessionPreview />,
+  },
+  {
+    path: '/page/role-todo-browse-demo',
+    title: 'role-todo-browse-demo',
+    render: () => <RoleTodoBrowseDemo />,
+  },
+  {
+    path: '/page/incoming-handoff-route-demo',
+    title: 'incoming-handoff-route-demo',
+    render: () => <IncomingHandoffRouteDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/task-preparation-demo',
+    title: 'task-preparation-demo',
+    render: () => <TaskPreparationDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/task-handoff-timeline-demo',
+    title: 'task-handoff-timeline-demo',
+    render: () => <TaskHandoffTimelineDemo />,
+  },
+  {
+    path: '/page/collaboration-conversation-workspace',
+    title: 'collaboration-conversation-workspace',
+    render: () => <CollaborationConversationWorkspace onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/collaboration',
+    title: 'collaboration',
+    render: () => <CollaborationWorkspace />,
+  },
+  {
+    path: '/page/messages',
+    title: 'messages',
+    render: () => <MessageWorkspace />,
+  },
+  {
+    path: '/page/task-search',
+    title: 'task-search',
+    render: () => <TaskSearch />,
+  },
+  {
+    path: '/page/bank-account-demo',
+    title: 'bank-account-demo',
+    render: () => <BankAccountDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/payment-allocation-demo',
+    title: 'payment-allocation-demo',
+    render: () => <PaymentAllocationDemo />,
+  },
+  {
+    path: '/page/cash-handoff-demo',
+    title: 'cash-handoff-demo',
+    render: () => <CashHandoffDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/bill-tracking-demo',
+    title: 'bill-tracking-demo',
+    render: () => <BillTrackingDemo />,
+  },
+  {
+    path: '/page/device-sync',
+    title: 'device-sync',
+    render: () => <DeviceSyncWorkspace />,
+  },
+  {
+    path: '/page/delegation-review-demo',
+    title: 'delegation-review-demo',
+    render: () => <DelegationReviewDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/import-preview-demo',
+    title: 'import-preview-demo',
+    render: () => <ImportPreviewDemo />,
+  },
+  {
+    path: '/page/shop-material-use-demo',
+    title: 'shop-material-use-demo',
+    render: () => <ShopMaterialUseDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/labor-entry-demo',
+    title: 'labor-entry-demo',
+    render: () => <LaborEntryDemo />,
+  },
+  {
+    path: '/page/shop-observation-demo',
+    title: 'shop-observation-demo',
+    render: () => <ShopObservationDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/report-amend-demo',
+    title: 'report-amend-demo',
+    render: () => <ReportAmendDemo />,
+  },
+  {
+    path: '/page/shift-handoff-demo',
+    title: 'shift-handoff-demo',
+    render: () => <ShiftHandoffDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/shop-start-check-demo',
+    title: 'shop-start-check-demo',
+    render: () => <ShopStartCheckDemo />,
+  },
+  {
+    path: '/page/mobile-inspection-draft-demo',
+    title: 'mobile-inspection-draft-demo',
+    render: () => <MobileInspectionDraftDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/shop-material-pick-draft-demo',
+    title: 'shop-material-pick-draft-demo',
+    render: () => <ShopMaterialPickDraftDemo />,
+  },
+  {
+    path: '/page/shift-task-progress-demo',
+    title: 'shift-task-progress-demo',
+    render: () => <ShiftTaskProgressDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/work-report-demo',
+    title: 'work-report-demo',
+    render: () => <WorkReportDemo />,
+  },
+  {
+    path: '/page/subcontract-cost-handoff-demo',
+    title: 'subcontract-cost-handoff-demo',
+    render: () => <SubcontractCostHandoffDemo />,
+  },
+  {
+    path: '/page/subcontract-rework-demo',
+    title: 'subcontract-rework-demo',
+    render: () => <SubcontractReworkDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/production-allocation-demo',
+    title: 'production-allocation-demo',
+    render: () => <ProductionAllocationDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/spec-entry-demo',
+    title: 'spec-entry-demo',
+    render: () => <SpecEntryDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/quote-entry-demo',
+    title: 'quote-entry-demo',
+    render: () => <QuoteEntryDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/order-batch-planning-demo',
+    title: 'order-batch-planning-demo',
+    render: () => <OrderBatchPlanningDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/review-quality-walkthrough',
+    title: 'review-quality-walkthrough',
+    render: () => <ReviewQualityWalkthrough onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/order-second-delivery',
+    title: 'order-second-delivery',
+    render: () => <OrderSecondDelivery />,
+  },
+  {
+    path: '/page/mobile-notice-todo',
+    title: 'mobile-notice-todo',
+    render: () => <MobileNoticeTodo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/terminal-capability-fallback',
+    title: 'terminal-capability-fallback',
+    render: () => <TerminalCapabilityFallback onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/purchase-table-interaction-demo',
+    title: 'purchase-table-interaction-demo',
+    render: () => <PurchaseTableInteractionDemo />,
+  },
+  {
+    path: '/page/purchase-step-form-demo',
+    title: 'purchase-step-form-demo',
+    render: () => <PurchaseStepFormDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/purchase-bulk-entry',
+    title: 'purchase-bulk-entry',
+    render: () => <PurchaseBulkEntry onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/product-version-comparison',
+    title: 'product-version-comparison',
+    render: () => <ProductVersionComparison onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/order-change-handoff',
+    title: 'order-change-handoff',
+    render: () => <OrderChangeHandoff onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/purchase-delay-handoff',
+    title: 'purchase-delay-handoff',
+    render: () => <PurchaseDelayHandoff onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/review-business-browse',
+    title: 'review-business-browse',
+    render: () => <ReviewBusinessBrowse onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/interface-states-demo',
+    title: 'interface-states-demo',
+    render: () => <InterfaceStatesDemo />,
+  },
+  {
+    path: '/page/review-tooling-walkthrough',
+    title: 'review-tooling-walkthrough',
+    render: () => <ReviewToolingWalkthrough />,
+  },
+  {
+    path: '/page/review-finance-walkthrough',
+    title: 'review-finance-walkthrough',
+    render: () => <ReviewFinanceWalkthrough onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/review-equipment-walkthrough',
+    title: 'review-equipment-walkthrough',
+    render: () => <ReviewEquipmentWalkthrough onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/energy-review-walkthrough',
+    title: 'energy-review-walkthrough',
+    render: () => <EnergyReviewWalkthrough onBack={() => { window.history.back(); }} onOpen={() => {}} />,
+  },
+  {
+    path: '/page/review-purchase-subcontract',
+    title: 'review-purchase-subcontract',
+    render: () => <ReviewPurchaseSubcontract onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/people-review-walkthrough',
+    title: 'people-review-walkthrough',
+    render: () => <PeopleReviewWalkthrough />,
+  },
+  {
+    path: '/page/knowledge-task-demo',
+    title: 'knowledge-task-demo',
+    render: () => <KnowledgeTaskDemo />,
+  },
+  {
+    path: '/page/order-assist-compare',
+    title: 'order-assist-compare',
+    render: () => <OrderAssistCompare onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/report-capability-demo',
+    title: 'report-capability-demo',
+    render: () => <ReportCapabilityDemo />,
+  },
+  {
+    path: '/page/mobile-task-handoff-draft-demo',
+    title: 'mobile-task-handoff-draft-demo',
+    render: () => <MobileTaskHandoffDraftDemo />,
+  },
+  {
+    path: '/page/terminal-sync-records-demo',
+    title: 'terminal-sync-records-demo',
+    render: () => <TerminalSyncRecordsDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/cross-device-handoff-demo',
+    title: 'cross-device-handoff-demo',
+    render: () => <CrossDeviceHandoffDemo />,
+  },
+  {
+    path: '/page/shared-draft-handoff-demo',
+    title: 'shared-draft-handoff-demo',
+    render: () => <SharedDraftHandoffDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/sync-review-demo',
+    title: 'sync-review-demo',
+    render: () => <SyncReviewDemo />,
+  },
+  {
+    path: '/page/delivery-risk-draft-demo',
+    title: 'delivery-risk-draft-demo',
+    render: () => <DeliveryRiskDraftDemo />,
+  },
+  {
+    path: '/page/improvement-verification-draft-demo',
+    title: 'improvement-verification-draft-demo',
+    render: () => <ImprovementVerificationDraftDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/management-delivery-risk-demo',
+    title: 'management-delivery-risk-demo',
+    render: () => <ManagementDeliveryRiskDemo />,
+  },
+  {
+    path: '/page/mobile-improvement-progress-demo',
+    title: 'mobile-improvement-progress-demo',
+    render: () => <MobileImprovementProgressDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/aluminium-exposure-demo',
+    title: 'aluminium-exposure-demo',
+    render: () => <AluminiumExposureDemo />,
+  },
+  {
+    path: '/page/purchase-rule-simulation-demo',
+    title: 'purchase-rule-simulation-demo',
+    render: () => <PurchaseRuleSimulationDemo />,
+  },
+  {
+    path: '/page/report-columns-draft-demo',
+    title: 'report-columns-draft-demo',
+    render: () => <ReportColumnsDraftDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/rule-review-demo',
+    title: 'rule-review-demo',
+    render: () => <RuleReviewDemo />,
+  },
+  {
+    path: '/page/mobile-document-comment-demo',
+    title: 'mobile-document-comment-demo',
+    render: () => <MobileDocumentCommentDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/report-output-review-demo',
+    title: 'report-output-review-demo',
+    render: () => <ReportOutputReviewDemo />,
+  },
+  {
+    path: '/page/equipment-availability-demo',
+    title: 'equipment-availability-demo',
+    render: () => <EquipmentAvailabilityDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/mobile-repair-draft-demo',
+    title: 'mobile-repair-draft-demo',
+    render: () => <MobileRepairDraftDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/meter-reading-demo',
+    title: 'meter-reading-demo',
+    render: () => <MeterReadingDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/employee-qualification-demo',
+    title: 'employee-qualification-demo',
+    render: () => <EmployeeQualificationDemo />,
+  },
+  {
+    path: '/page/mobile-payroll-question-demo',
+    title: 'mobile-payroll-question-demo',
+    render: () => <MobilePayrollQuestionDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/payroll-review-demo',
+    title: 'payroll-review-demo',
+    render: () => <PayrollReviewDemo />,
+  },
+  {
+    path: '/page/period-reopen-demo',
+    title: 'period-reopen-demo',
+    render: () => <PeriodReopenDemo />,
+  },
+  {
+    path: '/page/cost-completeness-demo',
+    title: 'cost-completeness-demo',
+    render: () => <CostCompletenessDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/foreign-currency-match-demo',
+    title: 'foreign-currency-match-demo',
+    render: () => <ForeignCurrencyMatchDemo />,
+  },
+  {
+    path: '/page/mobile-cash-handoff-demo',
+    title: 'mobile-cash-handoff-demo',
+    render: () => <MobileCashHandoffDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/cash-forecast-review-demo',
+    title: 'cash-forecast-review-demo',
+    render: () => <CashForecastReviewDemo />,
+  },
+  {
+    path: '/page/invoice-history-demo',
+    title: 'invoice-history-demo',
+    render: () => <InvoiceHistoryDemo />,
+  },
+  {
+    path: '/page/mobile-expense-draft-demo',
+    title: 'mobile-expense-draft-demo',
+    render: () => <MobileExpenseDraftDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/settlement-sources-demo',
+    title: 'settlement-sources-demo',
+    render: () => <SettlementSourcesDemo />,
+  },
+  {
+    path: '/page/mold-usage-demo',
+    title: 'mold-usage-demo',
+    render: () => <MoldUsageDemo />,
+  },
+  {
+    path: '/page/mobile-mold-handoff-demo',
+    title: 'mobile-mold-handoff-demo',
+    render: () => <MobileMoldHandoffDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/mold-retirement-demo',
+    title: 'mold-retirement-demo',
+    render: () => <MoldRetirementDemo />,
+  },
+  {
+    path: '/page/mobile-pick-demo',
+    title: 'mobile-pick-demo',
+    render: () => <MobilePickDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/transport-handoff-demo',
+    title: 'transport-handoff-demo',
+    render: () => <TransportHandoffDemo />,
+  },
+  {
+    path: '/page/freight-handoff-demo',
+    title: 'freight-handoff-demo',
+    render: () => <FreightHandoffDemo />,
+  },
+  {
+    path: '/page/warehouse-mobile-receiving-demo',
+    title: 'warehouse-mobile-receiving-demo',
+    render: () => <WarehouseMobileReceivingDemo />,
+  },
+  {
+    path: '/page/inventory-reservation-demo',
+    title: 'inventory-reservation-demo',
+    render: () => <InventoryReservationDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/stocktake-variance-demo',
+    title: 'stocktake-variance-demo',
+    render: () => <StocktakeVarianceDemo />,
+  },
+  {
+    path: '/page/subcontract-quality-demo',
+    title: 'subcontract-quality-demo',
+    render: () => <SubcontractQualityDemo />,
+  },
+  {
+    path: '/page/subcontract-agreement-demo',
+    title: 'subcontract-agreement-demo',
+    render: () => <SubcontractAgreementDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/subcontract-difference-demo',
+    title: 'subcontract-difference-demo',
+    render: () => <SubcontractDifferenceDemo />,
+  },
+  {
+    path: '/page/subcontract-direct-demo',
+    title: 'subcontract-direct-demo',
+    render: () => <SubcontractDirectDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/subcontract-materials-demo',
+    title: 'subcontract-materials-demo',
+    render: () => <SubcontractMaterialsDemo />,
+  },
+  {
+    path: '/page/subcontract-return-demo',
+    title: 'subcontract-return-demo',
+    render: () => <SubcontractReturnDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/aluminium-exchange-demo',
+    title: 'aluminium-exchange-demo',
+    render: () => <AluminiumExchangeDemo />,
+  },
+  {
+    path: '/page/exposure-review-demo',
+    title: 'exposure-review-demo',
+    render: () => <ExposureReviewDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/fund-plan-compare-demo',
+    title: 'fund-plan-compare-demo',
+    render: () => <FundPlanCompareDemo />,
+  },
+  {
+    path: '/page/management-metrics-demo',
+    title: 'management-metrics-demo',
+    render: () => <ManagementMetricsDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/improvement-verify-demo',
+    title: 'improvement-verify-demo',
+    render: () => <ImprovementVerifyDemo />,
+  },
+  {
+    path: '/page/shipping-pick-demo',
+    title: 'shipping-pick-demo',
+    render: () => <ShippingPickDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/delivery-return-demo',
+    title: 'delivery-return-demo',
+    render: () => <DeliveryReturnDemo />,
+  },
+  {
+    path: '/page/warehouse-receiving-demo',
+    title: 'warehouse-receiving-demo',
+    render: () => <WarehouseReceivingDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/blind-stocktake-demo',
+    title: 'blind-stocktake-demo',
+    render: () => <BlindStocktakeDemo />,
+  },
+  {
+    path: '/page/resource-load-demo',
+    title: 'resource-load-demo',
+    render: () => <ResourceLoadDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/schedule-review-demo',
+    title: 'schedule-review-demo',
+    render: () => <ScheduleReviewDemo />,
+  },
+  {
+    path: '/page/scheduling-conflict-demo',
+    title: 'scheduling-conflict-demo',
+    render: () => <SchedulingConflictDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/production-remainder-demo',
+    title: 'production-remainder-demo',
+    render: () => <ProductionRemainderDemo />,
+  },
+  {
+    path: '/page/production-shortage-review-demo',
+    title: 'production-shortage-review-demo',
+    render: () => <ProductionShortageReviewDemo />,
+  },
+  {
+    path: '/page/schedule-candidate-compare-demo',
+    title: 'schedule-candidate-compare-demo',
+    render: () => <ScheduleCandidateCompareDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/planning-readiness-demo',
+    title: 'planning-readiness-demo',
+    render: () => <PlanningReadinessDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/dispatch-read-demo',
+    title: 'dispatch-read-demo',
+    render: () => <DispatchReadDemo />,
+  },
+  {
+    path: '/page/report-correction-preview',
+    title: 'report-correction-preview',
+    render: () => <ReportCorrectionPreview />,
+  },
+  {
+    path: '/page/order-handoff-demo',
+    title: 'order-handoff-demo',
+    render: () => <OrderHandoffDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/order-batch-review-demo',
+    title: 'order-batch-review-demo',
+    render: () => <OrderBatchReviewDemo />,
+  },
+  {
+    path: '/page/order-receipt-followup-demo',
+    title: 'order-receipt-followup-demo',
+    render: () => <OrderReceiptFollowupDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/order-settlement-demo',
+    title: 'order-settlement-demo',
+    render: () => <OrderSettlementDemo />,
+  },
+  {
+    path: '/page/review-portal',
+    title: 'review-portal',
+    render: () => <ReviewPortalVisual />,
+  },
+  {
+    path: '/page/review-production-index',
+    title: 'review-production-index',
+    render: () => <ReviewProductionIndex onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/review-support-index',
+    title: 'review-support-index',
+    render: () => <ReviewSupportIndex />,
+  },
+  {
+    path: '/page/review-role-browse',
+    title: 'review-role-browse',
+    render: () => <ReviewRoleBrowse />,
+  },
+  {
+    path: '/page/review-stage-browse',
+    title: 'review-stage-browse',
+    render: () => <ReviewStageBrowse onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/review-walkthrough',
+    title: 'review-walkthrough',
+    render: () => <ReviewWalkthrough />,
+  },
+  {
+    path: '/page/review-order-walkthrough',
+    title: 'review-order-walkthrough',
+    render: () => <ReviewOrderWalkthrough onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/review-factory-walkthrough',
+    title: 'review-factory-walkthrough',
+    render: () => <ReviewFactoryWalkthrough />,
+  },
+  {
+    path: '/page/order-assist-demo',
+    title: 'order-assist-demo',
+    render: () => <OrderAssistDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/output-history-demo',
+    title: 'output-history-demo',
+    render: () => <OutputHistoryDemo />,
+  },
+  {
+    path: '/page/engineering-change-preview',
+    title: 'engineering-change-preview',
+    render: () => <EngineeringChangePreview />,
+  },
+  {
+    path: '/page/cutting-preview',
+    title: 'cutting-preview',
+    render: () => <CuttingPreview />,
+  },
+  {
+    path: '/page/supplier-comparison',
+    title: 'supplier-comparison',
+    render: () => <SupplierComparison />,
+  },
+  {
+    path: '/page/receivable-preview',
+    title: 'receivable-preview',
+    render: () => <ReceivablePreview />,
+  },
+  {
+    path: '/page/cost-allocation-demo',
+    title: 'cost-allocation-demo',
+    render: () => <CostAllocationDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/cost-history-demo',
+    title: 'cost-history-demo',
+    render: () => <CostHistoryDemo />,
+  },
+  {
+    path: '/page/cost-sources-demo',
+    title: 'cost-sources-demo',
+    render: () => <CostSourcesDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/period-review-demo',
+    title: 'period-review-demo',
+    render: () => <PeriodReviewDemo />,
+  },
+  {
+    path: '/page/cost-comparison',
+    title: 'cost-comparison',
+    render: () => <CostComparison />,
+  },
+  {
+    path: '/page/payslip-preview',
+    title: 'payslip-preview',
+    render: () => <PayslipPreview />,
+  },
+  {
+    path: '/page/rule-usage-demo',
+    title: 'rule-usage-demo',
+    render: () => <RuleUsageDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/knowledge-scope-demo',
+    title: 'knowledge-scope-demo',
+    render: () => <KnowledgeScopeDemo />,
+  },
+  {
+    path: '/page/fund-plan-preview',
+    title: 'fund-plan-preview',
+    render: () => <FundPlanPreview />,
+  },
+  {
+    path: '/page/operations-board',
+    title: 'operations-board',
+    render: () => <OperationsBoard />,
+  },
+  {
+    path: '/page/quality-scope',
+    title: 'quality-scope',
+    render: () => <QualityScopeWorkspace />,
+  },
+  {
+    path: '/page/purchase-quote-compare-demo',
+    title: 'purchase-quote-compare-demo',
+    render: () => <PurchaseQuoteCompareDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/purchase-order-draft-demo',
+    title: 'purchase-order-draft-demo',
+    render: () => <PurchaseOrderDraftDemo />,
+  },
+  {
+    path: '/page/purchase-approval-demo',
+    title: 'purchase-approval-demo',
+    render: () => <PurchaseApprovalDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/purchase-revision-demo',
+    title: 'purchase-revision-demo',
+    render: () => <PurchaseRevisionDemo />,
+  },
+  {
+    path: '/page/purchase-demand-allocation-demo',
+    title: 'purchase-demand-allocation-demo',
+    render: () => <PurchaseDemandAllocationDemo />,
+  },
+  {
+    path: '/page/supplier-delivery-followup-workspace',
+    title: 'supplier-delivery-followup-workspace',
+    render: () => <SupplierDeliveryFollowupWorkspace onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/purchase-order-review-draft-demo',
+    title: 'purchase-order-review-draft-demo',
+    render: () => <PurchaseOrderReviewDraftDemo />,
+  },
+  {
+    path: '/page/purchase-arrival-difference-workspace',
+    title: 'purchase-arrival-difference-workspace',
+    render: () => <PurchaseArrivalDifferenceWorkspace onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/purchase-request-demo',
+    title: 'purchase-request-demo',
+    render: () => <PurchaseRequestDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/purchase-delivery-demo',
+    title: 'purchase-delivery-demo',
+    render: () => <PurchaseDeliveryDemo />,
+  },
+  {
+    path: '/page/quality-disposition-split-demo',
+    title: 'quality-disposition-split-demo',
+    render: () => <QualityDispositionSplitDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/quality-exemption-demo',
+    title: 'quality-exemption-demo',
+    render: () => <QualityExemptionDemo />,
+  },
+  {
+    path: '/page/inspection-measurement-review-demo',
+    title: 'inspection-measurement-review-demo',
+    render: () => <InspectionMeasurementReviewDemo />,
+  },
+  {
+    path: '/page/quality-exception-followup-demo',
+    title: 'quality-exception-followup-demo',
+    render: () => <QualityExceptionFollowupDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/inspection-sampling-arrangement-demo',
+    title: 'inspection-sampling-arrangement-demo',
+    render: () => <InspectionSamplingArrangementDemo />,
+  },
+  {
+    path: '/page/complaint-verification-workspace',
+    title: 'complaint-verification-workspace',
+    render: () => <ComplaintVerificationWorkspace onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/incoming-inspection-queue-demo',
+    title: 'incoming-inspection-queue-demo',
+    render: () => <IncomingInspectionQueueDemo />,
+  },
+  {
+    path: '/page/nonconforming-disposition-draft-demo',
+    title: 'nonconforming-disposition-draft-demo',
+    render: () => <NonconformingDispositionDraftDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/quality-standards-demo',
+    title: 'quality-standards-demo',
+    render: () => <QualityStandardsDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/inspection-retest-demo',
+    title: 'inspection-retest-demo',
+    render: () => <InspectionRetestDemo />,
+  },
+  {
+    path: '/page/inspection-samples-demo',
+    title: 'inspection-samples-demo',
+    render: () => <InspectionSamplesDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/complaint-measures-demo',
+    title: 'complaint-measures-demo',
+    render: () => <ComplaintMeasuresDemo />,
+  },
+  {
+    path: '/page/settlement-source-demo',
+    title: 'settlement-source-demo',
+    render: () => <SettlementSourceDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/tax-comparison-demo',
+    title: 'tax-comparison-demo',
+    render: () => <TaxComparisonDemo />,
+  },
+  {
+    path: '/page/invoice-match-demo',
+    title: 'invoice-match-demo',
+    render: () => <InvoiceMatchDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/expense-review-demo',
+    title: 'expense-review-demo',
+    render: () => <ExpenseReviewDemo />,
+  },
+  {
+    path: '/page/process-route-draft-demo',
+    title: 'process-route-draft-demo',
+    render: () => <ProcessRouteDraftDemo />,
+  },
+  {
+    path: '/page/engineering-impact-review-demo',
+    title: 'engineering-impact-review-demo',
+    render: () => <EngineeringImpactReviewDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/engineering-review-demo',
+    title: 'engineering-review-demo',
+    render: () => <EngineeringReviewDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/material-substitution-demo',
+    title: 'material-substitution-demo',
+    render: () => <MaterialSubstitutionDemo />,
+  },
+  {
+    path: '/page/engineering-bom-demo',
+    title: 'engineering-bom-demo',
+    render: () => <EngineeringBomDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/drawing-spec-demo',
+    title: 'drawing-spec-demo',
+    render: () => <DrawingSpecDemo />,
+  },
+  {
+    path: '/page/mold-trial-demo',
+    title: 'mold-trial-demo',
+    render: () => <MoldTrialDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/mold-repair-demo',
+    title: 'mold-repair-demo',
+    render: () => <MoldRepairDemo />,
+  },
+  {
+    path: '/page/mold-custody-demo',
+    title: 'mold-custody-demo',
+    render: () => <MoldCustodyDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/mold-life-demo',
+    title: 'mold-life-demo',
+    render: () => <MoldLifeDemo />,
+  },
+  {
+    path: '/page/equipment-maintenance-plan-demo',
+    title: 'equipment-maintenance-plan-demo',
+    render: () => <EquipmentMaintenancePlanDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/energy-sharing-demo',
+    title: 'energy-sharing-demo',
+    render: () => <EnergySharingDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/equipment-fault-draft-demo',
+    title: 'equipment-fault-draft-demo',
+    render: () => <EquipmentFaultDraftDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/energy-usage-draft-demo',
+    title: 'energy-usage-draft-demo',
+    render: () => <EnergyUsageDraftDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/equipment-repair-demo',
+    title: 'equipment-repair-demo',
+    render: () => <EquipmentRepairDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/meter-replacement-demo',
+    title: 'meter-replacement-demo',
+    render: () => <MeterReplacementDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/payroll-sources-demo',
+    title: 'payroll-sources-demo',
+    render: () => <PayrollSourcesDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/personnel-change-demo',
+    title: 'personnel-change-demo',
+    render: () => <PersonnelChangeDemo />,
+  },
+  {
+    path: '/page/payroll-variance-demo',
+    title: 'payroll-variance-demo',
+    render: () => <PayrollVarianceDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/payroll-correction-demo',
+    title: 'payroll-correction-demo',
+    render: () => <PayrollCorrectionDemo />,
+  },
+  {
+    path: '/page/personnel-history-demo',
+    title: 'personnel-history-demo',
+    render: () => <PersonnelHistoryDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/payslip-appeal-demo',
+    title: 'payslip-appeal-demo',
+    render: () => <PayslipAppealDemo />,
+  },
+  {
+    path: '/page/document-revision-draft-demo',
+    title: 'document-revision-draft-demo',
+    render: () => <DocumentRevisionDraftDemo />,
+  },
+  {
+    path: '/page/knowledge-article-draft-demo',
+    title: 'knowledge-article-draft-demo',
+    render: () => <KnowledgeArticleDraftDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/document-review-demo',
+    title: 'document-review-demo',
+    render: () => <DocumentReviewDemo onBack={() => { window.history.back(); }} />,
+  },
+  {
+    path: '/page/wiki-draft-demo',
+    title: 'wiki-draft-demo',
+    render: () => <WikiDraftDemo />,
+  },
+
   // ── 八十四节：产品与工程域子工作区（视觉稿 engineering-bundle / engineering-parameters / engineering-change）──
   {
     path: '/page/engineering-bundle',

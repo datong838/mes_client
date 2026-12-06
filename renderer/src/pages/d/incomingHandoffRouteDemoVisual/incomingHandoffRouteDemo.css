@@ -1,0 +1,22 @@
+.incoming-handoff-route-demo{max-width:1120px;margin:auto;padding:28px;color:#1d2939;font-family:system-ui,sans-serif}.inroute-head{display:flex;justify-content:space-between;align-items:start;gap:20px}.inroute-head p{font-size:13px;font-weight:700;color:#536f91}.inroute-head h1{font-size:28px;margin:8px 0}.inroute-head span{color:#66758a}.inroute-head button{cursor:pointer;background:white;border:1px solid #c7d3e2;border-radius:8px;color:var(--blue);padding:10px 16px;font:inherit}.inroute-notice{background:#eef5fd;color:#405b79;border-radius:8px;padding:12px 16px;line-height:1.6;margin:24px 0}.inroute-layout{display:grid;grid-template-columns:minmax(260px, .85fr) minmax(0,1.4fr);gap:18px}.inroute-list,.inroute-detail{background:#fff;border:1px solid #dce4ee;border-radius:12px;padding:20px;box-shadow:0 4px 16px #243d5a0a}.inroute-list h2{font-size:16px;margin:0 0 14px}.inroute-step{width:100%;display:flex;align-items:center;text-align:left;gap:12px;border:1px solid transparent;border-radius:9px;background:#f7f9fc;padding:13px;margin:8px 0;cursor:pointer;color:#233a56;font:inherit}.inroute-step[aria-pressed=true]{border-color:#77a5d6;background:#edf5ff}.inroute-step strong,.inroute-step small{display:block}.inroute-step small{color:#6b7c90;margin-top:5px}.inroute-number{display:grid;place-items:center;background:#e0eaf5;color:var(--blue);border-radius:50%;width:30px;height:30px;flex:none}.inroute-arrow{margin-left:auto;font-size:24px;color:#788baf}.inroute-detail{padding:26px}.inroute-detail-head{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#6b7c90}.inroute-status{background:#edf5ff;color:var(--blue);border-radius:20px;padding:5px 10px}.inroute-detail h2{font-size:23px;margin:22px 0 10px}.inroute-detail p{line-height:1.7;color:#52657a}.inroute-detail dl{margin:24px 0}.inroute-detail dl div{display:grid;grid-template-columns:90px 1fr;border-top:1px solid #edf0f4;padding:14px 0;gap:10px}.inroute-detail dt{color:#718096}.inroute-detail dd{margin:0}.inroute-primary{display:inline-block;background:var(--blue);color:white;text-decoration:none;border-radius:8px;padding:12px 18px}.inroute-foot{font-size:13px}.incoming-handoff-route-demo :focus-visible{outline:3px solid #8db6ed;outline-offset:2px}@media(max-width:650px){.incoming-handoff-route-demo{padding:16px}.inroute-head{flex-direction:column}.inroute-head h1{font-size:23px}.inroute-layout{grid-template-columns:1fr}.inroute-list,.inroute-detail{padding:16px}.inroute-primary{display:block;text-align:center}.inroute-detail dl div{grid-template-columns:75px 1fr}}
+
+.inroute-record{margin:16px 0;padding:14px;border:1px solid #dce5f1;border-radius:8px;background:#f8fbff}.inroute-record label{display:grid;gap:8px;font-weight:650}.inroute-record textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #bacada;border-radius:8px;font:inherit;resize:vertical}.inroute-record p,.inroute-record small{color:#60748c;line-height:1.6}.inroute-switch{display:flex;gap:8px;flex-wrap:wrap}.inroute-switch button{min-height:44px;padding:9px 12px;border:1px solid #9bb9d9;border-radius:8px;background:#fff;color:#245b93;font:inherit;cursor:pointer}.inroute-record textarea:focus-visible,.inroute-switch button:focus-visible{outline:3px solid #8db6ed;outline-offset:2px}@media(max-width:600px){.inroute-switch button{flex:1 1 100%}}
+
+/* P02 自适应：1024 / 768 / 480 三档，栅格单列、小字不折行、卡片不溢出。 */
+@media(max-width:1024px){
+ .incoming-handoff-route-demo{padding:20px}
+ .inroute-layout{grid-template-columns:minmax(220px,.8fr) minmax(0,1.4fr);gap:14px}
+}
+@media(max-width:768px){
+ .inroute-layout{grid-template-columns:1fr}
+ .inroute-head{flex-direction:column;align-items:flex-start;gap:10px}
+ .inroute-list,.inroute-detail{padding:16px}
+}
+@media(max-width:480px){
+ .incoming-handoff-route-demo{padding:12px}
+ .inroute-head h1{font-size:21px}
+ .inroute-detail dl div{grid-template-columns:80px 1fr;gap:8px}
+ .inroute-notice,.inroute-detail p,.inroute-foot{font-size:12px;overflow-wrap:anywhere}
+ .inroute-step{padding:10px}
+ .inroute-switch button{flex:1 1 100%}
+}

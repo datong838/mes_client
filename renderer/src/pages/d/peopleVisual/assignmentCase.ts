@@ -1,6 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十节）
 // Local synthetic business/result projection. No issuer, native outer sourceUsed or MES writer.
-import {dateOnly,instant} from './peopleModel.js';
+import {dateOnly,instant} from './peopleModel';
 import {consumeAssignmentMaterialSeed} from './assignmentMaterialCase';
 export const assignmentIdentities=Object.freeze({register:{commandCode:'employee.assignEffective',unitKey:'UNIT515-6700e9dd0ec67adc7b71c08b',actionVariantKey:'AV458-36e838ff3b457c700b52'},resolve:{commandCode:'employee.assignEffective',unitKey:'UNIT515-176f3f89e1975dd0b28efab2',actionVariantKey:'AV458-8460028c393f71c2f110'}});
 export const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);

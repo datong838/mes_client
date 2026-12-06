@@ -1,0 +1,26 @@
+.mud-page{min-height:100vh;background:var(--canvas);color:var(--ink);padding:32px clamp(20px,5vw,72px);font-family:Inter,"PingFang SC",sans-serif}.mud-page *{box-sizing:border-box}.mud-header{display:flex;justify-content:space-between;gap:20px}.mud-header p,.mud-title p{font-size:13px;color:var(--muted);margin:0 0 10px}.mud-header h1{font-size:30px;margin:0 0 10px}.mud-header span,.mud-card>p{color:var(--muted)}.mud-header a,.mud-next a{color:var(--blue-dark);font-weight:700;text-decoration:none}.mud-notice{background:var(--blue-soft);color:var(--muted);border-radius:10px;padding:14px 16px;margin:24px 0 18px;font-size:13px}.mud-layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2fr);gap:16px}.mud-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}.mud-card h2{font-size:20px;margin:0 0 8px}.mud-card>p{font-size:14px;line-height:1.7}.mud-list{display:grid;gap:10px;margin-top:20px}.mud-list button{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:10px;background:#fff;padding:16px;cursor:pointer;color:var(--ink)}.mud-list button[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft)}.mud-list strong,.mud-list small{display:block}.mud-list small{color:var(--muted);margin-top:8px}.mud-list em{font-size:12px;color:var(--warning);font-style:normal}.mud-title{display:flex;justify-content:space-between;gap:10px}.mud-title>span{align-self:start;background:var(--blue-soft);color:var(--warning);border-radius:20px;padding:7px 10px;font-size:12px}.mud-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.mud-stats div{background:var(--blue-soft);padding:17px;border-radius:10px}.mud-stats span,.mud-stats strong{display:block}.mud-stats span{color:var(--muted);font-size:13px}.mud-stats strong{font-size:23px;margin-top:10px}.mud-bar{height:9px;background:var(--line);border-radius:8px;margin:20px 0 10px;overflow:hidden}.mud-bar span{display:block;height:100%;background:var(--blue);border-radius:8px}.mud-detail h3{font-size:16px;margin-top:28px}.mud-history div{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}.mud-history span{color:var(--muted)}.mud-next{background:var(--canvas);border-radius:10px;padding:16px;margin-top:22px}.mud-next p{font-size:14px;color:var(--muted);line-height:1.6}@media(max-width:700px){.mud-page{padding:22px 16px}.mud-header{display:block}.mud-header a{display:inline-block;margin-top:16px}.mud-layout{grid-template-columns:1fr}.mud-card{padding:20px}}
+
+.mud-history .mud-record-choice{width:100%;display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;align-items:center;text-align:left;padding:11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}.mud-history .mud-record-choice[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft)}.mud-record-detail{margin:12px 0;padding:14px;border:1px solid var(--blue-line);border-radius:8px;background:var(--blue-soft)}.mud-record-detail h3{margin:0 0 8px}.mud-record-detail p{margin:5px 0}.mud-record-detail small{display:block;color:var(--muted)}.mud-record-detail button{margin-top:8px;border:0;background:transparent;color:var(--blue-dark);cursor:pointer;font:inherit}.mud-record-choice:focus-visible,.mud-record-detail button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mud-list small{white-space:nowrap}
+.mud-stats strong{white-space:nowrap}
+@media(max-width:1024px){.mud-layout{grid-template-columns:1fr}
+.mud-history{overflow-x:auto}
+.mud-history>div,.mud-history>.mud-record-choice{min-width:480px}
+}
+@media(max-width:768px){.mud-page{padding:20px 16px}
+.mud-header h1{font-size:24px}
+.mud-card{padding:18px}
+.mud-stats{grid-template-columns:1fr 1fr}
+.mud-detail h3{margin-top:22px}
+}
+@media(max-width:480px){.mud-page{padding:14px 12px}
+.mud-header h1{font-size:21px}
+.mud-card{padding:14px}
+.mud-stats{gap:10px;grid-template-columns:1fr}
+.mud-stats div{padding:14px}
+.mud-stats strong{font-size:20px}
+.mud-list button{flex-wrap:wrap;gap:6px}
+.mud-title{flex-wrap:wrap}
+.mud-history>div,.mud-history>.mud-record-choice{min-width:420px}
+.mud-notice{font-size:12px;line-height:1.5}
+}

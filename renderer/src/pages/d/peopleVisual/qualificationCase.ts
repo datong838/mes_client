@@ -1,7 +1,7 @@
 // @ts-nocheck — 视觉稿移植（九十节）
 // D515-HR-01 business projection; no real certification, native wire, trusted approval or resource freeze.
 import fixture from './qualificationSources';
-import {dateOnly} from './peopleModel.js';
+import {dateOnly} from './peopleModel';
 export const qualificationIdentity=Object.freeze({commandCode:'qualification.approve',unitKey:'UNIT515-d3f8090dd440a567ddb87e7f',actionVariantKey:'AV460-6da08cae33ac3c7b75bb',callerMode:'interactive_subtask'});
 export const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
 export async function digest(v){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(v))))].map(x=>x.toString(16).padStart(2,'0')).join('');}

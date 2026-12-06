@@ -1,7 +1,7 @@
 // @ts-nocheck — 视觉稿移植（九十节）
 // Exact native business/result projection over bounded synthetic sources. No real signature or issuer.
 import fixture from './renewalSources';
-import {dateOnly,instant} from './peopleModel.js';
+import {dateOnly,instant} from './peopleModel';
 export const renewalIdentity=Object.freeze({commandCode:'employee.renewContract',unitKey:'UNIT515-818acd0c7f3ad6a5fb8be62b',actionVariantKey:'AV458-7062bfee12ee0aa0d21d'});
 export const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
 export async function digest(v){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(v))))].map(x=>x.toString(16).padStart(2,'0')).join('');}

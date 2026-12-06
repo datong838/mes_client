@@ -1,0 +1,5 @@
+.subcontract-related{display:grid;gap:8px;min-width:min(100%,320px)}.subcontract-related details{border:1px solid var(--blue-line);border-radius:8px;background:#fff}.subcontract-related summary{padding:10px 12px;color:var(--blue-dark);font-weight:600;cursor:pointer}.subcontract-related details div{display:grid;gap:8px;padding:4px 12px 12px}.subcontract-related a{color:var(--blue);overflow-wrap:anywhere}
+/* 自适应补强 1024/768/480：关联入口不溢出、长名称可读 */
+@media(max-width:1024px){.subcontract-related{width:100%;min-width:0}.subcontract-related summary{padding:10px}.subcontract-related details div{padding:4px 10px 10px}}
+@media(max-width:768px){.subcontract-related{grid-template-columns:1fr}.subcontract-related a{display:block;padding:6px 0;border-bottom:1px solid var(--line)}.subcontract-related a:last-child{border-bottom:0}}
+@media(max-width:480px){.subcontract-related summary{font-size:13px}.subcontract-related a{font-size:13px;line-height:1.5}}

@@ -1,0 +1,18 @@
+.proute-page{max-width:1000px;margin:auto;color:var(--ink)}.proute-page *{box-sizing:border-box}.proute-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.proute-head p{font-size:12px;font-weight:700;color:var(--blue)}.proute-head h1{font-size:27px;margin:5px 0}.proute-head span,.proute-card small,.proute-info small{font-size:13px;color:var(--muted);line-height:1.6}.proute-head a{padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none}.proute-note{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--blue-soft);color:var(--muted);font-size:13px;line-height:1.6}.proute-info,.proute-card{min-width:0;padding:20px;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:#fff}.proute-info span,.proute-info strong,.proute-info small{display:block}.proute-info span{color:var(--muted);font-size:13px}.proute-info strong{margin:8px 0}.proute-card h2{margin:0;font-size:18px}.proute-card>p{color:var(--muted);font-size:13px}.proute-list{display:grid;gap:10px;margin:16px 0}.proute-row{display:flex;align-items:end;gap:12px;padding:12px;border:1px solid var(--line);border-radius:8px}.proute-number{display:grid;place-items:center;width:36px;height:44px;border-radius:8px;background:var(--blue-light);color:var(--blue);font-weight:700}.proute-row label{display:grid;gap:6px;flex:1;font-size:13px;font-weight:650}.proute-row input{width:100%;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}.proute-move{display:flex;gap:6px}.proute-page button{min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}.proute-page button:disabled{opacity:.45;cursor:default}.proute-page button.proute-primary{border-color:var(--blue);background:var(--blue);color:#fff}.proute-card .proute-error{color:var(--danger)}.proute-title{display:flex;justify-content:space-between;gap:12px}.proute-title span{color:var(--warning);font-size:13px}.proute-preview li{padding:8px 0;color:var(--ink)}.proute-page :is(a,button,input):focus-visible{outline:3px solid var(--blue);outline-offset:2px}@media(max-width:700px){.proute-head{align-items:flex-start;flex-direction:column}.proute-card,.proute-info{padding:16px}.proute-head h1{font-size:23px}.proute-row{flex-wrap:wrap}.proute-row label{min-width:calc(100% - 55px)}.proute-move{width:100%}.proute-move button{flex:1}}
+
+/* 自适应收口：1024 / 768 / 480 三档，保留已有 700 更小断点的单列规则 */
+@media(max-width:1024px){
+  .proute-card,.proute-info{overflow-x:auto}
+  .proute-info strong{white-space:nowrap}
+}
+@media(max-width:768px){
+  .proute-row,.proute-row label,.proute-row input{min-width:0}
+  .proute-card small,.proute-info small,.proute-preview small,.proute-card>p{overflow-wrap:anywhere;line-height:1.55}
+  .proute-preview ol{padding-left:20px}
+}
+@media(max-width:480px){
+  .proute-head h1{font-size:21px}
+  .proute-card,.proute-info{padding:14px}
+  .proute-preview li{overflow-wrap:anywhere}
+  .proute-number{flex:0 0 auto}
+}

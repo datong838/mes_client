@@ -3,7 +3,7 @@
 import * as registrationModel from './assignmentCase';
 import {readAssignmentMaterials} from './assignmentMaterialCase';
 import {peopleFlowView} from './peopleFlowCase';
-import {dateOnly,instant} from './peopleModel.js';
+import {dateOnly,instant} from './peopleModel';
 const {canonical,digest}=registrationModel,clone=v=>structuredClone(v),uid=()=>crypto.randomUUID(),version='p1901-assignment-resolution.3',vault=new Map(),claims=new Map();
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 const inc=v=>{if(typeof v!=='string'||!/^[1-9][0-9]*$/.test(v)||BigInt(v)>=9223372036854775807n)throw Error('实际正BIGINT版本不可溢出');return String(BigInt(v)+1n);};

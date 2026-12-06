@@ -1,0 +1,23 @@
+// @ts-nocheck — 视觉稿移植（九十五节）
+import React, { useState } from 'react';
+import './employeeQualificationDemo.css';
+import '../peopleTaskRoute/peopleShell.css';
+
+const records=[
+ {id:'role',label:'当前任职',status:'当前任职',code:'ZY-2026-0102',title:'查看岗位与任职',description:'查看员工当前岗位、所属班组和任职日期。',facts:[['任职编号','ZY-2026-0102'],['员工','陈晓 · YG-2026-018'],['岗位','挤压操作员'],['班组','挤压一班'],['任职日期','2026 年 6 月 1 日'],['所属期间','2026 年 6 月 1 日至今'],['责任岗','人事专员 · 林薇']],next:'岗位变更时，由人事岗位核对发生日期和任职记录。'},
+ {id:'qualification',label:'岗位资格',status:'待复核',code:'ZG-2026-0118',title:'查看岗位资格',description:'岗位资格资料待人事与现场负责人核对。',facts:[['资格编号','ZG-2026-0118'],['资格名称','挤压设备操作培训'],['等级','L2'],['取得日期','2025 年 12 月 1 日'],['复核日期','2026 年 12 月 1 日'],['所属期间','2025 年 12 月 1 日至 2027 年 11 月 30 日'],['责任岗','人事专员 · 林薇'],['核对状态','待复核']],next:'核对培训资料和复核安排，不以提醒代替资格确认。'},
+ {id:'history',label:'任职历史',status:'历史记录',code:'ZY-2026-0087',title:'查看任职变化',description:'按日期查看该员工的岗位变更历史。',facts:[['历史编号','ZY-2026-0087'],['2026 年 6 月','挤压操作员 · 挤压一班'],['2025 年 3 月','生产辅助 · 挤压一班'],['所属期间','2024 年 3 月 1 日至 2025 年 5 月 31 日'],['责任岗','人事专员 · 林薇'],['历史状态','记录保留']],next:'查看其他人员资料时，请在工作区重新选择。'},
+];
+const exceptions=[
+ {tone:'warn',title:'资格提醒不等于资格确认',text:'到期提醒只是提示；资格是否有效以复核结论和有效日窗为准，未复核时按待复核处理。'},
+ {tone:'stop',title:'任职时窗与资格日窗分别判断',text:'任职按半开时段生效，资格按业务日的起止日（含终日）判断；两者有效期不同时，不因任职在岗就推定资格有效。'},
+ {tone:'',title:'资格批准不等于开工授权',text:'资格确认后仍需由排程与现场岗位核对设备与资源条件；本页不生成开工或排班指令。'},
+ {tone:'ok',title:'查看与复核分开',text:'本页填写的复核安排只是草稿预览，不确认资格、不修改人员资料，也不影响工资计算。'},
+];
+export default function EmployeeQualificationDemo(){
+ const [selected,setSelected]=useState('role');const item=records.find(record=>record.id===selected);
+ const [reviewDate,setReviewDate]=useState('');const [reviewNote,setReviewNote]=useState('');const [draftNotice,setDraftNotice]=useState('');
+ return <main className="eqd-page"><header className="eqd-header"><div><p>人员管理 / 任职与资格</p><h1>员工任职与岗位资格</h1><span>查看岗位、资格复核和任职历史。</span></div><a href="#people-journey">返回人员与薪资跟进</a></header>
+ <div className="eqd-notice" role="status">{draftNotice||'本页只读任职与岗位资格资料：查看不会修改人事资料，也不会确认岗位资格。'}</div><div className="pq-todo"><button type="button" className="pq-todo-item" aria-pressed={selected==='qualification'} onClick={()=>{setSelected('qualification');setDraftNotice('')}}><span className="pq-todo-line"><strong>ZG-2026-0118</strong><em>待复核</em></span><span>挤压设备操作培训 · 陈晓 YG-2026-018</span><span className="pq-todo-meta"><span>等级 <b>L2</b></span><span>期间 <b>2026 年 12 月 1 日</b></span><span>责任岗 <b>人事专员 · 林薇</b></span></span></button><button type="button" className="pq-todo-item" aria-pressed={!!draftNotice} onClick={()=>setDraftNotice('ZY-2026-0126 是张明 RY-2026-016 的任职变更草稿，尚未提交；草稿由人事岗位办理，本页只读，不代为提交。')}><span className="pq-todo-line"><strong>ZY-2026-0126</strong><em>草稿未提交</em></span><span>任职变更 · 张明 RY-2026-016</span><span className="pq-todo-meta"><span>变更内容 <b>岗位 + 班组</b></span><span>期间 <b>拟 2026 年 12 月生效</b></span><span>责任岗 <b>人事专员 · 林薇</b></span></span></button></div><div className="eqd-layout"><section className="eqd-card"><h2>选择查看内容</h2><p>按资料类别查看。</p><div className="eqd-list">{records.map(record=><button type="button" key={record.id} aria-pressed={selected===record.id} onClick={()=>setSelected(record.id)}><strong>{record.label}</strong><span>{record.status}</span></button>)}</div></section>
+ <section className="eqd-card eqd-detail" aria-live="polite"><div className="eqd-title"><div><p>人员资料 / {item.label}</p><h2>{item.title}</h2></div><span>{item.status}</span></div><p>{item.description}</p><h3>资料明细</h3><dl>{item.facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{selected==='qualification'&&<section className="eqd-plan"><h3>资格复核安排预览</h3><p>填写计划日期及需核对的资料。</p><label>计划复核日期<input type="date" value={reviewDate} onChange={event=>setReviewDate(event.target.value)} /></label><label>待核资料<textarea rows="3" value={reviewNote} onChange={event=>setReviewNote(event.target.value)} placeholder="例如：培训记录与考核结果" /></label><div className="eqd-plan-result" role="status"><strong>复核安排草稿</strong><p>{reviewDate||'日期待填写'} · {reviewNote.trim()||'资料待填写'}</p><small>本页预览，不确认岗位资格或修改人员资料。</small></div></section>}<div className="pq-exception">{exceptions.map(row=><article key={row.title} className={row.tone}><strong>{row.title}</strong><p>{row.text}</p></article>)}</div><div className="pq-outcome"><strong>{item.code} · {item.label}</strong><p>当前状态：{item.status} · 责任岗 人事专员 · 林薇</p><p>本次查看与填写不上账、不修改人事资料、不确认资格，也不改变工资与排班结果。</p></div><div className="eqd-next"><strong>下一步</strong><p>{item.next}</p><a href="#personnel-history-demo">查看任职记录 →</a></div><small>资料不自动带入其他工作区。</small></section></div></main>;
+}

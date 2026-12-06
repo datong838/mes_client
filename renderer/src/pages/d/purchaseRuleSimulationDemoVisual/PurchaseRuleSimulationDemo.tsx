@@ -1,0 +1,10 @@
+// @ts-nocheck — 视觉稿移植（九十五节）
+import React,{useState} from 'react';
+import './purchaseRuleSimulationDemo.css';
+
+const money=value=>Number(value).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+export default function PurchaseRuleSimulationDemo(){
+ const [amount,setAmount]=useState('');const [threshold,setThreshold]=useState('5000');const [preview,setPreview]=useState(false);
+ const change=(setter,value)=>{setter(value);setPreview(false);};const valid=amount!==''&&threshold!==''&&Number.isFinite(Number(amount))&&Number.isFinite(Number(threshold))&&Number(amount)>=0&&Number(threshold)>0;
+ return <main className="prs-page"><header className="prs-head"><div><p>规则管理 / 采购金额</p><h1>采购金额审核规则试算</h1><span>填写申请金额与草稿门槛，查看试算结果。</span></div><a href="#rule-comparison">返回规则对照</a></header><p className="prs-notice">参考业务对照；规则草稿未发布，试算不会执行审批或修改规则。</p><div className="prs-grid"><section className="prs-card"><h2>当前对照</h2><dl><div><dt>规则</dt><dd>采购申请金额审核</dd></div><div><dt>参考门槛</dt><dd>5,000 元</dd></div><div><dt>规则状态</dt><dd>草稿未发布</dd></div></dl><p className="prs-help">达到门槛仅显示对照提示，实际审核以正式规则及办理结果为准。</p></section><section className="prs-card"><h2>填写试算条件</h2><label>采购申请金额（元）<input type="number" min="0" step="any" value={amount} onChange={e=>change(setAmount,e.target.value)} placeholder="输入申请金额"/></label><label>草稿门槛（元）<input type="number" min="0" step="any" value={threshold} onChange={e=>change(setThreshold,e.target.value)}/></label><button type="button" onClick={()=>setPreview(true)}>预览试算结果</button>{preview&&!valid&&<p className="prs-error" role="status">请填写不小于 0 的申请金额和大于 0 的草稿门槛。</p>}</section></div>{preview&&valid&&<section className="prs-card prs-preview" aria-live="polite"><div className="prs-title"><h2>试算结果</h2><span>规则未发布</span></div><dl><div><dt>申请金额</dt><dd>{money(amount)} 元</dd></div><div><dt>草稿门槛</dt><dd>{money(threshold)} 元</dd></div><div><dt>比较结果</dt><dd>{Number(amount)>=Number(threshold)?'达到草稿门槛':'未达到草稿门槛'}</dd></div></dl><small>仅本地比较，不代表已审批或规则生效。</small></section>}</main>;
+}

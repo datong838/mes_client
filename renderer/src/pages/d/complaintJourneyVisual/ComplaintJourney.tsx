@@ -1,7 +1,7 @@
 // @ts-nocheck — 视觉稿移植（八十九节）
 import React from 'react';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
-import '../orderJourney/orderJourney.css';
+import '../orderJourneyVisual/orderJourney.css';
 const steps=[
  {id:'feedback',number:'01',name:'客户反馈',state:'待查看',owner:'客服跟单',title:'查看客户反馈与相关订单',detail:'在客户工作区查看客户反馈、订单与产品资料。',facts:[['客户','华辰制造'],['产品','铝型材 A-01'],['责任岗位','客服跟单']],href:'#customer-demand',action:'进入客户工作区'},
  {id:'investigation',number:'02',name:'质量调查',state:'待核对',owner:'质量负责人',title:'查看客诉问题与调查资料',detail:'在客诉工作区选择问题，查看批次、数量和调查情况。',facts:[['客诉单','KS-2026-018'],['问题','表面划伤'],['责任岗位','质量负责人']],href:'#quality-case',action:'进入客诉工作区'},

@@ -1,0 +1,21 @@
+.cutting-compare{min-width:0;margin:16px 0;padding:20px;background:#fff;border:1px solid #dce7f3;border-radius:12px}.cutting-compare h2{margin:0;color:#1c3b60;font-size:18px}.cutting-compare p{margin:6px 0;color:#657b93;font-size:13px}.cutting-compare-scroll{max-width:100%;overflow-x:auto;margin-top:14px}.cutting-compare table{width:100%;min-width:620px;border-collapse:collapse;text-align:left}.cutting-compare th,.cutting-compare td{padding:11px;border-bottom:1px solid #e3ebf3;white-space:nowrap}.cutting-compare thead th{background:#f3f7fc;color:#58708b;font-size:13px}.cutting-compare button{border:0;background:transparent;color:#245da9;cursor:pointer;font:inherit}.cutting-compare button[aria-pressed=true]{font-weight:700}.cutting-compare button:focus-visible{outline:3px solid #93b4ea;outline-offset:2px}
+
+.cutting-calc{margin-top:4px}
+.cutting-calc p{font-size:12px;color:#7a8aa3;line-height:1.7}
+.cutting-calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.cutting-calc-grid label{display:grid;gap:6px;font-size:12px;color:#5b6f8c}
+.cutting-calc-grid input{font:inherit;padding:9px 10px;border:1px solid #d9e3ef;border-radius:8px;color:#243750;background:#fff;min-width:0}
+.cutting-calc table{width:100%;border-collapse:collapse;font-size:13px}
+.cutting-calc th,.cutting-calc td{border-bottom:1px solid #eef2f7;padding:9px 8px;text-align:left}
+.cutting-calc th{font-size:12px;color:#7a8aa3;font-weight:600}
+.cutting-calc small{display:block;margin-top:10px;font-size:12px;color:#8a99ae}
+
+.cutting-calc{margin-top:4px}
+.cutting-calc p{font-size:12px;color:#7a8aa3;line-height:1.7}
+.cutting-calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.cutting-calc-grid label{display:grid;gap:6px;font-size:12px;color:#5b6f8c}
+.cutting-calc-grid input{font:inherit;padding:9px 10px;border:1px solid #d9e3ef;border-radius:8px;color:#243750;background:#fff;min-width:0}
+.cutting-calc table{width:100%;border-collapse:collapse;font-size:13px}
+.cutting-calc th,.cutting-calc td{border-bottom:1px solid #eef2f7;padding:9px 8px;text-align:left}
+.cutting-calc th{font-size:12px;color:#7a8aa3;font-weight:600}
+.cutting-calc small{display:block;margin-top:10px;font-size:12px;color:#8a99ae}

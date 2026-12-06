@@ -1,6 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十三节）
 import assert from 'node:assert/strict';
-import {initial,execute,lifecycleApproval,amount} from './expenseModel.js';
+import {initial,execute,lifecycleApproval,amount} from './expenseModel';
 let s=initial(),e=s.expenses.find(x=>x.id==='EX-ACTIVE');const claims=structuredClone(e.claims);
 const op=(command,x)=>({command,id:x.id,version:x.version,controlVersion:x.controlVersion,reason:'independent finite case'});
 assert.match(execute(s,op('expense.reverseApproved',e)).error,/六类真实占用/);

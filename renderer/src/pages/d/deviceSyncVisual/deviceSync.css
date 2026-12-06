@@ -1,0 +1,32 @@
+.device-sync-history{margin:12px 0;padding:12px;border:1px solid #e2e9f2;border-radius:8px;background:#f8faff}.device-sync-history summary{color:#3f5da9;font-size:13px;font-weight:700;cursor:pointer}.device-sync-history ul{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}.device-sync-history li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:9px;border-top:1px solid #e5ebf3}.device-sync-history li span{display:grid;gap:4px}.device-sync-history strong{font-size:13px;color:#3b536f}.device-sync-history small{color:#798cb0}.device-sync-history b{font-size:12px;color:#6075ad;white-space:nowrap}
+
+.device-sync-record { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 8px; cursor: pointer; }
+.device-sync-record[aria-pressed="true"] { background: #edf6fc; border-color: #9cc8e2; }
+.device-sync-record:focus-visible { outline: 2px solid #286c9e; outline-offset: 2px; }
+.device-sync-record-detail { margin-top: 10px; padding: 12px; background: #f5f9fc; border: 1px solid #d5e5ef; border-radius: 8px; }
+.device-sync-record-detail h3, .device-sync-record-detail p { margin: 0 0 6px; }
+@media(max-width:600px){.device-sync .collab-filters{overflow-x:auto}.device-sync .collab-filters button{white-space:nowrap;flex-shrink:0;padding:9px 6px}.device-sync .collab-summary{gap:6px}.device-sync .collab-summary>div{padding:10px 8px}.device-sync .collab-summary small{font-size:11px;white-space:nowrap}}
+
+.device-sync-reset{min-height:44px;margin-top:8px;padding:9px 14px;border:1px solid #86aac8;border-radius:8px;background:#fff;color:#245b83;font-weight:700;cursor:pointer}.device-sync-reset:focus-visible{outline:2px solid #286c9e;outline-offset:2px}
+
+/* 离线队列与状态句 */
+.device-sync-state{margin:8px 0 0;padding:9px 12px;border-left:3px solid var(--blue);background:var(--blue-soft);color:var(--ink);font-size:12px;line-height:1.65}
+.device-sync-queue{padding:12px 14px;border:1px solid var(--blue-line);border-radius:9px;background:var(--blue-soft)}
+.device-sync-queue h3{margin:0 0 8px;color:var(--blue-dark);font-size:14px}
+.device-sync-queue dl{display:grid;gap:0;margin:0}
+.device-sync-queue dl div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--blue-line)}
+.device-sync-queue dl div:last-child{border-bottom:0}
+.device-sync-queue dt{color:var(--muted);font-size:12px}
+.device-sync-queue dd{margin:0;color:var(--ink);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:480px){.device-sync-state{font-size:11px}.device-sync-queue dl div{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+/* 待办表格主体样式随 ../endpointOverview/endpointOverview.css（TodoTable）加载；本域收口页面级断点。 */
+.qj-page-head h1{font-size:24px}
+@media(max-width:480px){.qj-page-head h1{font-size:20px}}
+
+
+.ds-review-queue{margin-bottom:1rem;padding:1rem}
+.ds-review-queue h2{margin-top:0}
+.ds-review-queue ul{list-style:none;margin:0;padding:0}
+.ds-review-queue li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;padding:.6rem 0;border-top:1px solid var(--line)}
+.ds-review-queue small{display:block;color:var(--muted)}

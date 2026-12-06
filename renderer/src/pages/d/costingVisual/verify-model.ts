@@ -1,6 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十三节）
 import assert from 'node:assert/strict';
-import {initial,headSummary,publicationFor,externalHeadFixture,applyPurpose,decimal} from './costModel.js';
+import {initial,headSummary,publicationFor,externalHeadFixture,applyPurpose,decimal} from './costModel';
 
 const s=initial();
 assert.equal(headSummary(s.headRecord).kind,'empty');

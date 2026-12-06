@@ -1,0 +1,31 @@
+.rtb-page{max-width:1100px;margin:auto;color:#263c5b}.rtb-page *{box-sizing:border-box}.rtb-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.rtb-head p{font-size:12px;font-weight:700;color:var(--blue)}.rtb-head h1{font-size:27px;margin:5px 0}.rtb-head span,.rtb-card small{font-size:13px;color:#6f8198;line-height:1.6}.rtb-head a{padding:10px 14px;border:1px solid #d6e1ef;border-radius:8px;background:#fff;color:var(--blue);text-decoration:none}.rtb-note{padding:12px 14px;border:1px solid #dae5f4;border-radius:8px;background:#f4f7ff;color:#637895;font-size:13px;line-height:1.6}.rtb-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.rtb-card{min-width:0;padding:20px;border:1px solid #e0e8f2;border-radius:12px;background:#fff}.rtb-card h2{margin:0;font-size:18px}.rtb-title{display:flex;justify-content:space-between;gap:12px}.rtb-title span{color:var(--warning);font-size:13px}.rtb-filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.rtb-filters button,.rtb-list button{min-height:44px;padding:10px 14px;border:1px solid #dce5f1;border-radius:8px;background:#fff;color:#304967;font:inherit;cursor:pointer}.rtb-filters button[aria-pressed=true],.rtb-list button[aria-pressed=true]{border-color:#9baff0;background:#f5f7ff}.rtb-list{display:grid;gap:8px}.rtb-list button{display:grid;gap:5px;text-align:left}.rtb-list em{color:var(--warning);font-size:12px;font-style:normal}.rtb-card>p{color:#60738a;line-height:1.6}.rtb-card dl div{display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;border-top:1px solid #edf1f6}.rtb-card dt{color:#78899d}.rtb-card dd{margin:0;line-height:1.6}.rtb-action{display:flex;align-items:center;justify-content:center;min-height:48px;margin:16px 0 10px;border-radius:8px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700}.rtb-page :is(a,button):focus-visible{outline:3px solid #a8b9fb;outline-offset:2px}@media(max-width:700px){.rtb-head{align-items:flex-start;flex-direction:column}.rtb-grid{grid-template-columns:1fr}.rtb-card{padding:16px}.rtb-head h1{font-size:23px}}
+
+/* P02 自适应：1024 / 768 / 480 三档，栅格单列、小字不折行、卡片不溢出。 */
+@media(max-width:1024px){
+ .rtb-page{padding:0 16px}
+ .rtb-grid{gap:12px}
+}
+@media(max-width:768px){
+ .rtb-grid{grid-template-columns:1fr}
+ .rtb-card{padding:16px}
+ .rtb-head{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:480px){
+ .rtb-page{padding:0 10px}
+ .rtb-head h1{font-size:21px}
+ .rtb-filters button{padding:8px 10px;font-size:12px}
+ .rtb-card dl div{grid-template-columns:72px 1fr;gap:8px}
+ .rtb-note,.rtb-card small,.rtb-card dd{font-size:12px;overflow-wrap:anywhere}
+ .rtb-action{font-size:13px}
+}
+
+/* 首屏岗位待办读数与例外区块 */
+.rtb-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:14px 0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--line)}
+.rtb-summary>div{display:grid;gap:5px;padding:14px 16px;background:var(--canvas)}
+.rtb-summary span{font-size:12px;color:var(--muted)}
+.rtb-summary strong{font-size:16px;overflow-wrap:anywhere}
+.rtb-summary small{font-size:11px;color:var(--muted)}
+.rtb-exceptions{margin-top:14px}
+@media(max-width:1024px){.rtb-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:768px){.rtb-summary{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.rtb-summary strong{font-size:15px}}

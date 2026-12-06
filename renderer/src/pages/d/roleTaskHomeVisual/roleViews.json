@@ -1,0 +1,1496 @@
+{
+ "revision": "ROLE-HOME-ROOT-1",
+ "source": {
+  "currentProduct": {
+   "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/finalReview517/主代理集中采用/56工作区613原单元22输出39知识库现行联合选择517.json",
+   "sha256": "43eb7f622d64f1ddebfeaf2c93a9b14a006fa17348ce82c88eda1f6ae598282c",
+   "pages": 56,
+   "roleViews": 25,
+   "outputFamilies": 22,
+   "mainLogicalColumns": 154,
+   "knowledgeLibraries": 39,
+   "readBinding": {
+    "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/finalReview517/主代理集中采用/现行583字段374外键及3目录解析读取设计517.json",
+    "sha256": "a1927d58bc8cdffd4121e505f0c3a0ee320068754c0f8ac4f1b8dd0e9b2e8c9a"
+   }
+  },
+  "candidate": {
+   "path": "docs/产品视觉交互设计/设计基础/P02-25岗位首任务与工作区组织候选.csv",
+   "sha256": "5c8a37091fc26e0f8bc223e1d82d5e93b35ba9f003c6f462a9200d1ffdd93fab"
+  },
+  "meaning": "role organization only; no runtime authority/channel or per-user task source"
+ },
+ "roles": [
+  {
+   "id": "ROLE-01",
+   "name": "销售业务员",
+   "viewId": "KBV-01",
+   "goal": "将一份客户需求准备为可审报价",
+   "tasks": [
+    {
+     "title": "华辰制造 6063 型材询价转报价",
+     "document": "BJ-2026-014",
+     "quantity": "12 吨",
+     "status": "报价草稿待审价",
+     "nextRole": "销售主管",
+     "href": "#quotation",
+     "kind": "报价",
+     "stage": "待审价"
+    },
+    {
+     "title": "客户追加 8 吨的需求分批确认",
+     "document": "XQ-2026-031",
+     "quantity": "20 吨（原 12 + 追加 8）",
+     "status": "交期待客户确认",
+     "nextRole": "客服跟单",
+     "href": "#customer-demand",
+     "kind": "需求",
+     "stage": "待客户确认"
+    },
+    {
+     "title": "金桥铝业 6061 型材补发报价",
+     "document": "BJ-2026-017",
+     "quantity": "6 吨",
+     "status": "报价已发出，等客户回签",
+     "nextRole": "客服跟单",
+     "href": "#quotation",
+     "kind": "报价",
+     "stage": "等回签"
+    }
+   ],
+   "preparation": "需求与报价事实、客户授权范围",
+   "boundary": "价格/承诺另批准，不把预测当订单",
+   "pages": [
+    {
+     "id": "SAL-01",
+     "name": "客户与需求池",
+     "href": "#customer-demand"
+    },
+    {
+     "id": "SAL-02",
+     "name": "报价编制与审价",
+     "href": "#quotation"
+    },
+    {
+     "id": "SAL-03",
+     "name": "订单与批次交付",
+     "href": "#sales-orders"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-02",
+   "name": "客服跟单",
+   "viewId": "KBV-02",
+   "goal": "协调一笔分批交付及其未完事项",
+   "tasks": [
+    {
+     "title": "第二批 8 吨发货时间与客户到货确认",
+     "document": "XS-2026-018",
+     "quantity": "8 吨",
+     "status": "缺料待计划确认",
+     "nextRole": "计划员",
+     "href": "#sales-handoff",
+     "kind": "订单",
+     "stage": "待计划确认"
+    },
+    {
+     "title": "客户变更壁厚后的影响答复",
+     "document": "XS-2026-022",
+     "quantity": "6 吨",
+     "status": "工程影响待回复",
+     "nextRole": "产品工程师",
+     "href": "#order-lifecycle",
+     "kind": "订单",
+     "stage": "待工程回复"
+    },
+    {
+     "title": "第三批 4 吨出库通知与到货时间确认",
+     "document": "XS-2026-026",
+     "quantity": "4 吨",
+     "status": "已通知客户，待仓库拣配",
+     "nextRole": "发货员/物流调度",
+     "href": "#sales-orders",
+     "kind": "订单",
+     "stage": "待仓库拣配"
+    }
+   ],
+   "preparation": "交付分量、缺料及客户变更",
+   "boundary": "不改已出库事实或在产工程版",
+   "pages": [
+    {
+     "id": "SAL-01",
+     "name": "客户与需求池",
+     "href": "#customer-demand"
+    },
+    {
+     "id": "SAL-03",
+     "name": "订单与批次交付",
+     "href": "#sales-orders"
+    },
+    {
+     "id": "SAL-04",
+     "name": "变更影响与生命周期",
+     "href": "#order-lifecycle"
+    },
+    {
+     "id": "SAL-05",
+     "name": "客户工程确认协同",
+     "href": "#customer-engineering"
+    },
+    {
+     "id": "SAL-06",
+     "name": "履约风险与岗位交接",
+     "href": "#sales-handoff"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-03",
+   "name": "销售主管",
+   "viewId": "KBV-03",
+   "goal": "审查一项商业承诺或变更",
+   "tasks": [
+    {
+     "title": "华辰制造年度框架报价审价",
+     "document": "BJ-2026-011",
+     "quantity": "36 吨",
+     "status": "待审价放行",
+     "nextRole": "销售业务员",
+     "href": "#quotation",
+     "kind": "报价",
+     "stage": "待审价"
+    },
+    {
+     "title": "订单交期提前 5 天的承诺审批",
+     "document": "XS-2026-022",
+     "quantity": "20 吨",
+     "status": "待批准并回传客户",
+     "nextRole": "客服跟单",
+     "href": "#sales-handoff",
+     "kind": "订单",
+     "stage": "待批准"
+    },
+    {
+     "title": "德信工业 8 吨报价折让审批",
+     "document": "BJ-2026-021",
+     "quantity": "8 吨",
+     "status": "折让 2% 待批准",
+     "nextRole": "销售业务员",
+     "href": "#quotation",
+     "kind": "报价",
+     "stage": "待批准"
+    }
+   ],
+   "preparation": "准确草稿修订、价格与影响",
+   "boundary": "商业批准不代信用放行或客户工程确认",
+   "pages": [
+    {
+     "id": "SAL-02",
+     "name": "报价编制与审价",
+     "href": "#quotation"
+    },
+    {
+     "id": "SAL-07",
+     "name": "客户信用审核",
+     "href": "#customer-credit-review"
+    },
+    {
+     "id": "SAL-04",
+     "name": "变更影响与生命周期",
+     "href": "#order-lifecycle"
+    },
+    {
+     "id": "SAL-06",
+     "name": "履约风险与岗位交接",
+     "href": "#sales-handoff"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-04",
+   "name": "产品工程师",
+   "viewId": "KBV-04",
+   "goal": "准备一套可评审的规格路线BOM",
+   "tasks": [
+    {
+     "title": "A-01 型材壁厚由 1.8 调整为 2.0",
+     "document": "CP-2026-006",
+     "quantity": "2 项参数",
+     "status": "规格草稿待评审",
+     "nextRole": "工艺负责人",
+     "href": "#product-specification",
+     "kind": "产品规格",
+     "stage": "待评审"
+    },
+    {
+     "title": "挤压模具适配的路线 BOM 修订",
+     "document": "BOM-2026-012",
+     "quantity": "14 项用料",
+     "status": "待整包审核",
+     "nextRole": "工艺负责人",
+     "href": "#engineering-bundle",
+     "kind": "物料清单",
+     "stage": "待审核"
+    },
+    {
+     "title": "B-02 型材定尺 5,800 图纸核对",
+     "document": "CP-2026-009",
+     "quantity": "3 项参数",
+     "status": "图纸版本待客户确认",
+     "nextRole": "客服跟单",
+     "href": "#product-specification",
+     "kind": "产品规格",
+     "stage": "待客户确认"
+    }
+   ],
+   "preparation": "工程成员与客户需求、原版本",
+   "boundary": "保存草稿不等发布；在制不自动换版",
+   "pages": [
+    {
+     "id": "SAL-05",
+     "name": "客户工程确认协同",
+     "href": "#customer-engineering"
+    },
+    {
+     "id": "ENG-01",
+     "name": "产品规格与参数编制",
+     "href": "#product-specification"
+    },
+    {
+     "id": "ENG-02",
+     "name": "路线BOM与整包审核发布",
+     "href": "#engineering-bundle"
+    },
+    {
+     "id": "ENG-03",
+     "name": "工程变更替代与适用范围",
+     "href": "#engineering-change"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-05",
+   "name": "工艺负责人",
+   "viewId": "KBV-05",
+   "goal": "评审并发布一套受控工程依据",
+   "tasks": [
+    {
+     "title": "A-01 路线 BOM 整包发布确认",
+     "document": "BOM-2026-012",
+     "quantity": "14 项用料",
+     "status": "待发布确认",
+     "nextRole": "计划员",
+     "href": "#engineering-bundle",
+     "kind": "物料清单",
+     "stage": "待发布"
+    },
+    {
+     "title": "氧化工序参数变更的适用订单界定",
+     "document": "GC-2026-007",
+     "quantity": "3 张订单",
+     "status": "3 张订单待定适用范围",
+     "nextRole": "产品工程师",
+     "href": "#engineering-change",
+     "kind": "工艺参数",
+     "stage": "待定适用范围"
+    },
+    {
+     "title": "喷涂工序参数包发布范围确认",
+     "document": "GC-2026-011",
+     "quantity": "2 个工序",
+     "status": "待与计划员确认影响订单",
+     "nextRole": "计划员",
+     "href": "#engineering-change",
+     "kind": "工艺参数",
+     "stage": "待计划确认"
+    }
+   ],
+   "preparation": "完整工程包、试样/资格与批准",
+   "boundary": "发布范围与订单实例偏离分别说明",
+   "pages": [
+    {
+     "id": "ENG-02",
+     "name": "路线BOM与整包审核发布",
+     "href": "#engineering-bundle"
+    },
+    {
+     "id": "ENG-03",
+     "name": "工程变更替代与适用范围",
+     "href": "#engineering-change"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-06",
+   "name": "计划员",
+   "viewId": "KBV-06",
+   "goal": "将真实需求安排为可执行的正式任务",
+   "tasks": [
+    {
+     "title": "8 吨补单的齐套核对与排程",
+     "document": "SC-2026-041",
+     "quantity": "8 吨",
+     "status": "缺 1 项挤压坯料",
+     "nextRole": "采购员",
+     "href": "#production-sources",
+     "kind": "排程",
+     "stage": "待齐套"
+    },
+    {
+     "title": "挤压线换模排程方案发布",
+     "document": "PH-2026-013",
+     "quantity": "6 个台班",
+     "status": "仿真完成待发布",
+     "nextRole": "生产主管",
+     "href": "#planning",
+     "kind": "排产",
+     "stage": "待发布"
+    },
+    {
+     "title": "氧化线 11-18 台班排程调整",
+     "document": "PH-2026-017",
+     "quantity": "4 个台班",
+     "status": "已发布，待班组接收",
+     "nextRole": "班组长",
+     "href": "#dispatch-commitments",
+     "kind": "排产",
+     "stage": "待班组接收"
+    }
+   ],
+   "preparation": "任务/资源/材料与完整冻结输入",
+   "boundary": "仿真不等正式释放，预约不等现场开工",
+   "pages": [
+    {
+     "id": "PLN-01",
+     "name": "需求齐套与生产来源",
+     "href": "#production-sources"
+    },
+    {
+     "id": "PLN-02",
+     "name": "冻结仿真与排程发布",
+     "href": "#planning"
+    },
+    {
+     "id": "PLN-03",
+     "name": "派工分解与资源材料承诺",
+     "href": "#dispatch-commitments"
+    },
+    {
+     "id": "PLN-04",
+     "name": "余量重排关闭与重开",
+     "href": "#production-remainder"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-07",
+   "name": "生产主管",
+   "viewId": "KBV-07",
+   "goal": "处理当班任务阻断并组织合法接力",
+   "tasks": [
+    {
+     "title": "挤压 2# 线当班缺料阻断",
+     "document": "SC-2026-041",
+     "quantity": "8 吨",
+     "status": "待物料到线",
+     "nextRole": "收货员/仓管",
+     "href": "#planning",
+     "kind": "排程",
+     "stage": "待齐套"
+    },
+    {
+     "title": "夜班余量转白班重新排程",
+     "document": "PG-2026-009",
+     "quantity": "3.5 吨",
+     "status": "待重排确认",
+     "nextRole": "计划员",
+     "href": "#production-remainder",
+     "kind": "派工",
+     "stage": "待重排"
+    },
+    {
+     "title": "挤压 1# 线换模超时班组交接",
+     "document": "PG-2026-011",
+     "quantity": "120 支",
+     "status": "换模超 40 分钟，待交班",
+     "nextRole": "班组长",
+     "href": "#actual-observation",
+     "kind": "派工",
+     "stage": "待交班"
+    }
+   ],
+   "preparation": "正式任务、当前约束与已发生事实",
+   "boundary": "不绕质量、期间、真实占用与资格门",
+   "pages": [
+    {
+     "id": "PLN-02",
+     "name": "冻结仿真与排程发布",
+     "href": "#planning"
+    },
+    {
+     "id": "PLN-04",
+     "name": "余量重排关闭与重开",
+     "href": "#production-remainder"
+    },
+    {
+     "id": "SHOP-03",
+     "name": "现场观察异常与班组交接",
+     "href": "#actual-observation"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-08",
+   "name": "班组长",
+   "viewId": "KBV-08",
+   "goal": "接好本班任务并记录实际执行",
+   "tasks": [
+    {
+     "title": "挤压 1# 线当班派工接单",
+     "document": "PG-2026-009",
+     "quantity": "120 支",
+     "status": "待接单开工",
+     "nextRole": "操作工",
+     "href": "#production",
+     "kind": "派工",
+     "stage": "待开工"
+    },
+    {
+     "title": "氧化线报工数量补录",
+     "document": "BG-2026-021",
+     "quantity": "96 支",
+     "status": "报工已提交，回执待核",
+     "nextRole": "生产主管",
+     "href": "#reporting",
+     "kind": "报工",
+     "stage": "待核回执"
+    },
+    {
+     "title": "挤压 2# 线首件确认与开工",
+     "document": "PG-2026-012",
+     "quantity": "80 支",
+     "status": "首件待检验确认",
+     "nextRole": "检验员/化验员",
+     "href": "#production",
+     "kind": "派工",
+     "stage": "待首件确认"
+    }
+   ],
+   "preparation": "真实派工记录、人员/班次及当前资源",
+   "boundary": "本人/代录/实际作业员工分别记录",
+   "pages": [
+    {
+     "id": "PLN-03",
+     "name": "派工分解与资源材料承诺",
+     "href": "#dispatch-commitments"
+    },
+    {
+     "id": "SHOP-01",
+     "name": "现场任务扫码与实际执行",
+     "href": "#production"
+    },
+    {
+     "id": "SHOP-02",
+     "name": "人工自动报工与纠正",
+     "href": "#reporting"
+    },
+    {
+     "id": "SHOP-03",
+     "name": "现场观察异常与班组交接",
+     "href": "#actual-observation"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-09",
+   "name": "操作工",
+   "viewId": "KBV-09",
+   "goal": "完成当前获权任务的实际记录",
+   "tasks": [
+    {
+     "title": "挤压 1# 线 120 支生产记录",
+     "document": "PG-2026-010",
+     "quantity": "120 支",
+     "status": "已开工待完工",
+     "nextRole": "班组长",
+     "href": "#production",
+     "kind": "派工",
+     "stage": "待完工"
+    },
+    {
+     "title": "喷涂线报工数量更正",
+     "document": "BG-2026-022",
+     "quantity": "84 支",
+     "status": "待更正确认",
+     "nextRole": "班组长",
+     "href": "#reporting",
+     "kind": "报工",
+     "stage": "待更正"
+    },
+    {
+     "title": "氧化线上挂 96 支辅料用量登记",
+     "document": "BG-2026-024",
+     "quantity": "96 支",
+     "status": "待登记辅料用量",
+     "nextRole": "班组长",
+     "href": "#production",
+     "kind": "报工",
+     "stage": "待登记辅料"
+    }
+   ],
+   "preparation": "当前工单、固定图纸、量纲与原事实",
+   "boundary": "结束执行不等报工或解除全部占用",
+   "pages": [
+    {
+     "id": "SHOP-01",
+     "name": "现场任务扫码与实际执行",
+     "href": "#production"
+    },
+    {
+     "id": "SHOP-02",
+     "name": "人工自动报工与纠正",
+     "href": "#reporting"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-10",
+   "name": "检验员/化验员",
+   "viewId": "KBV-10",
+   "goal": "按固定标准记录原值并形成判定依据",
+   "tasks": [
+    {
+     "title": "6063 坯料化学成分检验",
+     "document": "JY-2026-036",
+     "quantity": "2 个炉次",
+     "status": "采样待录原值",
+     "nextRole": "质量负责人",
+     "href": "#inspection-samples-demo",
+     "kind": "检验",
+     "stage": "待录值"
+    },
+    {
+     "title": "氧化膜厚首测超差复测选择",
+     "document": "CL-2026-004",
+     "quantity": "5 支",
+     "status": "首测超差，待选复测方式",
+     "nextRole": "质量负责人",
+     "href": "#inspection",
+     "kind": "测量",
+     "stage": "待定复测"
+    },
+    {
+     "title": "喷涂膜厚 12 支抽检记录",
+     "document": "JY-2026-041",
+     "quantity": "12 支",
+     "status": "已测 9 支，3 支待测",
+     "nextRole": "质量负责人",
+     "href": "#inspection",
+     "kind": "检验",
+     "stage": "待测完"
+    }
+   ],
+   "preparation": "真实样本/炉次、标准版及原始结果",
+   "boundary": "原值、判定、处置和放行各保实际效力",
+   "pages": [
+    {
+     "id": "QLT-01",
+     "name": "质量标准方法与待检队列",
+     "href": "#inspection-standards"
+    },
+    {
+     "id": "QLT-02",
+     "name": "采样尝试原值与复测选择",
+     "href": "#inspection"
+    },
+    {
+     "id": "QLT-04",
+     "name": "客诉调查措施与效果验证",
+     "href": "#quality-case"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-11",
+   "name": "质量负责人",
+   "viewId": "KBV-11",
+   "goal": "处理一批隔离品的获准用途",
+   "tasks": [
+    {
+     "title": "隔离 3.2 吨坯料的处置放行",
+     "document": "JY-2026-036",
+     "quantity": "3.2 吨",
+     "status": "待判定处置方式",
+     "nextRole": "收货员/仓管",
+     "href": "#quality-journey",
+     "kind": "检验",
+     "stage": "待判定"
+    },
+    {
+     "title": "客诉划伤批次的措施效果验证",
+     "document": "TS-2026-002",
+     "quantity": "1 批",
+     "status": "措施执行中",
+     "nextRole": "检验员/化验员",
+     "href": "#quality-case",
+     "kind": "客诉",
+     "stage": "措施执行中"
+    },
+    {
+     "title": "JY-2026-036 隔离品让步接收评审",
+     "document": "JY-2026-036",
+     "quantity": "1.2 吨",
+     "status": "待批准让步接收",
+     "nextRole": "厂长/经营管理",
+     "href": "#quality-journey",
+     "kind": "检验",
+     "stage": "待判定"
+    }
+   ],
+   "preparation": "原判定、数量、批次与处置证据",
+   "boundary": "处置和具体数量用途边界明确，客诉措施不假造完成",
+   "pages": [
+    {
+     "id": "QLT-01",
+     "name": "质量标准方法与待检队列",
+     "href": "#inspection-standards"
+    },
+    {
+     "id": "QLT-02",
+     "name": "采样尝试原值与复测选择",
+     "href": "#inspection"
+    },
+    {
+     "id": "QLT-03",
+     "name": "不合格处置放行与免检额度",
+     "href": "#quality"
+    },
+    {
+     "id": "QLT-04",
+     "name": "客诉调查措施与效果验证",
+     "href": "#quality-case"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-12",
+   "name": "模具管理员",
+   "viewId": "KBV-12",
+   "goal": "办好一次真实模具交接与后续核验",
+   "tasks": [
+    {
+     "title": "MJ-118 挤压模交班接收",
+     "document": "MJ-2026-015",
+     "quantity": "1 套",
+     "status": "待本人接收确认",
+     "nextRole": "班组长",
+     "href": "#tooling-custody",
+     "kind": "模具",
+     "stage": "待接收"
+    },
+    {
+     "title": "MJ-092 模具返修后试模",
+     "document": "MJ-2026-016",
+     "quantity": "1 套",
+     "status": "返修完成待试模",
+     "nextRole": "工艺负责人",
+     "href": "#tooling-lifecycle",
+     "kind": "模具",
+     "stage": "待试模"
+    },
+    {
+     "title": "MJ-076 模具寿命到限下机",
+     "document": "MJ-2026-019",
+     "quantity": "1 套",
+     "status": "已达 8 万模次，待下机",
+     "nextRole": "生产主管",
+     "href": "#tooling-lifecycle",
+     "kind": "模具",
+     "stage": "待下机"
+    }
+   ],
+   "preparation": "资产/当前保管头、资格与未决任务",
+   "boundary": "两腿分别记录，桌面本人接收；收模不等于可待用",
+   "pages": [
+    {
+     "id": "MOLD-01",
+     "name": "模具身份试模验收与适配",
+     "href": "#tooling"
+    },
+    {
+     "id": "MOLD-02",
+     "name": "借还位置与返修交接",
+     "href": "#tooling-custody"
+    },
+    {
+     "id": "MOLD-03",
+     "name": "使用寿命维护与受控复用",
+     "href": "#tooling-lifecycle"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-13",
+   "name": "采购员",
+   "viewId": "KBV-13",
+   "goal": "把获批需求准备成可签发采购草稿",
+   "tasks": [
+    {
+     "title": "6063 铝棒 8 吨补料采购",
+     "document": "CG-2026-018",
+     "quantity": "8 吨",
+     "status": "已签发待供应商确认",
+     "nextRole": "收货员/仓管",
+     "href": "#purchase-order",
+     "kind": "采购",
+     "stage": "待供应商确认"
+    },
+    {
+     "title": "包装膜询价比选",
+     "document": "XQ-2026-044",
+     "quantity": "2,000 米",
+     "status": "待比价定标",
+     "nextRole": "采购主管/委外协调",
+     "href": "#procurement",
+     "kind": "询价",
+     "stage": "待定标"
+    },
+    {
+     "title": "氧化委外第二批 4.5 吨发出",
+     "document": "WW-2026-009",
+     "quantity": "4.5 吨",
+     "status": "待供应商确认收料",
+     "nextRole": "采购主管/委外协调",
+     "href": "#subcontracting",
+     "kind": "委外",
+     "stage": "待收料确认"
+    }
+   ],
+   "preparation": "申请/分量/供应商及数量价单位",
+   "boundary": "部分批准不等同草稿子集签发",
+   "pages": [
+    {
+     "id": "BUY-01",
+     "name": "需求申请与询价比选",
+     "href": "#procurement"
+    },
+    {
+     "id": "BUY-02",
+     "name": "采购单发布与催交",
+     "href": "#purchase-order"
+    },
+    {
+     "id": "BUY-04",
+     "name": "废铝换棒与委外差异结算交接",
+     "href": "#material-conversion"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-14",
+   "name": "采购主管/委外协调",
+   "viewId": "KBV-14",
+   "goal": "组织一笔委外分次回收并说明余量",
+   "tasks": [
+    {
+     "title": "氧化委外第二批回收与余量核对",
+     "document": "WW-2026-006",
+     "quantity": "4.5 吨",
+     "status": "已回收 2.8 吨待核余量",
+     "nextRole": "收货员/仓管",
+     "href": "#subcontracting",
+     "kind": "委外",
+     "stage": "待核余量"
+    },
+    {
+     "title": "铝棒供应商交期延误催交",
+     "document": "CG-2026-021",
+     "quantity": "6 吨",
+     "status": "供应商承诺 11-20 到货",
+     "nextRole": "采购员",
+     "href": "#purchase-order",
+     "kind": "采购",
+     "stage": "催交中"
+    },
+    {
+     "title": "包装膜 2,000 米比价定标",
+     "document": "XQ-2026-047",
+     "quantity": "2,000 米",
+     "status": "3 家报价待定标",
+     "nextRole": "采购员",
+     "href": "#procurement",
+     "kind": "询价",
+     "stage": "待定标"
+    }
+   ],
+   "preparation": "真实协议/派出、物理分支及原归属",
+   "boundary": "责任R与未加工P分开，不重复实收/扣料",
+   "pages": [
+    {
+     "id": "BUY-02",
+     "name": "采购单发布与催交",
+     "href": "#purchase-order"
+    },
+    {
+     "id": "BUY-03",
+     "name": "委外协议发出直交与分次回收",
+     "href": "#subcontracting"
+    },
+    {
+     "id": "BUY-04",
+     "name": "废铝换棒与委外差异结算交接",
+     "href": "#material-conversion"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-15",
+   "name": "收货员/仓管",
+   "viewId": "KBV-15",
+   "goal": "接收一批实物并接好待确认责任",
+   "tasks": [
+    {
+     "title": "CG-2026-018 铝棒到货暂收",
+     "document": "SH-2026-016",
+     "quantity": "8 吨",
+     "status": "暂收 7.6 吨待确认",
+     "nextRole": "检验员/化验员",
+     "href": "#warehouse",
+     "kind": "收货",
+     "stage": "待确认"
+    },
+    {
+     "title": "月末截点盘点差异复盘",
+     "document": "KC-2026-007",
+     "quantity": "12 个库位",
+     "status": "差异 0.4 吨待复盘",
+     "nextRole": "财务主管/成本会计",
+     "href": "#stocktake",
+     "kind": "库存",
+     "stage": "待复盘"
+    },
+    {
+     "title": "包装膜到货 800 卷暂收",
+     "document": "SH-2026-019",
+     "quantity": "800 卷",
+     "status": "暂收 780 卷，20 卷破损待核",
+     "nextRole": "检验员/化验员",
+     "href": "#warehouse",
+     "kind": "收货",
+     "stage": "待核破损"
+    }
+   ],
+   "preparation": "实际物权/保管/位置/来源与原事件",
+   "boundary": "暂收、确认、价格、质量独立；补绑定不再入库",
+   "pages": [
+    {
+     "id": "BUY-03",
+     "name": "委外协议发出直交与分次回收",
+     "href": "#subcontracting"
+    },
+    {
+     "id": "WH-01",
+     "name": "暂收实收与补来源补价",
+     "href": "#warehouse"
+    },
+    {
+     "id": "WH-02",
+     "name": "批次库位维度预约领退与移位",
+     "href": "#inventory"
+    },
+    {
+     "id": "WH-03",
+     "name": "截点盘点发现复盘与差异",
+     "href": "#stocktake"
+    },
+    {
+     "id": "WH-05",
+     "name": "运输签收退回与费用交接",
+     "href": "#transport-delivery"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-16",
+   "name": "发货员/物流调度",
+   "viewId": "KBV-16",
+   "goal": "把一笔获准发货落实到真实交付",
+   "tasks": [
+    {
+     "title": "XS-2026-018 第二批 8 吨发货",
+     "document": "FH-2026-012",
+     "quantity": "8 吨",
+     "status": "待拣配放行",
+     "nextRole": "收货员/仓管",
+     "href": "#shipping",
+     "kind": "发货",
+     "stage": "待放行"
+    },
+    {
+     "title": "运输签收短少回单核对",
+     "document": "YS-2026-005",
+     "quantity": "2 托",
+     "status": "客户签收短少待核",
+     "nextRole": "客服跟单",
+     "href": "#transport-delivery",
+     "kind": "运输",
+     "stage": "待核短少"
+    },
+    {
+     "title": "第三批 4 吨拣配与放行",
+     "document": "FH-2026-015",
+     "quantity": "4 吨",
+     "status": "待放行出库",
+     "nextRole": "收货员/仓管",
+     "href": "#shipping",
+     "kind": "发货",
+     "stage": "待放行"
+    }
+   ],
+   "preparation": "通知/拣配/放行/出库/运输与签收",
+   "boundary": "通知不扣账，签收不再次出库",
+   "pages": [
+    {
+     "id": "SAL-06",
+     "name": "履约风险与岗位交接",
+     "href": "#sales-handoff"
+    },
+    {
+     "id": "WH-04",
+     "name": "发货通知拣配与实际出库",
+     "href": "#shipping"
+    },
+    {
+     "id": "WH-05",
+     "name": "运输签收退回与费用交接",
+     "href": "#transport-delivery"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-17",
+   "name": "结算会计",
+   "viewId": "KBV-17",
+   "goal": "把真实来源编为可追溯结算并交后继",
+   "tasks": [
+    {
+     "title": "XS-2026-018 首批 12 吨结算编制",
+     "document": "JS-2026-009",
+     "quantity": "12 吨",
+     "status": "价税待核对",
+     "nextRole": "财务主管/成本会计",
+     "href": "#sales-settlement",
+     "kind": "结算",
+     "stage": "待核价税"
+    },
+    {
+     "title": "供应商发票三单匹配",
+     "document": "FP-2026-021",
+     "quantity": "1 张",
+     "status": "到货量差 0.4 吨待核",
+     "nextRole": "采购员",
+     "href": "#invoicing",
+     "kind": "发票",
+     "stage": "待核量差"
+    },
+    {
+     "title": "委外加工费 4.5 吨结算",
+     "document": "JS-2026-012",
+     "quantity": "4.5 吨",
+     "status": "回收数量待与委外核对",
+     "nextRole": "采购主管/委外协调",
+     "href": "#invoicing",
+     "kind": "结算",
+     "stage": "待核数量"
+    }
+   ],
+   "preparation": "逐来源/价格/币税/容量及准确映射",
+   "boundary": "折让批准不减债；发票登记不造新债",
+   "pages": [
+    {
+     "id": "FIN-01",
+     "name": "结算来源与价税确认",
+     "href": "#sales-settlement"
+    },
+    {
+     "id": "FIN-02",
+     "name": "发票账款与期间审核",
+     "href": "#invoicing"
+    },
+    {
+     "id": "FIN-03",
+     "name": "资金核销与双币对账",
+     "href": "#finance"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-18",
+   "name": "出纳",
+   "viewId": "KBV-18",
+   "goal": "登记一笔真实款项并办理有界核销",
+   "tasks": [
+    {
+     "title": "华辰制造货款到账登记",
+     "document": "SK-2026-004",
+     "quantity": "286,000 元",
+     "status": "已到账待核销",
+     "nextRole": "结算会计",
+     "href": "#finance",
+     "kind": "收款",
+     "stage": "待核销"
+    },
+    {
+     "title": "铝棒供应商付款办理",
+     "document": "YF-2026-011",
+     "quantity": "152,400 元",
+     "status": "待主管放行",
+     "nextRole": "财务主管/成本会计",
+     "href": "#payments",
+     "kind": "付款",
+     "stage": "待放行"
+    },
+    {
+     "title": "承兑票据 YS-2026-008 到期提示",
+     "document": "YS-2026-008",
+     "quantity": "120,000 元",
+     "status": "3 天后到期，待安排资金",
+     "nextRole": "财务主管/成本会计",
+     "href": "#payments",
+     "kind": "票据",
+     "stage": "待安排资金"
+    }
+   ],
+   "preparation": "真实账户/成功行/双预算/双币估值",
+   "boundary": "登记不发银行转账；反核销不退款",
+   "pages": [
+    {
+     "id": "FIN-03",
+     "name": "资金核销与双币对账",
+     "href": "#finance"
+    },
+    {
+     "id": "FIN-04",
+     "name": "实际收付与承兑票据",
+     "href": "#payments"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-19",
+   "name": "财务主管/成本会计",
+   "viewId": "KBV-19",
+   "goal": "核对成本和期间阻断后受控处理",
+   "tasks": [
+    {
+     "title": "11 月挤压车间成本分配",
+     "document": "CB-2026-003",
+     "quantity": "3 个成本中心",
+     "status": "分摊草稿待核",
+     "nextRole": "结算会计",
+     "href": "#costing",
+     "kind": "成本",
+     "stage": "待核"
+    },
+    {
+     "title": "11 月期间结账把关检查",
+     "document": "QJ-2026-010",
+     "quantity": "6 项未结",
+     "status": "6 项未结，待逐项处理",
+     "nextRole": "出纳",
+     "href": "#period-close",
+     "kind": "结账",
+     "stage": "待逐项处理"
+    },
+    {
+     "title": "11 月委外加工费成本归集",
+     "document": "CB-2026-006",
+     "quantity": "2 个成本中心",
+     "status": "2 笔来源待归集",
+     "nextRole": "结算会计",
+     "href": "#costing",
+     "kind": "成本",
+     "stage": "待归集"
+    },
+    {
+     "title": "11 月差旅与员工报销单复核",
+     "document": "BX-2026-0148",
+     "quantity": "¥3,860 · 4 人",
+     "status": "费用单待复核",
+     "nextRole": "出纳",
+     "href": "#expenses",
+     "kind": "费用",
+     "stage": "待复核"
+    }
+   ],
+   "preparation": "实际成本来源/用途/水位与关闭范围",
+   "boundary": "重开保历史且限定授权；未来重算不清真实占用",
+   "pages": [
+    {
+     "id": "FIN-02",
+     "name": "发票账款与期间审核",
+     "href": "#invoicing"
+    },
+    {
+     "id": "FIN-05",
+     "name": "成本分配与来源纠正",
+     "href": "#costing"
+    },
+    {
+     "id": "FIN-06",
+     "name": "结账把关与受控恢复",
+     "href": "#period-close"
+    },
+    {
+     "id": "MGT-03",
+     "name": "价格敞口套保与资金计划",
+     "href": "#price-risk-plan"
+    },
+    {
+     "id": "FIN-07",
+     "name": "费用与员工报销控制台",
+     "href": "#expenses"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-25",
+   "name": "厂长/经营管理",
+   "viewId": "KBV-25",
+   "goal": "从一项风险追到获权真实来源与责任",
+   "tasks": [
+    {
+     "title": "11 月交付准时率口径核对",
+     "document": "ZB-2026-001",
+     "quantity": "3 个口径",
+     "status": "与财务口径差 1.2%",
+     "nextRole": "财务主管/成本会计",
+     "href": "#management-overview",
+     "kind": "经营指标",
+     "stage": "待对口径"
+    },
+    {
+     "title": "挤压线停机改进措施验收",
+     "document": "GJ-2026-003",
+     "quantity": "2 项措施",
+     "status": "待效果验证",
+     "nextRole": "维修员/设备主管",
+     "href": "#improvement-cases",
+     "kind": "改进",
+     "stage": "待验证"
+    },
+    {
+     "title": "交付延迟 5 张订单原因复盘",
+     "document": "GJ-2026-006",
+     "quantity": "5 张订单",
+     "status": "复盘完成，待定改进措施",
+     "nextRole": "生产主管",
+     "href": "#improvement-cases",
+     "kind": "改进",
+     "stage": "待定措施"
+    }
+   ],
+   "preparation": "统一口径/截止/完整性、责任与实际措施",
+   "boundary": "可见子集不冒全企指标，不直接编辑事实",
+   "pages": [
+    {
+     "id": "MGT-01",
+     "name": "经营指标与风险解释",
+     "href": "#management-overview"
+    },
+    {
+     "id": "MGT-02",
+     "name": "跨部门决策与改进闭环",
+     "href": "#improvement-cases"
+    },
+    {
+     "id": "MGT-03",
+     "name": "价格敞口套保与资金计划",
+     "href": "#price-risk-plan"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-20",
+   "name": "人事/薪资专员",
+   "viewId": "KBV-20",
+   "goal": "从真实任职工时准备一批获权工资",
+   "tasks": [
+    {
+     "title": "11 月一线计件工资草算",
+     "document": "XZ-2026-005",
+     "quantity": "86 人",
+     "status": "3 人工时差异待核",
+     "nextRole": "财务主管/成本会计",
+     "href": "#payroll-calculation",
+     "kind": "薪资",
+     "stage": "待核工时"
+    },
+    {
+     "title": "新入职 2 人任职与计薪政策",
+     "document": "RZ-2026-002",
+     "quantity": "2 人",
+     "status": "合同待归档",
+     "nextRole": "班组长",
+     "href": "#people",
+     "kind": "入职",
+     "stage": "待归档"
+    },
+    {
+     "title": "11 月计件工资发布前核对",
+     "document": "XZ-2026-008",
+     "quantity": "86 人",
+     "status": "已发布，12 人待本人确认",
+     "nextRole": "班组长",
+     "href": "#payroll-settlement",
+     "kind": "薪资",
+     "stage": "待本人确认"
+    }
+   ],
+   "preparation": "原任职/工作归属/计薪政策及私密范围",
+   "boundary": "计薪、批准、实际发放和成功行独立",
+   "pages": [
+    {
+     "id": "HR-01",
+     "name": "人员任职合同与资格",
+     "href": "#people"
+    },
+    {
+     "id": "HR-02",
+     "name": "工资来源草算与差异",
+     "href": "#payroll-calculation"
+    },
+    {
+     "id": "HR-03",
+     "name": "工资发布支付核实与申诉",
+     "href": "#payroll-settlement"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-21",
+   "name": "维修员/设备主管",
+   "viewId": "KBV-21",
+   "goal": "完成一次有据维修并交独立复验",
+   "tasks": [
+    {
+     "title": "挤压机液压站渗漏报障",
+     "document": "SB-2026-017",
+     "quantity": "1 台",
+     "status": "待派工到场",
+     "nextRole": "班组长",
+     "href": "#equipment-maintenance",
+     "kind": "设备故障",
+     "stage": "待派工"
+    },
+    {
+     "title": "喷涂线风机维修后复机",
+     "document": "WX-2026-006",
+     "quantity": "1 台",
+     "status": "完修待独立复验",
+     "nextRole": "生产主管",
+     "href": "#equipment-qualification",
+     "kind": "维修",
+     "stage": "待复验"
+    },
+    {
+     "title": "空压机异响待备件复检",
+     "document": "SB-2026-019",
+     "quantity": "1 台",
+     "status": "待备件到货后复检",
+     "nextRole": "生产主管",
+     "href": "#equipment-maintenance",
+     "kind": "设备故障",
+     "stage": "待备件"
+    }
+   ],
+   "preparation": "原报障/责任/实际作业、备件与影响",
+   "boundary": "完修不等恢复资格，恢复不启机或解除挂起",
+   "pages": [
+    {
+     "id": "EQ-01",
+     "name": "设备能力与预防维护",
+     "href": "#equipment"
+    },
+    {
+     "id": "EQ-02",
+     "name": "报障派工维修与备件",
+     "href": "#equipment-maintenance"
+    },
+    {
+     "id": "EQ-03",
+     "name": "复验复机与资源影响",
+     "href": "#equipment-qualification"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-22",
+   "name": "能源管理员",
+   "viewId": "KBV-22",
+   "goal": "核对一段真实读数并形成可解释分摊",
+   "tasks": [
+    {
+     "title": "11 月挤压车间电表读数复核",
+     "document": "DB-2026-003",
+     "quantity": "1 只表",
+     "status": "读数待复核",
+     "nextRole": "财务主管/成本会计",
+     "href": "#energy-metering",
+     "kind": "抄表",
+     "stage": "待复核"
+    },
+    {
+     "title": "氧化线天然气分摊异常",
+     "document": "FY-2026-004",
+     "quantity": "4,200 立方米",
+     "status": "分摊差异待说明",
+     "nextRole": "财务主管/成本会计",
+     "href": "#energy-allocation",
+     "kind": "费用分摊",
+     "stage": "待说明"
+    },
+    {
+     "title": "氧化线气表换表止码归档",
+     "document": "DB-2026-005",
+     "quantity": "1 只表",
+     "status": "旧表止码待拍照归档",
+     "nextRole": "财务主管/成本会计",
+     "href": "#energy-metering",
+     "kind": "抄表",
+     "stage": "待归档"
+    }
+   ],
+   "preparation": "计量/倍率/绑定版、真实消耗及估值",
+   "boundary": "换表不改旧示数；预测不冒实测",
+   "pages": [
+    {
+     "id": "ENE-01",
+     "name": "表计绑定换表与读数",
+     "href": "#energy-metering"
+    },
+    {
+     "id": "ENE-02",
+     "name": "能源分摊异常与成本交接",
+     "href": "#energy-allocation"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-23",
+   "name": "文控员/审阅人",
+   "viewId": "KBV-23",
+   "goal": "发布一份受控文件并说明适用范围",
+   "tasks": [
+    {
+     "title": "挤压作业指导书第 5 版修订",
+     "document": "WJ-2026-008",
+     "quantity": "1 份",
+     "status": "待独立审阅",
+     "nextRole": "工艺负责人",
+     "href": "#document-review",
+     "kind": "文件",
+     "stage": "待审阅"
+    },
+    {
+     "title": "模具保养 Wiki 到期复核",
+     "document": "ZS-2026-003",
+     "quantity": "3 篇",
+     "status": "内容过期待更新",
+     "nextRole": "模具管理员",
+     "href": "#knowledge-wiki",
+     "kind": "知识",
+     "stage": "待更新"
+    },
+    {
+     "title": "检验标准第 2 版发布",
+     "document": "WJ-2026-011",
+     "quantity": "1 份",
+     "status": "审阅通过，待发布",
+     "nextRole": "检验员/化验员",
+     "href": "#document-review",
+     "kind": "文件",
+     "stage": "待发布"
+    }
+   ],
+   "preparation": "原文件修订、批准、成员与阅读任务",
+   "boundary": "文件与业务ACL相交；上传不等已发布/已读",
+   "pages": [
+    {
+     "id": "DOC-01",
+     "name": "文件修订与独立审阅",
+     "href": "#document-review"
+    },
+    {
+     "id": "DOC-02",
+     "name": "域岗位Wiki编制与失效",
+     "href": "#knowledge-wiki"
+    },
+    {
+     "id": "DOC-03",
+     "name": "数据集模板与受控输出",
+     "href": "#controlled-output"
+    }
+   ]
+  },
+  {
+   "id": "ROLE-24",
+   "name": "系统管理员",
+   "viewId": "KBV-24",
+   "goal": "为明确范围配置身份与受控规则",
+   "tasks": [
+    {
+     "title": "新班组长岗位范围开通",
+     "document": "ZH-2026-002",
+     "quantity": "4 个账号",
+     "status": "待批准范围",
+     "nextRole": "生产主管",
+     "href": "#account-access",
+     "kind": "账号",
+     "stage": "待批准"
+    },
+    {
+     "title": "车间终端配置下发",
+     "document": "PZ-2026-005",
+     "quantity": "6 台终端",
+     "status": "2 台待同步",
+     "nextRole": "维修员/设备主管",
+     "href": "#configuration",
+     "kind": "配置",
+     "stage": "待同步"
+    },
+    {
+     "title": "车间终端版本回退",
+     "document": "PZ-2026-008",
+     "quantity": "3 台终端",
+     "status": "1 台回退失败待重试",
+     "nextRole": "维修员/设备主管",
+     "href": "#configuration",
+     "kind": "配置",
+     "stage": "待重试"
+    }
+   ],
+   "preparation": "账号角色、可查看资料与用途、终端和发布版本",
+   "boundary": "管理员不默认看工资、批准资金或任意改库",
+   "pages": [
+    {
+     "id": "ADM-01",
+     "name": "账号与权限",
+     "href": "#account-access"
+    },
+    {
+     "id": "ADM-02",
+     "name": "配置与终端",
+     "href": "#configuration"
+    },
+    {
+     "id": "ADM-03",
+     "name": "审计恢复与安全诊断",
+     "href": "#correction-recovery"
+    }
+   ]
+  }
+ ],
+ "unassignedPages": []
+}

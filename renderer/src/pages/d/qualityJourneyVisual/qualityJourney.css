@@ -1,0 +1,86 @@
+.qj-assistant{margin:20px 0;border:1px solid var(--blue-line);border-radius:14px;background:var(--blue-soft)}.qj-assistant-toggle{width:100%;display:flex;justify-content:space-between;padding:16px;border:0;background:transparent;color:var(--blue-dark);font:inherit;font-weight:700;cursor:pointer}.qj-assistant-panel{padding:0 18px 18px}.qj-assistant-panel header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:14px}.qj-assistant-panel label{display:block;font-weight:700}.qj-assistant-panel textarea{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border:1px solid var(--blue-line);border-radius:8px;font:inherit}.qj-assistant-panel button{padding:10px 16px;border:0;border-radius:8px;background:var(--blue);color:white;cursor:pointer}.qj-answer{margin-top:16px;padding:16px;border-radius:10px;background:white}.qj-answer dl{display:grid;gap:8px}.qj-answer dl div{display:grid;grid-template-columns:90px 1fr;gap:8px}.qj-answer dt{font-weight:700}.qj-answer dd{margin:0}.qj-answer summary{cursor:pointer;color:var(--blue-dark);font-weight:700}@media(max-width:600px){.qj-answer dl div{grid-template-columns:1fr;gap:2px}}
+
+.qj-related{display:grid;gap:8px;min-width:min(100%,340px)}.qj-related details{border:1px solid var(--line);border-radius:8px;background:#fff}.qj-related summary{padding:10px 12px;color:var(--blue);font-weight:600;cursor:pointer}.qj-related details div{display:grid;gap:8px;padding:4px 12px 12px}.qj-related small{color:var(--muted);line-height:1.5}
+
+/* 自适应补强 1024/768/480：不改全局断点，不改共享 orderJourney.css，仅针对本页元素 */
+@media(max-width:1024px){
+  .oj-header,.oj-journey>header{flex-wrap:wrap}
+  .oj-order>div,.oj-detail>div,.oj-next>div,.qj-related{min-width:0;max-width:100%}
+  .oj-order strong,.oj-detail dd{white-space:nowrap;overflow-x:auto}
+}
+@media(max-width:768px){
+  .oj-header,.oj-journey>header,.oj-detail,.oj-next{align-items:flex-start;flex-direction:column}
+  .oj-journey nav,.oj-detail dl{grid-template-columns:1fr}
+  .qj-related details>div{min-width:0}
+}
+@media(max-width:480px){
+  .oj-order,.oj-journey nav,.oj-detail dl{grid-template-columns:1fr}
+  .oj-order strong,.oj-detail dd,.oj-next strong{white-space:nowrap;overflow-x:auto}
+  .oj-header span,.oj-journey p,.oj-next p,.oj-detail small,.qj-related small{line-height:1.55}
+  .oj-journey,.oj-detail,.oj-next{padding:14px}
+}
+
+/* 页面 UI 化：筛选栏 / 表格 / 状态徽标 / 详情字段 / 操作条（替代说明性卡片与目录） */
+.qj-ui .oj-header>div>span.qj-header-state{display:inline-flex;align-items:center;gap:7px;margin-top:4px;color:var(--blue-dark);font-size:12px;font-weight:650}
+.qj-dot{width:7px;height:7px;border-radius:50%;background:var(--warning);flex:none}
+.qj-ui .oj-detail{display:block;align-items:stretch}
+.qj-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.qj-docno{display:block;margin-bottom:5px;color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.4px}
+.qj-ui .qj-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--blue-line);border-radius:999px;background:var(--blue-light);color:var(--blue-dark);font-size:11px;font-style:normal;font-weight:650;white-space:nowrap;line-height:1.6}
+.qj-ui .qj-badge[data-tone=success]{border-color:var(--blue);background:var(--canvas);color:var(--blue)}
+.qj-ui .qj-badge[data-tone=warning]{border-color:var(--warning);background:var(--blue-soft);color:var(--ink)}
+.qj-ui .qj-badge[data-tone=danger]{border-color:var(--danger);background:var(--blue-soft);color:var(--danger)}
+.qj-ui .qj-badge[data-tone=info]{border-color:var(--blue-line);background:var(--canvas);color:var(--muted)}
+.qj-head-meta,.qj-ui .oj-detail .qj-fieldgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:14px 0;background:var(--line);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.qj-head-meta>div,.qj-ui .oj-detail .qj-fieldgrid>div{min-width:0;padding:10px 12px;background:#fff;border-radius:0}
+.qj-head-meta dt,.qj-ui .oj-detail .qj-fieldgrid dt{color:var(--muted);font-size:11px;font-weight:500}
+.qj-head-meta dd,.qj-ui .oj-detail .qj-fieldgrid dd{margin:4px 0 0;color:var(--ink);font-size:12px;font-weight:650;line-height:1.55;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.qj-table-head,.qj-related-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 9px}
+.qj-table-head h3,.qj-related-head h2{margin:0;font-size:15px;color:var(--ink)}
+.qj-table-head span,.qj-related-head span{color:var(--muted);font-size:12px}
+.qj-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:#fff}
+.qj-table{width:100%;border-collapse:collapse;font-size:12px}
+.qj-table th{padding:10px 12px;background:var(--canvas);color:var(--muted);font-size:11px;font-weight:700;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+.qj-table td{padding:11px 12px;border-bottom:1px solid var(--line);color:var(--ink);line-height:1.5;vertical-align:middle;min-width:0}
+.qj-table tbody tr:last-child td{border-bottom:0}
+.qj-table tbody tr:hover{background:var(--blue-soft)}
+.qj-table td strong{color:var(--blue-dark);font-size:12px}
+.qj-link{padding:0;border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap}
+.qj-hint{margin:12px 0 0;padding:9px 12px;border-left:3px solid var(--warning);border-radius:0 8px 8px 0;background:var(--blue-soft);color:var(--ink);font-size:12px;line-height:1.6}
+.qj-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.qj-actions button{min-height:38px;padding:9px 14px;border:1px solid var(--blue-line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.qj-actions button.qj-primary{border-color:var(--blue);background:var(--blue);color:#fff}
+.qj-ui .qj-related{display:block;min-width:0;max-width:100%;margin-top:16px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.qj-related-head{margin:0 0 12px}
+.qj-related-head button{padding:8px 12px;border:1px solid var(--blue-line);border-radius:8px;background:var(--blue-light);color:var(--blue-dark);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.qj-filter{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:12px;padding:12px;border:1px solid var(--blue-line);border-radius:9px;background:var(--canvas)}
+.qj-filter label{display:grid;gap:5px;min-width:150px;color:var(--muted);font-size:11px;font-weight:650}
+.qj-filter input,.qj-filter select{width:100%;box-sizing:border-box;min-height:34px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+.qj-filter>button{min-height:34px;padding:7px 14px;border:1px solid var(--blue-line);border-radius:7px;background:#fff;color:var(--blue-dark);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.qj-empty{margin:12px 0 0;padding:14px;border:1px dashed var(--blue-line);border-radius:8px;background:var(--canvas);color:var(--muted);font-size:12px;line-height:1.6}
+.qj-empty button{border:0;background:transparent;color:var(--blue);font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:1024px){.qj-head-meta,.qj-ui .oj-detail .qj-fieldgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:768px){
+  .qj-table thead{display:none}
+  .qj-table,.qj-table tbody,.qj-table tr,.qj-table td{display:block;width:100%;box-sizing:border-box}
+  .qj-table tr{padding:9px 12px;border-bottom:1px solid var(--line);height:auto}
+  /* 行必须按内容撑开：一旦被固定高度卡住，本行内容会溢出到下一行，
+     下一行的状态徽标正好压住上一行的「打开 →」按钮（实测 390 下多处可复现）。 */
+  .qj-table td{height:auto}
+  .qj-table tr:last-child{border-bottom:0}
+  /* 窄屏每行是「标签 + 值」两列；原来按 flex-start 对齐且没有最小行高，
+     状态徽标（26px）会越过本行底边、盖住下一行的「打开 →」按钮（2026-11-17 实测 17 处）。 */
+  .qj-table td{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;padding:4px 0;border:0;text-align:right}
+  .qj-table td .qj-badge{flex:none}
+  .qj-table td::before{content:attr(data-label);flex:none;color:var(--muted);font-size:11px;text-align:left}
+  .qj-table td strong,.qj-table td .qj-badge,.qj-table td .qj-link{white-space:normal}
+  .qj-table-wrap{overflow-x:visible}
+}
+@media(max-width:480px){
+  .qj-head-meta,.qj-ui .oj-detail .qj-fieldgrid{grid-template-columns:minmax(0,1fr)}
+  .qj-filter label{min-width:0;flex:1 1 100%}
+  .qj-filter>button{width:100%}
+  .qj-ui .qj-related{padding:14px}
+  .qj-actions button{flex:1 1 45%}
+  .qj-detail-head{gap:8px}
+}

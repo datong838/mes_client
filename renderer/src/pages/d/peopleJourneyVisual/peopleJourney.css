@@ -1,0 +1,12 @@
+/* 配色只取 :root token：语义色调由全局色板派生，不另立色值。 */
+:root{--blue-i60:color-mix(in srgb,var(--blue) 60%,var(--ink));--blue-light-i94:color-mix(in srgb,var(--blue-light) 94%,var(--ink));--white:#fff}
+@media(min-width:901px){.people-journey .oj-journey nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.people-related{display:grid;gap:8px;min-width:min(100%,340px)}.people-related details{border:1px solid color-mix(in srgb,var(--blue-light) 94%,var(--ink));border-radius:8px;background:var(--white)}.people-related summary{padding:10px 12px;color:color-mix(in srgb,var(--blue) 60%,var(--ink));font-weight:600;cursor:pointer}.people-related details div{display:grid;gap:8px;padding:4px 12px 12px}
+
+/* 当前待办区 */
+.people-journey .oj-todo{margin:16px 0;border:1px solid color-mix(in srgb,var(--blue-light) 94%,var(--ink));border-radius:12px;background:var(--white);padding:16px 18px}
+.people-journey .oj-todo>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.people-journey .oj-todo>header h2{font-size:16px;margin:0}
+.people-journey .oj-todo>header span{font-size:12px;color:color-mix(in srgb,var(--muted) 78%,var(--ink))}
+@media(max-width:480px){.people-journey .oj-todo{padding:13px 14px}.people-journey .oj-todo>header h2{font-size:15px}}

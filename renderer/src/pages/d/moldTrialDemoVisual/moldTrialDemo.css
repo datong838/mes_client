@@ -1,0 +1,27 @@
+.mold-trial-demo{max-width:1100px;margin:auto;color:var(--ink)}.mold-trial-demo *{box-sizing:border-box}.mt-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.mt-head p,.mt-kicker{font-size:12px;font-weight:700;color:var(--blue-dark)}.mt-head h1{font-size:27px;margin:5px 0}.mt-head span,.mt-panel>p,.mt-panel>small{font-size:13px;color:var(--muted);line-height:1.6}.mt-head button{min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--blue-dark);font:inherit;cursor:pointer}.mt-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.mt-summary>div,.mt-panel{min-width:0;padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff}.mt-summary span,.mt-summary strong,.mt-summary small{display:block}.mt-summary span,.mt-summary small{font-size:12px;color:var(--muted)}.mt-summary strong{font-size:17px;margin:8px 0}.mt-note{padding:12px 14px;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--blue-soft);color:var(--muted);font-size:13px;line-height:1.6}.mt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mt-panel h2{margin:0;font-size:18px}.mt-options{display:grid;gap:8px;margin:16px 0}.mt-options button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);text-align:left;font:inherit;cursor:pointer}.mt-options button[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft)}.mt-options strong,.mt-options small{display:block}.mt-options small{margin-top:5px;color:var(--muted)}.mt-options em,.mt-status{padding:5px 8px;border-radius:6px;background:var(--blue-soft);color:var(--warning);font-size:12px;font-style:normal;white-space:nowrap}.mt-title{display:flex;justify-content:space-between;align-items:start;gap:12px}.mt-title h2{margin-top:5px}.mt-facts{display:grid;gap:12px;margin:20px 0}.mt-facts div{display:flex;justify-content:space-between;gap:12px}.mt-facts dt{color:var(--muted)}.mt-facts dd{margin:0;text-align:right;overflow-wrap:anywhere}.mt-warning,.mt-next{padding:14px;margin:16px 0;border-radius:8px;background:var(--blue-soft);font-size:13px}.mt-warning{border-left:3px solid var(--warning);background:var(--blue-soft)}.mt-warning p,.mt-next p{margin:6px 0;color:var(--muted);line-height:1.6}.mt-panel>a{display:flex;justify-content:center;gap:12px;min-height:44px;align-items:center;margin-top:16px;padding:10px;border-radius:8px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700}.mold-trial-demo button:focus-visible,.mold-trial-demo a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}@media(max-width:700px){.mt-head{align-items:flex-start;flex-direction:column}.mt-head h1{font-size:23px}.mt-summary,.mt-grid{grid-template-columns:1fr}.mt-summary>div,.mt-panel{padding:16px}.mt-title{flex-wrap:wrap}}
+
+.mt-draft{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--canvas)}.mt-draft summary{min-height:44px;display:flex;align-items:center;color:var(--blue-dark);font-weight:700;cursor:pointer}.mt-draft label{display:grid;gap:6px;margin:12px 0;color:var(--muted);font-size:13px;font-weight:700}.mt-draft input,.mt-draft textarea{box-sizing:border-box;width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:7px;font:inherit}.mt-draft-preview{margin-top:12px;padding:12px;border-radius:8px;background:#fff;line-height:1.6;overflow-wrap:anywhere}.mt-draft-preview p{white-space:pre-wrap}.mt-draft :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+.mt-panel .mt-task-link{display:inline-flex;margin:8px 0 0 12px}
+@media(max-width:600px){.mt-panel .mt-task-link{display:flex;margin-left:0}}
+@media(max-width:1024px){.mold-trial-demo{max-width:100%}
+.mt-grid{gap:12px}
+.mt-summary>div,.mt-panel{padding:18px}
+.mt-facts{overflow-x:auto}
+.mt-facts dd{white-space:nowrap}
+}
+@media(max-width:768px){.mt-head{gap:12px}
+.mt-panel{padding:16px}
+.mt-options button{flex-wrap:wrap;gap:8px}
+.mt-title{align-items:flex-start}
+}
+@media(max-width:480px){.mt-summary>div,.mt-panel{padding:14px}
+.mt-head h1{font-size:22px}
+.mt-head button{width:100%}
+.mt-summary strong{font-size:16px}
+.mt-facts{overflow-x:visible}
+.mt-facts div{flex-direction:column;gap:2px}
+.mt-facts dd{text-align:left;white-space:normal}
+.mt-options button{padding:12px}
+.mold-trial-demo small{line-height:1.5}
+}

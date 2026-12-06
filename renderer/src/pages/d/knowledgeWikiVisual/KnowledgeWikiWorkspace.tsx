@@ -3,7 +3,7 @@ import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import {initial,editor,readable,acknowledgementMatches,manualSourceAssessmentPending,draftSourceAssessmentPending,fingerprint,prepare,start,query,identities,NOW} from './wikiModel';
 import {Hint,Button,Field} from './WikiUI';
-import{PlatformTodo,PlatformExceptions}from'../documentJourney/platformSurface';
+import{PlatformTodo,PlatformExceptions}from'../documentJourneyVisual/platformSurface';
 import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import SourceAssessmentPreparation from './SourceAssessmentPreparation';
 import KnowledgeReadingBasis from './KnowledgeReadingBasis';

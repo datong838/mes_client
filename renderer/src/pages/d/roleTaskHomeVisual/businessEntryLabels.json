@@ -1,0 +1,287 @@
+{
+  "customer-demand": {
+    "subject": "客户需求",
+    "action": "编制客户需求",
+    "description": "录入客户需求、核对需求数量和用途，准备授权与分批转单。"
+  },
+  "quotation": {
+    "subject": "报价单",
+    "action": "编制与审核报价",
+    "description": "编制报价单及价格条款，核对审价、发布和客户接受记录。"
+  },
+  "sales-orders": {
+    "subject": "销售订单",
+    "action": "办理销售订单",
+    "description": "编制销售订单，核对订单行、交期和分批交付承诺。"
+  },
+  "order-lifecycle": {
+    "subject": "订单变更",
+    "action": "办理订单变更",
+    "description": "核对销售订单变更、已交付数量及未交余量，办理关闭或重开。"
+  },
+  "customer-engineering": {
+    "subject": "客户工程确认",
+    "action": "核对客户工程确认",
+    "description": "核对客户代表授权、图纸和技术确认，处理客户确认的适用限制。"
+  },
+  "sales-handoff": {
+    "subject": "订单履约",
+    "action": "跟进订单履约",
+    "description": "按销售订单和交付批次查看缺料、延期、客户变更及下一责任岗。"
+  },
+  "product-specification": {
+    "subject": "产品规格",
+    "action": "编制产品规格",
+    "description": "核对图纸和物料，编制产品规格、参数及适用范围。"
+  },
+  "engineering-bundle": {
+    "subject": "工艺路线与用料",
+    "action": "编制工艺与用料",
+    "description": "编制工序先后、工艺参数和用料清单，保留路线及用料草稿。"
+  },
+  "engineering-change": {
+    "subject": "工程变更",
+    "action": "办理工程变更",
+    "description": "核对工程变更申请、替代条件和在制影响，再办理相应批准与应用。"
+  },
+  "production-sources": {
+    "subject": "生产需求",
+    "action": "核对生产需求",
+    "description": "核对待生产数量、工程版本和物料齐套情况，准备生产任务。"
+  },
+  "planning": {
+    "subject": "排程方案",
+    "action": "评审排程方案",
+    "description": "核对冻结的生产任务、资源时段和物料条件，比较仿真方案并办理释放前复核。"
+  },
+  "dispatch-commitments": {
+    "subject": "派工任务",
+    "action": "分解派工任务",
+    "description": "将已发布的生产任务分解到工序，核对设备、物料和派工承诺。"
+  },
+  "production-remainder": {
+    "subject": "生产余量",
+    "action": "处理生产余量",
+    "description": "核对原任务的完成、移出和关闭数量，办理余量重排、关闭或恢复。"
+  },
+  "actual-observation": {
+    "subject": "现场交接",
+    "action": "登记现场交接",
+    "description": "核对机台现况、占用和异常，登记现场观察并交接下一班。"
+  },
+  "production": {
+    "subject": "现场作业",
+    "action": "登记现场作业",
+    "description": "核对派工、实际作业员工和现场条件，登记开工、阶段变化与结束。"
+  },
+  "reporting": {
+    "subject": "生产报工",
+    "action": "登记生产报工",
+    "description": "登记实际产出、材料耗用和工时，核对自动采集记录及原报工纠正。"
+  },
+  "inspection-standards": {
+    "subject": "检验标准与方法",
+    "action": "编制检验标准",
+    "description": "编制工序检验标准、采样方法和检验计划，核对标准发布与适用性。"
+  },
+  "inspection": {
+    "subject": "检验任务",
+    "action": "办理采样与测量",
+    "description": "选择待检批次，记录采样和测量原值，核对复测及检验结果。"
+  },
+  "quality-case": {
+    "subject": "客诉调查",
+    "action": "办理客诉调查",
+    "description": "记录客诉、调查证据和改进措施，交独立人员验证处理效果。"
+  },
+  "quality": {
+    "subject": "不合格批次",
+    "action": "办理质量处置",
+    "description": "核对隔离批次、检验依据和批准，办理不合格处置、用途放行或免检额度。"
+  },
+  "tooling": {
+    "subject": "模具档案",
+    "action": "办理模具验收",
+    "description": "编制模具定义，核对试模记录、技术验收和适用规格。"
+  },
+  "tooling-custody": {
+    "subject": "模具借还",
+    "action": "办理模具交接",
+    "description": "核对模具当前位置和保管人，登记借出、实际接收、归还或返修交接。"
+  },
+  "tooling-lifecycle": {
+    "subject": "模具维护",
+    "action": "办理模具维护",
+    "description": "登记模具使用寿命、维修作业和费用依据，核对复验、恢复或退役。"
+  },
+  "procurement": {
+    "subject": "采购需求与报价",
+    "action": "核准采购需求",
+    "description": "核准采购需求，编制询价并比较供应商报价，交采购单编制。"
+  },
+  "purchase-order": {
+    "subject": "采购单",
+    "action": "办理采购单",
+    "description": "编制采购单，核对逐行需求、数量、价格和交期，办理签发并跟进未交数量。"
+  },
+  "material-conversion": {
+    "subject": "废铝换棒与材料转换",
+    "action": "办理材料转换",
+    "description": "核对废铝换棒的交出量、回收量和加工差异，办理材料转换及差异交接。"
+  },
+  "subcontracting": {
+    "subject": "委外协议与收发",
+    "action": "办理委外收发",
+    "description": "核对委外协议，登记材料发出、供应商直交和分批回收，分别核数量与加工价。"
+  },
+  "warehouse": {
+    "subject": "收货记录",
+    "action": "办理收货与实收",
+    "description": "登记实际到货和实收数量，补齐采购依据、计价及质量用途。"
+  },
+  "inventory": {
+    "subject": "库存领退与移位",
+    "action": "办理库存领退",
+    "description": "按库存批次、库位和原预约办理移位、领料、退料及实际受领。"
+  },
+  "stocktake": {
+    "subject": "盘点任务",
+    "action": "办理盘点与差额",
+    "description": "固定盘点范围和账面截点，记录实盘、复盘及获准库存差额调整。"
+  },
+  "transport-delivery": {
+    "subject": "运输与签收",
+    "action": "办理运输签收",
+    "description": "登记运输分段和客户签收，核对拒收、退回许可及运输费用责任。"
+  },
+  "shipping": {
+    "subject": "发货通知与出库",
+    "action": "办理发货出库",
+    "description": "编制发货通知，核对拣配、库存预约与质量条件，登记实际分批出库。"
+  },
+  "sales-settlement": {
+    "subject": "销售结算",
+    "action": "核对销售结算",
+    "description": "核对交付、接受报价和价税依据，确认结算数量、金额及相应应收或贷项。"
+  },
+  "invoicing": {
+    "subject": "发票与账款",
+    "action": "登记与审核发票",
+    "description": "登记已开具发票，逐行核对债务数量与金额，办理原票作废及期间审核。"
+  },
+  "finance": {
+    "subject": "收付款核销",
+    "action": "核对收付款核销",
+    "description": "核对实际收付款和应收应付余额，办理逐笔核销、差异处理及双币对账。"
+  },
+  "payments": {
+    "subject": "收付款与票据",
+    "action": "登记收付与票据",
+    "description": "登记实际收付款，办理承兑票据、资金计划跟踪及原收付纠正。"
+  },
+  "costing": {
+    "subject": "成本核算",
+    "action": "核算与发布成本",
+    "description": "核对工单的材料、人工和能源费用，计算、发布成本并追溯原费用纠正。"
+  },
+  "period-close": {
+    "subject": "财务期间",
+    "action": "办理结账与重开",
+    "description": "检查财务期间未完事项，核对结账保护及限定单据、操作和期限的重开批准。"
+  },
+  "price-risk-plan": {
+    "subject": "价格敞口与资金计划",
+    "action": "核对敞口与资金计划",
+    "description": "核对金属价格敞口、已成交套保和资金安排，保留各自批准与原成交依据。"
+  },
+  "people": {
+    "subject": "员工档案与任职",
+    "action": "办理员工人事",
+    "description": "维护员工档案、部门班组、任职和合同，核对作业资格及有效日期。"
+  },
+  "payroll-calculation": {
+    "subject": "工资与提成草算",
+    "action": "编制工资草算",
+    "description": "核对劳动、任职、成交和固定工资规则，编制工资或提成草算并比较差异。"
+  },
+  "payroll-settlement": {
+    "subject": "工资发布与清偿",
+    "action": "办理工资发布",
+    "description": "复核工资责任、调整草稿和申诉，发布工资后核对实际支付及清偿记录。"
+  },
+  "equipment": {
+    "subject": "设备档案与能力",
+    "action": "维护设备能力",
+    "description": "维护设备定义、资源能力、容量和日历，核对投用及资格限制。"
+  },
+  "equipment-maintenance": {
+    "subject": "维修工单",
+    "action": "办理设备维修",
+    "description": "登记设备故障、接单和实际维修，核对备件领用、完工及后续验收。"
+  },
+  "equipment-qualification": {
+    "subject": "设备复验",
+    "action": "办理设备复验",
+    "description": "登记安全、功能和产品试产测试，核对验收结论及设备有限恢复条件。"
+  },
+  "energy-metering": {
+    "subject": "表计读数",
+    "action": "登记表计读数",
+    "description": "核对表计与计量边界，登记原读数、换表及独立确认的标准用量。"
+  },
+  "energy-allocation": {
+    "subject": "能源用量分摊",
+    "action": "核对能源分摊",
+    "description": "核对能源计量区间、承接用量和原费用，将用量与费用分摊到工单。"
+  },
+  "document-review": {
+    "subject": "文件修订",
+    "action": "上传与审阅文件",
+    "description": "核对上传文件和检疫结果，办理修订发布、独立审阅及文件读取权限。"
+  },
+  "knowledge-wiki": {
+    "subject": "岗位知识文章",
+    "action": "编制岗位知识",
+    "description": "核对知识来源，编制、审核发布或停用文章，管理引用及本人阅读确认。"
+  },
+  "controlled-output": {
+    "subject": "报表与标签",
+    "action": "编制报表与模板",
+    "description": "核对数据集、报表或标签模板和公式，分别办理审核、文件生成及打印。"
+  },
+  "account-access": {
+    "subject": "账号角色与授权",
+    "action": "维护账号与授权",
+    "description": "维护账号、角色和授权范围，核对独立复核、限时委托及撤销。"
+  },
+  "configuration": {
+    "subject": "主资料与导入批次",
+    "action": "维护主资料与导入",
+    "description": "编制物料等主资料变更，核对导入文件、完整校验及受控发布。"
+  },
+  "correction-recovery": {
+    "subject": "更正与占用恢复",
+    "action": "核查更正与恢复",
+    "description": "核对获准更正、临时占用和原执行记录，按批准范围办理恢复。"
+  },
+  "management-overview": {
+    "subject": "经营指标",
+    "action": "查看经营指标",
+    "description": "按法人、工厂和截止时间查看指标，追溯订单、库存和费用等业务依据。"
+  },
+  "improvement-cases": {
+    "subject": "改进事项",
+    "action": "跟进改进事项",
+    "description": "核对跨部门异常，明确接责人、措施、原业务结果及独立效果验证。"
+  },
+  "expenses": {
+    "subject": "费用与报销单",
+    "action": "办理费用报销",
+    "description": "编制费用和员工报销，核对受益人、归属、独立批准及实际费用用途。"
+  },
+  "customer-credit-review": {
+    "subject": "客户信用",
+    "action": "查看信用审核",
+    "description": "按额度、账龄、占用与例外清单核对本次申请；只出结论与条件，不代报价、订单批准或收款核销。"
+  }
+}

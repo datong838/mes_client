@@ -1,6 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十一节）
 import {DesignTool}from '../../../components/visualShared/DesignReviewTools';
-import React,{useCallback,useLayoutEffect,useRef,useState}from'react';import{useWorkspaceReducer}from '../customerDemand/WorkspaceSession';import{F,actions,names,groups,taskRoutes,initial,reducer,command,caseKey,payload,frame,approvalMatches,errors,receiverNotices,clone}from'./governanceModel';import{PlatformTodo,PlatformExceptions}from '../documentJourney/platformSurface';import'./terminalGovernance.css';
+import React,{useCallback,useLayoutEffect,useRef,useState}from'react';import{useWorkspaceReducer}from '../customerDemand/WorkspaceSession';import{F,actions,names,groups,taskRoutes,initial,reducer,command,caseKey,payload,frame,approvalMatches,errors,receiverNotices,clone}from'./governanceModel';import{PlatformTodo,PlatformExceptions}from '../documentJourneyVisual/platformSurface';import'./terminalGovernance.css';
 import {AiWorkspaceReview} from '../../../components/chainNav/AiReviewLink';
 function TgovAiHint(){
  return <details className="tgov-ai ai-block"><summary>AI 辅助核对 · 终端与通知</summary><p className="ai-review-why"><strong>为什么要核</strong>终端与通知要登记到位；先核软件身份与绑定范围，避免通知发错人或越权。</p><ol><li><strong>确认资料范围：</strong>核对本次申请内容、原件完整性和批准状态。</li><li><strong>查看候选与依据：</strong>对照原文和建议；来源不足时不把对照写成已经登记。</li><li><strong>人工决定：</strong>由配置岗选择是否登记；批准另办。</li></ol>

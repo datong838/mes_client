@@ -1,0 +1,10 @@
+.tooling-related{display:grid;gap:8px;min-width:min(100%,340px)}.tooling-related details{border:1px solid var(--line);border-radius:8px;background:#fff}.tooling-related summary{min-height:44px;display:flex;align-items:center;padding:10px 12px;color:var(--blue-dark);font-weight:600;cursor:pointer}.tooling-related details div{display:grid;gap:8px;padding:4px 12px 12px}
+.tooling-related a{display:flex;align-items:center;min-height:40px;color:var(--blue-dark);font-size:13px;text-decoration:none;overflow-wrap:anywhere}
+@media(max-width:1024px){.tooling-related{min-width:0;width:100%}
+}
+@media(max-width:768px){.tooling-related{width:100%}
+}
+@media(max-width:480px){.tooling-related summary{padding:10px}
+.tooling-related details div{padding:0 10px 10px}
+.tooling-related a{min-height:44px;font-size:13px}
+}

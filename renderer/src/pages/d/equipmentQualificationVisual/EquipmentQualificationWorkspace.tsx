@@ -12,7 +12,7 @@ const Check=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 
 const Clock=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.5V8l2.5 1.5"/></svg>;;
 import { useWorkspaceReducer, useWorkspaceState } from '../customerDemand/WorkspaceSession';
 import { actions, roles, tasks, route, kindLabel, initialQualificationState, qualificationReducer, current, latest, currentEffect, queueStatus, issue, deviceOf } from "./qualificationModel";
-import { Queue, Notices } from '../maintenanceJourney/equipmentSurface';
+import { Queue, Notices } from '../maintenanceJourneyVisual/equipmentSurface';
 import "./equipmentQualification.css";
 
 const qualTodoMeta = { maintenance:["验收 2 类","安全+功能","独立验收人 赵工","待验收","info"], commissioning:["验收 2 类","新设备投用","独立验收人 赵工","待验收","info"], future:["验收 2 类","有效窗 2026-10-27","设备责任 周工","待生效","warn"], recheck:["复验 1 项","原恢复 1 条","独立验收人 赵工","待复验","warn"], unrelated:["复验 1 项","另一依据","独立验收人 赵工","待判定","info"], hold:["验收 2 类","现实 hold 未清","设备责任 周工","受限","danger"], uninitialized:["资格头 0 条","范围限制 1 条","设备责任 周工","已限制","warn"], missing:["来源缺 1 项","独立身份待核","独立验收人 赵工","待补齐","danger"], unknown:["待查回执 1 件","恢复窗 3 h","设备责任 周工","结果待核","warn"] };

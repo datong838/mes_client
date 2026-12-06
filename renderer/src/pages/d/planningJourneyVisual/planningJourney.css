@@ -1,0 +1,6 @@
+.planning-related{display:grid;gap:8px;min-width:min(100%,340px)}.planning-related details{border:1px solid var(--line);border-radius:8px;background:white}.planning-related summary{padding:10px 12px;color:var(--blue);font-weight:600;cursor:pointer}.planning-related details div{display:grid;gap:8px;padding:4px 12px 12px}
+
+/* 页面自适应：1024 / 768 / 480 三档，颜色沿用 :root token */
+@media(max-width:1024px){.planning-related{min-width:0}}
+@media(max-width:768px){.planning-related{min-width:0;width:100%}.planning-related a{overflow-wrap:anywhere}}
+@media(max-width:480px){.planning-related summary{padding:10px}.planning-related a{white-space:normal;overflow-wrap:anywhere}}

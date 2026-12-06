@@ -1,0 +1,10 @@
+@media(max-width:600px){
+ .supplier-comparison .supplier-comparison-table,.supplier-comparison .supplier-comparison-table tbody{display:block;width:100%}
+ .supplier-comparison .supplier-comparison-table thead{display:none}
+ .supplier-comparison .supplier-comparison-table tr{display:block;height:auto;margin:10px 0;border:1px solid #dce5f1;border-radius:8px;overflow:hidden}
+ .supplier-comparison .supplier-comparison-table td{display:flex;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;text-align:right;border:0;border-bottom:1px solid #edf1f6;overflow-wrap:anywhere}
+ .supplier-comparison .supplier-comparison-table td:last-child{border-bottom:0}
+ .supplier-comparison .supplier-comparison-table td::before{content:attr(data-label);color:#71839a;text-align:left;flex:none}
+}
+
+.supplier-comparison .supplier-row-choice{padding:4px 0;border:0;background:transparent;color:#245da9;font:inherit;font-weight:650;text-align:left;cursor:pointer}.supplier-comparison .supplier-row-choice[aria-pressed=true]{color:#173e77}.supplier-comparison .supplier-row-choice:focus-visible{outline:3px solid #93b4ea;outline-offset:2px}

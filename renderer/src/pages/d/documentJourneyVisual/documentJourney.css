@@ -1,0 +1,5 @@
+.document-related{display:grid;gap:8px;min-width:min(100%,340px)}.document-related details{border:1px solid #dce5f2;border-radius:8px;background:#fff}.document-related summary{padding:10px 12px;color:#385e9f;font-weight:600;cursor:pointer}.document-related details div{display:grid;gap:8px;padding:4px 12px 12px}
+/* 响应式收敛：1024 / 768 / 480 三档，页面级不横向溢出 */
+@media(max-width:1024px){.document-related{min-width:0}}
+@media(max-width:768px){.document-related{width:100%}.document-related details div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.document-related summary{padding:9px 10px}}

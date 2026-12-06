@@ -1,7 +1,7 @@
 // @ts-nocheck — 视觉稿移植（九十节）
 // Complete local business/result projection. No native outer envelope, trusted collector or real MES write.
 import fixture from './membershipSources';
-import {instant,dateOnly} from './peopleModel.js';
+import {instant,dateOnly} from './peopleModel';
 export const membershipIdentity=Object.freeze({commandCode:'resource.resolveTeamMembership',unitKey:'UNIT515-6954413bf1a066fad6caa7fd',actionVariantKey:'AV460-b2af487efd084a86f7a9',callerMode:'interactive_subtask'});
 export const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
 export async function digest(v){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(v))))].map(x=>x.toString(16).padStart(2,'0')).join('');}

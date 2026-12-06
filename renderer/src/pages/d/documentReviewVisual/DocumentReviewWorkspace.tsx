@@ -5,7 +5,7 @@ import {initial,writer,reader,readAccess,bodyPresets,identities,signature,prepar
 import {Field,Hint,Button} from './DocumentUI';
 import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import UploadStageNotice from './UploadStageNotice';
-import{PlatformTodo,PlatformExceptions}from'../documentJourney/platformSurface';
+import{PlatformTodo,PlatformExceptions}from'../documentJourneyVisual/platformSurface';
 import './document.css';
 function ReadableFileDetails(){
  const [show,setShow]=useState(false);

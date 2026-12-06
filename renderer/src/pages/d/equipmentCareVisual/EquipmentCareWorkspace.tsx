@@ -13,7 +13,7 @@ const MagnifyingGlass=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBo
 const ListChecks=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 4h1.5M2 8h1.5M2 12h1.5M5.5 4H14M5.5 8H14M5.5 12H14"/></svg>;;
 import { useWorkspaceReducer, useWorkspaceState } from '../customerDemand/WorkspaceSession';
 import { tasks, roles, actions, workflow, initialEquipmentCareState, equipmentCareReducer, currentCase, queueStatus, issue } from "./equipmentCareModel";
-import { Queue, Notices } from '../maintenanceJourney/equipmentSurface';
+import { Queue, Notices } from '../maintenanceJourneyVisual/equipmentSurface';
 import "./equipmentCare.css";
 
 const careTodoMeta = { new:["设备 1 台","产能 800 kg/h · 棒长 6,000 mm","设备岗 周敏","待编制","info"], capacity:["容量 12 料框位","工作 8 · 预留 4","计划岗 林安","待发布","info"], restriction:["限制 1 项","Scope 温控检修 · 安全观察待填","设备主管 陈工","待登记","warn"], missing:["缺证 1 项","影响集合未读齐","设备岗 周敏","待补齐","danger"], changed:["版本已变 1 处","依赖与批准需重核","设备岗 周敏","待重核","warn"], unknown:["待查回执 1 件","原日历键保留","计划岗 林安","结果待核","warn"] };

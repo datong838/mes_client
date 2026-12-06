@@ -11,7 +11,7 @@ const Gauge=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 
 const Lightning=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 1.5L3.5 9H7l-1 5.5L11.5 7H8l1-5.5z"/></svg>;;
 import { useWorkspaceReducer, useWorkspaceState } from '../customerDemand/WorkspaceSession';
 import { actions, roles, tasks, route, initialMeteringState, meteringReducer, current, preview, queueStatus, issue, decimal, text } from "./meteringModel";
-import { Queue, Notices } from '../maintenanceJourney/equipmentSurface';
+import { Queue, Notices } from '../maintenanceJourneyVisual/equipmentSurface';
 import "./energyMetering.css";
 
 const meterTodoMeta = { normal:["100 → 110","倍率 2 · 20 kWh","计量复核 赵工","待确认","info"], newChannel:["读数待核","回路 unknown","计量配置 周工","待登记","info"], configuration:["倍率 2","08:00 起至撤销","计量配置 周工","待发布","info"], epoch:["初值 0","物理表 BC-2026-B","计量配置 周工","待登记","info"], replacement:["110 / 5","两表分段","计量配置 周工","待登记","warn"], reset:["110 → 0","同表新纪元","计量配置 周工","待登记","info"], rollover:["990 → 10","回卷 1 次 · 模数 1000","计量配置 周工","待登记","warn"], zero:["0 → 0","真实 0 kWh","计量复核 赵工","待确认","info"], gap:["100 / 110 / 120","倍率 2 → 3","计量复核 赵工","待补观察","warn"], estimate:["估算 110","方法 R2 + 独立批准","计量复核 赵工","待确认","warn"], consumed:["原量 20 · 净占 15","修订影响待核","计量复核 赵工","待限制","danger"], capture:["承接已捕获事件","不重复 capture","原值采集 李师傅","待观察","info"], late:["读于 9 月","创建 10 月","原值采集 李师傅","期间已关","warn"], missing:["原值缺失","非空列不补 0","原值采集 李师傅","待补齐","danger"], unknown:["待查回执 1 件","用量键待核","计量复核 赵工","结果待核","warn"] };

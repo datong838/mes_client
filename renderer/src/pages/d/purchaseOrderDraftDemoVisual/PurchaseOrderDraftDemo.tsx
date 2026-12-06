@@ -1,0 +1,23 @@
+// @ts-nocheck — 视觉稿移植（九十五节）
+import React, {useState} from 'react';
+import './purchaseOrderDraftDemo.css';
+
+const money = value => value.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+export default function PurchaseOrderDraftDemo() {
+  const [quantity,setQuantity] = useState('1000');
+  const [price,setPrice] = useState('18.50');
+  const [date,setDate] = useState('2026-11-25');
+  const [preview,setPreview] = useState(null);
+  const [supplier,setSupplier]=useState('华源材料');const [candidate,setCandidate]=useState('华源材料');const [choosing,setChoosing]=useState(false);
+  const [material,setMaterial]=useState('6063 铝棒');const [materialCandidate,setMaterialCandidate]=useState('6063 铝棒');const [choosingMaterial,setChoosingMaterial]=useState(false);
+  const validNumber = value => value!=='' && /^\d+(\.\d{1,2})?$/.test(value) && Number.isFinite(Number(value)) && Number(value)>0;
+  const valid = validNumber(quantity) && validNumber(price) && date && supplier && material;
+  return <main className="pod-page">
+    <header className="pod-header"><div><p>采购与供应 / 采购单草稿</p><h1>填写铝棒采购草稿</h1><span>按报价填写数量、单价和交期，核对含税金额后再转采购单。</span></div><a href="#purchase-journey">返回采购跟进</a></header>
+    <div className="pod-notice">办理边界：填写数量、单价和交期后核对含税金额；草稿不生成采购单，也不通知供应商。</div>
+    <section className="pod-summary"><div><span>供应商</span><strong>{supplier||'待选择'}</strong><small>供应资格待核对</small></div><div><span>采购物料</span><strong>{material||'待选择'}</strong><small>单位：千克</small></div><div><span>采购状态</span><strong>采购草稿</strong><small>未生成采购单</small></div></section>
+    <div className="pod-layout"><section className="pod-card"><h2>填写采购资料</h2><div className="pod-supplier"><strong>供应商：{supplier||'待选择'}</strong><button type="button" onClick={()=>setChoosing(value=>!value)}>选择供应商</button>{choosing&&<div><label>供应商<select value={candidate} onChange={e=>setCandidate(e.target.value)}><option>华源材料</option><option>恒新材料</option></select></label><p>{candidate} · 供应资料待核</p><button type="button" onClick={()=>{setSupplier(candidate);setChoosing(false);setPreview(null);}}>确认选择</button><button type="button" onClick={()=>{setSupplier('');setChoosing(false);setPreview(null);}}>清除选择</button></div>}<small>选择仅保留当前草稿，资格和采购条件需另行核对。</small></div><div className="pod-supplier"><strong>采购物料：{material||'待选择'}</strong><button type="button" onClick={()=>setChoosingMaterial(value=>!value)}>选择物料</button>{choosingMaterial&&<div><label>物料<select value={materialCandidate} onChange={e=>setMaterialCandidate(e.target.value)}><option>6063 铝棒</option><option>6061 铝棒</option></select></label><p>{materialCandidate} · 单位：千克 · 资料待核</p><button type="button" onClick={()=>{setMaterial(materialCandidate);setChoosingMaterial(false);setPreview(null);}}>确认物料</button><button type="button" onClick={()=>{setMaterial('');setChoosingMaterial(false);setPreview(null);}}>清除物料</button></div>}<small>选择仅保留当前草稿，物料资料及价格需另行核对。</small></div><p>含税金额 = 采购数量 × 含税单价；不含运费、装卸等附加费用。</p><div className="pod-fields"><label>采购数量 <span>（千克）</span><input type="number" min="0.01" step="0.01" inputMode="decimal" value={quantity} onChange={event=>{setQuantity(event.target.value);setPreview(null);}} /></label><label>含税单价 <span>（¥ / 千克）</span><input type="number" min="0.01" step="0.01" inputMode="decimal" value={price} onChange={event=>{setPrice(event.target.value);setPreview(null);}} /></label><label>计划交期<input type="date" value={date} onChange={event=>{setDate(event.target.value);setPreview(null);}} /></label></div><p className="pod-hint">数量和单价须大于 0，最多两位小数；请填写交期。</p><button className="pod-primary" type="button" disabled={!valid} onClick={()=>setPreview({quantity,price,date,supplier,material})}>预览采购草稿</button></section>
+      <section className="pod-card pod-preview" aria-live="polite"><div className="pod-preview-head"><div><p className="pod-kicker">采购资料 / {material||'待选择物料'}</p><h2>采购草稿预览</h2></div><span>未提交</span></div>{preview ? <><div className="pod-amount"><span>含税金额</span><strong>¥ {money(Number(preview.quantity)*Number(preview.price))}</strong><small>人民币</small></div><dl><div><dt>采购单号</dt><dd>待生成 · 草稿</dd></div><div><dt>供应商</dt><dd>{preview.supplier}</dd></div><div><dt>采购物料</dt><dd>{preview.material}</dd></div><div><dt>采购数量</dt><dd>{preview.quantity} 千克</dd></div><div><dt>含税单价</dt><dd>¥ {money(Number(preview.price))} / 千克</dd></div><div><dt>计划交期</dt><dd>{preview.date}</dd></div></dl><div className="pod-note"><strong>草稿尚未提交</strong><p>含税金额为按数量与单价试算；供应商资格、价格和交期仍需在采购单工作区核对，提交后由采购主管审批。</p></div></> : <div className="pod-empty"><strong>填写后查看预览</strong><p>填写有效数量、单价和交期，再点击“预览采购草稿”。</p></div>}<a href="#purchase-order">查看采购单工作区 →</a><small>进入工作区后请重新选择单据，页面不会自动带入。</small></section></div>
+  </main>;
+}

@@ -14,7 +14,7 @@ const Clock=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 
 const Check=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 5"/></svg>;;
 import { useWorkspaceReducer, useWorkspaceState } from '../customerDemand/WorkspaceSession';
 import { roles, actions, tasks, route, initialMaintenanceState, maintenanceReducer, current, status, issue, signature } from "./maintenanceModel";
-import { Queue, Notices } from '../maintenanceJourney/equipmentSurface';
+import { Queue, Notices } from '../maintenanceJourneyVisual/equipmentSurface';
 import "./equipmentMaintenance.css";
 
 const maintTodoMeta = { direct:["停机 4.5 h","领料 0 行","维修员 周敏","待接责","info"], draft:["停机 4.5 h","草稿 1 份","维修员 周敏","待登记","info"], offer:["停机 4.5 h","邀约 1 份","设备主管 陈工","待本人答复","warn"], partial:["在手 40 kg","已领 100 kg","维修员 周敏","作业中","info"], correction:["误记 10 kg","待反记 10 kg","质量 何工","待纠正","warn"], accepted:["验收 1 份","备件 2 支","设备主管 陈工","待结案","info"], missing:["缺页 1 页","领料 0 行","仓储 林安","待补齐","danger"], unknown:["待查回执 1 件","停机 6.0 h","维修员 周敏","结果待核","warn"] };

@@ -1,0 +1,25 @@
+.business-directory{color:#22344f;max-width:1180px;margin:0 auto;padding:24px 28px 40px}
+.bd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:6px 0 18px;border-bottom:1px solid #e2e9f4}
+.bd-head p{margin:0 0 6px;font-size:11px;letter-spacing:.4px;color:#6b80aa}
+.bd-head h1{margin:0 0 6px;font-size:28px;line-height:1.25}
+.bd-head span{font-size:13px;color:#5b7098}
+.bd-head .button,.bd-head a.button{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #c9d8f5;border-radius:8px;background:#fff;color:#27489c;text-decoration:none;font-size:13px;font-weight:650}
+.bd-note{margin:14px 0 18px;padding:10px 12px;border:1px solid #e2e9f4;border-radius:8px;background:#f8fafd;color:#41546f;font-size:12.5px;line-height:1.6}
+.bd-panel{border:1px solid #e2e9f4;border-radius:12px;background:#fff;padding:18px}
+.bd-panel-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.bd-panel-head h2{margin:0;font-size:18px}
+.bd-panel-head p{margin:4px 0 0;font-size:12px;color:#6b80aa}
+.bd-panel-head label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:#6b80aa;min-width:220px}
+.bd-panel-head input{min-height:40px;border:1px solid #dbe4f3;border-radius:8px;padding:0 11px;color:#22344f;background:#fff;font-size:13px}
+.bd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.bd-grid article{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;min-width:0;padding:14px;border:1px solid #e2e9f4;border-radius:10px;background:#fbfcfe}
+.bd-icon{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;border:1px solid #c9d8f5;background:#f2f6ff;color:#27489c;font-size:15px;font-weight:700}
+.bd-grid h3{margin:0;font-size:14px;color:#16263d}
+.bd-grid p{margin:5px 0 9px;font-size:12.5px;line-height:1.6;color:#41546f}
+.bd-grid a{color:#27489c;font-size:12.5px;font-weight:650;text-decoration:none}
+.bd-grid a:hover{text-decoration:underline}
+.bd-empty{padding:28px 16px;text-align:center;border:1px dashed #c9d8f5;border-radius:10px;background:#f8fafd}
+.bd-empty strong{display:block;color:#16263d;font-size:15px}
+.bd-empty p{margin:6px 0 12px;color:#5b7098;font-size:12.5px}
+.bd-empty .button{min-height:40px}
+@media(max-width:760px){.business-directory{padding:16px 16px 32px}.bd-head h1{font-size:23px}.bd-panel{padding:14px}.bd-grid{grid-template-columns:minmax(0,1fr)}.bd-panel-head label{min-width:0;width:100%}.bd-panel-head input{width:100%;box-sizing:border-box}}

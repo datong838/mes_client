@@ -1,0 +1,19 @@
+.spec-entry-demo{max-width:1050px;margin:auto;padding:28px;color:var(--ink);font-family:system-ui,sans-serif}.se-head{display:flex;justify-content:space-between;align-items:start;gap:20px}.se-head p{font-size:13px;font-weight:700;color:var(--blue)}.se-head h1{font-size:28px;margin:8px 0}.se-head span{color:var(--muted)}.spec-entry-demo button{cursor:pointer;background:white;border:1px solid var(--line);border-radius:8px;color:var(--blue);padding:10px 16px;font:inherit}.se-note{background:var(--blue-soft);color:var(--ink);border-radius:8px;padding:12px 16px;margin:24px 0}.se-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.se-panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}.se-panel h2{font-size:19px;margin-top:0}.se-panel p,.se-panel small{color:var(--muted)}.se-panel label{display:grid;gap:7px;margin:16px 0;font-weight:650}.se-panel input{box-sizing:border-box;width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font:inherit}.spec-entry-demo .se-primary,.se-panel a{display:block;text-align:center;background:var(--blue);border-color:var(--blue);color:white;text-decoration:none;border-radius:8px;padding:12px;margin-top:18px}.se-panel dl{margin:0}.se-panel dl div{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.se-panel dt{color:var(--muted)}.se-panel dd{margin:0;font-weight:650}.se-hint,.se-empty{background:var(--blue-soft);padding:14px;border-radius:8px;color:var(--muted);line-height:1.6}.se-panel small{display:block;margin-top:10px}.spec-entry-demo :focus-visible{outline:3px solid var(--blue);outline-offset:2px}@media(max-width:600px){.spec-entry-demo{padding:16px}.se-head{flex-direction:column}.se-head h1{font-size:23px}.se-grid{grid-template-columns:1fr}.se-panel{padding:16px}.se-primary{width:100%;min-height:44px}}
+
+/* 自适应收口：1024 / 768 / 480 三档，保留已有 600 更小断点的单列规则 */
+@media(max-width:1024px){
+  .se-grid{grid-template-columns:minmax(0,1fr)}
+  .se-panel{overflow-x:auto}
+}
+@media(max-width:768px){
+  .se-panel dt,.se-panel dd{white-space:nowrap}
+  .se-panel input{min-width:0}
+  .se-panel small,.se-hint,.se-empty{overflow-wrap:anywhere;line-height:1.55}
+  .se-panel dl div{min-width:0}
+}
+@media(max-width:480px){
+  .spec-entry-demo{padding:12px}
+  .se-head h1{font-size:21px}
+  .se-panel{padding:14px}
+  .se-panel dt,.se-panel dd{white-space:normal}
+}

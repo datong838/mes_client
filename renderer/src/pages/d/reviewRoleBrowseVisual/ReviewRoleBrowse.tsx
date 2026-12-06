@@ -1,0 +1,8 @@
+// @ts-nocheck — 视觉稿移植（九十五节）
+import React,{useState} from 'react';
+import './reviewRoleBrowse.css';
+import roleViews from '../roleTaskHomeVisual/roleViews.json';
+import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
+
+const roles = roleViews.roles;
+export default function ReviewRoleBrowse(){const [query,setQuery]=useState('');const [,setPrefs]=useWorkspaceState('role-task-home-presentation-v1',()=>({role:'ROLE-06',mode:'tasks',query:''}));const text=query.trim().toLowerCase();const visible=roles.filter(role=>(role.name+' '+role.pages.map(page=>page.name).join(' ')).toLowerCase().includes(text));return <main className="rrb-page"><header className="rrb-head"><div><p>工作空间 / 岗位目录</p><h1>按岗位浏览</h1><span>按岗位名称或工作内容查找，进入对应工作画面。</span></div><a href="#review-portal">返回浏览首页</a></header><p className="rrb-note">按岗位查看对应工作画面；页面使用业务资料，不代表真实业务数据，进入工作台后需重新选择要办理的单据。</p><label className="rrb-search">查找岗位<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="输入岗位或工作内容"/></label>{query&&<button type="button" onClick={()=>setQuery('')}>清除搜索</button>}<div className="rrb-heading"><h2>岗位工作台</h2><span role="status">{text?`找到 ${visible.length} 个岗位`:`全部 ${visible.length} 个岗位`}</span></div>{visible.length?<section className="rrb-grid">{visible.map(role=><article className="rrb-card" key={role.id}><h3>{role.name}</h3><p>{role.pages.slice(0,3).map(page=>page.name).join(' · ')}</p><a href="#workbench" onClick={()=>setPrefs(previous=>({...previous,role:role.id,mode:'tasks',query:''}))}>进入岗位工作台 →</a></article>)}</section>:<div className="rrb-empty"><strong>没有找到相关岗位</strong><p>试试其他名称或查看全部岗位。</p><button type="button" onClick={()=>setQuery('')}>清除搜索</button></div>}</main>}

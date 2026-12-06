@@ -1,0 +1,22 @@
+.engineering-bom-demo{max-width:1100px;margin:auto;color:var(--ink)}.engineering-bom-demo *{box-sizing:border-box}.eb-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.eb-head p{font-size:12px;font-weight:700;color:var(--blue)}.eb-head h1{font-size:27px;margin:5px 0}.eb-head span,.eb-panel>p,.eb-detail small{font-size:13px;color:var(--muted);line-height:1.6}.eb-head button,.eb-expand{min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}.eb-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.eb-summary>div,.eb-panel{min-width:0;padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff}.eb-summary span,.eb-summary strong,.eb-summary small{display:block}.eb-summary span,.eb-summary small{font-size:12px;color:var(--muted)}.eb-summary strong{font-size:17px;margin:8px 0}.eb-note{padding:12px 14px;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--blue-soft);color:var(--muted);font-size:13px;line-height:1.6}.eb-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.eb-panel h2{margin:0;font-size:18px}.eb-options,.eb-tree{display:grid;gap:8px;margin:16px 0}.eb-options button,.eb-material{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0;min-height:48px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);text-align:left;font:inherit;cursor:pointer}.eb-options button[aria-pressed=true],.eb-material[aria-pressed=true]{border-color:var(--blue-line);background:var(--blue-soft)}.eb-options small,.eb-material small{color:var(--muted);white-space:nowrap}.eb-tree-row{display:flex;gap:8px}.eb-expand{flex:none;width:44px;padding:0;font-size:20px}.eb-material{width:100%}.eb-material strong{min-width:0;overflow-wrap:anywhere}.eb-children{display:grid;gap:8px;margin:8px 0 0 22px;padding-left:14px;border-left:2px solid var(--line)}.eb-detail{padding:14px;margin-top:16px;border-radius:8px;background:var(--blue-soft);font-size:13px}.eb-detail p{margin:6px 0;color:var(--muted);line-height:1.6}.engineering-bom-demo button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}@media(max-width:700px){.eb-head{align-items:flex-start;flex-direction:column}.eb-head h1{font-size:23px}.eb-summary,.eb-grid{grid-template-columns:1fr}.eb-summary>div,.eb-panel{padding:16px}.eb-material{flex-wrap:wrap}}
+
+.eb-route-draft{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--blue-soft)}.eb-route-draft summary{min-height:44px;display:flex;align-items:center;color:var(--blue-dark);font-weight:700;cursor:pointer}.eb-route-line{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.eb-route-line label{display:grid;gap:5px;font-weight:700}.eb-route-line input{box-sizing:border-box;width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:7px;font:inherit}.eb-route-line span{font-size:13px;color:var(--muted)}.eb-route-draft button{min-height:44px;padding:8px 12px;margin-right:8px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--blue-dark);cursor:pointer}.eb-route-draft button:disabled{opacity:.5;cursor:not-allowed}.eb-route-preview{padding:12px;margin-top:12px;background:white;border-radius:8px}.eb-route-draft :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* 自适应收口：1024 / 768 / 480 三档，保留已有 700 更小断点的单列规则 */
+@media(max-width:1024px){
+  .eb-grid,.eb-summary{grid-template-columns:minmax(0,1fr)}
+  .eb-panel,.eb-detail{overflow-x:auto}
+}
+@media(max-width:768px){
+  .eb-summary strong,.eb-detail strong,.eb-material small{white-space:nowrap}
+  .eb-tree,.eb-children{overflow-x:auto;min-width:0}
+  .eb-detail small,.eb-panel small,.eb-route-line span,.eb-panel>p{overflow-wrap:anywhere;line-height:1.55}
+  .eb-route-line input,.eb-material{min-width:0}
+}
+@media(max-width:480px){
+  .eb-head h1{font-size:21px}
+  .eb-summary>div,.eb-panel{padding:14px}
+  .eb-tree-row{min-width:0}
+  .eb-material{flex-wrap:wrap}
+  .eb-route-line{flex-wrap:wrap}
+}

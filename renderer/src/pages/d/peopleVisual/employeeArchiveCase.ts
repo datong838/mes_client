@@ -1,7 +1,7 @@
 // @ts-nocheck — 视觉稿移植（九十节）
 // Local synthetic employee archive lifecycle, exact business/result projections only.
 import fixture from './employeeArchiveSources';
-import {instant,dateOnly} from './peopleModel.js';
+import {instant,dateOnly} from './peopleModel';
 export const identities=Object.freeze(Object.fromEntries([['createDraft','UNIT515-dd0dc9b6e355a71c0cd25c5b','AV458-f45f29e59df8d8c7a605'],['reviseDraft','UNIT515-921e2a8ae983dbb1cdbdbccd','AV458-e36fadcb6920d579d8b6'],['publishDraft','UNIT515-2f489c1205d9cf40f0a66925','AV458-006f6cce633c43113bc0']].map(([name,unitKey,actionVariantKey])=>[name,Object.freeze({commandCode:'master.employee.'+name,unitKey,actionVariantKey,callerMode:'interactive_main'})])));
 export const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
 export async function digest(v){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(v))))].map(x=>x.toString(16).padStart(2,'0')).join('');}

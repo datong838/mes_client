@@ -1,5 +1,5 @@
 // @ts-nocheck — 视觉稿移植（八十五节）
-import{tasks,fixture,clone,canonical,commands,labels,NOW,remaining,payload,intent,dependency,captureContent,fixed,archive}from'./remainderFixtures.js';import{actionSnapshots,approvalDocuments}from'./remainderRecords.js';import{isCalendarDate,isOffsetDateTime}from '../../../components/visualShared/calendarTime';
+import{tasks,fixture,clone,canonical,commands,labels,NOW,remaining,payload,intent,dependency,captureContent,fixed,archive}from './remainderFixtures';import{actionSnapshots,approvalDocuments}from './remainderRecords';import{isCalendarDate,isOffsetDateTime}from '../../../components/visualShared/calendarTime';
 export{tasks,commands,labels,payload,intent,dependency,canonical,captureContent,remaining,approvalDocuments};
 export const current=s=>s.cases[s.selected],taskOf=c=>tasks.find(t=>t.id===c.id);
 export function initialRemainderState(){return{selected:'close',role:'manager',cases:Object.fromEntries(tasks.map(t=>{const c=fixture(t);c.actionSnapshot=clone(actionSnapshots[t.id]||null);return[t.id,c];}))};}

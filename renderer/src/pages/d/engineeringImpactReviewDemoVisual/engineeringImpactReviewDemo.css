@@ -1,0 +1,19 @@
+.engineering-impact-review-demo{max-width:1050px;margin:auto;padding:28px;color:var(--ink);font-family:system-ui,sans-serif}.eir-head{display:flex;justify-content:space-between;align-items:start;gap:20px}.eir-head p{font-size:13px;font-weight:700;color:var(--blue)}.eir-head h1{font-size:28px;margin:8px 0}.eir-head span{color:var(--muted)}.engineering-impact-review-demo button{cursor:pointer;background:white;border:1px solid var(--line);border-radius:8px;color:var(--blue);padding:10px 16px;font:inherit}.eir-note{background:var(--blue-soft);color:var(--ink);border-radius:8px;padding:12px 16px;margin:24px 0;line-height:1.6}.eir-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.eir-summary>div,.eir-panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}.eir-summary span,.eir-summary strong,.eir-summary small{display:block}.eir-summary span,.eir-summary small,.eir-panel small{color:var(--muted)}.eir-summary strong{margin:8px 0}.eir-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:16px}.eir-panel h2{font-size:19px;margin-top:0}.eir-options{display:grid;gap:8px}.eir-options button{display:flex;justify-content:space-between;gap:12px;text-align:left;min-height:56px}.eir-options button[aria-pressed=true]{background:var(--blue-soft);border-color:var(--blue-line)}.eir-title{display:flex;justify-content:space-between;gap:10px}.eir-title span{color:var(--warning);background:var(--blue-light);padding:5px 9px;border-radius:6px;font-size:13px}.eir-panel dl div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.eir-panel dt{color:var(--muted)}.eir-panel dd{margin:0;text-align:right;font-weight:650}.eir-hint{background:var(--blue-soft);padding:14px;border-radius:8px;color:var(--muted);line-height:1.6}.eir-panel a{display:block;text-align:center;background:var(--blue);color:white;text-decoration:none;border-radius:8px;padding:12px;margin:18px 0 10px}.engineering-impact-review-demo :focus-visible{outline:3px solid var(--blue);outline-offset:2px}@media(max-width:600px){.engineering-impact-review-demo{padding:16px}.eir-head{flex-direction:column}.eir-head h1{font-size:23px}.eir-grid,.eir-summary{grid-template-columns:1fr}.eir-panel,.eir-summary>div{padding:16px}}
+
+/* 自适应收口：1024 / 768 / 480 三档，保留已有 600 更小断点的单列规则 */
+@media(max-width:1024px){
+  .eir-grid,.eir-summary{grid-template-columns:minmax(0,1fr)}
+  .eir-panel,.eir-panel dl{overflow-x:auto}
+}
+@media(max-width:768px){
+  .eir-summary strong,.eir-panel dd{white-space:nowrap}
+  .eir-panel dl div{min-width:0}
+  .eir-hint,.eir-panel small,.eir-options small{overflow-wrap:anywhere;line-height:1.55}
+  .eir-panel input{min-width:0}
+}
+@media(max-width:480px){
+  .eir-head h1{font-size:21px}
+  .eir-panel,.eir-summary>div{padding:14px}
+  .eir-title{flex-wrap:wrap}
+  .eir-panel dd{white-space:normal}
+}

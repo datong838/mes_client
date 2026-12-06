@@ -1,0 +1,83 @@
+/* 状态实例表：筛选 / 表格 / 状态徽标 / 字段栅格 / 操作条 */
+.si-page{display:grid;gap:16px;min-width:0;max-width:1220px;margin:auto}
+.si-page *{min-width:0}
+.si-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.si-header p{margin-bottom:6px;color:var(--muted);font-size:12px}
+.si-header h1{font-size:24px}
+.si-header>div>span{display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.6}
+.si-header button,.si-header a{padding:8px 14px;border:1px solid var(--blue-line);border-radius:8px;background:var(--blue-light);color:var(--blue-dark);font:inherit;font-size:12px;font-weight:650;white-space:nowrap}
+.si-section{min-width:0;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.si-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.si-bar h2{margin:0;font-size:16px}
+.si-count{color:var(--muted);font-size:12px}
+.si-filter{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:12px;padding:12px;border:1px solid var(--blue-line);border-radius:9px;background:var(--canvas)}
+.si-filter label{display:grid;gap:5px;min-width:160px;color:var(--muted);font-size:11px;font-weight:650}
+.si-filter input,.si-filter select{width:100%;box-sizing:border-box;min-height:34px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+.si-filter>button{min-height:34px;padding:7px 14px;border:1px solid var(--blue-line);border-radius:7px;background:#fff;color:var(--blue-dark);font:inherit;font-size:12px;font-weight:650}
+.si-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:#fff}
+.si-table{width:100%;border-collapse:collapse;font-size:12px}
+.si-table th{padding:10px 12px;background:var(--canvas);color:var(--muted);font-size:11px;font-weight:700;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+.si-table td{padding:11px 12px;border-bottom:1px solid var(--line);color:var(--ink);line-height:1.5;vertical-align:middle}
+.si-table tbody tr{height:auto;cursor:pointer}
+.si-table tbody tr:last-child td{border-bottom:0}
+.si-table tbody tr:hover{background:var(--blue-soft)}
+.si-table tbody tr.is-selected{background:var(--blue-light)}
+.si-table td strong{color:var(--blue-dark)}
+.si-badge{display:inline-flex;align-items:center;padding:3px 9px;border:1px solid var(--blue-line);border-radius:999px;background:var(--blue-light);color:var(--blue-dark);font-size:11px;font-weight:650;white-space:nowrap;line-height:1.6}
+.si-badge[data-tone=success]{border-color:var(--blue);background:var(--canvas);color:var(--blue)}
+.si-badge[data-tone=warning]{border-color:var(--warning);background:var(--blue-soft);color:var(--ink)}
+.si-badge[data-tone=danger]{border-color:var(--danger);background:var(--blue-soft);color:var(--danger)}
+.si-badge[data-tone=info]{border-color:var(--blue-line);background:var(--canvas);color:var(--muted)}
+.si-link{padding:0;border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;font-weight:650;white-space:nowrap}
+.si-note{margin:12px 0 0;padding:9px 12px;border-left:3px solid var(--warning);border-radius:0 8px 8px 0;background:var(--blue-soft);color:var(--ink);font-size:12px;line-height:1.6}
+.si-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.si-docno{display:block;margin-bottom:5px;color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.4px}
+.si-detail-head h2{margin:0;font-size:16px}
+.si-fieldgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:14px 0;background:var(--line);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.si-fieldgrid>div{min-width:0;padding:10px 12px;background:#fff}
+.si-fieldgrid dt{color:var(--muted);font-size:11px;font-weight:500}
+.si-fieldgrid dd{margin:4px 0 0;color:var(--ink);font-size:12px;font-weight:650;line-height:1.55;overflow-wrap:anywhere}
+.si-subhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 9px}
+.si-subhead h3{margin:0;font-size:14px}
+.si-subhead span{color:var(--muted);font-size:12px}
+.si-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.si-actions button{min-height:38px;padding:9px 14px;border:1px solid var(--blue-line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:650}
+.si-actions button.si-primary{border-color:var(--blue);background:var(--blue);color:#fff}
+.si-empty{margin:12px 0 0;padding:16px;border:1px dashed var(--blue-line);border-radius:8px;background:var(--canvas);color:var(--muted);font-size:12px;line-height:1.6}
+.si-empty strong{display:block;margin-bottom:4px;color:var(--ink);font-size:13px}
+.si-empty button{margin-top:10px;padding:8px 14px;border:1px solid var(--blue-line);border-radius:8px;background:#fff;color:var(--blue-dark);font:inherit;font-size:12px;font-weight:650}
+@media(max-width:1024px){.si-fieldgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.si-header h1{font-size:22px}}
+@media(max-width:768px){.si-section{padding:14px}.si-table thead{display:none}.si-table,.si-table tbody,.si-table tr,.si-table td{display:block;width:100%;box-sizing:border-box}.si-table tr{padding:9px 12px;border-bottom:1px solid var(--line)}.si-table tr:last-child{border-bottom:0}.si-table td{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 0;border:0;text-align:right}.si-table td::before{content:attr(data-label);flex:none;color:var(--muted);font-size:11px;text-align:left}.si-table-wrap{overflow-x:visible}}
+@media(max-width:480px){.si-fieldgrid{grid-template-columns:minmax(0,1fr)}.si-filter label{min-width:0;flex:1 1 100%}.si-filter>button{width:100%}.si-actions button{flex:1 1 45%}.si-header h1{font-size:20px}}
+@media(max-width:390px){.si-actions button{flex:1 1 100%}}
+.design-overview{max-width:1320px;margin:auto;padding:32px;color:var(--ink)}.design-overview header{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-bottom:25px}.design-overview header p,.design-overview article small{color:#718198;font-size:12px;font-weight:600;letter-spacing:.04em}.design-overview h1{font-size:28px;margin:8px 0}.design-overview header span,.design-overview p{color:#62728a;line-height:1.7}.design-overview header a,.design-overview article a{color:var(--blue);text-decoration:none;font-weight:650}.design-intro{background:var(--blue-light);border:1px solid var(--blue-line);border-radius:16px;padding:26px;display:flex;justify-content:space-between;gap:28px}.design-intro small{color:var(--blue-dark);font-weight:700}.design-intro h2{font-size:20px;margin:8px 0}.design-intro p{margin:0;max-width:560px}.design-swatches{display:grid;grid-template-columns:repeat(2,minmax(100px,1fr));gap:14px;align-content:center;color:#43536b;font-size:13px}.design-swatches span{display:flex;align-items:center;gap:8px}.design-swatches i{height:14px;width:14px;border-radius:4px}.design-blue{background:var(--blue)}.design-green{background:var(--blue)}.design-amber{background:var(--warning)}.design-grey{background:var(--muted)}.design-section-heading{display:flex;justify-content:space-between;align-items:center;margin:30px 0 14px}.design-section-heading h2{font-size:18px;margin:0}.design-section-heading p{margin:5px 0 0;font-size:13px}.design-section-heading>span{color:#65748b;background:var(--canvas);padding:6px 10px;border-radius:999px;font-size:12px}.design-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.design-grid article{background:white;border:1px solid #e3e9f1;border-radius:14px;padding:22px;box-shadow:0 4px 18px #1f426309}.design-grid h3{font-size:17px;margin:12px 0 6px}.design-grid p{font-size:14px;min-height:48px;margin:0 0 16px}.design-grid a{font-size:14px}.design-footnote{font-size:12px;margin-top:24px}@media(max-width:700px){.design-overview{padding:20px 16px}.design-overview header{flex-direction:column;gap:12px}.design-intro{flex-direction:column;padding:20px}.design-grid{grid-template-columns:1fr}.design-grid p{min-height:0}}
+@media(max-width:1024px){.design-overview{padding:26px 20px}.design-intro{padding:22px;gap:18px}.design-grid{gap:14px}.design-grid article{min-width:0}}
+@media(max-width:768px){.design-overview{padding:22px 16px}.design-overview header{flex-direction:column;gap:12px}.design-intro{flex-direction:column;padding:20px}.design-swatches{grid-template-columns:repeat(2,minmax(0,1fr))}.design-grid{grid-template-columns:1fr}.design-grid article{padding:18px}}
+@media(max-width:480px){.design-overview{padding:16px 12px}.design-swatches{grid-template-columns:1fr}.design-section-heading{flex-direction:column;align-items:flex-start;gap:6px}.design-grid article{padding:16px}.design-grid p{min-height:0;line-height:1.7}.design-footnote{line-height:1.7}}
+
+/* P04：八类业务状态速查，进入状态页选择对应单据。 */
+.design-state-scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.design-state-scenes a{display:grid;gap:6px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fff;text-decoration:none;color:var(--ink)}
+.design-state-scenes a:hover,.design-state-scenes a:focus-visible{border-color:var(--blue-line);background:var(--blue-soft)}
+.design-state-scenes strong{color:var(--blue);font-size:13px}
+.design-state-scenes span{color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.design-section-heading>a{color:var(--blue);font-weight:650;text-decoration:none;white-space:nowrap}
+@media(max-width:1024px){.design-state-scenes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:768px){.design-state-scenes{grid-template-columns:1fr}.design-state-scenes a{padding:12px}}
+@media(max-width:480px){.design-section-heading>a{white-space:normal}}
+
+@media (max-width: 768px) {
+  .si-page .si-table td {
+    display: grid;
+    grid-template-columns: minmax(0, 4em) minmax(0, 1fr);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .si-page .si-table td > * {
+    min-width: 0;
+    justify-self: end;
+  }
+  .si-page .si-table .si-badge {
+    white-space: normal;
+  }
+}

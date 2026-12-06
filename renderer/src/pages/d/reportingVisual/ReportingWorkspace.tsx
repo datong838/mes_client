@@ -9,7 +9,7 @@ import '../../../components/visualShared/BusinessWorkAreas.css';
 import './reporting.css';
 import DraftPanel from './DraftPanel';
 import CorrectionPanel from './CorrectionPanel';
-import{PlatformTodo,PlatformExceptions}from '../documentJourney/platformSurface';
+import{PlatformTodo,PlatformExceptions}from '../documentJourneyVisual/platformSurface';
 const REPORT_TODO=[{id:'sc026',no:'SC-2026-026',name:'生产单 SC-2026-026 · 挤压工序',note:'6063 型材 · 一班 · 计划 100 支',amount:'已报 60 支 / 待报 40 支',amountNote:'本次填写尚未提交',owner:'现场报工岗',status:'待报工',tone:'warn'},{id:'sc027',no:'SC-2026-027',name:'生产单 SC-2026-027 · 时效工序',note:'6063 型材 · 二班 · 计划 100 支',amount:'已报 40 支 / 待报 60 支',amountNote:'质量检验另行办理',owner:'现场报工岗',status:'待报工',tone:'warn'},{id:'lot0718',no:'LOT-2026-0718',name:'产出批次 LOT-2026-0718',note:'获准订单去向 · 同量完成分配',amount:'80 千克',amountNote:'待检，尚未形成质量放行',owner:'质量检验岗',status:'待检',tone:'info'},{id:'wo026',no:'WO-2026-026',name:'工单 WO-2026-026 · 工序 OP-2026-02',note:'独立报工登记区 · 材料来源任务可选',amount:'耗用 80 千克 / 产出 80 千克',amountNote:'实际测量另核',owner:'独立报工登记岗',status:'待核来源',tone:'info'}];
 const REPORT_EXCEPTIONS=[{title:'本页填写不提交报工',text:'本页只填本次产出与耗用，不改设备状态、不改读数、不发布文件、不下发任何业务指标；报工登记按各区原按钮办理。',tone:'info'},{title:'完成量 ≠ 质量放行',text:'报工登记的是实际发生；产出分类为待检，不因已报数量就成为合格可用库存，质量检验另行办理。',tone:'warn'},{title:'人工与自动按同一事件登记一次',text:'同设备事件不能人工、自动各记一遍；切换查看入口不改写原人员、工时或产生第二份效力。',tone:'danger'},{title:'已受领 ≠ 已耗用',text:'本次从原保管份额耗用时，来源仓库不再次扣减；已受领材料不重复加到余量上。',tone:'warn'},{title:'更正 ≠ 退库或退款',text:'原报告更正按全量反向替换、局部调整、仅劳动三模式分开办理；返库要另记真实入库。',tone:'warn'},{title:'原回执未知 ≠ 可重新报工',text:'提交后结果未知时只查同一原回执，不换命令、不改输入重做，也不把未知当成未执行。',tone:'danger'}];
 function Hint({text,children}){return <ContextHint text={text} className="report-hint" tabIndex={children.props.disabled?0:undefined}>{children}</ContextHint>;}

@@ -7,7 +7,7 @@ import {initial,author,reviewActor,outputActor,artifactAccess,fingerprint,curren
 import {DatasetPanel,TemplatePanel,JobsPanel,FormulaPanel} from './OutputPanels';
 import {actionText,roleText,recordText,messageText} from './presentation';
 import {Hint,Field,Button} from './OutputUI';import './output.css';
-import{PlatformTodo,PlatformExceptions}from '../documentJourney/platformSurface';
+import{PlatformTodo,PlatformExceptions}from '../documentJourneyVisual/platformSurface';
 const outputAiFocus={dataset:"核取数范围、栏目及单位；保存与发布分别办理。",template:"核模板用途、排版及固定原版；审核与发布分别办理。",output:"核封存资料、生成状态及当前权限；生成与打印分别确认。",formula:"核公式输入、单位和检查报告；编制不等独立批准。",review:"核本人步骤、固定原稿和报告；独立审核与发布分别办理。",retirement:"核原预约、影响和独立批准；停用及取消分别办理。"};
 const outputAiHandoff={dataset:['编制岗：核用途、栏目、单位与取数范围，保存草稿后交审核。','审核岗：核固定原稿及依据；发布不代表本次来源已完整。'],template:['编制岗：核模板用途、页面布局和对应数据集。','审核岗：核固定版与排版依据；改稿后重新核对。'],output:['出报表岗：核封存资料、用途和生成任务状态。','设备执行岗：文件备好后再核权限与设备结果；补打先查上一次。'],formula:['编制岗：核输入、单位和原案例，完成检查与试算后交审。','独立审核岗：核固定原稿和报告，不以试算代批准。'],review:['受派审核岗：核本人任务、固定原稿和报告，分别作出决定。','发布岗：核全部规定审核及对应原版后再办理发布。'],retirement:['编制岗：核原预约、生效时间和影响范围。','独立责任岗：核对应批准；取消或停用保留原记录。']};
 const routes=[['确认用途和取数内容','先确认报表用途、数据范围、栏目与单位。只能用已登记的取数方式。'],['核对独立审核的原版','数据集、模板和公式分别审核；改稿或改范围后不能套旧批准。'],['核对封存资料，安排生成','核对同一范围、时间和原参数。安排生成只进入队列，还没有文件。'],['查看文件，再办理打印','文件备好后仍要核对当前权限。补打前先确认上一次实际结果。'],['保留原记录，处理异常','结果暂时不明确时，继续查同一次办理，不重新生成或重复打印。']];

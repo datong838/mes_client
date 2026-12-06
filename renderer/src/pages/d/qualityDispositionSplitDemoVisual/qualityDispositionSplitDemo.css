@@ -1,0 +1,24 @@
+.quality-disposition-split-demo{max-width:1100px;margin:auto;color:var(--ink)}.quality-disposition-split-demo *{box-sizing:border-box}.qd-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.qd-head p,.qd-kicker{font-size:12px;font-weight:700;color:var(--blue)}.qd-head h1{font-size:27px;margin:5px 0}.qd-head span,.qd-panel>p,.qd-panel>small{font-size:13px;color:var(--muted);line-height:1.6}.qd-head button{min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}.qd-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.qd-summary>div,.qd-panel{min-width:0;padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff}.qd-summary span,.qd-summary strong,.qd-summary small{display:block}.qd-summary span,.qd-summary small{font-size:12px;color:var(--muted)}.qd-summary strong{font-size:17px;margin:8px 0}.qd-note{padding:12px 14px;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--blue-soft);color:var(--muted);font-size:13px;line-height:1.6}.qd-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.qd-panel h2{margin:0;font-size:18px}.qd-options{display:grid;gap:8px;margin:16px 0}.qd-options button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);text-align:left;font:inherit;cursor:pointer}.qd-options button[aria-pressed=true]{border-color:var(--blue);background:var(--blue-light)}.qd-options strong,.qd-options small{display:block}.qd-options small{margin-top:5px;color:var(--muted)}.qd-options em,.qd-status{padding:5px 8px;border-radius:6px;background:var(--blue-light);color:var(--warning);font-size:12px;font-style:normal;white-space:nowrap}.qd-title{display:flex;justify-content:space-between;align-items:start;gap:12px}.qd-title h2{margin-top:5px}.qd-facts{display:grid;gap:12px;margin:20px 0}.qd-facts div{display:flex;justify-content:space-between;gap:12px}.qd-facts dt{color:var(--muted)}.qd-facts dd{margin:0;text-align:right;overflow-wrap:anywhere}.qd-next{padding:14px;margin:16px 0;border-radius:8px;background:var(--blue-soft);font-size:13px}.qd-next p{margin:6px 0;color:var(--muted);line-height:1.6}.qd-panel>a{display:flex;justify-content:center;gap:12px;min-height:44px;align-items:center;margin-top:16px;padding:10px;border-radius:8px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700}.quality-disposition-split-demo button:focus-visible,.quality-disposition-split-demo a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}@media(max-width:700px){.qd-head{align-items:flex-start;flex-direction:column}.qd-head h1{font-size:23px}.qd-summary,.qd-grid{grid-template-columns:1fr}.qd-summary>div,.qd-panel{padding:16px}.qd-title{flex-wrap:wrap}}
+
+.qd-allocation{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--canvas)}.qd-allocation summary{min-height:44px;display:flex;align-items:center;color:var(--blue-dark);font-weight:700;cursor:pointer}.qd-allocation label{display:grid;gap:6px;margin:12px 0;color:var(--muted);font-size:13px;font-weight:700}.qd-allocation input{box-sizing:border-box;width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:7px;font:inherit}.qd-allocation button{min-height:44px;padding:9px 14px;border:1px solid var(--blue);border-radius:7px;background:var(--blue);color:white;cursor:pointer}.qd-allocation button:disabled{opacity:.5;cursor:not-allowed}.qd-allocation-preview{margin-top:12px;padding:12px;border-radius:8px;background:white;line-height:1.6}.qd-allocation :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+.qd-portion-track{display:block;width:100%;max-width:180px;height:6px;margin-top:7px;border-radius:999px;background:var(--blue-line);overflow:hidden}.qd-portion-track>span{display:block;height:100%;border-radius:inherit;background:var(--blue)}
+
+/* 自适应补强 1024/768/480：栅格单列、单号不折行、卡片不溢出、小字不折三行 */
+@media(max-width:1024px){
+  .qd-head{flex-wrap:wrap}
+  .qd-panel,.qd-summary>div{min-width:0;max-width:100%}
+  .qd-summary strong{white-space:nowrap;overflow-x:auto}
+  .qd-portion-track{max-width:100%}
+}
+@media(max-width:768px){
+  .qd-head{align-items:flex-start;flex-direction:column}
+  .qd-summary,.qd-grid{grid-template-columns:1fr}
+  .qd-title{flex-wrap:wrap}
+}
+@media(max-width:480px){
+  .qd-summary,.qd-grid,.qd-facts{grid-template-columns:1fr}
+  .qd-summary strong{white-space:nowrap;overflow-x:auto}
+  .qd-head span,.qd-panel>p,.qd-panel>small,.qd-allocation p,.qd-next p{line-height:1.55}
+  .qd-summary>div,.qd-panel{padding:14px}
+}

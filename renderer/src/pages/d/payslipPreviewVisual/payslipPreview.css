@@ -1,0 +1,12 @@
+/* 配色只取 :root token：语义色调由全局色板派生，不另立色值。 */
+:root{--psv-white:#fff}
+
+/* 本人工资明细：概览四项（期间/合计/状态/责任岗） */
+.oc-preview .oc-order{grid-template-columns:repeat(4,minmax(0,1fr))}
+.oc-preview .oc-card{min-width:0}
+.oc-preview .oc-card table{table-layout:fixed;width:100%}
+.oc-preview .oc-card th,.oc-preview .oc-card td{white-space:normal;overflow-wrap:anywhere}
+
+@media(max-width:1024px){.oc-preview .oc-order{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:768px){.oc-preview .oc-order{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.oc-preview .oc-order{grid-template-columns:1fr}.oc-preview .oc-card th,.oc-preview .oc-card td{padding:8px 4px}}

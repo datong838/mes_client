@@ -1,0 +1,27 @@
+/* 任务表格：带表头 / 状态徽标 / 行内操作 / 空态（1024 / 768 / 480 / 390） */
+.tfr-panel{min-width:0}
+.si-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:#fff}
+.si-table{width:100%;border-collapse:collapse;font-size:12px}
+.si-table th{padding:10px 12px;background:var(--canvas);color:var(--muted);font-size:11px;font-weight:700;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+.si-table td{padding:11px 12px;border-bottom:1px solid var(--line);color:var(--ink);line-height:1.5;vertical-align:middle}
+.si-table tbody tr{height:auto;cursor:pointer}
+.si-table tbody tr:last-child td{border-bottom:0}
+.si-table tbody tr:hover{background:var(--blue-soft)}
+.si-table tbody tr.is-selected{background:var(--blue-light)}
+.si-table td strong{color:var(--blue-dark)}
+.si-badge{display:inline-flex;align-items:center;padding:3px 9px;border:1px solid var(--blue-line);border-radius:999px;background:var(--blue-light);color:var(--blue-dark);font-size:11px;font-weight:650;white-space:nowrap;line-height:1.6}
+.si-badge[data-tone=warning]{border-color:var(--warning);background:var(--blue-soft);color:var(--ink)}
+.si-badge[data-tone=info]{border-color:var(--blue-line);background:var(--canvas);color:var(--muted)}
+.si-link{padding:0;border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;font-weight:650;white-space:nowrap}
+.si-empty{margin:12px 0 0;padding:16px;border:1px dashed var(--blue-line);border-radius:8px;background:var(--canvas);color:var(--muted);font-size:12px;line-height:1.6}
+.si-empty strong{display:block;margin-bottom:4px;color:var(--ink);font-size:13px}
+.si-empty button{margin-top:10px;padding:8px 14px;border:1px solid var(--blue-line);border-radius:8px;background:#fff;color:var(--blue-dark);font:inherit;font-size:12px;font-weight:650}
+@media(max-width:1024px){.si-table{font-size:12px}}
+@media(max-width:768px){.si-table thead{display:none}.si-table,.si-table tbody,.si-table tr,.si-table td{display:block;width:100%;box-sizing:border-box}.si-table tr{padding:9px 12px;border-bottom:1px solid var(--line)}.si-table tr:last-child{border-bottom:0}.si-table td{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 0;border:0;text-align:right}.si-table td::before{content:attr(data-label);flex:none;color:var(--muted);font-size:11px;text-align:left}.si-table-wrap{overflow-x:visible}}
+@media(max-width:480px){.tfr-panel{padding:14px}}
+@media(max-width:390px){.tfr-panel{padding:12px}}
+
+.task-filter-recovery-workspace{max-width:1050px;margin:auto;padding:28px;color:#1d2939;font-family:system-ui,sans-serif}.tfr-head{display:flex;justify-content:space-between;align-items:start;gap:20px}.tfr-head p{font-size:13px;font-weight:700;color:#536f91}.tfr-head h1{font-size:28px;margin:8px 0}.tfr-head span{color:#66758a}.task-filter-recovery-workspace button{cursor:pointer;background:white;border:1px solid #c7d3e2;border-radius:8px;color:#244363;padding:10px 16px;font:inherit}.tfr-grid{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:16px;margin-top:24px}.tfr-panel{min-width:0;background:#fff;border:1px solid #dce4ee;border-radius:12px;padding:20px}.tfr-panel h2{font-size:19px;margin-top:0}.tfr-panel label{display:grid;gap:7px;font-weight:650}.tfr-panel input{box-sizing:border-box;width:100%;padding:11px;border:1px solid #bacada;border-radius:8px;font:inherit}.tfr-filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tfr-filters button[aria-pressed=true]{background:#245c96;border-color:#245c96;color:#fff}.tfr-count{color:#718096;font-size:13px}.tfr-list{display:grid;gap:8px}.tfr-list button{display:flex;justify-content:space-between;gap:12px;text-align:left}.tfr-list button[aria-pressed=true]{background:#edf5ff;border-color:#86aee0}.tfr-list strong,.tfr-list small{display:block}.tfr-list small{margin-top:5px;color:#718096}.tfr-list em{font-style:normal;color:#946217;font-size:13px}.tfr-title{display:flex;justify-content:space-between;gap:10px}.tfr-title span{color:#946217;background:#fff3df;padding:5px 9px;border-radius:6px;font-size:13px}/* 六列任务表：列多，靠压紧内边距把「操作」列留在可视区，避免在列表里横向拖动 */
+.tfr-panel .si-table th,.tfr-panel .si-table td{padding:8px 7px;font-size:11.5px}
+.tfr-panel dl div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f4}.tfr-panel dt{color:#718096}.tfr-panel dd{margin:0;text-align:right;font-weight:650}.tfr-hint,.tfr-empty{background:#f3f7fb;padding:14px;border-radius:8px;color:#52657a;line-height:1.6}.tfr-panel a{display:block;text-align:center;background:#245c96;color:white;text-decoration:none;border-radius:8px;padding:12px;margin-top:18px}.task-filter-recovery-workspace :focus-visible{outline:3px solid #8db6ed;outline-offset:2px}@media(max-width:600px){.task-filter-recovery-workspace{padding:16px}.tfr-head{flex-direction:column}.tfr-head h1{font-size:23px}.tfr-grid{grid-template-columns:1fr}.tfr-panel{padding:16px}.tfr-filters button{flex:1;min-height:44px}}
+@media(max-width:1024px){.task-filter-recovery-workspace{padding:22px}.tfr-grid{gap:14px}}@media(max-width:768px){.task-filter-recovery-workspace{padding:18px}.tfr-grid{grid-template-columns:1fr}.tfr-title{flex-wrap:wrap}}@media(max-width:480px){.task-filter-recovery-workspace{padding:12px}.tfr-panel{padding:14px}.tfr-head h1{font-size:21px}}@media(max-width:390px){.task-filter-recovery-workspace{padding:10px}.tfr-head h1{font-size:20px}.tfr-filters{gap:6px}}

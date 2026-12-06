@@ -1,0 +1,17 @@
+// @ts-nocheck — 视觉稿移植（九十五节）
+import React, {useState} from 'react';
+import './invoiceMatchDemo.css';
+
+const cases=[
+ {id:'JS-2026-018',customer:'华辰制造',settlement:'¥80,000.00',invoice:'¥80,000.00',taxSettlement:'¥9,203.54',taxInvoice:'¥9,203.54',taxStatus:'税额一致',invoiceStatus:'票面待核对',payment:'收款待核对',difference:'票面与结算金额一致（差额 ¥0.00），税额同为 ¥9,203.54；开票资料仍需核对。',next:'结算会计核对票面金额与税额，收款由出纳另行跟进。'},
+ {id:'JS-2026-021',customer:'德信工业',settlement:'¥52,000.00',invoice:'¥50,000.00',taxSettlement:'¥5,982.30',taxInvoice:'¥5,752.21',taxStatus:'税额不符 · 待核',invoiceStatus:'差额待核',payment:'未登记收款',difference:'票面比结算少 ¥2,000.00，税额同时少 ¥230.09；金额差异与税额差异分开核对，均不作为开票或结算依据。',next:'结算会计核对差额对应单据（折扣、退货或漏开），税额差异随票面重开或红冲另行办理。'},
+];
+export default function InvoiceMatchDemo({onBack}){
+ const [selected,setSelected]=useState(cases[0].id);const current=cases.find(item=>item.id===selected);
+ const [amounts,setAmounts]=useState({});const amount=amounts[selected]||'';
+ const valid=/^\d+(?:\.\d{1,2})?$/.test(amount) && Number(amount)<=100000000;
+ const balance=valid ? Math.round(Number(current.settlement.replace(/[^0-9.]/g,''))*100)-Math.round(Number(amount)*100) : 0;
+ return <main className="invoice-match-demo"><header className="im-head"><div><p>财务工作台 / 票据核对</p><h1>发票与结算单核对</h1><span>核对票面金额、税率与结算金额的差额。</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#settlement-journey')}>返回结算收款跟进</button></header>
+ <p className="im-note">不开票、不审核、不付款；核对结论不代表发票已开具。</p><div className="im-grid"><section className="im-panel"><h2>待核对结算单</h2><p>选择结算单核对票面金额与差额。</p><div className="im-options" role="group" aria-label="选择结算单">{cases.map(item=><button type="button" key={item.id} aria-pressed={selected===item.id} onClick={()=>setSelected(item.id)}><span><strong>{item.customer}</strong><small>{item.id} · 结算 {item.settlement}</small><small>票面 {item.invoice}</small></span><em>{item.invoiceStatus}</em></button>)}</div></section>
+ <section className="im-panel" aria-live="polite"><div className="im-title"><div><p className="im-kicker">结算单 {current.id}</p><h2>{current.customer}</h2></div><span className="im-status">{current.invoiceStatus}</span></div><dl className="im-facts"><div><dt>结算单金额</dt><dd>{current.settlement}</dd></div><div><dt>票面金额</dt><dd>{current.invoice}</dd></div><div><dt>适用税率</dt><dd>13%（增值税）</dd></div><div><dt>结算税额</dt><dd>{current.taxSettlement}</dd></div><div><dt>票面税额</dt><dd>{current.taxInvoice}</dd></div><div><dt>税额比对</dt><dd>{current.taxStatus}</dd></div><div><dt>票据状态</dt><dd>{current.invoiceStatus}</dd></div><div><dt>收付款状态</dt><dd>{current.payment}</dd></div></dl><div className="im-difference"><strong>待核差异</strong><p>{current.difference}</p></div><section className="im-compare"><h3>试算票面差额</h3><p>为当前结算单试填票面金额，切换单据后各自保留本次填写。</p><label>票面金额（元）<input type="number" min="0" max="100000000" step="0.01" value={amount} onChange={event=>setAmounts(previous=>({...previous,[selected]:event.target.value}))} placeholder="输入金额" /></label><div className="im-compare-result" role="status"><strong>结算单 {current.id} · 差额试算</strong><p>{valid ? (balance===0 ? '票面与结算金额一致，差额 ¥0.00' : `${balance>0?'票面少于结算':'票面多于结算'} ¥${Math.abs(balance/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}`) : '请填写有效金额，最多保留两位小数。'}</p><small>仅作金额对照，不改变发票、结算或收付款记录。</small></div></section><div className="im-next"><strong>下一步</strong><p>{current.next}</p></div><small>开票与收付款分别跟进；进入工作区后请重新选择相应单据。</small><a href="#settlement-journey">查看结算收款跟进 <span aria-hidden="true">→</span></a></section></div></main>;
+}
