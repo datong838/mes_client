@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { readLogin, writeLogin, staffByRole, type LoginState } from '../../../lib/loginSession.js';
 import { roleProfiles } from './roleProfiles.js';
 import roleViews from './roleViews.json';
+import { AiRoleReview } from '../../../components/chainNav/AiReviewLink.js';
+import { groupOfRole } from '../../../components/chainNav/roleChatGroup.js';
 import './roleTaskHome.css';
 
 /**
@@ -116,6 +118,7 @@ export function RoleHome(): React.ReactElement {
   const [login, setLogin] = useState<LoginState>(() => readLogin());
   const [mode, setMode] = useState<ModeKey>('tasks');
   const [bucket, setBucket] = useState<string | null>(null);
+  const [focusTask, setFocusTask] = useState('');
   const [query, setQuery] = useState('');
 
   const role = useMemo(
@@ -179,13 +182,13 @@ export function RoleHome(): React.ReactElement {
         </label>
       </header>
 
-      {/* ② 身份卡：tone 徽章 + 指标即筛选入口 */}
-      <section className={`role-home-identity tone-${profile.tone}`} data-testid="role-home-identity">
-        <span className="role-home-id-badge" aria-hidden="true">{profile.badge}</span>
+      {/* ② 身份卡（视觉稿 83 行同款：small=岗位名·id，strong=tagline，p=entryNote；指标 label+count 项+note 三层） */}
+      <section className={`role-home-identity tone-${profile.tone}`} aria-label="岗位身份与当前指标" data-testid="role-home-identity">
+        <div className="role-home-id-badge" aria-hidden="true">{profile.badge}</div>
         <div className="role-home-id-main">
-          <small>{role.viewId} · {login.factory}</small>
-          <strong>{role.name} · {role.id}</strong>
-          <p>{role.goal} · {role.boundary}</p>
+          <small>{role.name} · {role.id}</small>
+          <strong>{profile.tagline}</strong>
+          {profile.entryNote ? <p>{profile.entryNote}</p> : null}
         </div>
         <div className="role-home-id-metrics">
           {profile.metricDefs.map((def) => {
@@ -194,18 +197,51 @@ export function RoleHome(): React.ReactElement {
               <button
                 key={def.label}
                 type="button"
-                className="role-home-metric"
-                onClick={() => setBucket(bucket === def.label ? null : def.match ?? def.label)}
-                title={def.note}
+                className={`role-home-metric${bucket && bucket === (def.match ?? def.label) ? ' is-on' : ''}`}
+                onClick={() => setBucket(bucket === (def.match ?? def.label) ? null : def.match ?? def.label)}
+                title={`${def.note}；点一下看这 ${value} 项`}
                 data-testid={`role-metric-${def.label}`}
               >
-                <strong>{value}</strong>
-                <small>{def.label}</small>
+                <span>{def.label}</span>
+                <strong>{value} 项</strong>
+                <small>{def.note}</small>
               </button>
             );
           })}
         </div>
       </section>
+
+      {/* ②.5 AI 辅助核对（视觉稿 85 行：AiRoleReview，岗位核对任务选择+提示词+结果） */}
+      <AiRoleReview key={role.id} roleId={role.id} role={role.name} group={groupOfRole(role.id)} tasks={role.tasks as never} selectedTask={focusTask} onSelectTask={(id: string) => setFocusTask(String(id))} />
+
+      {/* ②.6 岗位族专属办理路线（视觉稿 86-88 行：销售族/采购族/结算族各一张 surface） */}
+      {['ROLE-01', 'ROLE-02', 'ROLE-03'].includes(role.id) ? (
+        <section className="surface">
+          <h2>需求与报价路线</h2>
+          <p>进入各自工作区核对需求与报价。</p>
+          <a className="button primary" href="#/page/demand-conversion">打开需求与报价路线</a>{' '}
+          <a className="button" href="#/more/order-journey">查看订单跟进</a>{' '}
+          <a className="button" href="#/page/sales-risk-overview">查看履约风险与交接</a>
+        </section>
+      ) : null}
+      {['ROLE-13', 'ROLE-14'].includes(role.id) ? (
+        <section className="surface">
+          <h2>采购办理路线</h2>
+          <p>查看采购需求、采购单与收货环节。</p>
+          <a className="button primary" href="#/purchase/order-review">打开采购办理路线</a>{' '}
+          <a className="button" href="#/purchase/journeys">查看采购到货跟进</a>{' '}
+          <a className="button" href="#/page/subcontract-journey">查看委外加工跟进</a>
+        </section>
+      ) : null}
+      {['ROLE-17', 'ROLE-18', 'ROLE-19'].includes(role.id) ? (
+        <section className="surface">
+          <h2>结算与收付款路线</h2>
+          <p>查看结算、发票、收付款及核销环节。</p>
+          <a className="button primary" href="#/finance/task-route">打开财务办理路线</a>{' '}
+          <a className="button" href="#/finance/settlement-source">查看结算收款跟进</a>{' '}
+          <a className="button" href="#/finance/cost-history">查看成本方案对比</a>
+        </section>
+      ) : null}
 
       {/* ③ 生产任务与现场报工（视觉稿第一张 surface：入口横向按钮，role-home-links 同款布局） */}
       <section className="surface role-home-prod" data-testid="role-prod">
@@ -263,7 +299,7 @@ export function RoleHome(): React.ReactElement {
                     <th>数量</th>
                     <th>当前状态</th>
                     <th>下一步责任岗</th>
-                    <th />
+                    <th>操作</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -282,7 +318,45 @@ export function RoleHome(): React.ReactElement {
                 </tbody>
               </table>
             </div>
-            <p className="role-home-task-foot">待办为视觉稿演示数据（roleViews.json 原数据）；真实岗位待办接口上线后自动换真。</p>
+          <p className="role-home-task-foot">本岗 {filtered.length} 项待办；每项已标当前状态与下一步责任岗，数量与状态以对应工作区记录为准。</p>
+
+          {/* ⑤.2 关闭余量恢复与重新排程（视觉稿待办区第二张表 + 恢复步骤 details） */}
+          {role.id === 'ROLE-06' ? (
+            <>
+              <div className="role-home-table-scroll" data-testid="recovery-table">
+                <h3>关闭余量恢复与重新排程</h3>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>办理任务</th>
+                      <th>当前状态</th>
+                      <th>本次范围</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>关闭余量恢复与重新排程<small>原关闭 → 新排程 → 现场</small></td>
+                      <td>尚未接收本次恢复结果<small>下一步：进入原关闭恢复任务</small></td>
+                      <td>目标恢复5支 · 拟拆分3＋2支</td>
+                      <td className="role-home-row-action"><a className="link" href="#/production/correction-recovery">继续余量恢复与排程</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <details className="role-home-recovery-steps">
+                <summary>查看恢复与现场接力步骤</summary>
+                <p>按恢复事项逐步查看：先看当前由谁办理，再看下一步交给哪个岗位；办理完成后回到任务全程查看整体进度。</p>
+                <ol>
+                  <li aria-current="step"><div><small>余量责任岗 · 当前步骤</small><strong>从原关闭恢复</strong><span>尚未接收本次恢复结果</span></div><a href="#/production/correction-recovery">进入原关闭恢复任务 →</a></li>
+                  <li><div><small>生产计划</small><strong>冻结并比较新候选</strong><span>尚未产生本步结果</span></div><small>先在原关闭恢复任务核对本次状态。已有恢复记录时，读取并交接本次新意图。</small></li>
+                  <li><div><small>排程执行岗</small><strong>独立审核后采纳3＋2</strong><span>尚未产生本步结果</span></div><small>先完成本次冻结与固定仿真，再核对同一候选范围的容量版本。</small></li>
+                  <li><div><small>派工接力岗</small><strong>查看实际新安排</strong><span>尚未产生本次新安排</span></div><small>先由排程执行岗独立核批并实际采纳，再交派工接力岗读取。</small></li>
+                  <li><div><small>实际作业员工</small><strong>现场重核后开始</strong><span>尚未实际开始</span></div><small>先由派工接力岗有权读取本次实际新安排，再交现场开始。</small></li>
+                </ol>
+              </details>
+            </>
+          ) : null}
           </section>
         </>
       ) : null}
@@ -314,7 +388,7 @@ export function RoleHome(): React.ReactElement {
                   <tr>
                     <th>工作区</th>
                     <th>办理内容</th>
-                    <th />
+                    <th>操作</th>
                   </tr>
                 </thead>
                 <tbody>
