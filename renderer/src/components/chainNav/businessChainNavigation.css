@@ -1,0 +1,212 @@
+/* 顶部导航分两组：A 本域办理流程（页级）、B 业务链定位（工作区级），各自独立成卡。
+   分组靠标题标签、外框、底色与节点形状表达：同一行＝同一组，独立卡片＝另一组，
+   方块步骤 ≠ 面包屑段位，不需要文字教学。长说明收进悬浮提示与「当前办理」一行。
+   B 每个段位标出所属工作区短名：域名一路变化＝跨工作区主干，域名相同＝本域内部段。 */
+.bcn-groups{display:flex;flex-direction:column;gap:10px;max-width:100%;min-width:0;margin:0 0 16px}
+.bcn{display:block;max-width:100%;min-width:0}
+
+/* A 卡片：本域办理流程（蓝色左边框 + 蓝标签） */
+.bcn-flow{background:#fff;border:1px solid var(--blue-line);border-left:3px solid var(--blue);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px #1c356b08}
+.bcn-flow-row{display:flex;align-items:stretch;gap:12px;min-width:0;padding:10px 12px}
+.bcn-flow-label{flex:0 0 184px;display:flex;flex-direction:column;gap:5px;min-width:0;padding-right:12px;border-right:1px dashed var(--blue-line)}
+.bcn-group-tag{align-self:flex-start;padding:2px 8px;border-radius:4px;background:var(--blue);color:#fff;font-size:10px;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.bcn-group-tag.is-plain{background:#e5ebf5;color:#3d547c}
+.bcn-flow-label strong{font-size:13px;font-weight:650;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bcn-flow-meta{font-size:10.5px;color:#6d80a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcn-flow-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto}
+.bcn-nav-btn{display:inline-flex;align-items:center;padding:4px 9px;border:1px solid var(--blue-line);border-radius:6px;background:#fff;color:#43598a;font-size:11px;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s}
+.bcn-nav-btn:hover{background:var(--blue-soft);border-color:#a9bcf7}
+.bcn-nav-btn.is-primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.bcn-nav-btn.is-primary:hover{background:var(--blue-dark)}
+.bcn-nav-btn.is-disabled{opacity:.45;cursor:default}
+/* 与标题同一行的横向步骤条：方块、编号、状态，是 A 独有的形状 */
+.bcn-steps{flex:1 1 auto;display:flex;gap:8px;min-width:0;overflow-x:auto;overflow-y:hidden;padding:1px 2px;scrollbar-width:thin}
+.bcn-step{position:relative;display:flex;flex-direction:column;gap:3px;flex:0 0 164px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fbfcff;color:inherit;transition:border-color .15s,background .15s}
+.bcn-step:hover{border-color:#a9bcf7;background:var(--blue-soft)}
+.bcn-step.is-before{background:#f7f9fe}
+.bcn-step.is-own{border-color:var(--blue);background:var(--blue-light);box-shadow:0 2px 8px #27489c14;cursor:default}
+.bcn-step.is-own:hover{border-color:var(--blue);background:var(--blue-light)}
+.bcn-step-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.bcn-step-index{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1px solid #cfdcf5;background:#fff;color:#6178a5;font-size:10px;font-weight:650;flex-shrink:0}
+.bcn-step.is-own .bcn-step-index{background:var(--blue);border-color:var(--blue);color:#fff}
+.bcn-step-state{font-size:9.5px;color:#778aae;white-space:nowrap}
+.bcn-step-state.is-own{color:var(--blue);font-weight:650}
+.bcn-step-title{font-size:11.5px;font-weight:650;line-height:1.4;color:#243a5f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bcn-step.is-own .bcn-step-title{color:var(--blue-dark)}
+.bcn-step-detail{font-size:10px;line-height:1.4;color:#6c7e9e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bcn-step-arrow{position:absolute;right:-8px;top:50%;transform:translateY(-50%);color:#798cb0;font-size:11px;pointer-events:none}
+
+/* A 卡片下半：本步上下文，同属一张卡，只用细线分区 */
+.bcn-flow-detail{border-top:1px solid var(--line)}
+.bcn-current{display:flex;align-items:center;gap:9px;min-width:0;padding:7px 13px;border-bottom:1px solid var(--line);background:#fafbff;font-size:11px;line-height:1.5}
+.bcn-current-tag{flex-shrink:0;padding:2px 7px;border-radius:4px;background:var(--blue);color:#fff;font-size:10px;font-weight:600}
+.bcn-current strong{flex-shrink:0;color:#243a5f;font-size:11.5px;font-weight:650}
+.bcn-current-detail{min-width:0;flex:1 1 auto;color:#53688c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bcn-current-boundary{flex-shrink:0;max-width:32%;color:#798cb0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bcn-triplet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.bcn-triplet-card{position:relative;display:flex;align-items:center;gap:8px;min-width:0;padding:9px 13px;border-right:1px solid var(--line);color:inherit;transition:background .15s}
+.bcn-triplet-card:last-child{border-right:0}
+.bcn-triplet-card:hover{background:var(--blue-soft)}
+.bcn-triplet-card.is-action{background:#f7f9ff}
+.bcn-triplet-card.is-action:hover{background:var(--blue-light)}
+.bcn-triplet-tag{flex-shrink:0;padding:2px 7px;border-radius:4px;background:#e8eefc;color:#3f5b9c;font-size:10px;font-weight:650}
+.bcn-triplet-card.is-action .bcn-triplet-tag{background:var(--blue);color:#fff}
+.bcn-triplet-card.is-outcome{background:var(--blue-light)}
+.bcn-triplet-card.is-outcome:hover{background:#dfe9ff}
+.bcn-triplet-card.is-outcome .bcn-triplet-tag{background:var(--blue);color:#fff}
+.bcn-triplet-label{flex-shrink:0;font-size:10px;color:#798cb0;white-space:nowrap}
+.bcn-triplet-card strong{min-width:0;font-size:11.5px;font-weight:650;color:#24395c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bcn-triplet-detail{min-width:0;flex:1 1 auto;font-size:10.5px;color:#6c7e9e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 三段式的动线终点就是「下一步」入口：卡片本身可点，标签直接写清去哪 */
+.bcn-triplet-action{flex-shrink:0;margin-left:auto;font-size:10.5px;color:#5b7098;white-space:nowrap}
+.bcn-triplet-card.is-outcome .bcn-triplet-action{color:var(--blue-dark);font-weight:650}
+/* 链末没有下一页：结果卡退回中性色、不再作为可推进入口 */
+.bcn-triplet-card.is-end{background:#f7f9fc;cursor:default}
+.bcn-triplet-card.is-end:hover{background:#f7f9fc}
+.bcn-triplet-card.is-end .bcn-triplet-tag{background:#e5ebf5;color:#5b7098}
+.bcn-triplet-card.is-end .bcn-triplet-action{color:#778aae;font-weight:400}
+/* 业务＝本步办理：高亮但不可点，避免「点了原地不动」的无效入口 */
+.bcn-triplet-card.is-static{cursor:default}
+.bcn-triplet-card.is-static:hover{background:#f7f9ff}
+
+/* B 卡片：业务链定位（浅灰底、灰标签、面包屑段位），与 A 完全分开。
+   本卡是页面顶部的常驻定位信息：字号与主界面正文对齐，不把标签、段位和脚注压成小字。 */
+.bcn-locator-card{background:#f6f8fc;border:1px solid var(--line);border-radius:var(--radius);min-width:0;padding:11px 13px 10px}
+.bcn-locator-bar{display:flex;align-items:center;gap:11px;flex-wrap:wrap;min-width:0;margin-bottom:8px}
+.bcn-locator-heading{display:flex;align-items:center;gap:9px;min-width:0}
+.bcn-locator-card .bcn-group-tag{font-size:12px;padding:3px 9px;letter-spacing:0}
+.bcn-chain-name{flex-shrink:0;padding:3px 9px;border-radius:4px;background:#dce7f8;color:#2d5fa8;font-size:12px;font-weight:600;white-space:nowrap}
+.bcn-locator-sub{font-size:12px;color:#5d7195;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcn-locator-position{margin-left:auto;font-size:11.5px;color:#5d7195;white-space:nowrap}
+.bcn-view-switch{display:inline-flex;border:1px solid var(--blue-line);border-radius:6px;overflow:hidden;background:#fff}
+.bcn-view-switch button{border:0;background:#fff;color:#5b7098;font-size:12px;padding:4px 11px;cursor:pointer;white-space:nowrap}
+.bcn-view-switch button+button{border-left:1px solid var(--blue-line)}
+.bcn-view-switch button.is-active{background:var(--blue);color:#fff;font-weight:600}
+.bcn-chain-track{display:flex;align-items:center;gap:3px;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.bcn-chain-node{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:126px;max-width:176px;padding:5px 9px;border-bottom:2px solid transparent;border-radius:4px;background:transparent;color:inherit;white-space:nowrap}
+.bcn-chain-node:hover{background:#eaf0fb}
+.bcn-chain-node.is-before{opacity:.65}
+.bcn-chain-node.is-current{background:var(--blue-light);border-bottom-color:var(--blue);cursor:default}
+.bcn-chain-node.is-current:hover{background:var(--blue-light)}
+.bcn-chain-node.is-external:not(.is-current){border-bottom-style:dashed;border-bottom-color:#cbd8f0}
+.bcn-chain-top{display:flex;align-items:center;gap:5px;min-width:0}
+.bcn-chain-domain{flex-shrink:0;padding:0 5px;border-radius:3px;background:#e5ebf5;color:#4d638c;font-size:10.5px;line-height:17px;white-space:nowrap}
+.bcn-chain-node.is-external .bcn-chain-domain{background:#dceafb;color:#2d5fa8}
+.bcn-chain-node.is-current .bcn-chain-domain{background:var(--blue);color:#fff}
+.bcn-chain-index{font-size:11px;color:#63779d;flex-shrink:0}
+.bcn-chain-node.is-current .bcn-chain-index{color:var(--blue);font-weight:650}
+.bcn-chain-title{max-width:100%;font-size:12.5px;line-height:1.4;color:#374d71;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bcn-chain-node.is-current .bcn-chain-title{color:var(--blue-dark)}
+.bcn-chain-flag{flex-shrink:0;padding:0 5px;border-radius:3px;background:var(--blue);color:#fff;font-size:10.5px;line-height:17px;white-space:nowrap}
+.bcn-chain-flag.is-link{background:#7d8dab}
+.bcn-chain-sep{flex:0 0 auto;color:#62769a;font-size:14px}
+.bcn-locator-foot{margin-top:7px;font-size:11.5px;color:#63779d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 专项办理页：不占页签序列时，A 位置换成同一层级的入口卡，而不是假的流程条 */
+.bcn-special-card{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 14px;border:1px dashed #b9c8e4;border-radius:var(--radius);background:#fbfcff}
+.bcn-special-body{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;font-size:11px;color:#53688c}
+.bcn-special-body strong{flex-shrink:0;font-size:12px;color:#243a5f}
+.bcn-special-body span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bcn-special-card .bcn-nav-btn{flex-shrink:0}
+
+@media (max-width:980px){
+ .bcn-flow-row{flex-direction:column;gap:8px;padding:8px 10px}
+ .bcn-flow-label{flex:0 0 auto;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;padding:0 0 8px;border-right:0;border-bottom:1px dashed var(--blue-line)}
+ .bcn-flow-meta{display:none}
+ .bcn-flow-actions{flex:1 1 100%;margin-top:0;margin-left:0;justify-content:flex-start}
+ .bcn-steps{padding:2px}
+ .bcn-step{flex:0 0 148px}
+ .bcn-current{padding:7px 10px;flex-wrap:wrap}
+ .bcn-current-detail{flex:1 1 100%;white-space:normal;line-height:1.45;overflow:visible;text-overflow:clip}
+ .bcn-current-boundary{display:none}
+ .bcn-triplet{grid-template-columns:1fr}
+ .bcn-triplet-card{border-right:0;border-bottom:1px solid var(--line);padding:7px 10px}
+ .bcn-triplet-card:last-child{border-bottom:0}
+ .bcn-triplet-detail{display:none}
+ .bcn-locator-card{padding:10px 11px}
+ .bcn-locator-position{display:none}
+ .bcn-chain-node{min-width:120px}
+ .bcn-locator-bar{margin-bottom:8px}
+}
+@media (max-width:600px){
+ .bcn-nav-btn{padding:4px 7px;font-size:10px}
+ .bcn-flow-label strong{font-size:12px}
+ .bcn-triplet-label{display:none}
+ .bcn-locator-heading{flex-wrap:wrap}
+ .bcn-locator-sub{display:block;flex:1 1 100%;font-size:11.5px}
+ .bcn-locator-bar{gap:6px}
+ .bcn-locator-foot{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5}
+ .bcn-special-card{flex-wrap:wrap;gap:8px;padding:9px 10px}
+ .bcn-special-body{flex:1 1 100%;flex-wrap:wrap;gap:4px 8px;white-space:normal;line-height:1.45}
+ .bcn-special-body span{flex:1 1 100%;white-space:normal;overflow:visible;text-overflow:clip}
+}
+
+/* 手机首屏先给业务本身（客户复审第 7 条：采样页首屏应先看到检验任务与样件）：
+   480px 以下收起流程的展开说明与链路脚注——这些信息在上方「当前办理」一行里已有，
+   重复铺开会把真正的页面标题和首要内容顶到一屏之外。桌面与平板不受影响。 */
+/* 业务链导航：所有蓝底小徽章改为「无底色 + 加粗蓝字」（客户复审：蓝底突兀违和，全站生效）。
+   用 .bcn-groups 双写提高优先级，压过 .bcn-chain-node.is-current 等更高权重规则。 */
+.bcn-groups.bcn-groups .bcn-group-tag,
+.bcn-groups.bcn-groups .bcn-current-tag,
+.bcn-groups.bcn-groups .bcn-view-switch button.is-active,
+.bcn-groups.bcn-groups .bcn-chain-node.is-current .bcn-chain-domain,
+.bcn-groups.bcn-groups .bcn-chain-flag{
+  background:transparent;
+  border-color:transparent;
+  color:var(--blue-dark);
+  font-weight:700;
+  padding-left:0;
+  padding-right:0;
+}
+/* 三段推进标签（事件/业务/结果）：一律去底色，动作与结果用蓝字，其余用中性色 */
+.bcn-groups.bcn-groups .bcn-triplet-tag{
+  background:transparent;color:var(--muted);font-weight:700;padding-left:0;padding-right:0;
+}
+.bcn-groups.bcn-groups .bcn-triplet-card.is-action .bcn-triplet-tag,
+.bcn-groups.bcn-groups .bcn-triplet-card.is-outcome .bcn-triplet-tag{
+  color:var(--blue-dark);
+}
+.bcn-groups .bcn-step.is-own .bcn-step-index{
+  background:transparent;
+  border-color:var(--blue-line);
+  color:var(--blue-dark);
+  font-weight:750;
+}
+.bcn-groups .bcn-view-switch button:not(.is-active){color:var(--muted)}
+/* 「下一步」原蓝底主按钮也去底，改成加粗蓝字 + 蓝色描边，保留按钮边界与可点性 */
+.bcn-groups.bcn-groups .bcn-nav-btn.is-primary{
+  background:transparent;
+  border-color:var(--blue);
+  color:var(--blue-dark);
+  font-weight:700;
+}
+.bcn-groups.bcn-groups .bcn-nav-btn.is-primary:hover{background:var(--blue-soft);border-color:var(--blue)}
+
+/* 业务链定位：由「纯文字 › 链」改为方块节点卡，与上方本域办理流程风格统一。
+   容器白底、每个节点浅灰方块 + 细边框 + 圆角；当前节点用蓝框 + 蓝字高亮（不用蓝底），
+   › 分隔符保留，节点跳转 / 当前不可点 / 悬浮提示等交互一律不变。 */
+.bcn-groups .bcn-locator-card{background:#fff}
+.bcn-groups .bcn-chain-node{
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:6px;
+  background:#f7f9fc;
+}
+.bcn-groups .bcn-chain-node:hover{background:#eef2f9;border-color:#a9bcf7}
+.bcn-groups .bcn-chain-node.is-before{opacity:1}
+.bcn-groups .bcn-chain-node.is-external:not(.is-current){border-bottom-style:dashed;border-bottom-color:#cbd8f0}
+.bcn-groups .bcn-chain-node.is-current{
+  background:#f7f9fc;
+  border-color:var(--blue);
+  box-shadow:0 2px 8px #27489c14;
+  cursor:default;
+}
+.bcn-groups .bcn-chain-node.is-current:hover{background:#f7f9fc;border-color:var(--blue)}
+
+@media (max-width:480px){
+ /* 只收说明行，三段推进标签（上一步/本步办理/下一步）必须保留——它是当前位次的主锚点 */
+ .bcn-flow-detail .bcn-current{display:none}
+ .bcn-locator-sub,.bcn-locator-foot{display:none}
+ .bcn-special-body{display:none}
+ .bcn-step{flex:0 0 132px}
+}

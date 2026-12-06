@@ -44,6 +44,27 @@ interface RoleEntry {
 const data = roleViews as { roles: RoleEntry[] };
 const roles = data.roles;
 
+/**
+ * 岗位分组（视觉稿 shared/roleGroups.js 原样口径）：按主业务链路顺序给 25 岗分组，
+ * 顺序：需求→报价→订单→工程→计划→生产→质量→模具→采购委外→收发货→结算→经营→支撑。
+ */
+const ROLE_GROUPS: Array<{ id: string; label: string; roles: RoleEntry[] }> = [
+  { id: 'sales', label: '需求、报价与订单', roles: ['ROLE-01', 'ROLE-02', 'ROLE-03'] },
+  { id: 'engineering', label: '产品与工程', roles: ['ROLE-04', 'ROLE-05'] },
+  { id: 'planning', label: '计划与排程', roles: ['ROLE-06'] },
+  { id: 'production', label: '生产执行', roles: ['ROLE-07', 'ROLE-08', 'ROLE-09'] },
+  { id: 'quality', label: '质量与检验', roles: ['ROLE-10', 'ROLE-11'] },
+  { id: 'tooling', label: '模具与工装', roles: ['ROLE-12'] },
+  { id: 'purchase', label: '采购与委外', roles: ['ROLE-13', 'ROLE-14'] },
+  { id: 'warehouse', label: '收发货与仓储', roles: ['ROLE-15', 'ROLE-16'] },
+  { id: 'finance', label: '结算、资金与成本', roles: ['ROLE-17', 'ROLE-18', 'ROLE-19'] },
+  { id: 'management', label: '经营管理', roles: ['ROLE-25'] },
+  { id: 'support', label: '人事、设备、能源与平台', roles: ['ROLE-20', 'ROLE-21', 'ROLE-22', 'ROLE-23', 'ROLE-24'] },
+].map((g) => ({
+  ...g,
+  roles: g.roles.map((id) => roles.find((r) => r.id === id)).filter((r): r is RoleEntry => Boolean(r)),
+}));
+
 /** 视觉稿 hash 路由 → 业务页路由。 */
 const routeOf = (href: string): string => {
   const raw = href.replace(/^#/, '');
@@ -146,16 +167,15 @@ export function RoleHome(): React.ReactElement {
         <label>
           <span>岗位视图</span>
           <select value={role.id} onChange={(e) => switchRole(e.target.value)} aria-label="岗位视图" data-testid="role-select">
-            {roles.map((r) => {
-              const holder = staffByRole(r.id);
-              return (
-                <option key={r.id} value={r.id}>
-                  {holder ? `${r.name} · ${holder.name}` : r.name}
-                </option>
-              );
-            })}
+            {ROLE_GROUPS.map((g) => (
+              <optgroup key={g.id} label={g.label}>
+                {g.roles.map((r) => (
+                  <option key={r.id} value={r.id}>{r.name}</option>
+                ))}
+              </optgroup>
+            ))}
           </select>
-          <small>切换岗位同时切换顶栏登录人（{login.factory}）。</small>
+          <small>按业务域与业务序分组（需求→报价→订单→工程→…→平台）；切换岗位同时切换顶栏登录人。</small>
         </label>
       </header>
 
@@ -187,19 +207,17 @@ export function RoleHome(): React.ReactElement {
         </div>
       </section>
 
-      {/* ③ 生产任务与现场报工（视觉稿第一张 surface：入口按钮卡） */}
+      {/* ③ 生产任务与现场报工（视觉稿第一张 surface：入口横向按钮，role-home-links 同款布局） */}
       <section className="surface role-home-prod" data-testid="role-prod">
         <div className="section-heading">
           <h2>生产任务与现场报工</h2>
           <span>查看生产计划、派工任务和报工环节。</span>
         </div>
-        <div className="role-home-choice-grid">
+        <div className="role-home-links">
           {productionEntries(role).map((entry) => (
-            <div key={entry.name} className="role-home-choice">
-              <h3>{entry.name}</h3>
-              <p>{entry.note}</p>
-              <a href={`#${entry.href}`}>进入 ›</a>
-            </div>
+            <a key={entry.name} className="button" href={`#${entry.href}`} title={entry.note}>
+              {entry.name}
+            </a>
           ))}
         </div>
       </section>

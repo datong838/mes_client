@@ -2,6 +2,34 @@ import React from 'react';
 import { TableAutoPager } from './TableAutoPager.js';
 import { PageEmptyHint } from './PageEmptyHint.js';
 import { readLogin, type LoginState } from '../lib/loginSession.js';
+import { BusinessChainNavigation } from './chainNav/ChainNavigationPanel.js';
+
+/**
+ * 业务 hash 路径 → 视觉稿域 id（bcn 的链路定位按视觉稿域口径渲染）。
+ * workbench 及未知路径归「我的工作」——视觉稿同款兜底（App.jsx 779 行口径）。
+ */
+const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
+  ['/page/demand-conversion', 'customer-demand'],
+  ['/page/product-specification', 'product-specification'],
+  ['/planning', 'planning'],
+  ['/production', 'production'],
+  ['/equipment/tooling', 'tooling'],
+  ['/equipment', 'equipment'],
+  ['/stock', 'warehouse'],
+  ['/quality', 'quality'],
+  ['/purchase', 'procurement'],
+  ['/finance', 'finance'],
+  ['/hr', 'people'],
+  ['/documents', 'document-review'],
+  ['/system', 'account-access'],
+  ['/x/aux-material', 'warehouse'],
+];
+
+function visualDomainOf(path: string): string {
+  if (path === '/' || path === '/workbench') return 'workbench';
+  const hit = VISUAL_DOMAIN.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`));
+  return hit ? hit[1] : 'workbench';
+}
 
 export interface NavItem {
   path: string;
@@ -269,6 +297,8 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
             </button>
           </div>
         </div>
+        {/* 业务链定位（视觉稿 App.jsx 779 行同款位置：topbar 之后、内容之前，全站级） */}
+        <BusinessChainNavigation route={visualDomainOf(path)} parentRoute={null} />
         <div className="app-content">
           {children}
           <TableAutoPager />

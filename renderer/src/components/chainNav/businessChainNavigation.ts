@@ -1,0 +1,123 @@
+// @ts-nocheck — 视觉稿原样移植（七十六节）：类型放宽，行为以视觉稿为准
+// 业务链路导航装配：所有文案只取自本原型现行的一级导航说明、域内页签说明、
+// 交接词与项目已登记的业务链路定义；这里只做顺序与位置派生，不生成业务结论。
+import { chainLocator } from './businessChainMap.js';
+import { navigation, domainPaths } from './workspaceFlowData.js';
+import { workspaceDutyBriefs } from './workspaceDutyBriefs.js';
+import { aliasTabFor, pageIdFor } from './workspacePageMap.js';
+
+const domainOf = id => navigation.find(item => item.id === id) || navigation[0];
+const firstSentence = text => (text || '').split(/[；。]/)[0].trim();
+const lastSentence = text => {
+  const parts = (text || '').split(/[；。]/).map(part => part.trim()).filter(Boolean);
+  return parts.length > 1 ? parts.slice(1).join('；') : '';
+};
+
+export function buildChainNavigation(route, parentRoute) {
+  const rawDomainId = parentRoute || route;
+  // 独立办理页没有一级域：统一归到「我的工作」，与左侧菜单、面包屑的归属一致，
+  // 不让一个不存在的域 id 渗进链路定位与节点归属判断。
+  const domainId = navigation.some(item => item.id === rawDomainId) ? rawDomainId : 'workbench';
+  const domain = domainOf(domainId);
+  const locator = chainLocator(domainId, route);
+  const pathDef = domainPaths[domainId];
+  const fromTabs = !!pathDef && pathDef.steps.length >= 2;
+
+  const aliasTab = aliasTabFor(domainId, route);
+  const steps = fromTabs
+    ? pathDef.steps.map((step, index) => ({
+        position: index + 1,
+        route: step.route,
+        pageId: pageIdFor(domainId, step.route),
+        // 域首页是某个页签的别名：高亮落在现行页签上，但链接留在当前页，不把用户带去另一个 hash。
+        href: aliasTab === step.route ? `#${route}` : `#${step.route}`,
+        title: step.title,
+        detail: step.hint || domain.description,
+        boundary: lastSentence(step.hint || '') || step.hint || '',
+        handoff: step.handoff || '',
+        layer: pathDef.label
+      }))
+    : locator.nodes.map((node, index) => {
+        // 每个链节点用该工作区自己已登记的页面结构/准确动作/交接边界，避免整条链重复同一句说明。
+        const brief = workspaceDutyBriefs[node.pageId] || {};
+        return {
+          position: index + 1,
+          pageId: node.pageId,
+          route: node.href.slice(1),
+          href: node.href,
+          title: brief.name || node.title,
+          detail: brief.detail || locator.chain.desc,
+          boundary: brief.boundary || node.handoff,
+          handoff: node.handoff,
+          layer: brief.role || locator.chain.name
+        };
+      });
+
+  // 三类页面共用一条规则：只有本域页签（含域首页别名）才渲染页级流程；
+  // 域内专项页与独立办理页没有页签序列，绝不把某个页签伪装成「本页办理」。
+  const exactIndex = steps.findIndex(step => step.route === route || (aliasTab && step.route === aliasTab));
+  const pageKind = exactIndex >= 0 ? 'tab' : (fromTabs ? 'domain-special' : 'standalone');
+  const entryHref = pageKind === 'domain-special'
+    ? (locator.nodes.find(node => node.pageId === locator.anchor)?.href || `#${domainId}`)
+    : '#workbench';
+  const anchorNode = locator.nodes.find(node => node.pageId === locator.anchor);
+  const anchorRoute = anchorNode?.href.slice(1) || '';
+  // 多个工作区可能落在同一个一级域，按工作区编号优先定位，避免落到同域的前序节点。
+  const anchorStep = steps.findIndex(step => step.pageId === locator.anchor
+    || (!step.pageId && step.route === anchorRoute));
+  const chainIndex = Math.max(0, locator.nodes.indexOf(anchorNode));
+  // 只有页签页有「本页办理」；专项办理页没有当前步，数据层也不制造假高亮。
+  const currentIndex = pageKind !== 'tab' ? -1
+    : exactIndex >= 0 ? exactIndex
+      : anchorStep >= 0 ? anchorStep
+        : Math.min(chainIndex, steps.length - 1);
+  const current = currentIndex >= 0 ? steps[currentIndex] : null;
+  const before = currentIndex > 0 ? steps[currentIndex - 1] : null;
+  const after = currentIndex >= 0 && currentIndex < steps.length - 1 ? steps[currentIndex + 1] : null;
+
+  const stepsWithState = steps.map((step, index) => ({
+    ...step,
+    isOwn: index === currentIndex,
+    // 只描述位置，不宣称已完成：本页流程位次由 index 推出，与排程发布回执等真实单据状态无关，
+    // 写成「前序已办」会在没有回执的派工页冒用完成状态（见客户复审第 4 条）。
+    state: currentIndex < 0 ? '本域流程' : index < currentIndex ? '前序环节' : index === currentIndex ? '本页办理' : '后续待办'
+  }));
+
+  // 事件 → 业务 → 结果三段式只属于 A 本域办理流程：前序 / 本步 / 后续都取自本域步骤，
+  // 不引用跨域链路定位的节点或交接词，避免 A 的互动把用户带到 B 的跨工作区节点上。
+  const trigger = {
+    title: before ? `前序 · ${before.title}` : `${domain.name} · 起点`,
+    detail: before ? firstSentence(before.detail) : firstSentence(domain.description),
+    boundary: before ? (before.boundary || firstSentence(before.detail)) : firstSentence(domain.description)
+  };
+  const action = {
+    title: current ? current.title : `${domain.name} · 当前办理`,
+    detail: current ? firstSentence(current.detail) : firstSentence(domain.description),
+    boundary: current ? (current.boundary || current.detail) : firstSentence(domain.description)
+  };
+  const outcome = {
+    title: after ? `下一环节 · ${after.title}` : `${pathDef?.label || locator.chain.name} · 链末`,
+    detail: after ? firstSentence(after.detail) : firstSentence(domain.description),
+    boundary: after ? (after.boundary || firstSentence(after.detail)) : firstSentence(domain.description)
+  };
+
+  return {
+    route,
+    domain,
+    locator,
+    pageKind,
+    entryHref,
+    exactIndex,
+    fromTabs,
+    sourceLabel: fromTabs ? pathDef.label : locator.chain.name,
+    steps: stepsWithState,
+    currentIndex,
+    currentLabel: pageKind === 'tab' ? current?.title || domain.name : '专项办理页',
+    ownCount: current ? 1 : 0,
+    triplet: { trigger, action, outcome },
+    notes: [
+      { label: '分支与阻断', text: current?.boundary || firstSentence(domain.description) },
+      { label: '下一责任', text: after ? `${after.title} · ${after.handoff || firstSentence(after.detail)}` : locator.next ? `${locator.next.title} · ${locator.next.handoff}` : locator.chain.desc }
+    ]
+  };
+}
