@@ -1,0 +1,80 @@
+{
+  "adapterVersion": "record-batch-quality-adapter.local.1",
+  "scope": "新明订local prospective整份公司保留资格核验；不是467旧profile已有等式",
+  "identity": {
+    "unit": "UNIT515-2788bea0a9deb46d28243005",
+    "av": "AV458-f01b7b7be03732549143",
+    "code": "materialConversion.recordBatch",
+    "caller": "interactive_main",
+    "nativeResultInstancePointer": "/result"
+  },
+  "stage": "quantity_key_draft_check_only_source_binding_remaining",
+  "pins": {
+    "originalBusiness": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/supply467/contracts/business.AV458-f01b7b7be03732549143.schema.json",
+      "sha256": "f88fe908b08c2d257d4ef6e02dea6000f41b5d067396c7c24bff2e8681f21de2"
+    },
+    "originalConsumerPlan": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/supply467/contracts/quality.consumer.plan.schema.json",
+      "sha256": "40cb37ef78b16b95f01b4eca3e9bd9c687dcf9021fc1207ef25fa0f45f4913b0"
+    },
+    "rootLocalRule": {
+      "path": "docs/产品视觉交互设计/执行/任务队列/总负责人独立审查/Q4/批次质量用途编译定位/根本地prospective规则裁定与执行边界.md",
+      "sha256": "dae5426764abe354421495d851c0226bb171ef3d10aa7a3b69edcf0c0763bd63"
+    },
+    "sourceReader": {
+      "path": "docs/产品视觉交互设计/交互原型/src/domains/materialConversion/conversionBatchSource.js",
+      "sha256": "74f2e6fe09772302eaf570c661b91c6f615286c4c334d61b91bde4a99f4e6912"
+    },
+    "adapterCode": {
+      "path": "docs/产品视觉交互设计/交互原型/src/domains/materialConversion/recordBatchQualityAdapter.js",
+      "sha256": "26f8532accbcb43dedd96499a3f2f5d0c5e653363de0ea30876e2bc8f2a98ff8"
+    }
+  },
+  "readerBoundary": "本域opaque owner/issuer源读取，当前质量reader与普通capture尚未接合，不接受caller上传passed/actual",
+  "nativeBusinessFields": [
+    "policyRevisionId",
+    "reason",
+    "conversionOrder",
+    "subcontractOrder",
+    "sourceNamespace",
+    "sourceEventKey",
+    "supplierBatchReference",
+    "occurredAt",
+    "physicalEvidence",
+    "inputs",
+    "qualityIntent"
+  ],
+  "nativeConsumerFields": [
+    "sourceClientKey",
+    "sourceKind",
+    "purpose",
+    "actualNative",
+    "scopeNative",
+    "ordinaryNative",
+    "sourceLocatorEvidence",
+    "scopeAccountKeys",
+    "ordinaryRootIds",
+    "ordinaryCaptures",
+    "ordinaryComparisons",
+    "noRootEvidence"
+  ],
+  "effects": {
+    "inventory": false,
+    "qualityUse": false,
+    "writeAdmission": false
+  },
+  "remaining": [
+    "私有同帧账户/资格/政策/实际物理片段",
+    "正ordinary完整当前根/capture/comparison与无根完整查询证明",
+    "原quality.consumer.plan完整行和consumer实际接合",
+    "源/政策/readView/CAS变化重核与历史restricted独立实际事实门"
+  ],
+  "codec": {
+    "id": "q4-batch-local-sorted-json.1",
+    "representation": "UTF-8 sorted-key JSON; Decimal字符串与完整原key保原",
+    "businessDigest": "inspectRecordBatchQualityDraft.businessDigest",
+    "reader": "readBatchSourceDocument(opaqueOwner, exactRef, fixedRole)",
+    "nativeDigestLOrTClaim": false
+  }
+}

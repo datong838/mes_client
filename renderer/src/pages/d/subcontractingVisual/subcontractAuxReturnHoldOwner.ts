@@ -1,0 +1,34 @@
+// @ts-nocheck — 视觉稿移植（八十六节）
+import{createAuxNativeHoldPhysicalSource}from './subcontractAuxNativeHoldPhysicalSource';
+import{createAuxNativeReservationSource}from './subcontractAuxNativeReservationSource';
+import{createAuxReturnNativeLineageSource}from './subcontractAuxReturnNativeLineageSource';
+import{isActualAuxReservationOwner,AUX_RESERVATION_OWNER_SCENARIOS as SC}from './subcontractAuxReservationOwner';
+import{directLocalDigest as digest}from './subcontractDirectCreditLedger';
+const copy=x=>structuredClone(x),same=(a,b)=>digest(a)===digest(b),need=(x,m)=>{if(!x)throw Error('实返hold观察桥：'+m)};
+const bucket=r=>({tenantId:r.tenant_id,legalEntityId:r.legal_entity_id,locationId:r.location_id,lotId:r.lot_id,ownershipPartnerId:r.owner_partner_id,operationTypeId:r.operation_type_id,stockStatus:r.stock_status,uomId:r.uom_id});
+// Install exactly once before the new owner's first supply/return. Every mutation
+// is a separate evidence observation, never a continuation of the credit commit.
+export function createAuxReturnHoldOwner({owner,allocate,readEnvironment,readCurrentStamp,currentOwnerGuard,readPostedReturn,readOriginal,now=()=>new Date().toISOString()}){
+ need([owner,allocate,readEnvironment,readCurrentStamp,currentOwnerGuard,readPostedReturn,readOriginal,now].every(f=>typeof f==='function'),'固定私有端口');const o=owner();need(o.scenario===SC.localEmpty&&isActualAuxReservationOwner(o.reservationOwner)&&!o.returnHoldOwner&&o.ledger.supplies.size===0&&o.ledger.returns.size===0&&o.postedReturns.size===0,'仅真正新空owner');const opening=o.ledger.parents.get(o.sourceParentId);need(opening&&opening.tenant_id===o.tenantId,'真实opening位置');const policy=o.localReturnSource?.readPolicy();need(policy?.body?.pendingStockStatus==='hold'&&policy.body.ownerId===o.nativeSourceOwnerId,'真实本地hold政策');const key={...bucket(opening),stockStatus:'hold'};
+ const initialMutation=o.mutationInProgress,initialIds=new Set(o.ledger.identities);o.mutationInProgress=true;try{
+ let busy=false,cached=null,cachedContext=null;const handles=new WeakMap();
+ function env(){const e=copy(readEnvironment());need(e?.readAllowed===true&&e.ownerId===o.nativeSourceOwnerId&&e.tenantId===o.tenantId&&!o.pending&&!o.pendingReturnOperation&&!o.consumption?.pending(),'当前权限/原操作未核');return e}
+ function stamp(){return copy(readCurrentStamp())}
+ function pure(e,s){need(currentOwnerGuard(e,s,'authorized_reader')===true,'当前owner/四代次/权限已变')}
+ function parent(id){const rows=[...o.ledger.parents.values()].filter(r=>same(bucket(r),key));need(rows.length<=1,'hold自然桶不唯一');const r=rows[0]??null;need(!id||r?.id===id,'非实际hold父');return copy(r)}
+ need(parent(null)===null,'真实未来hold桶须尚无父，不补造opening');let physicalStamp=stamp();
+ const physical=createAuxNativeHoldPhysicalSource({ownerId:o.nativeSourceOwnerId,tenantId:o.tenantId,allocate,readEnvironment:env,readInitialParent:()=>null,readCurrentParent:id=>{physicalStamp=stamp();return parent(id)},readPostedReturn,currentOwnerGuard:e=>currentOwnerGuard(e,physicalStamp,'authorized_reader')===true,now});
+ const universe=id=>{const r=parent(typeof id==='string'?id:null);return{complete:o.reservationCoverage==='complete',tenantId:o.tenantId,balanceId:r?.id,uomId:r?.uom_id,epoch:o.frame,rows:r?o.reservations.filter(x=>x.balance_id===r.id).map(copy):[]}};
+ const native=createAuxNativeReservationSource({ownerId:o.nativeSourceOwnerId,tenantId:o.tenantId,allocate,readEnvironment:env,readPhysicalOrigins:id=>physical.readPhysicalOrigins(id),readSourceParent:()=>null,readReservationUniverse:universe,now});
+ function original(r,u){return physical.readOriginal(r,u)??native.readOriginal(r,u)??lineage?.readOriginal(r,u)??readOriginal(r,u)}
+ function context(){return{environment:env(),stamp:stamp()}}
+ function budget(id){const e=env(),s=stamp();need(cached&&same(cachedContext,{environment:e,stamp:s})&&parent(id),'先显式核当前hold预算');const result={...native.inspectBalance(cached.reference),reference:copy(cached.reference)};pure(e,s);return result}
+ let lineage=createAuxReturnNativeLineageSource({ownerId:o.nativeSourceOwnerId,tenantId:o.tenantId,allocate,readEnvironment:env,readCurrentStamp:stamp,currentOwnerGuard:(e,s)=>currentOwnerGuard(e,s,'authorized_reader')===true,readPostedReturn,readCurrentParent:parent,readHoldPhysicalOrigins:id=>physical.readPhysicalOrigins(id),readNativeBudget:budget,readNativeObservation:r=>native.inspect(r),readReservationUniverse:universe,readOriginal:original});
+ function capture(){physicalStamp=stamp();return{physical:physical.snapshot(),native:native.snapshot(),lineage:lineage.snapshot(),cached:copy(cached),cachedContext:copy(cachedContext)}}
+ function restoreSaved(s){physical.restore(s.physical);native.restore(s.native);lineage.restore(s.lineage);cached=copy(s.cached);cachedContext=copy(s.cachedContext)}
+ function mutate(run){need(!busy,'不可重入');const was=o.mutationInProgress;o.mutationInProgress=true;busy=true;let saved,ids;try{const e=env(),s=stamp();ids=new Set(o.ledger.identities);saved=capture();const result=run();pure(e,s);return result}catch(error){if(saved)restoreSaved(saved);if(ids)o.ledger.identities=ids;return{state:'incomplete',errors:[error.message],nativeAdmission:false}}finally{busy=false;o.mutationInProgress=was}}
+ function refresh(){const r=parent(null);need(r,'尚无真实hold父');cached=native.observeBalance(r.id,r.uom_id);cachedContext=context();const result=budget(r.id);need(result.state==='complete_local_reservation_set'&&result.universeCoverage==='complete','hold Native全集欠缺');return result}
+ function read(run,fallback){if(busy)return fallback;try{const e=env(),s=stamp();physicalStamp=s;const result=run();pure(e,s);return result}catch{return fallback}}
+ return Object.freeze({recordPostedReturn:actualReturnId=>mutate(()=>{need(o.ledger.returns.has(actualReturnId)&&o.postedReturns.has(actualReturnId),'只观察已提交return');const r=physical.recordPostedReturn({actualReturnId});need(r.state==='recorded','实际credit观察未形成');return r}),refreshNativeForReader:()=>mutate(refresh),prepareLineage:request=>mutate(()=>{need(cached,'先显式刷新Native');const result=lineage.prepare(copy(request));need(result.state==='issued_traceable_lineage',result.errors?.join('；')??'追溯不足');return result}),readNativeBudget:id=>read(()=>budget(id),{state:'incomplete',reference:null,heldNative:null,qualifiedHeldNative:null}),inspectLineage:r=>read(()=>lineage.inspect(copy(r)),{state:'incomplete',document:null}),readOriginal:(r,u)=>read(()=>original(r,u),null),registry:()=>read(()=>[...physical.registry(),...native.registry(),...lineage.registry()].map(copy),[]),snapshot:()=>{need(!busy,'观察中不可取checkpoint');const token=Object.freeze({});handles.set(token,capture());return token},restore:token=>{need(!busy&&handles.has(token),'非本桥opaque checkpoint');restoreSaved(handles.get(token))}});
+ }catch(error){o.ledger.identities=initialIds;throw error}finally{o.mutationInProgress=initialMutation}
+}

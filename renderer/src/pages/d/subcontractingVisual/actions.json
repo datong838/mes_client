@@ -1,0 +1,114 @@
+[
+  {
+    "unit": "UNIT515-448dcce82cf39bf6cf40c799",
+    "av": "AV458-eb3096133eeba72d1c09",
+    "code": "subcontract.order.createDraft",
+    "caller": "interactive_main",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "unit": "UNIT515-78b4de82b6df7af000c8600d",
+    "av": "AV458-9f4b9a0af5ae1eac7749",
+    "code": "subcontract.order.reviseDraft",
+    "caller": "interactive_main",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "unit": "UNIT515-a4415fc4050abfad79b97210",
+    "av": "AV458-32de5f40e1653f0e674d",
+    "code": "subcontract.releaseOrder",
+    "caller": "interactive_main",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "unit": "UNIT515-f86a5f2379462b0d5bb5462b",
+    "av": "AV458-703e12eb0ac49a74b92c",
+    "code": "subcontract.dispatch",
+    "caller": "interactive_main",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "unit": "UNIT515-ed7e82a3f166f0f9b1792056",
+    "av": "AV458-ea658ca3a0872ffb91c4",
+    "code": "subcontract.registerDirectHandover",
+    "caller": "interactive_main",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "unit": "UNIT515-10d2b2867ee34e8deec1c546",
+    "av": "AV458-bd5b17dff730a7581c3b",
+    "code": "subcontract.receivePartial",
+    "caller": "interactive_main",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "unit": "UNIT515-a8cfb0599f7cbda0c4bfdfaa",
+    "av": "AV460-c086dcb765709f4647a5",
+    "code": "agreement.materializeDraft",
+    "caller": "interactive_subtask",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "unit": "UNIT515-635ebebce50460731926ce2c",
+    "av": "AV460-c7960ab1869d4e7d6e8f",
+    "code": "agreement.publish",
+    "caller": "interactive_subtask",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "unit": "UNIT515-ce33ce5bc16e27d1d8ca8a62",
+    "av": "AV460-5e7d569ebb8a161a2d93",
+    "code": "auxMaterial.postReturn",
+    "caller": "interactive_subtask",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "unit": "UNIT515-d59f8eb4af5d0760056b6582",
+    "av": "AV460-ca0a2a85dba412eb9afb",
+    "code": "auxMaterial.postSupply",
+    "caller": "interactive_subtask",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "unit": "UNIT515-3827ed53fdb122a0994d6906",
+    "av": "AV460-7da4862117eac09d5c98",
+    "code": "supplier.agreement.createDraft",
+    "caller": "interactive_subtask",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "unit": "UNIT515-5a30e92b8e930a86d6680ba1",
+    "av": "AV460-ff8748a2c433d7947c4b",
+    "code": "supplier.agreement.reviseDraft",
+    "caller": "interactive_subtask",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "unit": "UNIT467-59a6d49954c317cb6c5e89b5",
+    "av": "AV467-4febea59e761aae295f9",
+    "code": "auxMaterial.confirmConsumption",
+    "caller": "interactive_subtask",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "unit": "UNIT467-8391f168ec59f1a6b2b69ef4",
+    "av": "AV467-7f0e667bc8997996921d",
+    "code": "auxMaterial.resolveReturnQuality",
+    "caller": "interactive_subtask",
+    "nativeResultInstancePointer": "/result"
+  },
+  {
+    "unit": "UNIT477-aaa98b477b0ada479583c71b",
+    "av": "AV477-aaa98b477b0ada479583",
+    "code": "subcontract.changeFutureCommercial",
+    "caller": "interactive_main",
+    "nativeResultInstancePointer": "/result/businessResult"
+  },
+  {
+    "unit": "UNIT477-af30ff382a68b54e2d8dc107",
+    "av": "AV477-af30ff382a68b54e2d8d",
+    "code": "subcontract.confirmReceiptPricing",
+    "caller": "interactive_main",
+    "nativeResultInstancePointer": "/result/businessResult"
+  }
+]

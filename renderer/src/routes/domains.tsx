@@ -33,6 +33,10 @@ import ProductionSourcesWorkspace from '../pages/d/productionSourcesVisual/Produ
 import ProductionPlanIntakeWorkspace from '../pages/d/productionSourcesVisual/ProductionPlanIntakeWorkspace.js';
 import DispatchCommitmentsWorkspace from '../pages/d/dispatchCommitmentsVisual/DispatchCommitmentsWorkspace.js';
 import ProductionRemainderWorkspace from '../pages/d/productionRemainderVisual/ProductionRemainderWorkspace.js';
+import ProcurementWorkspace from '../pages/d/procurementVisual/ProcurementWorkspace.js';
+import PurchaseOrderWorkspace from '../pages/d/purchaseOrderVisual/PurchaseOrderWorkspace.js';
+import SubcontractingWorkspace from '../pages/d/subcontractingVisual/SubcontractingWorkspace.js';
+import MaterialConversionWorkspace from '../pages/d/materialConversionVisual/MaterialConversionWorkspace.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
@@ -433,6 +437,27 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/page/production-remainder',
     title: '余量重排、关闭与重开',
     render: () => <ProductionRemainderWorkspace />,
+  },
+  // ── 八十六节：采购与供应域四页签（视觉稿 procurement / purchase-order / subcontracting / material-conversion）──
+  {
+    path: '/page/procurement',
+    title: '需求与报价核准',
+    render: () => <ProcurementWorkspace />,
+  },
+  {
+    path: '/page/purchase-order',
+    title: '采购单编制与签发',
+    render: () => <PurchaseOrderWorkspace />,
+  },
+  {
+    path: '/page/subcontracting',
+    title: '委外协议与交接',
+    render: () => <SubcontractingWorkspace />,
+  },
+  {
+    path: '/page/material-conversion',
+    title: '废铝换棒与转换',
+    render: () => <MaterialConversionWorkspace />,
   },
   // ── 八十四节：产品与工程域子工作区（视觉稿 engineering-bundle / engineering-parameters / engineering-change）──
   {

@@ -1,0 +1,4 @@
+.subcontract-aux-supply.subcontract-custody > header { display: block; }
+.subcontract-aux-supply > header h2 { margin: 6px 0 10px; }
+.subcontract-aux-supply > header p { margin: 0; }
+.subcontract-aux-supply .subcontract-custody-controls > .button { min-height: 44px; }
