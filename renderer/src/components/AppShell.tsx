@@ -46,8 +46,8 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   // ── 我的 ──
   { path: '/', short: '首页', label: '我的工作', group: '我的' },
-  { path: '/page/collaboration', short: '消息', label: '任务消息', group: '我的' },
-  { path: '/more/shift-handoff', short: '协同', label: '跨岗协同', group: '我的' },
+  { path: '/page/messages', short: '消息', label: '任务消息', group: '我的' },
+  { path: '/page/collaboration', short: '协同', label: '跨岗协同', group: '我的' },
 
   // ── 业务办理 ──
   { path: '/page/demand-conversion', short: '需求', label: '客户与需求', group: '业务办理' },

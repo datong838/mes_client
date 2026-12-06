@@ -22,6 +22,8 @@ import { SchedulingConflictPage } from '../pages/d/schedulingConflict/scheduling
 import { TransportHandoffPage } from '../pages/d/transportHandoff/transportHandoff.js';
 import { BillTrackingPage } from '../pages/d/billTracking/billTracking.js';
 import { YieldExceptionPage } from '../pages/d/yieldException/yieldException.js';
+import MessageWorkspace from '../pages/d/messageCenter/messageCenter.js';
+import CollaborationWorkspace from '../pages/d/collaborationHome/collaborationHome.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
@@ -376,6 +378,16 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/production/yield-exception',
     title: '异常成品率',
     render: () => <YieldExceptionPage httpClient={yieldExceptionHttp} />,
+  },
+  {
+    path: '/page/messages',
+    title: '任务消息',
+    render: () => <MessageWorkspace />,
+  },
+  {
+    path: '/page/collaboration',
+    title: '跨岗协同',
+    render: () => <CollaborationWorkspace />,
   },
   {
     path: '/quality/inspection-pending',
