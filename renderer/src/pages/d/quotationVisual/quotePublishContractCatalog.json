@@ -1,0 +1,2732 @@
+{
+  "scope": "Quote publish native/pure/strict payload reading only; no approval or source qualification",
+  "readingCatalog": {
+    "path": "docs/产品视觉交互设计/执行/任务队列/Q2/P07.02/报价同稿审价发布接续/quotePublishReadingCatalog.json",
+    "sha256": "3a1bde7812f06daddc18737d116d2b3480c0337822e5e53d23c0dc22e6e526e7"
+  },
+  "identity": {
+    "unitKey": "UNIT515-86a6c8b303d5c525272e6290",
+    "actionVariantKey": "AV458-0c7e4e1a42882cb0c71a",
+    "commandCode": "quote.publish",
+    "pageId": "SAL-02",
+    "originalMode": "interactive_main",
+    "futureMode": "interactive_main",
+    "newSubmissionAllowed": true,
+    "designCandidateSelected": true,
+    "inheritFrom": {
+      "source": "base515",
+      "pointer": "/entries/7"
+    },
+    "runtimePermissionIssued": false
+  },
+  "selectionChain": [
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview516/主代理集中合并/213准确采用及全613身份候选516.json",
+      "pointer": "/entries/7",
+      "sha256": "85db1bcf7e3a1d33207c9c41d11dcfa29b3abba400b15846c0a8dca7fa4dd0ee"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview515/主代理财务准确选择/213原单元准确设计采用与剩余213目录515.json",
+      "pointer": "/entries/7",
+      "sha256": "169d44c889664307eca6c2c73167208194efaa5420017f9952d8e06d9c2078ca"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview515/主代理财务准确选择/213原单元准确设计采用与剩余213目录515.json",
+      "pointer": "/overrides/61",
+      "sha256": "169d44c889664307eca6c2c73167208194efaa5420017f9952d8e06d9c2078ca"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/domainReview515/P1-需求订单工程75/75准确入口业务来源写者岗位精简目录515.json",
+      "sha256": "87e368d6cab32c77d884933d1bbdc28bd0e073a3ccc856896c2dd54ee7d004d0",
+      "pointer": "/entries/7"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/eventAdopt502/618入口仅48事件角色修正设计选择502.json",
+      "sha256": "9f550d162fbe10c196d944da2089c4aab89c780386ea554939d3026e9a7786b1",
+      "pointer": "/entries/7"
+    },
+    {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/finalReview517/主代理集中采用/56工作区613原单元22输出39知识库现行联合选择517.json",
+      "pointer": "/pages/1/actualActions/2",
+      "sha256": "43eb7f622d64f1ddebfeaf2c93a9b14a006fa17348ce82c88eda1f6ae598282c"
+    }
+  ],
+  "roles": {
+    "nativeRequest": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+      "pointer": "/$defs/8e338d4a82047ca645fd4eb3/$defs/neb76432728442b6f22d2ecf5",
+      "sha256": "aa431decc89abee23b765bf43c376747dc5678e321169757c3a8aec96532179c",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "u22-chain436-native.design.1.native464"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date",
+            "description": "主体经营日历业务日；不会决定created_at分区"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "原因；审批和审计用途"
+          },
+          "approvalRef": {
+            "type": "string",
+            "format": "uuid",
+            "description": "服务端核验的批准身份"
+          },
+          "dependencySnapshotId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "跨对象读取快照身份"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "quoteDraft": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expectedVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 19,
+                    "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                    "description": "；新协议精确BIGINT字符串"
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion"
+                ]
+              },
+              "legalEntityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "customerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "actualAuthorEmployeeId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "currencyCode": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "quotedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+              },
+              "validFrom": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+              },
+              "validUntil": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+              },
+              "publishPolicyRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "previousQuoteRevision": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expectedVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 19,
+                    "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                    "description": "；新协议精确BIGINT字符串"
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion"
+                ]
+              },
+              "sourceSnapshotDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 500,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "clientLineKey": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "itemId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "specRevisionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "priceMode": {
+                      "type": "string",
+                      "enum": [
+                        "market_formula",
+                        "fixed_unit",
+                        "manual_total"
+                      ]
+                    },
+                    "priceBasis": {
+                      "type": "string",
+                      "enum": [
+                        "per_uom",
+                        "per_piece",
+                        "per_weight",
+                        "per_length",
+                        "fixed_total"
+                      ]
+                    },
+                    "priceUomId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "unitPrice": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,8})?$",
+                      "description": "真实报价单位价numeric(20,8)，不静默截原第五位"
+                    },
+                    "totalAmount": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,15})(?:\\.[0-9]{1,4})?$"
+                    },
+                    "quantityScopeKind": {
+                      "type": "string",
+                      "enum": [
+                        "unbounded",
+                        "bounded",
+                        "service"
+                      ]
+                    },
+                    "quantityLimit": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "value": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                          "not": {
+                            "pattern": "^0(?:\\.0+)?$"
+                          },
+                          "description": "限定实际数量numeric(20,6)，必须大于0；不得伪造1件"
+                        },
+                        "uomId": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "uomId"
+                      ]
+                    },
+                    "serviceScopePolicyId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "taxBasis": {
+                      "type": "string",
+                      "enum": [
+                        "inclusive",
+                        "exclusive"
+                      ]
+                    },
+                    "taxRate": {
+                      "type": "string",
+                      "pattern": "^(?:0(?:\\.[0-9]{1,6})?|1(?:\\.0{1,6})?)$"
+                    },
+                    "pricePolicyRevisionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "amountPolicyRevisionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "roundingPolicyRevisionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "conditions": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "conditionPolicyRevisionId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "materialGrade": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "any",
+                                "specified",
+                                "not_applicable"
+                              ]
+                            },
+                            "value": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ],
+                          "oneOf": [
+                            {
+                              "properties": {
+                                "state": {
+                                  "const": "specified"
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ]
+                            },
+                            {
+                              "properties": {
+                                "state": {
+                                  "enum": [
+                                    "any",
+                                    "not_applicable"
+                                  ]
+                                }
+                              },
+                              "not": {
+                                "anyOf": [
+                                  {
+                                    "required": [
+                                      "value"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        "color": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "any",
+                                "specified",
+                                "not_applicable"
+                              ]
+                            },
+                            "value": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ],
+                          "oneOf": [
+                            {
+                              "properties": {
+                                "state": {
+                                  "const": "specified"
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ]
+                            },
+                            {
+                              "properties": {
+                                "state": {
+                                  "enum": [
+                                    "any",
+                                    "not_applicable"
+                                  ]
+                                }
+                              },
+                              "not": {
+                                "anyOf": [
+                                  {
+                                    "required": [
+                                      "value"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        "surfaceThickness": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "any",
+                                "specified",
+                                "not_applicable"
+                              ]
+                            },
+                            "value": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                            },
+                            "uomId": {
+                              "type": "string",
+                              "format": "uuid"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ],
+                          "oneOf": [
+                            {
+                              "properties": {
+                                "state": {
+                                  "const": "specified"
+                                }
+                              },
+                              "required": [
+                                "value",
+                                "uomId"
+                              ]
+                            },
+                            {
+                              "properties": {
+                                "state": {
+                                  "enum": [
+                                    "any",
+                                    "not_applicable"
+                                  ]
+                                }
+                              },
+                              "not": {
+                                "anyOf": [
+                                  {
+                                    "required": [
+                                      "value"
+                                    ]
+                                  },
+                                  {
+                                    "required": [
+                                      "uomId"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        "lengthMm": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "any",
+                                "specified",
+                                "not_applicable"
+                              ]
+                            },
+                            "value": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ],
+                          "oneOf": [
+                            {
+                              "properties": {
+                                "state": {
+                                  "const": "specified"
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ]
+                            },
+                            {
+                              "properties": {
+                                "state": {
+                                  "enum": [
+                                    "any",
+                                    "not_applicable"
+                                  ]
+                                }
+                              },
+                              "not": {
+                                "anyOf": [
+                                  {
+                                    "required": [
+                                      "value"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        "packaging": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "any",
+                                "specified",
+                                "not_applicable"
+                              ]
+                            },
+                            "value": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ],
+                          "oneOf": [
+                            {
+                              "properties": {
+                                "state": {
+                                  "const": "specified"
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ]
+                            },
+                            {
+                              "properties": {
+                                "state": {
+                                  "enum": [
+                                    "any",
+                                    "not_applicable"
+                                  ]
+                                }
+                              },
+                              "not": {
+                                "anyOf": [
+                                  {
+                                    "required": [
+                                      "value"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        "unitWeight": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "any",
+                                "specified",
+                                "not_applicable"
+                              ]
+                            },
+                            "value": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                            },
+                            "uomId": {
+                              "type": "string",
+                              "format": "uuid"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ],
+                          "oneOf": [
+                            {
+                              "properties": {
+                                "state": {
+                                  "const": "specified"
+                                }
+                              },
+                              "required": [
+                                "value",
+                                "uomId"
+                              ]
+                            },
+                            {
+                              "properties": {
+                                "state": {
+                                  "enum": [
+                                    "any",
+                                    "not_applicable"
+                                  ]
+                                }
+                              },
+                              "not": {
+                                "anyOf": [
+                                  {
+                                    "required": [
+                                      "value"
+                                    ]
+                                  },
+                                  {
+                                    "required": [
+                                      "uomId"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        "scrapFraction": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "any",
+                                "specified",
+                                "not_applicable"
+                              ]
+                            },
+                            "value": {
+                              "type": "string",
+                              "pattern": "^(?:0(?:\\.[0-9]{1,6})?|1(?:\\.0{1,6})?)$"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ],
+                          "oneOf": [
+                            {
+                              "properties": {
+                                "state": {
+                                  "const": "specified"
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ]
+                            },
+                            {
+                              "properties": {
+                                "state": {
+                                  "enum": [
+                                    "any",
+                                    "not_applicable"
+                                  ]
+                                }
+                              },
+                              "not": {
+                                "anyOf": [
+                                  {
+                                    "required": [
+                                      "value"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "conditionPolicyRevisionId",
+                        "materialGrade",
+                        "color",
+                        "surfaceThickness",
+                        "lengthMm",
+                        "packaging",
+                        "unitWeight",
+                        "scrapFraction"
+                      ]
+                    },
+                    "priceWindow": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "frozen",
+                            "deferred",
+                            "not_applicable"
+                          ]
+                        },
+                        "policyRevisionId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "startAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        "endAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        "startOffset": {
+                          "type": "integer"
+                        },
+                        "endOffset": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ],
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "state": {
+                              "const": "frozen"
+                            }
+                          },
+                          "required": [
+                            "policyRevisionId",
+                            "startAt",
+                            "endAt",
+                            "startOffset",
+                            "endOffset"
+                          ]
+                        },
+                        {
+                          "properties": {
+                            "state": {
+                              "const": "deferred"
+                            }
+                          },
+                          "required": [
+                            "policyRevisionId",
+                            "startOffset",
+                            "endOffset"
+                          ],
+                          "not": {
+                            "anyOf": [
+                              {
+                                "required": [
+                                  "startAt"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "endAt"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "properties": {
+                            "state": {
+                              "const": "not_applicable"
+                            }
+                          },
+                          "not": {
+                            "anyOf": [
+                              {
+                                "required": [
+                                  "policyRevisionId"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "startAt"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "endAt"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "startOffset"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "endOffset"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "components": {
+                      "type": "array",
+                      "maxItems": 500,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "componentKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "material",
+                              "press",
+                              "color",
+                              "machining",
+                              "packaging",
+                              "transport",
+                              "discount",
+                              "other"
+                            ]
+                          },
+                          "basis": {
+                            "type": "string",
+                            "enum": [
+                              "per_price_uom",
+                              "total"
+                            ]
+                          },
+                          "amount": {
+                            "type": "string",
+                            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,8})?$",
+                            "description": "真实报价单位价numeric(20,8)，不静默截原第五位"
+                          },
+                          "uomId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "policyRevisionId": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "componentKey",
+                          "kind",
+                          "basis",
+                          "amount",
+                          "policyRevisionId"
+                        ],
+                        "oneOf": [
+                          {
+                            "properties": {
+                              "basis": {
+                                "const": "per_price_uom"
+                              }
+                            },
+                            "required": [
+                              "uomId"
+                            ]
+                          },
+                          {
+                            "properties": {
+                              "basis": {
+                                "const": "total"
+                              }
+                            },
+                            "not": {
+                              "required": [
+                                "uomId"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "processSteps": {
+                      "type": "array",
+                      "maxItems": 500,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "stepNo": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "operationTypeId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "routeStepId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "componentKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "stepNo",
+                          "operationTypeId"
+                        ]
+                      }
+                    },
+                    "marketObservations": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 500,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "observation": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "expectedVersion": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 19,
+                                "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                                "description": "；新协议精确BIGINT字符串"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "expectedVersion"
+                            ]
+                          },
+                          "selectedValueKind": {
+                            "type": "string",
+                            "enum": [
+                              "low",
+                              "average",
+                              "high"
+                            ]
+                          },
+                          "conversionPolicyRevisionId": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "observation",
+                          "selectedValueKind",
+                          "conversionPolicyRevisionId"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "clientLineKey",
+                    "itemId",
+                    "priceMode",
+                    "priceBasis",
+                    "quantityScopeKind",
+                    "taxBasis",
+                    "taxRate",
+                    "roundingPolicyRevisionId",
+                    "conditions",
+                    "priceWindow",
+                    "components"
+                  ],
+                  "allOf": [
+                    {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "quantityScopeKind": {
+                              "const": "unbounded"
+                            }
+                          },
+                          "not": {
+                            "anyOf": [
+                              {
+                                "required": [
+                                  "quantityLimit"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "serviceScopePolicyId"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "properties": {
+                            "quantityScopeKind": {
+                              "const": "bounded"
+                            }
+                          },
+                          "required": [
+                            "quantityLimit"
+                          ],
+                          "not": {
+                            "required": [
+                              "serviceScopePolicyId"
+                            ]
+                          }
+                        },
+                        {
+                          "properties": {
+                            "quantityScopeKind": {
+                              "const": "service"
+                            }
+                          },
+                          "required": [
+                            "serviceScopePolicyId"
+                          ],
+                          "not": {
+                            "required": [
+                              "quantityLimit"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "quantityScopeKind": {
+                            "const": "service"
+                          }
+                        },
+                        "required": [
+                          "quantityScopeKind"
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "priceMode": {
+                            "const": "manual_total"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "priceMode": {
+                          "const": "market_formula"
+                        },
+                        "priceBasis": {
+                          "enum": [
+                            "per_uom",
+                            "per_piece",
+                            "per_weight",
+                            "per_length"
+                          ]
+                        },
+                        "priceWindow": {
+                          "properties": {
+                            "state": {
+                              "enum": [
+                                "frozen",
+                                "deferred"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "priceUomId",
+                        "pricePolicyRevisionId",
+                        "marketObservations"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "unitPrice"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "totalAmount"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "amountPolicyRevisionId"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "properties": {
+                        "priceMode": {
+                          "const": "fixed_unit"
+                        },
+                        "priceBasis": {
+                          "enum": [
+                            "per_uom",
+                            "per_piece",
+                            "per_weight",
+                            "per_length"
+                          ]
+                        },
+                        "priceWindow": {
+                          "properties": {
+                            "state": {
+                              "const": "not_applicable"
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "priceUomId",
+                        "pricePolicyRevisionId",
+                        "unitPrice"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "totalAmount"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "amountPolicyRevisionId"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "marketObservations"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "properties": {
+                        "priceMode": {
+                          "const": "manual_total"
+                        },
+                        "priceBasis": {
+                          "const": "fixed_total"
+                        },
+                        "quantityScopeKind": {
+                          "enum": [
+                            "bounded",
+                            "service"
+                          ]
+                        },
+                        "priceWindow": {
+                          "properties": {
+                            "state": {
+                              "const": "not_applicable"
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "totalAmount",
+                        "amountPolicyRevisionId"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "unitPrice"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "priceUomId"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "pricePolicyRevisionId"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "marketObservations"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "quoteDraft",
+              "legalEntityId",
+              "customerId",
+              "actualAuthorEmployeeId",
+              "currencyCode",
+              "quotedAt",
+              "validFrom",
+              "validUntil",
+              "publishPolicyRevisionId",
+              "sourceSnapshotDigest",
+              "lines"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "idempotencyKey",
+          "businessDate",
+          "reason",
+          "payload",
+          "approvalRef"
+        ],
+        "title": "发布报价请求"
+      },
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+          "pointer": "/$defs/56f27414b55ddae2a7b803b5/properties/nativeInput",
+          "ref": "urn:mrpmes:native489:fork:8e338d4a82047ca645fd4eb3#/$defs/n29f33303aadb4b8735366598",
+          "targetPath": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+          "targetPointer": "/$defs/8e338d4a82047ca645fd4eb3/$defs/n29f33303aadb4b8735366598"
+        },
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+          "pointer": "/$defs/8e338d4a82047ca645fd4eb3/$defs/n29f33303aadb4b8735366598/properties/nativeRequest",
+          "ref": "urn:mrpmes:native489:fork:8e338d4a82047ca645fd4eb3#/$defs/neb76432728442b6f22d2ecf5",
+          "targetPath": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/native489/contracts/future139.entry.bundle.schema.json",
+          "targetPointer": "/$defs/8e338d4a82047ca645fd4eb3/$defs/neb76432728442b6f22d2ecf5"
+        }
+      ]
+    },
+    "nativeResponse": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+      "pointer": "/$defs/output-5d1eca6be5a506acfce2a405/$defs/n1713b4cdeac632edddf58374",
+      "sha256": "4003579f9173a7be95d18bbadc2f1975ffd67e03d8084a21858189410ec433d7",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "completed"
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "receiptId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "全时间稳定命令回执ID"
+              },
+              "commandCode": {
+                "const": "quote.publish"
+              },
+              "idempotencyKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "description": "原始命令键"
+              },
+              "resultKind": {
+                "const": "published"
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+                "description": "服务端完成时间"
+              },
+              "replayed": {
+                "type": "boolean"
+              },
+              "affectedObjects": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 500,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "objectType": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "description": "注册对象类型"
+                    },
+                    "objectId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "对象ID"
+                    },
+                    "version": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 19,
+                      "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                      "description": "提交后的版本；新协议精确BIGINT字符串"
+                    }
+                  },
+                  "required": [
+                    "objectType",
+                    "objectId",
+                    "version"
+                  ]
+                },
+                "description": "只返回有权读取的对象摘要"
+              }
+            },
+            "required": [
+              "receiptId",
+              "commandCode",
+              "idempotencyKey",
+              "resultKind",
+              "completedAt",
+              "replayed",
+              "affectedObjects"
+            ]
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "quoteId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "quoteRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "lineMappings": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 500,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "clientLineKey": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "stableLineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "quoteLineId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "capacityId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "capacityVersion": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 19,
+                      "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                      "description": "；新协议精确BIGINT字符串"
+                    }
+                  },
+                  "required": [
+                    "clientLineKey",
+                    "stableLineId",
+                    "quoteLineId",
+                    "capacityId",
+                    "capacityVersion"
+                  ]
+                }
+              },
+              "scopeId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "scopeVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 19,
+                "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                "description": "；新协议精确BIGINT字符串"
+              },
+              "lifecycleEventId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "quoteId",
+              "quoteRevisionId",
+              "lineMappings",
+              "scopeId",
+              "scopeVersion",
+              "lifecycleEventId"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "receipt",
+          "result"
+        ],
+        "title": "发布报价响应"
+      },
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+          "pointer": "/$defs/domain-response-AV458-0c7e4e1a42882cb0c71a/properties/nativeResult/properties/nativeResponse",
+          "ref": "urn:mrpmes:boundary509:output-5d1eca6be5a506acfce2a405#/$defs/n1713b4cdeac632edddf58374",
+          "targetPath": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+          "targetPointer": "/$defs/output-5d1eca6be5a506acfce2a405/$defs/n1713b4cdeac632edddf58374"
+        }
+      ]
+    },
+    "nativeBusinessResult": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+      "pointer": "/$defs/output-5d1eca6be5a506acfce2a405/$defs/n1713b4cdeac632edddf58374/properties/result",
+      "sha256": "4003579f9173a7be95d18bbadc2f1975ffd67e03d8084a21858189410ec433d7",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quoteRevisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lineMappings": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "clientLineKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "stableLineId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "quoteLineId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "capacityId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "capacityVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                  "description": "；新协议精确BIGINT字符串"
+                }
+              },
+              "required": [
+                "clientLineKey",
+                "stableLineId",
+                "quoteLineId",
+                "capacityId",
+                "capacityVersion"
+              ]
+            }
+          },
+          "scopeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scopeVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 19,
+            "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+            "description": "；新协议精确BIGINT字符串"
+          },
+          "lifecycleEventId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "quoteId",
+          "quoteRevisionId",
+          "lineMappings",
+          "scopeId",
+          "scopeVersion",
+          "lifecycleEventId"
+        ]
+      },
+      "referenceTrace": []
+    },
+    "pureBusiness": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/chain436/contracts/business.quote.publish.schema.json",
+      "pointer": "",
+      "sha256": "9318ef7f51738a16dcdf888c149d0b93c0c7c5d0f82906c07c2aafcef601efa4",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "chain436-business.1"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entryCode": {
+            "const": "quote.publish"
+          },
+          "wireVersion": {
+            "const": "u22-sales-engineering-plan.design.1"
+          },
+          "business": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "businessDate": {
+                "type": "string",
+                "format": "date",
+                "description": "主体经营日历业务日；不会决定created_at分区"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "description": "原因；审批和审计用途"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "quoteDraft": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expectedVersion": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 19,
+                        "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                        "description": "；新协议精确BIGINT字符串"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "expectedVersion"
+                    ]
+                  },
+                  "legalEntityId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "customerId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "actualAuthorEmployeeId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "currencyCode": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "quotedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                  },
+                  "validFrom": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                  },
+                  "validUntil": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                  },
+                  "publishPolicyRevisionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "previousQuoteRevision": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expectedVersion": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 19,
+                        "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                        "description": "；新协议精确BIGINT字符串"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "expectedVersion"
+                    ]
+                  },
+                  "sourceSnapshotDigest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "lines": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "clientLineKey": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "itemId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "specRevisionId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "priceMode": {
+                          "type": "string",
+                          "enum": [
+                            "market_formula",
+                            "fixed_unit",
+                            "manual_total"
+                          ]
+                        },
+                        "priceBasis": {
+                          "type": "string",
+                          "enum": [
+                            "per_uom",
+                            "per_piece",
+                            "per_weight",
+                            "per_length",
+                            "fixed_total"
+                          ]
+                        },
+                        "priceUomId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "unitPrice": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,8})?$",
+                          "description": "真实报价单位价numeric(20,8)，不静默截原第五位"
+                        },
+                        "totalAmount": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9][0-9]{0,15})(?:\\.[0-9]{1,4})?$"
+                        },
+                        "quantityScopeKind": {
+                          "type": "string",
+                          "enum": [
+                            "unbounded",
+                            "bounded",
+                            "service"
+                          ]
+                        },
+                        "quantityLimit": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "value": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                              "not": {
+                                "pattern": "^0(?:\\.0+)?$"
+                              },
+                              "description": "限定实际数量numeric(20,6)，必须大于0；不得伪造1件"
+                            },
+                            "uomId": {
+                              "type": "string",
+                              "format": "uuid"
+                            }
+                          },
+                          "required": [
+                            "value",
+                            "uomId"
+                          ]
+                        },
+                        "serviceScopePolicyId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "taxBasis": {
+                          "type": "string",
+                          "enum": [
+                            "inclusive",
+                            "exclusive"
+                          ]
+                        },
+                        "taxRate": {
+                          "type": "string",
+                          "pattern": "^(?:0(?:\\.[0-9]{1,6})?|1(?:\\.0{1,6})?)$"
+                        },
+                        "pricePolicyRevisionId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "amountPolicyRevisionId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "roundingPolicyRevisionId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "conditions": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "conditionPolicyRevisionId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "materialGrade": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "state": {
+                                  "type": "string",
+                                  "enum": [
+                                    "any",
+                                    "specified",
+                                    "not_applicable"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                }
+                              },
+                              "required": [
+                                "state"
+                              ],
+                              "oneOf": [
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "const": "specified"
+                                    }
+                                  },
+                                  "required": [
+                                    "value"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "enum": [
+                                        "any",
+                                        "not_applicable"
+                                      ]
+                                    }
+                                  },
+                                  "not": {
+                                    "anyOf": [
+                                      {
+                                        "required": [
+                                          "value"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "color": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "state": {
+                                  "type": "string",
+                                  "enum": [
+                                    "any",
+                                    "specified",
+                                    "not_applicable"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                }
+                              },
+                              "required": [
+                                "state"
+                              ],
+                              "oneOf": [
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "const": "specified"
+                                    }
+                                  },
+                                  "required": [
+                                    "value"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "enum": [
+                                        "any",
+                                        "not_applicable"
+                                      ]
+                                    }
+                                  },
+                                  "not": {
+                                    "anyOf": [
+                                      {
+                                        "required": [
+                                          "value"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "surfaceThickness": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "state": {
+                                  "type": "string",
+                                  "enum": [
+                                    "any",
+                                    "specified",
+                                    "not_applicable"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                                },
+                                "uomId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                }
+                              },
+                              "required": [
+                                "state"
+                              ],
+                              "oneOf": [
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "const": "specified"
+                                    }
+                                  },
+                                  "required": [
+                                    "value",
+                                    "uomId"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "enum": [
+                                        "any",
+                                        "not_applicable"
+                                      ]
+                                    }
+                                  },
+                                  "not": {
+                                    "anyOf": [
+                                      {
+                                        "required": [
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "required": [
+                                          "uomId"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "lengthMm": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "state": {
+                                  "type": "string",
+                                  "enum": [
+                                    "any",
+                                    "specified",
+                                    "not_applicable"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                                }
+                              },
+                              "required": [
+                                "state"
+                              ],
+                              "oneOf": [
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "const": "specified"
+                                    }
+                                  },
+                                  "required": [
+                                    "value"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "enum": [
+                                        "any",
+                                        "not_applicable"
+                                      ]
+                                    }
+                                  },
+                                  "not": {
+                                    "anyOf": [
+                                      {
+                                        "required": [
+                                          "value"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "packaging": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "state": {
+                                  "type": "string",
+                                  "enum": [
+                                    "any",
+                                    "specified",
+                                    "not_applicable"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                }
+                              },
+                              "required": [
+                                "state"
+                              ],
+                              "oneOf": [
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "const": "specified"
+                                    }
+                                  },
+                                  "required": [
+                                    "value"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "enum": [
+                                        "any",
+                                        "not_applicable"
+                                      ]
+                                    }
+                                  },
+                                  "not": {
+                                    "anyOf": [
+                                      {
+                                        "required": [
+                                          "value"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "unitWeight": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "state": {
+                                  "type": "string",
+                                  "enum": [
+                                    "any",
+                                    "specified",
+                                    "not_applicable"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$"
+                                },
+                                "uomId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                }
+                              },
+                              "required": [
+                                "state"
+                              ],
+                              "oneOf": [
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "const": "specified"
+                                    }
+                                  },
+                                  "required": [
+                                    "value",
+                                    "uomId"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "enum": [
+                                        "any",
+                                        "not_applicable"
+                                      ]
+                                    }
+                                  },
+                                  "not": {
+                                    "anyOf": [
+                                      {
+                                        "required": [
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "required": [
+                                          "uomId"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "scrapFraction": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "state": {
+                                  "type": "string",
+                                  "enum": [
+                                    "any",
+                                    "specified",
+                                    "not_applicable"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "pattern": "^(?:0(?:\\.[0-9]{1,6})?|1(?:\\.0{1,6})?)$"
+                                }
+                              },
+                              "required": [
+                                "state"
+                              ],
+                              "oneOf": [
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "const": "specified"
+                                    }
+                                  },
+                                  "required": [
+                                    "value"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "state": {
+                                      "enum": [
+                                        "any",
+                                        "not_applicable"
+                                      ]
+                                    }
+                                  },
+                                  "not": {
+                                    "anyOf": [
+                                      {
+                                        "required": [
+                                          "value"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "conditionPolicyRevisionId",
+                            "materialGrade",
+                            "color",
+                            "surfaceThickness",
+                            "lengthMm",
+                            "packaging",
+                            "unitWeight",
+                            "scrapFraction"
+                          ]
+                        },
+                        "priceWindow": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "frozen",
+                                "deferred",
+                                "not_applicable"
+                              ]
+                            },
+                            "policyRevisionId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "startAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                            },
+                            "endAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                            },
+                            "startOffset": {
+                              "type": "integer"
+                            },
+                            "endOffset": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ],
+                          "oneOf": [
+                            {
+                              "properties": {
+                                "state": {
+                                  "const": "frozen"
+                                }
+                              },
+                              "required": [
+                                "policyRevisionId",
+                                "startAt",
+                                "endAt",
+                                "startOffset",
+                                "endOffset"
+                              ]
+                            },
+                            {
+                              "properties": {
+                                "state": {
+                                  "const": "deferred"
+                                }
+                              },
+                              "required": [
+                                "policyRevisionId",
+                                "startOffset",
+                                "endOffset"
+                              ],
+                              "not": {
+                                "anyOf": [
+                                  {
+                                    "required": [
+                                      "startAt"
+                                    ]
+                                  },
+                                  {
+                                    "required": [
+                                      "endAt"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "properties": {
+                                "state": {
+                                  "const": "not_applicable"
+                                }
+                              },
+                              "not": {
+                                "anyOf": [
+                                  {
+                                    "required": [
+                                      "policyRevisionId"
+                                    ]
+                                  },
+                                  {
+                                    "required": [
+                                      "startAt"
+                                    ]
+                                  },
+                                  {
+                                    "required": [
+                                      "endAt"
+                                    ]
+                                  },
+                                  {
+                                    "required": [
+                                      "startOffset"
+                                    ]
+                                  },
+                                  {
+                                    "required": [
+                                      "endOffset"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        "components": {
+                          "type": "array",
+                          "maxItems": 500,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "componentKey": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "material",
+                                  "press",
+                                  "color",
+                                  "machining",
+                                  "packaging",
+                                  "transport",
+                                  "discount",
+                                  "other"
+                                ]
+                              },
+                              "basis": {
+                                "type": "string",
+                                "enum": [
+                                  "per_price_uom",
+                                  "total"
+                                ]
+                              },
+                              "amount": {
+                                "type": "string",
+                                "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,8})?$",
+                                "description": "真实报价单位价numeric(20,8)，不静默截原第五位"
+                              },
+                              "uomId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "policyRevisionId": {
+                                "type": "string",
+                                "format": "uuid"
+                              }
+                            },
+                            "required": [
+                              "componentKey",
+                              "kind",
+                              "basis",
+                              "amount",
+                              "policyRevisionId"
+                            ],
+                            "oneOf": [
+                              {
+                                "properties": {
+                                  "basis": {
+                                    "const": "per_price_uom"
+                                  }
+                                },
+                                "required": [
+                                  "uomId"
+                                ]
+                              },
+                              {
+                                "properties": {
+                                  "basis": {
+                                    "const": "total"
+                                  }
+                                },
+                                "not": {
+                                  "required": [
+                                    "uomId"
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "processSteps": {
+                          "type": "array",
+                          "maxItems": 500,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "stepNo": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "operationTypeId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "routeStepId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "componentKey": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              }
+                            },
+                            "required": [
+                              "stepNo",
+                              "operationTypeId"
+                            ]
+                          }
+                        },
+                        "marketObservations": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 500,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "observation": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "expectedVersion": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 19,
+                                    "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                                    "description": "；新协议精确BIGINT字符串"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "expectedVersion"
+                                ]
+                              },
+                              "selectedValueKind": {
+                                "type": "string",
+                                "enum": [
+                                  "low",
+                                  "average",
+                                  "high"
+                                ]
+                              },
+                              "conversionPolicyRevisionId": {
+                                "type": "string",
+                                "format": "uuid"
+                              }
+                            },
+                            "required": [
+                              "observation",
+                              "selectedValueKind",
+                              "conversionPolicyRevisionId"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "clientLineKey",
+                        "itemId",
+                        "priceMode",
+                        "priceBasis",
+                        "quantityScopeKind",
+                        "taxBasis",
+                        "taxRate",
+                        "roundingPolicyRevisionId",
+                        "conditions",
+                        "priceWindow",
+                        "components"
+                      ],
+                      "allOf": [
+                        {
+                          "oneOf": [
+                            {
+                              "properties": {
+                                "quantityScopeKind": {
+                                  "const": "unbounded"
+                                }
+                              },
+                              "not": {
+                                "anyOf": [
+                                  {
+                                    "required": [
+                                      "quantityLimit"
+                                    ]
+                                  },
+                                  {
+                                    "required": [
+                                      "serviceScopePolicyId"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "properties": {
+                                "quantityScopeKind": {
+                                  "const": "bounded"
+                                }
+                              },
+                              "required": [
+                                "quantityLimit"
+                              ],
+                              "not": {
+                                "required": [
+                                  "serviceScopePolicyId"
+                                ]
+                              }
+                            },
+                            {
+                              "properties": {
+                                "quantityScopeKind": {
+                                  "const": "service"
+                                }
+                              },
+                              "required": [
+                                "serviceScopePolicyId"
+                              ],
+                              "not": {
+                                "required": [
+                                  "quantityLimit"
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "if": {
+                            "properties": {
+                              "quantityScopeKind": {
+                                "const": "service"
+                              }
+                            },
+                            "required": [
+                              "quantityScopeKind"
+                            ]
+                          },
+                          "then": {
+                            "properties": {
+                              "priceMode": {
+                                "const": "manual_total"
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "priceMode": {
+                              "const": "market_formula"
+                            },
+                            "priceBasis": {
+                              "enum": [
+                                "per_uom",
+                                "per_piece",
+                                "per_weight",
+                                "per_length"
+                              ]
+                            },
+                            "priceWindow": {
+                              "properties": {
+                                "state": {
+                                  "enum": [
+                                    "frozen",
+                                    "deferred"
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          "required": [
+                            "priceUomId",
+                            "pricePolicyRevisionId",
+                            "marketObservations"
+                          ],
+                          "not": {
+                            "anyOf": [
+                              {
+                                "required": [
+                                  "unitPrice"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "totalAmount"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "amountPolicyRevisionId"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "properties": {
+                            "priceMode": {
+                              "const": "fixed_unit"
+                            },
+                            "priceBasis": {
+                              "enum": [
+                                "per_uom",
+                                "per_piece",
+                                "per_weight",
+                                "per_length"
+                              ]
+                            },
+                            "priceWindow": {
+                              "properties": {
+                                "state": {
+                                  "const": "not_applicable"
+                                }
+                              }
+                            }
+                          },
+                          "required": [
+                            "priceUomId",
+                            "pricePolicyRevisionId",
+                            "unitPrice"
+                          ],
+                          "not": {
+                            "anyOf": [
+                              {
+                                "required": [
+                                  "totalAmount"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "amountPolicyRevisionId"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "marketObservations"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "properties": {
+                            "priceMode": {
+                              "const": "manual_total"
+                            },
+                            "priceBasis": {
+                              "const": "fixed_total"
+                            },
+                            "quantityScopeKind": {
+                              "enum": [
+                                "bounded",
+                                "service"
+                              ]
+                            },
+                            "priceWindow": {
+                              "properties": {
+                                "state": {
+                                  "const": "not_applicable"
+                                }
+                              }
+                            }
+                          },
+                          "required": [
+                            "totalAmount",
+                            "amountPolicyRevisionId"
+                          ],
+                          "not": {
+                            "anyOf": [
+                              {
+                                "required": [
+                                  "unitPrice"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "priceUomId"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "pricePolicyRevisionId"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "marketObservations"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "quoteDraft",
+                  "legalEntityId",
+                  "customerId",
+                  "actualAuthorEmployeeId",
+                  "currencyCode",
+                  "quotedAt",
+                  "validFrom",
+                  "validUntil",
+                  "publishPolicyRevisionId",
+                  "sourceSnapshotDigest",
+                  "lines"
+                ]
+              }
+            },
+            "required": [
+              "businessDate",
+              "reason",
+              "payload"
+            ],
+            "title": "发布报价请求"
+          },
+          "captureDependentProofsAllowed": {
+            "const": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tenantId",
+          "actorId",
+          "entryCode",
+          "wireVersion",
+          "business",
+          "captureDependentProofsAllowed"
+        ],
+        "$id": "urn:mrpmes:chain436:business.quote.publish",
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "referenceTrace": [
+        {
+          "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/boundary509/contracts/five-role.bundle.schema.json",
+          "pointer": "/$defs/logical-AV458-0c7e4e1a42882cb0c71a/properties/business",
+          "ref": "urn:mrpmes:chain436:business.quote.publish",
+          "targetPath": "docs/system/新MES系统设计/全波次设计附件/U21完整契约/chain436/contracts/business.quote.publish.schema.json",
+          "targetPointer": ""
+        }
+      ]
+    }
+  }
+}

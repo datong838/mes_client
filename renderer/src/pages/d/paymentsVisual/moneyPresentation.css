@@ -1,0 +1,37 @@
+/* 配色只取 :root token：语义色调由全局色板派生，不另立色值。 */
+:root{--blue-i78:color-mix(in srgb,var(--blue) 78%,var(--ink));--blue-line-i40:color-mix(in srgb,var(--blue-line) 40%,var(--ink));--blue-soft-i12:color-mix(in srgb,var(--blue-soft) 12%,var(--ink));--ink-w70:color-mix(in srgb,var(--ink) 70%,#fff);--line-i40:color-mix(in srgb,var(--line) 40%,var(--ink));--line-i94:color-mix(in srgb,var(--line) 94%,var(--ink));--muted-i60:color-mix(in srgb,var(--muted) 60%,var(--ink));--muted-i70:color-mix(in srgb,var(--muted) 70%,var(--ink));--success-i40:color-mix(in srgb,var(--blue) 40%,var(--ink));--success-i78:color-mix(in srgb,var(--blue) 78%,var(--ink));--success-w18:color-mix(in srgb,var(--blue) 18%,#fff);--success-w24:color-mix(in srgb,var(--blue) 24%,#fff);--success-w4:color-mix(in srgb,var(--blue) 4%,#fff);--white:#fff}
+.pay-money-workspace .pay-layout{grid-template-columns:minmax(0,1fr)}
+.pay-money-workspace .pay-guide{position:static;padding:16px 20px}
+.pay-money-workspace .pay-guide-explainer>summary{cursor:pointer;color:color-mix(in srgb,var(--muted) 60%,var(--ink));font-size:13px;font-weight:600;line-height:1.8}
+.pay-money-workspace .pay-guide-explainer[open]>summary{margin-bottom:16px}
+.pay-money-workspace .pay-guide-explainer>p{font-size:13px;line-height:1.8;color:color-mix(in srgb,var(--blue-line) 40%,var(--ink))}
+.pay-money-workspace .pay-guide .pay-next{margin:14px 0}
+.pay-money-workspace .pay-money-table{white-space:normal;table-layout:fixed}
+.pay-money-workspace .pay-money-table td,.pay-money-workspace .pay-money-table th{overflow-wrap:anywhere}
+.pay-input-context{font-size:12px;line-height:1.8;color:color-mix(in srgb,var(--blue-line) 40%,var(--ink));margin:0 0 16px}
+.pay-money-summary{padding:18px 20px;margin:16px 0;border:1px solid color-mix(in srgb,var(--blue) 24%,#fff);border-radius:10px;background:color-mix(in srgb,var(--blue) 4%,#fff);overflow-wrap:anywhere}
+.pay-money-summary-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.pay-money-summary-heading small,.pay-money-summary dt{font-size:12px;color:color-mix(in srgb,var(--line) 40%,var(--ink))}
+.pay-money-summary h4{font-size:17px;color:color-mix(in srgb,var(--blue) 40%,var(--ink));margin:7px 0}
+.pay-money-summary-heading>div:last-child>strong{display:block;font-size:23px;margin-top:8px;color:color-mix(in srgb,var(--blue) 78%,var(--ink));font-variant-numeric:tabular-nums}
+.pay-money-workspace .pay-money-summary p{font-size:13px;line-height:1.8;color:color-mix(in srgb,var(--ink) 70%,#fff);margin:9px 0}
+.pay-money-summary dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin:18px 0}
+.pay-money-summary dd{font-size:13px;line-height:1.8;margin:6px 0 0;color:color-mix(in srgb,var(--blue-soft) 12%,var(--ink))}
+.pay-money-summary .pay-money-effect{border-top:1px solid color-mix(in srgb,var(--blue) 18%,#fff);padding-top:14px}
+.pay-source-key{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:650px){.pay-money-summary{padding:16px}.pay-money-summary-heading{flex-direction:column;gap:10px}.pay-money-summary dl{grid-template-columns:1fr}}
+
+/* Read the original money result and its separate follow-up conditions. */
+@media(max-width:650px){
+ .pay-money-workspace .pay-money-summary-heading small,.pay-money-workspace .pay-money-summary dt{font-size:14px;line-height:1.7}
+ .pay-money-workspace .pay-money-summary dd{font-size:15px;line-height:1.8}
+ .pay-money-workspace .pay-money-summary p,.pay-money-workspace .pay-result>p{font-size:14px;line-height:1.8}
+ .pay-money-workspace .pay-detail>header small{font-size:13px;line-height:1.7}
+ .pay-money-workspace .pay-close{width:44px;height:44px;flex-shrink:0}
+ .pay-money-workspace .pay-detail-body .facts dt{font-size:14px;line-height:1.8}
+ .pay-money-workspace .pay-detail-body .facts dd{font-size:15px;line-height:1.8}
+ .pay-money-workspace .pay-detail-body>p,.pay-money-workspace .pay-detail-body .inline-note{font-size:14px;line-height:1.8}
+ .pay-money-workspace .pay-detail-body .button,.pay-money-workspace .pay-result .button{font-size:14px;min-height:48px;line-height:1.5}
+}
+
+.pay-record-filter{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0}.pay-record-filter button{border:1px solid color-mix(in srgb,var(--line) 94%,var(--ink));background:var(--white);color:color-mix(in srgb,var(--muted) 70%,var(--ink));border-radius:999px;padding:.45rem .95rem;cursor:pointer}.pay-record-filter button[aria-pressed="true"]{background:color-mix(in srgb,var(--blue) 78%,var(--ink));border-color:color-mix(in srgb,var(--blue) 78%,var(--ink));color:var(--white)}.pay-record-empty{padding:1rem;margin:0;color:color-mix(in srgb,var(--line) 40%,var(--ink));text-align:center;font-size:.9rem}

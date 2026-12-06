@@ -1,0 +1,25 @@
+/* 配色只取 :root token：语义色调由全局色板派生，不另立色值。 */
+:root{--blue-dark-w4:color-mix(in srgb,var(--blue-dark) 4%,#fff);--blue-light-i94:color-mix(in srgb,var(--blue-light) 94%,var(--ink));--line-w32:color-mix(in srgb,var(--line) 32%,#fff);--muted-i32:color-mix(in srgb,var(--muted) 32%,var(--ink));--muted-i40:color-mix(in srgb,var(--muted) 40%,var(--ink));--muted-i60:color-mix(in srgb,var(--muted) 60%,var(--ink));--muted-i78:color-mix(in srgb,var(--muted) 78%,var(--ink));--muted-w24:color-mix(in srgb,var(--muted) 24%,#fff);--success-i70:color-mix(in srgb,var(--blue) 70%,var(--ink));--success-w24:color-mix(in srgb,var(--blue) 24%,#fff);--success-w4:color-mix(in srgb,var(--blue) 4%,#fff);--warning-i70:color-mix(in srgb,var(--warning) 70%,var(--ink));--warning-w32:color-mix(in srgb,var(--warning) 32%,#fff);--warning-w8:color-mix(in srgb,var(--warning) 8%,#fff)}
+.pay-plans .pay-layout{grid-template-columns:minmax(0,1fr)}
+.pay-plans .pay-guide{position:static;padding:18px 20px}
+.pay-plans .pay-guide .pay-next{margin:14px 0}
+.pay-plan-revisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.pay-plan-record{padding:18px 20px;background:color-mix(in srgb,var(--blue-dark) 4%,#fff);border:1px solid color-mix(in srgb,var(--blue-light) 94%,var(--ink));border-radius:9px;min-width:0;overflow-wrap:anywhere}
+.pay-plan-record small,.pay-plan-record dt{font-size:12px;color:color-mix(in srgb,var(--muted) 78%,var(--ink));line-height:1.8}
+.pay-plan-record h3{font-size:16px;line-height:1.8;color:color-mix(in srgb,var(--muted) 32%,var(--ink));margin:7px 0}
+.pay-plan-amount{display:block;font-size:23px;line-height:1.6;color:color-mix(in srgb,var(--muted) 40%,var(--ink));font-variant-numeric:tabular-nums}
+.pay-plan-record dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;margin:16px 0}
+.pay-plan-record dd{font-size:13px;line-height:1.8;color:color-mix(in srgb,var(--muted) 40%,var(--ink));margin:5px 0 0;font-variant-numeric:tabular-nums}
+.pay-plan-record p,.pay-plan-input-note{font-size:12px;line-height:1.9;color:color-mix(in srgb,var(--muted) 78%,var(--ink));margin:12px 0}
+.pay-plan-revisions .pay-plan-record dl{grid-template-columns:1fr}
+.pay-plan-published{background:color-mix(in srgb,var(--blue) 4%,#fff);border-color:var(--blue)}
+.pay-plan-published .pay-plan-amount{color:color-mix(in srgb,var(--blue) 70%,var(--ink))}
+.pay-plan-unsaved{grid-column:1/-1;padding:12px 15px;margin:0;background:color-mix(in srgb,var(--warning) 8%,#fff);border:1px solid color-mix(in srgb,var(--warning) 32%,#fff);border-radius:6px;font-size:13px;line-height:1.9;color:color-mix(in srgb,var(--warning) 70%,var(--ink))}
+.pay-plan-wide{grid-column:1/-1}
+.pay-plan-readonly{min-width:0;padding:12px;background:color-mix(in srgb,var(--line) 32%,#fff);border:1px solid color-mix(in srgb,var(--muted) 24%,#fff);border-radius:6px;color:color-mix(in srgb,var(--muted) 40%,var(--ink));line-height:1.6;overflow-wrap:anywhere}
+.pay-plan-explainer>summary{cursor:pointer;font-size:12px;line-height:1.9;color:color-mix(in srgb,var(--muted) 60%,var(--ink));padding:8px 0}
+.pay-plan-explainer{margin:10px 0 16px}
+.pay-plan-latest{padding:20px;margin-top:18px}
+.pay-plan-latest>h2{font-size:17px;margin-bottom:16px}
+.pay-plans .pay-inline-detail .pay-plan-record{margin-bottom:16px}
+@media(max-width:650px){.pay-plan-revisions,.pay-plan-record dl{grid-template-columns:1fr}.pay-plan-record,.pay-plan-latest{padding:16px}.pay-plan-amount{font-size:21px}.pay-plans .pay-inline-detail>header{align-items:flex-start;flex-wrap:wrap}}

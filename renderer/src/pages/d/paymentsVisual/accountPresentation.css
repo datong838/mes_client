@@ -1,0 +1,31 @@
+/* 配色只取 :root token：语义色调由全局色板派生，不另立色值。 */
+:root{--line-i40:color-mix(in srgb,var(--line) 40%,var(--ink));--line-i94:color-mix(in srgb,var(--line) 94%,var(--ink));--line-w40:color-mix(in srgb,var(--line) 40%,#fff);--muted-i32:color-mix(in srgb,var(--muted) 32%,var(--ink));--muted-i40:color-mix(in srgb,var(--muted) 40%,var(--ink));--muted-i60:color-mix(in srgb,var(--muted) 60%,var(--ink));--muted-i78:color-mix(in srgb,var(--muted) 78%,var(--ink));--muted-w8:color-mix(in srgb,var(--muted) 8%,#fff);--success-i70:color-mix(in srgb,var(--blue) 70%,var(--ink));--success-w24:color-mix(in srgb,var(--blue) 24%,#fff)}
+.pay-accounts .pay-layout{grid-template-columns:minmax(0,1fr)}
+.pay-accounts .pay-guide{position:static;padding:18px 20px}
+.pay-accounts .pay-guide .pay-next{margin:14px 0}
+.pay-account-record{padding:18px 20px;background:color-mix(in srgb,var(--line) 40%,#fff);border:1px solid color-mix(in srgb,var(--line) 94%,var(--ink));border-radius:9px;min-width:0;overflow-wrap:anywhere}
+.pay-account-current{margin:0 20px 20px;background:color-mix(in srgb,var(--muted) 8%,#fff);border-color:var(--blue)}
+.pay-account-record small,.pay-account-record dt{font-size:12px;color:color-mix(in srgb,var(--muted) 78%,var(--ink));line-height:1.8}
+.pay-account-record h3{font-size:17px;line-height:1.8;color:color-mix(in srgb,var(--muted) 32%,var(--ink));margin:7px 0}
+.pay-account-state{display:block;font-size:18px;line-height:1.7;color:color-mix(in srgb,var(--blue) 70%,var(--ink))}
+.pay-account-record dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 24px;margin:16px 0}
+.pay-account-record dd{font-size:13px;line-height:1.8;color:color-mix(in srgb,var(--muted) 40%,var(--ink));margin:5px 0 0;font-variant-numeric:tabular-nums}
+.pay-account-record p,.pay-account-input-note{font-size:12px;line-height:1.9;color:color-mix(in srgb,var(--line) 40%,var(--ink));margin:12px 0}
+.pay-account-current dd{font-size:18px;color:color-mix(in srgb,var(--blue) 70%,var(--ink))}
+.pay-account-wide{grid-column:1/-1}
+.pay-account-latest{padding:20px;margin-top:18px}
+.pay-account-latest>h2{font-size:17px;margin-bottom:16px}
+.pay-account-explainer{margin:12px 0}
+.pay-account-explainer>summary{cursor:pointer;font-size:12px;line-height:1.9;color:color-mix(in srgb,var(--muted) 60%,var(--ink));padding:6px 0}
+.pay-accounts .pay-inline-detail .pay-account-record{margin-bottom:16px}
+@media(max-width:650px){.pay-account-record dl{grid-template-columns:1fr}.pay-account-record,.pay-account-latest{padding:16px}.pay-account-current{margin:0 15px 18px}.pay-accounts .pay-inline-detail>header{align-items:flex-start;flex-wrap:wrap}}
+
+/* Read the original account qualification and cash responsibility on narrow screens. */
+@media(max-width:650px){
+ .pay-accounts .pay-account-record small,.pay-accounts .pay-account-record dt{font-size:14px;line-height:1.8}
+ .pay-accounts .pay-account-record:not(.pay-account-current) dd{font-size:15px;line-height:1.8}
+ .pay-accounts .pay-account-record p,.pay-accounts .pay-account-input-note,.pay-accounts .pay-receipt-history>p{font-size:14px;line-height:1.9}
+ .pay-accounts .pay-inline-detail>header>.link{min-height:44px;padding:8px 12px;font-size:14px;line-height:1.8}
+ .pay-accounts .pay-inline-detail details>summary,.pay-accounts .pay-account-explainer>summary{font-size:14px;line-height:1.8;min-height:44px;padding:10px 0;box-sizing:border-box}
+ .pay-accounts .pay-receipt-history .button{font-size:14px;min-height:48px;line-height:1.6;white-space:normal;text-align:left}
+}

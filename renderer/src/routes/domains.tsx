@@ -76,6 +76,18 @@ import CustomerServiceWorkspace from '../pages/d/customerServiceVisual/CustomerS
 import QuickStats from '../pages/d/quickStatsVisual/QuickStats.js';
 import MaterialConsumption from '../pages/d/materialConsumptionVisual/MaterialConsumption.js';
 import CostMonthly from '../pages/d/costMonthlyVisual/CostMonthly.js';
+import QuotationWorkspace from '../pages/d/quotationVisual/QuotationWorkspace.js';
+import SalesOrdersWorkspace from '../pages/d/salesOrdersVisual/SalesOrdersWorkspace.js';
+import OrderLifecycleWorkspace from '../pages/d/orderLifecycleVisual/OrderLifecycleWorkspace.js';
+import CustomerEngineeringWorkspace from '../pages/d/customerEngineeringVisual/CustomerEngineeringWorkspace.js';
+import SalesHandoffWorkspace from '../pages/d/salesHandoffVisual/SalesHandoffWorkspace.js';
+import FinanceWorkspace from '../pages/d/financeVisual/FinanceWorkspace.js';
+import PaymentsWorkspace from '../pages/d/paymentsVisual/PaymentsWorkspace.js';
+import SalesSettlementWorkspace from '../pages/d/salesSettlementVisual/SalesSettlementWorkspace.js';
+import InvoicingWorkspace from '../pages/d/invoicingVisual/InvoicingWorkspace.js';
+import PeriodCloseWorkspace from '../pages/d/periodCloseVisual/PeriodCloseWorkspace.js';
+import CostingWorkspace from '../pages/d/costingVisual/CostingWorkspace.js';
+import ExpensesWorkspace from '../pages/d/expensesVisual/ExpensesWorkspace.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
@@ -698,6 +710,68 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/page/cost-history',
     title: '成本月度汇总',
     render: () => <CostMonthly />,
+  },
+  // ── 九十三节：销售域 5 页签（视觉稿 quotation / sales-orders / order-lifecycle / customer-engineering / sales-handoff）──
+  {
+    path: '/page/quotation',
+    title: '报价与审价',
+    render: () => <QuotationWorkspace />,
+  },
+  {
+    path: '/page/sales-orders',
+    title: '订单与分批交付',
+    render: () => <SalesOrdersWorkspace />,
+  },
+  {
+    path: '/page/order-lifecycle',
+    title: '订单变更与余量',
+    render: () => <OrderLifecycleWorkspace />,
+  },
+  {
+    path: '/page/customer-engineering',
+    title: '客户工程确认',
+    render: () => <CustomerEngineeringWorkspace />,
+  },
+  {
+    path: '/page/sales-handoff',
+    title: '履约风险与岗位交接',
+    render: () => <SalesHandoffWorkspace />,
+  },
+  // ── 九十三节：财务域 7 页签（视觉稿 period-close / sales-settlement / invoicing / payments / finance / costing / expenses）──
+  {
+    path: '/page/period-close',
+    title: '期间结账与受控更正',
+    render: () => <PeriodCloseWorkspace />,
+  },
+  {
+    path: '/page/sales-settlement',
+    title: '销售结算与来源',
+    render: () => <SalesSettlementWorkspace />,
+  },
+  {
+    path: '/page/invoicing',
+    title: '税票登记与期间审核',
+    render: () => <InvoicingWorkspace />,
+  },
+  {
+    path: '/page/payments',
+    title: '实际收付、票据与计划',
+    render: () => <PaymentsWorkspace />,
+  },
+  {
+    path: '/page/finance',
+    title: '资金与债务核销',
+    render: () => <FinanceWorkspace />,
+  },
+  {
+    path: '/page/costing',
+    title: '成本核算与用途链',
+    render: () => <CostingWorkspace />,
+  },
+  {
+    path: '/page/expenses',
+    title: '费用、报销与用途控制',
+    render: () => <ExpensesWorkspace />,
   },
   // ── 八十四节：产品与工程域子工作区（视觉稿 engineering-bundle / engineering-parameters / engineering-change）──
   {

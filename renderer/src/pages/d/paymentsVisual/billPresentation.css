@@ -1,0 +1,35 @@
+/* 配色只取 :root token：语义色调由全局色板派生，不另立色值。 */
+:root{--blue-line-i40:color-mix(in srgb,var(--blue-line) 40%,var(--ink));--blue-soft-i12:color-mix(in srgb,var(--blue-soft) 12%,var(--ink));--blue-soft-i18:color-mix(in srgb,var(--blue-soft) 18%,var(--ink));--ink-w70:color-mix(in srgb,var(--ink) 70%,#fff);--line-i40:color-mix(in srgb,var(--line) 40%,var(--ink));--muted-i60:color-mix(in srgb,var(--muted) 60%,var(--ink));--success-i40:color-mix(in srgb,var(--blue) 40%,var(--ink));--success-i78:color-mix(in srgb,var(--blue) 78%,var(--ink));--success-w18:color-mix(in srgb,var(--blue) 18%,#fff);--success-w24:color-mix(in srgb,var(--blue) 24%,#fff);--success-w4:color-mix(in srgb,var(--blue) 4%,#fff)}
+.pay-bills .pay-layout{grid-template-columns:minmax(0,1fr)}
+.pay-bills .pay-guide{position:static;padding:16px 20px}
+.pay-bill-guide-explainer>summary{cursor:pointer;font-size:13px;font-weight:600;line-height:1.8;color:color-mix(in srgb,var(--muted) 60%,var(--ink))}
+.pay-bill-guide-explainer[open]>summary{margin-bottom:16px}
+.pay-bills .pay-guide .pay-next{margin:14px 0}
+.pay-bill-input-context{font-size:12px;line-height:1.8;color:color-mix(in srgb,var(--blue-line) 40%,var(--ink));margin:0 0 16px}
+.pay-bill-record{padding:18px 20px;margin:16px 0;background:color-mix(in srgb,var(--blue) 4%,#fff);border:1px solid color-mix(in srgb,var(--blue) 24%,#fff);border-radius:10px;overflow-wrap:anywhere}
+.pay-bill-record small,.pay-bill-record dt{font-size:12px;color:color-mix(in srgb,var(--line) 40%,var(--ink))}
+.pay-bill-record h3{font-size:17px;color:color-mix(in srgb,var(--blue) 40%,var(--ink));margin:8px 0}
+.pay-bill-record-heading{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.pay-bill-record-heading>strong{font-size:22px;color:color-mix(in srgb,var(--blue) 78%,var(--ink));font-variant-numeric:tabular-nums}
+.pay-bill-record p{font-size:13px;line-height:1.8;color:color-mix(in srgb,var(--ink) 70%,#fff);margin:9px 0}
+.pay-bill-record dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin:18px 0}
+.pay-bill-record dd{font-size:13px;line-height:1.8;color:color-mix(in srgb,var(--blue-soft) 12%,var(--ink));margin:6px 0 0}
+.pay-bill-latest{padding:20px;margin-top:18px}
+.pay-bill-latest>h2{font-size:17px}
+.pay-bill-originals>details{padding:13px 16px;margin:10px 0;border:1px solid color-mix(in srgb,var(--blue) 18%,#fff);border-radius:8px}
+.pay-bill-originals>details>summary{cursor:pointer;line-height:1.8;font-size:13px;color:color-mix(in srgb,var(--blue-soft) 18%,var(--ink))}
+.pay-bill-source-key{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:650px){.pay-bill-record{padding:16px}.pay-bill-record-heading{flex-direction:column;gap:8px}.pay-bill-record dl{grid-template-columns:1fr}.pay-bill-latest{padding:16px}}
+
+/* Original bill records remain readable on narrow task screens. */
+@media(max-width:650px){
+ .pay-bills .pay-bill-record small,.pay-bills .pay-bill-record dt{font-size:14px;line-height:1.7}
+ .pay-bills .pay-bill-record dd{font-size:15px;line-height:1.8}
+ .pay-bills .pay-bill-record p{font-size:14px;line-height:1.8}
+ .pay-bills .pay-detail>header small{font-size:13px;line-height:1.7}
+ .pay-bills .pay-close{width:44px;height:44px;flex-shrink:0}
+ .pay-bills .pay-detail-body .facts dt{font-size:14px;line-height:1.8}
+ .pay-bills .pay-detail-body .facts dd{font-size:15px;line-height:1.8}
+ .pay-bills .pay-detail-body>p,.pay-bills .pay-detail-body .inline-note{font-size:14px;line-height:1.8}
+ .pay-bills .pay-detail-body .button{font-size:14px;min-height:48px;line-height:1.5}
+}

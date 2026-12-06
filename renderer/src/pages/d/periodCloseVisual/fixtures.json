@@ -1,0 +1,741 @@
+{
+  "description": "独立具名合成来源及既存批准，非真实UUID、注册Schema或服务许可，不继承其他工作区会话",
+  "businessDate": "2026-10-26",
+  "observedAt": "2026-10-26T14:00:00+08:00",
+  "reason": "按已核范围与独立批准办理，保留原事实和历史输出。",
+  "scopes": [
+    "inventory",
+    "receivable",
+    "payable",
+    "payroll",
+    "cost",
+    "general_ledger"
+  ],
+  "periods": [
+    {
+      "id": "DEMO-PERIOD-A-202609",
+      "label": "九月待处理期间",
+      "legalEntityId": "DEMO-LEGAL-ENTITY-MES-A",
+      "legalEntityLabel": "华星制造企业甲",
+      "startsOn": "2026-09-01",
+      "endsOn": "2026-09-30",
+      "version": "8",
+      "status": "open",
+      "scopeStates": [
+        {
+          "scope": "inventory",
+          "state": "open",
+          "fenceVersion": "7",
+          "sourceWatermark": "47",
+          "closeRunId": null,
+          "closeRunVersion": null
+        },
+        {
+          "scope": "receivable",
+          "state": "open",
+          "fenceVersion": "11",
+          "sourceWatermark": "9007199254740993",
+          "closeRunId": null,
+          "closeRunVersion": null
+        },
+        {
+          "scope": "payable",
+          "state": "open",
+          "fenceVersion": "3",
+          "sourceWatermark": "17",
+          "closeRunId": null,
+          "closeRunVersion": null
+        },
+        {
+          "scope": "payroll",
+          "state": "open",
+          "fenceVersion": "9",
+          "sourceWatermark": "28",
+          "closeRunId": null,
+          "closeRunVersion": null
+        },
+        {
+          "scope": "cost",
+          "state": "open",
+          "fenceVersion": "13",
+          "sourceWatermark": "51",
+          "closeRunId": null,
+          "closeRunVersion": null
+        },
+        {
+          "scope": "general_ledger",
+          "state": "open",
+          "fenceVersion": "5",
+          "sourceWatermark": "0",
+          "closeRunId": null,
+          "closeRunVersion": null
+        }
+      ],
+      "checks": [
+        {
+          "scope": "inventory",
+          "label": "实收来源与价格",
+          "state": "blocked",
+          "count": 3,
+          "owner": "仓储及采购负责人",
+          "next": "补齐三笔实收来源及计价资料后复核"
+        },
+        {
+          "scope": "receivable",
+          "label": "应收与核销核对",
+          "state": "blocked",
+          "count": 2,
+          "owner": "应收会计",
+          "next": "核对两笔来源不一致的核销记录"
+        },
+        {
+          "scope": "payable",
+          "label": "应付与付款核对",
+          "state": "passed",
+          "count": 0,
+          "owner": "应付会计",
+          "next": "已确认且未到期应付按本例规则结转，后续付款责任仍保留"
+        },
+        {
+          "scope": "payroll",
+          "label": "工资发布及待调整事项",
+          "state": "blocked",
+          "count": 1,
+          "owner": "薪资会计",
+          "next": "补齐本次工资差异的正式处理资料"
+        },
+        {
+          "scope": "cost",
+          "label": "成本版本与归集差异",
+          "state": "incomplete",
+          "count": null,
+          "owner": "成本会计",
+          "next": "有一组能源分摊来源尚未取得，当前不能证明完整"
+        },
+        {
+          "scope": "general_ledger",
+          "label": "待调账及相关输出检查",
+          "state": "passed",
+          "count": 0,
+          "owner": "总账及期间负责人",
+          "next": "本范围原件完整，已按本次规则核对"
+        }
+      ],
+      "originalBalances": {
+        "currency": "CNY",
+        "receivableOutstanding": "5320.2500",
+        "payableNotDue": "1230.0000",
+        "meaning": "明确允许结转的已确认余额，检查通过不等全部账款已收付。"
+      }
+    },
+    {
+      "id": "DEMO-PERIOD-B-202608",
+      "label": "八月资料齐全期间",
+      "legalEntityId": "DEMO-LEGAL-ENTITY-MES-A",
+      "legalEntityLabel": "华星制造企业甲",
+      "startsOn": "2026-08-01",
+      "endsOn": "2026-08-31",
+      "version": "12",
+      "status": "open",
+      "scopeStates": [
+        {
+          "scope": "inventory",
+          "state": "open",
+          "fenceVersion": "6",
+          "sourceWatermark": "56",
+          "closeRunId": null,
+          "closeRunVersion": null
+        },
+        {
+          "scope": "receivable",
+          "state": "open",
+          "fenceVersion": "10",
+          "sourceWatermark": "9007199254740995",
+          "closeRunId": null,
+          "closeRunVersion": null
+        },
+        {
+          "scope": "payable",
+          "state": "open",
+          "fenceVersion": "8",
+          "sourceWatermark": "18",
+          "closeRunId": null,
+          "closeRunVersion": null
+        },
+        {
+          "scope": "payroll",
+          "state": "open",
+          "fenceVersion": "4",
+          "sourceWatermark": "31",
+          "closeRunId": null,
+          "closeRunVersion": null
+        },
+        {
+          "scope": "cost",
+          "state": "open",
+          "fenceVersion": "15",
+          "sourceWatermark": "72",
+          "closeRunId": null,
+          "closeRunVersion": null
+        },
+        {
+          "scope": "general_ledger",
+          "state": "open",
+          "fenceVersion": "2",
+          "sourceWatermark": "0",
+          "closeRunId": null,
+          "closeRunVersion": null
+        }
+      ],
+      "checks": [
+        {
+          "scope": "inventory",
+          "label": "实收来源与价格",
+          "state": "passed",
+          "count": 0,
+          "owner": "仓储及采购负责人",
+          "next": "本范围原件完整，已按本次规则核对"
+        },
+        {
+          "scope": "receivable",
+          "label": "应收与核销核对",
+          "state": "passed",
+          "count": 0,
+          "owner": "应收会计",
+          "next": "本例允许已确认且未到期应收按规则结转，不要求全部回款"
+        },
+        {
+          "scope": "payable",
+          "label": "应付与付款核对",
+          "state": "passed",
+          "count": 0,
+          "owner": "应付会计",
+          "next": "已确认且未到期应付按本例规则结转，后续付款责任仍保留"
+        },
+        {
+          "scope": "payroll",
+          "label": "工资发布及待调整事项",
+          "state": "passed",
+          "count": 0,
+          "owner": "薪资会计",
+          "next": "本范围原件完整，已按本次规则核对"
+        },
+        {
+          "scope": "cost",
+          "label": "成本版本与归集差异",
+          "state": "passed",
+          "count": 0,
+          "owner": "成本会计",
+          "next": "本范围原件完整，已按本次规则核对"
+        },
+        {
+          "scope": "general_ledger",
+          "label": "待调账及相关输出检查",
+          "state": "passed",
+          "count": 0,
+          "owner": "总账及期间负责人",
+          "next": "本范围原件完整，已按本次规则核对"
+        }
+      ],
+      "originalBalances": {
+        "currency": "CNY",
+        "receivableOutstanding": "5320.2500",
+        "payableNotDue": "1230.0000",
+        "meaning": "明确允许结转的已确认余额，检查通过不等全部账款已收付。"
+      }
+    },
+    {
+      "id": "DEMO-PERIOD-C-202607",
+      "label": "七月已关闭期间",
+      "legalEntityId": "DEMO-LEGAL-ENTITY-MES-A",
+      "legalEntityLabel": "华星制造企业甲",
+      "startsOn": "2026-07-01",
+      "endsOn": "2026-07-31",
+      "version": "21",
+      "status": "closed",
+      "scopeStates": [
+        {
+          "scope": "inventory",
+          "state": "closed",
+          "fenceVersion": "20",
+          "sourceWatermark": "80",
+          "closeRunId": "DEMO-CLOSE-C-inventory",
+          "closeRunVersion": "2"
+        },
+        {
+          "scope": "receivable",
+          "state": "closed",
+          "fenceVersion": "24",
+          "sourceWatermark": "33",
+          "closeRunId": "DEMO-CLOSE-C-receivable",
+          "closeRunVersion": "3"
+        },
+        {
+          "scope": "payable",
+          "state": "closed",
+          "fenceVersion": "18",
+          "sourceWatermark": "60",
+          "closeRunId": "DEMO-CLOSE-C-payable",
+          "closeRunVersion": "4"
+        },
+        {
+          "scope": "payroll",
+          "state": "closed",
+          "fenceVersion": "22",
+          "sourceWatermark": "19",
+          "closeRunId": "DEMO-CLOSE-C-payroll",
+          "closeRunVersion": "5"
+        },
+        {
+          "scope": "cost",
+          "state": "closed",
+          "fenceVersion": "26",
+          "sourceWatermark": "91",
+          "closeRunId": "DEMO-CLOSE-C-cost",
+          "closeRunVersion": "6"
+        },
+        {
+          "scope": "general_ledger",
+          "state": "closed",
+          "fenceVersion": "30",
+          "sourceWatermark": "0",
+          "closeRunId": "DEMO-CLOSE-C-general_ledger",
+          "closeRunVersion": "7"
+        }
+      ],
+      "checks": [
+        {
+          "scope": "inventory",
+          "label": "实收来源与价格",
+          "state": "passed",
+          "count": 0,
+          "owner": "仓储及采购负责人",
+          "next": "本范围原件完整，已按本次规则核对"
+        },
+        {
+          "scope": "receivable",
+          "label": "应收与核销核对",
+          "state": "passed",
+          "count": 0,
+          "owner": "应收会计",
+          "next": "本例允许已确认且未到期应收按规则结转，不要求全部回款"
+        },
+        {
+          "scope": "payable",
+          "label": "应付与付款核对",
+          "state": "passed",
+          "count": 0,
+          "owner": "应付会计",
+          "next": "已确认且未到期应付按本例规则结转，后续付款责任仍保留"
+        },
+        {
+          "scope": "payroll",
+          "label": "工资发布及待调整事项",
+          "state": "passed",
+          "count": 0,
+          "owner": "薪资会计",
+          "next": "本范围原件完整，已按本次规则核对"
+        },
+        {
+          "scope": "cost",
+          "label": "成本版本与归集差异",
+          "state": "passed",
+          "count": 0,
+          "owner": "成本会计",
+          "next": "本范围原件完整，已按本次规则核对"
+        },
+        {
+          "scope": "general_ledger",
+          "label": "待调账及相关输出检查",
+          "state": "passed",
+          "count": 0,
+          "owner": "总账及期间负责人",
+          "next": "本范围原件完整，已按本次规则核对"
+        }
+      ],
+      "originalBalances": {
+        "currency": "CNY",
+        "receivableOutstanding": "5320.2500",
+        "payableNotDue": "1230.0000",
+        "meaning": "明确允许结转的已确认余额，检查通过不等全部账款已收付。"
+      }
+    }
+  ],
+  "close": {
+    "payload": {
+      "period": {
+        "id": "DEMO-PERIOD-B-202608",
+        "expectedVersion": "12"
+      },
+      "policyRevisionId": "DEMO-CLOSE-POLICY-R6",
+      "expectedBlockerCount": 0,
+      "scopeChecks": [
+        {
+          "scope": "inventory",
+          "expectedFenceVersion": "6"
+        },
+        {
+          "scope": "receivable",
+          "expectedFenceVersion": "10"
+        },
+        {
+          "scope": "payable",
+          "expectedFenceVersion": "8"
+        },
+        {
+          "scope": "payroll",
+          "expectedFenceVersion": "4"
+        },
+        {
+          "scope": "cost",
+          "expectedFenceVersion": "15"
+        },
+        {
+          "scope": "general_ledger",
+          "expectedFenceVersion": "2"
+        }
+      ]
+    },
+    "sourceArchive": {
+      "id": "DEMO-CLOSE-B-APPROVED-SOURCE",
+      "body": "{\"period\":\"DEMO-PERIOD-B-202608\",\"legalEntityId\":\"DEMO-LEGAL-ENTITY-MES-A\",\"scopeStates\":[{\"scope\":\"inventory\",\"state\":\"open\",\"fenceVersion\":\"6\",\"sourceWatermark\":\"56\",\"closeRunId\":null,\"closeRunVersion\":null},{\"scope\":\"receivable\",\"state\":\"open\",\"fenceVersion\":\"10\",\"sourceWatermark\":\"9007199254740995\",\"closeRunId\":null,\"closeRunVersion\":null},{\"scope\":\"payable\",\"state\":\"open\",\"fenceVersion\":\"8\",\"sourceWatermark\":\"18\",\"closeRunId\":null,\"closeRunVersion\":null},{\"scope\":\"payroll\",\"state\":\"open\",\"fenceVersion\":\"4\",\"sourceWatermark\":\"31\",\"closeRunId\":null,\"closeRunVersion\":null},{\"scope\":\"cost\",\"state\":\"open\",\"fenceVersion\":\"15\",\"sourceWatermark\":\"72\",\"closeRunId\":null,\"closeRunVersion\":null},{\"scope\":\"general_ledger\",\"state\":\"open\",\"fenceVersion\":\"2\",\"sourceWatermark\":\"0\",\"closeRunId\":null,\"closeRunVersion\":null}],\"completeChecks\":[{\"scope\":\"inventory\",\"label\":\"实收来源与价格\",\"state\":\"passed\",\"count\":0,\"owner\":\"仓储及采购负责人\",\"next\":\"本范围原件完整，已按本次规则核对\"},{\"scope\":\"receivable\",\"label\":\"应收与核销核对\",\"state\":\"passed\",\"count\":0,\"owner\":\"应收会计\",\"next\":\"本例允许已确认且未到期应收按规则结转，不要求全部回款\"},{\"scope\":\"payable\",\"label\":\"应付与付款核对\",\"state\":\"passed\",\"count\":0,\"owner\":\"应付会计\",\"next\":\"已确认且未到期应付按本例规则结转，后续付款责任仍保留\"},{\"scope\":\"payroll\",\"label\":\"工资发布及待调整事项\",\"state\":\"passed\",\"count\":0,\"owner\":\"薪资会计\",\"next\":\"本范围原件完整，已按本次规则核对\"},{\"scope\":\"cost\",\"label\":\"成本版本与归集差异\",\"state\":\"passed\",\"count\":0,\"owner\":\"成本会计\",\"next\":\"本范围原件完整，已按本次规则核对\"},{\"scope\":\"general_ledger\",\"label\":\"待调账及相关输出检查\",\"state\":\"passed\",\"count\":0,\"owner\":\"总账及期间负责人\",\"next\":\"本范围原件完整，已按本次规则核对\"}],\"balances\":{\"currency\":\"CNY\",\"receivableOutstanding\":\"5320.2500\",\"payableNotDue\":\"1230.0000\",\"meaning\":\"明确允许结转的已确认余额，检查通过不等全部账款已收付。\"},\"policy\":\"本例已批准规则允许确认的未到期余额结转；未知、未定价、未核对及未解差异阻断。\"}",
+      "sha256": "e730558464af9ee62668ff56e0e520d3f70b72e306b4d5dd616a0c40b8841fd8",
+      "localOnly": true
+    },
+    "approval": {
+      "id": "DEMO-INDEPENDENT-CLOSE-B-APPROVAL",
+      "binding": {
+        "command": "period.close",
+        "av": "AV458-45c444164f3dc475e0e9",
+        "businessDate": "2026-10-26",
+        "reason": "按已核范围与独立批准办理，保留原事实和历史输出。",
+        "payload": {
+          "period": {
+            "id": "DEMO-PERIOD-B-202608",
+            "expectedVersion": "12"
+          },
+          "policyRevisionId": "DEMO-CLOSE-POLICY-R6",
+          "expectedBlockerCount": 0,
+          "scopeChecks": [
+            {
+              "scope": "inventory",
+              "expectedFenceVersion": "6"
+            },
+            {
+              "scope": "receivable",
+              "expectedFenceVersion": "10"
+            },
+            {
+              "scope": "payable",
+              "expectedFenceVersion": "8"
+            },
+            {
+              "scope": "payroll",
+              "expectedFenceVersion": "4"
+            },
+            {
+              "scope": "cost",
+              "expectedFenceVersion": "15"
+            },
+            {
+              "scope": "general_ledger",
+              "expectedFenceVersion": "2"
+            }
+          ]
+        },
+        "sourceDigest": "e730558464af9ee62668ff56e0e520d3f70b72e306b4d5dd616a0c40b8841fd8"
+      }
+    }
+  },
+  "reopen": {
+    "payload": {
+      "period": {
+        "id": "DEMO-PERIOD-C-202607",
+        "expectedVersion": "21"
+      },
+      "allowedCommandCodes": [
+        "payment.cancelAllocation"
+      ],
+      "validUntil": "2026-10-26T15:00:00+08:00",
+      "reopenPolicyRevisionId": "DEMO-REOPEN-POLICY-R4",
+      "closedScopes": [
+        {
+          "scope": "receivable",
+          "closedRun": {
+            "id": "DEMO-CLOSE-C-receivable",
+            "expectedVersion": "3"
+          },
+          "expectedFenceVersion": "24"
+        },
+        {
+          "scope": "general_ledger",
+          "closedRun": {
+            "id": "DEMO-CLOSE-C-general_ledger",
+            "expectedVersion": "7"
+          },
+          "expectedFenceVersion": "30"
+        }
+      ],
+      "allowedSubjects": [
+        {
+          "subjectId": "DEMO-AR-DOCUMENT-SUBJECT",
+          "expectedVersion": "11"
+        },
+        {
+          "subjectId": "DEMO-PAYMENT-SUBJECT",
+          "expectedVersion": "9"
+        },
+        {
+          "subjectId": "DEMO-ALLOCATION-SUBJECT",
+          "expectedVersion": "5"
+        }
+      ],
+      "startsAt": "2026-10-26T13:00:00+08:00",
+      "maxUses": 1,
+      "affectedReportDefinitionRevisionIds": [
+        "DEMO-AR-REPORT-DEFINITION-R2"
+      ]
+    },
+    "sourceArchive": {
+      "id": "DEMO-REOPEN-C-APPROVED-SOURCE",
+      "body": "{\"period\":\"DEMO-PERIOD-C-202607\",\"scopeStates\":[{\"scope\":\"receivable\",\"state\":\"closed\",\"fenceVersion\":\"24\",\"sourceWatermark\":\"33\",\"closeRunId\":\"DEMO-CLOSE-C-receivable\",\"closeRunVersion\":\"3\"},{\"scope\":\"general_ledger\",\"state\":\"closed\",\"fenceVersion\":\"30\",\"sourceWatermark\":\"0\",\"closeRunId\":\"DEMO-CLOSE-C-general_ledger\",\"closeRunVersion\":\"7\"}],\"subjects\":[{\"subjectId\":\"DEMO-AR-DOCUMENT-SUBJECT\",\"expectedVersion\":\"11\"},{\"subjectId\":\"DEMO-PAYMENT-SUBJECT\",\"expectedVersion\":\"9\"},{\"subjectId\":\"DEMO-ALLOCATION-SUBJECT\",\"expectedVersion\":\"5\"}],\"reportDefinition\":\"DEMO-AR-REPORT-DEFINITION-R2\",\"actualTargetScope\":\"本例原核销同时涉及应收与总账两个真实范围，两个范围均须有效许可。\"}",
+      "sha256": "82eaff643176080bde941a27b0bb7dd572c3e25a154e19ee5e06e6c960355c60",
+      "localOnly": true
+    },
+    "approval": {
+      "id": "DEMO-INDEPENDENT-REOPEN-C-APPROVAL",
+      "binding": {
+        "command": "period.reopenApproved",
+        "av": "AV458-14c9335260350220538d",
+        "businessDate": "2026-10-26",
+        "reason": "按已核范围与独立批准办理，保留原事实和历史输出。",
+        "payload": {
+          "period": {
+            "id": "DEMO-PERIOD-C-202607",
+            "expectedVersion": "21"
+          },
+          "allowedCommandCodes": [
+            "payment.cancelAllocation"
+          ],
+          "validUntil": "2026-10-26T15:00:00+08:00",
+          "reopenPolicyRevisionId": "DEMO-REOPEN-POLICY-R4",
+          "closedScopes": [
+            {
+              "scope": "receivable",
+              "closedRun": {
+                "id": "DEMO-CLOSE-C-receivable",
+                "expectedVersion": "3"
+              },
+              "expectedFenceVersion": "24"
+            },
+            {
+              "scope": "general_ledger",
+              "closedRun": {
+                "id": "DEMO-CLOSE-C-general_ledger",
+                "expectedVersion": "7"
+              },
+              "expectedFenceVersion": "30"
+            }
+          ],
+          "allowedSubjects": [
+            {
+              "subjectId": "DEMO-AR-DOCUMENT-SUBJECT",
+              "expectedVersion": "11"
+            },
+            {
+              "subjectId": "DEMO-PAYMENT-SUBJECT",
+              "expectedVersion": "9"
+            },
+            {
+              "subjectId": "DEMO-ALLOCATION-SUBJECT",
+              "expectedVersion": "5"
+            }
+          ],
+          "startsAt": "2026-10-26T13:00:00+08:00",
+          "maxUses": 1,
+          "affectedReportDefinitionRevisionIds": [
+            "DEMO-AR-REPORT-DEFINITION-R2"
+          ]
+        },
+        "sourceDigest": "82eaff643176080bde941a27b0bb7dd572c3e25a154e19ee5e06e6c960355c60"
+      }
+    }
+  },
+  "correction": {
+    "plan": {
+      "id": "DEMO-APPROVED-CORRECTION-PAYMENT-20",
+      "version": "6",
+      "state": "approved",
+      "expiresAt": "2026-10-26T15:00:00+08:00",
+      "periodId": "DEMO-PERIOD-C-202607",
+      "requiredScopes": [
+        "receivable",
+        "general_ledger"
+      ],
+      "scopeIds": [
+        "DEMO-CORRECTION-SCOPE-AR",
+        "DEMO-CORRECTION-SCOPE-PAYMENT",
+        "DEMO-CORRECTION-SCOPE-ALLOCATION"
+      ],
+      "nativeEffectStage": "allocation_reversed_not_refunded",
+      "nativeBody": {
+        "schemaVersion": "correction-native-business.design.459.1",
+        "businessDate": "2026-10-26",
+        "reason": "按已核范围与独立批准办理，保留原事实和历史输出。",
+        "subjectId": "DEMO-AR-DOCUMENT-SUBJECT",
+        "payload": {
+          "allocation": {
+            "id": "DEMO-ORIGINAL-ALLOCATION-40"
+          },
+          "payment": {
+            "id": "DEMO-SEALED-PAYMENT-100"
+          },
+          "document": {
+            "id": "DEMO-AR-DOCUMENT-80",
+            "expectedVersion": "7"
+          },
+          "originalValuationSnapshotId": "DEMO-ORIGINAL-ALLOCATION-VALUATION",
+          "originalDigest": "4db51ef4221ffe9e39123ef8db9f8f8c2769c5d8d8943674c9644d308ea02461",
+          "recovery": {
+            "documentCurrencyCode": "CNY",
+            "paymentCurrencyCode": "CNY",
+            "functionalCurrencyCode": "CNY",
+            "documentAmount": "20.0000",
+            "paymentAmount": "20.0000",
+            "paymentCarryingBase": "20.0000",
+            "debtCarryingBase": "20.0000",
+            "fxDifferenceBase": "0.0000"
+          },
+          "cancellationPolicyRevisionId": "DEMO-ALLOCATION-REVERSAL-POLICY-R3"
+        }
+      },
+      "ledger": {
+        "paymentId": "DEMO-SEALED-PAYMENT-100",
+        "paymentImmutableObservedVersion": "3",
+        "paymentAmount": "100.0000",
+        "allocationId": "DEMO-ORIGINAL-ALLOCATION-40",
+        "allocationAmount": "40.0000",
+        "otherAllocations": "20.0000",
+        "allocationReversed": "0.0000",
+        "documentId": "DEMO-AR-DOCUMENT-80",
+        "documentVersion": "7",
+        "documentAmount": "80.0000",
+        "documentMatched": "40.0000",
+        "documentOutstanding": "40.0000",
+        "paymentAvailable": "40.0000",
+        "currency": "CNY",
+        "bankRefundSent": false
+      },
+      "nativeBodyArchive": {
+        "id": "DEMO-CORRECTION-NATIVE-PAYMENT-BODY-R3",
+        "body": "{\"schemaVersion\":\"correction-native-business.design.459.1\",\"businessDate\":\"2026-10-26\",\"reason\":\"按已核范围与独立批准办理，保留原事实和历史输出。\",\"subjectId\":\"DEMO-AR-DOCUMENT-SUBJECT\",\"payload\":{\"allocation\":{\"id\":\"DEMO-ORIGINAL-ALLOCATION-40\"},\"payment\":{\"id\":\"DEMO-SEALED-PAYMENT-100\"},\"document\":{\"id\":\"DEMO-AR-DOCUMENT-80\",\"expectedVersion\":\"7\"},\"originalValuationSnapshotId\":\"DEMO-ORIGINAL-ALLOCATION-VALUATION\",\"originalDigest\":\"4db51ef4221ffe9e39123ef8db9f8f8c2769c5d8d8943674c9644d308ea02461\",\"recovery\":{\"documentCurrencyCode\":\"CNY\",\"paymentCurrencyCode\":\"CNY\",\"functionalCurrencyCode\":\"CNY\",\"documentAmount\":\"20.0000\",\"paymentAmount\":\"20.0000\",\"paymentCarryingBase\":\"20.0000\",\"debtCarryingBase\":\"20.0000\",\"fxDifferenceBase\":\"0.0000\"},\"cancellationPolicyRevisionId\":\"DEMO-ALLOCATION-REVERSAL-POLICY-R3\"}}",
+        "sha256": "6023ebd963d20f541b78932a43ac631e3b91316f8bdc446ad745e792a83eebeb",
+        "localOnly": true
+      },
+      "dependencyArchive": {
+        "id": "DEMO-CORRECTION-DEPENDENCY-R3",
+        "body": "{\"originalLedger\":{\"paymentId\":\"DEMO-SEALED-PAYMENT-100\",\"paymentImmutableObservedVersion\":\"3\",\"paymentAmount\":\"100.0000\",\"allocationId\":\"DEMO-ORIGINAL-ALLOCATION-40\",\"allocationAmount\":\"40.0000\",\"otherAllocations\":\"20.0000\",\"allocationReversed\":\"0.0000\",\"documentId\":\"DEMO-AR-DOCUMENT-80\",\"documentVersion\":\"7\",\"documentAmount\":\"80.0000\",\"documentMatched\":\"40.0000\",\"documentOutstanding\":\"40.0000\",\"paymentAvailable\":\"40.0000\",\"currency\":\"CNY\",\"bankRefundSent\":false},\"subjects\":[{\"subjectId\":\"DEMO-AR-DOCUMENT-SUBJECT\",\"expectedVersion\":\"11\"},{\"subjectId\":\"DEMO-PAYMENT-SUBJECT\",\"expectedVersion\":\"9\"},{\"subjectId\":\"DEMO-ALLOCATION-SUBJECT\",\"expectedVersion\":\"5\"}],\"closedRunLineage\":[{\"scope\":\"receivable\",\"closedRun\":{\"id\":\"DEMO-CLOSE-C-receivable\",\"expectedVersion\":\"3\"},\"expectedFenceVersion\":\"24\"},{\"scope\":\"general_ledger\",\"closedRun\":{\"id\":\"DEMO-CLOSE-C-general_ledger\",\"expectedVersion\":\"7\"},\"expectedFenceVersion\":\"30\"}],\"periodId\":\"DEMO-PERIOD-C-202607\",\"requiredScopes\":[\"receivable\",\"general_ledger\"],\"permitConsumptionPolicy\":\"原批准以原关闭链界定期间范围，新的有限许可在实际执行时独立核；不把未来grant当批准前置原件。\"}",
+        "sha256": "63effc9652892d5c0de1547061ac03d047f3e37961732b913807273dcf934ecb",
+        "localOnly": true
+      },
+      "delegationArchive": {
+        "id": "DEMO-EXPLICIT-DELEGATION-R3",
+        "body": "{\"nativeCommand\":\"payment.cancelAllocation\",\"targetUnit\":\"UNIT515-97009ccf6a8259365dfe1d99\",\"nativeVariant\":\"AV458-428b6b1170d98dba2de6\",\"approvedPayloadRevisionId\":\"DEMO-CORRECTION-NATIVE-PAYMENT-BODY-R3\",\"approvedPayloadDigest\":\"6023ebd963d20f541b78932a43ac631e3b91316f8bdc446ad745e792a83eebeb\",\"nativeBusinessSchema\":\"urn:mrpmes:correction459:native.business-AV458-428b6b1170d98dba2de6\",\"builderProfile\":\"DEMO-FIXED-PAYMENT-CANCEL-BUILDER-R3\",\"amountLimit\":\"20.0000\",\"currency\":\"CNY\",\"allowedSubjectIds\":[\"DEMO-AR-DOCUMENT-SUBJECT\",\"DEMO-PAYMENT-SUBJECT\",\"DEMO-ALLOCATION-SUBJECT\"],\"independentDomainPermissionRequired\":true,\"noBankRefund\":true}",
+        "sha256": "f61afc93179e29bc61ca3ec1fed1cec53bdf17acc56306a349c91ccdcaedf533",
+        "localOnly": true
+      }
+    },
+    "payload": {
+      "correctionPlan": {
+        "id": "DEMO-APPROVED-CORRECTION-PAYMENT-20",
+        "expectedVersion": "6"
+      },
+      "allowedCommandCode": "payment.cancelAllocation",
+      "targetSubjects": [
+        {
+          "id": "DEMO-AR-DOCUMENT-SUBJECT",
+          "expectedVersion": "11"
+        },
+        {
+          "id": "DEMO-PAYMENT-SUBJECT",
+          "expectedVersion": "9"
+        },
+        {
+          "id": "DEMO-ALLOCATION-SUBJECT",
+          "expectedVersion": "5"
+        }
+      ],
+      "typedPayloadRevisionId": "DEMO-CORRECTION-NATIVE-PAYMENT-BODY-R3",
+      "payloadDigest": "6023ebd963d20f541b78932a43ac631e3b91316f8bdc446ad745e792a83eebeb",
+      "dependencySnapshotDigest": "63effc9652892d5c0de1547061ac03d047f3e37961732b913807273dcf934ecb",
+      "commandRevisionId": "DEMO-NATIVE-PAYMENT-CANCEL-COMMAND-R3",
+      "requestSchemaRevisionId": "DEMO-NATIVE-PAYMENT-CANCEL-REQUEST-SCHEMA-R3",
+      "responseSchemaRevisionId": "DEMO-NATIVE-PAYMENT-CANCEL-RESPONSE-SCHEMA-R3",
+      "domainProfileRevisionId": "DEMO-NATIVE-PAYMENT-CANCEL-PROFILE-R3",
+      "explicitDelegationPlan": {
+        "id": "DEMO-EXPLICIT-DELEGATION-R3",
+        "contentSchemaRevisionId": "DEMO-LOCAL-CONTENT-SCHEMA",
+        "contentDigest": "f61afc93179e29bc61ca3ec1fed1cec53bdf17acc56306a349c91ccdcaedf533"
+      }
+    },
+    "approval": {
+      "id": "DEMO-INDEPENDENT-CORRECTION-PAYMENT-APPROVAL",
+      "binding": {
+        "command": "correction.executeApproved",
+        "av": "AV458-16a99289bc9c0fedc541",
+        "businessDate": "2026-10-26",
+        "reason": "按已核范围与独立批准办理，保留原事实和历史输出。",
+        "payload": {
+          "correctionPlan": {
+            "id": "DEMO-APPROVED-CORRECTION-PAYMENT-20",
+            "expectedVersion": "6"
+          },
+          "allowedCommandCode": "payment.cancelAllocation",
+          "targetSubjects": [
+            {
+              "id": "DEMO-AR-DOCUMENT-SUBJECT",
+              "expectedVersion": "11"
+            },
+            {
+              "id": "DEMO-PAYMENT-SUBJECT",
+              "expectedVersion": "9"
+            },
+            {
+              "id": "DEMO-ALLOCATION-SUBJECT",
+              "expectedVersion": "5"
+            }
+          ],
+          "typedPayloadRevisionId": "DEMO-CORRECTION-NATIVE-PAYMENT-BODY-R3",
+          "payloadDigest": "6023ebd963d20f541b78932a43ac631e3b91316f8bdc446ad745e792a83eebeb",
+          "dependencySnapshotDigest": "63effc9652892d5c0de1547061ac03d047f3e37961732b913807273dcf934ecb",
+          "commandRevisionId": "DEMO-NATIVE-PAYMENT-CANCEL-COMMAND-R3",
+          "requestSchemaRevisionId": "DEMO-NATIVE-PAYMENT-CANCEL-REQUEST-SCHEMA-R3",
+          "responseSchemaRevisionId": "DEMO-NATIVE-PAYMENT-CANCEL-RESPONSE-SCHEMA-R3",
+          "domainProfileRevisionId": "DEMO-NATIVE-PAYMENT-CANCEL-PROFILE-R3",
+          "explicitDelegationPlan": {
+            "id": "DEMO-EXPLICIT-DELEGATION-R3",
+            "contentSchemaRevisionId": "DEMO-LOCAL-CONTENT-SCHEMA",
+            "contentDigest": "f61afc93179e29bc61ca3ec1fed1cec53bdf17acc56306a349c91ccdcaedf533"
+          }
+        },
+        "nativeBusinessDigest": "6023ebd963d20f541b78932a43ac631e3b91316f8bdc446ad745e792a83eebeb",
+        "delegationDigest": "f61afc93179e29bc61ca3ec1fed1cec53bdf17acc56306a349c91ccdcaedf533",
+        "dependencyDigest": "63effc9652892d5c0de1547061ac03d047f3e37961732b913807273dcf934ecb",
+        "expiresAt": "2026-10-26T15:00:00+08:00"
+      }
+    },
+    "originalLedgerArchive": {
+      "id": "DEMO-ORIGINAL-PAYMENT-ALLOCATION-ARCHIVE",
+      "body": "{\"paymentId\":\"DEMO-SEALED-PAYMENT-100\",\"paymentImmutableObservedVersion\":\"3\",\"paymentAmount\":\"100.0000\",\"allocationId\":\"DEMO-ORIGINAL-ALLOCATION-40\",\"allocationAmount\":\"40.0000\",\"otherAllocations\":\"20.0000\",\"allocationReversed\":\"0.0000\",\"documentId\":\"DEMO-AR-DOCUMENT-80\",\"documentVersion\":\"7\",\"documentAmount\":\"80.0000\",\"documentMatched\":\"40.0000\",\"documentOutstanding\":\"40.0000\",\"paymentAvailable\":\"40.0000\",\"currency\":\"CNY\",\"bankRefundSent\":false}",
+      "sha256": "4db51ef4221ffe9e39123ef8db9f8f8c2769c5d8d8943674c9644d308ea02461",
+      "localOnly": true
+    }
+  },
+  "originalReport": {
+    "id": "DEMO-JULY-ORIGINAL-REPORT-R1",
+    "body": "{\"title\":\"七月应收核对表\",\"asOf\":\"2026-07-31T23:59:59+08:00\",\"balanceCNY\":\"5320.2500\",\"definitionRevisionId\":\"DEMO-AR-REPORT-DEFINITION-R2\",\"preserveOriginalBytes\":true}",
+    "sha256": "bdd09752d43246223bc411ad719fa71be3301518b2cb42af1742c7fb01233e10",
+    "localOnly": true
+  },
+  "watermarkBoundary": "真实0与缺行分开，大于JS安全整数的水位仍用准确十进制字符串。"
+}

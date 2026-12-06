@@ -1,0 +1,2882 @@
+{
+  "profile": "order.lifecycle.local.1",
+  "scope": "actual owned local order lifecycle, separate from selected global139/137 schemas",
+  "basedOn": {
+    "materialize": {
+      "unitKey": "UNIT515-ea4bc7e25b3b8781efd53d77",
+      "actionVariantKey": "AV458-1898595828c43c39a495",
+      "commandCode": "order.materializeDraft",
+      "pageId": "SAL-03",
+      "originalMode": "interactive_main",
+      "futureMode": "interactive_main",
+      "newSubmissionAllowed": true,
+      "designCandidateSelected": true,
+      "inheritFrom": {
+        "source": "base515",
+        "pointer": "/entries/16"
+      },
+      "runtimePermissionIssued": false
+    },
+    "confirm": {
+      "unitKey": "UNIT515-f9fc04736d6ac43e334e1a91",
+      "actionVariantKey": "AV458-72788ab2d10242883e82",
+      "commandCode": "order.confirm",
+      "pageId": "SAL-03",
+      "originalMode": "interactive_main",
+      "futureMode": "interactive_main",
+      "newSubmissionAllowed": true,
+      "designCandidateSelected": true,
+      "inheritFrom": {
+        "source": "base515",
+        "pointer": "/entries/17"
+      },
+      "runtimePermissionIssued": false
+    },
+    "readingCatalog": {
+      "path": "docs/产品视觉交互设计/执行/任务队列/Q2/P07.03/订单物化完整来源接续/orderMaterializationReadingCatalog.json",
+      "sha256": "24c235b022bde4de323f894ad6cfe2adce63f34950c14a3df149be518ede6332"
+    },
+    "model": {
+      "path": "docs/dbmodule/新MES数据库模型方案/模型整合工作稿/对象目录商品161联合精简候选516/model-proposal.json",
+      "sha256": "46f27b78129a99f35cf7b4ee1eadb09676d2f748ea7a001dbc0916ce5930ad63"
+    }
+  },
+  "schemas": {
+    "materializeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "order.lifecycle.local.1.command"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "businessDate": {
+          "type": "string",
+          "format": "date",
+          "description": "主体经营日历业务日；不会决定created_at分区"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "原因；审批和审计用途"
+        },
+        "approvalRef": {
+          "type": "string",
+          "format": "uuid",
+          "description": "服务端核验的批准身份"
+        },
+        "dependencySnapshotId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "跨对象读取快照身份"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "draft": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "业务对象ID"
+                },
+                "expectedVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                  "description": "读取时对象版本；新协议精确BIGINT字符串"
+                }
+              },
+              "required": [
+                "id",
+                "expectedVersion"
+              ]
+            },
+            "contentDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "完整草稿正文/行/来源摘要"
+            },
+            "dependencySnapshotId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "目标引用版本和影响冻结点"
+            },
+            "validationReportId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "当前领域完整校验报告"
+            }
+          },
+          "required": [
+            "draft",
+            "contentDigest",
+            "dependencySnapshotId",
+            "validationReportId"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "idempotencyKey",
+        "businessDate",
+        "reason",
+        "payload"
+      ],
+      "title": "建立待确认正式订单身份请求",
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:materializeRequest",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "materializeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "本域正式身份"
+        },
+        "state": {
+          "const": "draft"
+        },
+        "sourceDraftId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "原草稿"
+        },
+        "lineMappings": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "clientLineKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "description": "原草稿行"
+              },
+              "formalLineId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "真实正式行"
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 19,
+                "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                "description": "正式行版；新协议精确BIGINT字符串"
+              }
+            },
+            "required": [
+              "clientLineKey",
+              "formalLineId",
+              "version"
+            ]
+          }
+        },
+        "hasMore": {
+          "type": "boolean"
+        },
+        "nextCursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "完整映射冻结游标"
+        },
+        "commercialTermsMappings": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "orderLineId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "termsRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "termsNo": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "orderLineId",
+              "termsRevisionId",
+              "termsNo"
+            ]
+          }
+        }
+      },
+      "required": [
+        "orderId",
+        "state",
+        "sourceDraftId",
+        "lineMappings",
+        "hasMore",
+        "commercialTermsMappings"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "hasMore": {
+                "const": true
+              }
+            },
+            "required": [
+              "hasMore"
+            ]
+          },
+          "then": {
+            "required": [
+              "nextCursor"
+            ]
+          }
+        }
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:materializeResult",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "confirmRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "order.lifecycle.local.1.command"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "businessDate": {
+          "type": "string",
+          "format": "date",
+          "description": "主体经营日历业务日；不会决定created_at分区"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "原因；审批和审计用途"
+        },
+        "approvalRef": {
+          "type": "string",
+          "format": "uuid",
+          "description": "服务端核验的批准身份"
+        },
+        "dependencySnapshotId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "跨对象读取快照身份"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "order": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "业务对象ID"
+                },
+                "expectedVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                  "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                }
+              },
+              "required": [
+                "id",
+                "expectedVersion"
+              ]
+            },
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "业务对象ID"
+                  },
+                  "expectedVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 19,
+                    "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                    "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+                  },
+                  "commercialTermsRevisionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion",
+                  "commercialTermsRevisionId"
+                ]
+              },
+              "description": "逐订单行版本"
+            },
+            "engineeringApprovalRef": {
+              "type": "string",
+              "format": "uuid",
+              "description": "工程条件确认"
+            },
+            "creditApprovalRef": {
+              "type": "string",
+              "format": "uuid",
+              "description": "信用范围确认"
+            },
+            "capacityCommitmentRef": {
+              "type": "string",
+              "format": "uuid",
+              "description": "计划容量承诺"
+            },
+            "commitmentPolicyRevisionId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "承诺政策"
+            },
+            "sourceContext": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "contentSchemaRevisionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "contentDigest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "id",
+                "contentSchemaRevisionId",
+                "contentDigest"
+              ],
+              "additionalProperties": false
+            },
+            "commitmentBatches": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "new"
+                  },
+                  "clientBatchKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "orderLineId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "quantity": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                        "not": {
+                          "pattern": "^0(?:\\.0+)?$"
+                        }
+                      },
+                      "uomId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "uomId"
+                    ]
+                  },
+                  "dueOn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "evidence": {
+                    "type": "object",
+                    "properties": {
+                      "documentRevisionId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "contentDigest": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      }
+                    },
+                    "required": [
+                      "documentRevisionId",
+                      "contentDigest"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "kind",
+                  "clientBatchKey",
+                  "orderLineId",
+                  "quantity",
+                  "dueOn",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 5000
+            },
+            "commitmentPolicyRevision": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "contentSchemaRevisionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "contentDigest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "id",
+                "contentSchemaRevisionId",
+                "contentDigest"
+              ],
+              "additionalProperties": false
+            },
+            "effectiveAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+            }
+          },
+          "required": [
+            "order",
+            "lines",
+            "engineeringApprovalRef",
+            "creditApprovalRef",
+            "capacityCommitmentRef",
+            "commitmentPolicyRevisionId",
+            "sourceContext",
+            "commitmentBatches",
+            "commitmentPolicyRevision",
+            "effectiveAt"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "idempotencyKey",
+        "businessDate",
+        "reason",
+        "payload",
+        "dependencySnapshotId"
+      ],
+      "title": "正式确认订单请求",
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:confirmRequest",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "confirmResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "确认订单"
+        },
+        "confirmedLineIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "确认行"
+          },
+          "description": "确认行"
+        },
+        "customerEligibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "complete": {
+              "const": true
+            },
+            "eligibility": {
+              "const": "eligible"
+            },
+            "unitCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "archive": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "schemaRevisionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "id",
+                "schemaRevisionId",
+                "sha256"
+              ]
+            },
+            "applicationIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "minItems": 0,
+              "maxItems": 5000
+            }
+          },
+          "required": [
+            "complete",
+            "eligibility",
+            "unitCount",
+            "archive",
+            "applicationIds"
+          ]
+        },
+        "orderVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 19,
+          "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+          "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+        },
+        "commitmentSeries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "clientBatchKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "orderLineId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "seriesId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "seriesVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 19,
+                "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                "description": "实际正BIGINT业务CAS的十进制字符串，不JS number；新协议精确BIGINT字符串"
+              },
+              "commitmentRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "quantity": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                    "not": {
+                      "pattern": "^0(?:\\.0+)?$"
+                    }
+                  },
+                  "uomId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "value",
+                  "uomId"
+                ]
+              },
+              "dueOn": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "clientBatchKey",
+              "orderLineId",
+              "seriesId",
+              "seriesVersion",
+              "commitmentRevisionId",
+              "quantity",
+              "dueOn"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 5000
+        }
+      },
+      "required": [
+        "orderId",
+        "confirmedLineIds",
+        "customerEligibility",
+        "orderVersion",
+        "commitmentSeries"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:confirmResult",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "commercial",
+            "engineering",
+            "credit",
+            "capacity",
+            "customer"
+          ]
+        },
+        "actorId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "subjectDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "policyId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "evidenceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "authorityEpoch": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "actorId",
+        "subjectDigest",
+        "outcome",
+        "reason",
+        "policyId",
+        "evidenceId",
+        "authorityEpoch"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:review",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "const": "1"
+        },
+        "profile": {
+          "const": "order.lifecycle.local.1"
+        },
+        "materializationRoles": {
+          "type": "array",
+          "items": {
+            "const": "commercial"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "confirmationRoles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "engineering",
+              "credit",
+              "capacity",
+              "customer"
+            ]
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "requireSeparateExecutor": {
+          "const": true
+        },
+        "immutableSourceDigest": {
+          "const": true
+        },
+        "maximumLines": {
+          "const": 500
+        },
+        "maximumBatches": {
+          "const": 5000
+        },
+        "localLineKeyMaximum": {
+          "const": 2000
+        },
+        "enterpriseIssued": {
+          "const": false
+        },
+        "confirmationBusinessDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "confirmationOffset": {
+          "const": "+08:00"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "profile",
+        "materializationRoles",
+        "confirmationRoles",
+        "requireSeparateExecutor",
+        "immutableSourceDigest",
+        "maximumLines",
+        "maximumBatches",
+        "localLineKeyMaximum",
+        "enterpriseIssued",
+        "confirmationBusinessDate",
+        "confirmationOffset"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:policy",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "archiveId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "contentDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policyId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "complete": {
+          "const": true
+        },
+        "localResult": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "maxItems": 5000
+        },
+        "lineCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "referenceCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dependencySnapshotId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id",
+        "archiveId",
+        "contentDigest",
+        "policyId",
+        "complete",
+        "localResult",
+        "issues",
+        "lineCount",
+        "referenceCount",
+        "dependencySnapshotId"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:report",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "batchPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "batches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "clientBatchKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "orderLineId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "quantity": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                    "not": {
+                      "pattern": "^0(?:\\.0+)?$"
+                    }
+                  },
+                  "uomId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "value",
+                  "uomId"
+                ]
+              },
+              "dueOn": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "clientBatchKey",
+              "orderLineId",
+              "quantity",
+              "dueOn"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 5000
+        }
+      },
+      "required": [
+        "batches"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:batchPlan",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "draftBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "legalEntity": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "业务对象ID"
+            },
+            "expectedVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 19,
+              "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+              "description": "读取时对象版本；新协议精确BIGINT字符串"
+            }
+          },
+          "required": [
+            "id",
+            "expectedVersion"
+          ]
+        },
+        "site": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "业务对象ID"
+            },
+            "expectedVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 19,
+              "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+              "description": "读取时对象版本；新协议精确BIGINT字符串"
+            }
+          },
+          "required": [
+            "id",
+            "expectedVersion"
+          ]
+        },
+        "customer": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "业务对象ID"
+            },
+            "expectedVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 19,
+              "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+              "description": "读取时对象版本；新协议精确BIGINT字符串"
+            }
+          },
+          "required": [
+            "id",
+            "expectedVersion"
+          ]
+        },
+        "customerOrderNo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "客户来源号"
+        },
+        "orderedOn": {
+          "type": "string",
+          "format": "date",
+          "description": "客户订单日期"
+        },
+        "currencyCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "已启用货币代码，不按浏览器语言猜币种"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "clientLineKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "description": "稳定草稿行键，重复拒绝"
+              },
+              "item": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "业务对象ID"
+                  },
+                  "expectedVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 19,
+                    "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                    "description": "读取时对象版本；新协议精确BIGINT字符串"
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion"
+                ]
+              },
+              "specRevision": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "业务对象ID"
+                  },
+                  "expectedVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 19,
+                    "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                    "description": "读取时对象版本；新协议精确BIGINT字符串"
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion"
+                ]
+              },
+              "quantity": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                    "not": {
+                      "pattern": "^0(?:\\.0+)?$"
+                    }
+                  },
+                  "uomId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "value",
+                  "uomId"
+                ]
+              },
+              "dueOn": {
+                "type": "string",
+                "format": "date",
+                "description": "该行交期"
+              },
+              "pricePolicyRevision": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "业务对象ID"
+                  },
+                  "expectedVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 19,
+                    "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                    "description": "读取时对象版本；新协议精确BIGINT字符串"
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedVersion"
+                ]
+              },
+              "expectedUnitPrice": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,8})?$",
+                "description": "报价/商业条款八位真实候选单位价，不静默吞第五位"
+              },
+              "taxRate": {
+                "type": "string",
+                "pattern": "^(?:0(?:\\.[0-9]{1,6})?|1(?:\\.0{1,6})?)$"
+              },
+              "priceBasis": {
+                "type": "string",
+                "enum": [
+                  "per_uom",
+                  "piece",
+                  "weight",
+                  "length",
+                  "fixed_total"
+                ],
+                "description": "计价量维度"
+              },
+              "pricingMode": {
+                "type": "string",
+                "enum": [
+                  "unit",
+                  "fixed_total"
+                ]
+              },
+              "priceUomId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "taxBasis": {
+                "type": "string",
+                "enum": [
+                  "inclusive",
+                  "exclusive"
+                ]
+              },
+              "expectedTotalAmount": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,15})(?:\\.[0-9]{1,4})?$"
+              },
+              "amountPolicyRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "clientLineKey",
+              "item",
+              "quantity",
+              "dueOn",
+              "taxRate",
+              "priceBasis",
+              "pricingMode",
+              "taxBasis"
+            ],
+            "oneOf": [
+              {
+                "properties": {
+                  "pricingMode": {
+                    "const": "unit"
+                  },
+                  "priceBasis": {
+                    "enum": [
+                      "per_uom",
+                      "piece",
+                      "weight",
+                      "length"
+                    ]
+                  }
+                },
+                "required": [
+                  "expectedUnitPrice",
+                  "priceUomId",
+                  "pricePolicyRevision"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "expectedTotalAmount"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "amountPolicyRevisionId"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "pricingMode": {
+                    "const": "fixed_total"
+                  },
+                  "priceBasis": {
+                    "const": "fixed_total"
+                  }
+                },
+                "required": [
+                  "expectedTotalAmount",
+                  "amountPolicyRevisionId"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "expectedUnitPrice"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "priceUomId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "pricePolicyRevision"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "description": "完整订单行"
+        },
+        "customerEvidenceRevisionIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "受权且已完成上传的文件修订ID"
+          },
+          "description": "证据文件修订，服务器查摘要及访问范围"
+        },
+        "draftPolicyRevisionId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "本域草稿结构及验证政策"
+        }
+      },
+      "required": [
+        "legalEntity",
+        "site",
+        "customer",
+        "customerOrderNo",
+        "orderedOn",
+        "currencyCode",
+        "lines",
+        "customerEvidenceRevisionIds",
+        "draftPolicyRevisionId"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:draftBody",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "archiveLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "draftRevisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "clientLineKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clientLineKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "description": "稳定草稿行键，重复拒绝"
+            },
+            "item": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "业务对象ID"
+                },
+                "expectedVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                  "description": "读取时对象版本；新协议精确BIGINT字符串"
+                }
+              },
+              "required": [
+                "id",
+                "expectedVersion"
+              ]
+            },
+            "specRevision": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "业务对象ID"
+                },
+                "expectedVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                  "description": "读取时对象版本；新协议精确BIGINT字符串"
+                }
+              },
+              "required": [
+                "id",
+                "expectedVersion"
+              ]
+            },
+            "quantity": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                  "not": {
+                    "pattern": "^0(?:\\.0+)?$"
+                  }
+                },
+                "uomId": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "value",
+                "uomId"
+              ]
+            },
+            "dueOn": {
+              "type": "string",
+              "format": "date",
+              "description": "该行交期"
+            },
+            "pricePolicyRevision": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "业务对象ID"
+                },
+                "expectedVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                  "description": "读取时对象版本；新协议精确BIGINT字符串"
+                }
+              },
+              "required": [
+                "id",
+                "expectedVersion"
+              ]
+            },
+            "expectedUnitPrice": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,8})?$",
+              "description": "报价/商业条款八位真实候选单位价，不静默吞第五位"
+            },
+            "taxRate": {
+              "type": "string",
+              "pattern": "^(?:0(?:\\.[0-9]{1,6})?|1(?:\\.0{1,6})?)$"
+            },
+            "priceBasis": {
+              "type": "string",
+              "enum": [
+                "per_uom",
+                "piece",
+                "weight",
+                "length",
+                "fixed_total"
+              ],
+              "description": "计价量维度"
+            },
+            "pricingMode": {
+              "type": "string",
+              "enum": [
+                "unit",
+                "fixed_total"
+              ]
+            },
+            "priceUomId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "taxBasis": {
+              "type": "string",
+              "enum": [
+                "inclusive",
+                "exclusive"
+              ]
+            },
+            "expectedTotalAmount": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,15})(?:\\.[0-9]{1,4})?$"
+            },
+            "amountPolicyRevisionId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "clientLineKey",
+            "item",
+            "quantity",
+            "dueOn",
+            "taxRate",
+            "priceBasis",
+            "pricingMode",
+            "taxBasis"
+          ],
+          "oneOf": [
+            {
+              "properties": {
+                "pricingMode": {
+                  "const": "unit"
+                },
+                "priceBasis": {
+                  "enum": [
+                    "per_uom",
+                    "piece",
+                    "weight",
+                    "length"
+                  ]
+                }
+              },
+              "required": [
+                "expectedUnitPrice",
+                "priceUomId",
+                "pricePolicyRevision"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "expectedTotalAmount"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "amountPolicyRevisionId"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "properties": {
+                "pricingMode": {
+                  "const": "fixed_total"
+                },
+                "priceBasis": {
+                  "const": "fixed_total"
+                }
+              },
+              "required": [
+                "expectedTotalAmount",
+                "amountPolicyRevisionId"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "expectedUnitPrice"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "priceUomId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "pricePolicyRevision"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "draftRevisionId",
+        "index",
+        "clientLineKey",
+        "body"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:archiveLine",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "profile": {
+          "const": "order.lifecycle.local.1"
+        },
+        "schemaIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "catalogDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "state": {
+          "const": "active"
+        },
+        "enterpriseIssued": {
+          "const": false
+        }
+      },
+      "required": [
+        "id",
+        "profile",
+        "schemaIds",
+        "catalogDigest",
+        "state",
+        "enterpriseIssued"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:registry",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "algorithm": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "order.lifecycle.local.1"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "amountDerivation": {
+          "type": "string"
+        },
+        "unitPriceScale": {
+          "const": 8
+        },
+        "totalScale": {
+          "const": 4
+        }
+      },
+      "required": [
+        "profile",
+        "operation",
+        "amountDerivation",
+        "unitPriceScale",
+        "totalScale"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:algorithm",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "rounding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "order.lifecycle.local.1"
+        },
+        "operation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "operation"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:rounding",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "dependencySnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "order.lifecycle.local.1"
+        },
+        "archiveId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "archiveDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "registryId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "policyId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sourceFrame": {
+          "type": "object"
+        },
+        "allReferenceRows": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0,
+          "maxItems": 5000
+        },
+        "customerFiles": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0,
+          "maxItems": 5000
+        },
+        "principals": {
+          "type": "object"
+        },
+        "complete": {
+          "const": true
+        }
+      },
+      "required": [
+        "profile",
+        "archiveId",
+        "archiveDigest",
+        "registryId",
+        "policyId",
+        "sourceFrame",
+        "allReferenceRows",
+        "customerFiles",
+        "principals",
+        "complete"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:dependencySnapshot",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "reviewEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "order.lifecycle.local.1"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "commercial",
+            "engineering",
+            "credit",
+            "capacity",
+            "customer"
+          ]
+        },
+        "actorId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "subjectDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "scope": {
+          "type": "object"
+        },
+        "enterpriseIssued": {
+          "const": false
+        }
+      },
+      "required": [
+        "profile",
+        "role",
+        "actorId",
+        "subjectDigest",
+        "outcome",
+        "reason",
+        "scope",
+        "enterpriseIssued"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:reviewEvidence",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "customerArchive": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "order.lifecycle.local.1"
+        },
+        "complete": {
+          "const": true
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 1,
+          "maxItems": 500
+        },
+        "decision": {
+          "type": "object"
+        },
+        "sourceContext": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "contentSchemaRevisionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "contentDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "id",
+            "contentSchemaRevisionId",
+            "contentDigest"
+          ],
+          "additionalProperties": false
+        },
+        "effectiveAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "applicationUses": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 1,
+          "maxItems": 5000
+        }
+      },
+      "required": [
+        "profile",
+        "complete",
+        "units",
+        "decision",
+        "sourceContext",
+        "effectiveAt",
+        "applicationUses"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:customerArchive",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "commandSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "order.lifecycle.local.1"
+        },
+        "command": {
+          "type": "string",
+          "enum": [
+            "materialize",
+            "confirm"
+          ]
+        },
+        "request": {
+          "type": "object"
+        },
+        "response": {
+          "type": "object"
+        },
+        "actor": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "profile",
+        "command",
+        "request",
+        "response",
+        "actor"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:commandSnapshot",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "confirmContext": {
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:confirmContext",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "order.lifecycle.local.1"
+        },
+        "order": {
+          "type": "object"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 1,
+          "maxItems": 500
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 1,
+          "maxItems": 500
+        },
+        "plan": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "batches": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "clientBatchKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "orderLineId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "quantity": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                        "not": {
+                          "pattern": "^0(?:\\.0+)?$"
+                        }
+                      },
+                      "uomId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "uomId"
+                    ]
+                  },
+                  "dueOn": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "clientBatchKey",
+                  "orderLineId",
+                  "quantity",
+                  "dueOn"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 5000
+            }
+          },
+          "required": [
+            "batches"
+          ],
+          "$id": "urn:mrpmes:local:order.lifecycle.local.1:batchPlan",
+          "$schema": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "effectiveAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "policyId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "dependencySnapshotId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reportId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sourceFrame": {
+          "type": "object"
+        },
+        "authorityEpoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "planRevision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "profile",
+        "order",
+        "lines",
+        "terms",
+        "plan",
+        "effectiveAt",
+        "policyId",
+        "dependencySnapshotId",
+        "reportId",
+        "sourceFrame",
+        "authorityEpoch",
+        "planRevision"
+      ]
+    },
+    "archiveReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "draftRevisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "path": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "local_doc_ref_observation",
+            "local_id_observation"
+          ]
+        },
+        "requestedId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "requestedVersion": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observation": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "draftRevisionId",
+        "path",
+        "kind",
+        "mode",
+        "requestedId",
+        "requestedVersion",
+        "observation"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:archiveReference",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "archiveFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "contentDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "content": {
+          "type": "object"
+        },
+        "localFileComplete": {
+          "const": true
+        },
+        "enterpriseUploadVerified": {
+          "const": false
+        }
+      },
+      "required": [
+        "id",
+        "contentDigest",
+        "content",
+        "localFileComplete",
+        "enterpriseUploadVerified"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:archiveFile",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "archivePreimage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "order.lifecycle.local.1"
+        },
+        "codec": {
+          "const": "order.lifecycle.local.full-draft.1"
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "draftId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "draftVersion": {
+              "type": "string"
+            },
+            "originalKey": {
+              "type": "string"
+            },
+            "originReceiptId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "localBodyDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "draftId",
+            "draftVersion",
+            "originalKey",
+            "originReceiptId",
+            "localBodyDigest"
+          ]
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "legalEntity": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "业务对象ID"
+                },
+                "expectedVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                  "description": "读取时对象版本；新协议精确BIGINT字符串"
+                }
+              },
+              "required": [
+                "id",
+                "expectedVersion"
+              ]
+            },
+            "site": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "业务对象ID"
+                },
+                "expectedVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                  "description": "读取时对象版本；新协议精确BIGINT字符串"
+                }
+              },
+              "required": [
+                "id",
+                "expectedVersion"
+              ]
+            },
+            "customer": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "业务对象ID"
+                },
+                "expectedVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 19,
+                  "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                  "description": "读取时对象版本；新协议精确BIGINT字符串"
+                }
+              },
+              "required": [
+                "id",
+                "expectedVersion"
+              ]
+            },
+            "customerOrderNo": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "description": "客户来源号"
+            },
+            "orderedOn": {
+              "type": "string",
+              "format": "date",
+              "description": "客户订单日期"
+            },
+            "currencyCode": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "已启用货币代码，不按浏览器语言猜币种"
+            },
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "clientLineKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "稳定草稿行键，重复拒绝"
+                  },
+                  "item": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "业务对象ID"
+                      },
+                      "expectedVersion": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 19,
+                        "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                        "description": "读取时对象版本；新协议精确BIGINT字符串"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "expectedVersion"
+                    ]
+                  },
+                  "specRevision": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "业务对象ID"
+                      },
+                      "expectedVersion": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 19,
+                        "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                        "description": "读取时对象版本；新协议精确BIGINT字符串"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "expectedVersion"
+                    ]
+                  },
+                  "quantity": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                        "not": {
+                          "pattern": "^0(?:\\.0+)?$"
+                        }
+                      },
+                      "uomId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "uomId"
+                    ]
+                  },
+                  "dueOn": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "该行交期"
+                  },
+                  "pricePolicyRevision": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "业务对象ID"
+                      },
+                      "expectedVersion": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 19,
+                        "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                        "description": "读取时对象版本；新协议精确BIGINT字符串"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "expectedVersion"
+                    ]
+                  },
+                  "expectedUnitPrice": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,8})?$",
+                    "description": "报价/商业条款八位真实候选单位价，不静默吞第五位"
+                  },
+                  "taxRate": {
+                    "type": "string",
+                    "pattern": "^(?:0(?:\\.[0-9]{1,6})?|1(?:\\.0{1,6})?)$"
+                  },
+                  "priceBasis": {
+                    "type": "string",
+                    "enum": [
+                      "per_uom",
+                      "piece",
+                      "weight",
+                      "length",
+                      "fixed_total"
+                    ],
+                    "description": "计价量维度"
+                  },
+                  "pricingMode": {
+                    "type": "string",
+                    "enum": [
+                      "unit",
+                      "fixed_total"
+                    ]
+                  },
+                  "priceUomId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "taxBasis": {
+                    "type": "string",
+                    "enum": [
+                      "inclusive",
+                      "exclusive"
+                    ]
+                  },
+                  "expectedTotalAmount": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,15})(?:\\.[0-9]{1,4})?$"
+                  },
+                  "amountPolicyRevisionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "clientLineKey",
+                  "item",
+                  "quantity",
+                  "dueOn",
+                  "taxRate",
+                  "priceBasis",
+                  "pricingMode",
+                  "taxBasis"
+                ],
+                "oneOf": [
+                  {
+                    "properties": {
+                      "pricingMode": {
+                        "const": "unit"
+                      },
+                      "priceBasis": {
+                        "enum": [
+                          "per_uom",
+                          "piece",
+                          "weight",
+                          "length"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "expectedUnitPrice",
+                      "priceUomId",
+                      "pricePolicyRevision"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "expectedTotalAmount"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "amountPolicyRevisionId"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "properties": {
+                      "pricingMode": {
+                        "const": "fixed_total"
+                      },
+                      "priceBasis": {
+                        "const": "fixed_total"
+                      }
+                    },
+                    "required": [
+                      "expectedTotalAmount",
+                      "amountPolicyRevisionId"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "expectedUnitPrice"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "priceUomId"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "pricePolicyRevision"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "description": "完整订单行"
+            },
+            "customerEvidenceRevisionIds": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "description": "受权且已完成上传的文件修订ID"
+              },
+              "description": "证据文件修订，服务器查摘要及访问范围"
+            },
+            "draftPolicyRevisionId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "本域草稿结构及验证政策"
+            }
+          },
+          "required": [
+            "legalEntity",
+            "site",
+            "customer",
+            "customerOrderNo",
+            "orderedOn",
+            "currencyCode",
+            "lines",
+            "customerEvidenceRevisionIds",
+            "draftPolicyRevisionId"
+          ],
+          "$id": "urn:mrpmes:local:order.lifecycle.local.1:draftBody",
+          "$schema": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "draftRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "clientLineKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "body": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "clientLineKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "稳定草稿行键，重复拒绝"
+                  },
+                  "item": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "业务对象ID"
+                      },
+                      "expectedVersion": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 19,
+                        "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                        "description": "读取时对象版本；新协议精确BIGINT字符串"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "expectedVersion"
+                    ]
+                  },
+                  "specRevision": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "业务对象ID"
+                      },
+                      "expectedVersion": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 19,
+                        "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                        "description": "读取时对象版本；新协议精确BIGINT字符串"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "expectedVersion"
+                    ]
+                  },
+                  "quantity": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,13})(?:\\.[0-9]{1,6})?$",
+                        "not": {
+                          "pattern": "^0(?:\\.0+)?$"
+                        }
+                      },
+                      "uomId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "uomId"
+                    ]
+                  },
+                  "dueOn": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "该行交期"
+                  },
+                  "pricePolicyRevision": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "业务对象ID"
+                      },
+                      "expectedVersion": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 19,
+                        "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+                        "description": "读取时对象版本；新协议精确BIGINT字符串"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "expectedVersion"
+                    ]
+                  },
+                  "expectedUnitPrice": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,8})?$",
+                    "description": "报价/商业条款八位真实候选单位价，不静默吞第五位"
+                  },
+                  "taxRate": {
+                    "type": "string",
+                    "pattern": "^(?:0(?:\\.[0-9]{1,6})?|1(?:\\.0{1,6})?)$"
+                  },
+                  "priceBasis": {
+                    "type": "string",
+                    "enum": [
+                      "per_uom",
+                      "piece",
+                      "weight",
+                      "length",
+                      "fixed_total"
+                    ],
+                    "description": "计价量维度"
+                  },
+                  "pricingMode": {
+                    "type": "string",
+                    "enum": [
+                      "unit",
+                      "fixed_total"
+                    ]
+                  },
+                  "priceUomId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "taxBasis": {
+                    "type": "string",
+                    "enum": [
+                      "inclusive",
+                      "exclusive"
+                    ]
+                  },
+                  "expectedTotalAmount": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,15})(?:\\.[0-9]{1,4})?$"
+                  },
+                  "amountPolicyRevisionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "clientLineKey",
+                  "item",
+                  "quantity",
+                  "dueOn",
+                  "taxRate",
+                  "priceBasis",
+                  "pricingMode",
+                  "taxBasis"
+                ],
+                "oneOf": [
+                  {
+                    "properties": {
+                      "pricingMode": {
+                        "const": "unit"
+                      },
+                      "priceBasis": {
+                        "enum": [
+                          "per_uom",
+                          "piece",
+                          "weight",
+                          "length"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "expectedUnitPrice",
+                      "priceUomId",
+                      "pricePolicyRevision"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "expectedTotalAmount"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "amountPolicyRevisionId"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "properties": {
+                      "pricingMode": {
+                        "const": "fixed_total"
+                      },
+                      "priceBasis": {
+                        "const": "fixed_total"
+                      }
+                    },
+                    "required": [
+                      "expectedTotalAmount",
+                      "amountPolicyRevisionId"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "expectedUnitPrice"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "priceUomId"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "pricePolicyRevision"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "draftRevisionId",
+              "index",
+              "clientLineKey",
+              "body"
+            ],
+            "$id": "urn:mrpmes:local:order.lifecycle.local.1:archiveLine",
+            "$schema": "https://json-schema.org/draft/2020-12/schema"
+          },
+          "minItems": 1,
+          "maxItems": 500
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "draftRevisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "path": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "local_doc_ref_observation",
+                  "local_id_observation"
+                ]
+              },
+              "requestedId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "requestedVersion": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observation": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "draftRevisionId",
+              "path",
+              "kind",
+              "mode",
+              "requestedId",
+              "requestedVersion",
+              "observation"
+            ],
+            "$id": "urn:mrpmes:local:order.lifecycle.local.1:archiveReference",
+            "$schema": "https://json-schema.org/draft/2020-12/schema"
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "customerFiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "content": {
+                "type": "object"
+              },
+              "localFileComplete": {
+                "const": true
+              },
+              "enterpriseUploadVerified": {
+                "const": false
+              }
+            },
+            "required": [
+              "id",
+              "contentDigest",
+              "content",
+              "localFileComplete",
+              "enterpriseUploadVerified"
+            ],
+            "$id": "urn:mrpmes:local:order.lifecycle.local.1:archiveFile",
+            "$schema": "https://json-schema.org/draft/2020-12/schema"
+          },
+          "minItems": 1,
+          "maxItems": 500
+        },
+        "sourceOriginals": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "profile",
+        "codec",
+        "origin",
+        "body",
+        "lines",
+        "references",
+        "customerFiles",
+        "sourceOriginals"
+      ],
+      "$id": "urn:mrpmes:local:order.lifecycle.local.1:archivePreimage",
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    }
+  }
+}

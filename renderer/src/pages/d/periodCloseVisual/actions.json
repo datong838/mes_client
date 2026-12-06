@@ -1,0 +1,47 @@
+[
+  {
+    "unit": "UNIT515-521ae6b84e71474535c0910f",
+    "av": "AV458-45c444164f3dc475e0e9",
+    "code": "period.close",
+    "business": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/financeContracts510/P2-计划成本期间费用契约/28准确入口完整业务与真实结果510.bundle.schema.json",
+      "sha256": "d7217aacf78161cb2eb497fbb411ebaf8379358c0c4931d09c89209419b4fe21",
+      "pointer": "/$defs/B-AV458-45c444164f3dc475e0e9"
+    },
+    "result": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/financeContracts510/P2-计划成本期间费用契约/28准确入口完整业务与真实结果510.bundle.schema.json",
+      "sha256": "d7217aacf78161cb2eb497fbb411ebaf8379358c0c4931d09c89209419b4fe21",
+      "pointer": "/$defs/R-AV458-45c444164f3dc475e0e9"
+    }
+  },
+  {
+    "unit": "UNIT515-0c7cd5d137490f142add834f",
+    "av": "AV458-14c9335260350220538d",
+    "code": "period.reopenApproved",
+    "business": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/financeContracts510/P2-计划成本期间费用契约/28准确入口完整业务与真实结果510.bundle.schema.json",
+      "sha256": "d7217aacf78161cb2eb497fbb411ebaf8379358c0c4931d09c89209419b4fe21",
+      "pointer": "/$defs/B-AV458-14c9335260350220538d"
+    },
+    "result": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/financeContracts510/P2-计划成本期间费用契约/28准确入口完整业务与真实结果510.bundle.schema.json",
+      "sha256": "d7217aacf78161cb2eb497fbb411ebaf8379358c0c4931d09c89209419b4fe21",
+      "pointer": "/$defs/R-AV458-14c9335260350220538d"
+    }
+  },
+  {
+    "unit": "UNIT515-a38228ee449b79811a6b1e05",
+    "av": "AV458-16a99289bc9c0fedc541",
+    "code": "correction.executeApproved",
+    "business": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/integration465/contracts/correction459.business-AV458-16a99289bc9c0fedc541.schema.json",
+      "sha256": "7285f0b37f8c9273f91d102929355e15364903d67b4c1868990cf168a92ed770",
+      "pointer": ""
+    },
+    "result": {
+      "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/integration465/contracts/correction459.result-AV458-16a99289bc9c0fedc541.schema.json",
+      "sha256": "d98c8ff3668bbe8d5e5683e705ae3cbe4573d7186748be350f46916195af1053",
+      "pointer": ""
+    }
+  }
+]

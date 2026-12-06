@@ -1,0 +1,41 @@
+/* 单据冻结：8 类单据的卡片矩阵，接在期间结账页下半部 */
+.dfz{margin-top:14px;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;display:grid;gap:10px}
+.dfz-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.dfz-head h2{font-size:15px;color:var(--ink);margin:0 0 4px}
+.dfz-head p{font-size:11.5px;line-height:1.7;color:var(--muted);max-width:780px}
+.dfz-period{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#5b6d88;white-space:nowrap}
+.dfz-period select{height:30px;padding:2px 8px;border:1px solid #cedcf2;border-radius:7px;background:#fff;font-size:12px;color:#22344f}
+
+.dfz-msg{margin:0;font-size:11.5px;line-height:1.65;color:#33456b;background:#f5f8fd;border-left:3px solid #c9d8f5;border-radius:0 6px 6px 0;padding:6px 9px;display:flex;gap:6px;align-items:flex-start}
+.dfz-msg.is-warn{color:#8a5410;background:#fdf7ec;border-left-color:#ecc78d}
+.dfz-msg svg{flex-shrink:0;margin-top:2px}
+
+.dfz-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dfz-card{border:1px solid #e6edf7;border-radius:9px;padding:9px 10px;display:grid;gap:5px;align-content:start;background:#fdfefe}
+.dfz-card.is-frozen{border-color:#c9d8f5;background:#f5f8ff}
+.dfz-card.is-pending{border-color:#f0dfb4;background:#fdf9f0}
+.dfz-card.is-invalid{background:#f8f9fb;border-style:dashed}
+.dfz-card header{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.dfz-card header strong{font-size:12.5px;color:var(--ink);font-weight:600}
+.dfz-scope{font-size:10.5px;color:#8b98b3;line-height:1.5;margin:0}
+.dfz-meta{font-size:10.5px;line-height:1.55;color:#5b6d88;margin:0}
+.dfz-tag{font-size:9.5px;padding:1px 6px;border-radius:8px;white-space:nowrap;border:1px solid transparent}
+.dfz-tag.is-open{color:#617392;background:#f2f5fa;border-color:#e2e9f4}
+.dfz-tag.is-frozen{color:#27489c;background:var(--blue-light);border-color:#c9d8f5}
+.dfz-tag.is-pending{color:#8a5410;background:#fdf7ec;border-color:#f0dfb4}
+.dfz-tag.is-invalid{color:#93a0b8;background:#f4f6fa;border-color:#e6edf7}
+
+.dfz-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.dfz-btn{font-size:10.5px;padding:3px 8px;border:1px solid #cedcf2;border-radius:6px;background:#fff;color:#33456b;white-space:nowrap}
+.dfz-btn:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.dfz-btn.is-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.dfz-btn.is-primary:hover{background:var(--blue-dark);border-color:var(--blue-dark);color:#fff}
+.dfz-btn:disabled{color:#a9b5c9;background:#f6f8fc;border-color:#e6edf7;cursor:not-allowed}
+
+.dfz-foot{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:8px}
+.dfz-foot p{font-size:11px;line-height:1.7;color:#5b6d88;margin:0}
+.dfz-foot b{color:#33456b}
+
+@media(max-width:1240px){.dfz-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.dfz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.dfz-grid{grid-template-columns:1fr}}
