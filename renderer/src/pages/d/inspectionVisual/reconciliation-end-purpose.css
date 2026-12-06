@@ -1,0 +1,20 @@
+.qreconcile-end {border:1px solid #d8e1f0;border-radius:12px;padding:20px;margin:20px 0;background:#fff;color:#2a3750}
+.qreconcile-end h4,.qreconcile-end h5 {margin:0 0 12px;line-height:1.5}
+.qreconcile-end p {line-height:1.7;margin:12px 0}
+.qreconcile-end-summary,.qreconcile-end-piece dl {display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2fr);gap:10px 18px;margin:16px 0}
+.qreconcile-end dt {color:#617168}.qreconcile-end dd {margin:0;overflow-wrap:anywhere}
+.qreconcile-end-actions,.qreconcile-end-piece-nav {display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+.qreconcile-end button {min-height:44px;padding:10px 16px;border:1px solid #b6c4de;border-radius:8px;background:#f6f8fe;color:inherit;font:inherit;cursor:pointer}
+.qreconcile-end button:disabled {opacity:.55;cursor:default}
+.qreconcile-end button:focus-visible {outline:3px solid #27489c;outline-offset:3px}
+.qreconcile-end button[aria-pressed=true] {background:#ecf0f9;border-color:#4c5e82;box-shadow:inset 0 0 0 1px #4c5e82}
+.qreconcile-end-pending {border-left:4px solid #ac7c20;padding:16px;background:#fff9eb}
+.qreconcile-end code {display:block;white-space:normal;overflow-wrap:anywhere;margin:12px 0}
+.qreconcile-end-cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.qreconcile-end-piece {padding:18px;border:1px solid #dce4f2;border-radius:10px;background:#f8fafe;min-width:0}
+.qreconcile-end-touch .qreconcile-end-piece-nav button {min-height:58px;min-width:112px;max-width:100%;overflow-wrap:anywhere}
+.qreconcile-end-touch .qreconcile-end-piece {padding:24px;font-size:18px}
+.qreconcile-end-mobile .qreconcile-end-cards {grid-template-columns:minmax(0,1fr)}
+.qreconcile-end-mobile .qreconcile-end-actions {display:grid;grid-template-columns:minmax(0,1fr)}
+.qreconcile-end-route {display:grid;gap:12px;line-height:1.6}
+@media(max-width:600px) {.qreconcile-end {padding:16px}.qreconcile-end-summary,.qreconcile-end-piece dl {grid-template-columns:minmax(0,1fr);gap:6px}.qreconcile-end dd {margin-bottom:10px}.qreconcile-end-actions button {width:100%}}

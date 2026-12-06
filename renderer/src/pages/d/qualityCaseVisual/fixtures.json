@@ -1,0 +1,803 @@
+{
+  "description": "全部独立具名合成原对象，非实际业务UUID/Schema/运行批准；不消费QLT/SAL当前会话",
+  "observedAt": "2026-10-26T18:00:00+08:00",
+  "existingRegister": {
+    "draft": {
+      "id": "DEMO-EXISTING-CASE-DRAFT",
+      "version": "5",
+      "revision": "DEMO-EXISTING-CASE-T3",
+      "body": {
+        "partner": {
+          "id": "DEMO-CUSTOMER-COMPLAINT-A",
+          "expectedVersion": "7"
+        },
+        "item": {
+          "id": "DEMO-ITEM-COMPLAINT-6063",
+          "expectedVersion": "9"
+        },
+        "reportedAt": "2026-10-25T09:00:00+08:00",
+        "totalQuantity": {
+          "value": "100",
+          "uomId": "DEMO-UOM-PIECE"
+        },
+        "defectQuantity": {
+          "value": "8",
+          "uomId": "DEMO-UOM-PIECE"
+        },
+        "description": "客户反馈100支中8支表面划伤；批次待准确识别，不先判责任。",
+        "ownerUserId": "DEMO-ACCOUNT-QUALITY-OWNER",
+        "evidenceRevisionIds": [
+          "DEMO-CUSTOMER-CLAIM-R3",
+          "DEMO-CUSTOMER-PHOTOS-R2"
+        ],
+        "draftPolicyRevisionId": "DEMO-COMPLAINT-DRAFT-POLICY-R4"
+      },
+      "digest": "7bfd9975df839114cfe2c7d8fa04c5d8a9f2afc16c5308bb65e7714611a4b43d",
+      "registered": false
+    },
+    "dependency": {
+      "id": "DEMO-CASE-REGISTER-DEPENDENCY-R2",
+      "draft": "DEMO-EXISTING-CASE-DRAFT",
+      "revision": "DEMO-EXISTING-CASE-T3",
+      "contentDigest": "7bfd9975df839114cfe2c7d8fa04c5d8a9f2afc16c5308bb65e7714611a4b43d",
+      "customerVersion": "7",
+      "itemVersion": "9",
+      "scope": "客户A/6063/原问题证据全集"
+    },
+    "dependencyDigest": "9c7bcc39ecc75e47960f637ca5b1e378cbe4b9a1ae839bcd4024e32acd897f7b",
+    "report": {
+      "id": "DEMO-CASE-REGISTER-REPORT-R3",
+      "draft": "DEMO-EXISTING-CASE-DRAFT",
+      "revision": "DEMO-EXISTING-CASE-T3",
+      "contentDigest": "7bfd9975df839114cfe2c7d8fa04c5d8a9f2afc16c5308bb65e7714611a4b43d",
+      "dependencySnapshotId": "DEMO-CASE-REGISTER-DEPENDENCY-R2",
+      "dependencyDigest": "9c7bcc39ecc75e47960f637ca5b1e378cbe4b9a1ae839bcd4024e32acd897f7b",
+      "outcome": "passed",
+      "independentReviewer": "DEMO-EMPLOYEE-CASE-REVIEWER"
+    },
+    "reportDigest": "0b47531bd5a80f7d47a8401fcde9c0a94e09db6d64797d9c5a40a42f5e4189b6",
+    "approval": {
+      "id": "DEMO-CASE-REGISTER-INDEPENDENT-APPROVAL",
+      "binding": {
+        "command": "qualityCase.register",
+        "draft": {
+          "id": "DEMO-EXISTING-CASE-DRAFT",
+          "expectedVersion": "5",
+          "revisionId": "DEMO-EXISTING-CASE-T3"
+        },
+        "contentDigest": "7bfd9975df839114cfe2c7d8fa04c5d8a9f2afc16c5308bb65e7714611a4b43d",
+        "frozenBody": {
+          "partner": {
+            "id": "DEMO-CUSTOMER-COMPLAINT-A",
+            "expectedVersion": "7"
+          },
+          "item": {
+            "id": "DEMO-ITEM-COMPLAINT-6063",
+            "expectedVersion": "9"
+          },
+          "reportedAt": "2026-10-25T09:00:00+08:00",
+          "totalQuantity": {
+            "value": "100",
+            "uomId": "DEMO-UOM-PIECE"
+          },
+          "defectQuantity": {
+            "value": "8",
+            "uomId": "DEMO-UOM-PIECE"
+          },
+          "description": "客户反馈100支中8支表面划伤；批次待准确识别，不先判责任。",
+          "ownerUserId": "DEMO-ACCOUNT-QUALITY-OWNER",
+          "evidenceRevisionIds": [
+            "DEMO-CUSTOMER-CLAIM-R3",
+            "DEMO-CUSTOMER-PHOTOS-R2"
+          ],
+          "draftPolicyRevisionId": "DEMO-COMPLAINT-DRAFT-POLICY-R4"
+        },
+        "dependencySnapshotId": "DEMO-CASE-REGISTER-DEPENDENCY-R2",
+        "dependencyDigest": "9c7bcc39ecc75e47960f637ca5b1e378cbe4b9a1ae839bcd4024e32acd897f7b",
+        "validationReportId": "DEMO-CASE-REGISTER-REPORT-R3",
+        "validationReportDigest": "0b47531bd5a80f7d47a8401fcde9c0a94e09db6d64797d9c5a40a42f5e4189b6",
+        "reason": "核完整原件及本人岗位职责，本动作不替代质量放行、退款或商流处置。",
+        "businessDate": "2026-10-26"
+      }
+    },
+    "archives": [
+      {
+        "id": "DEMO-EXISTING-CASE-DRAFT-BODY-T3",
+        "body": "{\"partner\":{\"id\":\"DEMO-CUSTOMER-COMPLAINT-A\",\"expectedVersion\":\"7\"},\"item\":{\"id\":\"DEMO-ITEM-COMPLAINT-6063\",\"expectedVersion\":\"9\"},\"reportedAt\":\"2026-10-25T09:00:00+08:00\",\"totalQuantity\":{\"value\":\"100\",\"uomId\":\"DEMO-UOM-PIECE\"},\"defectQuantity\":{\"value\":\"8\",\"uomId\":\"DEMO-UOM-PIECE\"},\"description\":\"客户反馈100支中8支表面划伤；批次待准确识别，不先判责任。\",\"ownerUserId\":\"DEMO-ACCOUNT-QUALITY-OWNER\",\"evidenceRevisionIds\":[\"DEMO-CUSTOMER-CLAIM-R3\",\"DEMO-CUSTOMER-PHOTOS-R2\"],\"draftPolicyRevisionId\":\"DEMO-COMPLAINT-DRAFT-POLICY-R4\"}",
+        "sha256": "7bfd9975df839114cfe2c7d8fa04c5d8a9f2afc16c5308bb65e7714611a4b43d",
+        "localOnly": true
+      },
+      {
+        "id": "DEMO-REGISTER-DEPENDENCY-ARCHIVE",
+        "body": "{\"id\":\"DEMO-CASE-REGISTER-DEPENDENCY-R2\",\"draft\":\"DEMO-EXISTING-CASE-DRAFT\",\"revision\":\"DEMO-EXISTING-CASE-T3\",\"contentDigest\":\"7bfd9975df839114cfe2c7d8fa04c5d8a9f2afc16c5308bb65e7714611a4b43d\",\"customerVersion\":\"7\",\"itemVersion\":\"9\",\"scope\":\"客户A/6063/原问题证据全集\"}",
+        "sha256": "9c7bcc39ecc75e47960f637ca5b1e378cbe4b9a1ae839bcd4024e32acd897f7b",
+        "localOnly": true
+      },
+      {
+        "id": "DEMO-REGISTER-REPORT-ARCHIVE",
+        "body": "{\"id\":\"DEMO-CASE-REGISTER-REPORT-R3\",\"draft\":\"DEMO-EXISTING-CASE-DRAFT\",\"revision\":\"DEMO-EXISTING-CASE-T3\",\"contentDigest\":\"7bfd9975df839114cfe2c7d8fa04c5d8a9f2afc16c5308bb65e7714611a4b43d\",\"dependencySnapshotId\":\"DEMO-CASE-REGISTER-DEPENDENCY-R2\",\"dependencyDigest\":\"9c7bcc39ecc75e47960f637ca5b1e378cbe4b9a1ae839bcd4024e32acd897f7b\",\"outcome\":\"passed\",\"independentReviewer\":\"DEMO-EMPLOYEE-CASE-REVIEWER\"}",
+        "sha256": "0b47531bd5a80f7d47a8401fcde9c0a94e09db6d64797d9c5a40a42f5e4189b6",
+        "localOnly": true
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "DEMO-CASE-A-INVESTIGATING",
+      "version": "12",
+      "state": "open",
+      "ownerUserId": "DEMO-ACCOUNT-QUALITY-OWNER",
+      "totalQuantity": "100",
+      "defectQuantity": "8",
+      "uomId": "DEMO-UOM-PIECE",
+      "requiredMeasureIds": [
+        "DEMO-CASE-A-MEASURE-CONTAIN-0",
+        "DEMO-CASE-A-MEASURE-PLAN-1"
+      ],
+      "closedAt": null,
+      "customerResponseRevisionId": null,
+      "commercialEvidence": {
+        "state": "pending",
+        "id": "DEMO-CASE-A-COMMERCIAL-PENDING"
+      },
+      "originalPhysicalFacts": [
+        "DEMO-ORIGINAL-DELIVERY-A100"
+      ],
+      "originalMoneyFacts": [
+        "DEMO-ORIGINAL-AR-A100"
+      ]
+    },
+    {
+      "id": "DEMO-CASE-B-READY-FOR-CLOSURE",
+      "version": "21",
+      "state": "open",
+      "ownerUserId": "DEMO-ACCOUNT-QUALITY-OWNER",
+      "totalQuantity": "80",
+      "defectQuantity": "4",
+      "uomId": "DEMO-UOM-PIECE",
+      "requiredMeasureIds": [
+        "DEMO-CASE-B-MEASURE-1",
+        "DEMO-CASE-B-MEASURE-2"
+      ],
+      "closedAt": null,
+      "customerResponseRevisionId": "DEMO-CUSTOMER-B-RESPONSE-R5",
+      "commercialEvidence": {
+        "state": "complete",
+        "id": "DEMO-CASE-B-COMMERCIAL-NOT-REQUIRED-R2",
+        "disposition": "经原关闭政策核无需本案折让/退货，仍保完整不适用依据；不表示真实债务不存在。"
+      },
+      "originalPhysicalFacts": [
+        "DEMO-ORIGINAL-DELIVERY-B80"
+      ],
+      "originalMoneyFacts": [
+        "DEMO-ORIGINAL-AR-B80"
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "id": "DEMO-CASE-A-MEASURE-CONTAIN-0",
+      "caseId": "DEMO-CASE-A-INVESTIGATING",
+      "version": "7",
+      "measureType": "containment",
+      "ownerEmployeeId": "DEMO-EMPLOYEE-CONTAINMENT",
+      "dueAt": "2026-10-25T12:00:00+08:00",
+      "description": "原客诉涉及件隔离并标识待查，不推断全批不合格。",
+      "status": "completed",
+      "completedAt": "2026-10-25T10:00:00+08:00",
+      "evidenceRevisionIds": [
+        "DEMO-CONTAINMENT-EXECUTION-R2",
+        "DEMO-CONTAINMENT-PHOTOS-R1"
+      ]
+    },
+    {
+      "id": "DEMO-CASE-A-MEASURE-PLAN-1",
+      "caseId": "DEMO-CASE-A-INVESTIGATING",
+      "version": "4",
+      "measureType": "correction",
+      "ownerEmployeeId": "DEMO-EMPLOYEE-MEASURE-OWNER",
+      "dueAt": "2026-10-27T18:00:00+08:00",
+      "description": "按原调查修正包装隔离垫并记录实际执行证据。",
+      "status": "planned",
+      "completedAt": null,
+      "evidenceRevisionIds": []
+    },
+    {
+      "id": "DEMO-CASE-B-MEASURE-1",
+      "caseId": "DEMO-CASE-B-READY-FOR-CLOSURE",
+      "version": "6",
+      "measureType": "correction",
+      "ownerEmployeeId": "DEMO-EMPLOYEE-MEASURE-OWNER1",
+      "dueAt": "2026-10-24T18:00:00+08:00",
+      "description": "原包装修正并按既定要求实施",
+      "status": "completed",
+      "completedAt": "2026-10-24T16:00:00+08:00",
+      "evidenceRevisionIds": [
+        "DEMO-CASE-B-EXECUTION-1-R2",
+        "DEMO-CASE-B-EXECUTION-1-PHOTOS-R1"
+      ]
+    },
+    {
+      "id": "DEMO-CASE-B-MEASURE-2",
+      "caseId": "DEMO-CASE-B-READY-FOR-CLOSURE",
+      "version": "7",
+      "measureType": "preventive",
+      "ownerEmployeeId": "DEMO-EMPLOYEE-MEASURE-OWNER2",
+      "dueAt": "2026-10-24T18:00:00+08:00",
+      "description": "原岗位防错培训及连续批跟踪已实际执行",
+      "status": "completed",
+      "completedAt": "2026-10-24T16:00:00+08:00",
+      "evidenceRevisionIds": [
+        "DEMO-CASE-B-EXECUTION-2-R2",
+        "DEMO-CASE-B-EXECUTION-2-PHOTOS-R1"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "DEMO-CASE-B-EFFECTIVE-CHECK-1",
+      "caseId": "DEMO-CASE-B-READY-FOR-CLOSURE",
+      "measureId": "DEMO-CASE-B-MEASURE-1",
+      "measureVersion": "6",
+      "startsAt": "2026-10-25T08:00:00+08:00",
+      "endsAt": "2026-10-25T18:00:00+08:00",
+      "result": "effective",
+      "verifierId": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+      "sampleCount": "30",
+      "recurrenceCount": "0",
+      "evidenceRevisionIds": [
+        "DEMO-CASE-B-SAMPLE-1-RAW-R2",
+        "DEMO-CASE-B-RECURRENCE-1-R3"
+      ]
+    },
+    {
+      "id": "DEMO-CASE-B-EFFECTIVE-CHECK-2",
+      "caseId": "DEMO-CASE-B-READY-FOR-CLOSURE",
+      "measureId": "DEMO-CASE-B-MEASURE-2",
+      "measureVersion": "7",
+      "startsAt": "2026-10-25T08:00:00+08:00",
+      "endsAt": "2026-10-25T18:00:00+08:00",
+      "result": "effective",
+      "verifierId": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+      "sampleCount": "30",
+      "recurrenceCount": "0",
+      "evidenceRevisionIds": [
+        "DEMO-CASE-B-SAMPLE-2-RAW-R2",
+        "DEMO-CASE-B-RECURRENCE-2-R3"
+      ]
+    }
+  ],
+  "execution": {
+    "id": "DEMO-CASE-A-MEASURE1-EXECUTION-R3",
+    "caseId": "DEMO-CASE-A-INVESTIGATING",
+    "measureId": "DEMO-CASE-A-MEASURE-PLAN-1",
+    "measureType": "correction",
+    "ownerEmployeeId": "DEMO-EMPLOYEE-MEASURE-OWNER",
+    "dueAt": "2026-10-27T18:00:00+08:00",
+    "description": "按原调查修正包装隔离垫并记录实际执行证据。",
+    "completedAt": "2026-10-26T16:00:00+08:00",
+    "evidenceRevisionIds": [
+      "DEMO-CASE-A-MEASURE1-EXECUTION-R3",
+      "DEMO-CASE-A-MEASURE1-PHOTOS-R2"
+    ]
+  },
+  "executionArchive": {
+    "id": "DEMO-CASE-A-ACTUAL-EXECUTION-ARCHIVE",
+    "body": "{\"id\":\"DEMO-CASE-A-MEASURE1-EXECUTION-R3\",\"caseId\":\"DEMO-CASE-A-INVESTIGATING\",\"measureId\":\"DEMO-CASE-A-MEASURE-PLAN-1\",\"measureType\":\"correction\",\"ownerEmployeeId\":\"DEMO-EMPLOYEE-MEASURE-OWNER\",\"dueAt\":\"2026-10-27T18:00:00+08:00\",\"description\":\"按原调查修正包装隔离垫并记录实际执行证据。\",\"completedAt\":\"2026-10-26T16:00:00+08:00\",\"evidenceRevisionIds\":[\"DEMO-CASE-A-MEASURE1-EXECUTION-R3\",\"DEMO-CASE-A-MEASURE1-PHOTOS-R2\"]}",
+    "sha256": "dec2a5c21f2aa48ae5fb0fbacff0146a2bbc7d65fd502228a6e0cb60176c5a93",
+    "localOnly": true
+  },
+  "samples": {
+    "complete": {
+      "document": {
+        "id": "DEMO-CASE-A-FOLLOWUP-COMPLETE-RAW-R2",
+        "caseId": "DEMO-CASE-A-INVESTIGATING",
+        "measureId": "DEMO-CASE-A-MEASURE-PLAN-1",
+        "startsAt": "2026-10-26T16:30:00+08:00",
+        "endsAt": "2026-10-26T17:30:00+08:00",
+        "requiredCount": "30",
+        "observedCount": "30",
+        "recurrenceCount": "0",
+        "rows": [
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-01",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-02",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-03",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-04",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-05",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-06",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-07",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-08",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-09",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-10",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-11",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-12",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-13",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-14",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-15",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-16",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-17",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-18",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-19",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-20",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-21",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-22",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-23",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-24",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-25",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-26",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-27",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-28",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-29",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-30",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          }
+        ],
+        "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+        "evidenceRevisionIds": [
+          "DEMO-CASE-A-FOLLOWUP-COMPLETE-RAW-R2",
+          "DEMO-CASE-A-RECURRENCE-COMPLETE-R1"
+        ],
+        "verificationPolicyRevisionId": "DEMO-CASE-A-VERIFY-POLICY-R6",
+        "policyDescription": "仅本例已固定政策：窗口至少60分钟、完整30支明确范围且零复发才effective；有明确复发为ineffective；样本不完整且未证明有效为inconclusive。非全企业通用阈值。"
+      },
+      "archive": {
+        "id": "DEMO-SAMPLE-COMPLETE-ARCHIVE",
+        "body": "{\"id\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-RAW-R2\",\"caseId\":\"DEMO-CASE-A-INVESTIGATING\",\"measureId\":\"DEMO-CASE-A-MEASURE-PLAN-1\",\"startsAt\":\"2026-10-26T16:30:00+08:00\",\"endsAt\":\"2026-10-26T17:30:00+08:00\",\"requiredCount\":\"30\",\"observedCount\":\"30\",\"recurrenceCount\":\"0\",\"rows\":[{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-01\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-02\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-03\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-04\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-05\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-06\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-07\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-08\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-09\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-10\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-11\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-12\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-13\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-14\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-15\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-16\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-17\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-18\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-19\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-20\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-21\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-22\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-23\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-24\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-25\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-26\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-27\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-28\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-29\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-COMPLETE-PIECE-30\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false}],\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"evidenceRevisionIds\":[\"DEMO-CASE-A-FOLLOWUP-COMPLETE-RAW-R2\",\"DEMO-CASE-A-RECURRENCE-COMPLETE-R1\"],\"verificationPolicyRevisionId\":\"DEMO-CASE-A-VERIFY-POLICY-R6\",\"policyDescription\":\"仅本例已固定政策：窗口至少60分钟、完整30支明确范围且零复发才effective；有明确复发为ineffective；样本不完整且未证明有效为inconclusive。非全企业通用阈值。\"}",
+        "sha256": "38dae18dec9616d966c98949959ca2bd08e884bb5f2d3eefc6e68742d9f037db",
+        "localOnly": true
+      }
+    },
+    "recurrence": {
+      "document": {
+        "id": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-RAW-R2",
+        "caseId": "DEMO-CASE-A-INVESTIGATING",
+        "measureId": "DEMO-CASE-A-MEASURE-PLAN-1",
+        "startsAt": "2026-10-26T16:30:00+08:00",
+        "endsAt": "2026-10-26T17:30:00+08:00",
+        "requiredCount": "30",
+        "observedCount": "30",
+        "recurrenceCount": "1",
+        "rows": [
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-01",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-02",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-03",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-04",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-05",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-06",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-07",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-08",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-09",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-10",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-11",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-12",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-13",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-14",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-15",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-16",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-17",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": true
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-18",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-19",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-20",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-21",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-22",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-23",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-24",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-25",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-26",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-27",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-28",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-29",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-30",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          }
+        ],
+        "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+        "evidenceRevisionIds": [
+          "DEMO-CASE-A-FOLLOWUP-RECURRENCE-RAW-R2",
+          "DEMO-CASE-A-RECURRENCE-RECURRENCE-R1"
+        ],
+        "verificationPolicyRevisionId": "DEMO-CASE-A-VERIFY-POLICY-R6",
+        "policyDescription": "仅本例已固定政策：窗口至少60分钟、完整30支明确范围且零复发才effective；有明确复发为ineffective；样本不完整且未证明有效为inconclusive。非全企业通用阈值。"
+      },
+      "archive": {
+        "id": "DEMO-SAMPLE-RECURRENCE-ARCHIVE",
+        "body": "{\"id\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-RAW-R2\",\"caseId\":\"DEMO-CASE-A-INVESTIGATING\",\"measureId\":\"DEMO-CASE-A-MEASURE-PLAN-1\",\"startsAt\":\"2026-10-26T16:30:00+08:00\",\"endsAt\":\"2026-10-26T17:30:00+08:00\",\"requiredCount\":\"30\",\"observedCount\":\"30\",\"recurrenceCount\":\"1\",\"rows\":[{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-01\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-02\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-03\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-04\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-05\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-06\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-07\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-08\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-09\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-10\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-11\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-12\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-13\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-14\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-15\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-16\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-17\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":true},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-18\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-19\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-20\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-21\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-22\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-23\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-24\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-25\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-26\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-27\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-28\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-29\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-PIECE-30\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false}],\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"evidenceRevisionIds\":[\"DEMO-CASE-A-FOLLOWUP-RECURRENCE-RAW-R2\",\"DEMO-CASE-A-RECURRENCE-RECURRENCE-R1\"],\"verificationPolicyRevisionId\":\"DEMO-CASE-A-VERIFY-POLICY-R6\",\"policyDescription\":\"仅本例已固定政策：窗口至少60分钟、完整30支明确范围且零复发才effective；有明确复发为ineffective；样本不完整且未证明有效为inconclusive。非全企业通用阈值。\"}",
+        "sha256": "0104fefed4db435393a042f24c158abac3329ea460c6d55a72d8edc6c2e77b0f",
+        "localOnly": true
+      }
+    },
+    "incomplete": {
+      "document": {
+        "id": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-RAW-R2",
+        "caseId": "DEMO-CASE-A-INVESTIGATING",
+        "measureId": "DEMO-CASE-A-MEASURE-PLAN-1",
+        "startsAt": "2026-10-26T16:30:00+08:00",
+        "endsAt": "2026-10-26T17:30:00+08:00",
+        "requiredCount": "30",
+        "observedCount": "20",
+        "recurrenceCount": "0",
+        "rows": [
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-01",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-02",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-03",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-04",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-05",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-06",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-07",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-08",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-09",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-10",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-11",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-12",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-13",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-14",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-15",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-16",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-17",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-18",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-19",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          },
+          {
+            "pieceId": "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-20",
+            "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+            "scratchObserved": false
+          }
+        ],
+        "observedBy": "DEMO-EMPLOYEE-INDEPENDENT-VERIFIER",
+        "evidenceRevisionIds": [
+          "DEMO-CASE-A-FOLLOWUP-INCOMPLETE-RAW-R2",
+          "DEMO-CASE-A-RECURRENCE-INCOMPLETE-R1"
+        ],
+        "verificationPolicyRevisionId": "DEMO-CASE-A-VERIFY-POLICY-R6",
+        "policyDescription": "仅本例已固定政策：窗口至少60分钟、完整30支明确范围且零复发才effective；有明确复发为ineffective；样本不完整且未证明有效为inconclusive。非全企业通用阈值。"
+      },
+      "archive": {
+        "id": "DEMO-SAMPLE-INCOMPLETE-ARCHIVE",
+        "body": "{\"id\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-RAW-R2\",\"caseId\":\"DEMO-CASE-A-INVESTIGATING\",\"measureId\":\"DEMO-CASE-A-MEASURE-PLAN-1\",\"startsAt\":\"2026-10-26T16:30:00+08:00\",\"endsAt\":\"2026-10-26T17:30:00+08:00\",\"requiredCount\":\"30\",\"observedCount\":\"20\",\"recurrenceCount\":\"0\",\"rows\":[{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-01\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-02\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-03\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-04\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-05\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-06\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-07\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-08\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-09\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-10\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-11\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-12\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-13\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-14\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-15\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-16\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-17\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-18\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-19\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false},{\"pieceId\":\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-PIECE-20\",\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"scratchObserved\":false}],\"observedBy\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"evidenceRevisionIds\":[\"DEMO-CASE-A-FOLLOWUP-INCOMPLETE-RAW-R2\",\"DEMO-CASE-A-RECURRENCE-INCOMPLETE-R1\"],\"verificationPolicyRevisionId\":\"DEMO-CASE-A-VERIFY-POLICY-R6\",\"policyDescription\":\"仅本例已固定政策：窗口至少60分钟、完整30支明确范围且零复发才effective；有明确复发为ineffective；样本不完整且未证明有效为inconclusive。非全企业通用阈值。\"}",
+        "sha256": "958c3763823e500a81f8d4b28e68ec68144bc4ac877254f0cf00cf5e7553663f",
+        "localOnly": true
+      }
+    }
+  },
+  "closeApproval": {
+    "id": "DEMO-CASE-B-CLOSE-INDEPENDENT-APPROVAL",
+    "binding": {
+      "command": "qualityCase.close",
+      "case": {
+        "id": "DEMO-CASE-B-READY-FOR-CLOSURE",
+        "expectedVersion": "21"
+      },
+      "measureIds": [
+        "DEMO-CASE-B-MEASURE-1",
+        "DEMO-CASE-B-MEASURE-2"
+      ],
+      "effectivenessCheckIds": [
+        "DEMO-CASE-B-EFFECTIVE-CHECK-1",
+        "DEMO-CASE-B-EFFECTIVE-CHECK-2"
+      ],
+      "customerResponseRevisionId": "DEMO-CUSTOMER-B-RESPONSE-R5",
+      "closurePolicyRevisionId": "DEMO-CASE-B-CLOSURE-POLICY-R4",
+      "closureDigest": "6593eba50ce3992ffc3f6271382ae739ccd3977dd5791d70a72297f3f845b68d",
+      "dependencyDigest": "6593eba50ce3992ffc3f6271382ae739ccd3977dd5791d70a72297f3f845b68d",
+      "reason": "核完整原件及本人岗位职责，本动作不替代质量放行、退款或商流处置。",
+      "businessDate": "2026-10-26"
+    }
+  },
+  "closureArchive": {
+    "id": "DEMO-CASE-B-CLOSURE-COMPLETE-ARCHIVE",
+    "body": "{\"case\":{\"id\":\"DEMO-CASE-B-READY-FOR-CLOSURE\",\"expectedVersion\":\"21\"},\"measureIds\":[\"DEMO-CASE-B-MEASURE-1\",\"DEMO-CASE-B-MEASURE-2\"],\"effectivenessCheckIds\":[\"DEMO-CASE-B-EFFECTIVE-CHECK-1\",\"DEMO-CASE-B-EFFECTIVE-CHECK-2\"],\"customerResponseRevisionId\":\"DEMO-CUSTOMER-B-RESPONSE-R5\",\"closurePolicyRevisionId\":\"DEMO-CASE-B-CLOSURE-POLICY-R4\",\"measures\":[{\"id\":\"DEMO-CASE-B-MEASURE-1\",\"caseId\":\"DEMO-CASE-B-READY-FOR-CLOSURE\",\"version\":\"6\",\"measureType\":\"correction\",\"ownerEmployeeId\":\"DEMO-EMPLOYEE-MEASURE-OWNER1\",\"dueAt\":\"2026-10-24T18:00:00+08:00\",\"description\":\"原包装修正并按既定要求实施\",\"status\":\"completed\",\"completedAt\":\"2026-10-24T16:00:00+08:00\",\"evidenceRevisionIds\":[\"DEMO-CASE-B-EXECUTION-1-R2\",\"DEMO-CASE-B-EXECUTION-1-PHOTOS-R1\"]},{\"id\":\"DEMO-CASE-B-MEASURE-2\",\"caseId\":\"DEMO-CASE-B-READY-FOR-CLOSURE\",\"version\":\"7\",\"measureType\":\"preventive\",\"ownerEmployeeId\":\"DEMO-EMPLOYEE-MEASURE-OWNER2\",\"dueAt\":\"2026-10-24T18:00:00+08:00\",\"description\":\"原岗位防错培训及连续批跟踪已实际执行\",\"status\":\"completed\",\"completedAt\":\"2026-10-24T16:00:00+08:00\",\"evidenceRevisionIds\":[\"DEMO-CASE-B-EXECUTION-2-R2\",\"DEMO-CASE-B-EXECUTION-2-PHOTOS-R1\"]}],\"checks\":[{\"id\":\"DEMO-CASE-B-EFFECTIVE-CHECK-1\",\"caseId\":\"DEMO-CASE-B-READY-FOR-CLOSURE\",\"measureId\":\"DEMO-CASE-B-MEASURE-1\",\"measureVersion\":\"6\",\"startsAt\":\"2026-10-25T08:00:00+08:00\",\"endsAt\":\"2026-10-25T18:00:00+08:00\",\"result\":\"effective\",\"verifierId\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"sampleCount\":\"30\",\"recurrenceCount\":\"0\",\"evidenceRevisionIds\":[\"DEMO-CASE-B-SAMPLE-1-RAW-R2\",\"DEMO-CASE-B-RECURRENCE-1-R3\"]},{\"id\":\"DEMO-CASE-B-EFFECTIVE-CHECK-2\",\"caseId\":\"DEMO-CASE-B-READY-FOR-CLOSURE\",\"measureId\":\"DEMO-CASE-B-MEASURE-2\",\"measureVersion\":\"7\",\"startsAt\":\"2026-10-25T08:00:00+08:00\",\"endsAt\":\"2026-10-25T18:00:00+08:00\",\"result\":\"effective\",\"verifierId\":\"DEMO-EMPLOYEE-INDEPENDENT-VERIFIER\",\"sampleCount\":\"30\",\"recurrenceCount\":\"0\",\"evidenceRevisionIds\":[\"DEMO-CASE-B-SAMPLE-2-RAW-R2\",\"DEMO-CASE-B-RECURRENCE-2-R3\"]}],\"commercialEvidence\":{\"state\":\"complete\",\"id\":\"DEMO-CASE-B-COMMERCIAL-NOT-REQUIRED-R2\",\"disposition\":\"经原关闭政策核无需本案折让/退货，仍保完整不适用依据；不表示真实债务不存在。\"}}",
+    "sha256": "6593eba50ce3992ffc3f6271382ae739ccd3977dd5791d70a72297f3f845b68d",
+    "localOnly": true
+  }
+}

@@ -6,7 +6,7 @@ import {
   type FormValues,
   type InspectionStandard,
   type InspectionStandardsApi,
-} from './inspectionStandards.js';
+} from './inspectionStandards';
 
 function makeApi(overrides?: Partial<InspectionStandardsApi>): InspectionStandardsApi {
   const store: InspectionStandard[] = [

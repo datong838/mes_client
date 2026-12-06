@@ -1,0 +1,18 @@
+.qreconciliation{display:grid;gap:18px}
+.qreconciliation>h3,.qreconciliation>p{margin:0}
+.qreconciliation section{display:grid;gap:12px;padding:16px;border:1px solid #d9e2f0;border-radius:10px;background:#fff}
+.qreconciliation section h4,.qreconciliation section p{margin:0}
+.qreconciliation fieldset{display:grid;gap:12px;min-width:0;margin:0;padding:16px;border:1px solid #d9e2f0;border-radius:8px}
+.qreconciliation legend{padding:0 6px;font-weight:600}
+.qreconciliation-times{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2fr);gap:6px 12px;margin:0;font-size:13px}
+.qreconciliation-times dt{color:#5b6861}.qreconciliation-times dd{margin:0;overflow-wrap:anywhere}
+.qreconciliation label{display:grid;gap:6px}
+.qreconciliation .qphysical-check{display:flex;align-items:flex-start;gap:8px;line-height:1.6}
+.qreconciliation .qphysical-check input{margin-top:5px;flex:none}
+.qreconciliation .qmeasurement-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.qreconciliation .qmeasurement-steps li{padding:10px;background:#f3f6fd;border-radius:6px;line-height:1.5}
+.qreconciliation .qphysical-history .button{margin:4px}
+.qreconciliation .qphysical-original pre{max-width:100%;max-height:440px;overflow:auto}
+@media(max-width:720px){.qreconciliation .qmeasurement-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.qreconciliation section,.qreconciliation fieldset{padding:12px}}
+
+.qreconciliation-json-pages{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}

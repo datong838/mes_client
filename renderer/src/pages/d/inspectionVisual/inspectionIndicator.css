@@ -1,0 +1,45 @@
+/* 质检指示图：断面示意 + 版本核对，接在检验任务页下方 */
+.ii{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:13px 14px;display:grid;gap:10px}
+.ii-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.ii-head h2{font-size:15px;color:var(--ink);margin:0 0 4px}
+.ii-head p{font-size:11.5px;line-height:1.7;color:var(--muted);max-width:780px}
+.ii-switch{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#5b6d88;white-space:nowrap}
+
+.ii-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:12px;align-items:start}
+.ii-stage{display:grid;gap:8px;min-width:0}
+.ii-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.ii-tab{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:4px 10px;border:1px solid #e0e8f4;border-radius:13px;background:#fff;color:#33456b;white-space:nowrap}
+.ii-tab span{font-size:9.5px;color:#8b98b3;background:#f2f5fa;border-radius:7px;padding:0 5px}
+.ii-tab[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff}
+.ii-tab[aria-pressed="true"] span{color:#27489c;background:#e8eefb}
+
+.ii-canvas{margin:0;border:1px solid var(--line);border-radius:9px;background:#fbfcfe;padding:6px;display:grid;gap:4px}
+.ii-canvas svg{width:100%;height:auto;max-height:210px;display:block;transition:max-height .2s ease}
+.ii-canvas.is-zoom svg{max-height:380px}
+.ii-canvas figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10.5px;color:#7a8aa3;padding:0 4px 2px}
+.ii-zoom{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--blue);padding:2px 6px;border:1px solid #dbe5f5;border-radius:6px;background:#fff}
+.ii-note{font-size:10.5px;line-height:1.7;color:#5b6d88;margin:0}
+.ii-note span{color:#93a0b8}
+
+.ii-side{border:1px solid var(--line);border-radius:9px;background:#fff;padding:11px;display:grid;gap:9px;align-content:start;min-width:0}
+.ii-facts{display:grid;gap:4px;margin:0}
+.ii-facts>div{display:flex;justify-content:space-between;gap:8px;font-size:11px}
+.ii-facts dt{color:#7a8aa3;margin:0;flex-shrink:0}
+.ii-facts dd{margin:0;color:#22344f;text-align:right}
+
+.ii-warn{display:flex;gap:6px;align-items:flex-start;font-size:11px;line-height:1.65;color:#a74c3d;background:#fdf1ee;border-left:3px solid #f2d3cb;border-radius:0 6px 6px 0;padding:7px 9px;margin:0}
+.ii-warn svg{flex-shrink:0;margin-top:1px}
+.ii-ok{font-size:11px;line-height:1.65;color:#16835b;background:#effbf5;border-left:3px solid #cbeadb;border-radius:0 6px 6px 0;padding:7px 9px;margin:0}
+
+.ii-block{display:grid;gap:4px}
+.ii-block-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0}
+.ii-block-head strong{font-size:12px;color:var(--ink)}
+.ii-block-head small{font-size:10.5px;color:#8b98b3}
+.ii-formula{font-size:11px;line-height:1.8;color:#33456b;background:#f7f9fc;border-left:3px solid #dbe5f5;border-radius:0 6px 6px 0;padding:7px 9px;margin:0}
+.ii-formula b{color:var(--blue)}
+.ii-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ii-list li{display:grid;gap:1px;font-size:11px;line-height:1.6}
+.ii-list strong{color:#33456b}
+.ii-list span{color:#5b6d88}
+
+@media(max-width:1240px){.ii-grid{grid-template-columns:minmax(0,1fr)}}

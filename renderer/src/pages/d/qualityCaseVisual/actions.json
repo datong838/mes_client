@@ -1,0 +1,66 @@
+[
+  {
+    "unit": "UNIT515-1696187a5ab5b4241bb4ee90",
+    "av": "AV458-7d73ff64901b49e9b1c7",
+    "code": "quality.case.createDraft",
+    "caller": "interactive_main",
+    "resultPath": [
+      "result",
+      "nativeResult",
+      "nativeResponse",
+      "result"
+    ]
+  },
+  {
+    "unit": "UNIT515-39cacbfffb01ce932a1057d3",
+    "av": "AV458-6aa0e999f8f2f165bbd4",
+    "code": "quality.case.reviseDraft",
+    "caller": "interactive_main",
+    "resultPath": [
+      "result",
+      "nativeResult",
+      "nativeResponse",
+      "result"
+    ]
+  },
+  {
+    "unit": "UNIT515-5d9430c9a20e5a76f4c409ce",
+    "av": "AV460-7d5c051c82ef476a1e3e",
+    "code": "qualityCase.close",
+    "caller": "interactive_subtask",
+    "resultPath": [
+      "result",
+      "result"
+    ]
+  },
+  {
+    "unit": "UNIT515-3c164a4bc36963da36b9cabb",
+    "av": "AV460-b03e99034253b0e2001d",
+    "code": "qualityCase.register",
+    "caller": "interactive_subtask",
+    "resultPath": [
+      "result",
+      "result"
+    ]
+  },
+  {
+    "unit": "UNIT515-bf5d856cfe2cdbec729e0b46",
+    "av": "AV460-e61f013a29cdaad577c2",
+    "code": "qualityCase.submitMeasure",
+    "caller": "interactive_subtask",
+    "resultPath": [
+      "result",
+      "result"
+    ]
+  },
+  {
+    "unit": "UNIT515-e98a3b3b9b599d6bbb3233cb",
+    "av": "AV460-122b82fd1d8fafa425aa",
+    "code": "qualityCase.verifyEffectiveness",
+    "caller": "interactive_subtask",
+    "resultPath": [
+      "result",
+      "result"
+    ]
+  }
+]

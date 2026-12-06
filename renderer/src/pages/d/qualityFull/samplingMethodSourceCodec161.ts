@@ -1,0 +1,46 @@
+// @ts-nocheck — 视觉稿移植（八十九节）
+import catalog from './samplingMethodSourceColumns161.json';
+import {engineeringCanonical as canonical,engineeringDigest as digest} from '../engineeringBundle/localEngineeringCodec';
+import {isCalendarDate,isOffsetDateTime} from '../../../components/visualShared/calendarTime';
+function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}freeze(catalog);
+const need=(ok,message)=>{if(!ok)throw Error(message);},own=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+function unicode(text){let count=0;for(let i=0;i<text.length;i++){count++;const c=text.charCodeAt(i);if(c>=0xd800&&c<=0xdbff){const n=text.charCodeAt(++i);need(n>=0xdc00&&n<=0xdfff,'JSON存在孤立高代理字符');}else need(c<0xdc00||c>0xdfff,'JSON存在孤立低代理字符');}return count;}
+function decimalKey(token){let s=token.toLowerCase(),negative=s[0]==='-';if(negative)s=s.slice(1);let [value,exponent='0']=s.split('e');const [whole,part='']=value.split('.');let digits=(whole+part).replace(/^0+/,'');if(!digits)return '0';let exp=BigInt(exponent)-BigInt(part.length);const trailing=/0+$/.exec(digits)?.[0].length||0;if(trailing){digits=digits.slice(0,-trailing);exp+=BigInt(trailing);}return (negative?'-':'')+digits+'e'+exp;}
+/** Strict JSON text parser. Duplicate decoded keys, invalid Unicode and numeric
+ * rounding are rejected before ordinary JSON parsing could erase evidence. */
+export function parseSamplingSourceJson(text,{maxBytes=8388608,maxDepth=64}={}){
+ need(typeof text==='string','serializedJson须保原字符串');need(Number.isSafeInteger(maxBytes)&&maxBytes>0&&maxBytes<=8388608&&Number.isSafeInteger(maxDepth)&&maxDepth>0&&maxDepth<=256,'JSON预算不合法');need(unicode(text)<=2097152,'serializedJson超过2097152个码点');need(new TextEncoder().encode(text).length<=maxBytes,'serializedJson超过字节预算');let i=0;
+ const ws=()=>{while(/[\x20\x09\x0a\x0d]/.test(text[i]||'!'))i++;};
+ function string(){need(text[i]==='"','JSON字符串起点不符');const start=i++;let escaped=false;while(i<text.length){const c=text.charCodeAt(i);need(c>=32,'JSON字符串含未转义控制字符');if(!escaped&&text[i]==='"'){i++;const out=JSON.parse(text.slice(start,i));unicode(out);return out;}if(!escaped&&text[i]==='\\')escaped=true;else escaped=false;i++;}throw Error('JSON字符串未闭合');}
+ function value(depth){need(depth<=maxDepth,'JSON超过嵌套预算');ws();const c=text[i];if(c==='"')return string();if(c==='{'){i++;const out={},seen=new Set();ws();if(text[i]==='}'){i++;return out;}while(true){ws();const key=string();need(!seen.has(key),'JSON存在重复键：'+key);seen.add(key);ws();need(text[i++]===':','JSON缺冒号');const v=value(depth+1);Object.defineProperty(out,key,{value:v,enumerable:true,writable:true,configurable:true});ws();const end=text[i++];if(end==='}')return out;need(end===',','JSON对象分隔符不符');}}
+  if(c==='['){i++;const out=[];ws();if(text[i]===']'){i++;return out;}while(true){out.push(value(depth+1));ws();const end=text[i++];if(end===']')return out;need(end===',','JSON数组分隔符不符');}}
+  for(const [word,v]of [['true',true],['false',false],['null',null]])if(text.slice(i,i+word.length)===word){i+=word.length;return v;}
+  const m=/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(text.slice(i));need(m,'JSON值不是合法标量');i+=m[0].length;const n=Number(m[0]);need(Number.isFinite(n)&&(!Number.isInteger(n)||Number.isSafeInteger(n)),'JSON数值越界或会丢失整数精度，应使用原契约字符串');need(decimalKey(m[0])===decimalKey(JSON.stringify(n)),'JSON数值会发生隐式舍入');return n;
+ }
+ const out=value(0);ws();need(i===text.length,'JSON存在尾随内容');return out;
+}
+// SQL NULL and a JSONB literal null are different. Keep the literal in an
+// in-memory carrier; persist only the wire row, never JSON.stringify(decoded).
+export const samplingMethodSqlJsonNull161=Object.freeze({profile:'quality.sql-jsonb-null-literal.local.1'});
+export const samplingMethodJsonValue161=value=>value===samplingMethodSqlJsonNull161?null:value;
+function jsonValue(value,active=new Set(),depth=0){need(depth<=256,'JSON值超过编码嵌套预算');if(value===null||typeof value==='boolean')return;if(typeof value==='string'){unicode(value);return;}if(typeof value==='number'){need(Number.isFinite(value)&&(!Number.isInteger(value)||Number.isSafeInteger(value)),'JSON编码不接受NaN/Infinity或不精确整数');return;}need(value&&typeof value==='object'&&!active.has(value),'JSON编码不接受非JSON值或循环');const proto=Object.getPrototypeOf(value);need(Array.isArray(value)?proto===Array.prototype:proto===Object.prototype||proto===null,'JSON编码不接受类实例/非JSON原型');active.add(value);const ds=Object.getOwnPropertyDescriptors(value),keys=Reflect.ownKeys(ds);if(Array.isArray(value)){need(keys.length===value.length+1&&keys.every(k=>k==='length'||typeof k==='string'&&/^(?:0|[1-9][0-9]*)$/.test(k)),'JSON数组不可稀疏或带附加字段');for(let i=0;i<value.length;i++){const d=ds[i];need(d&&Object.hasOwn(d,'value')&&d.enumerable,'JSON数组不可含getter或空洞');jsonValue(d.value,active,depth+1);}}else for(const key of keys){const d=ds[key];need(typeof key==='string'&&Object.hasOwn(d,'value')&&d.enumerable,'JSON对象不可含symbol/getter/隐藏字段');unicode(key);jsonValue(d.value,active,depth+1);}active.delete(value);}
+function base64(text){need(typeof text==='string'&&/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(text),'bytea不是完整规范base64');need(btoa(atob(text))===text,'bytea含非规范填充位');return text;}
+function timestamp(value,encode){need(typeof value==='string','timestamptz须保字符串');if(encode&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value))value=value.slice(0,-1)+'000Z';need(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/.test(value)&&isOffsetDateTime(value),'来源时间须为合法六位微秒UTC，不截断或猜时区');return value;}
+function scalar(column,value,encode,options){if(value===null){need(column.nullable,column.name+'不可空');return null;}const t=column.type;
+ if(t==='jsonb'){if(encode&&value===samplingMethodSqlJsonNull161)return 'null';if(encode)jsonValue(value);const wire=encode?canonical(value):value;const parsed=parseSamplingSourceJson(wire,options);return encode?wire:parsed===null?samplingMethodSqlJsonNull161:parsed;}
+ if(t==='uuid'){need(uuid(value),column.name+'须UUID');return value;}
+ if(t==='bigint'){need(typeof value==='string'&&/^-?(?:0|[1-9][0-9]*)$/.test(value)&&BigInt(value)>=-9223372036854775808n&&BigInt(value)<=9223372036854775807n,column.name+'须SQL signed64原字符串');return value;}
+ if(t==='integer'){need(Number.isSafeInteger(value)&&value>=-2147483648&&value<=2147483647,column.name+'须int32');return value;}
+ if(t==='boolean'){need(typeof value==='boolean',column.name+'须真实boolean');return value;}
+ if(t==='timestamptz')return timestamp(value,encode);
+ if(t==='date'){need(isCalendarDate(value),column.name+'不是有效日期');return value;}
+ if(t==='bytea')return base64(value);
+ if(t==='text'||/^varchar\(\d+\)$/.test(t)){need(typeof value==='string',column.name+'须原字符串');unicode(value);if(t!=='text')need([...value].length<=Number(t.match(/\d+/)[0]),column.name+'超过SQL码点长度');return value;}
+ throw Error('未实现的真实SQL类型：'+t);
+}
+function row(table,value,encode,options){const columns=catalog.tables[table]?.columns;need(columns&&own(value),'未知来源表或非完整来源行');need(Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null,'来源行不可用类实例');const descriptors=Object.getOwnPropertyDescriptors(value);need(Reflect.ownKeys(descriptors).every(k=>typeof k==='string'&&descriptors[k].enumerable&&Object.hasOwn(descriptors[k],'value')),'来源行不可含getter/symbol/隐藏字段');need(Object.keys(value).length===columns.length&&columns.every(c=>Object.hasOwn(value,c.name)),'当前161来源须完整列，不补NULL或删新增列');const out={};for(const c of columns)out[c.name]=scalar(c,value[c.name],encode,options);return out;}
+/** Pure codecs, never a source-completeness assertion or an authorization. */
+export const encodeSamplingMethodSourceRow161=(table,value,options)=>row(table,value,true,options);
+export const decodeSamplingMethodSourceRow161=(table,value,options)=>row(table,value,false,options);
+export function decodeSamplingMethodSourceSet161(table,rows,{maxRows=100000,maxBytes=33554432,maxDepth=64}={}){need(Array.isArray(rows)&&Number.isSafeInteger(maxRows)&&maxRows>=0&&maxRows<=100000&&rows.length<=maxRows,'来源行数预算不满足');need(Object.getPrototypeOf(rows)===Array.prototype&&Object.keys(rows).length===rows.length&&Array.from({length:rows.length},(_,i)=>{const d=Object.getOwnPropertyDescriptor(rows,String(i));return d&&d.enumerable&&Object.hasOwn(d,'value');}).every(Boolean),'来源集合不可稀疏或含getter/附加字段');need(Number.isSafeInteger(maxBytes)&&maxBytes>0&&maxBytes<=33554432,'来源字节预算不合法');const byteSize=new TextEncoder().encode(canonical(rows)).length;need(byteSize<=maxBytes,'来源集合超过字节预算');const ids=new Set(),decoded=rows.map(x=>{const result=decodeSamplingMethodSourceRow161(table,x,{maxBytes:Math.min(8388608,maxBytes),maxDepth});need(!ids.has(result.id),'同来源集合有重复原行身份');ids.add(result.id);return result;});return {profile:catalog.profile,table,rows:decoded,observedRowCount:rows.length,byteSize,wireDigest:digest(rows),sourceCompletenessAsserted:false,checkerPassed:false};}
+export const samplingMethodSourceCodec161Info=Object.freeze({profile:catalog.profile,model:catalog.model,tableCount:catalog.tableCount,columnCount:catalog.columnCount,changedTableCount:catalog.layoutChanges.length,historicalRoleRewritten:false});

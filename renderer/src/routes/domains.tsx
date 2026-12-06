@@ -45,6 +45,11 @@ import TransportDeliveryWorkspace from '../pages/d/transportDeliveryVisual/Trans
 import ExecutionEntry from '../pages/d/executionVisual/ExecutionEntry.js';
 import ReportingWorkspace from '../pages/d/reportingVisual/ReportingWorkspace.js';
 import ActualObservationWorkspace from '../pages/d/actualObservationVisual/ActualObservationWorkspace.js';
+import InspectionStandardsRoot from '../pages/d/inspectionStandards/InspectionStandardsRoot.js';
+import InspectionRoot from '../pages/d/inspectionVisual/InspectionRoot.js';
+import QualityWorkspace from '../pages/d/qualityFull/QualityWorkspace.js';
+import QualityScopeWorkspace from '../pages/d/qualityScopeVisual/QualityScopeWorkspace.js';
+import QualityCaseWorkspace from '../pages/d/qualityCaseVisual/QualityCaseWorkspace.js';
 import { InspectionPage } from '../pages/d/inspection/inspection.js';
 import { CorrectionJourneyPage } from '../pages/d/correctionJourney/correctionJourney.js';
 import { SessionPreviewPage } from '../pages/w/sessionPreview/sessionPreview.js';
@@ -508,6 +513,32 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/page/actual-observation',
     title: '现场观察与交接',
     render: () => <ActualObservationWorkspace />,
+  },
+  // ── 八十九节：质量与处置域五页签（视觉稿 inspection-standards / inspection / quality / quality-scope / quality-case）──
+  {
+    path: '/page/inspection-standards',
+    title: '标准与检验准备',
+    render: () => <InspectionStandardsRoot />,
+  },
+  {
+    path: '/page/inspection',
+    title: '采样、原值与检验结果',
+    render: () => <InspectionRoot />,
+  },
+  {
+    path: '/page/quality',
+    title: '隔离品用途与处置',
+    render: () => <QualityWorkspace />,
+  },
+  {
+    path: '/page/quality-scope',
+    title: '免检与件质量',
+    render: () => <QualityScopeWorkspace />,
+  },
+  {
+    path: '/page/quality-case',
+    title: '客诉与整改验证',
+    render: () => <QualityCaseWorkspace />,
   },
   // ── 八十四节：产品与工程域子工作区（视觉稿 engineering-bundle / engineering-parameters / engineering-change）──
   {

@@ -5,7 +5,7 @@ import addFormats from 'ajv-formats';
 import setSchema from '../../../../../../docs/system/新MES系统设计/全波次设计附件/U21完整契约/engineering-nested-design/quality_set_formal.v3.content.schema.json';
 import mappingSchema from '../../../../../../docs/system/新MES系统设计/全波次设计附件/U21完整契约/engineering-nested-design/quality_method_bindings.birth_mapping.schema.json';
 import {materializePlan} from './planFormal';
-import {compileQualityResolution} from '../quality/qualityResolutionProducer';
+import {compileQualityResolution} from '../qualityFull/qualityResolutionProducer';
 const ajv=new Ajv({strict:false,allErrors:true});addFormats(ajv);
 const validBody=ajv.compile(createContract.properties.business.properties.payload),validSet=ajv.compile(setSchema),validMapping=ajv.compile(mappingSchema),clone=x=>structuredClone(x),need=(x,s)=>{if(!x)throw Error(s);};
 /** Publish-stage local content projection. The caller must already own source checks,

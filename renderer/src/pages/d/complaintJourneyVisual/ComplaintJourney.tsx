@@ -1,0 +1,15 @@
+// @ts-nocheck — 视觉稿移植（八十九节）
+import React from 'react';
+import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
+import '../orderJourney/orderJourney.css';
+const steps=[
+ {id:'feedback',number:'01',name:'客户反馈',state:'待查看',owner:'客服跟单',title:'查看客户反馈与相关订单',detail:'在客户工作区查看客户反馈、订单与产品资料。',facts:[['客户','华辰制造'],['产品','铝型材 A-01'],['责任岗位','客服跟单']],href:'#customer-demand',action:'进入客户工作区'},
+ {id:'investigation',number:'02',name:'质量调查',state:'待核对',owner:'质量负责人',title:'查看客诉问题与调查资料',detail:'在客诉工作区选择问题，查看批次、数量和调查情况。',facts:[['客诉单','KS-2026-018'],['问题','表面划伤'],['责任岗位','质量负责人']],href:'#quality-case',action:'进入客诉工作区'},
+ {id:'action',number:'03',name:'整改措施',state:'待查看',owner:'改进负责人',title:'查看整改措施与责任',detail:'在改进工作区选择事项，查看责任岗位、措施和计划。',facts:[['整改事项','待选择'],['措施进度','待查看'],['责任岗位','改进负责人']],href:'#improvement-cases',action:'进入改进工作区'},
+ {id:'reply',number:'04',name:'客户沟通',state:'待核对',owner:'客服跟单',title:'查看客户回应与后续沟通',detail:'在客户工作区选择相关资料，查看客户回应和后续事项。',facts:[['客户','华辰制造'],['客户回应','待查看'],['责任岗位','客服跟单']],href:'#customer-demand',action:'进入客户工作区'},
+];
+export default function ComplaintJourney({onOpen,onBack}){const [selected,setSelected]=useWorkspaceState('complaint-journey-selected','feedback');const current=steps.find(step=>step.id===selected)||steps[0];return <main className="oj"><header className="oj-header"><div><p>客户与质量 / 客诉跟进</p><h1>客户问题与整改跟进</h1><span>查看客户反馈、质量调查、整改措施和后续沟通。</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#workbench')}>返回我的工作</button></header>
+ <p className="oj-demo-note">本次案例 · 页面中的客户、单号及数量不代表线上记录。</p>
+ <section className="oj-order" aria-label="客户问题概况"><div><span>客诉单</span><strong>KS-2026-018</strong><small>华辰制造</small></div><div><span>产品</span><strong>铝型材 A-01</strong><small>批次资料待核对</small></div><div><span>客户反馈</span><strong>表面划伤</strong><small>对照：100 支中 8 支待核</small></div><div><span>当前查看</span><strong>{current.name}</strong><small>{current.owner} · {current.state}</small></div></section>
+ <section className="oj-journey"><header><div><h2>客户问题跟进</h2><p>选择环节查看该环节的工作内容。</p></div><span>客服 → 质量 → 改进 → 客户</span></header><nav aria-label="客户问题跟进环节">{steps.map(step=><button type="button" key={step.id} aria-pressed={current.id===step.id} onClick={()=>setSelected(step.id)}><b>{step.number}</b><span><strong>{step.name}</strong><small>{step.owner}</small></span><em>{step.state}</em></button>)}</nav></section>
+ <section className="oj-detail" aria-live="polite"><div><p className="oj-kicker">{current.name} · {current.owner}</p><h2>{current.title}</h2><p>{current.detail}</p><dl>{current.facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><small>进入工作区后，请重新选择相应客户反馈、客诉单或改进事项。</small></div><a href={current.href} onClick={()=>onOpen?.(current.href.slice(1))}>{current.action} <span aria-hidden="true">→</span></a></section><aside className="oj-next"><div><strong>客诉措施与验证</strong><p>查看措施进展并记录验证情况。</p></div><div className="oj-next-links"><a href="#complaint-measures-demo">查看客诉措施 →</a><a href="#complaint-verification-workspace">核对措施效果 →</a><a href="#quality-journey">查看质量跟进 →</a></div></aside></main>}

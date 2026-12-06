@@ -1,0 +1,6 @@
+// @ts-nocheck — 视觉稿移植（八十九节）
+import React,{useState}from'react';
+import{useWorkspaceState}from '../customerDemand/WorkspaceSession';
+import*as U from'./measurement-cancel-browser.bundle.mjs';
+function Json({title,value}){const[open,setOpen]=useState(false);return <details className="qphysical-original" onToggle={e=>{if(e.target===e.currentTarget)setOpen(e.currentTarget.open);}}><summary>{title}</summary>{open&&<pre>{JSON.stringify(value,null,2)}</pre>}</details>;}
+export default function PhysicalCancelJourney(){const[session]=useWorkspaceState('quality.physical.actual-cancel.v1',()=>null);if(!session?.state)return <aside className="qphysical-note"><h3>旧取消候选只读封存</h3><p>该候选额外生成五条逐件效果行，未获采用。此入口不创建旧任务；请使用“确证未开始取消 · 零效果行”修正版。</p></aside>;const s=U.localPhysicalBirthView(session.state),h=s.history||[],record=h.length?U.readLocalPhysicalBirthOriginal(s,h.at(-1).key):null;return <div className="qphysical-birth"><h3>未采用的旧取消候选 · 只读</h3><p>QLT-CANCEL-PIECE-OUTCOME-01：旧82行候选错误增加五条piece_outcome；原私有world、回执和来源保留，不改写旧历史，此入口没有办理按钮。</p>{!s.readable?<p>当前不能读取旧候选原件。</p>:<><p>原请求号：{h.at(-1)?.key}；原集合 {s.aggregate?.collection?.id}；原尝试 {s.aggregate?.attempt?.id}。</p><Json title="未采用旧候选完整原包" value={record}/><Json title="未采用旧候选独立当前头" value={s.aggregate}/></>}</div>;}

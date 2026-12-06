@@ -1,0 +1,14 @@
+.same-sampling-workspace a.button{min-height:44px;box-sizing:border-box}.sampling-piece-label{margin-top:5px;font-weight:400}.sampling-piece-label summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12px;color:var(--muted,#667085)}.sampling-piece-label summary::before{content:"▸";margin-right:4px}.sampling-piece-label[open] summary::before{content:"▾"}.sampling-piece-label span{display:block;overflow-wrap:anywhere;font-size:12px}@media(max-width:720px){.same-sampling-workspace .same-return-table th:first-child{width:25%}.same-sampling-workspace .same-return-table th:nth-child(2){width:32%}}
+.quality-stage{margin-block:12px;border:1px solid var(--border,#dbe3ef);border-radius:10px;background:var(--surface,#fff)}.quality-stage>summary{min-height:52px;padding:12px 16px;box-sizing:border-box;cursor:pointer;font-weight:650;overflow-wrap:anywhere}.quality-stage>summary:focus-visible{outline:3px solid #27489c;outline-offset:2px}.quality-stage>.same-return-panel{margin:0;border:0;box-shadow:none}.same-sampling-workspace .same-return-grid input:not([type=checkbox]){min-height:44px;max-width:100%;box-sizing:border-box}
+
+.same-decision-pending{display:block;border:1px solid #ead8ac;border-radius:8px;background:#fffaf0;padding:16px;margin-block:16px}.same-decision-pending h3{margin:0 0 8px}.same-decision-pending ul{margin:12px 0;padding-left:22px}.same-decision-pending li{margin-block:8px;overflow-wrap:anywhere}.same-decision-pending summary{min-height:44px;line-height:44px;cursor:pointer}.same-decision-pending details p{margin-top:0}.same-decision-pending a.button{display:inline-flex;min-height:44px}
+@media(max-width:720px){.same-sampling-workspace .same-return-table{table-layout:fixed;min-width:0}.same-sampling-workspace .same-return-table td,.same-sampling-workspace .same-return-table th{white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:720px){.same-sampling-workspace .same-return-table caption{white-space:normal;overflow-wrap:anywhere}}
+
+/* 顶部办理说明：与生产页的开工准备卡片同款，三段说明改为一条卡片带。 */
+.same-sampling-workspace .sampling-guide-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:12px 0 2px}
+.same-sampling-workspace .sampling-guide-strip article{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;min-width:0;padding:12px;border:1px solid #e2e9f4;border-radius:10px;background:#f8fafd}
+.same-sampling-workspace .sampling-guide-no{width:26px;height:26px;display:grid;place-items:center;border:1px solid #c9d8f5;border-radius:50%;color:#27489c;font-size:11px;font-weight:700}
+.same-sampling-workspace .sampling-guide-strip strong{display:block;font-size:12.5px;color:#16263d}
+.same-sampling-workspace .sampling-guide-strip p{margin:5px 0 0 !important;font-size:12px;line-height:1.55;color:#41546f;overflow-wrap:anywhere}
+@media(max-width:760px){.same-sampling-workspace .sampling-guide-strip{grid-template-columns:minmax(0,1fr)}}

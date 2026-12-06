@@ -1,0 +1,392 @@
+{
+  "schemaVersion": "engineering.quality.workflow-set.4",
+  "specBinding": {
+    "kind": "published_spec",
+    "specRevision": {
+      "id": "324ec597-0713-54ac-b598-bbd995d47f31",
+      "expectedVersion": "7"
+    }
+  },
+  "routeBinding": {
+    "kind": "published_route",
+    "routeRevision": {
+      "id": "0d99b2a8-59f7-54b1-8041-43d737dd2c84",
+      "expectedVersion": "7"
+    }
+  },
+  "coveragePolicyRevisionId": "3f430d32-f311-5431-9a9a-077391f3642a",
+  "groups": [
+    {
+      "clientGroupKey": "GROUP-INSPECT",
+      "routeStepKey": "STEP-INSPECT",
+      "operationType": {
+        "id": "0e89b2b5-5166-5809-b6a3-e2b2ea45f435",
+        "expectedVersion": "7"
+      },
+      "inspectionRequirement": "inspect",
+      "samplingPolicyRevision": {
+        "id": "383c8c79-02d0-5bb5-b10d-d2aa3a8ef927",
+        "expectedVersion": "7"
+      },
+      "standards": [
+        {
+          "clientLineKey": "STD-1",
+          "characteristic": {
+            "id": "c885ed58-336d-5d3e-9151-b446f8826577",
+            "expectedVersion": "7"
+          },
+          "characteristicRevisionId": "ad5efba3-f14c-52b7-91c2-8d5107936d1d",
+          "valueKind": "numeric",
+          "criterionMode": "range",
+          "sampleSize": 1,
+          "required": true,
+          "standardOrigin": "national",
+          "evidenceRevisionIds": [
+            "5a8fa6cc-0b3f-5d58-9a53-09c0b12138ff"
+          ],
+          "samplingMethods": {
+            "selectionPolicyCode": "default_only",
+            "methods": [
+              {
+                "methodRevisionId": "af06ba84-423f-532a-97f4-920342551d53",
+                "isDefault": true,
+                "sortNo": 1
+              },
+              {
+                "methodRevisionId": "0cd1e01b-93cf-5cff-87b8-fa7cf94ee978",
+                "isDefault": false,
+                "sortNo": 2
+              }
+            ]
+          },
+          "numberDomain": "signed",
+          "uom": {
+            "id": "89b0989f-2bc6-5e05-9116-63e1a0f917cc",
+            "expectedVersion": "7"
+          },
+          "lowerLimit": "-0.500001",
+          "upperLimit": "0.500001"
+        },
+        {
+          "clientLineKey": "STD-2",
+          "characteristic": {
+            "id": "dc67e68f-8c0b-5742-aa92-a9b4055f7dbb",
+            "expectedVersion": "7"
+          },
+          "characteristicRevisionId": "a40583de-e063-5679-b9d2-6799bd141e53",
+          "valueKind": "numeric",
+          "criterionMode": "lower_only",
+          "sampleSize": 2,
+          "required": false,
+          "standardOrigin": "internal",
+          "evidenceRevisionIds": [
+            "316e6b97-8333-52b0-86d7-90b42f007eab"
+          ],
+          "samplingMethods": {
+            "selectionPolicyCode": "listed_alternative",
+            "methods": [
+              {
+                "methodRevisionId": "af06ba84-423f-532a-97f4-920342551d53",
+                "isDefault": true,
+                "sortNo": 1
+              },
+              {
+                "methodRevisionId": "0cd1e01b-93cf-5cff-87b8-fa7cf94ee978",
+                "isDefault": false,
+                "sortNo": 2
+              }
+            ]
+          },
+          "numberDomain": "nonnegative",
+          "uom": {
+            "id": "89b0989f-2bc6-5e05-9116-63e1a0f917cc",
+            "expectedVersion": "7"
+          },
+          "lowerLimit": "0"
+        },
+        {
+          "clientLineKey": "STD-3",
+          "characteristic": {
+            "id": "5d667bc5-ca03-5b3a-9262-20edb89827e6",
+            "expectedVersion": "7"
+          },
+          "characteristicRevisionId": "9e628d5f-a036-5a16-88f0-3c63546bdd87",
+          "valueKind": "numeric",
+          "criterionMode": "upper_only",
+          "sampleSize": 3,
+          "required": true,
+          "standardOrigin": "customer",
+          "evidenceRevisionIds": [
+            "4a06f844-e267-5b7d-9b5d-ea210a57994c"
+          ],
+          "samplingMethods": {
+            "selectionPolicyCode": "default_only",
+            "methods": [
+              {
+                "methodRevisionId": "af06ba84-423f-532a-97f4-920342551d53",
+                "isDefault": true,
+                "sortNo": 1
+              },
+              {
+                "methodRevisionId": "0cd1e01b-93cf-5cff-87b8-fa7cf94ee978",
+                "isDefault": false,
+                "sortNo": 2
+              }
+            ]
+          },
+          "numberDomain": "nonnegative",
+          "uom": {
+            "id": "89b0989f-2bc6-5e05-9116-63e1a0f917cc",
+            "expectedVersion": "7"
+          },
+          "upperLimit": "99999999999999.999999"
+        },
+        {
+          "clientLineKey": "STD-4",
+          "characteristic": {
+            "id": "e3557478-b58f-5253-a9a7-b7ffe0d013d2",
+            "expectedVersion": "7"
+          },
+          "characteristicRevisionId": "779fbb31-4a19-5c07-b21d-5554990b4f11",
+          "valueKind": "numeric",
+          "criterionMode": "record_only",
+          "sampleSize": 4,
+          "required": false,
+          "standardOrigin": "industry",
+          "evidenceRevisionIds": [
+            "fac76007-057a-5ea1-9b7e-d11aebc77d7b"
+          ],
+          "samplingMethods": {
+            "selectionPolicyCode": "listed_alternative",
+            "methods": [
+              {
+                "methodRevisionId": "af06ba84-423f-532a-97f4-920342551d53",
+                "isDefault": true,
+                "sortNo": 1
+              },
+              {
+                "methodRevisionId": "0cd1e01b-93cf-5cff-87b8-fa7cf94ee978",
+                "isDefault": false,
+                "sortNo": 2
+              }
+            ]
+          },
+          "numberDomain": "signed",
+          "uom": {
+            "id": "89b0989f-2bc6-5e05-9116-63e1a0f917cc",
+            "expectedVersion": "7"
+          }
+        },
+        {
+          "clientLineKey": "STD-5",
+          "characteristic": {
+            "id": "8aa3490f-9bda-5490-a0fa-be67e37e1295",
+            "expectedVersion": "7"
+          },
+          "characteristicRevisionId": "e976cd04-d663-538a-8e84-24329a0ec9e0",
+          "valueKind": "text",
+          "criterionMode": "exact",
+          "sampleSize": 5,
+          "required": true,
+          "standardOrigin": "enterprise",
+          "evidenceRevisionIds": [
+            "65ab5d74-e005-5b10-b8c2-ff781a99c77e"
+          ],
+          "samplingMethods": {
+            "selectionPolicyCode": "default_only",
+            "methods": [
+              {
+                "methodRevisionId": "6689e015-4b4e-52de-935d-1debfd105f10",
+                "isDefault": true,
+                "sortNo": 1
+              },
+              {
+                "methodRevisionId": "2ae4b878-65b5-5c89-8774-4c27d6fae873",
+                "isDefault": false,
+                "sortNo": 2
+              }
+            ]
+          },
+          "expectedText": "外观：表面无连续划伤"
+        },
+        {
+          "clientLineKey": "STD-6",
+          "characteristic": {
+            "id": "1e93fd81-08af-5d6e-8be6-22735eb857f0",
+            "expectedVersion": "7"
+          },
+          "characteristicRevisionId": "32536bb4-fd32-5dfc-ae9f-72ba8faa0682",
+          "valueKind": "text",
+          "criterionMode": "approved_set",
+          "sampleSize": 6,
+          "required": false,
+          "standardOrigin": "regulation",
+          "evidenceRevisionIds": [
+            "a95f0a5b-a7f9-5197-a59e-fd795a93d611"
+          ],
+          "samplingMethods": {
+            "selectionPolicyCode": "listed_alternative",
+            "methods": [
+              {
+                "methodRevisionId": "6689e015-4b4e-52de-935d-1debfd105f10",
+                "isDefault": true,
+                "sortNo": 1
+              },
+              {
+                "methodRevisionId": "2ae4b878-65b5-5c89-8774-4c27d6fae873",
+                "isDefault": false,
+                "sortNo": 2
+              }
+            ]
+          },
+          "acceptedTextValues": [
+            "A级",
+            "B级"
+          ]
+        },
+        {
+          "clientLineKey": "STD-7",
+          "characteristic": {
+            "id": "ea9ecc61-28d0-5621-bbeb-22a61cc9ca23",
+            "expectedVersion": "7"
+          },
+          "characteristicRevisionId": "41fb7040-4eb4-5b92-af0a-b7e30099304f",
+          "valueKind": "text",
+          "criterionMode": "record_only",
+          "sampleSize": 7,
+          "required": true,
+          "standardOrigin": "national",
+          "evidenceRevisionIds": [
+            "16a51f2f-5a10-50eb-acd7-d44da470f32c"
+          ],
+          "samplingMethods": {
+            "selectionPolicyCode": "default_only",
+            "methods": [
+              {
+                "methodRevisionId": "6689e015-4b4e-52de-935d-1debfd105f10",
+                "isDefault": true,
+                "sortNo": 1
+              },
+              {
+                "methodRevisionId": "2ae4b878-65b5-5c89-8774-4c27d6fae873",
+                "isDefault": false,
+                "sortNo": 2
+              }
+            ]
+          }
+        },
+        {
+          "clientLineKey": "STD-8",
+          "characteristic": {
+            "id": "c8c45eba-4904-5684-a8bb-2688c0a9b23b",
+            "expectedVersion": "7"
+          },
+          "characteristicRevisionId": "aca80a01-2e5a-575b-9a3b-fa9fcb293baa",
+          "valueKind": "boolean",
+          "criterionMode": "exact",
+          "sampleSize": 8,
+          "required": false,
+          "standardOrigin": "internal",
+          "evidenceRevisionIds": [
+            "49c3e2a3-f1a3-5b0d-9d16-b25445d4ca77"
+          ],
+          "samplingMethods": {
+            "selectionPolicyCode": "listed_alternative",
+            "methods": [
+              {
+                "methodRevisionId": "4c81b4c6-4fe0-5722-acf8-11bea39f71da",
+                "isDefault": true,
+                "sortNo": 1
+              },
+              {
+                "methodRevisionId": "e6615fa4-1866-5f6d-8023-e250967a4958",
+                "isDefault": false,
+                "sortNo": 2
+              }
+            ]
+          },
+          "expectedBoolean": false
+        },
+        {
+          "clientLineKey": "STD-9",
+          "characteristic": {
+            "id": "83215b4e-3307-5904-9320-d5f5e3b8d684",
+            "expectedVersion": "7"
+          },
+          "characteristicRevisionId": "e09c2da4-6b8c-52d5-9212-c4dc86d23f07",
+          "valueKind": "boolean",
+          "criterionMode": "record_only",
+          "sampleSize": 9,
+          "required": true,
+          "standardOrigin": "customer",
+          "evidenceRevisionIds": [
+            "158a1528-f943-53f4-b98d-5693ae687f36"
+          ],
+          "samplingMethods": {
+            "selectionPolicyCode": "default_only",
+            "methods": [
+              {
+                "methodRevisionId": "4c81b4c6-4fe0-5722-acf8-11bea39f71da",
+                "isDefault": true,
+                "sortNo": 1
+              },
+              {
+                "methodRevisionId": "e6615fa4-1866-5f6d-8023-e250967a4958",
+                "isDefault": false,
+                "sortNo": 2
+              }
+            ]
+          }
+        },
+        {
+          "clientLineKey": "STD-10",
+          "characteristic": {
+            "id": "52f72dba-8fb1-5aa5-b3e3-5557d14180dc",
+            "expectedVersion": "7"
+          },
+          "characteristicRevisionId": "9aea55f5-34d6-5109-b8fc-d2a3aa0af7a8",
+          "valueKind": "evidence",
+          "criterionMode": "evidence_policy",
+          "sampleSize": 10,
+          "required": false,
+          "standardOrigin": "industry",
+          "evidenceRevisionIds": [
+            "d82bc179-d557-5715-9426-15d3cb4d756d"
+          ],
+          "samplingMethods": {
+            "selectionPolicyCode": "listed_alternative",
+            "methods": [
+              {
+                "methodRevisionId": "d3f53abc-91c5-5637-9d3c-4479cf4934e0",
+                "isDefault": true,
+                "sortNo": 1
+              },
+              {
+                "methodRevisionId": "de37e623-4d3a-5221-9543-2f6819d17498",
+                "isDefault": false,
+                "sortNo": 2
+              }
+            ]
+          },
+          "evidencePolicyRevisionId": "01be1742-769e-5770-94fa-54300a91016a"
+        }
+      ],
+      "criterionResolverPolicyRevision": {
+        "id": "4a09f201-57da-5396-89aa-bf785a4d0b09",
+        "expectedVersion": "7"
+      }
+    },
+    {
+      "clientGroupKey": "GROUP-EXEMPT",
+      "routeStepKey": "STEP-EXEMPT",
+      "operationType": {
+        "id": "0e89b2b5-5166-5809-b6a3-e2b2ea45f435",
+        "expectedVersion": "7"
+      },
+      "inspectionRequirement": "exempt",
+      "exemptionPolicyRevisionId": "82b2a064-a9b5-5c37-8d3e-63d6907b6c75",
+      "exemptionReason": "仅结构示例；真实适用/免检许可必须另行核原政策、范围和独立批准。"
+    }
+  ],
+  "draftPolicyRevisionId": "79686c73-aff5-5a22-8f31-5e45af23bf2d"
+}

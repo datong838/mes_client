@@ -1,0 +1,134 @@
+{
+  "create": {
+    "av": "AV458-28ff1a9c84af4076562f",
+    "command": "quality.plan.createDraft",
+    "logicalConstants": {
+      "/schemaVersion": "mes.logical-replay.design.428.1",
+      "/actionVariantKey": "AV458-28ff1a9c84af4076562f",
+      "/commandCode": "quality.plan.createDraft"
+    },
+    "businessConstants": {
+      "/schemaVersion": "operations437-business.1",
+      "/entryCode": "quality.plan.createDraft",
+      "/profileCode": "quality.plan.createDraft--c165bb84",
+      "/wireVersion": "u22-operations437.c165bb84.1",
+      "/business/payload/schemaVersion": "engineering.quality.workflow-set.4",
+      "/captureDependentProofsAllowed": false
+    },
+    "responseConstants": {
+      "/schemaVersion": "mes.command-response.design.428.1",
+      "/actionVariantKey": "AV458-28ff1a9c84af4076562f",
+      "/status": "completed",
+      "/receipt/commandCode": "quality.plan.createDraft",
+      "/receipt/requestSchemaVersion": "mes.logical-replay.design.428.1",
+      "/receipt/requestSchemaUri": "urn:mrpmes:envelope428:logical-AV458-28ff1a9c84af4076562f",
+      "/receipt/commandOutcome": "posted"
+    },
+    "domainConstants": {
+      "/schemaVersion": "mes.cohort137.design.451.1.native464.diagnostic470.source139.487.boundary509",
+      "/profileCode": "cohort450/QLT-01/quality.plan.createDraft/3e7242379f4787e4",
+      "/entryCode": "quality.plan.createDraft",
+      "/nativeResult/schemaVersion": "u22-operations437.c165bb84.1",
+      "/nativeResult/commandCode": "quality.plan.createDraft",
+      "/nativeResult/profileCode": "quality.plan.createDraft--c165bb84",
+      "/effectReceipt/kind": "committed_domain_effect"
+    },
+    "nativeResponseConstants": {
+      "/status": "completed",
+      "/receipt/commandCode": "quality.plan.createDraft",
+      "/receipt/resultKind": "draft",
+      "/result/state": "draft",
+      "/result/bodyContractCode": "engineering.quality.workflow-set.4",
+      "/result/qualityStructureKind": "workflow_plan_set",
+      "/result/contentContractCode": "engineering.quality.workflow-set.4",
+      "/schemaVersion": "u22-operations437-native.design.1.native464"
+    },
+    "resultPath": "/result/nativeResult/nativeResponse/result"
+  },
+  "revise": {
+    "av": "AV458-a410fc45646db08d1115",
+    "command": "quality.plan.reviseDraft",
+    "logicalConstants": {
+      "/schemaVersion": "mes.logical-replay.design.428.1",
+      "/actionVariantKey": "AV458-a410fc45646db08d1115",
+      "/commandCode": "quality.plan.reviseDraft"
+    },
+    "businessConstants": {
+      "/schemaVersion": "operations437-business.1",
+      "/entryCode": "quality.plan.reviseDraft",
+      "/profileCode": "quality.plan.reviseDraft--c165bb84",
+      "/wireVersion": "u22-operations437.c165bb84.1",
+      "/business/payload/schemaVersion": "engineering.quality.workflow-set.4",
+      "/captureDependentProofsAllowed": false
+    },
+    "responseConstants": {
+      "/schemaVersion": "mes.command-response.design.428.1",
+      "/actionVariantKey": "AV458-a410fc45646db08d1115",
+      "/status": "completed",
+      "/receipt/commandCode": "quality.plan.reviseDraft",
+      "/receipt/requestSchemaVersion": "mes.logical-replay.design.428.1",
+      "/receipt/requestSchemaUri": "urn:mrpmes:envelope428:logical-AV458-a410fc45646db08d1115",
+      "/receipt/commandOutcome": "posted"
+    },
+    "domainConstants": {
+      "/schemaVersion": "mes.cohort137.design.451.1.native464.diagnostic470.source139.487.boundary509",
+      "/profileCode": "cohort450/QLT-01/quality.plan.reviseDraft/032923bd80d1d8ec",
+      "/entryCode": "quality.plan.reviseDraft",
+      "/nativeResult/schemaVersion": "u22-operations437.c165bb84.1",
+      "/nativeResult/commandCode": "quality.plan.reviseDraft",
+      "/nativeResult/profileCode": "quality.plan.reviseDraft--c165bb84",
+      "/effectReceipt/kind": "committed_domain_effect"
+    },
+    "nativeResponseConstants": {
+      "/status": "completed",
+      "/receipt/commandCode": "quality.plan.reviseDraft",
+      "/receipt/resultKind": "draft",
+      "/result/state": "draft",
+      "/result/bodyContractCode": "engineering.quality.workflow-set.4",
+      "/result/qualityStructureKind": "workflow_plan_set",
+      "/result/contentContractCode": "engineering.quality.workflow-set.4",
+      "/schemaVersion": "u22-operations437-native.design.1.native464"
+    },
+    "resultPath": "/result/nativeResult/nativeResponse/result"
+  },
+  "publish": {
+    "av": "AV458-16cf7c47cbdb4035c336",
+    "command": "quality.publishDraftPlan",
+    "logicalConstants": {
+      "/schemaVersion": "mes.logical-replay.design.428.1",
+      "/actionVariantKey": "AV458-16cf7c47cbdb4035c336",
+      "/commandCode": "quality.publishDraftPlan"
+    },
+    "businessConstants": {
+      "/schemaVersion": "operations437-business.1",
+      "/entryCode": "quality.publishDraftPlan",
+      "/profileCode": "quality.publishDraftPlan--0476e345",
+      "/wireVersion": "u22-operations437.0476e345.1",
+      "/captureDependentProofsAllowed": false
+    },
+    "responseConstants": {
+      "/schemaVersion": "mes.command-response.design.428.1",
+      "/actionVariantKey": "AV458-16cf7c47cbdb4035c336",
+      "/status": "completed",
+      "/receipt/commandCode": "quality.publishDraftPlan",
+      "/receipt/requestSchemaVersion": "mes.logical-replay.design.428.1",
+      "/receipt/requestSchemaUri": "urn:mrpmes:envelope428:logical-AV458-16cf7c47cbdb4035c336",
+      "/receipt/commandOutcome": "posted"
+    },
+    "domainConstants": {
+      "/schemaVersion": "mes.cohort137.design.451.1.native464.diagnostic470.source139.487.boundary509",
+      "/profileCode": "cohort450/QLT-01/quality.publishDraftPlan/35d99054f06af924",
+      "/entryCode": "quality.publishDraftPlan",
+      "/nativeResult/schemaVersion": "u22-operations437.0476e345.1",
+      "/nativeResult/commandCode": "quality.publishDraftPlan",
+      "/nativeResult/profileCode": "quality.publishDraftPlan--0476e345",
+      "/effectReceipt/kind": "committed_domain_effect"
+    },
+    "nativeResponseConstants": {
+      "/status": "completed",
+      "/receipt/commandCode": "quality.publishDraftPlan",
+      "/receipt/resultKind": "published"
+    },
+    "resultPath": "/result/nativeResult/nativeResponse/result"
+  }
+}

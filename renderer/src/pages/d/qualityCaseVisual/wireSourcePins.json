@@ -1,0 +1,38 @@
+{
+  "urn:mrpmes:envelope428:logical-AV458-7d73ff64901b49e9b1c7": {
+    "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+    "pointer": "/$defs/logical-AV458-7d73ff64901b49e9b1c7",
+    "sha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+    "retainedPointers": []
+  },
+  "urn:mrpmes:envelope428:response-AV458-7d73ff64901b49e9b1c7": {
+    "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+    "pointer": "/$defs/response-AV458-7d73ff64901b49e9b1c7",
+    "sha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+    "retainedPointers": []
+  },
+  "urn:mrpmes:envelope428:logical-AV458-6aa0e999f8f2f165bbd4": {
+    "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+    "pointer": "/$defs/logical-AV458-6aa0e999f8f2f165bbd4",
+    "sha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+    "retainedPointers": []
+  },
+  "urn:mrpmes:envelope428:response-AV458-6aa0e999f8f2f165bbd4": {
+    "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+    "pointer": "/$defs/response-AV458-6aa0e999f8f2f165bbd4",
+    "sha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+    "retainedPointers": []
+  },
+  "urn:mrpmes:envelope428:logical-AV460-b03e99034253b0e2001d": {
+    "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+    "pointer": "/$defs/logical-AV460-b03e99034253b0e2001d",
+    "sha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+    "retainedPointers": []
+  },
+  "urn:mrpmes:envelope428:response-AV460-b03e99034253b0e2001d": {
+    "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/envelope428/contracts/592-five-role-and-domain-result.bundle.schema.json",
+    "pointer": "/$defs/response-AV460-b03e99034253b0e2001d",
+    "sha256": "a664b8f1e33c190f4468d9443c848ecf19c7ba7022dc2003f95ecbc74a18ea81",
+    "retainedPointers": []
+  }
+}

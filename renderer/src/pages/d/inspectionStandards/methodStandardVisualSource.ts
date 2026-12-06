@@ -1,7 +1,7 @@
 // @ts-nocheck — 视觉稿移植（八十八节）
 import {readMethodStandardVisualExample} from './methodStandardVisualExample';
 import {readLocalEngineeringExactMethodDraft,readLocalEngineeringMethodTask} from '../engineeringBundle/localEngineeringMethodTask.ts';
-import {checkSavedSamplingMethodDraft161} from '../quality/samplingMethodDraftReadCheck161';
+import {checkSavedSamplingMethodDraft161} from '../qualityFull/samplingMethodDraftReadCheck161';
 export function readMethodStandardVisualSource(handoff){
  if(handoff?.profile==='quality.method-standard.example.1'){const value=readMethodStandardVisualExample(handoff.exampleReader);if(!value)throw Error('本独立样例会话不可达，不能从归档复生');return value;}
  if(!handoff?.task||!handoff.method?.simulation)throw Error('尚未收到本次合成固定方法');
