@@ -66,3 +66,28 @@ export function useWorkspaceNavigationState(): (key: string, value?: unknown) =>
   // 视觉稿用它做跨页带参导航；移植版：写 hash（无参）+ 忽略参数（降级为普通跳转）
   return useCallback((key: string) => { window.location.hash = `#/${key}`; }, []);
 }
+
+/**
+ * 播种演示数据（九十七节）：视觉稿 WorkspaceSession 启动时 seedProductionChain 注入
+ * pln01~pln07 演示链，页面才有「已发布来源/已排程/已报工」等展示态。
+ * 业务系统同样需要与视觉稿一致的初始演示态，故在 App 根部播种一次。
+ * put-if-absent 语义：已存在（用户已操作）不覆盖。
+ */
+export function seedWorkspaceSnapshot(entries: Iterable<[string, unknown]>): void {
+  for (const [key, value] of entries) {
+    if (!sessionMap.has(key)) sessionMap.set(key, { value, listeners: new Set() });
+  }
+}
+
+/** 给 seedProductionChain 用的 Map 适配器（视觉稿签名要求 store.has/set）。 */
+export function workspaceSeedAdapter(): Map<string, unknown> {
+  const backed = new Map<string, unknown>();
+  return new Proxy(backed, {
+    get(target, prop) {
+      if (prop === 'has') return (k: string) => sessionMap.has(k);
+      if (prop === 'set') return (k: string, v: unknown) => { seedWorkspaceSnapshot([[k, v]]); return target; };
+      if (prop === 'get') return (k: string) => sessionMap.get(k)?.value;
+      return Reflect.get(target, prop);
+    },
+  }) as Map<string, unknown>;
+}

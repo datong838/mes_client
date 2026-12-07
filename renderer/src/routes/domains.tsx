@@ -601,13 +601,6 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     ),
   },
   {
-    path: '/page/task-search',
-    title: '跨域搜索',
-    render: () => (
-      <TaskSearchPage client={liveClient as unknown as Parameters<typeof TaskSearchPage>[0]['client']} />
-    ),
-  },
-  {
     path: '/purchase/delay-handoff',
     title: '采购到货延迟交接',
     render: () => (
@@ -719,11 +712,6 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/quality/policy-materials',
     title: '质量完整材料编制',
     render: () => <QualityPolicyMaterialsPage http={liveClient} />,
-  },
-  {
-    path: '/page/quick-stats',
-    title: '统计小助手',
-    render: () => <QuickStatsPage client={liveClient} />,
   },
   {
     path: '/planning/scheduling-conflicts',
@@ -1011,6 +999,11 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/cost-history',
+    title: '成本月度汇总',
+    render: () => <CostMonthly />,
+  },
+  {
+    path: '/page/cost-monthly',
     title: '成本月度汇总',
     render: () => <CostMonthly />,
   },

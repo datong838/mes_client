@@ -9,7 +9,9 @@ import './sessionPreview.css';
 // 进入工作台：首次打开先登录，已登录再进来直接确认范围；登录只记人员/工厂/岗位，不做鉴权。
 export default function SessionPreview(){
  const [,setHome]=useWorkspaceState('role-task-home-presentation-v1',()=>({role:'ROLE-06',mode:'tasks',query:''}));
- const saved=readLogin();
+ // 本侧 readLogin 未登录默认返回张工（顶栏人员卡需要），但登录演示页应判「是否真的选过」——
+ // 与视觉稿一致：localStorage 无记录 = 未登录，先走选人步骤。
+ const saved=(()=>{try{const raw=window.localStorage.getItem('mes-login-v1');return raw?readLogin():null;}catch{return null;}})();
  const [step,setStep]=useState(saved?'context':'account');
  const [person,setPerson]=useState(saved?.person||staff[5].name);
  const [factory,setFactory]=useState(saved?.factory||'一号工厂');
