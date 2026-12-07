@@ -4,7 +4,7 @@ import {useTaskJourney,TaskUnavailable} from './TaskJourney';
 import {recoverySteps,taskHref} from './taskRoute';
 import {recoveryJourneyPresentation} from './recoveryJourneyPresentation';
 import Hint from './ContextHint';
-import {AiReviewPanel} from './AiReviewLink';
+import {AiReviewPanel} from '../chainNav/AiReviewLink';
 import './taskJourney.css';
 function TrteAiExampleChoice(){
  const [choice,setChoice]=useState(null);

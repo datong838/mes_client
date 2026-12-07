@@ -16,6 +16,9 @@ import { defineConfig, type Plugin } from 'vite';
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+// 本机 sqlite 落盘（群聊/交接/排程草案/跨刷新界面状态）。
+// 必须注册在 /api 代理之前，否则 /api/chat/state 会被后端 8080 当未知路由 404。
+import localStore from './scripts/local-store-plugin.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -57,5 +60,5 @@ export default defineConfig({
     },
   },
   esbuild: { jsx: 'automatic' },
-  plugins: [jsToTs()],
+  plugins: [jsToTs(), localStore()],
 });

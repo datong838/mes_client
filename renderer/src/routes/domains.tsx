@@ -13,6 +13,13 @@
  */
 import React from 'react';
 import { liveClient } from '../lib/liveClient.js';
+// 2026-12-07 补齐：视觉稿 `#task-route`（任务全程）路由在本侧漏挂，页面 404。
+// 组件本身早已移植（visualShared/TaskJourneyView.tsx），这里只补路由。
+import TaskJourneyView from '../components/visualShared/TaskJourneyView.js';
+import CustomerCreditReviewWorkspace from '../pages/d/customerCreditVisual/CustomerCreditReviewWorkspace.js';
+import SalesTaskRoute from '../pages/d/salesTaskRouteVisual/SalesTaskRoute.js';
+import LocationMasterWorkspace from '../pages/d/locationMasterVisual/LocationMasterWorkspace.js';
+import AccountAccessWorkspace from '../pages/d/accountAccessVisual/AccountAccessWorkspace.js';
 // 2026-12-05 P1 批次接入：这 4 页组件早就写好了，但一直没挂路由（后端路径也 404）。
 // 后端已在 p1-gap.page.ts 补齐接口，这里一次挂上；页面自带 fetch client（props 可选），无需注入。
 import { CostHistoryPage } from '../pages/d/costHistory/costHistory.js';
@@ -997,11 +1004,9 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     title: '物料消耗统计',
     render: () => <MaterialConsumption />,
   },
-  {
-    path: '/page/cost-history',
-    title: '成本月度汇总',
-    render: () => <CostMonthly />,
-  },
+  // 2026-12-07：删除 /page/cost-history 别名，统一为视觉稿的 cost-monthly。
+  // 别名会让「双站同路由比对」出现恒红（视觉稿没有 cost-history → 落 workbench），且无任何页面引用它。
+  // 旧业务版「历史期间成本」仍在 /finance/cost-history（CostHistoryPage），不受影响。
   {
     path: '/page/cost-monthly',
     title: '成本月度汇总',
@@ -1305,6 +1310,48 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     path: '/page/report-preview',
     title: 'report-preview',
     render: () => <ReportPreviewV />,
+  },
+  // ── 2026-12-07 补齐：视觉稿有、本侧漏挂的 2 条路由 ──
+  // 核对方式：视觉稿 App.jsx 的 navigation + DomainView 映射表 vs 本侧 path 集合求差集。
+  {
+    path: '/page/task-route',
+    title: '任务全程',
+    render: () => <TaskJourneyView />,
+  },
+  {
+    path: '/page/customer-credit-review',
+    title: '客户信用审核',
+    render: () => <CustomerCreditReviewWorkspace />,
+  },
+  // sales-task-route 组件早已移植（salesTaskRouteVisual/SalesTaskRoute.tsx）但一直没挂路由。
+  {
+    path: '/page/sales-task-route',
+    title: '从客户需求到销售订单',
+    render: () => <SalesTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+  },
+  // location-master：视觉稿版库位主数据（本侧原来只有旧业务版 /stock/location-master）。
+  {
+    path: '/page/location-master',
+    title: '库位主数据',
+    render: () => <LocationMasterWorkspace />,
+  },
+  // account-access：视觉稿版账号、角色与权限（本侧原来只有旧业务版 /system/role-browse）。
+  {
+    path: '/page/account-access',
+    title: '账号与权限',
+    render: () => <AccountAccessWorkspace />,
+  },
+  // configuration / reports：视觉稿的域首页路由名，本侧原来只有 master-imports / management-overview，
+  // 访问视觉稿同名地址会 404。组件复用，补别名路由（不改现有路由，避免影响已验收页面）。
+  {
+    path: '/page/configuration',
+    title: '配置与终端',
+    render: () => <MasterImportsVisualWorkspace />,
+  },
+  {
+    path: '/page/reports',
+    title: '报表与经营',
+    render: () => <ManagementOverviewWorkspace />,
   },
   // ── 九十六节：最后 32 特殊页（task-route/journey 内联包装/preview/mobile/shop-floor）──
   {

@@ -1,7 +1,7 @@
 // @ts-nocheck — 视觉稿通用件移植（八十五节）
 // Internal prototype read adapter, not an adopted MES read API or a changed R.
 // Read the actual PLN04 writer history. Never derive child IDs from counts or reopenId.
-import { canonical, intent, approvalDocuments, tasks } from '../domains/productionRemainder/remainderModel.js';
+import { canonical, intent, approvalDocuments, tasks } from '../../pages/d/productionRemainder/remainderModel.js';
 export function readRecoveryHandoff(c) {
   const fail = () => ({ ok: false, message: '同一恢复提交的完整明细尚不可读取，请返回原任务核对；没有生成后续排程事实。' });
   if (!c || c.id !== 'reopen' || !c.completed || c.unknown || c.history?.length !== 1) return fail();

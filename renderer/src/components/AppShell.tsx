@@ -69,6 +69,10 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/page/rule-drafts', 'configuration'],
   ['/page/quality-policy-materials', 'configuration'],
   ['/page/master-imports', 'configuration'],
+  // 2026-12-07 补齐：视觉稿 parentRoute 把库位主数据归「配置与终端」域。
+  ['/page/location-master', 'configuration'],
+  // 同理：销售任务路线归「客户与需求」。
+  ['/page/sales-task-route', 'customer-demand'],
   ['/page/terminal-governance', 'configuration'],
   ['/page/configuration-governance', 'configuration'],
   ['/page/management-overview', 'reports'],
@@ -122,6 +126,8 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/page/report-preview', 'document-review'],
   ['/page/rule-comparison', 'configuration'],
   ['/page/sales-risk-overview', 'customer-demand'],
+  // 2026-12-07 补齐：视觉稿 parentRoute 把客户信用审核归「客户与需求」域（App.jsx 711 行 includes 分支）。
+  ['/page/customer-credit-review', 'customer-demand'],
   ['/page/settlement-journey', 'finance'],
   ['/page/shop-floor', 'production'],
   ['/page/subcontract-journey', 'procurement'],
@@ -163,6 +169,19 @@ function pageRouteOf(path: string): string {
   const seg = path.split('/').filter(Boolean);
   return seg[seg.length - 1] || 'workbench';
 }
+
+// 视觉稿 App.jsx 717 行 currentNav 的「页面名」表（route → name）。
+// 这些路由不在侧栏导航里，但视觉稿面包屑会显式带上页名（「我的工作 / 任务全程」）。
+// 未列出的散页视觉稿只显示「我的工作」一级——不要用路由 title 兜底，否则会多出一段。
+const PAGE_NAV_NAME: Record<string, string> = {
+  'approval-center': '待我审阅',
+  'mobile-approvals': '待我审阅',
+  'mobile-inspection': '检验任务',
+  'mobile-receiving': '到货收货',
+  'mobile-tasks': '交接任务',
+  'task-search': '查找工作区',
+  'task-route': '任务全程',
+};
 
 export interface NavItem {
   path: string;
@@ -219,7 +238,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/hr/labor-quota', short: '定额', label: '员工定额', group: '资源与支撑' },
 
   // ── 治理 ──
-  { path: '/system/role-browse', short: '权限', label: '账号与权限', group: '治理' },
+  // 2026-12-07：指向视觉稿版「账号与权限」页（#account-access）；旧版 /system/role-browse 保留可直达，
+  // 但仍被 jobSystem / taskFilterRecovery 等页面引用，不删路由。
+  { path: '/page/account-access', short: '权限', label: '账号与权限', group: '治理' },
   { path: '/page/master-imports', short: '配置', label: '配置与终端', group: '治理' },
   { path: '/stock/location-master', short: '库位', label: '库位主数据', group: '治理' },
   { path: '/page/opening-balance', short: '期初', label: '期初建账', group: '治理' },
@@ -228,9 +249,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
   // ── 汇总与商业 ──
   { path: '/page/material-consumption', short: '消耗', label: '物料消耗统计', group: '汇总与商业' },
-  { path: '/page/cost-history', short: '月成本', label: '成本月度汇总', group: '汇总与商业' },
+  { path: '/page/cost-monthly', short: '月成本', label: '成本月度汇总', group: '汇总与商业' },
   { path: '/page/quick-stats', short: '小助手', label: '统计小助手', group: '汇总与商业' },
-  { path: '/page/controlled-output', short: '报表', label: '报表与经营', group: '汇总与商业' },
+  // 2026-12-07：视觉稿侧栏该项是 #reports（经营指标与风险），本侧原指向 controlled-output（视觉稿里那是
+  // 文档域的输出页，同文案不同目标）。改为 reports，controlled-output 路由保留可直达。
+  { path: '/page/reports', short: '报表', label: '报表与经营', group: '汇总与商业' },
   { path: '/page/customer-service', short: '服务', label: '企业服务与模型额度', group: '汇总与商业' },
 ];
 
@@ -297,21 +320,8 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
   );
   const short = (item: NavItem) => item.short ?? (item.label.length <= 2 ? item.label : item.label.slice(0, 2));
 
-  // 面包屑：不在左侧导航里的页面（/page/*、/x/* 等）落到「全部页面」，避免只剩「我的工作」一级
-  const [pageTitle, setPageTitle] = React.useState<string>('');
-  React.useEffect(() => {
-    // 生成路由的 title 是组件名（FuturesBook 之类），面包屑读页面自己的标题更贴近业务；
-    // 有些页面把页标题写成 header 里的 h2，这里一并兜住。
-    const h1 = document.querySelector('.app-content h1');
-    const h2 = document.querySelector(".app-content .router-shell > * > header:first-child > h2");
-    const el = h1 ?? h2;
-    setPageTitle(el && el.textContent ? el.textContent.trim() : '');
-  }, [path]);
-
-  const notInNav = !active && path !== '/' && path !== '/workbench' && path !== '/pages';
   // 视觉稿口径（App.jsx 508 行）：登录页只留侧栏，不渲染顶栏与业务链导航。
   const isLoginPage = path === '/page/session-preview';
-  const tail = pageTitle || title || path;
   // 视觉稿口径（App.jsx 顶栏）：面包屑 = 本页所属「导航域」的显示名（如「计划与排程」「质量与处置」），
   // 不是页名也不是分组名。域名从侧栏 NAV_ITEMS 反查（域首页条目优先）。
   const domainLabel = (() => {
@@ -321,8 +331,21 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
     const any = NAV_ITEMS.find((n) => visualDomainOf(n.path) === dom);
     return any ? any.label : null;
   })();
-  const crumbs = (dom: string | null) => (dom ? [dom] : active ? [title ?? active.label] : notInNav ? ['全部页面', tail] : path === '/pages' ? ['全部页面'] : []);
-  const crumbsValue = crumbs(domainLabel);
+  // 面包屑严格照视觉稿 App.jsx 顶栏口径（778 行）：
+  //   ① 域名解析成功 → 只显示「我的工作 / 域名」；
+  //   ② 解析不到域但页面本身是侧栏项（散页有导航项）→「我的工作 / 页名」；
+  //   ③ 都不成立（视觉稿 activeDomainId 回退 workbench、currentNav 也是 workbench）→ 只留「我的工作」。
+  // 注意：视觉稿**没有**「全部页面」这一级。之前本侧自创的 notInNav → ['全部页面', tail]
+  // 会让散页（如 quote-review-demo）多出两段面包屑，双站全文 diff 能直接抓到（2026-12-07 修）。
+  const crumbsValue = domainLabel
+    ? [domainLabel]
+    : PAGE_NAV_NAME[pageRouteOf(path)]
+      ? [PAGE_NAV_NAME[pageRouteOf(path)]]
+      : active
+        ? [title ?? active.label]
+        : path === '/pages'
+          ? ['全部页面']
+          : [];
 
   return (
     <div className={`app-shell ${expanded ? 'nav-expanded' : 'nav-collapsed'}`} data-testid="app-shell">
