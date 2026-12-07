@@ -67,3 +67,7 @@
   .planning-tab{min-width:150px;padding:8px 10px}
   .planning-tab span{display:none}
 }
+
+/* 2026-12-07：视觉稿里 .sources-workspace h3{margin:20px 0 10px} 后加载，压过 .sb-section-head h3{margin:0}；
+   本侧加载顺序相反导致每处 h3 少 30px（planning 页 -96px）。用双类提权重现视觉稿的最终值。 */
+.planning-mode h3{margin:20px 0 10px}

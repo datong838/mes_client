@@ -31,7 +31,7 @@ export default function ProductionPlanIntakeWorkspace({planning=false}) {
   // 摘要用排程台同一份数据算，避免页签上的数字和里面不一致。
   const boardLoad=scheduleLines.reduce((sum,line)=>sum+line.load,0);
   const boardBlocks=scheduleLines.reduce((sum,line)=>sum+(line.blocks?.length||0),0);
-  return <main className="sources-workspace intake-workspace">
+  return <main className={`sources-workspace intake-workspace${planning ? ' planning-mode' : ''}`}>
     <header className="sources-heading"><div><p className="sources-eyebrow">计划排程岗 · 生产单交接</p><h1>{planning?'生产单排程':'生产单排程接收'}</h1><p className="ui-hint">沿本会话原发布回执核对生产单、来源分量和排程未齐条件。</p></div><DesignTool title="生产单排程接续来源"><p>沿本会话生产来源发布回执读取；冻结、仿真、独立审核、释放共用原账本，不连接正式MES服务。</p><a className="button" href="?designReview=1&amp;planningReview=start#production-plan-intake" target="_blank" rel="noopener">从冻结前打开排程（新窗口）</a></DesignTool></header>
     {planning&&<nav className="planning-tabs" role="tablist" aria-label="排程三问">{[
       {id:'board',name:'排程台',sub:'今天多少活、哪条线满',meta:`${boardLoad}h · ${scheduleLines.length} 条线 · ${boardBlocks} 块`},
