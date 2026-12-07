@@ -50,39 +50,49 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-button,
-input,
-select,
-textarea {
+/* 视觉稿页的字体基准（2026-12-07）：
+   视觉稿从没给 body 设过 font-size / line-height，浏览器默认就是 16px / normal；
+   本侧为旧业务系统设了 13px / 1.55，视觉稿页继承后每行都矮 3px，是「文本一致但整页高度
+   差几十上百 px」的底噪来源。这里按作用域还原，旧业务页不受影响。
+   实测（任务消息页）：业务链卡片 42→40px、正文行高 20.15→normal，整页高度 1213→1219 对齐。 */
+:where(html[data-page-kind='visual']) body {
+  font-size: 16px;
+  line-height: normal;
+}
+
+:where(html[data-page-kind='legacy']) button,
+:where(html[data-page-kind='legacy']) input,
+:where(html[data-page-kind='legacy']) select,
+:where(html[data-page-kind='legacy']) textarea {
   font: inherit;
   color: inherit;
 }
 
-a {
+:where(html[data-page-kind='legacy']) a {
   color: inherit;
   text-decoration: none;
 }
 
-h1,
-h2,
-h3,
-p {
+:where(html[data-page-kind='legacy']) h1,
+:where(html[data-page-kind='legacy']) h2,
+:where(html[data-page-kind='legacy']) h3,
+:where(html[data-page-kind='legacy']) p {
   margin: 0;
 }
 
-h1 {
+:where(html[data-page-kind='legacy']) h1 {
   font-size: 22px;
   line-height: 1.35;
   font-weight: 650;
   letter-spacing: -0.4px;
 }
 
-h2 {
+:where(html[data-page-kind='legacy']) h2 {
   font-size: 16px;
   font-weight: 650;
 }
 
-h3 {
+:where(html[data-page-kind='legacy']) h3 {
   font-size: 14px;
   font-weight: 650;
 }
@@ -91,13 +101,13 @@ h3 {
 
 
 /* ================= 页面骨架 ================= */
-[class$='-page'],
+:where(html[data-page-kind='legacy']) [class$='-page'],
 .workbench {
   max-width: 1500px;
   margin: 0 auto;
 }
 
-header[class$='-header'],
+header:where(html[data-page-kind='legacy']) [class$='-header'],
 .page-header {
   display: flex;
   flex-direction: column;
@@ -105,26 +115,26 @@ header[class$='-header'],
   margin-bottom: 14px;
 }
 
-[class$='-subtitle'],
-[class$='-hint'],
+:where(html[data-page-kind='legacy']) [class$='-subtitle'],
+:where(html[data-page-kind='legacy']) [class$='-hint'],
 .page-subtitle,
 .subtitle {
   color: var(--muted);
   font-size: 12px;
 }
 
-[class$='-backlink'],
-[class$='-breadcrumb'] {
+:where(html[data-page-kind='legacy']) [class$='-backlink'],
+:where(html[data-page-kind='legacy']) [class$='-breadcrumb'] {
   display: none;
 }
 
 /* ================= 面板 / 筛选条 / 工具条 ================= */
-section[class$='-filters'],
-[class$='-filter-bar'],
+section:where(html[data-page-kind='legacy']) [class$='-filters'],
+:where(html[data-page-kind='legacy']) [class$='-filter-bar'],
 .filters,
 .filter-bar,
 .toolbar,
-[class$='-form'],
+:where(html[data-page-kind='legacy']) [class$='-form'],
 .calendar-form {
   display: flex;
   flex-wrap: wrap;
@@ -138,7 +148,7 @@ section[class$='-filters'],
   box-shadow: var(--shadow-card);
 }
 
-label {
+:where(html[data-page-kind='legacy']) label {
   display: inline-flex;
   flex-direction: column;
   gap: 4px;
@@ -146,9 +156,9 @@ label {
   color: #5b6d88;
 }
 
-input,
-select,
-textarea {
+:where(html[data-page-kind='legacy']) input,
+:where(html[data-page-kind='legacy']) select,
+:where(html[data-page-kind='legacy']) textarea {
   min-width: 150px;
   min-height: 32px;
   padding: 5px 9px;
@@ -160,22 +170,22 @@ textarea {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
+:where(html[data-page-kind='legacy']) input:focus,
+:where(html[data-page-kind='legacy']) select:focus,
+:where(html[data-page-kind='legacy']) textarea:focus {
   border-color: var(--blue);
   box-shadow: 0 0 0 3px rgba(39, 72, 156, 0.14);
 }
 
-input[type='checkbox'],
-input[type='radio'] {
+:where(html[data-page-kind='legacy']) input[type='checkbox'],
+:where(html[data-page-kind='legacy']) input[type='radio'] {
   min-width: 0;
   min-height: 0;
   width: 14px;
   height: 14px;
 }
 
-button {
+:where(html[data-page-kind='legacy']) button {
   min-height: 32px;
   padding: 5px 14px;
   font-size: 13px;
@@ -187,30 +197,30 @@ button {
   transition: background 0.15s, border-color 0.15s;
 }
 
-button:hover:not(:disabled) {
+:where(html[data-page-kind='legacy']) button:hover:not(:disabled) {
   background: var(--blue-dark);
   border-color: var(--blue-dark);
 }
 
-button:disabled {
+:where(html[data-page-kind='legacy']) button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-button.secondary,
-button[type='button'].secondary {
+:where(html[data-page-kind='legacy']) button.secondary,
+:where(html[data-page-kind='legacy']) button[type='button'].secondary {
   color: var(--blue);
   background: #fff;
   border-color: var(--blue-line);
 }
 
-button.secondary:hover:not(:disabled) {
+:where(html[data-page-kind='legacy']) button.secondary:hover:not(:disabled) {
   background: var(--blue-soft);
 }
 
 /* ================= 表格（大量记录） ================= */
-[class$='-table-wrap'],
-[class$='-table-container'],
+:where(html[data-page-kind='legacy']) [class$='-table-wrap'],
+:where(html[data-page-kind='legacy']) [class$='-table-container'],
 .table-scroll {
   overflow: auto;
   max-height: calc(100vh - 300px);
@@ -222,7 +232,7 @@ button.secondary:hover:not(:disabled) {
 
 /* 表格：数值口径取自视觉稿 styles.css（th 底色 #f5f8fd / 单元格 14px 10px / 右侧分隔线），
  * 只额外保留「表头吸顶」——真实列表 20 行以上，滚动时不吸顶会看不清列名。 */
-table {
+:where(html[data-page-kind='legacy']) table {
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
@@ -231,7 +241,7 @@ table {
   font-variant-numeric: tabular-nums;
 }
 
-table thead th {
+:where(html[data-page-kind='legacy']) table thead th {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -248,11 +258,11 @@ table thead th {
   border-bottom: 1px solid var(--line);
 }
 
-table thead th:last-child {
+:where(html[data-page-kind='legacy']) table thead th:last-child {
   border-right: 0;
 }
 
-table tbody td {
+:where(html[data-page-kind='legacy']) table tbody td {
   padding: 14px 12px;
   line-height: 1.7;
   color: #27395a;
@@ -260,36 +270,36 @@ table tbody td {
   border-right: 1px solid #e9eef7;
 }
 
-table tbody td:last-child {
+:where(html[data-page-kind='legacy']) table tbody td:last-child {
   border-right: 0;
 }
 
-table th:first-child,
-table td:first-child {
+:where(html[data-page-kind='legacy']) table th:first-child,
+:where(html[data-page-kind='legacy']) table td:first-child {
   padding-left: 16px;
 }
 
-table tbody tr:last-child td {
+:where(html[data-page-kind='legacy']) table tbody tr:last-child td {
   border-bottom: 1px solid var(--line);
 }
 
-table tbody tr:hover td {
+:where(html[data-page-kind='legacy']) table tbody tr:hover td {
   background: var(--blue-soft);
 }
 
-table tbody tr.is-selected td {
+:where(html[data-page-kind='legacy']) table tbody tr.is-selected td {
   background: var(--blue-light);
 }
 
-table td button,
-table td a.button {
+:where(html[data-page-kind='legacy']) table td button,
+:where(html[data-page-kind='legacy']) table td a.button {
   min-height: 26px;
   padding: 2px 10px;
   font-size: 12px;
 }
 
 /* 表格内的单号：视觉稿 .table-id（纯文字链接，不做成按钮块） */
-table td button.table-id {
+:where(html[data-page-kind='legacy']) table td button.table-id {
   min-height: 0;
   padding: 0;
   border: 0;
@@ -299,14 +309,14 @@ table td button.table-id {
   color: var(--blue);
 }
 
-table td button.table-id:hover {
+:where(html[data-page-kind='legacy']) table td button.table-id:hover {
   text-decoration: underline;
 }
 
-[class$='-empty'],
+:where(html[data-page-kind='legacy']) [class$='-empty'],
 .empty,
 .empty-state,
-[class$='-loading'],
+:where(html[data-page-kind='legacy']) [class$='-loading'],
 .loading {
   padding: 32px 12px;
   text-align: center;
@@ -316,8 +326,8 @@ table td button.table-id:hover {
   border-radius: var(--radius);
 }
 
-[class$='-error'],
-[class$='-error-banner'],
+:where(html[data-page-kind='legacy']) [class$='-error'],
+:where(html[data-page-kind='legacy']) [class$='-error-banner'],
 .error,
 .error-banner,
 [role='alert'] {
@@ -397,7 +407,7 @@ table td button.table-id:hover {
 }
 
 /* 旧页面自带的 pager 容器（类名带前缀）也套同一套外观 */
-[class$='-pager'] {
+:where(html[data-page-kind='legacy']) [class$='-pager'] {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -407,7 +417,7 @@ table td button.table-id:hover {
   color: #5b6d88;
 }
 
-[class$='-pager'] button {
+:where(html[data-page-kind='legacy']) [class$='-pager'] button {
   min-height: 0;
   height: 26px;
   padding: 0 8px;
@@ -418,7 +428,7 @@ table td button.table-id:hover {
   border: 1px solid var(--blue-line);
 }
 
-[class$='-pager'] button:disabled {
+:where(html[data-page-kind='legacy']) [class$='-pager'] button:disabled {
   color: #a8b4c6;
   border-color: #e6edf7;
   background: #fff;
@@ -426,7 +436,7 @@ table td button.table-id:hover {
 
 /* ================= 卡片 / 摘要 / 表单 ================= */
 .card,
-[class$='-card'] {
+:where(html[data-page-kind='legacy']) [class$='-card'] {
   padding: 14px 16px;
   margin-bottom: 12px;
   background: #fff;
@@ -435,7 +445,7 @@ table td button.table-id:hover {
   box-shadow: var(--shadow-card);
 }
 
-[class$='-summary'] {
+:where(html[data-page-kind='legacy']) [class$='-summary'] {
   display: flex;
   flex-wrap: wrap;
   gap: 24px;
@@ -446,32 +456,32 @@ table td button.table-id:hover {
   border-radius: var(--radius);
 }
 
-[class$='-summary-item'] {
+:where(html[data-page-kind='legacy']) [class$='-summary-item'] {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-[class$='-summary-label'] {
+:where(html[data-page-kind='legacy']) [class$='-summary-label'] {
   font-size: 11px;
   color: var(--muted);
 }
 
-[class$='-summary-value'] {
+:where(html[data-page-kind='legacy']) [class$='-summary-value'] {
   font-size: 15px;
   font-weight: 600;
   color: var(--ink);
 }
 
 .form-row,
-[class$='-field'] {
+:where(html[data-page-kind='legacy']) [class$='-field'] {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
 }
 
-[class$='-label'] {
+:where(html[data-page-kind='legacy']) [class$='-label'] {
   color: #5b6d88;
 }
 
@@ -580,7 +590,7 @@ table td button.table-id:hover {
     padding: 14px 12px 32px;
   }
 
-  table {
+  :where(html[data-page-kind='legacy']) table {
     font-size: 12px;
   }
 }
@@ -606,13 +616,13 @@ table td button.table-id:hover {
 }
 
 .surface,
-[class$='-surface'] {
+:where(html[data-page-kind='legacy']) [class$='-surface'] {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 
-[class$='-section-heading'] {
+:where(html[data-page-kind='legacy']) [class$='-section-heading'] {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -621,7 +631,7 @@ table td button.table-id:hover {
   min-height: 0;
 }
 
-[class$='-section-heading'] h2 {
+:where(html[data-page-kind='legacy']) [class$='-section-heading'] h2 {
   font-size: 17px;
 }
 
@@ -657,7 +667,7 @@ table td button.table-id:hover {
 }
 
 .inline-note,
-[class$='-note'] {
+:where(html[data-page-kind='legacy']) [class$='-note'] {
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -672,7 +682,7 @@ table td button.table-id:hover {
 }
 
 /* 表格直接放在 section 里时补一个外框，和 .table-wrap 视觉一致 */
-section[class$='-table'] > table {
+:where(html[data-page-kind='legacy']) section[class$='-table'] > table {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;

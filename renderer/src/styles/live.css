@@ -42,7 +42,7 @@
 /* ---- 无类名的裸表单（银行账户、任务派发等页面） ----
  * 这些页面直接 <form> 不带 class，被通用规则收成 150px 单列，挤在左下角。
  * 统一成「一列、宽度撑满到 760px、字段占满一行」。 */
-.app-content form:not([class]) {
+:where(html[data-page-kind='legacy']) .app-content form:not([class]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
@@ -54,21 +54,21 @@
   border-radius: var(--radius);
 }
 
-.app-content form:not([class]) label {
+:where(html[data-page-kind='legacy']) .app-content form:not([class]) label {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   width: 100%;
 }
 
-.app-content form:not([class]) input,
-.app-content form:not([class]) select,
-.app-content form:not([class]) textarea {
+:where(html[data-page-kind='legacy']) .app-content form:not([class]) input,
+:where(html[data-page-kind='legacy']) .app-content form:not([class]) select,
+:where(html[data-page-kind='legacy']) .app-content form:not([class]) textarea {
   width: 100%;
   min-width: 0;
 }
 
-.app-content form:not([class]) button {
+:where(html[data-page-kind='legacy']) .app-content form:not([class]) button {
   justify-self: start;
   min-width: 120px;
 }
@@ -97,7 +97,7 @@
 }
 
 /* 按钮：视觉稿 .button —— 43px 高、5px 圆角、13px 字号；主按钮蓝底白字 */
-.app-content button:not(.pager-step):not(.live-tab):not(.icon-button):not([class*='nav-item']):not(.table-id) {
+:where(html[data-page-kind='legacy']) .app-content button:not(.pager-step):not(.live-tab):not(.icon-button):not([class*='nav-item']):not(.table-id) {
   min-height: 40px;
   padding: 8px 16px;
   border: 1px solid #d9e3f3;
@@ -109,24 +109,24 @@
   line-height: 1.5;
 }
 
-.app-content button:not(.pager-step):not(.live-tab):not(.icon-button):not([class*='nav-item']):hover {
+:where(html[data-page-kind='legacy']) .app-content button:not(.pager-step):not(.live-tab):not(.icon-button):not([class*='nav-item']):hover {
   background: #f0f4ff;
   border-color: #bdcfff;
 }
 
-.app-content button.primary,
-.app-content button[type='submit'] {
+:where(html[data-page-kind='legacy']) .app-content button.primary,
+:where(html[data-page-kind='legacy']) .app-content button[type='submit'] {
   background: var(--blue);
   border-color: var(--blue);
   color: #fff;
 }
 
-.app-content button.primary:hover,
-.app-content button[type='submit']:hover {
+:where(html[data-page-kind='legacy']) .app-content button.primary:hover,
+:where(html[data-page-kind='legacy']) .app-content button[type='submit']:hover {
   background: var(--blue-dark);
   border-color: var(--blue-dark);
 }
 
-.app-content button:disabled {
+:where(html[data-page-kind='legacy']) .app-content button:disabled {
   opacity: 0.55;
 }

@@ -8,6 +8,7 @@ import JourneyReviewMount from './visualShared/JourneyReviewMount.js';
 import JourneyDownstream from './visualShared/JourneyDownstream.js';
 import { journeyStuck } from './visualShared/journeyStuck.js';
 import { journeyDownstream } from './visualShared/journeyDownstreamMap.js';
+import { VISUAL_ROUTES } from '../lib/visualRouteIndex.js';
 
 /**
  * 业务 hash 路径 → 视觉稿域 id（bcn 的链路定位按视觉稿域口径渲染）。
@@ -322,6 +323,15 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
 
   // 视觉稿口径（App.jsx 508 行）：登录页只留侧栏，不渲染顶栏与业务链导航。
   const isLoginPage = path === '/page/session-preview';
+  // 样式作用域标记（2026-12-07）：app.css 里 20 条 [class$='-xxx'] 属性选择器是旧业务系统的
+  // 「偷懒式通用样式」，会误伤视觉稿的类名体系（前缀-语义，如 bcn-special-card / pln-page）。
+  // 实测：业务链导航两个卡片被强加 padding/margin/border，每页多占 69px。
+  // 这里按路由打标，app.css 侧用 :where(html[data-page-kind='legacy']) 前缀把规则限定回旧页；
+  // 用 :where() 是为了保持原 specificity(0,1,0) 不变，旧页内部层叠关系不受影响。
+  // 用 useLayoutEffect 在首次 paint 前写入，避免视觉稿页闪一帧旧样式。
+  React.useLayoutEffect(() => {
+    document.documentElement.dataset.pageKind = VISUAL_ROUTES.has(pageRouteOf(path)) ? 'visual' : 'legacy';
+  }, [path]);
   // 视觉稿口径（App.jsx 顶栏）：面包屑 = 本页所属「导航域」的显示名（如「计划与排程」「质量与处置」），
   // 不是页名也不是分组名。域名从侧栏 NAV_ITEMS 反查（域首页条目优先）。
   const domainLabel = (() => {

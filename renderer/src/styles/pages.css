@@ -7,28 +7,28 @@
  */
 
 /* ========== 后缀归一化：BEM 写法补齐 ========== */
-[class*='__header'] {
+:where(html[data-page-kind='legacy']) [class*='__header'] {
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin-bottom: 14px;
 }
 
-[class*='__header'] h1 {
+:where(html[data-page-kind='legacy']) [class*='__header'] h1 {
   margin: 0;
 }
 
-[class*='__subtitle'],
-[class*='__hint'],
-[class*='__note'] {
+:where(html[data-page-kind='legacy']) [class*='__subtitle'],
+:where(html[data-page-kind='legacy']) [class*='__hint'],
+:where(html[data-page-kind='legacy']) [class*='__note'] {
   color: var(--muted);
   font-size: 12px;
 }
 
-[class*='__filters'],
-[class*='__form'],
-[class*='__selectors'],
-[class*='-controls'] {
+:where(html[data-page-kind='legacy']) [class*='__filters'],
+:where(html[data-page-kind='legacy']) [class*='__form'],
+:where(html[data-page-kind='legacy']) [class*='__selectors'],
+:where(html[data-page-kind='legacy']) [class*='-controls'] {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -41,8 +41,8 @@
   box-shadow: var(--shadow-card);
 }
 
-[class*='__table'],
-[class*='__list'] {
+:where(html[data-page-kind='legacy']) [class*='__table'],
+:where(html[data-page-kind='legacy']) [class*='__list'] {
   overflow: auto;
   background: #fff;
   border: 1px solid var(--line);
@@ -50,13 +50,13 @@
   box-shadow: var(--shadow-card);
 }
 
-[class*='__table'] > table,
-[class*='__list'] > table {
+:where(html[data-page-kind='legacy']) [class*='__table'] > table,
+:where(html[data-page-kind='legacy']) [class*='__list'] > table {
   border: none;
   border-radius: 0;
 }
 
-[class*='__summary'] {
+:where(html[data-page-kind='legacy']) [class*='__summary'] {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
@@ -67,7 +67,7 @@
   border-radius: var(--radius);
 }
 
-[class*='__error'] {
+:where(html[data-page-kind='legacy']) [class*='__error'] {
   padding: 8px 12px;
   margin: 8px 0;
   color: var(--danger);
@@ -335,7 +335,7 @@ tbody td[colSpan] {
 }
 
 /* ========== 弹窗 ========== */
-[class$='-dialog'] {
+:where(html[data-page-kind='legacy']) [class$='-dialog'] {
   padding: 16px 18px;
   margin: 12px 0;
   background: #fff;
@@ -344,7 +344,7 @@ tbody td[colSpan] {
   box-shadow: 0 12px 32px rgba(20, 33, 61, 0.12);
 }
 
-[class$='-dialog-actions'] {
+:where(html[data-page-kind='legacy']) [class$='-dialog-actions'] {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
@@ -352,8 +352,8 @@ tbody td[colSpan] {
 }
 
 /* 页头内嵌查询表单（文档旅程 / 版本对照这类「标题+一行查询」写法） */
-[class*='__header'] form,
-header[class$='-header'] form {
+:where(html[data-page-kind='legacy']) [class*='__header'] form,
+:where(html[data-page-kind='legacy']) header[class$='-header'] form {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -365,19 +365,19 @@ header[class$='-header'] form {
   border-radius: var(--radius);
 }
 
-[class*='__header'] form label,
-header[class$='-header'] form label {
+:where(html[data-page-kind='legacy']) [class*='__header'] form label,
+:where(html[data-page-kind='legacy']) header[class$='-header'] form label {
   gap: 2px;
 }
 
 /* 页头与首行查询合并成一条时，标题占满整行 */
-[class*='__header'] {
+:where(html[data-page-kind='legacy']) [class*='__header'] {
   row-gap: 6px;
 }
 
 /* 无数据时的留白：给内容区一个浅底提示块，避免大片空白显得像坏了 */
-[class*='-page'][data-testid$='-page']:empty::after,
-[class$='__table']:empty::after {
+:where(html[data-page-kind='legacy']) [class*='-page'][data-testid$='-page']:empty::after,
+:where(html[data-page-kind='legacy']) [class$='__table']:empty::after {
   content: '暂无数据';
   display: block;
   padding: 40px;
@@ -386,7 +386,7 @@ header[class$='-header'] form label {
 }
 
 /* 无类名的裸表单（文档任务派发这类）：收成一张窄卡片，按钮不再横贯整屏 */
-.app-content form:not([class]) {
+:where(html[data-page-kind='legacy']) .app-content form:not([class]) {
   display: grid;
   gap: 10px;
   max-width: 760px;
@@ -396,19 +396,19 @@ header[class$='-header'] form label {
   border-radius: var(--radius);
 }
 
-.app-content form:not([class]) label {
+:where(html[data-page-kind='legacy']) .app-content form:not([class]) label {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.app-content form:not([class]) input,
-.app-content form:not([class]) select,
-.app-content form:not([class]) textarea {
+:where(html[data-page-kind='legacy']) .app-content form:not([class]) input,
+:where(html[data-page-kind='legacy']) .app-content form:not([class]) select,
+:where(html[data-page-kind='legacy']) .app-content form:not([class]) textarea {
   width: 100%;
 }
 
-.app-content form:not([class]) button {
+:where(html[data-page-kind='legacy']) .app-content form:not([class]) button {
   justify-self: start;
   min-width: 120px;
 }
@@ -858,19 +858,19 @@ header[class$='-header'] form label {
  * ========================================================================== */
 
 /* 内容宽度：视觉稿按 ~1240px 排版；超宽屏不再把一行拉成一条 */
-.app-content .router-shell > section,
-.app-content .router-shell > div {
+:where(html[data-page-kind='legacy']) .app-content .router-shell > section,
+:where(html[data-page-kind='legacy']) .app-content .router-shell > div {
   max-width: 1360px;
   min-width: 0;
 }
 
 /* ---- 页头：标题 28px + 说明 13px 灰，与视觉稿一致 ---- */
-.router-shell > * > :is(header, [class$='-header'], [class$='__header']):first-child {
+:where(html[data-page-kind='legacy']) .router-shell > * > :is(header, [class$='-header'], [class$='__header']):first-child {
   margin: 0 0 16px;
 }
 
-.router-shell header h1,
-.router-shell > * > h1:first-child {
+:where(html[data-page-kind='legacy']) .router-shell header h1,
+:where(html[data-page-kind='legacy']) .router-shell > * > h1:first-child {
   margin: 0;
   font-size: 28px;
   line-height: 1.34;
@@ -880,10 +880,10 @@ header[class$='-header'] form label {
 }
 
 /* 页头下的一句话说明：统一 13px 灰；页面自己写了 .page-desc 之类也一并收口 */
-.router-shell > * > header > p,
-.router-shell .page-desc,
-.router-shell [class$='-subtitle'],
-.router-shell [class$='__subtitle'] {
+:where(html[data-page-kind='legacy']) .router-shell > * > header > p,
+:where(html[data-page-kind='legacy']) .router-shell .page-desc,
+:where(html[data-page-kind='legacy']) .router-shell [class$='-subtitle'],
+:where(html[data-page-kind='legacy']) .router-shell [class$='__subtitle'] {
   margin: 6px 0 0;
   font-size: 13px;
   line-height: 1.75;
@@ -898,9 +898,9 @@ header[class$='-header'] form label {
  * 实际层级是 router-shell > section.page-shell > div(pageRoot) > section，
  * 上面两条都打不中 —— 59 个走 PageShell 的页面因此完全没有卡片（radius 0 / border 0 / padding 0）。
  * 现在 PageShell 根元素改成 div，这里把两种情况都显式写上，避免再被外壳层数影响。 */
-.router-shell > div > section:not(.proto-section),
-.router-shell > section > section:not(.proto-section),
-.router-shell > .page-shell > div > section:not(.proto-section) {
+:where(html[data-page-kind='legacy']) .router-shell > div > section:not(.proto-section),
+:where(html[data-page-kind='legacy']) .router-shell > section > section:not(.proto-section),
+:where(html[data-page-kind='legacy']) .router-shell > .page-shell > div > section:not(.proto-section) {
   padding: 16px 18px;
   margin: 0 0 14px;
   background: #fff;
@@ -911,7 +911,7 @@ header[class$='-header'] form label {
 }
 
 /* 卡片里再套 section 时不重复画边框，只留间距 */
-.router-shell > * > section section section {
+:where(html[data-page-kind='legacy']) .router-shell > * > section section section {
   padding: 0;
   margin: 0 0 14px;
   background: none;
@@ -920,8 +920,8 @@ header[class$='-header'] form label {
 }
 
 /* 区块标题（视觉稿 h3 15px/650，副标题 12.5px 灰） */
-.router-shell section > h2,
-.router-shell section > header > h2 {
+:where(html[data-page-kind='legacy']) .router-shell section > h2,
+:where(html[data-page-kind='legacy']) .router-shell section > header > h2 {
   margin: 0 0 10px;
   font-size: 16px;
   line-height: 1.4;
@@ -929,22 +929,22 @@ header[class$='-header'] form label {
   letter-spacing: -0.2px;
 }
 
-.router-shell section > h3 {
+:where(html[data-page-kind='legacy']) .router-shell section > h3 {
   margin: 0 0 8px;
   font-size: 14px;
   font-weight: 600;
 }
 
 /* section 里紧跟标题的说明段落 */
-.router-shell section > h2 + p,
-.router-shell section > p:first-of-type {
+:where(html[data-page-kind='legacy']) .router-shell section > h2 + p,
+:where(html[data-page-kind='legacy']) .router-shell section > p:first-of-type {
   margin-top: 0;
   color: var(--muted);
   font-size: 12.5px;
 }
 
 /* 卡片直接包表格时，表格不再额外画外层框、也不留双重圆角 */
-.router-shell > * > section > table {
+:where(html[data-page-kind='legacy']) .router-shell > * > section > table {
   margin: 0;
 }
 
@@ -952,20 +952,20 @@ header[class$='-header'] form label {
  * 全局 table 是 white-space: nowrap（视觉稿口径，列表类表格靠它保持单行）。
  * 但「口径说明 / 规则解释」这类表格放的是整段文字，不换行会把整页撑出横向滚动条。
  * 加 .wrap-cells 表示这张表按内容换行。 */
-.router-shell table.wrap-cells td,
-.router-shell table.wrap-cells th {
+:where(html[data-page-kind='legacy']) .router-shell table.wrap-cells td,
+:where(html[data-page-kind='legacy']) .router-shell table.wrap-cells th {
   white-space: normal;
   line-height: 1.7;
 }
 
 /* ---- 表格：卡片内的表格不再自带外边距 ---- */
-.router-shell section table,
-.router-shell section .pager {
+:where(html[data-page-kind='legacy']) .router-shell section table,
+:where(html[data-page-kind='legacy']) .router-shell section .pager {
   margin-bottom: 0;
 }
 
 /* 分页条与上方表格留一点呼吸 */
-.router-shell .pager {
+:where(html[data-page-kind='legacy']) .router-shell .pager {
   margin-top: 12px;
 }
 
@@ -974,7 +974,7 @@ header[class$='-header'] form label {
  * （stat 是 status 的子串），改成 flex-column，整行会竖着堆起来。
  * 这是子串误伤的第三次（前两次：shor-tag-e / route-error）。
  * 这里用 (0,2,0) 拿回横排，不改概念层——概念层要覆盖 366 个页面，动它风险更大。 */
-.router-shell .status-line {
+:where(html[data-page-kind='legacy']) .router-shell .status-line {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -983,7 +983,7 @@ header[class$='-header'] form label {
   margin: 0 0 18px;
 }
 
-.router-shell .status-line > span {
+:where(html[data-page-kind='legacy']) .router-shell .status-line > span {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -995,37 +995,37 @@ header[class$='-header'] form label {
  * 通用 dl 是 auto-fit 网格（适合「名称/值」这种短键值对），但把整段说明文字放进 dd 时，
  * 网格会把 dt 和 dd 当同级单元格横向铺开，读起来顺序全乱（客户授信页的「看不了什么」就是）。
  * .kv 表示「左标签右长文」，dt 定宽、dd 占满剩余宽度。 */
-.router-shell dl.kv {
+:where(html[data-page-kind='legacy']) .router-shell dl.kv {
   grid-template-columns: minmax(120px, max-content) 1fr;
   align-items: start;
   row-gap: 14px;
 }
 
-.router-shell dl.kv dt {
+:where(html[data-page-kind='legacy']) .router-shell dl.kv dt {
   color: var(--ink-2, #5b6270);
   font-weight: 600;
 }
 
-.router-shell dl.kv dd {
+:where(html[data-page-kind='legacy']) .router-shell dl.kv dd {
   margin: 0;
   line-height: 1.75;
 }
 
 /* ---- 定义列表（模具身份、单据详情这类 dl 明细）---- */
-.router-shell dl {
+:where(html[data-page-kind='legacy']) .router-shell dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 10px 18px;
   margin: 0;
 }
 
-.router-shell dl > dt {
+:where(html[data-page-kind='legacy']) .router-shell dl > dt {
   font-size: 11.5px;
   font-weight: 600;
   color: var(--muted);
 }
 
-.router-shell dl > dd {
+:where(html[data-page-kind='legacy']) .router-shell dl > dd {
   margin: 2px 0 0;
   font-size: 13px;
   color: #243a5f;
@@ -1033,21 +1033,21 @@ header[class$='-header'] form label {
 }
 
 /* ---- 工具条：页头里的查询/操作行，控件统一 34px 高 ---- */
-.router-shell [class$='-toolbar'],
-.router-shell [class$='__toolbar'],
-.router-shell [class$='-actions'],
-.router-shell .toolbar,
-.router-shell .actions {
+:where(html[data-page-kind='legacy']) .router-shell [class$='-toolbar'],
+:where(html[data-page-kind='legacy']) .router-shell [class$='__toolbar'],
+:where(html[data-page-kind='legacy']) .router-shell [class$='-actions'],
+:where(html[data-page-kind='legacy']) .router-shell .toolbar,
+:where(html[data-page-kind='legacy']) .router-shell .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.router-shell [class$='-toolbar'] input,
-.router-shell [class$='__toolbar'] input,
-.router-shell [class$='-toolbar'] select,
-.router-shell [class$='__toolbar'] select {
+:where(html[data-page-kind='legacy']) .router-shell [class$='-toolbar'] input,
+:where(html[data-page-kind='legacy']) .router-shell [class$='__toolbar'] input,
+:where(html[data-page-kind='legacy']) .router-shell [class$='-toolbar'] select,
+:where(html[data-page-kind='legacy']) .router-shell [class$='__toolbar'] select {
   height: 34px;
   padding: 0 10px;
   border: 1px solid var(--line);
@@ -1057,37 +1057,37 @@ header[class$='-header'] form label {
 }
 
 /* ---- 自动分页：被分出去的行不占位 ---- */
-.app-content table tr.is-paged-out {
+:where(html[data-page-kind='legacy']) .app-content table tr.is-paged-out {
   display: none !important;
 }
 
 /* 自动分页条跟着表格右对齐，与视觉稿一致 */
-.app-content .auto-pager {
+:where(html[data-page-kind='legacy']) .app-content .auto-pager {
   justify-content: flex-end;
 }
 
 /* 页面底部留白：滚到最后一行不贴着窗口边 */
-.app-content .router-shell {
+:where(html[data-page-kind='legacy']) .app-content .router-shell {
   padding-bottom: 32px;
 }
 
 /* 自动分页条：靠右、紧凑，与表格右边对齐；页码信息跟在按钮后面
  * （类名同时命中 [class$='-pager']，会带来 space-between 的旧写法，这里收回到 flex-end） */
-.app-content .pager.auto-pager {
+:where(html[data-page-kind='legacy']) .app-content .pager.auto-pager {
   justify-content: flex-end;
   gap: 6px;
   padding: 12px 2px 2px;
   background: transparent;
 }
 
-.app-content .pager.auto-pager .pager-meta {
+:where(html[data-page-kind='legacy']) .app-content .pager.auto-pager .pager-meta {
   margin-left: 4px;
   color: #7a8aa3;
   white-space: nowrap;
 }
 
 /* ================= 路由级错误页（单页渲染失败时兜住，不白屏） ================= */
-.app-content .route-fail {
+:where(html[data-page-kind='legacy']) .app-content .route-fail {
   max-width: 860px;
   padding: 22px 24px;
   background: #fff;
@@ -1096,21 +1096,21 @@ header[class$='-header'] form label {
   box-shadow: var(--shadow-card);
 }
 
-.app-content .route-fail__head h1 {
+:where(html[data-page-kind='legacy']) .app-content .route-fail__head h1 {
   margin: 0 0 8px;
   font-size: 24px;
   font-weight: 650;
   letter-spacing: -0.4px;
 }
 
-.app-content .route-fail__head p {
+:where(html[data-page-kind='legacy']) .app-content .route-fail__head p {
   margin: 0 0 14px;
   font-size: 13px;
   line-height: 1.8;
   color: var(--muted);
 }
 
-.app-content .route-fail__detail {
+:where(html[data-page-kind='legacy']) .app-content .route-fail__detail {
   max-height: 180px;
   margin: 0 0 16px;
   padding: 12px 14px;
@@ -1125,25 +1125,25 @@ header[class$='-header'] form label {
   white-space: pre-wrap;
 }
 
-.app-content .route-fail__actions {
+:where(html[data-page-kind='legacy']) .app-content .route-fail__actions {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.app-content .route-fail__link {
+:where(html[data-page-kind='legacy']) .app-content .route-fail__link {
   font-size: 13px;
   color: var(--blue);
   text-decoration: none;
 }
 
-.app-content .route-fail__link:hover {
+:where(html[data-page-kind='legacy']) .app-content .route-fail__link:hover {
   text-decoration: underline;
 }
 
 /* 有些页面把页标题写成 h2（历史写法）：页头第一行是 h2 时按页标题口径渲染，
  * 与 h1 页标题视觉一致；页面已有 h1 时这条不会命中，不会出现双标题。 */
-.router-shell > * > :is(header, [class$='-header'], [class$='__header']):first-child > h2:first-child {
+:where(html[data-page-kind='legacy']) .router-shell > * > :is(header, [class$='-header'], [class$='__header']):first-child > h2:first-child {
   margin: 0;
   font-size: 28px;
   line-height: 1.34;
@@ -1153,7 +1153,7 @@ header[class$='-header'] form label {
 }
 
 /* 空白页提示：页头下面什么都没有时给一句说明，避免整屏空白像故障 */
-.app-content .page-blank-hint {
+:where(html[data-page-kind='legacy']) .app-content .page-blank-hint {
   padding: 22px 20px;
   font-size: 13px;
   line-height: 1.8;
@@ -1165,12 +1165,12 @@ header[class$='-header'] form label {
 
 /* 分页条里的「第 x / y 页」：与页码按钮重复，且会被 [class*='pager'] 的 display:flex 顶开，
  * 与自动分页条口径一致地隐藏（页码按钮已表达当前页）。 */
-.app-content .pager .pager-page {
+:where(html[data-page-kind='legacy']) .app-content .pager .pager-page {
   display: none;
 }
 
 /* 顶栏「全部页面」入口：371 个页面不都在左导航里，给一个固定可达的索引入口 */
-.app-content .topbar-link,
+:where(html[data-page-kind='legacy']) .app-content .topbar-link,
 .topbar .topbar-link {
   font-size: 12.5px;
   color: var(--blue);
