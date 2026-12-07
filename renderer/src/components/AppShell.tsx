@@ -3,6 +3,11 @@ import { TableAutoPager } from './TableAutoPager.js';
 import { PageEmptyHint } from './PageEmptyHint.js';
 import { readLogin, type LoginState } from '../lib/loginSession.js';
 import { BusinessChainNavigation } from './chainNav/ChainNavigationPanel.js';
+import MesAssistantChat from './visualShared/mesAssistantChat/MesAssistantChat.js';
+import JourneyReviewMount from './visualShared/JourneyReviewMount.js';
+import JourneyDownstream from './visualShared/JourneyDownstream.js';
+import { journeyStuck } from './visualShared/journeyStuck.js';
+import { journeyDownstream } from './visualShared/journeyDownstreamMap.js';
 
 /**
  * 业务 hash 路径 → 视觉稿域 id（bcn 的链路定位按视觉稿域口径渲染）。
@@ -70,6 +75,62 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/page/improvement-cases', 'reports'],
   ['/page/price-risk-plan', 'reports'],
   ['/page/controlled-output', 'document-review'],
+  // ── 九十八节：全量路由 → 视觉稿域映射（视觉稿 parentRoute 口径：命中表取域，否则取 route 自身）──
+  ['/page/admin-task-route', 'configuration'],
+  ['/page/complaint-journey', 'quality'],
+  ['/page/correction-journey', 'production'],
+  ['/page/cost-comparison', 'finance'],
+  ['/page/customer-demand', 'customer-demand'],
+  ['/page/cutting-preview', 'product-specification'],
+  ['/page/device-sync', 'equipment'],
+  ['/page/document-journey', 'document-review'],
+  ['/page/document-task-route', 'document-review'],
+  ['/page/energy-allocation-preview', 'equipment'],
+  ['/page/energy-journey', 'equipment'],
+  ['/page/engineering-change-preview', 'product-specification'],
+  ['/page/engineering-journey', 'product-specification'],
+  ['/page/engineering-task-route', 'product-specification'],
+  ['/page/equipment-task-route', 'equipment'],
+  ['/page/expense-preview', 'finance'],
+  ['/page/finance-task-route', 'finance'],
+  ['/page/fund-plan-preview', 'reports'],
+  ['/page/improvement-journey', 'reports'],
+  ['/page/maintenance-journey', 'equipment'],
+  ['/page/management-task-route', 'reports'],
+  ['/page/operations-board', 'reports'],
+  ['/page/order-change-preview', 'customer-demand'],
+  ['/page/order-journey', 'customer-demand'],
+  ['/page/order-outcome', 'customer-demand'],
+  ['/page/order-preparation', 'customer-demand'],
+  ['/page/payslip-preview', 'people'],
+  ['/page/people-journey', 'people'],
+  ['/page/people-task-route', 'people'],
+  ['/page/planning-comparison', 'planning'],
+  ['/page/planning-journey', 'planning'],
+  ['/page/planning-legacy-preview', 'planning'],
+  ['/page/production-journey', 'production'],
+  ['/page/production-task-route', 'production'],
+  ['/page/purchase-journey', 'procurement'],
+  ['/page/purchase-task-route', 'procurement'],
+  ['/page/quality-disposition-preview', 'quality'],
+  ['/page/quality-journey', 'quality'],
+  ['/page/quality-task-route', 'quality'],
+  ['/page/receivable-preview', 'finance'],
+  ['/page/recovery-execution', 'production'],
+  ['/page/recovery-scheduling', 'planning'],
+  ['/page/report-correction-preview', 'production'],
+  ['/page/report-preview', 'document-review'],
+  ['/page/rule-comparison', 'configuration'],
+  ['/page/sales-risk-overview', 'customer-demand'],
+  ['/page/settlement-journey', 'finance'],
+  ['/page/shop-floor', 'production'],
+  ['/page/subcontract-journey', 'procurement'],
+  ['/page/supplier-comparison', 'procurement'],
+  ['/page/tooling-journey', 'tooling'],
+  ['/page/tooling-task-route', 'tooling'],
+  ['/page/transport-preview', 'warehouse'],
+  ['/page/warehouse-journey', 'warehouse'],
+  ['/page/warehouse-task-route', 'warehouse'],
   ['/planning', 'planning'],
   ['/production', 'production'],
   ['/equipment/tooling', 'tooling'],
@@ -87,7 +148,9 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
 function visualDomainOf(path: string): string {
   if (path === '/' || path === '/workbench') return 'workbench';
   const hit = VISUAL_DOMAIN.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`));
-  return hit ? hit[1] : 'workbench';
+  // 视觉稿口径（App.jsx 711 行）：未命中映射表时 parentRoute = route 自身，
+  // 而非 workbench——bcn 据此找所在链，找不到再自身兜底。
+  return hit ? hit[1] : pageRouteOf(path);
 }
 
 /**
@@ -128,7 +191,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/page/production', short: '生产', label: '生产执行', group: '业务办理' },
   { path: '/page/inspection-standards', short: '质量', label: '质量与处置', group: '业务办理' },
   { path: '/page/period-close', short: '资金', label: '资金与核销', group: '业务办理' },
-  { path: '/page/management-overview', short: '经营', label: '经营指标与风险', group: '汇总与商业' },
+  { path: '/page/work-order-summary', short: '作业令', label: '作业令汇总', group: '业务办理' },
+  { path: '/page/order-calendar', short: '日历', label: '订单日历', group: '业务办理' },
   { path: '/page/order-transfer', short: '调拨', label: '调拨订单', group: '业务办理' },
   { path: '/stock/flow-balance', short: '库存账', label: '库存账表', group: '业务办理' },
   { path: '/page/unstarted-demand', short: '未产', label: '未产订单余量', group: '业务办理' },
@@ -150,9 +214,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/page/tooling', short: '模具', label: '模具与工装', group: '资源与支撑' },
   { path: '/page/equipment', short: '设备', label: '设备与资源', group: '资源与支撑' },
   { path: '/page/people', short: '人事', label: '人事与资格', group: '资源与支撑' },
+  { path: '/page/document-review', short: '文件', label: '文件与知识', group: '资源与支撑' },
   { path: '/page/job-system', short: '职务', label: '职务体系', group: '资源与支撑' },
   { path: '/hr/labor-quota', short: '定额', label: '员工定额', group: '资源与支撑' },
-  { path: '/page/document-review', short: '文件', label: '文件与知识', group: '资源与支撑' },
 
   // ── 治理 ──
   { path: '/system/role-browse', short: '权限', label: '账号与权限', group: '治理' },
@@ -245,14 +309,20 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
   }, [path]);
 
   const notInNav = !active && path !== '/' && path !== '/workbench' && path !== '/pages';
+  // 视觉稿口径（App.jsx 508 行）：登录页只留侧栏，不渲染顶栏与业务链导航。
+  const isLoginPage = path === '/page/session-preview';
   const tail = pageTitle || title || path;
-  const crumbs = active
-    ? [active.group, title ?? active.label]
-    : notInNav
-      ? ['全部页面', tail]
-      : path === '/pages'
-        ? ['全部页面']
-        : [];
+  // 视觉稿口径（App.jsx 顶栏）：面包屑 = 本页所属「导航域」的显示名（如「计划与排程」「质量与处置」），
+  // 不是页名也不是分组名。域名从侧栏 NAV_ITEMS 反查（域首页条目优先）。
+  const domainLabel = (() => {
+    const dom = visualDomainOf(path);
+    const home = NAV_ITEMS.find((n) => n.path === `/page/${dom}`);
+    if (home) return home.label;
+    const any = NAV_ITEMS.find((n) => visualDomainOf(n.path) === dom);
+    return any ? any.label : null;
+  })();
+  const crumbs = (dom: string | null) => (dom ? [dom] : active ? [title ?? active.label] : notInNav ? ['全部页面', tail] : path === '/pages' ? ['全部页面'] : []);
+  const crumbsValue = crumbs(domainLabel);
 
   return (
     <div className={`app-shell ${expanded ? 'nav-expanded' : 'nav-collapsed'}`} data-testid="app-shell">
@@ -323,16 +393,17 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
       </aside>
 
       <main className="workspace">
-        <div className="topbar">
+        {!isLoginPage && (
+          <div className="topbar">
           <div className="breadcrumbs">
             <a href="#/workbench">我的工作</a>
-            {crumbs.map((crumb, index) => (
+            {crumbsValue.map((crumb, index) => (
               <React.Fragment key={`${crumb}-${index}`}>
                 <span>/</span>
-                {index === crumbs.length - 1 ? <strong>{crumb}</strong> : <span>{crumb}</span>}
+                {index === crumbsValue.length - 1 ? <strong>{crumb}</strong> : <span>{crumb}</span>}
               </React.Fragment>
             ))}
-          </div>
+            </div>
           <div className="account-area">
             {/* 视觉稿三要素（2026-12-06 七十四节对齐）：查找 / 工厂范围 / 人员卡片 */}
             <a className="topbar-search" href="#/page/task-search" aria-label="查找工作区与任务" title="查找工作区与任务">
@@ -359,7 +430,7 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
               <span className="avatar" aria-hidden="true">{login.person.slice(0, 1)}</span>
               <span className="account-text">
                 <strong>{login.person}</strong>
-                <small>{login.roleName}</small>
+                <small>{(() => { try { return window.localStorage.getItem('mes-login-v1') ? login.roleName : '我的工作'; } catch { return '我的工作'; } })()}</small>
               </span>
               <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 6l4 4 4-4" />
@@ -367,19 +438,27 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
             </button>
           </div>
         </div>
+        )}
         {/* 业务链定位（视觉稿 App.jsx 779 行同款位置：topbar 之后、内容之前，全站级） */}
         {/* 视觉稿口径（App.jsx 711/779）：route=页面 route（hash 尾段），parentRoute=域 id。
             本侧业务路径 → 视觉稿 route：/page/<name> 取 <name>；/quality/x → quality 域页签名另查；
-            工程域 4 页签已挂 /page/engineering-bundle|parameters|change，与 flowData route 同名。 */}
-        <BusinessChainNavigation
-          route={pageRouteOf(path)}
-          parentRoute={visualDomainOf(path)}
-        />
+            工程域 4 页签已挂 /page/engineering-bundle|parameters|change，与 flowData route 同名。
+            登录页（session-preview）不渲染（视觉稿 779 行 !isLoginPage 口径）。 */}
+        {!isLoginPage && (
+          <BusinessChainNavigation
+            route={pageRouteOf(path)}
+            parentRoute={visualDomainOf(path)}
+          />
+        )}
         <div className="app-content">
           {children}
+          {/* 视觉稿 App.jsx 790 行：旅程页 AI 核对 + 下游去向（19 页共用） */}
+          {(() => { const r = pageRouteOf(path); return (journeyStuck as Record<string, unknown>)[r] ? <JourneyReviewMount key={r} route={r} /> : null; })()}
+          {(() => { const r = pageRouteOf(path); return (journeyDownstream as Record<string, unknown>)[r] ? <JourneyDownstream item={(journeyDownstream as Record<string, unknown>)[r]} /> : null; })()}
           <TableAutoPager />
           <PageEmptyHint />
         </div>
+        <MesAssistantChat route={pageRouteOf(path)} />
       </main>
     </div>
   );

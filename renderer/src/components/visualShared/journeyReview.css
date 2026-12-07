@@ -1,0 +1,46 @@
+/* 旅程页的 AI 核对（G1）：与工作台同一套语气，块级折叠不抢主流程 */
+.jr-block{margin:12px 0 0;padding:11px 13px;border:1px solid var(--line);border-left:3px solid var(--blue-line);border-radius:0 10px 10px 0;background:var(--canvas)}
+.jr-block>summary{cursor:pointer;font-size:13px;color:var(--ink);font-weight:500}
+.jr-intro{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+.jr-prompt{display:block;margin:9px 0 0;font-size:12px;color:var(--muted)}
+.jr-prompt textarea{box-sizing:border-box;width:100%;margin-top:5px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit;font-size:12.5px;line-height:1.65;color:var(--ink);resize:vertical}
+.jr-prompt textarea:focus{outline:2px solid var(--blue-line);outline-offset:1px}
+.jr-run{margin-top:9px;padding:7px 14px;border:0;border-radius:7px;background:var(--blue);color:#fff;font:inherit;font-size:12.5px;cursor:pointer}
+.jr-run:disabled{opacity:.6;cursor:default}
+.jr-result{display:grid;gap:9px;margin-top:10px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.jr-result h4{margin:0 0 3px;font-size:11.5px;color:var(--muted);font-weight:400}
+.jr-result p{margin:0;font-size:12.5px;line-height:1.7;color:var(--ink)}
+.jr-result .is-edge{border-top:1px dashed var(--line);padding-top:8px}
+.jr-result .is-edge p{color:#8a5410}
+.jr-source{margin:0!important;font-size:11px!important;color:var(--muted)!important}
+.jr-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.jr-adopt{padding:7px 13px;border:0;border-radius:7px;background:var(--blue);color:#fff;font:inherit;font-size:12.5px;cursor:pointer}
+.jr-again{padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--blue);font:inherit;font-size:12.5px;cursor:pointer}
+.jr-adopted{margin:9px 0 0;font-size:12.5px;color:var(--blue);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.jr-undo{border:1px solid var(--line);border-radius:6px;background:#fff;padding:3px 9px;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
+.jr-rerun{border:1px solid var(--blue-line);border-radius:6px;background:#fff;padding:3px 9px;font:inherit;font-size:12px;color:var(--blue);cursor:pointer}
+/* 摘要行上的台账条数：告诉人「这一段之前核过」，不抢卡点本身 */
+.jr-badge{margin-left:8px;padding:1px 7px;border-radius:20px;background:var(--blue-soft);border:1px solid var(--blue-line);color:var(--blue);font-size:11px;font-style:normal}
+.jr-adopted-note{color:var(--muted);font-size:12px}
+/* 核对台账：本机留档清单，横排四项（时间 / 哪一段 / 本页或去那页 / 撤销） */
+.jr-ledger{margin-top:11px;border-top:1px dashed var(--line);padding-top:9px}
+.jr-ledger>summary{cursor:pointer;font-size:12px;color:var(--muted)}
+.jr-ledger-note{margin:7px 0 0;font-size:11.5px;line-height:1.65;color:var(--muted)}
+.jr-ledger ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.jr-ledger li{display:grid;grid-template-columns:86px 1fr auto auto;gap:9px;align-items:center;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.jr-ledger li.is-current{border-color:var(--blue-line);background:var(--blue-soft)}
+.jr-ledger-when{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.jr-ledger-what{display:grid;gap:2px;min-width:0}
+.jr-ledger-what strong{font-size:12.5px;color:var(--ink);font-weight:500}
+.jr-ledger-what small{font-size:11.5px;color:var(--muted);line-height:1.5}
+.jr-ledger li a{font-size:12px;color:var(--blue);text-decoration:none;white-space:nowrap}
+.jr-ledger li a:hover{text-decoration:underline}
+.jr-ledger-here{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.jr-ledger li button{padding:3px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;font-size:11.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.jr-ledger li button:hover{border-color:#d7c2bd;color:var(--danger)}
+.jr-ledger-empty{margin:8px 0 0;font-size:11.5px;color:var(--muted);line-height:1.65}
+@media(max-width:600px){
+  .jr-actions .jr-adopt,.jr-actions .jr-again{width:100%}
+  .jr-ledger li{grid-template-columns:1fr auto;gap:5px 9px}
+  .jr-ledger-when{grid-column:1/-1}
+}

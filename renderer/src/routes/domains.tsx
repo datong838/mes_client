@@ -47,7 +47,7 @@ import ReportingWorkspace from '../pages/d/reportingVisual/ReportingWorkspace.js
 import ActualObservationWorkspace from '../pages/d/actualObservationVisual/ActualObservationWorkspace.js';
 import InspectionStandardsRoot from '../pages/d/inspectionStandards/InspectionStandardsRoot.js';
 import InspectionRoot from '../pages/d/inspectionVisual/InspectionRoot.js';
-import QualityWorkspace from '../pages/d/qualityFull/QualityWorkspace.js';
+import QualityEntry from '../pages/d/qualityFull/QualityEntry.js';
 import QualityScopeWorkspace from '../pages/d/qualityScopeVisual/QualityScopeWorkspace.js';
 import QualityCaseWorkspace from '../pages/d/qualityCaseVisual/QualityCaseWorkspace.js';
 import EquipmentCareWorkspace from '../pages/d/equipmentCareVisual/EquipmentCareWorkspace.js';
@@ -857,7 +857,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   {
     path: '/page/quality',
     title: '隔离品用途与处置',
-    render: () => <QualityWorkspace />,
+    render: () => <QualityEntry />,
   },
   {
     path: '/page/quality-scope',

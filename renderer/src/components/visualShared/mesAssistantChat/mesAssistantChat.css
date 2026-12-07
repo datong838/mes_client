@@ -1,0 +1,234 @@
+.mes-chat-root{position:fixed;right:20px;bottom:20px;z-index:1100;font-family:inherit;color:#17384a}.mes-chat-launch{border:0;border-radius:28px;background:var(--blue);color:#fff;padding:14px 20px;box-shadow:0 8px 25px #183a4d40;font:inherit;font-weight:700;cursor:pointer}.mes-chat-launch span{margin-left:8px;font-size:12px;font-weight:400}.mes-chat-panel{display:flex;flex-direction:column;width:min(40vw,680px);min-width:420px;height:min(76vh,760px);height:calc(100vh - 40px);height:calc(100dvh - 40px);background:#fff;border:1px solid #cfd8eb;border-radius:16px;box-shadow:0 16px 50px #17384a40;overflow:hidden}.mes-chat-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#1c3f8f;color:#fff}.mes-chat-head strong,.mes-chat-head small,.mes-chat-context span,.mes-chat-context strong,.mes-chat-context small{display:block}.mes-chat-head small{margin-top:4px;opacity:.85}.mes-chat-head button{border:0;background:transparent;color:#fff;font-size:28px;cursor:pointer}.mes-chat-context{padding:11px 18px;background:#f0f3fb;border-bottom:1px solid #e1e7f4}.mes-chat-context span,.mes-chat-context small{font-size:12px;color:#55688e}.mes-chat-context strong{margin:3px 0}.mes-chat-messages{flex:1 1 auto;min-height:0;overflow:auto;padding:18px;background:#f4f7fd}.mes-chat-message{display:flex;gap:9px;margin-bottom:16px}.mes-chat-message.is-own{flex-direction:row-reverse}.mes-chat-message>div{max-width:84%}.mes-chat-message small{display:block;color:#617987;margin-bottom:5px}.mes-chat-message.is-own small{text-align:right}.mes-chat-avatar{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#dde4f2;color:#1c3f8f;font-size:11px;font-weight:700}.mes-chat-bubble{padding:10px 12px;border-radius:3px 12px 12px;background:#fff;box-shadow:0 1px 4px #24314818;overflow-wrap:anywhere}.is-own .mes-chat-bubble{background:#e2e8f4;border-radius:12px 3px 12px 12px}.mes-chat-bubble p{margin:0;line-height:1.55}.mes-chat-bubble dl{margin:12px 0}.mes-chat-bubble dl div{display:grid;grid-template-columns:48px 1fr;gap:8px;margin:6px 0}.mes-chat-bubble dt{font-weight:700}.mes-chat-bubble dd{margin:0}.mes-chat-bubble summary{cursor:pointer;color:#27489c;font-weight:700}.mes-chat-compose{padding:12px 16px;background:#fff;border-top:1px solid #e1e7f4}.mes-chat-shortcuts{display:flex;gap:8px;margin-bottom:8px}.mes-chat-shortcuts button{padding:5px 9px;border:1px solid #c7d2e8;border-radius:14px;background:#f6f8fe;color:#1c3f8f;cursor:pointer}.mes-chat-compose label{display:block;font-size:12px;color:#52658b}.mes-chat-compose textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #cfd8eb;border-radius:8px;margin:5px 0;padding:9px;font:inherit}.mes-chat-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}.mes-chat-actions small{color:#5d7096}.mes-chat-actions button{border:0;border-radius:8px;padding:9px 18px;background:#27489c;color:#fff;cursor:pointer}.mes-chat-actions button:disabled{opacity:.45}@media(max-width:600px){.mes-chat-root{right:0;bottom:0}.mes-chat-launch{margin:0 14px 16px 0}.mes-chat-message>div{max-width:82%}}
+.mes-chat-panel{background:#fafafa;border-color:#d8d8da}.mes-chat-head{background:#fff;color:#202124;border-bottom:1px solid #e7e7e8;padding:10px 14px}.mes-chat-head strong{font-size:17px}.mes-chat-head small{color:#858b91;opacity:1}.mes-chat-head button{color:#555}.mes-chat-context{background:#fafafa;border-bottom:1px solid #ededee}.mes-chat-messages{background:#fafafa;padding:22px 18px}.mes-chat-avatar{width:40px;height:40px;border-radius:9px;background:#dee5f2;color:#1c3f8f}.mes-chat-message small{color:#798cb0}.mes-chat-bubble{position:relative;background:#ececee;border-radius:10px;box-shadow:none;padding:11px 14px}.mes-chat-bubble:before{content:'';position:absolute;left:-5px;top:13px;border-width:5px 6px 5px 0;border-style:solid;border-color:transparent #ececee transparent transparent}.mes-chat-message.is-own .mes-chat-bubble{background:var(--blue-light);border-radius:10px}.mes-chat-message.is-own .mes-chat-bubble:before{left:auto;right:-5px;border-width:5px 0 5px 6px;border-color:transparent transparent transparent var(--blue-light)}.mes-chat-compose{padding:12px 16px 16px;border-top:1px solid #e6e6e8}.mes-chat-compose textarea{min-height:56px;background:#fafafa;border-color:#e2e2e4}.mes-chat-actions button{background:var(--blue)}
+.mes-chat-task{margin-top:12px;padding:12px;border:1px solid #dae2f1;border-radius:8px;background:#f6f8fe}.mes-chat-task strong{display:block;color:#27489c}.mes-chat-task ol{padding-left:20px;margin:8px 0}.mes-chat-task li{margin:5px 0}.mes-chat-task p{font-size:13px;color:#506389}
+.mes-chat-groups{display:flex;gap:8px;padding:9px 16px;background:#fff;border-bottom:1px solid #e8eaeb}.mes-chat-groups button{border:0;border-radius:16px;background:#f0f4fb;color:#506388;padding:7px 12px;cursor:pointer}.mes-chat-groups button[aria-pressed=true]{background:var(--blue-light);color:var(--blue);font-weight:700}
+.mes-chat-groups{overflow-x:auto;flex:none}.mes-chat-groups button{white-space:nowrap}
+.mes-chat-groups span{align-self:center;flex:none;color:#61749a;font-size:12px;white-space:nowrap}
+.mes-chat-group-tools{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 16px;background:#fff;font-size:12px}.mes-chat-group-tools select{max-width:150px;margin-left:4px;border:1px solid #d8e0f0;border-radius:6px;padding:5px;color:#3e4f6e;background:#fff}.mes-chat-group-tools summary{cursor:pointer;color:#27489c}.mes-chat-group-tools ul{position:absolute;z-index:2;right:16px;margin:6px 0;padding:10px 12px;list-style:none;background:white;border:1px solid #dce4f2;border-radius:8px;box-shadow:0 5px 18px #1b274025}.mes-chat-group-tools li{padding:4px 8px}.mes-chat-evidence{margin-top:10px;font-size:13px}.mes-chat-evidence p{margin-top:8px;color:#4f6287}
+.mes-chat-launch,.mes-chat-actions button{background:var(--blue)}.mes-chat-head{background:#fff;color:#20364f}.mes-chat-context{background:#f5f8fc}.mes-chat-avatar{background:#dceafa;color:#285f9b}.mes-chat-message.is-own .mes-chat-bubble{background:#dcecff}.mes-chat-message.is-own .mes-chat-bubble:before{border-color:transparent transparent transparent #dcecff}.mes-chat-groups button[aria-pressed=true]{background:#e1efff;color:#245f9d}.mes-chat-shortcuts button{border-color:#c6d8ec;background:#f6f9fd;color:#285f9b}.mes-chat-bubble summary,.mes-chat-group-tools summary{color:var(--blue)}.mes-chat-task{background:#f5f9ff;border-color:#d4e2f3}.mes-chat-task strong{color:#285f9b}
+.mes-chat-mention{display:flex;flex-wrap:wrap;gap:6px;max-height:96px;overflow:auto;margin:5px 0 8px;padding:8px;border:1px solid #d6e1f2;border-radius:8px;background:#f6f9ff}.mes-chat-mention button{padding:7px 10px;border:1px solid #c9d8ed;border-radius:7px;background:#fff;color:#315b95;cursor:pointer}.mes-chat-shortcuts{flex-wrap:wrap}
+@media(max-width:600px){.mes-chat-launch{margin-bottom:calc(80px + env(safe-area-inset-bottom, 0px))}}
+.mes-chat-head button{color:#526b91}
+
+/* 统一到全局产品色板：历史遗留的青蓝 / 绿色 / 靛蓝三套色在此收敛为 :root token。 */
+.mes-chat-root{color:var(--ink)}
+.mes-chat-launch,.mes-chat-actions button{background:var(--blue)}
+.mes-chat-launch:hover,.mes-chat-actions button:hover{background:var(--blue-dark)}
+.mes-chat-launch{padding:11px 16px;font-size:13px;border-radius:22px;box-shadow:0 6px 18px #14213d30}
+.mes-chat-head{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+.mes-chat-head small{color:var(--muted)}
+.mes-chat-context,.mes-chat-messages{background:var(--canvas);border-color:var(--line)}
+.mes-chat-avatar{background:var(--blue-light);color:var(--blue)}
+.mes-chat-groups button[aria-pressed=true]{background:var(--blue-light);color:var(--blue);font-weight:700}
+.mes-chat-message.is-own .mes-chat-bubble,.mes-chat-bubble:before{background:var(--blue-light)}
+.mes-chat-message.is-own .mes-chat-bubble:before{border-color:transparent transparent transparent var(--blue-light)}
+.mes-chat-bubble summary,.mes-chat-group-tools summary,.mes-chat-shortcuts button,.mes-chat-mention button,.mes-chat-task strong{color:var(--blue)}
+.mes-chat-shortcuts button,.mes-chat-mention button{border-color:var(--blue-line);background:var(--blue-soft)}
+.mes-chat-task{background:var(--blue-soft);border-color:var(--blue-line)}
+.mes-chat-panel{border-color:var(--line)}
+/* 悬浮按钮贴边收窄，配合 .workspace 底部安全区，不压住正文。 */
+@media(max-width:1100px){.mes-chat-root{right:14px;bottom:14px}}
+@media(max-width:600px){.mes-chat-root{right:12px;bottom:12px}.mes-chat-launch{margin:0;padding:10px 14px;font-size:13px}.mes-chat-launch span{display:none}}
+/* 窄屏全局壳层收口：标签条可读 + 悬浮按钮不遮正文 */
+/* 窄屏回到右下角：主内容区已有 88px 底部安全区，圆形按钮不再压住正文，也不遮左侧图标栏。 */
+@media(max-width:600px){.mes-chat-root{right:12px;left:auto;bottom:12px}.mes-chat-launch{width:42px;height:42px;min-width:42px;padding:0;border-radius:50%;font-size:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px #14213d33}.mes-chat-launch span{display:none}.mes-chat-launch::before{content:"聊";font-size:15px;font-weight:700;color:#fff}.mes-chat-panel{width:calc(100vw - 20px);min-width:0;max-width:420px}}
+/* 桌面端收成 48px 圆形入口，避免压住表格右侧主要操作；窄屏 42px 规则保持不变。 */
+@media(min-width:601px){.mes-chat-launch{position:relative;width:48px;height:48px;min-width:48px;padding:0;border-radius:50%;font-size:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px #14213d30}.mes-chat-launch span{display:none}.mes-chat-launch::before{content:"聊";font-size:16px;font-weight:700;color:#fff}.mes-chat-launch:hover::after,.mes-chat-launch:focus-visible::after{content:"协同对话";position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--ink);color:#fff;font-size:12px;line-height:1.2;white-space:nowrap;box-shadow:0 4px 12px #14213d33;pointer-events:none}}
+/* BRIEF §2.5 提醒主题样板：业务页「？助手提示」入口 + 会话内主题卡片 */
+.ui-assist-hint{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--blue-line);border-radius:999px;background:var(--blue-soft);color:var(--blue);font-size:12px;padding:2px 10px;cursor:pointer}
+.ui-assist-hint:hover{background:var(--blue-light)}
+.mes-chat-theme{border-left:3px solid var(--blue);padding:6px 10px;margin:4px 0;background:var(--blue-soft);border-radius:0 6px 6px 0}
+.mes-chat-theme ul{margin:4px 0;padding-left:18px}
+.mes-chat-theme li{margin:3px 0;font-size:13px}
+.mes-chat-theme a{display:inline-block;margin-top:4px;font-size:12px;color:var(--blue)}
+/* 办理任务卡（理解→查清→办理→协同→写回 三层闭环）：白底卡片 + 知识依据条 + 草稿预览 + 确认转待办 */
+.mes-chat-taskcard{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.mes-chat-taskcard header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mes-chat-taskcard header strong{color:var(--ink)}
+.task-state{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:12px;color:var(--warning)}
+.task-state::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--warning)}
+.mes-chat-taskcard.is-confirmed .task-state{color:var(--blue)}
+.mes-chat-taskcard.is-confirmed .task-state::before{background:var(--blue)}
+.task-knowledge{margin:10px 0;padding:6px 10px;border-radius:6px;background:var(--blue-soft);font-size:12px;color:var(--ink)}
+.task-knowledge a{color:var(--blue)}
+.task-plan{margin:8px 0;padding-left:20px}
+.task-plan li{margin:5px 0;font-size:13px;line-height:1.5}
+.task-draft{padding:8px 10px;border:1px dashed var(--blue-line);border-radius:8px;background:var(--canvas)}
+.task-draft strong{display:block;font-size:12px;color:var(--blue)}
+.task-draft p{margin:4px 0 0;font-size:13px;color:var(--ink)}
+.mes-chat-taskcard footer{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.task-confirm{border:0;border-radius:6px;background:var(--blue);color:#fff;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.task-confirm:hover{background:var(--blue-dark)}
+.task-confirm-done{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;background:var(--blue-soft);color:var(--blue);font-size:13px;font-weight:700}
+.mes-chat-taskcard footer small{flex:1;min-width:140px;color:var(--muted);font-size:12px;line-height:1.5}
+.task-workbench-link{display:inline-block;margin-top:8px;font-size:13px;color:var(--blue)}
+/* 面板结构：头部 + 双区主体（左会话 / 右侧功能窄列 + 群与联系人列）。
+   借鉴即时通讯「右侧两列」的布局逻辑，但视觉沿用本产品蓝白格调。
+   顶部不再堆 查看身份/业务领域/查看群成员/我加入的群 四行，纵向全部让给消息区。 */
+.mes-chat-head,.mes-chat-compose{flex:none}
+.mes-chat-body{display:flex;flex:1 1 auto;min-height:0}
+.mes-chat-main{display:flex;flex:1 1 auto;min-width:0;min-height:0;flex-direction:column}
+.mes-chat-side{display:flex;flex:0 0 190px;min-width:0;min-height:0;border-left:1px solid var(--line);background:#fff}
+.mes-chat-side-fn{display:flex;flex-direction:column;gap:6px;align-items:center;flex:0 0 40px;padding:10px 0;border-right:1px solid var(--line);background:var(--blue-soft)}
+.mes-chat-side-fn button{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;color:#3d547c;background:transparent}
+.mes-chat-side-fn button:hover{background:var(--blue-light);color:var(--blue)}
+.mes-chat-side-fn button.is-on{background:var(--blue);color:#fff}
+.mes-chat-side-fn svg{display:block}
+.mes-chat-side-list{flex:1 1 auto;min-width:0;overflow-y:auto;padding:8px 6px}
+.mes-chat-side-caption{display:block;margin:8px 6px 4px;font-size:11.5px;color:var(--muted)}
+.mes-chat-side-item{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:8px;text-align:left}
+.mes-chat-side-item:hover{background:var(--blue-soft)}
+.mes-chat-side-item.is-active{background:var(--blue-light)}
+.mes-chat-side-item.is-active strong{color:var(--blue)}
+.mes-chat-side-glyph{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:7px;background:var(--blue-soft);color:var(--blue);font-size:11.5px;font-weight:700}
+.mes-chat-side-item.is-active .mes-chat-side-glyph{background:var(--blue);color:#fff}
+.mes-chat-avatar.is-bot{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:7px;background:var(--blue);color:#fff;font-size:9.5px;font-weight:700}
+.mes-chat-assistant{margin-bottom:2px}
+.mes-chat-side-text{min-width:0;display:flex;flex-direction:column;gap:1px}
+.mes-chat-side-text strong{font-size:13px;line-height:1.3;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mes-chat-side-text small{font-size:11px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mes-chat-side-empty{margin:10px 6px;font-size:12px;color:var(--muted)}
+/* 旧四行工具条退役：保留类名避免外链失效，但不再渲染。 */
+.mes-chat-group-tools,.mes-chat-groups,.mes-chat-context{display:none}
+.mes-chat-notice{flex:none;margin:8px 12px 0;padding:7px 10px;border-radius:8px;background:var(--blue-soft);border:1px solid var(--blue-line);font-size:12px;color:var(--ink)}
+.mes-chat-context-line{flex:none;display:flex;align-items:baseline;gap:6px;padding:7px 12px;border-bottom:1px solid var(--line);background:#fff;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mes-chat-context-line span{flex:none;padding:1px 6px;border-radius:4px;background:var(--blue-soft);color:var(--blue);font-size:11px}
+.mes-chat-context-line small{margin-left:auto;flex:none;font-size:11px;opacity:.85}
+.mes-chat-compose{position:relative}
+.mes-chat-compose textarea{min-height:56px;resize:vertical}
+.mes-chat-compose-label{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.mes-chat-compose-label>label{margin:0;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mes-chat-compose textarea{height:56px}
+.mes-chat-actions{margin-top:2px}
+.mes-chat-actions small{display:none}
+.mes-chat-actions{justify-content:flex-end}
+.mes-chat-compose-chips{display:flex;gap:6px;margin-left:auto}
+.mes-chat-compose-chips button{padding:3px 10px;border:1px solid var(--blue-line);border-radius:999px;background:var(--blue-soft);color:var(--blue);font-size:12px}
+.mes-chat-compose-chips button:hover{background:var(--blue-light)}
+/* @ 候选改为输入框上方悬浮层：只在需要时出现，不再常驻占高度。 */
+.mes-chat-mention{position:absolute;left:12px;right:12px;bottom:calc(100% - 4px);z-index:3;display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow:auto;padding:8px;border:1px solid var(--blue-line);border-radius:10px;background:#fff;box-shadow:0 -6px 18px #14213d1f}
+.mes-chat-mention::after{content:'输入 @ 可筛选 · Esc 关闭';position:absolute;right:10px;top:-9px;padding:1px 7px;border-radius:6px;background:var(--ink);color:#fff;font-size:10px;white-space:nowrap}
+.mes-chat-shortcuts{display:none}
+/* 输入壳：单个圆角容器，textarea 占满，📎 🖼 ✈ 三个小图标悬浮在输入框内右下角（无边框无底块）。 */
+.mes-chat-input-shell{position:relative}
+.mes-chat-input-shell textarea{width:100%;padding:10px 12px 38px}
+.mes-chat-inline-tools{position:absolute;right:6px;bottom:6px;display:inline-flex;align-items:center;gap:2px}
+.mes-chat-inline-tools button{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;color:#788baf;background:transparent}
+.mes-chat-inline-tools button:hover{color:var(--blue);background:var(--blue-soft)}
+.mes-chat-inline-tools .mes-chat-inline-send{color:var(--blue)}
+.mes-chat-inline-tools .mes-chat-inline-send:disabled{color:#788baf;background:transparent;cursor:not-allowed}
+.mes-chat-file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mes-chat-attachment-row{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.mes-chat-attachment-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 8px;border:1px solid var(--blue-line);border-radius:999px;background:var(--blue-soft);color:var(--ink);font-size:11.5px}
+.mes-chat-attachment-chip svg{flex:none;color:var(--blue)}
+.mes-chat-attachment-chip span,.mes-chat-attachment-chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mes-chat-attachment-chip button{flex:none;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;color:var(--muted);font-size:12px;line-height:1}
+.mes-chat-attachment-chip button:hover{background:var(--blue-light);color:var(--danger)}
+.mes-chat-bubble-files{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+/* 助理分阶段应答：调研中打字指示 + 产出目录条 */
+.mes-chat-typing{display:inline-flex;align-items:center;gap:4px;padding:2px 0}
+.mes-chat-typing i{width:6px;height:6px;border-radius:50%;background:var(--blue);opacity:.4;animation:mesTyping 1.2s infinite}
+.mes-chat-typing i:nth-child(2){animation-delay:.2s}
+.mes-chat-typing i:nth-child(3){animation-delay:.4s}
+@keyframes mesTyping{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.mes-chat-bubble.is-typing p{min-height:24px}
+.mes-chat-result-folder{display:flex;align-items:center;gap:6px;margin-top:6px;padding:6px 10px;border:1px dashed var(--blue-line);border-radius:8px;background:var(--canvas);font-size:12px;color:var(--ink);word-break:break-all}
+.mes-chat-result-folder svg{flex:none;color:var(--blue)}
+/* 旧工具行/发送钮样式退役。 */
+.mes-chat-actions,.mes-chat-tool-icons,.mes-chat-send{display:none}
+@media(max-width:600px){
+ .mes-chat-panel{width:calc(100vw - 20px);min-width:0;max-width:420px;height:calc(100dvh - 24px)}
+ .mes-chat-side{flex-basis:132px}
+ .mes-chat-side-fn{flex-basis:36px}
+ .mes-chat-side-fn button{width:28px;height:28px}
+ .mes-chat-side-text small{display:none}
+ .mes-chat-side-glyph,.mes-chat-avatar.is-bot{width:26px;height:26px}
+ .mes-chat-context-line small{display:none}
+}
+@media(max-height:640px){
+ .mes-chat-panel{height:calc(100dvh - 16px)}
+ .mes-chat-compose textarea{min-height:52px}
+ .mes-chat-head{padding:10px 14px}
+}
+/* 字号层级收敛为一套：标题 16 / 小标题 15 / 正文 14 / 次级 13 / 辅助 12 / 微型 11.5。
+   原先正文与群标签继承 16px、工具条 12px，两极分化，故在此统一，不再各处零散设值。 */
+.mes-chat-panel{font-size:14px;line-height:1.55}
+.mes-chat-head strong{font-size:16px;line-height:1.35}
+.mes-chat-head small{font-size:12px;line-height:1.5}
+.mes-chat-group-tools,.mes-chat-group-tools select,.mes-chat-group-tools summary{font-size:12px}
+.mes-chat-groups button{font-size:13px}
+.mes-chat-context strong{font-size:15px;line-height:1.45}
+.mes-chat-context span,.mes-chat-context small{font-size:12px}
+.mes-chat-message small{font-size:12px;line-height:1.4}
+.mes-chat-bubble{font-size:14px}
+.mes-chat-bubble p{font-size:14px;line-height:1.6}
+.mes-chat-shortcuts button{font-size:13px}
+.mes-chat-compose>label{font-size:12px;color:var(--muted)}
+.mes-chat-compose textarea{font-size:14px;line-height:1.55}
+.mes-chat-actions small{font-size:11.5px}
+.mes-chat-actions button{font-size:13px}
+.mes-chat-task strong{font-size:13.5px}
+.mes-chat-task p,.mes-chat-task li{font-size:13px}
+.mes-chat-taskcard header strong{font-size:13.5px}
+.mes-chat-theme li{font-size:13px}
+.mes-chat-theme a,.mes-chat-taskcard footer small,.task-state{font-size:12px}
+/* AI 核对任务消息（页面 AI 核对块交办联动） */
+/* AI 核对任务卡：结构化建议 + 元信息行 */
+/* 协同对话内的 AI 核对任务卡：复用 shared/AiReviewLink 的结构与样式，只调容器间距 */
+.mes-chat-aireview{margin-top:10px;max-width:100%}
+.mes-chat-aireview>header strong{font-size:12.5px}
+/* 窄屏（≤600px）：面板铺满屏幕，右侧双列收为抽屉，聊天区不再被挤成窄条。
+   桌面端保持双列常驻；窄屏由头部群列表图标开合，选群后自动收起。 */
+.mes-chat-side-toggle{display:none;flex:none;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--blue);background:var(--blue-soft)}
+.mes-chat-side-toggle:hover{background:var(--blue-light)}
+@media (max-width:600px){
+ .mes-chat-root{right:0;bottom:0}
+ .mes-chat-panel{width:100vw;min-width:0;max-width:none;height:100dvh;border-radius:0;box-shadow:none}
+ .mes-chat-head{padding:9px 12px;gap:8px}
+ .mes-chat-head>div{min-width:0}
+ .mes-chat-side-toggle{display:grid}
+ .mes-chat-body{position:relative}
+ .mes-chat-side{position:absolute;top:0;right:0;bottom:0;z-index:3;flex-basis:186px;width:186px;
+   transform:translateX(100%);transition:transform .18s ease;box-shadow:-10px 0 24px #17384a26}
+ .mes-chat-panel.is-side-open .mes-chat-side{transform:none}
+ .mes-chat-side-list{flex-basis:150px}
+ .mes-chat-message>div{max-width:94%}
+ .mes-chat-compose{padding:8px 12px 10px}
+}
+@media (max-width:380px){
+ .mes-chat-side{flex-basis:170px;width:170px}
+ .mes-chat-side-list{flex-basis:134px}
+}
+
+/* 结果里的文件与目录：可点开说明、标明示例、给去工作区的入口（客户复审第 5 条） */
+.mes-chat-attachment-chip.is-clickable{cursor:pointer;font:inherit;text-align:left;color:inherit;background:var(--blue-soft)}
+.mes-chat-attachment-chip.is-clickable:hover{border-color:var(--blue);color:var(--blue)}
+.mes-chat-attachment-chip.is-clickable[aria-expanded="true"]{border-color:var(--blue);background:var(--blue-light)}
+.mes-chat-result-folder span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mes-chat-result-open{flex:none;margin-left:auto;padding:2px 8px;border:1px solid var(--blue-line);border-radius:999px;background:#fff;color:var(--blue);font:inherit;font-size:12px;cursor:pointer}
+.mes-chat-result-open:hover{background:var(--blue-soft)}
+.mes-chat-file-preview{margin-top:6px;padding:10px 12px;border:1px solid var(--blue-line);border-radius:10px;background:var(--blue-soft)}
+.mes-chat-file-preview strong{display:block;margin-bottom:4px;color:var(--blue);font-size:12.5px}
+.mes-chat-file-preview p{margin:0 0 8px;font-size:12.5px;line-height:1.7;color:var(--text)}
+.mes-chat-file-preview .button{font-size:12px;padding:5px 10px}
+@media (max-width:480px){.mes-chat-result-folder{flex-wrap:wrap}.mes-chat-result-open{margin-left:0}}
+
+/* ── 三向交接：@ 你的提醒条 / 待回执徽标 / 原话题回执框（复审第 6 条） ── */
+.mes-chat-inbox{flex:none;margin:8px 12px 0;padding:9px 11px;border:1px solid var(--blue-line);border-radius:8px;background:var(--blue-soft)}
+.mes-chat-inbox p{margin:0 0 6px;font-size:12px;color:var(--ink)}
+.mes-chat-inbox button{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit;font-size:12px;color:var(--ink);text-align:left;cursor:pointer}
+.mes-chat-inbox button span{flex:none;color:var(--muted)}
+.mes-chat-inbox button em{flex:1 1 auto;min-width:0;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mes-chat-inbox button b{flex:none;color:var(--blue);font-weight:700}
+.mes-chat-inbox button:hover{border-color:var(--blue-line);background:var(--blue-soft)}
+.mes-chat-side-badge{flex:none;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--blue);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.mes-chat-receipt-box{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mes-chat-receipt-box label{flex:1 1 100%;font-size:12px;color:var(--muted)}
+.mes-chat-receipt-box input{flex:1 1 100%;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px;background:#fff}
+.mes-chat-receipt-send{flex:none;align-self:flex-end;padding:7px 12px;border:0;border-radius:7px;background:var(--blue);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.mes-chat-receipt-done{margin:0;font-size:13px;color:var(--ink)}
+.mes-chat-receipt-wait{margin:0;font-size:12px;color:var(--muted)}
+.mes-chat-message small{overflow-wrap:anywhere}
+@media(max-width:600px){.mes-chat-inbox{margin:6px 8px 0}.mes-chat-inbox button span{display:none}}
+
+.mes-chat-theme-link{display:inline-block;margin-top:8px;padding:4px 10px;border:1px solid #cfe0f5;border-radius:999px;background:#f4f8ff;color:#1f5fa8;font-size:12px;text-decoration:none}.mes-chat-theme-link:hover{background:#e8f1ff}
