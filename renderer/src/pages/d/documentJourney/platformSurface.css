@@ -1,8 +1,8 @@
 /* P21 平台治理共享表层：首屏待办 + 例外与结果。只用 :root token。 */
 .pf-card{border:1px solid var(--line);border-radius:10px;background:var(--canvas);padding:16px 18px;display:grid;gap:12px}
 .pf-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.pf-card-head h2{margin:0;font-size:16px;line-height:1.5}
-.pf-card-head p{margin:5px 0 0;font-size:12px;line-height:1.7;color:var(--muted)}
+.pf-card .pf-card-head h2{margin:0;font-size:16px;line-height:1.5}
+.pf-card .pf-card-head p{margin:5px 0 0;font-size:12px;line-height:1.7;color:var(--muted)}
 .pf-count{padding:3px 10px;border:1px solid var(--blue-line);border-radius:999px;background:var(--blue-light);color:var(--blue);font-size:12px;white-space:nowrap}
 .pf-card-note{margin:0;font-size:12px;line-height:1.7;color:var(--muted)}
 .pf-empty{margin:0;font-size:13px;color:var(--muted)}
@@ -24,8 +24,8 @@
 .pf-state.is-done{background:color-mix(in srgb,var(--blue) 12%,var(--canvas));color:var(--blue)}
 .pf-notices{display:grid;gap:9px;margin:0;padding:0;list-style:none}
 .pf-notice{padding:11px 13px;border-left:3px solid var(--blue-line);border-radius:0 8px 8px 0;background:var(--blue-soft)}
-.pf-notice strong{display:block;font-size:13px;line-height:1.5}
-.pf-notice p{margin:4px 0 0;font-size:12px;line-height:1.7;color:var(--muted)}
+.pf-card .pf-notice strong{display:block;font-size:13px;line-height:1.5}
+.pf-card .pf-notice p{margin:4px 0 0;font-size:12px;line-height:1.7;color:var(--muted)}
 .pf-notice.is-warn{border-left-color:var(--warning);background:color-mix(in srgb,var(--warning) 8%,var(--canvas))}
 .pf-notice.is-danger{border-left-color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,var(--canvas))}
 .pf-notice.is-done{border-left-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--canvas))}
@@ -41,8 +41,8 @@
 
 /* 紧凑待办（is-dense）：五列保留，行高压到 52px，长串不撑高 */
 .pf-card.is-dense{padding:12px 14px;gap:8px}
-.pf-card.is-dense .pf-card-head h2{font-size:15px}
-.pf-card.is-dense .pf-card-head p{margin:3px 0 0;font-size:11.5px;line-height:1.5}
+.pf-card.is-dense .pf-card .pf-card-head h2{font-size:15px}
+.pf-card.is-dense .pf-card .pf-card-head p{margin:3px 0 0;font-size:11.5px;line-height:1.5}
 .pf-card.is-dense .pf-table{gap:6px}
 @media(min-width:769px){.pf-card.is-dense .pf-tr{grid-template-columns:112px minmax(0,1fr) 150px 100px 104px;gap:8px}}
 .pf-card.is-dense .pf-tr:not(.pf-th){min-height:48px;padding:5px 8px}
