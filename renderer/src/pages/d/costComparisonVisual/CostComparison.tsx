@@ -23,7 +23,7 @@ export default function CostComparison(){
  const totalCurrent=items.reduce((sum,item)=>sum+item.current,0);
  const totalPrior=items.reduce((sum,item)=>sum+item.prior,0);
  const diff=totalCurrent-totalPrior;
- return <main className="rv">
+ return <main className="rv cost-comparison">
   <header className="rv-top"><div><p className="rv-kicker">财务工作台 / 成本分析</p><h1>成本草算与参考方案对比</h1><p>本期草算与参考方案逐项对比，差额需有来源解释；草算未发布前不作为正式成本。</p></div><a className="rv-back" href="#finance-task-route">返回财务工作台</a></header>
 
   <div className="rv-stats">

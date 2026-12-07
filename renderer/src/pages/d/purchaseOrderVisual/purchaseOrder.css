@@ -9,7 +9,7 @@
 @media(max-width:1000px){.po-handoff-axes{grid-template-columns:1fr}.po-handoff-steps{grid-template-columns:1fr}.po-handoff .po-header-form{grid-template-columns:1fr}.po-handoff{padding:18px}}
 
 /* Keep independent demonstration tools secondary to the current purchase form. */
-.po-related-tools{margin:0 0 16px;border:1px solid #e1e7f0;border-radius:9px;padding:12px 16px;background:#fbfcff;font-size:13px;line-height:1.7;min-width:0}.po-related-tools>summary{cursor:pointer;color:#526883;font-weight:600}.po-related-tools>p{font-size:12px;color:#71839f;margin:12px 0}.po-related-tools>.surface{margin:16px 0}.po-related-tools>summary:focus-visible{outline:3px solid #9baef4;outline-offset:3px}
+.po-related-tools{margin:0 0 16px;border:1px solid #e1e7f0;border-radius:9px;padding:12px 16px;background:#fbfcff;font-size:13px;line-height:1.7;min-width:0}.po-related-tools>summary{cursor:pointer;color:#526883;font-weight:600}.po-related-tools>p{font-size:12px;color:#71839f;margin:12px 0}.po-related-tools>.po-workspace .surface{margin:16px 0}.po-related-tools>summary:focus-visible{outline:3px solid #9baef4;outline-offset:3px}
 
 /* Compact closed guides; expanded guidance and all task content remain available. */
 .po-workspace>.po-related-tools:not([open]),.po-workspace>.product-full-guide:not([open]){display:inline-block;vertical-align:top;max-width:100%;margin:0 8px 16px 0;padding:8px 12px;box-sizing:border-box}

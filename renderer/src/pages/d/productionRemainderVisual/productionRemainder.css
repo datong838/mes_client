@@ -23,7 +23,7 @@
 .ui-panel .ui-panel-head>h2{margin:0;font-size:15px;line-height:1.4}
 .ui-panel-head span{color:var(--muted);font-size:12px}
 .ui-hint{margin:10px 0 0;padding:8px 11px;border-left:3px solid var(--warning);background:var(--blue-soft);color:var(--ink);font-size:12px;line-height:1.6}
-p.ui-hint{margin:10px 0 0;font-size:12px}
+.remain-workspace p.ui-hint{margin:10px 0 0;font-size:12px}
 .ui-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .ui-actions button{min-height:36px;padding:8px 13px;border:1px solid var(--blue-line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
 .ui-actions button.ui-primary{border-color:var(--blue);background:var(--blue);color:#fff}
