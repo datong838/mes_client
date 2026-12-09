@@ -208,18 +208,42 @@ const CUSTOMER_OWNER = {
 const ownerOf = item => CUSTOMER_OWNER[item.customer] || '李伟';
 const SALES_OWNERS = [...new Set(Object.values(CUSTOMER_OWNER))];
 function DemandList({selected,onSelect,search,onSearch}) {
+ // 真实数据：production/demands（2026-12-09 接真；字段对齐见 tasknet/P0-customer-demand-对齐表.md）
+ const [rows,setRows]=useState([]);
+ const [loading,setLoading]=useState(true);
+ const [error,setError]=useState('');
+ useEffect(()=>{
+   let alive=true;
+   fetch('/api/tnet/production/demands?pageSize=200',{headers:{Accept:'application/json'}})
+     .then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
+     .then(j=>{ if(!alive)return;
+       setRows((j.items||[]).map(x=>({
+         id:x.id||x.productCode,
+         customer:x.customerCode||'—',
+         product:x.productName||x.productCode||'—',
+         quantity:(x.quantity==null?'—':x.quantity)+(x.unit?' '+x.unit:''),
+         due:x.dueDate||'—',
+         state:x.status||'—',
+         note:x.overdueDays>0?('逾期 '+x.overdueDays+' 天'):'',
+       })));
+     })
+     .catch(e=>{ if(alive) setError(e.message||'加载失败'); })
+     .finally(()=>{ if(alive) setLoading(false); });
+   return ()=>{alive=false};
+ },[]);
+
  const [statusFilter,setStatusFilter]=useState('全部');
  const [customerFilter,setCustomerFilter]=useState('全部');
  const [dueFilter,setDueFilter]=useState('全部');
  const [page,setPage]=useState(1);
  const PAGE=10;
  const [ownerOnly,setOwnerOnly]=useDurableState('customer.demand.mine.v1',false);
- // 按客户负责人收窄：登录人是销售就看本人在跟的客户；不是销售（如计划员）时按销售业务员李伟演示，避免点下去永远 0 条。
+ // 按客户负责人收窄：登录人是销售就看本人在跟的客户；不是销售（如计划员）时按销售业务员李伟兜底，避免点下去永远 0 条。
  const loginName=readLogin()?.person;
  const ownerName=SALES_OWNERS.includes(loginName)?loginName:'李伟';
- const ownerCount=demandExamples.filter(item=>ownerOf(item)===ownerName).length;
- const customers=[...new Set(demandExamples.filter(item=>!ownerOnly||ownerOf(item)===ownerName).map(item=>item.customer))];
- const dueOf=text=>{const m=String(text).match(/(\d+)\s*月\s*(\d+)/);return m?{month:Number(m[1]),day:Number(m[2])}:null;};
+ const ownerCount=rows.filter(item=>ownerOf(item)===ownerName).length;
+ const customers=[...new Set(rows.filter(item=>!ownerOnly||ownerOf(item)===ownerName).map(item=>item.customer))];
+ const dueOf=text=>{const s=String(text);const iso=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(iso)return{month:Number(iso[2]),day:Number(iso[3])};const m=s.match(/(\d+)\s*月\s*(\d+)/);return m?{month:Number(m[1]),day:Number(m[2])}:null;};
  const dueMatch=item=>{
    if(dueFilter==='全部')return true;
    const due=dueOf(item.due);if(!due)return false;
@@ -229,7 +253,7 @@ function DemandList({selected,onSelect,search,onSearch}) {
    return true;
  };
  const keyword=search.trim().toLowerCase();
- const all=demandExamples.map((item,index)=>({...item,index,owner:ownerOf(item)})).filter(item=>(statusFilter==='全部'||item.state===statusFilter)&&(customerFilter==='全部'||item.customer===customerFilter)&&dueMatch(item)&&(!ownerOnly||item.owner===ownerName)&&[item.id,item.customer,item.product].some(value=>value.toLowerCase().includes(keyword)));
+ const all=rows.map((item,index)=>({...item,index,owner:ownerOf(item)})).filter(item=>(statusFilter==='全部'||item.state===statusFilter)&&(customerFilter==='全部'||item.customer===customerFilter)&&dueMatch(item)&&(!ownerOnly||item.owner===ownerName)&&[item.id,item.customer,item.product].some(value=>String(value).toLowerCase().includes(keyword)));
  const filtersOn=statusFilter!=='全部'||customerFilter!=='全部'||dueFilter!=='全部'||ownerOnly||!!keyword;
  const resetFilters=()=>{setStatusFilter('全部');setCustomerFilter('全部');setDueFilter('全部');setOwnerOnly(false);onSearch('');setPage(1);};
  const [sort,setSort]=useDurableState('customer.demand.sort.v1',{key:'due',dir:'asc'});
@@ -244,8 +268,8 @@ function DemandList({selected,onSelect,search,onSearch}) {
  const pageNo=Math.min(page,pages);
  const visible=sorted.slice((pageNo-1)*PAGE,pageNo*PAGE);
  const current=visible.find(item=>item.index===selected)||visible[0];
- const totalAmount=all.reduce((sum,item)=>sum+Number(item.amount||0),0).toFixed(1);
- return <section className="surface cdemand-examples"><header><div><h2>客户需求列表</h2><p>本次案例；下方办理任务使用独立资料。</p></div><label>查找需求<input value={search} onChange={event=>{onSearch(event.target.value);setPage(1);}} placeholder="客户、产品或需求编号"/></label></header><div className="cdemand-filter-bar"><div className="cdemand-task-filters" role="group" aria-label="按需求状态筛选">{["全部","待核对","待完善","已整理"].map(status=><button type="button" key={status} aria-pressed={statusFilter===status} onClick={()=>{setStatusFilter(status);setPage(1);}}>{status}</button>)}</div><button type="button" className="cdemand-owner-toggle" aria-pressed={ownerOnly} aria-label="按客户负责人筛选需求" onClick={()=>{const next=!ownerOnly;setOwnerOnly(next);if(next)setCustomerFilter('全部');setPage(1);}}>客户筛选<em>{ownerName} · {ownerCount} 条</em></button><label className="cdemand-filter-field">客户<select value={customerFilter} onChange={event=>{setCustomerFilter(event.target.value);setPage(1);}}><option value="全部">全部客户</option>{customers.map(name=><option value={name} key={name}>{name}</option>)}</select></label><label className="cdemand-filter-field">交期<select value={dueFilter} onChange={event=>{setDueFilter(event.target.value);setPage(1);}}>{["全部","11 月内","12 月上半","12 月下半"].map(option=><option value={option} key={option}>{option==='全部'?'不限':option}</option>)}</select></label>{filtersOn&&<button type="button" className="cdemand-filter-reset" onClick={resetFilters}>清除筛选</button>}</div><p role="status">共 {all.length} 条需求 · 合计预估 ¥ {totalAmount} 万 · 本页 {visible.length} 条{ownerOnly?` · 客户筛选：${ownerName} 在跟的客户`:''}</p><div className="cdemand-example-layout"><div className="cdemand-example-list">{visible.length?<><div className="cdemand-table-scroll ui-dense-list"><table className="cdemand-demand-table"><thead><tr><th>需求单 / 客户</th><th>产品</th><th className="cdemand-col-amount"><button type="button" className={`cdemand-sort${sort.key==='amount'?' is-on':''}`} aria-sort={sort.key==='amount'?(sort.dir==='asc'?'ascending':'descending'):'none'} onClick={()=>toggleSort('amount')}>数量 / 金额<span aria-hidden="true">{sortMark('amount')}</span></button></th><th><button type="button" className={`cdemand-sort${sort.key==='due'?' is-on':''}`} aria-sort={sort.key==='due'?(sort.dir==='asc'?'ascending':'descending'):'none'} onClick={()=>toggleSort('due')}>交期 <span aria-hidden="true">{sortMark('due')}</span></button></th></tr></thead><tbody>{visible.map(item=><tr key={item.id}><td><button type="button" aria-pressed={current?.id===item.id} onClick={()=>onSelect(item.index)}><strong>{item.id}</strong><span>{item.customer}</span><em className={`cdemand-row-state is-${item.state==='待核对'?'check':item.state==='待完善'?'draft':'ready'}`}>{item.state}</em></button></td><td>{item.product}</td><td className="cdemand-col-amount">{item.quantity}<small>¥ {item.amount} 万</small></td><td>{item.due}</td></tr>)}</tbody></table></div><Pager page={pageNo} pages={pages} total={all.length} size={PAGE} label="需求列表分页" onChange={n=>{setPage(n);const first=all[(n-1)*PAGE];first&&onSelect(first.index);}}/></>:<div><p>没有找到符合条件的客户需求。</p><button type="button" onClick={resetFilters}>清除筛选</button></div>}</div>{current&&<section className="cdemand-example-detail" aria-live="polite"><h3>需求详情 · {current.id}</h3><p>{current.note}</p><dl>{[['客户',current.customer],['产品',current.product],['需求数量',current.quantity],['要求交期',current.due],['当前状态',current.state],['销售负责人',current.owner]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p><a href="#quotation">查看报价工作区 →</a></p><small>对照资料独立；进入报价后请重新选择客户和需求，不自动带入。</small></section>}</div></section>;
+ const totalAmount=all.some(item=>item.amount!=null)?all.reduce((sum,item)=>sum+Number(item.amount||0),0).toFixed(1):null;
+ return <section className="surface cdemand-examples"><header><div><h2>客户需求列表</h2><p>本次案例；下方办理任务使用独立资料。</p></div><label>查找需求<input value={search} onChange={event=>{onSearch(event.target.value);setPage(1);}} placeholder="客户、产品或需求编号"/></label></header><div className="cdemand-filter-bar"><div className="cdemand-task-filters" role="group" aria-label="按需求状态筛选">{["全部","待核对","待完善","已整理"].map(status=><button type="button" key={status} aria-pressed={statusFilter===status} onClick={()=>{setStatusFilter(status);setPage(1);}}>{status}</button>)}</div><button type="button" className="cdemand-owner-toggle" aria-pressed={ownerOnly} aria-label="按客户负责人筛选需求" onClick={()=>{const next=!ownerOnly;setOwnerOnly(next);if(next)setCustomerFilter('全部');setPage(1);}}>客户筛选<em>{ownerName} · {ownerCount} 条</em></button><label className="cdemand-filter-field">客户<select value={customerFilter} onChange={event=>{setCustomerFilter(event.target.value);setPage(1);}}><option value="全部">全部客户</option>{customers.map(name=><option value={name} key={name}>{name}</option>)}</select></label><label className="cdemand-filter-field">交期<select value={dueFilter} onChange={event=>{setDueFilter(event.target.value);setPage(1);}}>{["全部","11 月内","12 月上半","12 月下半"].map(option=><option value={option} key={option}>{option==='全部'?'不限':option}</option>)}</select></label>{filtersOn&&<button type="button" className="cdemand-filter-reset" onClick={resetFilters}>清除筛选</button>}</div><p role="status">{loading?'加载中…':error?('加载失败：'+error):('共 '+all.length+' 条需求')} · 合计预估 ¥ {totalAmount ?? '—'} 万 · 本页 {visible.length} 条{ownerOnly?` · 客户筛选：${ownerName} 在跟的客户`:''}</p><div className="cdemand-example-layout"><div className="cdemand-example-list">{visible.length?<><div className="cdemand-table-scroll ui-dense-list"><table className="cdemand-demand-table"><thead><tr><th>需求单 / 客户</th><th>产品</th><th className="cdemand-col-amount"><button type="button" className={`cdemand-sort${sort.key==='amount'?' is-on':''}`} aria-sort={sort.key==='amount'?(sort.dir==='asc'?'ascending':'descending'):'none'} onClick={()=>toggleSort('amount')}>数量 / 金额<span aria-hidden="true">{sortMark('amount')}</span></button></th><th><button type="button" className={`cdemand-sort${sort.key==='due'?' is-on':''}`} aria-sort={sort.key==='due'?(sort.dir==='asc'?'ascending':'descending'):'none'} onClick={()=>toggleSort('due')}>交期 <span aria-hidden="true">{sortMark('due')}</span></button></th></tr></thead><tbody>{visible.map(item=><tr key={item.id}><td><button type="button" aria-pressed={current?.id===item.id} onClick={()=>onSelect(item.index)}><strong>{item.id}</strong><span>{item.customer}</span><em className={`cdemand-row-state is-${item.state==='待核对'?'check':item.state==='待完善'?'draft':'ready'}`}>{item.state}</em></button></td><td>{item.product}</td><td className="cdemand-col-amount">{item.quantity}<small>¥ {item.amount} 万</small></td><td>{item.due}</td></tr>)}</tbody></table></div><Pager page={pageNo} pages={pages} total={all.length} size={PAGE} label="需求列表分页" onChange={n=>{setPage(n);const first=all[(n-1)*PAGE];first&&onSelect(first.index);}}/></>:<div><p>没有找到符合条件的客户需求。</p><button type="button" onClick={resetFilters}>清除筛选</button></div>}</div>{current&&<section className="cdemand-example-detail" aria-live="polite"><h3>需求详情 · {current.id}</h3><p>{current.note}</p><dl>{[['客户',current.customer],['产品',current.product],['需求数量',current.quantity],['要求交期',current.due],['当前状态',current.state],['销售负责人',current.owner]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p><a href="#quotation">查看报价工作区 →</a></p><small>对照资料独立；进入报价后请重新选择客户和需求，不自动带入。</small></section>}</div></section>;
 }
 export default function CustomerDemandWorkspace() {
   const [state, dispatch] = useWorkspaceReducer("customer.demand.workspace.v1", demandReducer, initialDemandState);
@@ -261,6 +285,26 @@ export default function CustomerDemandWorkspace() {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiResult, setAiResult] = useState(null);
   const close = useCallback(() => setPanel(null), []);
+  // work 页签：demand-conversion/list（真实待办；当前 0 条，按空态展示不写死）
+  const [conv, setConv] = useState({loading:true, total:0, error:''});
+  useEffect(()=>{
+    let alive=true;
+    fetch('/api/tnet/demand-conversion/list?pageSize=50',{headers:{Accept:'application/json'}})
+      .then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
+      .then(j=>{ if(alive) setConv({loading:false,total:j.total??0,error:''}); })
+      .catch(e=>{ if(alive) setConv({loading:false,total:0,error:e.message||'加载失败'}); });
+    return ()=>{alive=false};
+  },[]);
+  // basis 页签：page/customerConfirm/list（真实客户确认单）
+  const [confirms, setConfirms] = useState({loading:true, items:[], error:''});
+  useEffect(()=>{
+    let alive=true;
+    fetch('/api/tnet/page/customerConfirm/list?pageSize=100',{headers:{Accept:'application/json'}})
+      .then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
+      .then(j=>{ if(alive) setConfirms({loading:false,items:j.items||[],error:''}); })
+      .catch(e=>{ if(alive) setConfirms({loading:false,items:[],error:e.message||'加载失败'}); });
+    return ()=>{alive=false};
+  },[]);
   const [netOpen, setNetOpen] = useWorkspaceState("customer.demand.net.open.v1", false);
   const [authorizationOpen, setAuthorizationOpen] = useWorkspaceState("customer.demand.authorization.open.v1", false);
   const [partnerOpen, setPartnerOpen] = useWorkspaceState("customer.partner.full.open.v1", false);
@@ -352,7 +396,7 @@ export default function CustomerDemandWorkspace() {
             : c.draft
               ? `① 草稿：版本 ${c.draft.version || "尚未保存"}；② 缺项：没有完整报告或独立批准，需求不能成立；③ 边界：草稿不等于正式需求，转单另办。建议：补齐报告与独立批准后再提交。`
               : "① 范围：客户、用途、需求量与来源版本四项；② 缺口：来源版本未核齐、单位未确认的不要写成当前需求；③ 边界：未知内容保留待核，不推算。建议：先补原件与来源，再整理草稿。";
-      const text = `${body}（示例数据，供对照；采纳由责任岗决定）`;
+      const text = `${body}（数据供对照；采纳由责任岗决定）`;
       setAiResult(text);
       saveChoice(aiResultKey, {text, at: aiStamp()});
       setAiBusy(false);
@@ -423,12 +467,12 @@ export default function CustomerDemandWorkspace() {
     setStepHandoffDone(readChoice(stepHandoffKey));
   }, [stepHandoffKey]);
   if (netOpen) return <div><button className="cdraft-entry-button" onClick={() => setNetOpen(false)}>返回原客户需求与转单工作区</button><DemandNetLedgerWorkspace /></div>;
-  if (authorizationOpen) return <div><button className="cdraft-entry-button" onClick={() => setAuthorizationOpen(false)}>返回原客户需求与转单工作区</button><button className="cdraft-entry-button" onClick={() => { setAuthorizationOpen(false); setNetOpen(true); }}>查看独立完整剩余数量示例数据</button><DemandAuthorizationWorkspace onOpenDraft={() => { setAuthorizationOpen(false); setFullOpen(true); }} /></div>;
+  if (authorizationOpen) return <div><button className="cdraft-entry-button" onClick={() => setAuthorizationOpen(false)}>返回原客户需求与转单工作区</button><button className="cdraft-entry-button" onClick={() => { setAuthorizationOpen(false); setNetOpen(true); }}>查看独立完整剩余数量数据</button><DemandAuthorizationWorkspace onOpenDraft={() => { setAuthorizationOpen(false); setFullOpen(true); }} /></div>;
   if (partnerOpen) return <div><button className="cdraft-entry-button" onClick={() => setPartnerOpen(false)}>返回原客户需求与转单工作区</button><PartnerDraftWorkspace /></div>;
   if (importOpen) return <div><button className="cdraft-entry-button" onClick={() => setImportOpen(false)}>返回原客户需求与转单工作区</button><DemandImportWorkspace /></div>;
   if (fullOpen) return <div><button className="cdraft-entry-button" onClick={() => setFullOpen(false)}>返回原客户需求与转单工作区</button><DemandDraftWorkspace /></div>;
   return <div className="cdemand-workspace"><div className="cdemand-main" inert={!!panel}>
-  <header className="cdemand-heading"><div><small>销售 / SAL-01 · 客户与需求池</small><h1>客户需求</h1><p className="ui-hint">需求、客户主档、转单和订单承诺，分别完成各自责任。</p></div><DesignTool title="客户需求交付边界"><span className="cdemand-demo">业务工作区 · 本地示例数据</span><p>任务来源与批准分别按原任务保留。主工作面的 AI 核对建议由 AI 实时生成，采纳由责任岗决定。</p></DesignTool></header>
+  <header className="cdemand-heading"><div><small>销售 / SAL-01 · 客户与需求池</small><h1>客户需求</h1><p className="ui-hint">需求、客户主档、转单和订单承诺，分别完成各自责任。</p></div><DesignTool title="客户需求交付边界"><span className="cdemand-demo">业务工作区 · 本地数据</span><p>任务来源与批准分别按原任务保留。主工作面的 AI 核对建议由 AI 实时生成，采纳由责任岗决定。</p></DesignTool></header>
   <InPageTabs label="客户需求分段" items={[['work','本岗具体任务'],['list','客户需求列表'],['basis','核对资料与办理全程']]} active={sectab} onChange={setSectab} note="默认停在干活的「本岗具体任务」；核对资料与办理全程、需求列表各自独立，切换不丢当前选中的需求。"/>
   <section hidden={sectab!=='basis'} className="ui-panel" aria-label="五项核对资料"><header className="ui-panel-head"><h2>五项核对资料</h2><span>共 5 项 · 各自保留原件与核对结果，互不替代</span></header><div className="ui-table-wrap"><table className="ui-table"><thead><tr><th>类型</th><th>要做的事</th><th>状态</th><th>操作</th></tr></thead><tbody>
   <tr><td data-label="类型">数量核对</td><td data-label="要做的事"><strong>核对历史数量</strong><br/>核对过往的订单变更和剩余数量；来源不齐时留空，不按 0 计。</td><td data-label="状态"><span className="ui-badge">可进入</span></td><td data-label="操作"><button type="button" className="ui-link" onClick={() => setNetOpen(true)}>去核对 →</button><button type="button" className="ui-link cdemand-ai-inline" onClick={() => aiForTask('核历史上本客户相关订单变更与剩余数量：列出每笔承诺、已发货、已关闭、剩余；缺源的行留空并标注，不要按 0 计。')}>AI 先核 →</button></td></tr>
@@ -438,12 +482,16 @@ export default function CustomerDemandWorkspace() {
   <tr><td data-label="类型">需求草稿</td><td data-label="要做的事"><strong>起草需求单</strong><br/>新建一份需求草稿，填用途、来源和数量；本页原有任务和记录保留。</td><td data-label="状态"><span className="ui-badge">可进入</span></td><td data-label="操作"><button type="button" className="ui-link" onClick={() => setFullOpen(true)}>去起草 →</button><button type="button" className="ui-link cdemand-ai-inline" onClick={() => aiForTask('按客户用途、来源和数量起草需求草稿要点，标出待确认项；草稿不等于正式需求。')}>AI 先核 →</button></td></tr>
   </tbody></table></div><p className="cdemand-note cdemand-ai-hint">每项的「AI 先核」会先把零碎核对跑一遍：对数、查缺件、比对字段、查重复与单位冲突；结论由你采纳，转单、维护主档与批准仍由责任岗办理。</p></section>
   <p className="cdemand-note">当前办理岗位：{roles.find((r) => r.id === c.role)?.label}。主档用途不代替信用、客户授权或供应资格。</p><DesignTool title="客户需求岗位验证"><div className="cdemand-toolbar"><label className="cdemand-field">当前责任<select value={c.role} onChange={(e) => dispatch({ type: "role", id: e.target.value })}>{roles.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select></label><p><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.5v3.6M8 5.2v.1"/></svg>切换当前责任不授真实权限；主档角色不等信用、客户授权或供应资格。</p></div></DesignTool>
+  <section hidden={sectab!=='basis'} className="ui-panel" aria-label="客户确认单"><div className="ui-panel-head"><h2>客户确认单</h2><span>{confirms.loading?'读取中…':confirms.error?('读取失败：'+confirms.error):('共 '+confirms.items.length+' 条')}</span></div><div className="ui-table-wrap"><table className="ui-table"><thead><tr><th>单据号</th><th>项目</th><th>类型</th><th>版本</th><th>审核状态</th></tr></thead><tbody>
+  {confirms.items.map(x=><tr key={x.id}><td data-label="单据号">{x.docNo||x.id}</td><td data-label="项目">{x.projectName||'—'}</td><td data-label="类型">{x.docType||'—'}</td><td data-label="版本">{x.version||'—'}</td><td data-label="审核状态">{x.reviewState||x.status||'—'}</td></tr>)}
+  {!confirms.loading&&!confirms.error&&!confirms.items.length&&<tr><td colSpan={5}>暂无客户确认单</td></tr>}
+  </tbody></table></div></section>
   <div hidden={sectab!=='basis'} className="ui-panel"><div className="ui-panel-head"><h2>办理全程与岗位职责</h2></div><section className="surface cdemand-route"><Hint text="五步走完才算办成：① 确认客户和需求 → ② 整理资料存草稿 → ③ 找人批准 → ④ 分批转成订单 → ⑤ 交给订单岗。客户资料（伙伴主档）是前面的准备。"><button className="cdemand-route-heading" onClick={() => setPanel("journey")}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><path d="M5 3h9M5 8h9M5 13h9M2.2 3l.6.6 1-1M2.2 8l.6.6 1-1M2.2 13l.6.6 1-1"/></svg><span><strong>办理前，先看完整路线</strong><small>每步做什么、谁接手、什么才算完成</small></span></button></Hint><div className="cdemand-route-steps">{route.map((r, i) => <Hint key={r.title} text={r.before + " " + r.after}><button onClick={() => {
     setStep(i);
     setPanel("step");
   }}><span>{i + 1}</span>{r.title}</button></Hint>)}</div></section></div>
   <div hidden={sectab!=='list'}><DemandList selected={demandView} onSelect={setDemandView} search={demandSearch} onSearch={setDemandSearch}/></div>
-  <div hidden={sectab!=='work'} className="cdemand-layout"><aside className="surface cdemand-queue"><h2>本岗具体任务</h2><label className="cdemand-field">查找任务<input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="客户、用途或异常" /></label><div className="cdemand-task-filters" role="group" aria-label="按任务类型筛选">{[["all","全部"],["demand","需求办理"],["import","导入核对"],["partner","伙伴主档"]].map(([id,label])=><button type="button" key={id} aria-pressed={taskGroup===id} onClick={()=>setTaskGroup(id)}>{label}</button>)}</div><p role="status">显示 {visibleTasks.length} 项任务{visibleTasks.length===0?"，请更换筛选条件。":""}</p>{visibleTasks.map((item) => <Hint key={item.id} text={item.note}><button className={"cdemand-task" + (c.id === item.id ? " selected" : "")} onClick={() => {
+  <div hidden={sectab!=='work'} className="cdemand-layout"><aside className="surface cdemand-queue"><h2>本岗具体任务</h2><p role="status" className="cdemand-note">{conv.loading?'读取系统待办…':conv.error?('待办读取失败：'+conv.error):('系统内真实待办：'+conv.total+' 条 · 下方为业务动作清单')}</p><label className="cdemand-field">查找任务<input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="客户、用途或异常" /></label><div className="cdemand-task-filters" role="group" aria-label="按任务类型筛选">{[["all","全部"],["demand","需求办理"],["import","导入核对"],["partner","伙伴主档"]].map(([id,label])=><button type="button" key={id} aria-pressed={taskGroup===id} onClick={()=>setTaskGroup(id)}>{label}</button>)}</div><p role="status">显示 {visibleTasks.length} 项任务{visibleTasks.length===0?"，请更换筛选条件。":""}</p>{visibleTasks.map((item) => <Hint key={item.id} text={item.note}><button className={"cdemand-task" + (c.id === item.id ? " selected" : "")} onClick={() => {
     dispatch({ type: "select", id: item.id });
     setTab("task");
   }}><small>{item.group === "partner" ? "伙伴主档" : item.group === "import" ? "导入核对" : "需求办理"}</small><strong>{item.title}</strong><span>{queueStatus(state.cases[item.id])}</span></button></Hint>)}</aside>
