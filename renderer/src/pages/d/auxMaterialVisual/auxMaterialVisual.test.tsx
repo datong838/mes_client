@@ -34,9 +34,14 @@ describe('AuxMaterial 数据层契约', () => {
     expect(src).toContain("tab === '领用' ? <table");
   });
 
-  it('分页 10 行，且页码与 rows 同源', () => {
+  // 2026-12-12：12-08 起分页改成**服务端分页**（page/pageSize 下推，本页即当前页，不再 slice）。
+  // 原断言 `rows.slice(...)` 校验的是已删除的客户端分页代码 —— 是过时测试，不是产品缺陷；
+  // 改为校验当前契约：每页 10 行 + 请求带 page/pageSize + 不再本地切片。
+  it('分页 10 行（服务端下推），页码与 total 同源', () => {
     expect(src).toContain('const PAGE = 10');
-    expect(src).toContain('rows.slice((pageNo - 1) * PAGE, pageNo * PAGE)');
+    expect(src).toContain('pageSize=${PAGE}');
+    expect(src).toContain('Math.ceil(totalRows / PAGE)');
+    expect(src).not.toContain('rows.slice((pageNo - 1)');
   });
 
   it('金额口径注释保留：出库 csj 是金额，不是单价', () => {
