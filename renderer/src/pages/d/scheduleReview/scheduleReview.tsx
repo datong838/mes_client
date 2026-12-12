@@ -23,7 +23,31 @@ export interface ScheduleCandidate {
   status: ScheduleCandidateStatus;
   createdAt: string;
   updatedAt: string;
-  detail?: string;
+  detail?: string | ScheduleCandidateDetail;
+}
+
+/** F29/P8：候选方案的工序详情（含每工序熟练人选——近 90 天 daily 口径）。 */
+export interface ScheduleCandidateDetail {
+  processCode: string;
+  processName: string | null;
+  activeDays: number;
+  finishWeightKg: number;
+  avgPerDayKg: number;
+  peakPerDayKg: number;
+  lowPerDayKg: number;
+  demandKg: number;
+  demandOrders: number;
+  estimatedDays: number | null;
+  skilledWorkers?: SkilledWorker[];
+  processSkillStats?: { workers: number; days: number; totalMinutes: number } | null;
+}
+
+export interface SkilledWorker {
+  workerCode: string;
+  workerName: string;
+  days: number;
+  totalMinutes: number;
+  avgMinutesPerDay: number;
 }
 
 export interface ScheduleReviewListResponse {
@@ -359,6 +383,7 @@ export function ScheduleReviewPage(props: ScheduleReviewPageProps): React.ReactE
           <tr>
             <th>方案名</th>
             <th>评分</th>
+            <th>本工序熟练人选（近90天）</th>
             <th>状态</th>
             <th>更新时间</th>
             <th>操作</th>
@@ -367,7 +392,7 @@ export function ScheduleReviewPage(props: ScheduleReviewPageProps): React.ReactE
         <tbody>
           {rows.length === 0 && !loading ? (
             <tr>
-              <td colSpan={5} data-testid="empty">
+              <td colSpan={6} data-testid="empty">
                 暂无候选方案
               </td>
             </tr>
@@ -376,6 +401,18 @@ export function ScheduleReviewPage(props: ScheduleReviewPageProps): React.ReactE
             <tr key={row.id} data-testid={`row-${row.id}`}>
               <td>{row.planName}</td>
               <td>{row.score.toFixed(2)}</td>
+              <td data-testid={`skilled-${row.id}`}>
+                {(() => {
+                  const det = typeof row.detail === 'object' ? row.detail : undefined;
+                  const sk = det?.skilledWorkers;
+                  if (!sk || sk.length === 0) return <span title="近90天无该工序报工记录">无匹配人选</span>;
+                  const st = det.processSkillStats;
+                  return <span title={`参与 ${st?.workers ?? 0} 人 · 累计 ${Math.round((st?.totalMinutes ?? 0) / 60)} 小时`}>
+                    {sk.slice(0, 3).map((w) => `${w.workerName || w.workerCode}（${w.days}天/${Math.round(w.totalMinutes / 60)}时）`).join('、')}
+                    {sk.length > 3 ? ` 等${st?.workers ?? sk.length}人` : ''}
+                  </span>;
+                })()}
+              </td>
               <td>{statusLabel(row.status)}</td>
               <td>{row.updatedAt}</td>
               <td>
