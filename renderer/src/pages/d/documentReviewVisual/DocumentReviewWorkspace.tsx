@@ -57,11 +57,7 @@ function accessReason(reason){return ({
 '源缺失/不可读，不补not_applicable或0':'当前依据资料不完整或无权读取，暂不能办理。'
 })[reason]||reason;}
 function displayMessage(s){const r=s.results.find(r=>r.result.permittedExplanation===s.message);if(r)return resultCopy[r.command]||s.message;if(s.message.startsWith('已读当前原版本'))return '已核对本次文件与当前资料，请确认办理内容后选择操作。';if(s.message.startsWith('准确动作原回执未知'))return '本次办理结果尚未确认，请查询原办理记录，避免重复提交。';if(s.message==='原key仍未知，没有重发许可')return '原办理结果仍未确认，请稍后继续查询，不要重复提交。';return s.message;}
-const DOC_TODO=[
-{id:'upload',no:'WJ-2026-071',name:'文件上传与安全检查',note:'上传暂存 · 分段签收 · 检疫结论',amount:'5 份上传记录',amountNote:'2,048 / 1,024 字节量级',owner:'文控上传岗',status:'待核检疫与修订',tone:'warn'},
-{id:'publication',no:'WJ-2026-072',name:'修订发布与独立审阅',note:'固定正文、受众、时窗与依赖',amount:'3 个发布申请',amountNote:'含 1 个已发布修订',owner:'文控发布岗',status:'待独立审阅',tone:'warn'},
-{id:'access',no:'WJ-2026-073',name:'文档阅读权限治理',note:'对象、字段、用途、角色与有效窗',amount:'2 份权限申请',amountNote:'到期 2026-11-26 18:00',owner:'文档权限责任岗',status:'待核权限范围',tone:'warn'},
-{id:'reading',no:'WJ-2026-074',name:'受控读取与读取票据',note:'按本人用途、通道与时窗核权',amount:'1 次读取申请',amountNote:'票据不代表已送达',owner:'本人阅读岗',status:'待核读取权限',tone:'info'}];
+const DOC_TODO=[];
 const DOC_EXCEPTIONS=[
 {title:'文件清洁 ≠ 已发布',text:'字节齐全且检疫通过只表示可以保存为正式修订；发布仍需独立审阅、批准与完整依赖，页面不提供"审核通过"式自签按钮。',tone:'warn'},
 {title:'上传完成 ≠ 已送达',text:'上传任务建立与文件接收完成只到接收记录；读取票据不等于文件实际送达，也不代表长期访问权。',tone:'info'},

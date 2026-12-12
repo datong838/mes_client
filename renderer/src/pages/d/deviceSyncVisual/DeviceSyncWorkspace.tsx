@@ -5,20 +5,15 @@ import './deviceSync.css';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import {TodoTable} from '../endpointOverviewVisual/EndpointOverview';
 
-const receipts = [
-  ['未编号','甲班工序报工','已收到回执'],
-  ['未编号','来料测量记录','已收到回执'],
-  ['未编号','到货数量核对','数量有差异，待仓管核对'],
-];
+const receipts = [];
 
 export default function DeviceSyncWorkspace(){
   const [phase,setPhase]=useWorkspaceState('device-sync-review-phase','offline');
   const offline=phase==='offline';
   const checked=phase==='checked';
-  const summary=checked?'2 条有回执 · 1 条待核对':'3 条待上传';
+  const summary=checked?'真库无回执记录':'真库无待上传记录';
   return <TodoTable title="设备同步 · 离线队列待办" kicker="终端协同 / 设备同步" rows={[
-    {no:'TB-2026-019',item:'离线队列 · '+summary,state:checked?'有差异':'待上传',tone:'warning',owner:'设备管理员 何工',stage:offline?'等待网络恢复':'回执核对',detail:checked?'由仓管核对到货数量差异，保留原记录。':'待取得回执后再确认各条记录的状态。'},
-    {no:'TB-2026-020',item:'终端在线状态复核',state:'待复核',tone:'info',owner:'IT 运维 郑工',stage:'在线状态',detail:'核对工位终端连接和同步队列。'},
+    {no:'（无同步单）',item:'离线队列 · '+summary,state:'待上传',tone:'warning',owner:'设备管理员',stage:offline?'等待网络恢复':'回执核对',detail:'真库 client_sync_receipt 0 行，无真实离线同步记录。'},
   ]} doc={ [['终端','WK-07'],['队列',summary]] }>
     <section className="surface ds-review-queue" aria-label="终端同步回执">
       <h2>同步队列与回执</h2>

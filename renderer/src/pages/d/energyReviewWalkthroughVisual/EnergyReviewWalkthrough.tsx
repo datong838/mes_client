@@ -3,25 +3,40 @@ import React, { useState } from "react";
 import { WorkSurface, Split, Queue, Panel, Notices, Facts, Actions } from "../maintenanceJourneyVisual/equipmentSurface";
 import "./energyReviewWalkthrough.css";
 
-const stages = [
-  { id: "replace", no: "换表记录（未编号）", name: "换表记录 · 读数待补", note: "新旧表计分别保留原值", amount: "2 段", amountNote: "读数未取得", owner: "能源管理员 何静", status: "已确认", tone: "done", href: "#meter-replacement-demo", action: "查看换表分段" },
-  { id: "reading", no: "现场抄表（未编号）", name: "现场抄表 · 读数待补", note: "后续读数缺读", amount: "缺读", amountNote: "不按 0 计量", owner: "抄表岗（未分配）", status: "缺读待补", tone: "danger", href: "#meter-reading-demo", action: "查看现场抄表" },
-  { id: "sharing", no: "FT-2026-011", name: "用量分摊 · 比例与金额分开", note: "挤压 62.5% / 时效 29.2% / 公共 8.3%", amount: "12,000 kWh", amountNote: "金额待成本岗确认", owner: "能源主管 罗成", status: "待批准", tone: "warn", href: "#energy-sharing-demo", action: "查看分摊试算" },
-  { id: "cost", no: "CB-2026-011", name: "成本与经营 · 11 月未结账", note: "能源明细待接入成本单", amount: "2 份分摊", amountNote: "电、天然气", owner: "成本会计 邓琳", status: "待核对", tone: "info", href: "#cost-history-demo", action: "查看成本来源" },
-];
+const stages = [];
 
 const focus = {
-  replace: ["旧表 16,220 → 18,420 kWh 原样保留", "新表起值 120 kWh 与检定证书 JZ-2026-1187 对应", "换表日用量只计一次"],
+  replace: ["旧表读数原样保留", "新表起值与检定证书对应", "换表日用量只计一次"],
   reading: ["缺读段标注缺读，不填 0", "读数小于起值时先查表计", "抄表时间跨期需说明"],
-  sharing: ["比例来自分表读数 7,500 / 3,500 kWh", "公共与损耗 1,000 kWh 单列", "金额按 0.68 元/kWh 仅为试算"],
+  sharing: ["比例来自分表读数", "公共与损耗单列", "金额由成本岗按真实单价确认"],
   cost: ["成本单只接已确认用量", "结算单价与参考单价分开", "经营指标回填不覆盖计量原文"],
 };
 
 export default function EnergyReviewWalkthrough({ onOpen, onBack }) {
   const [active, setActive] = useState("reading");
-  const current = stages.find((item) => item.id === active) || stages[0];
+  const current = stages.find((item) => item.id === active) || stages[0] || null;
 
-  return (
+    if (!current) {
+    return (
+      <WorkSurface
+        eyebrow="业务路线 / 能源与成本"
+        title="从抄表到成本交接"
+        lead="沿一张真实单据链看待核点：换表分段、缺读处理、分摊口径与成本接入各自确认，核对时可逐项指出尚未确定的部分。"
+        meta={["核对范围：一厂电、天然气", "参与岗位：能源、现场、成本", "期间以真实计量周期为准"]}
+        back={{ href: "#energy-journey", label: "返回能源跟进" }}
+        summary={[
+          { label: "待核环节", value: "0 项", note: "真库 energy_reading / energy_allocation 0 行，本页不预置演练环节", tone: "warn" },
+        ]}
+      >
+        <Notices
+          items={[
+            { id: "empty", tone: "info", title: "真库无能源计量与分摊记录", body: "energy_meter 仅 1 行 LEGACY 锚点；读数、用量、分摊与成本交接在真库均为 0 行。有真实来源后按原环节办理。" },
+          ]}
+        />
+      </WorkSurface>
+    );
+  }
+return (
     <WorkSurface
       eyebrow="业务路线 / 能源与成本"
       title="从抄表到成本交接"
@@ -30,10 +45,7 @@ export default function EnergyReviewWalkthrough({ onOpen, onBack }) {
       back={{ href: "#energy-journey", label: "返回能源跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
-        { label: "换表", value: "2 段", note: "旧表读数 + 新表缺读", tone: "done" },
-        { label: "缺读", value: "1 次", note: "11-25 未抄", tone: "danger" },
-        { label: "分摊", value: "3 项", note: "待能源主管批准", tone: "warn" },
-        { label: "成本", value: "未结账", note: "2026-11 期间" },
+        { label: "待核环节", value: "0 项", note: "真库 energy_reading / energy_allocation 0 行", tone: "warn" },
       ]}
     >
       <Split

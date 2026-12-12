@@ -3,20 +3,15 @@ import React, {useState} from 'react';
 import '../documentJourneyVisual/documentSurface.css';
 import './delegationReview.css';
 
-const delegations=[
- {id:'WT-2026-018',from:'林主管',to:'周经理',scope:'采购申请审阅',start:'2026 年 11 月 20 日 09:00',end:'2026 年 11 月 27 日 18:00',status:'生效中',note:'仅查看对照中指定的采购申请审阅事项。'},
- {id:'WT-2026-021',from:'陈主管',to:'吴经理',scope:'费用单审阅',start:'2026 年 12 月 1 日 09:00',end:'2026 年 12 月 5 日 18:00',status:'尚未生效',note:'对照委托尚未进入指定生效时间。'},
- {id:'WT-2026-009',from:'刘主管',to:'吴经理',scope:'全部单据审阅',start:'2026 年 11 月 01 日 09:00',end:'2026 年 11 月 30 日 18:00',status:'已到期',note:'对照委托已过结束时间，权限不再有效。'},
-];
-const delegationTodos=[
- {id:'wt018',no:'WT-2026-018',name:'采购申请审阅 · 林主管 → 周经理',note:'仅指定事项与时间范围',amount:'代办 1 项',amountNote:'11-20 至 11-27',owner:'周经理',status:'生效中',tone:'info'},
- {id:'wt021',no:'WT-2026-021',name:'费用单审阅 · 陈主管 → 吴经理',note:'尚未进入生效时间',amount:'待生效 1 项',amountNote:'12-01 起',owner:'吴经理',status:'尚未生效',tone:'warn'},
- {id:'wt009',no:'WT-2026-009',name:'全部单据审阅 · 刘主管 → 吴经理',note:'范围过宽，且已过结束时间',amount:'已到期 1 项',amountNote:'需复核范围',owner:'数据管理员 吴敏',status:'范围过宽',tone:'danger'},
-];
+const delegations=[];
+const delegationTodos=[];
 
 export default function DelegationReview({onBack}){
- const [selected,setSelected]=useState(delegations[0].id);const [active,setActive]=useState('wt018');const current=delegations.find(item=>item.id===selected);const row=delegationTodos.find(item=>item.id===active)||delegationTodos[0];
- return <main className="delegation-review-demo"><header className="dg-head"><div><p>系统管理 / 审批委托</p><h1>审批委托查看</h1><span>查看委托双方、事项范围和生效时间。</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#admin-task-route')}>返回系统管理路线</button></header>
+ const [selected,setSelected]=useState(delegations[0]?.id);const [active,setActive]=useState('wt018');const current=delegations.find(item=>item.id===selected)||null;const row=delegationTodos.find(item=>item.id===active)||delegationTodos[0]||null;
+   if (!current) {
+    return <main className="delegation-review-demo"><header className="dg-head"><div><p>系统管理 / 审批委托</p><h1>审批委托查看</h1><span>真库无委托记录（authorization_delegation 0 行）</span></div></header><section className="dg-summary dg-summary-wide"><div><span>委托记录</span><strong>无</strong><small>本页保留查看骨架，不预置演示委托</small></div></section></main>;
+  }
+return <main className="delegation-review-demo"><header className="dg-head"><div><p>系统管理 / 审批委托</p><h1>审批委托查看</h1><span>查看委托双方、事项范围和生效时间。</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#admin-task-route')}>返回系统管理路线</button></header>
  <section className="dg-summary dg-summary-wide"><div><span>委托记录</span><strong>{row.no}</strong><small>{row.name}</small></div><div><span>当前状态</span><strong>{row.status}</strong><small>{row.amount} · {row.amountNote}</small></div><div><span>责任岗</span><strong>{row.owner}</strong><small>当前办理岗位</small></div><div><span>待处理</span><strong>1 项</strong><small>WT-2026-018 生效中</small></div></section>
  <div className="dg-todo"><div className="dg-todo-head"><h2>我的委托待办</h2><span>{delegationTodos.length} 项</span></div><div className="dg-todo-list">{delegationTodos.map(item=><button type="button" key={item.id} aria-pressed={active===item.id} onClick={()=>setActive(item.id)}><span className="ds-no">{item.no}</span><span className="ds-name"><strong>{item.name}</strong><small>{item.note}</small></span><span className="ds-amount">{item.amount}<small>{item.amountNote}</small></span><span className="ds-owner">{item.owner}</span><span className={`ds-state${item.tone?` is-${item.tone}`:''}`}>{item.status}</span></button>)}</div></div>
  <p className="dg-note">本次查看不提交授权、不更改权限；委托是否生效由原范围与生效时间分别判定。</p><div className="dg-grid"><section className="dg-panel"><h2>委托记录</h2><p>选择记录查看指定事项和时间。</p><div className="dg-options" role="group" aria-label="选择审批委托">{delegations.map(item=><button type="button" key={item.id} aria-pressed={selected===item.id} onClick={()=>setSelected(item.id)}><span><strong>{item.scope}</strong><small>{item.from} → {item.to}</small></span><em>{item.status}</em></button>)}</div></section>

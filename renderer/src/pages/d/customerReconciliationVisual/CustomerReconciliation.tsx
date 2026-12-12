@@ -13,7 +13,7 @@ import SendToStats from '../../../components/visualShared/SendToStats';
 // 映射是数据不是代码：新客户来了只加一条映射，不改这一页的结构。
 const CUSTOMERS = [
   {
-    id: 'HJ', name: '宏建门窗', mapVer: 'v2', file: '宏建对账-202610.xlsx', taxed: false,
+    id: 'HJ', name: '客户（未接入对账来源）', mapVer: 'v2', file: '（对账文件未上传）', taxed: false,
     note: '客户给的是未税金额，可直接比。',
     columns: [
       {mine: '我方单号', theirs: '单据编号', required: true},
@@ -22,39 +22,7 @@ const CUSTOMERS = [
       {mine: '重量（吨）', theirs: '数量', required: false},
       {mine: '产品编码', theirs: '客户料号', required: false},
     ],
-    lines: [
-      {no: 2, their: 'HT-2026-1002', theirAmt: 46200, net: 46200, mine: 'FH-2026-0711', mineAmt: 46200, date: '10 月 6 日', diff: null, kind: '金额相符'},
-      {no: 3, their: 'HT-2026-1003', theirAmt: 88400, net: 88400, mine: 'FH-2026-0714', mineAmt: 88400, date: '10 月 8 日', diff: null, kind: '金额相符'},
-      {no: 4, their: 'HT-2026-1004', theirAmt: 31800, net: 31800, mine: 'FH-2026-0716', mineAmt: 31800, date: '10 月 9 日', diff: null, kind: '金额相符'},
-      {no: 5, their: 'HT-2026-1005', theirAmt: 126400, net: 126400, mine: 'FH-2026-0719', mineAmt: 125200, date: '10 月 12 日', diff: 1200, kind: '金额差'},
-      {no: 6, their: 'HT-2026-1006', theirAmt: 57600, net: 57600, mine: 'FH-2026-0721', mineAmt: 57600, date: '10 月 14 日', diff: null, kind: '金额相符'},
-      {no: 7, their: 'HT-2026-1007', theirAmt: 41200, net: 41200, mine: 'FH-2026-0724', mineAmt: 41200, date: '10 月 16 日', diff: null, kind: '金额相符'},
-      {no: 8, their: 'HT-2026-1008', theirAmt: 96800, net: 96800, mine: 'FH-2026-0726', mineAmt: 96800, date: '10 月 18 日', diff: null, kind: '金额相符'},
-      {no: 9, their: 'HT-2026-1009', theirAmt: 28600, net: 28600, mine: '—', mineAmt: null, date: '10 月 20 日', diff: 28600, kind: '我方缺单'},
-      {no: 10, their: 'HT-2026-1010', theirAmt: 73400, net: 73400, mine: 'FH-2026-0731', mineAmt: 73400, date: '10 月 22 日', diff: null, kind: '金额相符'},
-      {no: 11, their: 'HT-2026-1011', theirAmt: 52900, net: 52900, mine: 'FH-2026-0733', mineAmt: 52900, date: '10 月 24 日', diff: null, kind: '金额相符'},
-      {no: 12, their: 'HT-2026-1012', theirAmt: 61500, net: 61500, mine: 'FH-2026-0735', mineAmt: 61500, date: '10 月 26 日', diff: null, kind: '金额相符'},
-      {no: 13, their: 'HT-2026-1013', theirAmt: 44300, net: 44300, mine: 'FH-2026-0738', mineAmt: 44300, date: '10 月 28 日', diff: null, kind: '金额相符'},
-    ],
-  },
-  {
-    id: 'HD', name: '华鼎幕墙', mapVer: 'v1', file: '客户B对账-202610.xlsx', taxed: true,
-    note: '客户只给含税价（13%），映射里带 ÷1.13 换算，比的是换算后的未税额。',
-    columns: [
-      {mine: '我方单号', theirs: '送货单号', required: true},
-      {mine: '发货日期', theirs: '出库日期', required: true},
-      {mine: '未税金额', theirs: '价税合计（含 13%）', required: true, conv: '÷ 1.13'},
-      {mine: '重量（吨）', theirs: '吨位', required: false},
-      {mine: '产品编码', theirs: '我方料号', required: false},
-    ],
-    lines: [
-      {no: 1, their: 'SH-2026-2201', theirAmt: 22600, net: 20000, mine: 'FH-2026-0801', mineAmt: 20000, date: '10 月 7 日', diff: null, kind: '金额相符'},
-      {no: 2, their: 'SH-2026-2202', theirAmt: 45200, net: 40000, mine: 'FH-2026-0803', mineAmt: 40000, date: '10 月 9 日', diff: null, kind: '金额相符'},
-      {no: 3, their: 'SH-2026-2203', theirAmt: 67800, net: 60000, mine: 'FH-2026-0806', mineAmt: 59914, date: '10 月 13 日', diff: 86, kind: '换算尾差'},
-      {no: 4, their: 'SH-2026-2204', theirAmt: 33900, net: 30000, mine: 'FH-2026-0809', mineAmt: 30000, date: '10 月 16 日', diff: null, kind: '金额相符'},
-      {no: 5, their: 'SH-2026-2205', theirAmt: 28250, net: 25000, mine: '—', mineAmt: null, date: '10 月 21 日', diff: 25000, kind: '我方缺单'},
-      {no: 6, their: 'SH-2026-2206', theirAmt: 39550, net: 35000, mine: 'FH-2026-0812', mineAmt: 35000, date: '10 月 27 日', diff: null, kind: '金额相符'},
-    ],
+    lines: [],
   },
 ];
 
@@ -79,14 +47,14 @@ export default function CustomerReconciliation() {
   const mineTotal = LINES.reduce((s, l) => s + (l.mineAmt || 0), 0);
   const pages = Math.max(1, Math.ceil(LINES.length / PAGE_SIZE));
   const shown = LINES.slice((Math.min(page, pages) - 1) * PAGE_SIZE, Math.min(page, pages) * PAGE_SIZE);
-  const current = LINES.find(l => l.no === selected) || LINES[0];
+  const current = LINES.find(l => l.no === selected) || LINES[0] || null;
   const resolved = Object.keys(reasons).length;
   const batchNo = `RC-${C.id}-2026-10-${String(batchSeq).padStart(2, '0')}`;
 
   const switchCustomer = id => {
     if (id === custId) return;
     setCustId(id);
-    setSelected(CUSTOMERS.find(c => c.id === id).lines[0].no);
+    setSelected(CUSTOMERS.find(c => c.id === id).lines[0]?.no ?? 1);
     setPage(1);
     setReasons({});
     setConfirmed(false);
@@ -94,6 +62,22 @@ export default function CustomerReconciliation() {
     setMsg(`已切到「${CUSTOMERS.find(c => c.id === id).name}」：映射与行都按该客户的指纹重新套，上一家的差异说明不跨客户沿用。`);
   };
 
+  if (!current) {
+    return (
+      <main className="rp">
+        <header className="rp-head">
+          <div>
+            <p className="eyebrow">FN-07 · 逐行对账</p>
+            <h1>客户对账单核对</h1>
+          </div>
+        </header>
+        <section className="surface" style={{padding: 18}}>
+          <h2>暂无对账数据</h2>
+          <p role="status">真库无客户对账单实体（老库 xsjsdml 仅 2 行结算单头）；本页保留映射与核对骨架，未上传真实对账文件前不预置演示对账行。</p>
+        </section>
+      </main>
+    );
+  }
   return <div className="rp">
 
     <header className="rp-head">
@@ -212,3 +196,4 @@ export default function CustomerReconciliation() {
     </div>
   </div>;
 }
+

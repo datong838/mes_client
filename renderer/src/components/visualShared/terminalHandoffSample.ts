@@ -1,7 +1,7 @@
 // @ts-nocheck — 视觉稿移植（九十五节）
 export const terminalHandoffSample = {
   stateKey: 'terminal-handoff-review',
-  number: 'JL-2026-006',
-  inspection: 'JY-2026-036',
-  owner: '质检员 李岚',
+  number: '（交接单未取得）',
+  inspection: '（检验单未取得）',
+  owner: '质检员（按真实排班）',
 };

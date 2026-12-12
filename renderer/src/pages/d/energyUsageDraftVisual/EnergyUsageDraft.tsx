@@ -3,11 +3,7 @@ import React, { useState } from "react";
 import { WorkSurface, Split, Queue, Panel, Fields, PreviewBlock, Notices, Facts, Actions } from "../maintenanceJourneyVisual/equipmentSurface";
 import "./energyUsageDraft.css";
 
-const points = [
-  { id: "dl01", no: "DL-2026-01", name: "挤压车间用电", note: "起值 12,000 kWh", amount: "本期核对中", amountNote: "上期 11,240 kWh", owner: "能源管理员 何静", status: "待核对", tone: "warn" },
-  { id: "dl03", no: "DL-2026-03", name: "时效车间用电", note: "起值 4,200 kWh", amount: "4,860 kWh", amountNote: "较上期 +8.1%", owner: "能源管理员 何静", status: "已核对", tone: "done" },
-  { id: "dl09", no: "DL-2026-09", name: "公共与空压站", note: "起值 1,000 kWh", amount: "1,120 kWh", amountNote: "较上期 +12.0%", owner: "能源主管 罗成", status: "差异待查", tone: "danger" },
-];
+const points = [];
 
 export default function EnergyUsageDraft({ onBack }) {
   const [active, setActive] = useState("dl01");
@@ -22,21 +18,38 @@ export default function EnergyUsageDraft({ onBack }) {
   const valid = form.reading !== "" && Number.isFinite(value) && value >= base;
   const usage = valid ? value - base : 0;
   const delta = valid ? Math.round(((usage - 11240) / 11240) * 1000) / 10 : 0;
-  const current = points.find((item) => item.id === active) || points[0];
+  const current = points.find((item) => item.id === active) || points[0] || null;
 
-  return (
+    if (!current) {
+    return (
+      <WorkSurface
+        eyebrow="能源工作 / ENE-01 用量核对"
+        title="核对本期用电量"
+        lead="用起值与本期读数核对用量，再与上期、产量比对解释差异。本次填写只形成核对草稿，不保存读数、不发布分摊、不进入成本。"
+        meta={["责任岗：能源管理员", "期间以真实计量周期为准", "真库无计量点记录"]}
+        back={{ href: "#energy-journey", label: "返回能源跟进" }}
+        summary={[
+          { label: "待核对计量点", value: "0 个", note: "真库 energy_reading 0 行，本页不预置演示计量点", tone: "warn" },
+        ]}
+      >
+        <Notices
+          items={[
+            { id: "empty", tone: "info", title: "真库无计量点读数", body: "energy_meter 仅 1 行 LEGACY 锚点、energy_reading / energy_usage_interval 0 行。有真实读数来源后，本页按原起值-读数核对流程办理。" },
+          ]}
+        />
+      </WorkSurface>
+    );
+  }
+return (
     <WorkSurface
       eyebrow="能源工作 / ENE-01 用量核对"
       title="核对本期用电量"
       lead="用起值与本期读数核对用量，再与上期、产量比对解释差异。本次填写只形成核对草稿，不保存读数、不发布分摊、不进入成本。"
-      meta={["责任岗：能源管理员 何静", "期间：2026-11-01 至 2026-11-14", "一厂 3 个计量点"]}
+      meta={["责任岗：能源管理员", "期间以真实计量周期为准", "真库无计量点记录"]}
       back={{ href: "#energy-journey", label: "返回能源跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
-        { label: "待核对计量点", value: "1 个", note: "DL-2026-01 挤压车间", tone: "warn" },
-        { label: "已核对", value: "1 个", note: "时效 4,860 kWh", tone: "done" },
-        { label: "差异待查", value: "1 个", note: "空压站 +12.0%", tone: "danger" },
-        { label: "本期合计", value: "11,980 kWh", note: "三表合计" },
+        { label: "待核对计量点", value: "0 个", note: "真库 energy_reading 0 行", tone: "warn" },
       ]}
     >
       <Split

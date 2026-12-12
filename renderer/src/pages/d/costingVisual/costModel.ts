@@ -1,7 +1,7 @@
 // @ts-nocheck — 视觉稿移植（九十三节）
 // Fixed synthetic examples, not a cost algorithm or command transport.
 export const scenarios={complete:'五源与期初齐备',energy:'能源只有确认物量，尚缺估值',opening:'期初在制原档缺失',watermark:'当前来源水位未读齐',denominator:'有效产出或单位转换证据缺失',zero:'完整来源、已知有效产出为零',closed:'成本scope已关闭／有限重开不准本命令',changed:'来源经济内容已变化，需新计算',masked:'人工计价无当前读取权'};
-export const sources=[['材料','5,000.0000','规范正耗用＋用途链＋实际库存估值；别名不再计一份','材料与成本岗'],['人工','2,000.0000','实际劳动与共享更正＋受准分钟计价；工资净应付不替代','劳动归属与成本岗'],['能源','1,000.0000','确认用量→估值→工单归属；费用原子E100贡献40','能源岗'],['委外','1,000.0000','实际接受＋当前计价与归属；采购订单价不替代','委外与成本岗'],['制造费用','1,000.0000','直接剩余与模具净归属；E100模具贡献60，不再叠直接100','费用与成本岗']];
+export const sources=[['材料',null,'规范正耗用＋用途链＋实际库存估值；别名不再计一份','材料与成本岗'],['人工',null,'实际劳动与共享更正＋受准分钟计价；工资净应付不替代','劳动归属与成本岗'],['能源',null,'确认用量→估值→工单归属','能源岗'],['委外',null,'实际接受＋当前计价与归属；采购订单价不替代','委外与成本岗'],['制造费用',null,'直接剩余与模具净归属','费用与成本岗']];
 export function decimal(v,d=6){if(!new RegExp('^(?:0|[1-9][0-9]{0,'+(d===6?13:15)+'})(?:\\.[0-9]{1,'+d+'})?$').test(v))return null;const[a,b='']=v.split('.');return BigInt(a)*10n**BigInt(d)+BigInt(b.padEnd(d,'0'));}
 export function fmt(n,d=6){const s=10n**BigInt(d),a=n<0n?-n:n;return `${n<0n?'-':''}${(a/s).toLocaleString('en-US')}.${String(a%s).padStart(d,'0')}`;}
 export const initial=()=>({tab:'cost',scenario:'complete',reason:'月度工单成本核对',read:false,review:false,versions:[],previews:[],selected:'',expectedHead:{kind:'empty',scopeKeyDigest:'SCOPE-DIGEST-2026-A-202610-PO26'},headRecord:null,headKnown:true,externalGeneration:0,externalHeads:[],pubs:[],message:'',detail:'',pending:null,sequence:0,purposeEpoch:0,purpose:{from:'A',to:'B',quantity:'60',reasonCode:'COST_USE_REVIEW',reason:'核对成本用途归属',read:false,mode:'reassign',original:'',events:[],balances:{A:'100',B:'0',C:'0'}}});
