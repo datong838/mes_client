@@ -10,7 +10,7 @@
  * 所以本模块不按岗位编人名，`staffByRole` 在映射建立前一律返回 null。
  * 登录人只能从真实名册里选；未选之前 person 为空串，顶栏显示「未选择人员」。
  */
-export const ENTERPRISE = '旭德智造';
+export const ENTERPRISE = '张家港旭德铝制品有限公司'; // F28/P3 附注收口：tenant.name 真名（与 whoami/顶栏一致）
 
 export interface StaffEntry {
   name: string;

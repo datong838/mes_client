@@ -358,13 +358,13 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
     <div className={`app-shell ${expanded ? 'nav-expanded' : 'nav-collapsed'}`} data-testid="app-shell">
       {/* 结构照视觉稿 App.jsx：brand → nav-toggle → nav(nav-group-label + nav-item) → sidebar-bottom */}
       <aside className="sidebar" aria-label="主导航">
-        <a className="brand" href="#/workbench" aria-label="旭德智造MES 我的工作">
+        <a className="brand" href="#/workbench" aria-label="旭德铝制品 MES 我的工作">
           <span className="brand-symbol" aria-hidden="true">
             <VisualIcon name="Factory" active size={23} />
           </span>
           {expanded ? (
             <span>
-              <strong>旭德智造MES</strong>
+              <strong>旭德铝制品 MES</strong>
               <small>制造协同工作空间</small>
             </span>
           ) : null}
