@@ -1,65 +1,17 @@
 // @ts-nocheck — 视觉稿移植（九十五节）
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { WorkSurface, Split, Queue, Panel, Notices, Facts, PreviewBlock, Actions } from "./equipmentSurface";
 import "../orderJourneyVisual/orderJourney.css";
 
-const tasks = [
-  {
-    id: "wx041",
-    no: "WX-2026-041",
-    name: "挤压机 EX-01 · 液压压力不稳",
-    note: "11-14 07:40 现场报障，停机待修",
-    amount: "停机 5.5 h",
-    amountNote: "影响 2 张生产单",
-    owner: "维修员 周敏",
-    status: "待接责",
-    tone: "warn",
-  },
-  {
-    id: "wx038",
-    no: "WX-2026-038",
-    name: "挤压机 EX-02 · 加热区温差 18℃",
-    note: "维修已完成，等待独立复验",
-    amount: "完修 1 台",
-    amountNote: "未复机",
-    owner: "复验员 陈磊",
-    status: "待复验",
-    tone: "info",
-  },
-  {
-    id: "wx036",
-    no: "WX-2026-036",
-    name: "挤压机 EX-03 · 复验不合格",
-    note: "空载压力波动超差，退回第 2 轮维修",
-    amount: "退回 1 次",
-    amountNote: "原记录保留",
-    owner: "设备主管 王秉坤",
-    status: "回退处理",
-    tone: "danger",
-  },
-  {
-    id: "bj012",
-    no: "BJ-2026-012",
-    name: "挤压机 EX-05 · 500h 计划保养",
-    note: "42CrMo 密封组件未到库",
-    amount: "缺件 1 项",
-    amountNote: "预计 11-16 到货",
-    owner: "设备主管 王秉坤",
-    status: "备件未到",
-    tone: "warn",
-  },
-  {
-    id: "fj003",
-    no: "FJ-2026-003",
-    name: "时效炉 RL-03 · 风机异响",
-    note: "已复机，连续 3 炉观察中",
-    amount: "观察 3 炉",
-    amountNote: "11-14 12:00 复核",
-    owner: "现场班组长 李贵",
-    status: "复机观察",
-    tone: "done",
-  },
-];
+// 2026-12-10（Q68 · p032）：原来 5 条维修工单全是编的 —— WX-2026-041/038/036（挤压机 EX-01/02/03）、
+// BJ-2026-012（EX-05 500h 保养缺 42CrMo 密封件）、FJ-2026-003（时效炉 RL-03），
+// 连"停机 5.5 h""影响 2 张生产单""维修员周敏/复验员陈磊/王秉坤/李贵"都是写死的。
+// 实测真况（page/equipment-reality-summary）：设备台账 102 台、状态全 active；
+// equipment_downtime 0 条、equipment_maintenance_event 0 条、equipment_maintenance_assignment 0 条、
+// schedule_assignment 0 组 —— 一次报障、一次维修、一次停机都没有记录。
+// 所以工单队列为空，只保留 4 个环节的分工与边界（那部分是有用的规则，不是数据）。
+const tasks = [];
+
 
 const stages = [
   {
@@ -108,25 +60,37 @@ const stages = [
   },
 ];
 
+const num = (v) => Number(v || 0).toLocaleString("zh-CN");
+
 export default function MaintenanceJourney({ onOpen, onBack }) {
-  const [active, setActive] = useState("wx041");
+  const [active, setActive] = useState("");
   const [stage, setStage] = useState("report");
-  const current = tasks.find((task) => task.id === active) || tasks[0];
+  const [real, setReal] = useState(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/tnet/page/equipment-reality-summary", {headers: {Accept: "application/json"}})
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+      .then((d) => { if (alive) setReal(d.summary || null); })
+      .catch((e) => { if (alive) setErr(String(e.message || e)); });
+    return () => { alive = false; };
+  }, []);
+  const current = tasks.find((task) => task.id === active) || null;
   const stageInfo = stages.find((item) => item.id === stage) || stages[0];
-  const [equipment, phenomenon] = current.name.split(" · ");
+  const [equipment, phenomenon] = current ? current.name.split(" · ") : ["不指定设备", "没有维修工单"];
 
   return (
     <WorkSurface
       eyebrow="设备工作台 / 维修跟进"
       title="设备维修与复验跟进"
       lead="从现场报障、维修领件、独立复验到复机恢复，每一步分别留记录；完修、复验合格与复机是三件事。"
-      meta={["责任岗：设备主管 王秉坤", "范围：一厂挤压车间 · 热处理车间", "数据截至 2026-11-14 09:20"]}
+      meta={["责任岗：设备主管岗（不写具体人）", "范围：全厂设备台账", err ? `口径读取失败：${err}` : "口径：equipment-reality-summary 实测"]}
       back={{ href: "#workbench", label: "返回我的工作" }}
       summary={[
-        { label: "待接责报障", value: "3 单", note: "最早 07:40 报障", tone: "warn" },
-        { label: "待独立复验", value: "2 台", note: "其中 1 台已回退", tone: "info" },
-        { label: "备件未到", value: "1 项", note: "BJ-2026-012 等件" },
-        { label: "今日复机观察", value: "1 台", note: "RL-03 · 12:00 复核", tone: "done" },
+        { label: "设备台账", value: real ? `${num(real.devices)} 台` : "…", note: real ? `状态 active ${num(real.active)} 台` : "equipment 实测" },
+        { label: "停机记录", value: real ? `${num(real.downtime)} 条` : "…", note: "equipment_downtime 实测", tone: "warn" },
+        { label: "保养执行", value: real ? `${num(real.maintEvents)} 条` : "…", note: real ? `保养派工 ${num(real.maintAssignments)} 条` : "maintenance_event 实测", tone: "info" },
+        { label: "派工占用", value: real ? `${num(real.assignments)} 组` : "…", note: "schedule_assignment 实测" },
       ]}
     >
       <Split
@@ -135,9 +99,9 @@ export default function MaintenanceJourney({ onOpen, onBack }) {
             <Queue
               title="我的维修待办"
               note="按设备与工单号排列；点选一行查看该单所在环节与下一步。"
-              rows={tasks}
+              rows={tasks.length ? tasks : [{id: "none", no: "—", name: "没有维修工单", note: "停机 / 保养 / 派工三张表都是 0 行", amount: "—", amountNote: "", owner: "设备主管岗", status: "无记录", tone: "warn"}]}
               value={active}
-              onChange={setActive}
+              onChange={(id) => { if (id !== "none") setActive(id); }}
               columns={["工单号", "设备与现象", "停机 / 进度", "责任岗", "状态"]}
               footer="停机时长与进度来自现场报障和维修记录；未接责的单据不计入维修工时。"
             />
@@ -158,7 +122,7 @@ export default function MaintenanceJourney({ onOpen, onBack }) {
               </div>
               <Facts
                 rows={[
-                  ["当前工单", `${current.no} · ${current.name}`],
+                  ["当前工单", current ? `${current.no} · ${current.name}` : "无（设备域没有任何维修工单）"],
                   ["环节责任岗", stageInfo.owner],
                   ["本步说明", stageInfo.lead],
                   ["本步可做", stageInfo.can.join("；")],
@@ -192,12 +156,12 @@ export default function MaintenanceJourney({ onOpen, onBack }) {
             <Panel title="当前工单" note="只显示本岗位可读字段。">
               <Facts
                 rows={[
-                  ["工单号", current.no],
+                  ["工单号", current ? current.no : "无"],
                   ["设备", equipment],
                   ["现象", phenomenon],
-                  ["停机 / 进度", `${current.amount}（${current.amountNote}）`],
-                  ["责任岗", current.owner],
-                  ["当前状态", current.status],
+                  ["停机 / 进度", current ? `${current.amount}（${current.amountNote}）` : "无停机记录（equipment_downtime 0 条）"],
+                  ["责任岗", current ? current.owner : "设备主管岗"],
+                  ["当前状态", current ? current.status : "无记录"],
                 ]}
               />
             </Panel>
@@ -205,9 +169,9 @@ export default function MaintenanceJourney({ onOpen, onBack }) {
               title="例外与结果"
               items={[
                 { title: "完修 ≠ 复机", text: "维修完成只表示处理记录已提交，设备仍需独立复验与复机确认。", tone: "warn" },
-                { title: "备件未到不记完修", text: "BJ-2026-012 缺 42CrMo 密封组件，工单保持维修中，不按缺件先记完成。", tone: "danger" },
-                { title: "复验不合格要回退", text: "EX-03 空载压力波动超差，退回第 2 轮维修；首轮记录保留，不覆盖。", tone: "danger" },
-                { title: "复机后仍有观察期", text: "RL-03 已复机，仍需连续 3 炉观察并回填结果，观察期内可再次停机。", tone: "done" },
+                { title: "备件未到不记完修", text: "缺件时工单保持维修中，不按缺件先记完成；本库没有备件领用与到货记录可核。", tone: "danger" },
+                { title: "复验不合格要回退", text: "复验不合格退回下一轮维修，首轮记录保留不覆盖；本库没有复验记录，所以没有回退案例。", tone: "danger" },
+                { title: "复机后仍有观察期", text: "复机后仍需按观察期回填结果，观察期内可再次停机；本库没有复机与观察记录。", tone: "done" },
               ]}
             />
             <Panel title="相关办理" note="各页资料独立，需重新选择设备或单据。">

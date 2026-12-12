@@ -267,7 +267,7 @@ export const SubcontractAgreementPage: React.FC<SubcontractAgreementPageProps> =
           <input
             value={form.agreementNo ?? ''}
             onChange={(e) => onChange('agreementNo', e.target.value)}
-            placeholder="如 SC-2024-0001"
+            placeholder="填写协议编号（年份+序号）"
           />
         </label>
         <label>

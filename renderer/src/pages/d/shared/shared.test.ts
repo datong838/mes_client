@@ -12,7 +12,8 @@ import {
 function makeClient(overrides: Partial<Record<keyof ApiClientLike, unknown>> = {}): ApiClientLike {
   return {
     get: vi.fn(async () => ({ items: [], total: 0 }) as SharedTaskListResponse),
-    post: vi.fn(async () => ({ id: 't1', restored: true })),
+    // 后端真实返回 {id, status}（2026-12-08 对齐契约）
+    post: vi.fn(async () => ({ id: 't1', status: 'active' })),
     ...overrides,
   } as unknown as ApiClientLike;
 }
@@ -55,7 +56,7 @@ describe('fetchSharedTasks', () => {
     const res = await fetchSharedTasks(client, 20);
     expect(res.total).toBe(1);
     expect(res.items[0]?.id).toBe('t1');
-    expect(client.get).toHaveBeenCalledWith('/api/tnet/page/shared/tasks', { pageSize: 20 });
+    expect(client.get).toHaveBeenCalledWith('/api/tnet/page/shared', { pageSize: 20 });
   });
 
   it('参数非法时抛 INVALID_PARAM', async () => {
@@ -79,7 +80,7 @@ describe('restoreTask', () => {
     const submitted = new Set<string>();
     const res = await restoreTask(client, 't1', submitted);
     expect(res).toEqual({ id: 't1', restored: true });
-    expect(client.post).toHaveBeenCalledWith('/api/tnet/page/shared/tasks/t1/restore', {});
+    expect(client.post).toHaveBeenCalledWith('/api/tnet/page/shared/t1/status', { status: 'active' });
   });
 
   it('参数非法时抛 INVALID_PARAM', async () => {

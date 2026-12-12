@@ -1,5 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十六节）
 import React,{useState} from 'react';
+import {useTnetSummary} from '../../../components/visualShared/useTnetSummary';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import './documentTaskRoute.css';
 
@@ -23,11 +24,13 @@ const detailByStep = {
 };
 const checks = [['batch','文件名称与修订版本'],['standard','知识文章或需要询问的问题'],['sample','报表或模板资料']];
 export default function DocumentTaskRoute({onOpen,onBack}) {
+  const sum = useTnetSummary('/api/tnet/page/documentTaskRoute?pageSize=1', (d) => `老库单据任务 ${d.total ?? 0} 条（该表为空，页面按空态展示，不补示意单）`);
   const [ready,setReady] = useWorkspaceState('document-route-preparation',{});
   const [active,setActive] = useState('doc008');
   const count = checks.filter(([id])=>ready[id]).length;
   const row = routeTodos.find(entry=>entry.id===active)||routeTodos[0];
   return <main className="document-route" aria-labelledby="document-route-title">
+    <p className="document-route-note" role="note">{sum.loading?'正在读取单据任务…':sum.error?`读取失败：${sum.error}`:sum.text}</p>
     <header className="document-route-header"><div><p className="document-route-eyebrow">文控工作台 / 文件、知识、助理与输出</p><h1 id="document-route-title">文件审阅、岗位知识与受控输出</h1><p>选择当前要办理的事项，也可向 MES 助理提问。</p></div>{onBack&&<button type="button" className="document-route-back" onClick={onBack}>返回我的工作</button>}</header>
     <section className="document-route-summary"><div><span>当前对象</span><strong>{row.no}</strong><small>{row.name}</small></div><div><span>数量 / 读数</span><strong>{row.amount}</strong><small>{row.amountNote}</small></div><div><span>责任岗</span><strong>{row.owner}</strong><small>准备 {count} / {checks.length} 项</small></div><div><span>状态</span><strong>{row.status}</strong><small>待办 {routeTodos.length} 条</small></div></section>
     <section className="document-route-todo"><div className="document-route-todo-head"><h2>当前待办</h2><span>{routeTodos.length} 条</span></div><div className="document-route-todo-list">{routeTodos.map(entry=><button type="button" key={entry.id} aria-pressed={active===entry.id} onClick={()=>setActive(entry.id)}><span className="document-route-no">{entry.no}</span><span className="document-route-name"><strong>{entry.name}</strong><small>{entry.note}</small></span><span className="document-route-amount">{entry.amount}<small>{entry.amountNote}</small></span><span className="document-route-owner">{entry.owner}</span><span className={`document-route-state is-${entry.tone}`}>{entry.status}</span></button>)}</div></section>

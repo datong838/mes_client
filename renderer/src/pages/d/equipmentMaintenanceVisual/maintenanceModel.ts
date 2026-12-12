@@ -1,8 +1,12 @@
 // @ts-nocheck — 视觉稿移植（九十节）
 import {isCalendarDate,isOffsetDateTime} from '../../../components/visualShared/calendarTime';
-export const roles = [{ id: "reporter", name: "李师傅 · 报修人" }, { id: "supervisor", name: "周工 · 设备主管" }, { id: "repairer", name: "陈工 · 本人维修责任" }, { id: "reviewer", name: "赵工 · 完工审阅/结案" }];
+// 2026-12-11 Q90：原来四个视图标签是人名（报修人/主管/维修/审阅各一位）。真库没有把维修责任指定到具体员工，只留岗位名。
+export const roles = [{ id: "reporter", name: "报修人" }, { id: "supervisor", name: "设备主管" }, { id: "repairer", name: "本人维修责任" }, { id: "reviewer", name: "完工审阅/结案" }];
 export const actions = { create: { code: "maintenance.createDraft", label: "保存报障草稿", role: "reporter" }, revise: { code: "maintenance.reviseDraft", label: "保存草稿新修订", role: "reporter" }, register: { code: "maintenance.registerDraft", label: "从冻结草稿正式登记", role: "supervisor" }, report: { code: "maintenance.report", label: "直接登记这次报障", role: "reporter" }, assign: { code: "maintenance.assign", label: "发出维修邀约", role: "supervisor" }, accept: { code: "maintenance.acceptAssignment", label: "本人接受邀约", role: "repairer" }, decline: { code: "maintenance.declineAssignment", label: "本人拒绝邀约", role: "repairer" }, start: { code: "maintenance.startWork", label: "记录实际开工", role: "repairer" }, part: { code: "maintenance.recordPartUse", label: "登记实际备件事实", role: "repairer" }, complete: { code: "maintenance.submitCompletion", label: "提交这次实际完工", role: "repairer" }, reject: { code: "maintenance.rejectCompletion", label: "有据退回这次完工", role: "reviewer" }, close: { code: "maintenance.closeOrder", label: "记录实际结案", role: "reviewer" }, cancel: { code: "maintenance.cancelUnstarted", label: "取消尚未开工工单", role: "supervisor" }, stop: { code: "maintenance.stopWork", label: "记录实际停止与风险", role: "repairer" }, correct: { code: "maintenance.correctRecord", label: "追加原事件纠正", role: "supervisor" } };
-export const tasks = [{ id: "direct", code: "WX-2026-801", title: "时效炉温控波动 · 直接首报", note: "完整业务来源，报障→邀约→本人接责→实际维修→完工。" }, { id: "draft", code: "WX-2026-802", title: "草稿修订与正式登记", note: "修订/冻结转换一次，不再调用直接报障。" }, { id: "offer", code: "WX-2026-803", title: "新邀约待本人回复", note: "旧责任仍有效，新邀约可拒绝，不代签。" }, { id: "partial", code: "WX-2026-804", title: "已开工作业 · 部分处理或停止", note: "未解决风险与材料保真；不是未开工取消。" }, { id: "correction", code: "WX-2026-805", title: "误记安装 · 真实未使用的纠正", note: "原错记10仍可追，反向后可选重记；不冒真实拆出。" }, { id: "accepted", code: "WX-2026-806", title: "已有独立验收 · 待实际结案", note: "预置受准验收和义务处置来源，结案不恢复资格。" }, { id: "missing", code: "WX-2026-807", title: "材料来源缺页 · 补齐责任", note: "不把空首屏当无材料；正式材料动作保阻断。" }, { id: "unknown", code: "WX-2026-808", title: "原完工提交未知 · 查原回执", note: "保原key/输入/完成时刻/assignment，不重交。" }];
+// 2026-12-11 Q90：原来这里是 8 条编造维修工单（编号、故障、报障时刻、措施、用料、限制记录全写死）。
+// 真库 maintenance_order 仅 1 行 LEGACY_DEFAULT 占位，维修事件/控制/完工/承责/备件/停机六表全 0
+// → 没有真实工单就没有可办理对象，列表为空，本页只做流程口径核对。
+export const tasks = [];
 export const route = [{ title: "报障与原观察", who: "报修人 / 主管", before: "设备v4、现场原件、稳定发生来源、经营日与报障时刻；观察可确定时刻/日级/未知。", after: "草稿不生工单；正式首报产生reported和restricted。", boundary: "不把报障时刻当停机起点；不发机器停机命令。" }, { title: "邀约与本人承责", who: "主管 → 本人桌面签认", before: "真实crew/计划窗口/工作范围及已发布维修政策；完整旧责任。", after: "assign仅offer；本人accept才换当前责任，decline保旧责任。", boundary: "切岗不授权限；accept/decline仅interactive_desktop，AI/主管不代本人。" }, { title: "实际作业与材料", who: "实际维修人 / 材料受领人", before: "已接受责任、安全原件和实际人时；真实issue+createdAt、原holder、质量许可。", after: "started实际开工；安装/损耗/拆出分别记录，真实拆出给新holder。", boundary: "计划不当实际；不二次领料、退仓或承继原质量许可。" }, { title: "完工、退回或停止", who: "维修人 → 独立审阅人", before: "实际措施/时刻、全部材料声明、真实试机或未试机依据、未解决风险。", after: "repaired/failed/incomplete都保原结果与awaiting_acceptance；退回不物理重开。", boundary: "完工不idle/清hold/恢复；停止不等未开工取消。" }, { title: "复验、结案与追溯", who: "EQ03验收/有限恢复；结案责任", before: "同basis真实验收和独立性另核，实际义务处置原件；原事件纠正保历史。", after: "本页只结案/纠正；复验、Scope窗口恢复与明确停机结束由EQ03办理。", boundary: "结案不恢复、不重排、不结能源费；unknown只查原key。" }];
 const time = isOffsetDateTime;
 export function decimal(v) {
@@ -14,15 +18,31 @@ export function quantity(v) {
   const w = v / 1000000n, f = String(v % 1000000n).padStart(6, "0").replace(/0+$/, "");
   return String(w) + (f ? "." + f : "");
 }
-const seedUse = { id: "PUSE-2026-WRONG-10", kind: "installed", quantity: "10", actualAt: "2026-10-26T10:10:00+08:00", originalUseId: null, physicallyUnused: true };
-function make(id) {
-  const pre = ["offer", "partial", "correction", "accepted", "missing", "unknown"].includes(id), started = ["partial", "correction", "accepted", "missing", "unknown"].includes(id);
-  return { id, role: pre ? "repairer" : "reporter", form: { description: "时效炉温控波动，电气隔离后检修温控端子。", failureCode: "TEMP_DRIFT", reportedAt: "2026-10-26T09:10:00+08:00", precision: "instant", observedAt: "2026-10-26T09:05:00+08:00", localDate: "2026-10-26", unknownTime: "现场只确认发现异常，精确起点待核。", physicalState: "isolated", priority: "2", planFrom: "2026-10-26T10:00:00+08:00", planUntil: "2026-10-26T16:00:00+08:00", acceptedAt: "2026-10-26T09:30:00+08:00", startAt: "2026-10-26T10:05:00+08:00", actualAt: "2026-10-26T11:00:00+08:00", finishedAt: "2026-10-26T14:00:00+08:00", stoppedAt: "2026-10-26T12:00:00+08:00", measures: "隔离电源，检查温控端子并更换接线组件。", reason: "依据本次真实现场与原件记录，未解决事项独立保留。", partKind: "installed", partQuantity: "40", originalUse: "", materialUnknowns: id === "partial" ? "拆下旧接头的归属尚待现场核对。" : "", trial: id === "partial" ? "not_performed" : "pass", trialAt: "2026-10-26T13:40:00+08:00", result: id === "partial" ? "incomplete" : "repaired", risk: "剩余端子温升风险需后续试机核对。", riskDisposition: "unresolved", correctionKind: "fact_only", replacement: false, replacementQuantity: "6", correctedFact: "补充原维修措施说明；不改变原kind、来源、数量、受领。", channel: "interactive_desktop" }, draft: null, order: pre ? { id: "ORD-2026-" + id, version: "7", state: id === "accepted" ? "accepted" : started ? "in_progress" : "assigned" } : null, qualification: pre ? "restricted" : "unknown", offer: id === "offer" ? { id: "OFFER-2026-NEW", state: "offered" } : null, currentAssignment: pre ? "ASSIGN-2026-OLD" : null, started: started ? { id: "STRT-2026-" + id, at: "2026-10-26T10:05:00+08:00" } : null, completion: id === "accepted" ? { id: "CMPL-2026-ACCEPTED", result: "repaired", at: "2026-10-26T14:00:00+08:00" } : null, priorCompletion: null, rejected: [], uses: id === "correction" ? [{ ...seedUse }] : [], corrections: [], holder: id === "correction" ? "90" : "100", newHolder: "0", inService: id === "correction" ? "10" : "0", loss: "0", historicalCrew: "陈工（真实自然人映射，合成）", hold: "HOLD-2026-SAFETY-08", occupancy: "unknown", cost: "真实费用来源未在本包读取；非0元", sourceComplete: id !== "missing", sourceRead: false, confirmation: null, history: [], error: "", notice: "", unknown: id === "unknown" ? { key: "CMPL-2026-UNKNOWN-808", input: "CMPL-2026-FROZEN-808", assignment: "ASSIGN-2026-OLD", finishedAt: "2026-10-26T14:00:00+08:00", result: "incomplete" } : null, queried: false };
-}
+// 2026-12-11 Q90：原 make() 为 8 条合成案例逐条填死故障描述、报障时刻 2026-10-26T09:10+08:00、
+// 措施、用料与原保管量、限制记录、误记备件编号等 —— 已整段删除。
+// 真库没有对应工单，页面不生成任何本地案例对象。
 export function initialMaintenanceState() {
-  return { selected: "direct", cases: Object.fromEntries(tasks.map((t) => [t.id, make(t.id)])) };
+  return { selected: "", cases: {} };
 }
-export const current = (s) => s.cases[s.selected];
+// 无真实工单时的占位对象：所有字段为空，不填任何业务值；状态机与校验逻辑保持原样（读不到来源即处处阻断）。
+export const EMPTY_CASE = {
+  id: "", role: "", sourceRead: false, sourceComplete: false, unknown: null, queried: false,
+  draft: null, order: null, qualification: "unknown", offer: null, currentAssignment: null,
+  started: null, completion: null, priorCompletion: null, rejected: [], uses: [], corrections: [],
+  holder: "", newHolder: "", inService: "", loss: "", historicalCrew: "", hold: "未取得",
+  occupancy: "unknown", cost: "未取得", history: [], error: "", notice: "", confirmation: null,
+  remaining: null, restarted: false,
+  form: {
+    description: "", failureCode: "", priority: "", reportedAt: "", precision: "instant",
+    observedAt: "", localDate: "", unknownTime: "", physicalState: "unknown",
+    planFrom: "", planUntil: "", acceptedAt: "", startAt: "", actualAt: "", finishedAt: "",
+    stoppedAt: "", measures: "", reason: "", partKind: "installed", partQuantity: "",
+    originalUse: "", materialUnknowns: "", trial: "not_performed", trialAt: "", result: "repaired",
+    risk: "", riskDisposition: "unresolved", correctionKind: "fact_only", replacement: false,
+    replacementQuantity: "", correctedFact: "", channel: "interactive_desktop",
+  },
+};
+export const current = (s) => s.cases[s.selected] || EMPTY_CASE;
 export const signature = (c, a) => JSON.stringify({ action: a, form: c.form, order: c.order, assignment: c.currentAssignment, offer: c.offer, draft: c.draft, uses: c.uses, completion: c.completion, qualification: c.qualification });
 export function status(c) {
   if (c.unknown) return "原完工未知 · 查原key";
@@ -40,6 +60,8 @@ function snapshot(c) {
   return { description: c.form.description, failureCode: c.form.failureCode || null, priority: c.form.priority, reportedAt: c.form.reportedAt, observedTime: c.form.precision === "instant" ? { precision: "instant", observedAt: c.form.observedAt } : c.form.precision === "local_date" ? { precision: "local_date", localDate: c.form.localDate, timezone: "Asia/Shanghai" } : { precision: "unknown", reason: c.form.unknownTime }, physicalState: c.form.physicalState, sourceKey: "GZ-2026-" + c.id };
 }
 export function issue(c, a) {
+  // 2026-12-11 Q90：真库没有维修工单时，任何维修动作都不成立（不靠空表单走通流程）。
+  if (!c.id) return "真库没有维修工单（maintenance_order 仅 1 条 LEGACY_DEFAULT 占位），本页不办理任何维修动作。";
   if (a === "query") return c.unknown ? "" : "没有原未知回执。";
   if (c.unknown) return "原完工效力未知，保原输入/key，只查原回执。";
   if (!actions[a]) return "未登记动作。";
@@ -110,7 +132,7 @@ export function issue(c, a) {
   if (a === "correct") {
     if (!c.form.correctedFact.trim()) return "保原事件和真实更正依据。";
     if (c.form.correctionKind !== "fact_only") {
-      const u = c.uses.find((u2) => u2.id === "PUSE-2026-WRONG-10");
+      const u = c.uses.find((u2) => u2.id === c.form.originalUse);
       if (!u || !u.physicallyUnused || u.reversedBy) return "本例仅预置真实未使用误记，可反向；实际安装/拆出不当误记。";
       if (c.form.replacement) {
         const q = decimal(c.form.replacementQuantity);
@@ -132,13 +154,13 @@ function reduceCase(c, a) {
   const bump = (v) => String(BigInt(v) + 1n), event = "EVT-2026-" + c.id + "-" + (c.history.length + 1);
   let patch = {}, result = { command: actions[a.type].code, physicalMachineCommandSent: false, secondStockIssuePosted: false };
   const order = (state) => ({ ...c.order, state, version: bump(c.order.version) });
-  if (["create", "revise"].includes(a.type)) patch = { draft: { id: "DRAFT-2026-REPAIR-" + c.id, version: c.draft ? bump(c.draft.version) : "1", revision: "DRAFT-2026-REPAIR-T-" + c.id + "-" + (c.draft ? bump(c.draft.version) : "1"), content: snapshot(c) } };
+  if (["create", "revise"].includes(a.type)) patch = { draft: { id: "draft-" + c.id, version: c.draft ? bump(c.draft.version) : "1", revision: "draft-t-" + c.id + "-" + (c.draft ? bump(c.draft.version) : "1"), content: snapshot(c) } };
   if (["register", "report"].includes(a.type)) {
-    patch = { order: { id: "ORD-2026-" + c.id, version: "1", state: "reported" }, qualification: "restricted" };
+    patch = { order: { id: "order-" + c.id, version: "1", state: "reported" }, qualification: "restricted" };
     result = { ...result, stage: a.type === "report" ? "reported_restricted" : void 0, reportEventId: event, ...a.type === "register" ? { sourceDraftId: c.draft.id, sourceDraftRevisionId: c.draft.revision, draftConversionId: "CONV-2026-" + c.id } : {} };
   }
   if (a.type === "assign") {
-    patch = { offer: { id: "OFFER-2026-" + c.id + "-" + event, state: "offered" }, order: order(c.order.state === "in_progress" ? "in_progress" : "assigned") };
+    patch = { offer: { id: "offer-" + c.id + "-" + event, state: "offered" }, order: order(c.order.state === "in_progress" ? "in_progress" : "assigned") };
     result.stage = "responsibility_offered";
     result.retainedCurrentAssignment = c.currentAssignment;
   }
@@ -159,7 +181,7 @@ function reduceCase(c, a) {
   if (a.type === "part") {
     const q = decimal(c.form.partQuantity), removed = c.form.partKind === "removed_to_custody";
     patch = { uses: [...c.uses, { id: event, kind: c.form.partKind, quantity: c.form.partQuantity, actualAt: c.form.actualAt, originalUseId: removed ? c.form.originalUse : null }], holder: removed ? c.holder : quantity(decimal(c.holder) - q), newHolder: removed ? quantity(decimal(c.newHolder) + q) : c.newHolder, inService: quantity(decimal(c.inService) + (c.form.partKind === "installed" ? q : removed ? -q : 0n)), loss: quantity(decimal(c.loss) + (c.form.partKind === "consumed_loss" ? q : 0n)), order: order(c.order.state) };
-    result = { schemaVersion: "maintenance-result.design.465.1", outcome: { stage: "material_fact_recorded", partUseIds: [event], recoveredCustodyIds: removed ? ["RCVR-2026-" + event] : [], qualificationState: "unchanged", newWarehouseReturnPosted: false, physicalMachineCommandSent: false, secondStockIssuePosted: false }, secondEffect: false, sourceUsed: "PUSE-2026-REG-" + event };
+    result = { schemaVersion: "maintenance-result.design.465.1", outcome: { stage: "material_fact_recorded", partUseIds: [event], recoveredCustodyIds: removed ? ["RCVR-2026-" + event] : [], qualificationState: "unchanged", newWarehouseReturnPosted: false, physicalMachineCommandSent: false, secondStockIssuePosted: false }, secondEffect: false, sourceUsed: "part-use-" + event };
   }
   if (a.type === "complete") {
     patch = { completion: { id: event, result: c.form.result, at: c.form.finishedAt, trial: c.form.trial, trialAt: c.form.trial === "not_performed" ? null : c.form.trialAt || null, materialUnknowns: c.form.materialUnknowns, measures: c.form.measures, previousCompletionId: c.priorCompletion?.id || null }, order: order("awaiting_acceptance"), qualification: "restricted" };
@@ -188,7 +210,7 @@ function reduceCase(c, a) {
     let uses = c.uses, holder = c.holder, inService = c.inService;
     const reverse = c.form.correctionKind !== "fact_only";
     if (reverse) {
-      const u = c.uses.find((u2) => u2.id === "PUSE-2026-WRONG-10");
+      const u = c.uses.find((u2) => u2.id === c.form.originalUse);
       holder = quantity(decimal(holder) + decimal(u.quantity));
       inService = quantity(decimal(inService) - decimal(u.quantity));
       uses = c.uses.map((x) => x.id === u.id ? { ...x, reversedBy: event } : x);
@@ -199,7 +221,7 @@ function reduceCase(c, a) {
         uses = [...uses, { id: event + "-replacement", kind: "installed", originalUseId: null, quantity: c.form.replacementQuantity, actualAt: c.form.actualAt }];
       }
     }
-    patch = { uses, holder, inService, corrections: [...c.corrections, { id: event, originalEvent: reverse ? "PUSE-2026-WRONG-10" : c.history.at(-1)?.event || c.started?.id || "EVT-2026-ORIGINAL-REPAIR", kind: c.form.correctionKind, fact: c.form.correctedFact }], order: order(c.order.state) };
+    patch = { uses, holder, inService, corrections: [...c.corrections, { id: event, originalEvent: reverse ? c.form.originalUse : c.history.at(-1)?.event || c.started?.id || "EVT-2026-ORIGINAL-REPAIR", kind: c.form.correctionKind, fact: c.form.correctedFact }], order: order(c.order.state) };
     result = { schemaVersion: "maintenance-result.design.465.1", outcome: { stage: "correction_recorded", qualificationState: "unchanged", newWarehouseReturnPosted: false, physicalMachineCommandSent: false, secondStockIssuePosted: false }, sourceUsed: "CORR-2026-REG-" + event, secondEffect: false };
   }
   return { ...c, ...patch, confirmation: null, error: "", notice: "本步合成事实已记；技术资格、占用、物料与费用不互相代办。", history: [...c.history, { event, ...result, command: actions[a.type].code, inputSnapshot: { ...c.form }, observedTime: ["report", "create", "revise"].includes(a.type) ? snapshot(c).observedTime : null }] };

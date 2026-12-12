@@ -15,6 +15,8 @@ const ListChecks=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 
 import { useWorkspaceReducer, useWorkspaceState } from '../customerDemand/WorkspaceSession';
 import { caseDefinitions, roles, route, initialToolingState, toolingReducer, currentCase, basis, taskStatus, issue } from "./toolingModel";
 import "./tooling.css";
+import {useToolingLifecycleSummary,describeToolingLifecycle} from '../shared/useTodaySummaries';
+function TwRealSummary(){const real=useToolingLifecycleSummary();return <section className="ui-hint" role="status"><strong>{describeToolingLifecycle(real)}</strong><br/><span>本页台账与寿命记录为本地对照。</span></section>;}
 let closeToolingTip = null;
 function Hint({ text, children, className = "" }) {
   const [open, setOpen] = useState(false);
@@ -122,7 +124,7 @@ export default function ToolingWorkspace() {
   const open = (name, label, text) => <Hint text={text}><button type="button" className="link" onClick={() => setPanel(name)}>{label}<ArrowRight size={15} /></button></Hint>;
   const button = (type, label, primary = false) => <Hint text={issue(c, type) || `只本次${label}，不自动派工、接收或付款。`}><button type="button" className={`button ${primary ? "primary" : ""}`} disabled={Boolean(issue(c, type))} onClick={() => commit(type)}>{label}</button></Hint>;
   return <div className="tooling-workspace"><div className="tooling-main">
- <header className="tooling-heading"><div><small>模具工作区 / MOLD-01</small><h1>模具身份、试模验收与适配</h1></div><DesignTool title="模具业务资料边界"><span className="tooling-demo">业务工作区 · 业务资料</span></DesignTool></header>
+ <header className="tooling-heading"><div><small>模具工作区 / MOLD-01</small><h1>模具身份、试模验收与适配</h1></div><DesignTool title="模具业务资料边界"><span className="tooling-demo">业务工作区 · 业务资料</span></DesignTool></header><TwRealSummary/>
   <p className="ui-hint">它是谁、技术上能否用、实际在哪，以及能否投入现场，各有自己的依据。</p>
  <section className="tooling-review" aria-label="模具任务明细"><div className="tooling-review-head"><div><small>本次案例</small><h2>模具任务明细</h2><p>选择任务查看模具资料与当前状态。</p></div></div><div className="tooling-review-scroll"><table><thead><tr><th>编号</th><th>任务</th><th>状态</th><th>操作</th></tr></thead><tbody>{caseDefinitions.map(item=><tr key={item.id} className={item.id===c.id?"tooling-review-current":""}><td>{item.code}</td><td>{item.title}</td><td>{taskStatus(state.cases[item.id])}</td><td><button type="button" aria-pressed={item.id===c.id} onClick={()=>{dispatch({type:'select',id:item.id});setTab(item.id==='new'?'identity':'acceptance');requestAnimationFrame(()=>document.querySelector('.tooling-object')?.scrollIntoView({behavior:'smooth',block:'start'}));}}>{item.id===c.id?"当前任务":"查看任务"}</button></td></tr>)}</tbody></table></div><p>各任务使用独立资料；查看不会办理验收或更改资格。</p></section>
  <div className="tooling-toolbar"><DesignTool title="模具职责验证"><label>核对责任视图<select value={c.role} onChange={(e) => dispatch({ type: "role", id: e.target.value })}>{roles.map((x) => <option value={x.id} key={x.id}>{x.name}</option>)}</select></label></DesignTool><span><Info size={16} />定义发布、技术验收与本人接收分别核对职责及权限。</span></div>

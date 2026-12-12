@@ -11,22 +11,18 @@ import './inspectionIndicator.css';
 // 图纸改版了、检验依据还引用旧版，检验员按新图判、按旧标准记，出了争议两边都没错——
 // 所以这里把「依据锁定的版本」和「图纸最新版本」并排摆出来，不同版就显式拦一道。
 const SHEETS = [
-  {
-    id: 'S1', label: '断面尺寸', rev: 'REV4', revDate: '2026-06-20', from: 'drawing-spec-demo · DWG-A01',
-    note: '关键尺寸：壁厚 1.8±0.15、总宽 60±0.2、槽口 14.5±0.1',
-  },
-  {
-    id: 'S2', label: '表面缺陷', rev: 'REV4', revDate: '2026-06-20', from: 'drawing-spec-demo · DWG-A01-S',
-    note: '允许轻微划伤 ≤ 20mm 且每米不超过 2 处；色差按封样比对',
-  },
-  {
-    id: 'S3', label: '包装与标识', rev: 'REV5', revDate: '2026-11-01', from: 'drawing-spec-demo · DWG-A01-P',
-    note: '标签须含批号、定尺、色质；打托 60 支/托，隔纸每 10 支一层',
-  },
+  {id: 'S1', label: '断面尺寸', rev: '', revDate: '', from: '', note: ''},
+  {id: 'S2', label: '表面缺陷', rev: '', revDate: '', from: '', note: ''},
+  {id: 'S3', label: '包装与标识', rev: '', revDate: '', from: '', note: ''},
 ];
 
-const BASIS = {standard: 'QS-2026-014', stdVer: 'V3', basisRev: 'REV4', stdFrom: '2026-07-01'};
-const CURRENT_REV = 'REV5';
+// 2026-12-11 Q77：原来这里是编造的检验依据（编造的检验标准号 / V3 / REV4 / 生效日）。
+// 真库 quality_criterion_resolution / quality_criterion_selection / quality_characteristic_revision 全 0 行，
+// 没有可引用的标准版本 → 一律「未取得」，版本比对在依据未知时不做判定。
+const BASIS = {standard: '未取得', stdVer: '—', basisRev: '未取得', stdFrom: ''};
+// 2026-12-11 R2：document 2 行（1 行 LEGACY 占位 + 1 行 code=2023050001 且无修订）、
+// document_revision 仅 1 行 LEGACY 占位 0 字节 —— 真库没有任何可引用的图纸原件与修订版本。
+const CURRENT_REV = '';
 
 export default function InspectionIndicator() {
   const [active, setActive] = useState('S1');
@@ -34,13 +30,13 @@ export default function InspectionIndicator() {
   const [followBasis, setFollowBasis] = useWorkspaceState('ii.follow.v1', true);
 
   const sheet = SHEETS.find(s => s.id === active) || SHEETS[0];
-  const mismatch = followBasis && sheet.rev !== BASIS.basisRev;
+  const mismatch = followBasis && BASIS.basisRev !== '未取得' && sheet.rev !== BASIS.basisRev;
 
   return <section className="ii" aria-label="质检指示图">
     <header className="ii-head">
       <div>
         <h2>质检指示图</h2>
-        <p>判外观、量尺寸都要对着图看。<b>图必须与检验依据同版</b>：依据锁 REV4，图纸已经到 {CURRENT_REV}——按新图判、按旧标准记，出了争议两边都没错，所以这里先摆出来。</p>
+        <p>判外观、量尺寸都要对着图看。<b>图必须与检验依据同版</b>：本页检验依据与图纸原件都未取得，先摆出三类指示项与「缺什么」，不做版本比对判定。</p>
       </div>
       <label className="ii-switch">
         <input type="checkbox" checked={followBasis} onChange={e => setFollowBasis(e.target.checked)} />
@@ -73,44 +69,46 @@ export default function InspectionIndicator() {
             <line x1="70" y1="18" x2="250" y2="18" stroke="#a74c3d" strokeWidth="1" />
             <line x1="70" y1="14" x2="70" y2="22" stroke="#a74c3d" strokeWidth="1" />
             <line x1="250" y1="14" x2="250" y2="22" stroke="#a74c3d" strokeWidth="1" />
-            <text x="152" y="13" textAnchor="middle" fontSize="9" fill="#a74c3d">60 ±0.2</text>
+            <text x="152" y="13" textAnchor="middle" fontSize="9" fill="#a74c3d">— —</text>
             <line x1="36" y1="30" x2="36" y2="120" stroke="#a74c3d" strokeWidth="1" />
             <line x1="32" y1="30" x2="40" y2="30" stroke="#a74c3d" strokeWidth="1" />
             <line x1="32" y1="120" x2="40" y2="120" stroke="#a74c3d" strokeWidth="1" />
-            <text x="30" y="78" textAnchor="end" fontSize="9" fill="#a74c3d">壁厚 1.8</text>
+            <text x="30" y="78" textAnchor="end" fontSize="9" fill="#a74c3d">壁厚 —</text>
             <text x="112" y="78" textAnchor="middle" fontSize="8" fill="#7a8aa3">中腔</text>
-            <text x="195" y="63" textAnchor="middle" fontSize="8" fill="#7a8aa3">槽口 14.5</text>
+            <text x="195" y="63" textAnchor="middle" fontSize="8" fill="#7a8aa3">槽口 —</text>
             <text x="278" y="78" textAnchor="middle" fontSize="8" fill="#7a8aa3" transform="rotate(90 278 78)">封边</text>
             {/* 视角标记 */}
             <circle cx="262" cy="34" r="9" fill="#fff" stroke="#7a8aa3" />
             <text x="262" y="37" textAnchor="middle" fontSize="8" fill="#7a8aa3">A</text>
           </svg>
           <figcaption>
-            <span>{sheet.label} · {sheet.rev}（{sheet.revDate}）</span>
+            <span>{sheet.rev ? `${sheet.label} · ${sheet.rev}（${sheet.revDate}）` : `${sheet.label} · 图纸未取得`}</span>
             <button type="button" className="ii-zoom" onClick={() => setZoom(!zoom)} aria-pressed={zoom}>
               <MagnifyingGlass size={13} />{zoom ? '还原' : '放大'}
             </button>
           </figcaption>
         </figure>
-        <p className="ii-note">{sheet.note}<br /><span>来源：{sheet.from} · 只读，检验页不能改图</span></p>
+        <p className="ii-note">{sheet.note || '本项尚无可引用的图纸原件。'}<br /><span>{sheet.from ? `来源：${sheet.from} · 只读，检验页不能改图` : '来源：未取得 · 检验页只读，不能改图'}</span></p>
       </div>
 
       <aside className="ii-side">
         <dl className="ii-facts">
-          <div><dt>产品 / 工序</dt><dd>铝型材 A-01 · 挤压后检验</dd></div>
-          <div><dt>检验依据</dt><dd>{BASIS.standard} {BASIS.stdVer}（{BASIS.stdFrom} 起）</dd></div>
+          <div><dt>产品 / 工序</dt><dd>未选择产品规格</dd></div>
+          <div><dt>检验依据</dt><dd>{BASIS.standard}{BASIS.stdFrom?` ${BASIS.stdVer}（${BASIS.stdFrom} 起）`:'（标准与版本均未取得）'}</dd></div>
           <div><dt>依据引用图纸</dt><dd>{BASIS.basisRev}</dd></div>
-          <div><dt>图纸当前版本</dt><dd>{CURRENT_REV}（2026-11-01）</dd></div>
-          <div><dt>本张图版本</dt><dd>{sheet.rev}</dd></div>
+          <div><dt>图纸当前版本</dt><dd>未取得</dd></div>
+          <div><dt>本张图版本</dt><dd>{sheet.rev || '未取得'}</dd></div>
         </dl>
 
-        {mismatch
-          ? <p className="ii-warn"><Warning size={14} /><span>本张图是 {sheet.rev}，依据锁定 {BASIS.basisRev}，<b>不同版</b>：按这张图判会与依据不一致。请让质量岗先确认是否升版依据，或勾上「只看与依据同版」。</span></p>
-          : <p className="ii-ok">本张图与检验依据同版（{sheet.rev}），可作为本次判定依据。</p>}
+        {!sheet.rev || BASIS.basisRev === '未取得'
+          ? <p className="ii-warn"><Warning size={14} /><span>图纸原件与检验依据都未取得，<b>无法判定同版</b>：先到工程图纸页确认原件，再按同版依据判。</span></p>
+          : (mismatch
+            ? <p className="ii-warn"><Warning size={14} /><span>本张图是 {sheet.rev}，依据锁定 {BASIS.basisRev}，<b>不同版</b>：按这张图判会与依据不一致。请让质量岗先确认是否升版依据，或勾上「只看与依据同版」。</span></p>
+            : <p className="ii-ok">本张图与检验依据同版（{sheet.rev}），可作为本次判定依据。</p>)}
 
         <div className="ii-block">
-          <p className="ii-block-head"><strong>版本变化说明</strong><small>REV4 → REV5</small></p>
-          <p className="ii-formula">REV5 只改包装与标识（标签字段增加"色质"、打托改 60 支/托），<b>未改断面尺寸与表面判定</b>。所以断面与表面两张图仍是 REV4，可以直接按依据判；包装项要等依据升版后才能按新图判。</p>
+          <p className="ii-block-head"><strong>版本变化说明</strong><small>暂无版本可比</small></p>
+          <p className="ii-formula">真库只有 1 份图纸记录且<strong>没有修订版本</strong>（document_revision 仅 1 行占位、0 字节），无法比较前后版本。<b>不编版本号、不写变更说明</b>，等工程侧先发布图纸原件。</p>
         </div>
 
         <div className="ii-block">

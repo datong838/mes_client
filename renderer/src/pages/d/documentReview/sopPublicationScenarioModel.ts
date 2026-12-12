@@ -3,7 +3,7 @@ import {engineeringDigest as digest} from '../engineeringBundle/localEngineering
 import {getDocumentPublicationContract161,validateDocumentPublicationContract161,validateDocumentPublicationBody161} from './documentPublicationContract161';
 const uid=()=>crypto.randomUUID(),copy=x=>structuredClone(x),need=(ok,msg)=>{if(!ok)throw Error(msg);};
 export const sopPublicationScenes=Object.freeze({ready:'资料齐备',source_incomplete:'资料不全',source_changed:'批准后来源变化',quarantined:'检疫隔离',publish_denied:'发布权限不足',approval_expired:'批准已过期',cas_conflict:'并发版本冲突',read_denied:'发布申请读取受限'});
-export const sopPublicationStages=Object.freeze({editing:'待编制',draft:'已保存申请',validated:'校验通过，待送审',submitted:'待独立审核',returned:'退回补正',rejected:'已拒绝',approved:'已批准，待发布',published:'演练已发布，待后岗核引用',received:'演练交接已核'});
+export const sopPublicationStages=Object.freeze({editing:'待编制',draft:'已保存申请',validated:'校验通过，待送审',submitted:'待独立审核',returned:'退回补正',rejected:'已拒绝',approved:'已批准，待发布',published:'对照已发布，待后岗核引用',received:'对照交接已核'});
 const codeFor={save:'document.publication.createDraft',revise:'document.publication.reviseDraft',publish:'document.publishRevision'};
 function ref(s,label){return {revisionId:uid(),sha256:digest({scenarioId:s.id,label}),schemaRevisionId:uid()};}
 export function initialSopPublicationScenario(original,now=Date.now()){

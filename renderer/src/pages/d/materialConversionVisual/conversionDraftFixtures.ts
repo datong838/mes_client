@@ -19,6 +19,6 @@ export function conversionDraftSource(caseKey) {
     scope,balanceUnit:tonne?conversionUnits.tonne:conversionUnits.kg,
     supplierStatus:caseKey==='inactiveSupplier'?'current_use_unresolved':'named_local_active_observation',
     terms:caseKey==='missingTerms'?[]:terms,
-    initialBody:{schemaVersion:'u22-operations437-native.design.1',...scope,orderNo:tonne?'DEMO-CONVERSION-TONNE':'DEMO-CONVERSION-KG',plannedInputQuantity:tonne?'0.100000':'100.000000',dueOn:'2026-11-05',terms:caseKey==='missingTerms'?null:structuredClone(terms[0].reference)},
+    initialBody:{schemaVersion:'u22-operations437-native.design.1',...scope,orderNo:tonne?'DRILL-CONVERSION-TONNE':'DRILL-CONVERSION-KG',plannedInputQuantity:tonne?'0.100000':'100.000000',dueOn:'2026-11-05',terms:caseKey==='missingTerms'?null:structuredClone(terms[0].reference)},
     note:'条款字节/摘要与关联仅在本指定材料内可复核；无真实Schema发行、授权/批准或转换T。计划不要求先虚造收货、工序或库存。'};
 }

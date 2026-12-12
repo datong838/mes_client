@@ -1,7 +1,7 @@
 import React from 'react';
 import { TableAutoPager } from './TableAutoPager.js';
 import { PageEmptyHint } from './PageEmptyHint.js';
-import { readLogin, type LoginState } from '../lib/loginSession.js';
+import { readLogin, loadOrgContext, loadRoster, type LoginState } from '../lib/loginSession.js';
 import { BusinessChainNavigation } from './chainNav/ChainNavigationPanel.js';
 import MesAssistantChat from './visualShared/mesAssistantChat/MesAssistantChat.js';
 import JourneyReviewMount from './visualShared/JourneyReviewMount.js';
@@ -9,6 +9,7 @@ import JourneyDownstream from './visualShared/JourneyDownstream.js';
 import { journeyStuck } from './visualShared/journeyStuck.js';
 import { journeyDownstream } from './visualShared/journeyDownstreamMap.js';
 import { VISUAL_ROUTES } from '../lib/visualRouteIndex.js';
+import { VisualIcon, VISUAL_ICON_BY_LABEL } from './AppShellIcons.js';
 
 /**
  * 业务 hash 路径 → 视觉稿域 id（bcn 的链路定位按视觉稿域口径渲染）。
@@ -219,6 +220,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/stock/theoretical', short: '理论库存', label: '理论订单库存', group: '业务办理' },
   { path: '/page/material-consumption', short: '材料差异', label: '材料差异明细', group: '业务办理' },
   { path: '/page/spot-balance', short: '现货', label: '现货平衡', group: '业务办理' },
+  { path: '/page/material-outbound', short: '出库', label: '材料出库单', group: '业务办理' },
+  { path: '/page/material-inbound', short: '入库', label: '材料入库单', group: '业务办理' },
+  { path: '/page/subcontract-bill', short: '委外', label: '委外单', group: '业务办理' },
+  { path: '/page/job-station', short: '岗位', label: '岗位档案', group: '资源与支撑' },
+  { path: '/page/account-balance', short: '往来', label: '客户往来余额', group: '业务办理' },
   { path: '/page/quick-stats', short: '流转', label: '产品流转平衡', group: '业务办理' },
   { path: '/stock/material-consumption', short: '材质', label: '材质统计', group: '业务办理' },
   { path: '/production/yield-exception', short: '成品率', label: '异常成品率', group: '业务办理' },
@@ -261,36 +267,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
 const GROUP_ORDER = ['我的', '业务办理', '资源与支撑', '治理', '汇总与商业'];
 
-/** 极简图标集（线性 16px，描边 currentColor），避免引第三方图标包。键按视觉稿 5 分组。 */
-const ICONS: Record<string, React.ReactNode> = {
-  我的: <path d="M8 7a3 3 0 100-6 3 3 0 000 6zM2.5 14a5.5 5.5 0 0111 0" />,
-  业务办理: <path d="M2 3h2l1.5 8h8L15 5H5M6.5 14a1 1 0 100-2 1 1 0 000 2zm6 0a1 1 0 100-2 1 1 0 000 2z" />,
-  资源与支撑: <path d="M8 5.5A2.5 2.5 0 108 10.5 2.5 2.5 0 008 5.5zM8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5L13 13M13 3l-1.5 1.5M4.5 11.5L3 13" />,
-  治理: <path d="M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4l5-2zM6 8l1.5 1.5L11 7" />,
-  汇总与商业: <path d="M3 13V9M6.5 13V5M10 13V7M13 13V3" />,
-  计划: <path d="M3 4h10M3 8h10M3 12h6" />,
-  采购: <path d="M2 3h2l1.5 8h8L15 5H5M6.5 14a1 1 0 100-2 1 1 0 000 2zm6 0a1 1 0 100-2 1 1 0 000 2z" />,
-  工程: <path d="M3 13V3h6l4 4v6M3 13h10M9 3v4h4" />,
-  质量: <path d="M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4l5-2zM6 8l1.5 1.5L11 7" />,
-  设备: <path d="M8 5.5A2.5 2.5 0 108 10.5 2.5 2.5 0 008 5.5zM8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5L13 13M13 3l-1.5 1.5M4.5 11.5L3 13" />,
-  财务: <path d="M8 2v12M5 5h4.5a2 2 0 010 4H5h5" />,
-  文档: <path d="M4 2h5l3 3v9H4zM9 2v3h3" />,
-  主数据: <path d="M2 4h12M2 8h12M2 12h12" />,
-  库存: <path d="M2 5h12v3H2zM2 10h12v3H2z" />,
-  车间: <path d="M2 12V6l6-4 6 4v6M6 12V8h4v4" />,
-  扩展: <path d="M3 8h10M8 3v10" />,
-};
-
-function GroupIcon({ group }: { group: string }): React.ReactElement {
-  return (
-    <span className="app-nav__icon" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-        {ICONS[group] ?? ICONS['主数据']}
-      </svg>
-    </span>
-  );
-}
-
 export interface AppShellProps {
   path: string;
   title?: string;
@@ -304,6 +280,27 @@ export interface AppShellProps {
 export function AppShell({ path, title, children }: AppShellProps): React.ReactElement {
   const [expanded, setExpanded] = React.useState(false);
   const [login, setLogin] = React.useState<LoginState>(() => readLogin());
+  // 经营主体名改读后端（AUTH_MODE=off 时 /api/auth/whoami 免 token 返回 tenantName），
+  // 不再写死「一厂」；取不到时退回默认文案，不阻塞顶栏渲染。
+  const [tenantName, setTenantName] = React.useState('');
+  const [staffCount, setStaffCount] = React.useState(0);
+  // 名册来自真库 employee（4,030）：先加载，避免顶栏/协同对话按「查不到人员」显示空简称。
+  // 名册到位后重新校验登录人：旧 localStorage 里可能存着已删除的示例姓名（如「张工」），
+  // 校验不上就回到「未选择人员」。
+  React.useEffect(() => {
+    loadRoster()
+      .then(() => { window.dispatchEvent(new CustomEvent('mes-login-changed')); })
+      .catch(() => { /* 取不到就不显示简称 */ });
+  }, []);
+  React.useEffect(() => {
+    let alive = true;
+    loadOrgContext().then((ctx) => {
+      if (!alive) return;
+      if (ctx.tenantName) setTenantName(ctx.tenantName);
+      setStaffCount(ctx.staffCount);
+    }).catch(() => { /* 取不到就保持默认文案 */ });
+    return () => { alive = false; };
+  }, []);
   React.useEffect(() => {
     const sync = () => setLogin(readLogin());
     window.addEventListener('storage', sync);
@@ -363,10 +360,7 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
       <aside className="sidebar" aria-label="主导航">
         <a className="brand" href="#/workbench" aria-label="旭德智造MES 我的工作">
           <span className="brand-symbol" aria-hidden="true">
-            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 21V9l6 4V9l6 4V4l3 2v15z" />
-              <path d="M3 21h18" />
-            </svg>
+            <VisualIcon name="Factory" active size={23} />
           </span>
           {expanded ? (
             <span>
@@ -384,10 +378,7 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
             aria-label={expanded ? '收拢导航' : '展开导航'}
             aria-expanded={expanded}
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-              <rect x="3" y="4" width="18" height="16" rx="3" />
-              <path d="M9 4v16" />
-            </svg>
+            <VisualIcon name="SidebarSimple" size={20} />
           </button>
         </div>
 
@@ -404,9 +395,7 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
                   aria-label={item.label}
                   aria-current={item.path === path ? 'page' : undefined}
                 >
-                  <svg width="23" height="23" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-                    {ICONS[group] ?? ICONS['主数据']}
-                  </svg>
+                  <VisualIcon name={VISUAL_ICON_BY_LABEL[item.label]} active={item.path === path} size={23} />
                   <span>{expanded ? item.label : short(item)}</span>
                 </a>
               ))}
@@ -416,10 +405,7 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
 
         <div className="sidebar-bottom">
           <button type="button" className="nav-item" onClick={() => setExpanded((v) => !v)} title="显示与偏好">
-            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-              <circle cx="12" cy="12" r="3.2" />
-              <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" />
-            </svg>
+            <VisualIcon name="GearSix" size={23} />
             <span>{expanded ? '显示与偏好' : '设置'}</span>
           </button>
         </div>
@@ -446,8 +432,8 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
               </svg>
               <span>查找</span>
             </a>
-            <span className="site-label" title="当前工作范围：一厂">
-              一厂
+            <span className="site-label" title={`当前工作范围：${tenantName || '一厂'}`}>
+              {tenantName || '一厂'}
               <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 6l4 4 4-4" />
               </svg>
@@ -460,10 +446,10 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
               aria-label="切换人员与工作范围"
               onClick={() => { window.location.hash = '#/page/session-preview'; }}
             >
-              <span className="avatar" aria-hidden="true">{login.person.slice(0, 1)}</span>
+              <span className="avatar" aria-hidden="true">{login.person ? login.person.slice(0, 1) : '—'}</span>
               <span className="account-text">
-                <strong>{login.person}</strong>
-                <small>{(() => { try { return window.localStorage.getItem('mes-login-v1') ? login.roleName : '我的工作'; } catch { return '我的工作'; } })()}</small>
+                <strong>{login.person || '未选择人员'}</strong>
+                <small>{(() => { try { const base = login.person && login.roleName ? login.roleName : '我的工作'; return staffCount ? `${base} · 在册 ${staffCount.toLocaleString('zh-CN')} 人` : base; } catch { return '我的工作'; } })()}</small>
               </span>
               <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 6l4 4 4-4" />

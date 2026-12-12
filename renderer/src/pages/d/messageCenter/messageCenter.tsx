@@ -1,26 +1,40 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './collaboration.css';
 
 /**
- * MessageWorkspace —— 任务消息页（视觉稿 domains/collaboration/MessageWorkspace.jsx 原样移植）。
+ * MessageWorkspace —— 任务消息页。
  *
- * 与视觉稿的差异声明：useWorkspaceState（跨页会话记忆）在业务页暂用 useState
- * （会话内状态）替代——刷新即重置，其余结构/文案/交互逐字保留视觉稿。
- * 消息为视觉稿演示数据（4 条样例），真实消息中心接口上线后替换数据源。
+ * 数据来源：GET /api/tnet/page/messageCenter（老库没有消息/通知表，服务端把各域**真实未完成事项**
+ * 聚合成待办提醒：报工差异项目 / 仓储单据待办 / 收付款待审核 / 物料需求待批）。
+ * 已读状态只存本机工作会话（useState），不写服务端 —— 旧稿 4 条 MSG-201~204 是视觉稿演示数据，已删除。
  */
 
-const messages = [
-  { id: 'MSG-201', type: '待处理', title: '生产单需要核对开工条件', source: '生产计划', time: '今天 09:20', document: '生产单 SC-2026-101', text: '排程已安排，请现场班组长核对设备、人员和物料情况。', href: '#/production/output-summary', action: '进入生产工作区' },
-  { id: 'MSG-202', type: '待处理', title: '收货批次等待质量检验', source: '仓储收货', time: '今天 08:45', document: '收货批次 SH-2026-016', text: '收货资料已整理，请质量岗位查看本批检验安排。', href: '#/quality/inspection-pending', action: '进入检验工作区' },
-  { id: 'MSG-203', type: '工作提醒', title: '客户报价资料需要查看', source: '销售需求', time: '昨天 16:10', document: '报价单 BJ-2026-052', text: '报价资料已准备，请报价负责人核对产品与数量。', href: '#/quotation/ledger', action: '进入报价工作区' },
-  { id: 'MSG-204', type: '工作提醒', title: '产品规格资料待查看', source: '工程技术', time: '昨天 14:30', document: '客户需求 XQ-2026-028', text: '产品规格资料已有更新，请相关岗位查看当前版本。', href: '#/page/product-specification', action: '进入产品规格' },
-];
+const API = '/api/tnet/page/messageCenter';
 
 export default function MessageWorkspace(): React.ReactElement {
   const [filter, setFilter] = useState('全部消息');
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState(messages[0].id);
+  const [selected, setSelected] = useState('');
   const [read, setRead] = useState<string[]>([]);
+  const [messages, setMessages] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let alive = true;
+    setLoading(true); setErr('');
+    fetch(API).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then((d: any) => {
+        if (!alive) return;
+        setMessages((d.items || []).map((i: any) => ({
+          id: i.id, type: i.tone === 'warn' ? '待处理' : i.tone === 'wait' ? '待处理' : '工作提醒',
+          title: i.title, source: i.domain, time: d.asOf || '', document: `${i.count} ${i.unit}`,
+          text: i.detail, href: i.href, action: '进入办理', count: i.count, unit: i.unit,
+        })));
+      })
+      .catch((e: any) => { if (alive) setErr(String(e.message || e)); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, []);
 
   const visible = messages.filter((item) =>
     (filter === '全部消息' || (filter === '未读消息' ? !read.includes(item.id) : item.type === filter))
@@ -46,9 +60,9 @@ export default function MessageWorkspace(): React.ReactElement {
         </div>
       </header>
       <section className="collab-summary" aria-label="消息概览">
-        <div><span>全部消息</span><strong>{messages.length}</strong><small>当前列表中的消息</small></div>
-        <div><span>未读消息</span><strong>{messages.length - read.length}</strong><small>仅在业务核对已读状态</small></div>
-        <div><span>待处理</span><strong>{messages.filter((item) => item.type === '待处理').length}</strong><small>查看具体单据和办理内容</small></div>
+        <div><span>待办提醒</span><strong>{loading ? '…' : messages.length}</strong><small>各域真实未完成事项</small></div>
+        <div><span>未读提醒</span><strong>{loading ? '…' : messages.length - read.length}</strong><small>已读状态只存本机会话</small></div>
+        <div><span>合计待办量</span><strong>{loading ? '…' : messages.reduce((x, m) => x + (m.count || 0), 0).toLocaleString('zh-CN')}</strong><small>各域计数相加（口径各异，仅作规模参照）</small></div>
       </section>
       <div className="collab-columns">
         <section className="collab-list">
@@ -78,7 +92,7 @@ export default function MessageWorkspace(): React.ReactElement {
             ))}
             {!visible.length && (
               <div className="collab-empty">
-                <p>{filter === '未读消息' && !query.trim() ? '未读消息已看完。' : '没有符合条件的消息，请更换筛选或搜索内容。'}</p>
+                <p>{err ? `读取失败：${err}` : loading ? '正在读取…' : filter === '未读消息' && !query.trim() ? '未读提醒已看完。' : '没有符合条件的提醒，请更换筛选或搜索内容。'}</p>
                 <button type="button" className="collab-back" onClick={() => { setFilter('全部消息'); setQuery(''); }}>查看全部消息</button>
               </div>
             )}
@@ -87,12 +101,12 @@ export default function MessageWorkspace(): React.ReactElement {
         <aside className="collab-detail" aria-live="polite">
           {active ? (
             <>
-              <p className="collab-kicker">消息详情 · {active.time}</p>
+              <p className="collab-kicker">待办提醒 · 截至 {active.time}</p>
               <h2>{active.title}</h2>
               <span className="collab-badge">{active.type}</span>
               <dl>
-                <div><dt>关联单据</dt><dd>{active.document}</dd></div>
-                <div><dt>发送岗位</dt><dd>{active.source}</dd></div>
+                <div><dt>待办数量</dt><dd>{active.document}</dd></div>
+                <div><dt>所属域</dt><dd>{active.source}</dd></div>
               </dl>
               <section><h3>消息内容</h3><p>{active.text}</p></section>
               <section>

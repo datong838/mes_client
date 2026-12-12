@@ -6,7 +6,7 @@ import './orderSecondDelivery.css';
 
 const checks = [
   {id:'date',title:'客户交期',owner:'销售跟单',state:'待客户确认',detail:'原定 11 月 28 日，拟改为 12 月 5 日。',href:'#order-delivery-change-draft-demo'},
-  {id:'inventory',title:'库存与拣配',owner:'仓储发货',state:'待核对',detail:'核对第二批 8 吨的可用库存与拣配安排。',href:'#shipping-pick-demo'},
+  {id:'inventory',title:'库存与拣配',owner:'仓储发货',state:'待核对',detail:'核对本批次的可用库存与拣配安排（数量以选定订单为准）。',href:'#shipping-pick-demo'},
   {id:'quality',title:'检验与放行资料',owner:'质量负责人',state:'待核对',detail:'按实际出库批次核对检验记录及放行状态。',href:'#quality-journey'},
 ];
 
@@ -15,13 +15,13 @@ export default function OrderSecondDelivery(){
   const count=checks.filter(item=>checked[item.id]).length;
   return <main className="qj-page">
     <header className="qj-page-head">
-      <div><p>销售订单 / 发货准备</p><h1>第二批交付准备</h1><span className="qj-badge" data-tone="warning">待安排发货</span></div>
+      <div><p>销售订单 / 发货准备</p><h1>第二批交付准备</h1><span className="qj-badge" data-tone="info">真库没有第二批发货记录</span></div>
       <a className="qj-btn" href="#order-journey">返回订单跟进</a>
     </header>
     <dl className="qj-fieldgrid qj-docmeta">
-      <div><dt>订单与批次</dt><dd>XS-2026-018-B2</dd></div>
-      <div><dt>客户</dt><dd>华辰制造</dd></div>
-      <div><dt>计划发货</dt><dd>铝型材 A-01 · 8 吨</dd></div>
+      <div><dt>订单与批次</dt><dd>未选择</dd></div>
+      <div><dt>客户</dt><dd>—</dd></div>
+      <div><dt>计划发货</dt><dd>按选定订单读取</dd></div>
       <div><dt>发货状态</dt><dd>待安排</dd></div>
     </dl>
     <section className="qj-panel" aria-label="第二批发货准备事项">

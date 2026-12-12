@@ -1,56 +1,109 @@
 /**
- * loginSession.ts —— 顶栏人员卡片与岗位体系的演示登录态（2026-12-06，视觉稿对齐七十四节）
+ * loginSession.ts —— 顶栏人员卡片与登录态
  *
- * 口径移植自视觉稿交互原型 src/shared/loginSession.js：
- *   - 不是真实账号体系：不存密码、不做鉴权，只记录所选人员/工厂/岗位，刷新后保持；
- *   - 人员按岗位归属：25 个岗位至少各一位在岗人员（一岗可多人）；
- *   - 业务后端 AUTH_MODE=off 时由 DEV_TENANT_ID 注入租户，本模块只管 UI 展示层。
+ * 2026-12-10（Q58）：**删掉写死的 28 人示例名册**。那份名单在 employee 表里 0 命中，
+ * 却决定了登录人、协作群成员与三向交接收件人。现在名册只来自真库：
+ *   GET /api/tnet/page/employee-roster  ← employee（4,030：active 3,460 / left 570）+ department
+ *
+ * 岗位（ROLE-01..25）仍作为「岗位」概念存在，但**与员工没有映射**：
+ * user_account 466 行的 employee_id 全部为空、user_role 只有 5 行 ——
+ * 所以本模块不按岗位编人名，`staffByRole` 在映射建立前一律返回 null。
+ * 登录人只能从真实名册里选；未选之前 person 为空串，顶栏显示「未选择人员」。
  */
 export const ENTERPRISE = '旭德智造';
 
-export interface StaffEntry { name: string; role: string; roleName: string; short: string }
+export interface StaffEntry {
+  name: string;
+  /** 岗位码：映射未建立时为空串（不再编造 ROLE-xx 归属） */
+  role: string;
+  roleName: string;
+  /** 显示用简称：真库只有部门，所以用部门名 */
+  short: string;
+  dept?: string;
+  code?: string;
+}
 
-export const staff: StaffEntry[] = [
-  { name: '李伟', role: 'ROLE-01', roleName: '销售业务员', short: '销售' },
-  { name: '王芳', role: 'ROLE-02', roleName: '客服跟单', short: '跟单' },
-  { name: '陈静', role: 'ROLE-03', roleName: '销售主管', short: '销售主管' },
-  { name: '刘洋', role: 'ROLE-04', roleName: '产品工程师', short: '产品工程' },
-  { name: '赵磊', role: 'ROLE-05', roleName: '工艺负责人', short: '工艺' },
-  { name: '张工', role: 'ROLE-06', roleName: '计划员', short: '计划' },
-  { name: '孙强', role: 'ROLE-07', roleName: '生产主管', short: '生产主管' },
-  { name: '周敏', role: 'ROLE-08', roleName: '班组长', short: '班组' },
-  { name: '马涛', role: 'ROLE-08', roleName: '班组长', short: '班组' },
-  { name: '吴涛', role: 'ROLE-09', roleName: '操作工', short: '操作' },
-  { name: '李海', role: 'ROLE-09', roleName: '操作工', short: '操作' },
-  { name: '郑洁', role: 'ROLE-10', roleName: '检验员/化验员', short: '检验' },
-  { name: '余敏', role: 'ROLE-10', roleName: '检验员/化验员', short: '检验' },
-  { name: '冯雪', role: 'ROLE-11', roleName: '质量负责人', short: '质量' },
-  { name: '何军', role: 'ROLE-12', roleName: '模具管理员', short: '模具' },
-  { name: '许亮', role: 'ROLE-13', roleName: '采购员', short: '采购' },
-  { name: '邓超', role: 'ROLE-14', roleName: '采购主管/委外协调', short: '委外' },
-  { name: '曹颖', role: 'ROLE-15', roleName: '收货员/仓管', short: '仓管' },
-  { name: '彭飞', role: 'ROLE-16', roleName: '发货员/物流调度', short: '发货' },
-  { name: '苏晴', role: 'ROLE-17', roleName: '结算会计', short: '结算' },
-  { name: '卢佳', role: 'ROLE-18', roleName: '出纳', short: '出纳' },
-  { name: '蒋楠', role: 'ROLE-19', roleName: '财务主管/成本会计', short: '成本' },
-  { name: '韩梅', role: 'ROLE-20', roleName: '人事/薪资专员', short: '人事' },
-  { name: '谢刚', role: 'ROLE-21', roleName: '维修员/设备主管', short: '设备' },
-  { name: '罗琳', role: 'ROLE-22', roleName: '能源管理员', short: '能源' },
-  { name: '高翔', role: 'ROLE-23', roleName: '文控员/审阅人', short: '文控' },
-  { name: '唐宇', role: 'ROLE-24', roleName: '系统管理员', short: '系统' },
-  { name: '刘大海', role: 'ROLE-25', roleName: '厂长/经营管理', short: '厂长' },
-];
+/* ── 名册（真库） ───────────────────────────────────────────── */
+const roster: StaffEntry[] = [];
+let rosterState: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
+const listeners = new Set<() => void>();
+const emit = () => { listeners.forEach((fn) => { try { fn(); } catch { /* 单个订阅者异常不影响其它 */ } }); };
+
+export function subscribeRoster(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
+export function rosterStatus(): string { return rosterState; }
+/** 同数组引用：调用方可以一直持有它，加载完成后内容是真实员工 */
+export const staff: StaffEntry[] = roster;
+
+interface RosterRow { code?: string; name?: string; department?: string; status?: string }
+
+export async function loadRoster(keyword = ''): Promise<StaffEntry[]> {
+  if (rosterState === 'loading' && !keyword) return roster;
+  if (rosterState === 'ready' && !keyword) return roster;
+  if (!keyword) { rosterState = 'loading'; emit(); }
+  try {
+    // 2026-12-12 F11：原来固定 `limit=200` —— 名册只有 200 人，页面却写「在岗 3,460」，
+    // 用户在下拉里根本选不到其余 3,260 人。现在按页拉全量（后端上限 1,000/次 + status 过滤）。
+    // 搜索（keyword）仍单页返回，够用且不至于每次输入都拉 3,460 条。
+    const PAGE = 1000;
+    const fetchPage = async (offset: number): Promise<{ rows: RosterRow[]; active: number }> => {
+      const usp = new URLSearchParams({ limit: String(PAGE), offset: String(offset) });
+      if (keyword) usp.set('q', keyword);
+      else usp.set('status', 'active');
+      const res = await fetch(`/api/tnet/page/employee-roster?${usp.toString()}`, {headers: {Accept: 'application/json'}});
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const body = await res.json();
+      return {
+        rows: Array.isArray(body?.rows) ? (body.rows as RosterRow[]) : [],
+        active: Number(body?.summary?.active ?? 0),
+      };
+    };
+
+    let rows: RosterRow[] = [];
+    if (keyword) {
+      rows = (await fetchPage(0)).rows;
+    } else {
+      // 拉全量在职：拉到的比上限少就说明到头了；最多 8 轮兜底，避免后端异常时空转。
+      for (let i = 0; i < 8; i += 1) {
+        const page = await fetchPage(i * PAGE);
+        rows = rows.concat(page.rows);
+        if (page.rows.length < PAGE) break;
+        if (page.active > 0 && rows.length >= page.active) break;
+      }
+    }
+
+    const next: StaffEntry[] = rows.map((r) => ({
+      name: String(r.name ?? ''),
+      role: '',
+      roleName: '',
+      short: String(r.department ?? ''),
+      dept: String(r.department ?? ''),
+      code: String(r.code ?? ''),
+    })).filter((x) => x.name);
+    if (!keyword) { roster.length = 0; roster.push(...next); rosterState = 'ready'; }
+    emit();
+    return next;
+  } catch {
+    if (!keyword) { rosterState = 'error'; emit(); }
+    return [];
+  }
+}
 
 export interface LoginState { person: string; factory: string; role: string; roleName: string }
 
-export const DEFAULT_LOGIN: LoginState = { person: '张工', factory: '一号工厂', role: 'ROLE-06', roleName: '计划员' };
+// 未选人员时 person 为空串：顶栏显示「未选择人员」，不再默认成某个编造姓名。
+export const DEFAULT_LOGIN: LoginState = { person: '', factory: '一号工厂', role: '', roleName: '' };
 
 export function staffOf(name: string): StaffEntry | null {
+  if (!name) return null;
   return staff.find((item) => item.name === name) ?? null;
 }
 
-export function staffByRole(roleId: string): StaffEntry | null {
-  return staff.find((item) => item.role === roleId) ?? null;
+/** 岗位 → 人：映射未建立（user_account.employee_id 全空）前不返回任何人 */
+export function staffByRole(_roleId: string): StaffEntry | null {
+  return null;
 }
 
 export function roleLabel(roleId: string, roleName: string): string {
@@ -66,12 +119,11 @@ export function readLogin(): LoginState {
     if (!raw) return DEFAULT_LOGIN;
     const value = JSON.parse(raw) as Partial<LoginState> | null;
     if (!value || !value.person) return DEFAULT_LOGIN;
-    const merged = { ...DEFAULT_LOGIN, ...value };
-    if (!staffOf(merged.person)) {
-      const holder = staffByRole(merged.role) ?? staffByRole(DEFAULT_LOGIN.role);
-      if (holder) merged.person = holder.name;
+    // 名册还没加载时不能判「查不到人就换人」——否则会把真实姓名替换成默认值。
+    if (rosterState === 'ready' && !staffOf(String(value.person))) {
+      return { ...DEFAULT_LOGIN, factory: value.factory || DEFAULT_LOGIN.factory, role: value.role || '', roleName: value.roleName || '' };
     }
-    return merged;
+    return { ...DEFAULT_LOGIN, ...value } as LoginState;
   } catch {
     return DEFAULT_LOGIN;
   }
@@ -87,9 +139,46 @@ export function writeLogin(login: LoginState): void {
   window.dispatchEvent(new CustomEvent('mes-login-changed'));
 }
 
-// 显示用：姓名(岗位简称)。查不到人员时原样返回，避免出现 undefined(undefined)。
-// 视觉稿同款（八十五节移植，DispatchCommitmentsWorkspace 等引用）。
+// 显示用：姓名(部门)。查不到人员时原样返回，避免出现 undefined。
 export function staffLabel(name: string): string {
   const item = staffOf(name);
-  return item ? `${item.name}(${item.short})` : (name || '');
+  if (!item) return name || '';
+  return item.short ? `${item.name}(${item.short})` : item.name;
+}
+
+/* ------------------------------------------------------------------ */
+/* 组织上下文：经营主体与员工规模改读后端（2026-12-09 · D91-1 第一部分）  */
+/* ------------------------------------------------------------------ */
+/**
+ * 读真实组织上下文：
+ *   · 经营主体名 ← /api/auth/whoami（AUTH_MODE=off 时免 token，返回 tenantName）
+ *   · 在册员工数 ← /api/tnet/page/peopleJourney（老库员工主档，实测 4,030 人）
+ *
+ * 名册已在 2026-12-10（Q58）改为读 `page/employee-roster`：28 人写死名单在 employee 表 0 命中，已删除。
+ * 岗位（ROLE-01..25）到员工的映射仍未建立（user_account.employee_id 全空），所以不按岗位编人名。
+ */
+export interface OrgContext { tenantName: string; staffCount: number; ok: boolean }
+
+export async function loadOrgContext(): Promise<OrgContext> {
+  const out: OrgContext = {tenantName: ENTERPRISE, staffCount: 0, ok: false};
+  // 会话内只取一次：顶栏是全局的，每个页面各取一次会污染「该页有没有业务请求」的验收口径。
+  const CACHE = 'mes-org-context-v2';  // v2：在册人数改服务端 employee 口径，旧的 1,026 缓存必须失效
+  try {
+    const hit = window.sessionStorage.getItem(CACHE);
+    if (hit) {
+      const c = JSON.parse(hit) as OrgContext;
+      if (c && (c.tenantName || c.staffCount)) return {...out, ...c, ok: true};
+    }
+  } catch { /* 读不到就当没缓存 */ }
+  try {
+    // 只取 whoami：在册人数由它在服务端按 employee.status='active' 算好（3,460），
+    // 不再借 peopleJourney（那是老库 pubygxx 的 1,026 条岗位记录，口径差 3 倍）。
+    const who = await fetch('/api/auth/whoami').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (who && who.tenantName) { out.tenantName = String(who.tenantName); out.ok = true; }
+    if (who && typeof who.staffActive === 'number') { out.staffCount = who.staffActive; out.ok = true; }
+    try { window.sessionStorage.setItem(CACHE, JSON.stringify(out)); } catch { /* 存不了就每次取，不阻塞 */ }
+  } catch {
+    /* 取不到就退回默认值，不阻塞 UI */
+  }
+  return out;
 }

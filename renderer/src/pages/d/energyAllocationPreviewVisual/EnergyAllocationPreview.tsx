@@ -3,32 +3,26 @@ import React, { useState } from "react";
 import { WorkSurface, Split, Panel, Fields, PreviewBlock, Notices, Facts, Actions, Queue } from "../maintenanceJourney/equipmentSurface";
 import "../orderJourneyVisual/orderJourney.css";
 
-const total = 12000;
-const unit = 0.68;
+// 2026-12-10（Q68）：原来写死总表 12,000 kWh、参考单价 0.68 元/kWh、三行分摊（FT-2026-011/012/013、
+// 62.5%/29.2%/8.3%、能源管理员何静 / 主管罗成）与两条待办（SD-2026-0114、上期 60/38/2%）。
+// 库里 energy_allocation_run 0 行、energy_allocation_line 0 行，表计也只有 1 条 LEGACY 占位 ——
+// 没有任何真实总表读数、分表读数与已发布分摊，所以本页只留「怎么摊」的规则与空态。
+const total = null;
+const unit = null;
 const bases = {
-  "按分表读数": [
-    { name: "挤压车间", no: "FT-2026-011", rate: 62.5, note: "分表 7,500 kWh", owner: "能源管理员 何静" },
-    { name: "时效车间", no: "FT-2026-012", rate: 29.2, note: "分表 3,500 kWh", owner: "能源管理员 何静" },
-    { name: "公共与损耗", no: "FT-2026-013", rate: 8.3, note: "差额 1,000 kWh", owner: "能源主管 罗成" },
-  ],
-  "按设备运行小时": [
-    { name: "挤压车间", no: "FT-2026-011", rate: 58.4, note: "运行 1,120 h", owner: "能源管理员 何静" },
-    { name: "时效车间", no: "FT-2026-012", rate: 32.1, note: "运行 616 h", owner: "能源管理员 何静" },
-    { name: "公共与损耗", no: "FT-2026-013", rate: 9.5, note: "空压站 24 h 运行", owner: "能源主管 罗成" },
-  ],
+  "按分表读数": [],
+  "按设备运行小时": [],
 };
 
 const money = (value) => value.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const extraTodos = [
-  { id: "SD-2026-0114", no: "SD-2026-0114", name: "二车间换表缺读待补", note: "DB-2026-02B 换表缺读 1 次", amount: "缺读 1 次", amountNote: "本期不参与比例调整", owner: "计量岗 赵工", status: "待补读", tone: "danger" },
-  { id: "FT-2026-010", no: "FT-2026-010", name: "上期已发布口径留档核对", note: "10 月：挤压 60% / 时效 38% / 公共 2%", amount: "留档 1 版", amountNote: "本期生成新版本，不覆盖历史", owner: "能源主管 罗成", status: "待留档", tone: "info" },
-];
+const extraTodos = [];
+
 
 export default function EnergyAllocationPreview({ onOpen, onBack }) {
   const [basis, setBasis] = useState("按分表读数");
   const [preview, setPreview] = useState(true);
-  const [picked, setPicked] = useState("FT-2026-011");
+  const [picked, setPicked] = useState("");
   const list = bases[basis];
   const todoRows = [
     ...list.map((item) => ({
@@ -55,7 +49,7 @@ export default function EnergyAllocationPreview({ onOpen, onBack }) {
       eyebrow="能源工作台 / 用量分摊"
       title="能源分摊结果预览"
       lead="同一期间、同一总表用量下，切换口径查看比例、用量与金额的前后差异。预览不发布分摊，也不生成成本凭证。"
-      meta={["期间：2026-11-01 至 2026-11-14", "总表：DB-2026-01A · 12,000 kWh", "状态：未发布"]}
+      meta={["分摊运行记录：0 次（energy_allocation_run）", "分摊行：0 条（energy_allocation_line）", "表计台账：1 条 LEGACY 占位"]}
       back={{ href: "#energy-journey", label: "返回能源跟进" }}
       actions={
         <>
@@ -64,10 +58,10 @@ export default function EnergyAllocationPreview({ onOpen, onBack }) {
         </>
       }
       summary={[
-        { label: "总表用量", value: "12,000 kWh", note: "已核对" },
-        { label: "参考单价", value: "0.68 元/kWh", note: "结算单价待成本岗确认" },
-        { label: "分摊对象", value: "3 项", note: "2 车间 + 公共与损耗" },
-        { label: "发布状态", value: "未发布", note: "待能源主管批准", tone: "warn" },
+        { label: "总表用量", value: "无记录", note: "没有真实总表读数" },
+        { label: "参考单价", value: "无记录", note: "结算单价需成本岗给" },
+        { label: "分摊对象", value: "0 项", note: "没有在用计量点" },
+        { label: "发布状态", value: "无可发布", note: "一次分摊都没跑过", tone: "warn" },
       ]}
     >
       <Split
@@ -104,6 +98,9 @@ export default function EnergyAllocationPreview({ onOpen, onBack }) {
             <Panel title="分摊明细" note="比例、用量、金额分列，避免用比例直接顶替金额。">
               <div className="pw-table">
                 <div className="pw-tr pw-th" aria-hidden="true"><span>分摊单</span><span>对象与依据</span><span>比例 / 用量</span><span>金额</span><span>责任岗</span></div>
+                {list.length===0 && (
+                  <div className="pw-tr"><span className="pw-name" style={{gridColumn:"1 / -1"}}><strong>没有分摊明细可列</strong><small>energy_allocation_run 与 energy_allocation_line 都是 0 行：既没有总表用量，也没有分表读数或运行小时，算不出比例、用量与金额。</small></span></div>
+                )}
                 {list.map((item) => {
                   const energy = Math.round(total * item.rate) / 100;
                   return (
@@ -123,11 +120,8 @@ export default function EnergyAllocationPreview({ onOpen, onBack }) {
                 note="对比结果仅用于核对；正式分摊需能源主管批准后发布。"
                 rows={preview ? [
                   ["口径", basis],
-                  ["挤压车间", `${list[0].rate}% · ${Math.round(total * list[0].rate) / 100} kWh · ${money((total * list[0].rate * unit) / 100)} 元`],
-                  ["时效车间", `${list[1].rate}% · ${Math.round(total * list[1].rate) / 100} kWh · ${money((total * list[1].rate * unit) / 100)} 元`],
-                  ["公共与损耗", `${list[2].rate}% · ${Math.round(total * list[2].rate) / 100} kWh · 单列不摊`],
-                  ["与" + (basis === "按分表读数" ? "运行小时" : "分表读数") + "口径差异", basis === "按分表读数" ? "挤压 +4.1 个百分点、时效 −2.9 个百分点" : "挤压 −4.1 个百分点、时效 +2.9 个百分点"],
-                  ["发布条件", "能源主管批准 + 差额查明（空压站 +12.0%）"],
+                  ["明细", "空：没有总表与分表读数，两种口径都算不出比例"],
+                  ["发布条件", "先有分摊运行记录，再谈批准与发布"],
                 ] : []}
               />
             </Panel>
@@ -138,20 +132,20 @@ export default function EnergyAllocationPreview({ onOpen, onBack }) {
             <Panel title="本次预览范围" note="只含一厂总表，不含二厂。">
               <Facts
                 rows={[
-                  ["期间", "2026-11-01 至 2026-11-14"],
-                  ["计量点", "DB-2026-01A（倍率 80）"],
-                  ["缺口", "二车间 DB-2026-02B 换表缺读 1 次"],
-                  ["成本期间", "2026-11 未结账"],
-                  ["上期已发布", "10 月：挤压 60% / 时效 38% / 公共 2%"],
+                  ["期间", "未指定（没有分摊运行）"],
+                  ["计量点", "0 个在用表（台账仅 LEGACY 占位）"],
+                  ["缺口", "缺真实总表与分表读数"],
+                  ["成本期间", "无分摊可进成本"],
+                  ["上期已发布", "无历史分摊版本"],
                 ]}
               />
             </Panel>
             <Notices
               items={[
-                { title: "比例 ≠ 金额", text: "金额按结算单价由成本岗计算，本页 0.68 元/kWh 仅用于对比。", tone: "warn" },
-                { title: "缺读不参与比例", text: "DB-2026-02B 换表缺读，二车间用量不参与本期比例调整。", tone: "danger" },
-                { title: "差额先查后摊", text: "空压站用电较上期 +12.0%，查明前公共与损耗保持单列。", tone: "danger" },
-                { title: "已发布口径不改写", text: "10 月已发布分摊保留原版本；本期调整产生新版本，不覆盖历史。", tone: "info" },
+                { title: "比例 ≠ 金额", text: "金额按结算单价由成本岗计算，本页没有单价可引用。", tone: "warn" },
+                { title: "缺读不参与比例", text: "有缺读的计量段不参与本期比例调整，分摊时该段标注缺读，不按 0 补。", tone: "danger" },
+                { title: "差额先查后摊", text: "总表与分表之差未查明前，公共与损耗保持单列，不摊进车间。", tone: "danger" },
+                { title: "已发布口径不改写", text: "已发布的分摊保留原版本；本期调整产生新版本，不覆盖历史。", tone: "info" },
               ]}
             />
           </>

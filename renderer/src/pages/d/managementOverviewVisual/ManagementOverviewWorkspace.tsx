@@ -2,7 +2,7 @@
 import{DesignTool}from '../../../components/visualShared/DesignReviewTools';
 import InPageTabs from '../../../components/visualShared/InPageTabs';
 import OutstandingExplanation from './OutstandingExplanation';
-import React,{useLayoutEffect,useRef,useState} from 'react';import {useWorkspaceState} from '../customerDemand/WorkspaceSession';import {Hint,Field,Button} from './OverviewUI';import {initial,view,metrics,axes,comparison,catalogFor,reportCatalog} from './overviewModel';import './managementOverview.css';
+import React,{useLayoutEffect,useRef,useState} from 'react';import {useWorkspaceState} from '../customerDemand/WorkspaceSession';import {Hint,Field,Button} from './OverviewUI';import {initial,view,metrics,axes,comparison,catalogFor,reportCatalog,applyRealFacts} from './overviewModel';import './managementOverview.css';
 const stateText={known:'已知来源',unknown:'来源待齐',stale:'原读取已过时'},kindText={actual:'实际业务',calculated:'未发布草算',analysis:'风险分析'};
 const currencyText={CNY:'人民币',USD:'美元'};
 const metricDefinition=m=>({outstanding:'按每项订单承诺分别扣除净发货量和已批准关闭量；未结量不小于零，超出部分另列。',production:'按报工分配量扣除已确认的更正反向数量，避免重复计算产出。',quality:'从实际物料中扣除受限制及本用途可用部分，重叠部分不重复计算。',inventory:'按货权区分自有库存与客户、供应商代管库存。',overdue:'按到期日核对未结债务，扣除核销和适用抵扣；不同币种分别计算。',cost:'相同成本来源只计算一次；草算、正式发布和财务入账分别查看。',energy:'按已确认的实际用能时段查看，物理用量与费用分摊不重复合计。',downtime:'同一设备在同一时段的停机，重叠时间只计算一次。',risk:'按风险来源及可比较的品级、期限分组，不将不同组别相互抵销。'}[m.id]||m.source.definition);
@@ -44,25 +44,28 @@ function SubcontractReportExample(){
  return <section className="mgo-quality-preview" aria-label="委外在外"><h3>委外在外 · 原发出行</h3><p>独立资料，仅说明栏目口径；不是本页指标或目标委外单的实时数据，也不是已生成报表。</p><dl className="mgo-facts"><div><dt>原发出行</dt><dd>发出行 A · 输入单位 kg</dd></div><div><dt>原发出量</dt><dd>60 kg</dd></div><div><dt>净回收的投入等价量</dt><dd>20 kg</dd></div><div><dt>有据批准损耗</dt><dd>5 kg</dd></div><div><dt>本例在外责任</dt><dd>35 kg（60 − 20 − 5）</dd></div></dl><p>本例各分量均已按同一原发出行和输入单位核对；回收分量含良品、返工品及废料实返的原投入等价量，反向须扣回原分量。产出重量单独展示，不能直接从投入重量相减。</p><p>缺原来源、损耗批准或单位换算依据时保留待核；计算出现负数时标记冲突。委外协调、仓储及质量分别核原记录；独立材料转换沿其自身对账。</p></section>;
 }
 function QualityReportPreview({state}){const m=metrics(state).find(x=>x.id==='quality'),q=m?.state==='known'?m.qualitySummary:null;const fields=[['物理根选择器',q?.selector,'尚未取得逐物理根来源'],['实际物理量',q?.physical,'来源待核'],['普通用途权利量',q?.ordinary,'本范围未提供独立分量'],['限定用途权利量',q?.scopeRight,'本范围未提供独立分量'],['限制并集量',q?.held,'本范围未提供独立分量'],['待处置量',q?.pending,'来源或交集待核'],['原单位',q?.unit,'单位待核']];return <section className="mgo-quality-preview" aria-label="质量待处置栏目预览"><h3>质量待处置 · 栏目核对</h3><p>这是当前本地样本的汇总口径检查；尚无逐物理根来源，不能把汇总当作正式报表明细。</p>{!q?<p role="status">{m?.reason||'当前来源不可读取，请先核来源及权限。'}</p>:<><p>范围：{m.source.scope}；业务截止：{dateText(m.source.asOf)}；知识截止：{dateText(m.source.knowledgeCutAt)}。</p><div className="mgo-series-scroll" role="region" aria-label="质量待处置栏目，可横向滚动" tabIndex={0}><table><thead><tr><th>报表栏目</th><th>本次合成汇总</th></tr></thead><tbody>{fields.map(([name,value,missing])=><tr key={name}><th scope="row">{name}</th><td>{value===null||value===undefined?missing:value}</td></tr>)}</tbody></table></div><p>普通与限定权利可能重叠，限制与可用权利也须核实际交集；不能将各列相加。用途、范围、版本与原单位仍须逐根核对。</p></>}<p>正式报表还须取得完整逐根来源、数据集与模板、封存及当前权限；生成、文件下载和打印分别办理，本页尚未执行这些步骤。</p></section>}
+// 2026-12-11 Q81：原表把 9 条指标写成编造编号 + 编造人名（九个不同姓名）。
+// 真库没有经营指标登记（improvement_metric_comparison 0 行），老库岗位目录 legacy.full.pubJobStation 39 条
+// 也全是车间主任一类班组岗，没有这些管理岗 —— 因此编号不再填，责任岗不写人名。
 const mgovTodoMeta={
- outstanding:{no:'JY-2026-021',owner:'销售履约岗 林岚',note:'按承诺系列分别核对净发货与净批准关闭'},
- production:{no:'JY-2026-022',owner:'生产报工岗 周航',note:'原报工分配与有据反向更正分别核对'},
- quality:{no:'JY-2026-023',owner:'质量处置岗 邱明',note:'实际物理集合扣限制与可用并集'},
- inventory:{no:'JY-2026-024',owner:'仓储货权岗 孙岚',note:'自有与代管按货权分别核对'},
- overdue:{no:'JY-2026-025',owner:'财务应收岗 何静',note:'原币余额按到期日核对逾期'},
- cost:{no:'JY-2026-026',owner:'成本核算岗 邓琳',note:'草算、正式发布与财务入账分开看'},
- energy:{no:'JY-2026-027',owner:'能源计量岗 赵工',note:'按已确认用能区间核对物理用量'},
- downtime:{no:'JY-2026-028',owner:'设备运行岗 王秉坤',note:'同设备停机区间取并集'},
- risk:{no:'JY-2026-029',owner:'风险管理岗 吴敏',note:'按风险组分别看规模，不跨组抵销'},
+ outstanding:{no:'',owner:'待指定责任岗',note:'按承诺系列分别核对净发货与净批准关闭'},
+ production:{no:'',owner:'待指定责任岗',note:'原报工分配与有据反向更正分别核对'},
+ quality:{no:'',owner:'待指定责任岗',note:'实际物理集合扣限制与可用并集'},
+ inventory:{no:'',owner:'待指定责任岗',note:'自有与代管按货权分别核对'},
+ overdue:{no:'',owner:'待指定责任岗',note:'原币余额按到期日核对逾期'},
+ cost:{no:'',owner:'待指定责任岗',note:'草算、正式发布与财务入账分开看'},
+ energy:{no:'',owner:'待指定责任岗',note:'按已确认用能区间核对物理用量'},
+ downtime:{no:'',owner:'待指定责任岗',note:'同设备停机区间取并集'},
+ risk:{no:'',owner:'待指定责任岗',note:'按风险组分别看规模，不跨组抵销'},
 };
 const mgovTodoState={known:{text:'来源完整',tone:'ok'},unknown:{text:'来源待齐',tone:'warn'},stale:{text:'原读取已过时',tone:'warn'}};
 function MgovTodo({view:vv,query='',status='全部状态'}){
  const rows=vv.metrics.filter(m=>mgovTodoMeta[m.id]).filter(m=>(status==='全部状态'||String(mgovTodoState[m.state]?.text||'').includes(status))&&(!query.trim()||(m.name+String(mgovTodoMeta[m.id].no||'')).toLowerCase().includes(query.trim().toLowerCase())));
  return <section className="surface mgo-section mgo-todo" aria-label="当前待办指标"><header className="mgo-title"><div><h2>当前待办指标</h2><p>按当前范围与币种列出需核对的指标、读数与责任岗；核对动作回原工作区办理。</p></div><span className="mgo-todo-count">{rows.length} 项</span></header>
   <div className="mgo-todo-table"><div className="mgo-todo-head"><span>编号</span><span>指标与口径</span><span>数值 / 读数</span><span>责任岗</span><span>状态</span></div>
-   {rows.map(m=>{const meta=mgovTodoMeta[m.id],st=mgovTodoState[m.state]||{text:'待核对',tone:'warn'};return <div className="mgo-todo-row" key={m.id}><span className="mgo-todo-no">{meta.no}</span><span className="mgo-todo-name"><strong>{m.name}</strong><small>{meta.note}</small></span><span className="mgo-todo-value">{m.state==='known'?`${displayValue(m.value)} ${m.unit}`:'待核对'}</span><span className="mgo-todo-owner">{meta.owner}</span><span className={`mgo-todo-state is-${st.tone}`}>{st.text}</span></div>;})}
+   {rows.map(m=>{const meta=mgovTodoMeta[m.id],st=mgovTodoState[m.state]||{text:'待核对',tone:'warn'};return <div className="mgo-todo-row" key={m.id}><span className="mgo-todo-no">{meta.no||'—'}</span><span className="mgo-todo-name"><strong>{m.name}</strong><small>{meta.note}</small></span><span className="mgo-todo-value">{m.state==='known'?`${displayValue(m.value)} ${m.unit}`:'待核对'}</span><span className="mgo-todo-owner">{meta.owner}</span><span className={`mgo-todo-state is-${st.tone}`}>{st.text}</span></div>;})}
    {!rows.length&&<p className="mgo-review-empty">当前业务范围暂无可核实的待办指标。</p>}</div>
-  <p className="mgo-review-note">本页只读。展开来源、切换范围或查看明细都不会改写指标数值，也不会生成跨域汇总结果。</p></section>;
+  <p className="mgo-review-note">本页只读。展开来源、切换范围或查看明细都不会改写指标数值，也不会生成跨域汇总结果。编号列在真库没有对应指标登记（improvement_metric_comparison 0 行），责任岗也尚未指定到人，因此不填编造值。</p></section>;
 }
 function MgovExceptions(){
  return <section className="surface mgo-section mgo-exceptions" aria-label="例外与结果"><header className="mgo-title"><div><h2>例外与结果</h2><p>以下情形各自独立判定，不能用前一步的结果替代。</p></div></header><ul className="mgo-exception-list">
@@ -74,10 +77,18 @@ function MgovExceptions(){
   <li className="mgo-exception is-info"><strong>风险吨不等于实物吨</strong><p>风险量只表示规模，不与实物吨相互抵销，也不与库存吨合成一个总量。</p></li>
  </ul></section>;
 }
-export default function ManagementOverviewWorkspace(){const[s,set]=useWorkspaceState('mgt01-management-overview-v1',initial),[raw,setRaw]=useState(false),[metricQuery,setMetricQuery]=useState(''),anchor=useRef(null),detail=useRef(null),stable=useRef(null);const[todoQ,setTodoQ]=useState(''),[todoSt,setTodoSt]=useState('全部状态');useLayoutEffect(()=>{set(x=>({...x,detail:''}));},[]);useLayoutEffect(()=>{if(!s.detail)return;setRaw(false);detail.current?.focus();detail.current?.scrollIntoView({block:'nearest'});return()=>{if(anchor.current?.isConnected)anchor.current.focus();else stable.current?.focus();};},[s.detail]);
+export default function ManagementOverviewWorkspace(){
+ // 2026-12-10 Q70：九个指标改为真库现算（page/management-overview-reality），合成样本一律降为「待核」。
+ const [facts,setFacts]=React.useState(null);
+ React.useEffect(()=>{let alive=true;fetch('/api/tnet/page/management-overview-reality',{headers:{Accept:'application/json'}})
+   .then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
+   .then(d=>{if(alive)setFacts(d?.facts||null);})
+   .catch(()=>{});
+  return()=>{alive=false;};},[]);
+ const[s,set]=useWorkspaceState('mgt01-management-overview-v1',initial),[raw,setRaw]=useState(false),[metricQuery,setMetricQuery]=useState(''),anchor=useRef(null),detail=useRef(null),stable=useRef(null);const[todoQ,setTodoQ]=useState(''),[todoSt,setTodoSt]=useState('全部状态');useLayoutEffect(()=>{set(x=>({...x,detail:''}));},[]);useLayoutEffect(()=>{if(!s.detail)return;setRaw(false);detail.current?.focus();detail.current?.scrollIntoView({block:'nearest'});return()=>{if(anchor.current?.isConnected)anchor.current.focus();else stable.current?.focus();};},[s.detail]);
  const [tab,setTab]=useState('todo');
- const change=p=>{setRaw(false);set(x=>({...x,...p,detail:'',selectionRevision:x.selectionRevision+1}));},open=(e,key)=>{anchor.current=e.currentTarget;setRaw(false);set(x=>({...x,detail:key}));},v=view(s),selected=v.metrics.find(m=>s.detail===`metric:${m.id}`),report=reportCatalog.find(r=>s.detail===`report:${r.id}`),publicDetail=['reading','relations','privacy'].includes(s.detail),detailAllowed=publicDetail||v.readable&&(selected||report),visibleCatalog=catalogFor(s.axis),stamp=key=>v.cells[key].state==='visible'?dateText(v.cells[key].value):'尚无当前有权的明确值';
- return <section className="mgo-workspace" aria-label="经营指标与风险解释"><header className="mgo-heading"><div><p>经营全景 · 只读研判</p><h1>经营指标与风险</h1><p className="ui-state">当前：经营指标 JY-2026-021 · 范围与口径核对中</p><div className="ui-filter"><label>单号／对象<input value={todoQ} onChange={e=>setTodoQ(e.target.value)} placeholder="输入单号或指标名称"/></label><label>状态<select value={todoSt} onChange={e=>setTodoSt(e.target.value)}><option>全部状态</option><option>待核对</option><option>来源完整</option></select></label><button type="button" onClick={()=>{setTodoQ('');setTodoSt('全部状态')}}>重置</button></div><div className="ui-panel-head"><span className="ui-badge" data-tone="warning">待核对</span><span>按单号分别打开</span></div></div><span>各指标按所列截止时间读取</span></header>
+ const change=p=>{setRaw(false);set(x=>({...x,...p,detail:'',selectionRevision:x.selectionRevision+1}));},open=(e,key)=>{anchor.current=e.currentTarget;setRaw(false);set(x=>({...x,detail:key}));},v=applyRealFacts(view(s),facts),selected=v.metrics.find(m=>s.detail===`metric:${m.id}`),report=reportCatalog.find(r=>s.detail===`report:${r.id}`),publicDetail=['reading','relations','privacy'].includes(s.detail),detailAllowed=publicDetail||v.readable&&(selected||report),visibleCatalog=catalogFor(s.axis),stamp=key=>v.cells[key].state==='visible'?dateText(v.cells[key].value):'尚无当前有权的明确值';
+ return <section className="mgo-workspace" aria-label="经营指标与风险解释"><header className="mgo-heading"><div><p>经营全景 · 只读研判</p><h1>经营指标与风险</h1><p className="ui-state">当前：经营指标口径 · 范围与口径核对中</p><div className="ui-filter"><label>单号／对象<input value={todoQ} onChange={e=>setTodoQ(e.target.value)} placeholder="输入单号或指标名称"/></label><label>状态<select value={todoSt} onChange={e=>setTodoSt(e.target.value)}><option>全部状态</option><option>待核对</option><option>来源完整</option></select></label><button type="button" onClick={()=>{setTodoQ('');setTodoSt('全部状态')}}>重置</button></div><div className="ui-panel-head"><span className="ui-badge" data-tone="warning">待核对</span><span>按单号分别打开</span></div></div><span>各指标按所列截止时间读取</span></header>
  <div className="mgo-toolbar"><Field label="业务统计范围"><select value={s.scope} onChange={e=>change({scope:e.target.value})}><option value="plant">法人A／一厂受准业务范围</option><option value="subset">一厂有权子范围（非企业全集）</option></select></Field><Field label="财务原币种"><select value={s.currency} onChange={e=>change({currency:e.target.value})}><option value="CNY">CNY · 人民币</option><option value="USD">USD · 美元</option></select><small>只切原币阅读，不自动换算汇率。</small></Field><DesignTool title="经营来源与读取验证"><div><Field label="独立读取样本"><select value={s.sample} onChange={e=>change({sample:e.target.value})}><option value="current">原知识截止下的冻结来源</option><option value="late">晚报后新的冻结来源</option><option value="zero">真实零承诺／零分母案例</option><option value="over">单承诺系列超出案例</option><option value="multi">多承诺系列不相抵案例</option></select></Field><Field label="来源读取观察"><select value={s.readState} onChange={e=>change({readState:e.target.value})}><option value="complete">各独立样本必需来源完整</option><option value="incomplete">部分必需集合未读齐</option><option value="unknown">原读取尚无明确响应</option><option value="stale">原读取水位已变化</option><option value="denied">当前范围／目的已撤权</option></select></Field><small>以上是原型读取场景，不配置真实权限。每项独立冻结资料各核完整性，不能据同一时间标签声称跨域同一事务快照。</small></div></DesignTool></div>
  {v.readable&&<InPageTabs label="经营研判分段" items={[['todo','待办与例外'],['metrics','指标明细'],['basis','口径与边界'],['reports','相关报表']]} active={tab} onChange={setTab} note="按研判顺序排列；上方的业务范围与统计口径对各段都生效，切页签只改显示。"/>}
  {v.readable&&<div hidden={tab!=='todo'}><MgovTodo view={v} query={todoQ} status={todoSt}/></div>}

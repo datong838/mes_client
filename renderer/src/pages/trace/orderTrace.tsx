@@ -171,7 +171,7 @@ export const OrderTracePage: React.FC = () => {
         <button type="submit" disabled={loading}>
           {loading ? '查询中…' : '穿透'}
         </button>
-        <span className="ot-page__hint">示例：2025040314（26 行 / 1 工单 / 31 发货单）</span>
+        <span className="ot-page__hint">输入格式：2025040314（26 行 / 1 工单 / 31 发货单）</span>
       </form>
 
       {data ? (

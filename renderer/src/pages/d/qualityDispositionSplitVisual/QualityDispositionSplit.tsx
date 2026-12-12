@@ -1,0 +1,19 @@
+// @ts-nocheck — 视觉稿移植（九十五节）
+import React, {useState} from 'react';
+import './qualityDispositionSplit.css';
+
+// 2026-12-10 Q68：原来写死不合格批次号、检验单号、100 件与 40/30/30 分量，以及三个编造责任人。
+// 实测 quality_disposition_decision / scope / evidence 全 0 行 —— 一次不合格处置都没登记过，
+// 所以三个分量的数量一律为 0，只保留「返工 / 让步待核 / 隔离余量」的分岗规则。
+const portions=[
+ {id:'rework',name:'返工',quantity:0,status:'无返工记录',owner:'生产班组（未分配）/ 质量负责人（未分配）',detail:'返工方案由生产班组拟定，返工后须重新测量，原不合格记录保留。当前处置记录 0 条，没有可返工的分量。',next:'生产班组安排返工并报验，质量岗位对返工件重新检验；检验与放行分岗办理。'},
+ {id:'concession',name:'让步待核',quantity:0,status:'无让步记录',owner:'质量负责人（未分配）/ 客户跟单（未分配）',detail:'让步须客户跟单确认客户要求、质量负责人核对适用标准；未获准前不代表可放行或使用。当前 0 条。',next:'质量与客户跟单分别核对要求与资料，让步结论另行审批，审批前保持隔离。'},
+ {id:'isolation',name:'隔离余量',quantity:0,status:'无隔离记录',owner:'仓储岗（未分配）/ 质量岗（未分配）',detail:'待检区隔离期间不办理入库或放行。quality_disposition_scope 0 行，没有在册的隔离分量。',next:'仓管保持隔离标识与数量，质量岗位出具处置意见后再更新用途。'},
+];
+export default function QualityDispositionSplit({onBack}){
+ const [selected,setSelected]=useState('rework');const [rework,setRework]=useState(''),[isolation,setIsolation]=useState(''),[preview,setPreview]=useState(null);const valid=rework!==''&&isolation!==''&&Number.isInteger(Number(rework))&&Number.isInteger(Number(isolation))&&Number(rework)>=0&&Number(isolation)>=0&&Number(rework)+Number(isolation)<=100;const current=portions.find(item=>item.id===selected);
+ return <main className="quality-disposition-split-demo"><header className="qd-head"><div><p>质量工作台 / 不合格处置</p><h1>不合格批次分量查看</h1><span>分别查看返工、让步待核和隔离余量。</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#quality-journey')}>返回来料质量跟进</button></header>
+ <section className="qd-summary"><div><span>不合格批次</span><strong>0 批</strong><small>quality_disposition_decision 0 行</small></div><div><span>批次数量</span><strong>未登记</strong><small>没有不合格品记录，不填数量</small></div><div><span>拟分配</span><strong>返工 0 · 让步待核 0 · 隔离 0 件</strong><small>未获准不放行</small></div></section><p className="qd-note">不提交检验判定或客诉结果。</p>
+ <div className="qd-grid"><section className="qd-panel"><h2>选择处置分量</h2><p>选择分量查看责任岗位和下一步。</p><div className="qd-options" role="group" aria-label="选择处置分量">{portions.map(item=><button type="button" key={item.id} aria-pressed={selected===item.id} onClick={()=>setSelected(item.id)}><span><strong>{item.name}</strong><small>{item.status}</small><span className="qd-portion-track" aria-label={`占批次 ${item.quantity}%`}><span style={{width:`${item.quantity}%`}} /></span></span><em>{item.quantity} 件</em></button>)}</div><details className="qd-allocation"><summary>试算返工与隔离分配</summary><p>独立草稿试算，与上方拟分配分开记录；未分配量需另行处理，不写入正式处置。</p><label>拟返工（件）<input type="number" min="0" max="100" step="1" value={rework} onChange={e=>{setRework(e.target.value);setPreview(null)}} /></label><label>拟隔离（件）<input type="number" min="0" max="100" step="1" value={isolation} onChange={e=>{setIsolation(e.target.value);setPreview(null)}} /></label>{!valid&&<p role="status">请填写非负整数，两项合计不能超过 100 件。</p>}<button type="button" disabled={!valid} onClick={()=>setPreview({rework:Number(rework),isolation:Number(isolation)})}>预览分配</button>{preview&&<div className="qd-allocation-preview" aria-live="polite"><strong>分配草稿 · 未提交</strong><p>返工 {preview.rework} 件 · 隔离 {preview.isolation} 件 · 尚未分配 {100-preview.rework-preview.isolation} 件</p><small>草稿预览，不写入正式处置，不提交放行。</small></div>}</details></section>
+ <section className="qd-panel" aria-live="polite"><div className="qd-title"><div><p className="qd-kicker">不合格批次 · 无记录</p><h2>{current.name}</h2></div><span className="qd-status">{current.status}</span></div><p>{current.detail}</p><dl className="qd-facts"><div><dt>本分量数量</dt><dd>{current.quantity} 件</dd></div><div><dt>责任岗位</dt><dd>{current.owner}</dd></div><div><dt>当前状态</dt><dd>{current.status}</dd></div></dl><div className="qd-next"><strong>下一步</strong><p>{current.next}</p></div><small>各分量的实际处置和质量许可需在工作区另行核对。</small><a href="#quality-journey">查看来料质量跟进 <span aria-hidden="true">→</span></a></section></div></main>;
+}

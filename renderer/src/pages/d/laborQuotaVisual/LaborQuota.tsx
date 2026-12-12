@@ -54,6 +54,7 @@ export default function LaborQuota() {
   const cap = QUOTAS.find(q => q.type === '最高');
 
   return <div className="rp">
+
     <header className="rp-head">
       <div>
         <p className="eyebrow">HR-03 · 班产标准</p>

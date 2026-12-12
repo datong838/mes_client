@@ -107,6 +107,44 @@ export function normalizePath(raw: string | undefined | null): string {
   return value;
 }
 
+/**
+ * 视觉稿页面跳转一律写裸 hash（#customer-engineering），正式端把同一页面
+ * 注册在 /page/<id>。历史遗留造成大量 404，这里做单向兼容：
+ *   ① 已注册路径直接保留（含 ?query）；
+ *   ② 裸 id 未注册、但 /page/<id> 已注册 → 补 /page 前缀；
+ *   ③ 其它路径原样返回，仍然落到 404（不掩盖真缺页）。
+ * 改写只发生在路由解析层，地址栏 hash 不变；页面内从 location.hash 读 query 不受影响。
+ */
+export function resolveAliasPath(
+  path: string,
+  table: ReadonlyArray<RouteDefinition> = routes,
+): string {
+  const normalized = normalizePath(path);
+  const qIndex = normalized.indexOf('?');
+  const base = qIndex >= 0 ? normalized.slice(0, qIndex) : normalized;
+  const query = qIndex >= 0 ? normalized.slice(qIndex) : '';
+  if (table.some((route) => route.path === base)) return base + query;
+  // ④ 旧 `-demo` 路径兼容（2026-12-09 D-66）：129 条视觉页已去掉 `-demo` 后缀，
+  //    旧地址（收藏/文档里的 #xxx-demo）自动落到新路径，不再 404。
+  //    注意：40 条与数据版同名的 `-demo` 路由仍注册（属 D-37 双轨），会在上面的 ① 直接命中，不走到这里。
+  if (base.endsWith('-demo')) {
+    const stripped = base.slice(0, -5);
+    if (table.some((route) => route.path === stripped)) return stripped + query;
+    const withPage = `/page${stripped}`;
+    if (table.some((route) => route.path === withPage)) return withPage + query;
+  }
+  const id = base.slice(1);
+  if (!id || id.includes('/')) return normalized;
+  const aliased = `/page/${id}`;
+  return table.some((route) => route.path === aliased) ? aliased + query : normalized;
+}
+
+/** 路由匹配只取路径段，?query 交给页面自己从 location.hash 读。 */
+function routeBase(path: string): string {
+  const index = path.indexOf('?');
+  return index >= 0 ? path.slice(0, index) : path;
+}
+
 function WorkbenchRoute(): React.ReactElement {
   return <RoleHome />;
 }
@@ -455,7 +493,7 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     render: () => (
       <PageShell title="改单影响预览">
         {/* 2026-12-04：原默认单号 2026110831 在库里不存在，页面一进来就是错误态，
-            换成演练库真实存在的订单（2024070001）便于直接看数据 */}
+            换成库里真实存在的订单（2024070001）便于直接看数据 */}
         <OrderChangePreviewPage initialOrderNo="2024070001" />
       </PageShell>
     ),
@@ -739,8 +777,7 @@ export function resolveRoute(
   path: string,
   table: ReadonlyArray<RouteDefinition> = routes,
 ): RouteDefinition | undefined {
-  const normalized = normalizePath(path);
-  return table.find((route) => route.path === normalized);
+  return table.find((route) => route.path === routeBase(resolveAliasPath(path, table)));
 }
 
 /**
@@ -751,10 +788,10 @@ export function resolveRoute(
 export function RouterProvider({ initialPath }: RouterProviderProps): React.ReactElement {
   const readLocation = (): string => {
     if (typeof initialPath === 'string') {
-      return normalizePath(initialPath);
+      return routeBase(resolveAliasPath(initialPath));
     }
     if (typeof window !== 'undefined' && typeof window.location !== 'undefined') {
-      return normalizePath(window.location.hash);
+      return routeBase(resolveAliasPath(window.location.hash));
     }
     return '/';
   };
@@ -769,7 +806,7 @@ export function RouterProvider({ initialPath }: RouterProviderProps): React.Reac
       return;
     }
     const onHashChange = (): void => {
-      setPath(normalizePath(window.location.hash));
+      setPath(routeBase(resolveAliasPath(window.location.hash)));
     };
     window.addEventListener('hashchange', onHashChange);
     return () => {

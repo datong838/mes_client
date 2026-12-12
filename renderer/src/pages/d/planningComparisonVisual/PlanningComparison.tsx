@@ -33,7 +33,7 @@ export default function PlanningComparison({onOpen}) {
     return () => { alive = false; };
   }, []);
 
-  if (!result) return <main className="oc-preview"><header><div><h1>比较生产排程方案</h1></div></header><p>排程场景数据未加载。</p></main>;
+  if (!result) return <main className="oc-preview"><header><div><h1>比较生产排程方案</h1></div></header><p role="status">当前没有排产对比记录：真库里没有可对比的排程方案。</p></main>;
 
   const sides = [
     {key: 'A', alt: result.alternatives[0], chart: result.chart.before, label: result.chart.beforeLabel, hint: result.chart.beforeHint},
@@ -63,6 +63,7 @@ export default function PlanningComparison({onOpen}) {
   const undo = () => { setAdoption(null); setDraftId(''); };
 
   return <main className="oc-preview pc-page">
+
     <header>
       <div>
         <p>生产计划 / 排程方案</p>

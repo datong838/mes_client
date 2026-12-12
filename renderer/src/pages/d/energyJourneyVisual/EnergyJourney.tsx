@@ -2,64 +2,11 @@
 import React, { useState } from "react";
 import { WorkSurface, Split, Queue, Panel, Notices, Facts, PreviewBlock, Actions } from "../maintenanceJourneyVisual/equipmentSurface";
 import "../orderJourneyVisual/orderJourney.css";
+import {useEnergySummary, describeEnergy, ENERGY_EMPTY_TEXT} from "./useEnergySummary";
 
-const meters = [
-  {
-    id: "db01",
-    no: "DB-2026-01A",
-    name: "一车间用电 · 三段母排",
-    note: "倍率 80，11-01 期初 16,220 kWh",
-    amount: "本期 12,000 kWh",
-    amountNote: "较上期 +6.4%",
-    owner: "能源管理员 何静",
-    status: "待确认",
-    tone: "warn",
-  },
-  {
-    id: "db02",
-    no: "DB-2026-02B",
-    name: "二车间用电 · 新表",
-    note: "11-13 换表，起值 120 kWh",
-    amount: "缺读 1 次",
-    amountNote: "11-13 后未抄",
-    owner: "抄表员 曹阳",
-    status: "缺读待核",
-    tone: "danger",
-  },
-  {
-    id: "sb04",
-    no: "SB-2026-004",
-    name: "一车间自来水",
-    note: "11-13 抄见 3,482 m³",
-    amount: "本期 412 m³",
-    amountNote: "已复核",
-    owner: "能源管理员 何静",
-    status: "已核对",
-    tone: "done",
-  },
-  {
-    id: "qb02",
-    no: "QB-2026-002",
-    name: "热处理天然气",
-    note: "11-13 抄见 28,640 m³",
-    amount: "本期 5,120 m³",
-    amountNote: "单价 3.42 元",
-    owner: "能源管理员 何静",
-    status: "待分摊",
-    tone: "info",
-  },
-  {
-    id: "zq01",
-    no: "ZQ-2026-001",
-    name: "外购蒸汽总表",
-    note: "供汽时段与三车间计量不同步",
-    amount: "差 2.1%",
-    amountNote: "总表 96.4 t / 分表 94.4 t",
-    owner: "能源主管 罗成",
-    status: "差异待查",
-    tone: "danger",
-  },
-];
+// 编造的 5 个计量点（含假表号、假读数、假人名）已按用户要求删除：
+// 真库只有 1 条 LEGACY 占位表、0 条绑定、0 条抄表读数。
+const meters = [];
 
 const stages = [
   {
@@ -109,23 +56,24 @@ const stages = [
 ];
 
 export default function EnergyJourney({ onOpen }) {
-  const [active, setActive] = useState("db02");
+  const real = useEnergySummary();
+  const [active, setActive] = useState("");
   const [stage, setStage] = useState("reading");
-  const current = meters.find((meter) => meter.id === active) || meters[0];
+  const current = meters.find((meter) => meter.id === active) || meters[0] || null;
   const stageInfo = stages.find((item) => item.id === stage) || stages[0];
 
   return (
     <WorkSurface
       eyebrow="能源工作台 / 用量跟进"
       title="能源读数与用量跟进"
-      lead="本期已抄 4 / 5 · 换表待确认 1 只 · 分摊待发布 2 份 · 总量差异 2.1%"
-      meta={["责任岗：能源管理员 何静", "范围：一厂 · 二厂计量点 5 个", "期间：2026-11-01 至 2026-11-14"]}
+      lead={describeEnergy(real)}
+      meta={["责任岗：能源管理员", "范围：按选定计量点", "期间：按抄表期"]}
       back={{ href: "#workbench", label: "返回我的工作" }}
       summary={[
-        { label: "本期已抄计量点", value: "4 / 5", note: "DB-2026-02B 缺读", tone: "warn" },
-        { label: "换表待确认", value: "1 只", note: "11-13 换表分段", tone: "info" },
-        { label: "分摊待发布", value: "2 份", note: "电、天然气" },
-        { label: "总量差异", value: "2.1%", note: "蒸汽总表与分表差 2.0 t", tone: "danger" },
+        { label: "表计台账", value: real ? `${real.meters}` : "—", note: real ? `其中 LEGACY 占位 ${real.legacyMeters}` : "读取中", tone: "warn" },
+        { label: "表计绑定", value: real ? `${real.bindings}` : "—", note: "没有绑定关系", tone: "danger" },
+        { label: "抄表读数", value: "0", note: "库里没有读数表", tone: "danger" },
+        { label: "用量分摊", value: "0", note: "没有可分摊的用量", tone: "info" },
       ]}
     >
       <Split
@@ -138,9 +86,9 @@ export default function EnergyJourney({ onOpen }) {
               value={active}
               onChange={setActive}
               columns={["计量点", "位置与表计", "本期读数 / 用量", "责任岗", "状态"]}
-              footer="读数、倍率与单位来自抄表记录；缺读计量点保留缺读状态，不计为 0。"
+              footer={meters.length ? "读数、倍率与单位来自抄表记录；缺读计量点保留缺读状态，不计为 0。" : ENERGY_EMPTY_TEXT}
             />
-            <Panel title="办理环节" note="环节 4 步 · 计量点 5 个 · 差异待查 1 项" aside={<span className="pw-count">{stageInfo.owner}</span>}>
+            <Panel title="办理环节" note={`环节 4 步 · 计量点 ${meters.length} 个`} aside={<span className="pw-count">{stageInfo.owner}</span>}>
               <div className="pw-actions" role="tablist" aria-label="能源环节">
                 {stages.map((item) => (
                   <button
@@ -157,7 +105,7 @@ export default function EnergyJourney({ onOpen }) {
               </div>
               <Facts
                 rows={[
-                  ["当前计量点", `${current.no} · ${current.name}`],
+                  ["当前计量点", current ? `${current.no} · ${current.name}` : "未选择（真库没有计量点）"],
                   ["环节责任岗", stageInfo.owner],
                   ["本步说明", stageInfo.lead],
                   ["本步可做", stageInfo.can.join("；")],
@@ -168,9 +116,9 @@ export default function EnergyJourney({ onOpen }) {
                 title="工作区办理预览"
                 note="按计量点重新选择；本页选择不写入表计读数"
                 rows={[
-                  ["换算对照", "一车间用电 12,000 kWh × 倍率 80 已计入；倍率变更需计量岗确认"],
-                  ["分段对照", "旧表 18,420 − 16,220 = 2,200 kWh；新表起值 120 kWh 单独起算"],
-                  ["成本对照", "蒸汽 96.4 t × 186 元 = 17,930.40 元，差异未查前不进入成本"],
+                  ["换算对照", "用量 =（本期读数 − 期初读数）× 倍率；倍率变更需计量岗确认"],
+                  ["分段对照", "换表时旧表末值与新表起值分别保留，分段计算后再相加"],
+                  ["成本对照", "分摊只给比例与依据；金额由成本岗按单价另行确认"],
                 ]}
               />
               <Actions>
@@ -185,7 +133,7 @@ export default function EnergyJourney({ onOpen }) {
         side={
           <>
             <Panel title="当前计量点" note="只显示本岗位可读字段。">
-              <Facts
+              {current ? <Facts
                 rows={[
                   ["计量点", current.no],
                   ["位置与表计", current.name],
@@ -193,15 +141,15 @@ export default function EnergyJourney({ onOpen }) {
                   ["责任岗", current.owner],
                   ["状态", current.status],
                 ]}
-              />
+              /> : <p className="pw-empty" role="status">{ENERGY_EMPTY_TEXT}</p>}
             </Panel>
             <Notices
               title="例外与结果"
               items={[
-                { title: "换表不改旧读数", text: "二车间 11-13 换表，旧表末值 18,420 kWh 与新表起值 120 kWh 分别保留。", tone: "warn" },
-                { title: "缺读不按零", text: "DB-2026-02B 换表后未抄，本期用量保持缺读，不把差额记成 0。", tone: "danger" },
+                { title: "换表不改旧读数", text: "换表时旧表末值与新表起值分别保留，不互相覆盖。", tone: "warn" },
+                { title: "缺读不按零", text: "缺读的计量点保持缺读状态，不把差额记成 0。", tone: "danger" },
                 { title: "比例与成本分开", text: "分摊只给比例与依据；金额由成本岗按单价另行确认，两处不互相覆盖。", tone: "info" },
-                { title: "总表与分表差异待查", text: "蒸汽总表 96.4 t、分表合计 94.4 t，差异 2.0 t 未查清前不分摊。", tone: "danger" },
+                { title: "总表与分表差异待查", text: "总表与分表合计不一致时，差异查清前不分摊。", tone: "danger" },
               ]}
             />
             <Panel title="相关办理" note="各页资料独立，需重新选择计量点或期间。">

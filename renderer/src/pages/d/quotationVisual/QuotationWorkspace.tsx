@@ -1,5 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十三节）
 import {quotationReviewSample} from '../../../components/visualShared/quotationReviewSample';
+import { usePriceMasterBacklog } from './usePriceMasterBacklog';
 import QuoteReviewWorkspace from './QuoteReviewWorkspace';
 import QuoteDraftWorkspace from './QuoteDraftWorkspace';
 import { createPortal } from "react-dom";
@@ -138,10 +139,10 @@ function PartialAcceptanceExample() {
   const product = choice === 'product';
   return <details className="quote-line-detail"><summary>查看部分采纳案例</summary><p>报价对照：客户可分别考虑型材和检测服务；选择仅切换展示，不登记客户接受。</p><div role="group" aria-label="比较报价项目"><button type="button" className="button secondary" aria-pressed={product} onClick={() => setChoice('product')}>型材报价</button><button type="button" className="button secondary" aria-pressed={!product} onClick={() => setChoice('service')}>检测服务</button></div><div className="quote-compare" aria-live="polite"><Fact label="报价项目">{product ? '型材' : '检测服务'}</Fact><Fact label="价格方式">{product ? '32.12345678 CNY/支 · 不含税' : '1,000 CNY · 固定总额 · 不含税'}</Fact><Fact label="案例采纳范围">{product ? '100 支报价中仅考虑 20 支' : '单独考虑服务金额，不换算件数'}</Fact><Fact label="当前结果">仅比较，尚未登记客户接受</Fact></div><details><summary>并列查看两项报价</summary><table><thead><tr><th>报价项目</th><th>价格方式</th><th>案例采纳范围</th></tr></thead><tbody><tr><td>型材</td><td>32.12345678 CNY/支 · 不含税</td><td>100 支中考虑 20 支</td></tr><tr><td>检测服务</td><td>1,000 CNY · 固定总额 · 不含税</td><td>单独考虑服务金额</td></tr></tbody></table></details><p>实际采纳需核客户响应和对应订单或服务资料；本案例不改报价、订单或收款。</p></details>;
 }
-function QuoteTable(){
+function QuoteTable(){ const realPrice = usePriceMasterBacklog();
   const [rows,setRows]=useWorkspaceState('quote-review-rows',[
     {id:1,customer:quotationReviewSample.customer,product:quotationReviewSample.product,process:'挤压 → 时效 → 切割',qty:'100',unit:'支',price:'32.12345678',due:'2026-11-28'},
-    {id:2,customer:'华辰制造',product:'检测服务',process:'来料检验',qty:'1',unit:'项',price:'1000.00',due:'2026-12-05'},
+    {id:2,customer:'',product:'',process:'来料检验',qty:'1',unit:'项',price:'1000.00',due:'2026-12-05'},
   ]);
   const setNavigationState=useWorkspaceNavigationState();
   const [saved,setSaved]=React.useState(false);
@@ -151,7 +152,7 @@ function QuoteTable(){
   const [picked,setPicked]=React.useState([]);
   const [rev,setRev]=React.useState(7);
   // 历史版本要能查：批量调价不是"改掉旧价"，而是"多一个版本"。
-  const [hist,setHist]=React.useState([{rev:7, at:'11 月 20 日 09:12', by:'销售 张伟', note:'初始草稿（客户 华辰制造 · 2 行）'}]);
+  const [hist,setHist]=React.useState([{rev:7, at:'11 月 20 日 09:12', by:'销售 张伟', note:'初始草稿（客户待核 · 2 行）'}]);
   const [reprice,setReprice]=React.useState({open:false,mode:'percent',value:'',reason:''});
   const edit=(id,k,v)=>{setSaved(false);setRows(rs=>rs.map(r=>r.id===id?{...r,[k]:v}:r));};
   const add=()=>{setSaved(false);setRows(rs=>[...rs,{id:Date.now(),customer:quotationReviewSample.customer,product:'',process:'',qty:'',unit:'支',price:'',due:''}]);};
@@ -181,7 +182,7 @@ function QuoteTable(){
     return s+(np-Number(r.price))*Number(r.qty);
   },0);
   return <main className="qj-page">
-    <header className="qj-page-head"><div><p>销售 / SAL-02 · 报价编制</p><h1>报价单 {quotationReviewSample.number}</h1><span className="qj-badge" data-tone="warning">草稿 R{rev} · 待独立审价</span></div><a className="qj-btn" href="#workbench">返回我的工作</a></header>
+    <header className="qj-page-head"><div><p>销售 / SAL-02 · 报价编制</p><h1>报价单 {quotationReviewSample.number}</h1><span className="qj-badge" data-tone="warning">草稿 R{rev} · 待独立审价</span></div><a className="qj-btn" href="#workbench">返回我的工作</a></header><p className="ui-state">{realPrice.loading?'正在读取价格主数据口径…':realPrice.error?('价格主数据读取失败：'+realPrice.error):('真实价格主数据：产品价 '+realPrice.productPrice.toLocaleString('zh-CN')+' 条 / 审核通过价 '+realPrice.approvedPrice.toLocaleString('zh-CN')+' 条 / 销售价 '+realPrice.salePrice.toLocaleString('zh-CN')+' 条。')}{!realPrice.loading&&!realPrice.error?' —— 库里没有「客户报价单」表，本页报价单与审价为编制对照，不是已发出的报价。':''}</p>
     <dl className="qj-fieldgrid qj-docmeta">
       <div><dt>报价单号</dt><dd>{quotationReviewSample.number}</dd></div>
       <div><dt>客户 / 法人</dt><dd>{quotationReviewSample.customer} / A 法人</dd></div>

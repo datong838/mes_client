@@ -25,7 +25,7 @@ export default function NormalSourceCaptureWorkspace({qualityOwner,business}){
       <button className="button" onClick={()=>update({selected:{ref:s.capture.capture,role:'source_capture'}})}>阅读已保存来源档</button>
     </>}
     {s.selected&&<details open className="conversion-batch-document"><summary>来源原件阅读</summary>{selected?<><p>{current?'当前来源观察':'历史来源观察'} · 本地固定角色原件</p><pre>{selected.bytes}</pre></>:<p>当前无权或原签发方不可核，保留原引用。</p>}<button className="button" onClick={()=>update({selected:null})}>关闭来源原件</button></details>}
-    <details><summary>来源变化演练</summary><p>只改变本地观察。旧原件保原，旧帧失效；不创建业务事实。</p><div className="conversion-batch-source-actions"><button className="button" disabled={!operator||!readable||!s.capture} onClick={()=>{observeNormalDirectoryRevision(s.book);update({});}}>观察原目录行版本变化</button><button className="button" disabled={!operator||!readable||!business} onClick={()=>{observeNormalCaptureDriftOnce(s.book);capture();}}>采集途中真实来源变化</button></div></details>
+    <details><summary>来源变化对照</summary><p>只改变本地观察。旧原件保原，旧帧失效；不创建业务事实。</p><div className="conversion-batch-source-actions"><button className="button" disabled={!operator||!readable||!s.capture} onClick={()=>{observeNormalDirectoryRevision(s.book);update({});}}>观察原目录行版本变化</button><button className="button" disabled={!operator||!readable||!business} onClick={()=>{observeNormalCaptureDriftOnce(s.book);capture();}}>采集途中真实来源变化</button></div></details>
     <details><summary>核当前来源登记与原帧</summary>{readable?<pre>{JSON.stringify({view,validation,reference:original?s.capture.capture:null,original:original?.body||null,writeAdmission:false},null,2)}</pre>:<p>当前不展示来源正文。</p>}</details>
   </section>;
 }

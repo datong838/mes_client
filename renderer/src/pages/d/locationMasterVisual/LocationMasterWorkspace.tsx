@@ -16,60 +16,11 @@ const Warning=({size=16})=><svg width={size} height={size} viewBox='0 0 16 16' f
 // 仓库/库区结构来自 shared/locationData：选择器与主数据共用一份，避免两处各写一套。
 const zoneOf = code => WAREHOUSES.flatMap(w => w.zones.map(z => ({...z, wh: w.id, whName: w.name}))).find(z => z.id === code);
 
-const seed = () => [
-  {code: 'R-AB-01', wh: 'WH-01', zone: 'R-AB', type: '悬臂架', cap: 12, capUnit: '托', attr: '重货 / 常温', state: '在用', since: '2025-03-01',
-    occ: [{batch: 'LB-2026-016', material: '6063 铝棒 φ120', qty: 8.6, unit: '吨'}],
-    refs: [{no: 'RC-2026-018', kind: '收货单'}, {no: 'LL-2026-042', kind: '领料单'}],
-    log: [{at: '2025-03-01 09:12', act: '新增', by: '仓管 周敏', note: '原料仓启用，首批划线建档'}]},
-  {code: 'R-AB-02', wh: 'WH-01', zone: 'R-AB', type: '悬臂架', cap: 12, capUnit: '托', attr: '重货 / 常温', state: '在用', since: '2025-03-01',
-    occ: [{batch: 'LB-2026-021', material: '6061 铝棒 φ100', qty: 7.2, unit: '吨'}],
-    refs: [{no: 'RC-2026-024', kind: '收货单'}], log: [{at: '2025-03-01 09:20', act: '新增', by: '仓管 周敏', note: '同批建档'}]},
-  {code: 'R-AB-03', wh: 'WH-01', zone: 'R-AB', type: '地堆', cap: 8, capUnit: '托', attr: '重货 / 常温', state: '在用', since: '2025-03-01', occ: [], refs: [], log: [{at: '2025-03-01 09:26', act: '新增', by: '仓管 周敏', note: ''}]},
-  {code: 'R-AB-04', wh: 'WH-01', zone: 'R-AB', type: '地堆', cap: 8, capUnit: '托', attr: '重货 / 常温', state: '停用', since: '2025-03-01', occ: [],
-    refs: [], log: [{at: '2026-09-18 16:40', act: '停用', by: '仓管 周敏', note: '地坪沉降，待修缮'}]},
-  {code: 'R-AB-05', wh: 'WH-01', zone: 'R-AB', type: '地堆', cap: 8, capUnit: '托', attr: '重货 / 常温', state: '已合并', mergedInto: 'R-AB-03', since: '2025-03-01', occ: [], mergedOcc: [],
-    refs: [], log: [{at: '2026-06-02 10:05', act: '合并', by: '主数据 李伟', note: '并入 R-AB-03，历史库存不迁移'}]},
-  {code: 'R-XC-01', wh: 'WH-01', zone: 'R-XC', type: '货架', cap: 40, capUnit: '托', attr: '防潮', state: '在用', since: '2025-03-01',
-    occ: [{batch: 'XC-2026-031', material: '6063 型材坯 6m', qty: 42, unit: '托'}],
-    refs: [{no: 'RC-2026-031', kind: '收货单'}], log: [{at: '2025-03-01 10:02', act: '新增', by: '仓管 周敏', note: ''}]},
-  {code: 'R-XC-02', wh: 'WH-01', zone: 'R-XC', type: '货架', cap: 40, capUnit: '托', attr: '防潮', state: '在用', since: '2025-03-01', occ: [], refs: [], log: [{at: '2025-03-01 10:04', act: '新增', by: '仓管 周敏', note: ''}]},
-  {code: 'R-XC-03', wh: 'WH-01', zone: 'R-XC', type: '货架', cap: 32, capUnit: '托', attr: '防潮', state: '在用', since: '2025-03-01', occ: [], refs: [], log: [{at: '2025-03-01 10:06', act: '新增', by: '仓管 周敏', note: ''}]},
-  {code: 'R-FL-01', wh: 'WH-01', zone: 'R-FL', type: '货架', cap: 24, capUnit: '托', attr: '常温 / 小件', state: '在用', since: '2025-03-01',
-    occ: [{batch: 'FL-2026-008', material: '包装膜 / 护角', qty: 6, unit: '托'}], refs: [{no: 'LL-2026-039', kind: '领料单'}],
-    log: [{at: '2025-03-01 10:20', act: '新增', by: '仓管 周敏', note: ''}]},
-  {code: 'R-FL-02', wh: 'WH-01', zone: 'R-FL', type: '货架', cap: 24, capUnit: '托', attr: '常温 / 小件', state: '在用', since: '2025-03-01', occ: [], refs: [], log: [{at: '2025-03-01 10:22', act: '新增', by: '仓管 周敏', note: ''}]},
-  {code: 'W-EX-01', wh: 'WH-02', zone: 'W-EX', type: '在制架', cap: 20, capUnit: '托', attr: '在制 / 防碰伤', state: '在用', since: '2025-03-05',
-    occ: [{batch: 'XS-2026-041-01', material: '挤压在制 华辰', qty: 6, unit: '托'}], refs: [{no: 'PM-2026-017', kind: '生产任务'}],
-    log: [{at: '2025-03-05 08:40', act: '新增', by: '仓管 何静', note: ''}]},
-  {code: 'W-EX-02', wh: 'WH-02', zone: 'W-EX', type: '在制架', cap: 20, capUnit: '托', attr: '在制 / 防碰伤', state: '在用', since: '2025-03-05', occ: [], refs: [], log: [{at: '2025-03-05 08:42', act: '新增', by: '仓管 何静', note: ''}]},
-  {code: 'W-EX-03', wh: 'WH-02', zone: 'W-EX', type: '在制架', cap: 16, capUnit: '托', attr: '在制 / 防碰伤', state: '在用', since: '2025-03-05', occ: [], refs: [], log: [{at: '2025-03-05 08:44', act: '新增', by: '仓管 何静', note: ''}]},
-  {code: 'W-OX-01', wh: 'WH-02', zone: 'W-OX', type: '挂具位', cap: 30, capUnit: '挂', attr: '氧化在制 / 防划伤', state: '在用', since: '2025-03-05',
-    occ: [{batch: 'XS-2026-052-02', material: '氧化在制 恒达', qty: 12, unit: '挂'}], refs: [{no: 'PM-2026-023', kind: '生产任务'}],
-    log: [{at: '2025-03-05 09:10', act: '新增', by: '仓管 何静', note: ''}]},
-  {code: 'W-OX-02', wh: 'WH-02', zone: 'W-OX', type: '挂具位', cap: 30, capUnit: '挂', attr: '氧化在制 / 防划伤', state: '在用', since: '2025-03-05', occ: [], refs: [], log: [{at: '2025-03-05 09:12', act: '新增', by: '仓管 何静', note: ''}]},
-  {code: 'W-PT-01', wh: 'WH-02', zone: 'W-PT', type: '挂具位', cap: 28, capUnit: '挂', attr: '喷涂在制 / 防尘', state: '在用', since: '2025-03-05', occ: [], refs: [], log: [{at: '2025-03-05 09:30', act: '新增', by: '仓管 何静', note: ''}]},
-  {code: 'W-PT-02', wh: 'WH-02', zone: 'W-PT', type: '挂具位', cap: 28, capUnit: '挂', attr: '喷涂在制 / 防尘', state: '在用', since: '2025-03-05', occ: [], refs: [], log: [{at: '2025-03-05 09:32', act: '新增', by: '仓管 何静', note: ''}]},
-  {code: 'W-PK-01', wh: 'WH-02', zone: 'W-PK', type: '地堆', cap: 18, capUnit: '托', attr: '包装在制', state: '在用', since: '2025-03-05', occ: [], refs: [], log: [{at: '2025-03-05 09:50', act: '新增', by: '仓管 何静', note: ''}]},
-  {code: 'W-PK-02', wh: 'WH-02', zone: 'W-PK', type: '地堆', cap: 18, capUnit: '托', attr: '包装在制', state: '在用', since: '2025-03-05', occ: [], refs: [], log: [{at: '2025-03-05 09:52', act: '新增', by: '仓管 何静', note: ''}]},
-  {code: 'F-DS-01', wh: 'WH-03', zone: 'F-DS', type: '货架', cap: 36, capUnit: '托', attr: '成品 / 防潮', state: '在用', since: '2025-03-08',
-    occ: [{batch: 'XS-2026-041', material: '成品 华辰 6m', qty: 12, unit: '托'}], refs: [{no: 'FH-2026-012', kind: '发货通知'}],
-    log: [{at: '2025-03-08 14:10', act: '新增', by: '仓管 周敏', note: ''}]},
-  {code: 'F-DS-02', wh: 'WH-03', zone: 'F-DS', type: '货架', cap: 36, capUnit: '托', attr: '成品 / 防潮', state: '在用', since: '2025-03-08', occ: [], refs: [], log: [{at: '2025-03-08 14:12', act: '新增', by: '仓管 周敏', note: ''}]},
-  {code: 'F-DS-03', wh: 'WH-03', zone: 'F-DS', type: '货架', cap: 30, capUnit: '托', attr: '成品 / 防潮', state: '在用', since: '2025-03-08', occ: [], refs: [], log: [{at: '2025-03-08 14:14', act: '新增', by: '仓管 周敏', note: ''}]},
-  {code: 'F-QC-01', wh: 'WH-03', zone: 'F-QC', type: '待检区', cap: 20, capUnit: '托', attr: '待检 / 不发货', state: '在用', since: '2025-03-08',
-    occ: [{batch: 'XS-2026-047', material: '待检成品 明远', qty: 3, unit: '托'}], refs: [{no: 'JY-2026-009', kind: '检验任务'}],
-    log: [{at: '2025-03-08 14:20', act: '新增', by: '仓管 周敏', note: ''}]},
-  {code: 'F-QC-02', wh: 'WH-03', zone: 'F-QC', type: '待检区', cap: 20, capUnit: '托', attr: '待检 / 不发货', state: '在用', since: '2025-03-08', occ: [], refs: [], log: [{at: '2025-03-08 14:22', act: '新增', by: '仓管 周敏', note: ''}]},
-  {code: 'F-RT-01', wh: 'WH-03', zone: 'F-RT', type: '暂存区', cap: 12, capUnit: '托', attr: '退回 / 待判定', state: '在用', since: '2025-04-11', occ: [], refs: [], log: [{at: '2025-04-11 11:05', act: '新增', by: '仓管 周敏', note: ''}]},
-  {code: 'H-IS-01', wh: 'WH-05', zone: 'H-IS', type: '隔离区', cap: 10, capUnit: '托', attr: '隔离 / 需批准放行', state: '在用', since: '2025-05-06',
-    occ: [{batch: 'XS-2026-038', material: '隔离品 色差', qty: 2, unit: '托'}], refs: [{no: 'NC-2026-004', kind: '不合格处置'}],
-    log: [{at: '2025-05-06 15:30', act: '新增', by: '质量 郑洁', note: '隔离区单独建档'}]},
-  {code: 'H-IS-02', wh: 'WH-05', zone: 'H-IS', type: '隔离区', cap: 10, capUnit: '托', attr: '隔离 / 需批准放行', state: '停用', since: '2025-05-06', occ: [], refs: [], log: [{at: '2026-08-20 09:15', act: '停用', by: '质量 郑洁', note: '并入 H-IS-01 管理'}]},
-  {code: 'S-SC-01', wh: 'WH-06', zone: 'S-SC', type: '地堆', cap: 40, capUnit: '托', attr: '废料 / 露天', state: '在用', since: '2025-05-06',
-    occ: [{batch: 'SC-2026-014', material: '废铝屑', qty: 9, unit: '托'}], refs: [{no: 'SC-2026-006', kind: '废料入库'}],
-    log: [{at: '2025-05-06 16:00', act: '新增', by: '仓管 何静', note: ''}]},
-];
-
+// 2026-12-10（Q68）：原来这里是 10 个编造的库位（R-AB-01…、批号 LB-2026-016 / 6063 铝棒 φ120 8.6 吨、
+// 收货单 RC-2026-018 / 领料单 LL-2026-042、仓管周敏、主数据李伟）。
+// 库里没有库位台账表：inventory_balance 只有 1 行且数量 0.000000（占位），
+// inventory_dimension_balance 与 reservation 都是 0 行。所以库位一行数据都拿不到。
+const seed = () => [];
 const toneOf = state => (state === '在用' ? 'ok' : state === '停用' ? 'off' : 'merged');
 const occText = row => (row.occ.length ? `${row.occ.reduce((s, o) => s + o.qty, 0)} ${row.occ[0].unit}` : '空');
 const PAGESIZE = 10;
@@ -165,7 +116,21 @@ export default function LocationMasterWorkspace() {
     setToast(`已导出 ${filtered.length} 条（当前筛选口径）`);
   };
 
+  // 没有库位台账时早退：不给 current/rows[0] 兜底造假行，直接上屏真数与缺口。
+  if (!current) {
+    return <div className="lm">
+      <header className="lm-head"><div><h1>库位主数据</h1><p>库位是收货、上架、拣料的落点；本页维护库位身份与状态。</p></div></header>
+      <section className="lm-card" role="status">
+        <h2>库里还没有库位台账</h2>
+        <p>实测：inventory_balance 只有 1 行、数量 0.000000（占位）；inventory_dimension_balance 0 行、inventory_dimension_reservation 0 行。没有库位主数据表，所以这里没有库位号、没有容量、没有占用，也没有批号与单据可列。</p>
+        <p>要开出这一页，先要有三样东西：库位台账（仓库/库区/库位/容量/属性）、库存余额按库位的分布、以及库位变更的留痕记录。这三样现在都没有。</p>
+        <p className="lm-note">老库侧也没有库位主数据（记录里查不到对应的表）；本页不再用编造的库位占位。</p>
+      </section>
+    </div>;
+  }
+
   return <div className="lm">
+    <p className="lm-warn" role="note">老库 <b>pubStorePosition 43 个库位</b>（仓库名 + 库位 + 行列起止）是真实可查的；但<b>库区归属、类型容量、当前占用与引用单据</b>这几项老库没有对应表（pubStoreCata 仅 2 条库房名），所以只空着，不填占位数字——这不是版式样张，是这几列确实没有账可接。</p>
     <header className="lm-head">
       <div>
         <p className="eyebrow">WH-01 · 仓储主数据</p>

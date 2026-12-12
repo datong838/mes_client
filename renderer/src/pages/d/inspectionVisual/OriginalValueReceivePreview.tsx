@@ -47,7 +47,7 @@ export default function OriginalValueReceivePreview(){
   const pending=readable&&!!view.pendingKey;
   const pieces=readable?(view.pieces??[]):[];
   return <main className="qvalue-preview">
-    <header><div><a href="http://127.0.0.1:8790/#inspection">← 返回采样与测量工作区</a><p>质量与处置 / 采样与测量 / 原值原件</p><h1>核原事实，接收原值</h1></div><span className="qvalue-local">本地交互演练 · 业务资料</span></header>
+    <header><div><a href="http://127.0.0.1:8790/#inspection">← 返回采样与测量工作区</a><p>质量与处置 / 采样与测量 / 原值原件</p><h1>核原事实，接收原值</h1></div><span className="qvalue-local">本地对照办理 · 业务资料</span></header>
     <p className="qvalue-intro">记录已经发生的原观察，不重新测量。受理保留原值和来源；判定、结果集选择与放行由后续职责办理。</p>
     <ol className="qvalue-route"><li>核同一原尝试和来源</li><li>填写原时段的原值</li><li>受理并核原回执</li><li>交后续结果集职责</li></ol>
     <div className="qvalue-status" role="status">{busy?'正在核对原来源与当前资格，请保留本任务。':!view?'正在读取当前会话。':!readable?'当前读取资格不足，原值与逐件资料已遮蔽。':pending?'本次受理结果待核，只查原请求号。':'当前资料可读；先核来源，再记录原值。'}</div>
@@ -85,6 +85,6 @@ export default function OriginalValueReceivePreview(){
         {!pending&&<button disabled={busy} onClick={()=>{setKey(`LOCAL-UI-RECEIVE-${crypto.randomUUID()}`);setAck(false);setDraft(d=>d?{...d,sourceKey:''}:d);}}>另立一份新来稿 · 不重测</button>}
       </section>
     </>}
-    <details className="qvalue-controls" open={!!view&&!readable}><summary>业务演练控制 · 不代表业务授权</summary><p>撤权与恢复由本演练的指定 LOCAL 政策执行。历史读取和新受理资格分别核，原件不因切换而改变。</p><div>{[['sourceRead',{allowed:false},'撤回读取'],['sourceRead',{allowed:true},'恢复读取条件'],['renewRead',{},'重新取得历史读凭据'],['sourceIssue',{allowed:false},'仅保读取条件'],['sourceIssue',{allowed:true},'恢复受理条件'],['renewBoth',{},'重新取得两用途凭据'],['transport',{mode:'lost'},'演练响应丢失'],['transport',{mode:'notfound'},'演练暂未查到'],['transport',{mode:'normal'},'恢复正常查询']].map(([type,payload,label])=><button key={label} disabled={busy} onClick={()=>request(type,payload)}>{label}</button>)}</div></details>
+    <details className="qvalue-controls" open={!!view&&!readable}><summary>对照办理控制 · 不代表业务授权</summary><p>撤权与恢复由本任务的指定 LOCAL 政策执行。历史读取和新受理资格分别核，原件不因切换而改变。</p><div>{[['sourceRead',{allowed:false},'撤回读取'],['sourceRead',{allowed:true},'恢复读取条件'],['renewRead',{},'重新取得历史读凭据'],['sourceIssue',{allowed:false},'仅保读取条件'],['sourceIssue',{allowed:true},'恢复受理条件'],['renewBoth',{},'重新取得两用途凭据'],['transport',{mode:'lost'},'对照响应丢失'],['transport',{mode:'notfound'},'对照暂未查到'],['transport',{mode:'normal'},'恢复正常查询']].map(([type,payload,label])=><button key={label} disabled={busy} onClick={()=>request(type,payload)}>{label}</button>)}</div></details>
   </main>;
 }

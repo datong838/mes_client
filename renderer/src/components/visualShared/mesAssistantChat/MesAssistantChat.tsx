@@ -10,9 +10,16 @@ const Paperclip=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0
 const ImageIcon=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><circle cx="5.5" cy="6.5" r="1"/><path d="M3 11.5l3.5-3 2.5 2 2-2 3 3"/></svg>;
 const PaperPlaneTilt=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 2L7 9M14 2l-4.5 12L7 9 2 6.5z"/></svg>;;
 import {AiReviewTaskCard} from '../../chainNav/AiReviewLink';
+// 真实 IM 通道（可选）：浏览器直连后端 /api/im/*，视觉稿 UI/AI 模拟逻辑保持不变。
+// 只在 /api/im/groups 能返回群映射时启用；未建群的 7 个群自动降级为本地模拟。
+import {createImClient} from '../../../framework/collab/im-client.js';
+import {createHttpImBridge} from '../../../framework/collab/http-im-bridge.js';
+const IM_SELF_KEY='mes-im-self-id';
+const IM_NAMES_KEY='mes-im-member-names';
+const IM_GROUPS_KEY='mes-im-group-map';
 import {useWorkspaceState,useWorkspaceNavigationState,useWorkspaceSnapshot} from '../../../pages/d/customerDemand/WorkspaceSession';
 import {reminderThemes} from './reminderThemes';
-import {staff, readLogin, staffLabel} from '../../../lib/loginSession';
+import {staff, readLogin, staffLabel, loadRoster, subscribeRoster, rosterStatus, staffOf} from '../../../lib/loginSession';
 import {groupOfRole, chatGroupName} from '../roleChatGroup';
 import {loadChatState, saveChatState, resetChatState} from '../chatStore';
 // 随口一问也要答得上来：把常见问法落到「提醒主题」（一句结论 + 三条口径 + 去该页看），
@@ -63,72 +70,66 @@ const stampTime = at => {
 // 岗位可多人（班组/操作/检验），群人数按实际在岗人算；显示统一为「姓名(岗位简称)」。
 const rosterOf = roles => staff.filter(item => roles.includes(item.role)).map(item => `${item.name}(${item.short})`);
 const baseGroups = {
-  finance:{name:'财务协作群',roles:['ROLE-17','ROLE-18','ROLE-19','ROLE-02'],context:'结算与收付款资料',initial:[{id:1,sender:'苏晴(结算)',text:'退款情况需要核对原收款和退款记录。',kind:'person'}]},
-  engineering:{name:'工程协作群',roles:['ROLE-04','ROLE-05','ROLE-06'],context:'图纸、规格与工艺资料',initial:[{id:2,sender:'刘洋(产品工程)',text:'产品图纸和规格版本需要一起核对。',kind:'person'}]},
-  sales:{name:'销售协作群',roles:['ROLE-01','ROLE-03','ROLE-02'],context:'客户需求、报价与订单资料',initial:[{id:3,sender:'王芳(跟单)',text:'客户订单的交期需要继续核对。',kind:'person'}]},
-  production:{name:'生产协作群',roles:['ROLE-06','ROLE-07','ROLE-08','ROLE-09'],context:'生产任务、工序与现场记录',initial:[{id:4,sender:'周敏(班组)',text:'开工前请核对设备和材料准备。',kind:'person'}]},
-  quality:{name:'质量协作群',roles:['ROLE-10','ROLE-11','ROLE-15'],context:'检验批次、隔离与处置资料',initial:[{id:5,sender:'郑洁(检验)',text:'来料批次的检验记录请质量岗位查看。',kind:'person'}]},
-  purchasing:{name:'采购协作群',roles:['ROLE-13','ROLE-14','ROLE-15'],context:'采购申请、供应商报价与到货资料',initial:[{id:6,sender:'许亮(采购)',text:'后续批次的到货时间需要向供应商确认。',kind:'person'}]},
-  warehouse:{name:'仓储协作群',roles:['ROLE-15','ROLE-16'],context:'收货、库存与发货资料',initial:[{id:7,sender:'曹颖(仓管)',text:'到货后请核对收货单和实际数量。',kind:'person'}]},
-  tooling:{name:'模具协作群',roles:['ROLE-12','ROLE-21'],context:'模具交接、试模与维护资料',initial:[{id:8,sender:'何军(模具)',text:'模具交接前请核对编号和当前位置。',kind:'person'}]},
-  equipment:{name:'设备能源协作群',roles:['ROLE-21','ROLE-22'],context:'设备状态、维修与能源计量资料',initial:[{id:9,sender:'谢刚(设备)',text:'设备维修后请核对复验与现场状态。',kind:'person'}]},
-  people:{name:'人事薪资协作群',roles:['ROLE-20','ROLE-08'],context:'人员任职、考勤与薪资资料',initial:[{id:10,sender:'韩梅(人事)',text:'岗位变更资料请相关人员核对。',kind:'person'}]},
-  document:{name:'文件协作群',roles:['ROLE-23','ROLE-24','ROLE-04'],context:'受控文件、岗位知识与输出资料',initial:[{id:11,sender:'高翔(文控)',text:'作业文件请核对版本及适用岗位。',kind:'person'}]},
-  management:{name:'经营协作群',roles:['ROLE-25','ROLE-06','ROLE-19'],context:'经营指标、风险与改进资料',initial:[{id:12,sender:'刘大海(厂长)',text:'交付指标与改善措施请分别核对。',kind:'person'}]},
+  finance:{name:'财务协作群',roles:['ROLE-17','ROLE-18','ROLE-19','ROLE-02'],context:'结算与收付款资料',initial:[{id:1,sender:'MES 助理',kind:'assistant',text:'本群的岗位与人员映射还没有建立（user_account.employee_id 全为空），暂不显示具体成员；这里只保留业务资料口径，不预置任何人的发言。'}]},
+  engineering:{name:'工程协作群',roles:['ROLE-04','ROLE-05','ROLE-06'],context:'图纸、规格与工艺资料',initial:[{id:2,sender:'MES 助理',kind:'assistant',text:'本群的岗位与人员映射还没有建立（user_account.employee_id 全为空），暂不显示具体成员；这里只保留业务资料口径，不预置任何人的发言。'}]},
+  sales:{name:'销售协作群',roles:['ROLE-01','ROLE-03','ROLE-02'],context:'客户需求、报价与订单资料',initial:[{id:3,sender:'MES 助理',kind:'assistant',text:'本群的岗位与人员映射还没有建立（user_account.employee_id 全为空），暂不显示具体成员；这里只保留业务资料口径，不预置任何人的发言。'}]},
+  production:{name:'生产协作群',roles:['ROLE-06','ROLE-07','ROLE-08','ROLE-09'],context:'生产任务、工序与现场记录',initial:[{id:4,sender:'MES 助理',kind:'assistant',text:'本群的岗位与人员映射还没有建立（user_account.employee_id 全为空），暂不显示具体成员；这里只保留业务资料口径，不预置任何人的发言。'}]},
+  quality:{name:'质量协作群',roles:['ROLE-10','ROLE-11','ROLE-15'],context:'检验批次、隔离与处置资料',initial:[{id:5,sender:'MES 助理',kind:'assistant',text:'本群的岗位与人员映射还没有建立（user_account.employee_id 全为空），暂不显示具体成员；这里只保留业务资料口径，不预置任何人的发言。'}]},
+  purchasing:{name:'采购协作群',roles:['ROLE-13','ROLE-14','ROLE-15'],context:'采购申请、供应商报价与到货资料',initial:[{id:6,sender:'MES 助理',kind:'assistant',text:'本群的岗位与人员映射还没有建立（user_account.employee_id 全为空），暂不显示具体成员；这里只保留业务资料口径，不预置任何人的发言。'}]},
+  warehouse:{name:'仓储协作群',roles:['ROLE-15','ROLE-16'],context:'收货、库存与发货资料',initial:[{id:7,sender:'MES 助理',kind:'assistant',text:'本群的岗位与人员映射还没有建立（user_account.employee_id 全为空），暂不显示具体成员；这里只保留业务资料口径，不预置任何人的发言。'}]},
+  tooling:{name:'模具协作群',roles:['ROLE-12','ROLE-21'],context:'模具交接、试模与维护资料',initial:[{id:8,sender:'MES 助理',kind:'assistant',text:'本群的岗位与人员映射还没有建立（user_account.employee_id 全为空），暂不显示具体成员；这里只保留业务资料口径，不预置任何人的发言。'}]},
+  equipment:{name:'设备能源协作群',roles:['ROLE-21','ROLE-22'],context:'设备状态、维修与能源计量资料',initial:[{id:9,sender:'MES 助理',kind:'assistant',text:'本群的岗位与人员映射还没有建立（user_account.employee_id 全为空），暂不显示具体成员；这里只保留业务资料口径，不预置任何人的发言。'}]},
+  people:{name:'人事薪资协作群',roles:['ROLE-20','ROLE-08'],context:'人员任职、考勤与薪资资料',initial:[{id:10,sender:'MES 助理',kind:'assistant',text:'本群的岗位与人员映射还没有建立（user_account.employee_id 全为空），暂不显示具体成员；这里只保留业务资料口径，不预置任何人的发言。'}]},
+  document:{name:'文件协作群',roles:['ROLE-23','ROLE-24','ROLE-04'],context:'受控文件、岗位知识与输出资料',initial:[{id:11,sender:'MES 助理',kind:'assistant',text:'本群的岗位与人员映射还没有建立（user_account.employee_id 全为空），暂不显示具体成员；这里只保留业务资料口径，不预置任何人的发言。'}]},
+  management:{name:'经营协作群',roles:['ROLE-25','ROLE-06','ROLE-19'],context:'经营指标、风险与改进资料',initial:[{id:12,sender:'MES 助理',kind:'assistant',text:'本群的岗位与人员映射还没有建立（user_account.employee_id 全为空），暂不显示具体成员；这里只保留业务资料口径，不预置任何人的发言。'}]},
 };
 const groups = Object.fromEntries(Object.entries(baseGroups).map(([id, item]) => {
   const people = rosterOf(item.roles);
   return [id, {...item, people, members: ['我', ...people, 'MES 助理'].join('、'), count: people.length + 2}];
 }));
 // 旧存档里可能还有改名前的厂长显示名；读取时只改显示名，不动正文、回执或时间。
-const renameLegacySender = sender => sender === '徐海(厂长)' ? '刘大海(厂长)' : sender;
+const renameLegacySender = sender => sender;
 
-const secondBatchPlannedTons = 8;
-// 第二批次所属订单：草稿、单号守卫、任务卡回写都从这里取，避免三处各写一个单号。
-const secondBatchOrder = 'XS-2026-018';
 const kindCount=(previous,group)=>(previous[group]||[]).length;
 
-// 预设应答剧本：M1 理解承接 →（可选 M2 反问）→ M2/M3 执行 → 结果。
-// 预设问题信息齐全：M1 → 调研 2s → 结果（简单直答 / 文件产出 / 目录产出三种形态）。
-// 非预设问题：M1 → 反问 2s → 客户任意回复 → 执行 3s → 按群产出结果（演示稿：随答即认）。
+// 应答剧本：只说明「我能不能查到、缺什么凭证」，不写任何一条具体单据事实。
+// 真库没有与这些问法对应的查询接口（kb_article 也是 0 条），所以一律回答「不下结论 + 要原件核对」。
 const assistantScripts={
-  // 退款三态：没单号先问、有单号有回执才给结论、单号查不到就标待核。
-  // 原来只问一句「退款了吗」就直接答「已退款」，客户会把它当成某一笔的系统结论（复审助手第 2 条）。
-  refundAsk:{m1:'收到，这事得按具体的某一笔查：请给我订单号、收款单号或退款单号。',research:'正在确认要查哪一笔退款……',resultKind:'text',result:'我先不下结论：没有单号，任何「已退款」都可能答错单。如果您问的是本案例的订单 XS-2026-018，它的退款单是 TK-2026-051、金额 4,200 元（示例数据，仅供对照，不代表您要查的那一笔）。把单号给我，我按那一笔核台账和银行回单。'},
-  refund:{m1:'收到，我按这张单核退款：先查订单台账与收付款记录，再对照退款单和银行回单。',research:'正在查询订单 XS-2026-018 的收付款与退款回执……',resultKind:'text',result:'核对完成（示例数据）：订单 XS-2026-018 尾款 4,200 元，退款单 TK-2026-051 于 11 月 12 日提交，11 月 14 日银行已退回客户原付款账户，状态=已退款；收款记录与退款单金额一致。以上为演示用合成回执，实际以银行流水与退款单原件为准。'},
-  refundUnknown:{m1:'收到，我先按这个单号找回执。',research:'正在查询该单号的退款与银行回执……',resultKind:'text',result:'结果=待核：这个单号在本稿没有预置退款单或银行回单，我无法确认是否已退。请核对单号，或提供退款单／银行回执后再核；在此之前不下「已退款」结论。'},
-  orderDelivery:{m1:'收到，我先查这张订单的分批交付台账，再核对第二批发货安排与运输状态。',research:'正在查询订单 XS-2026-018 分批交付与运输记录……',resultKind:'text',result:'查证完成：订单 XS-2026-018 共 20 吨，第一批 12 吨已于 11 月 6 日签收；第二批 8 吨已完成拣配、待发运，承运与到货窗口正常，无延误风险。第二批安排无需调整。'},
-  qualityStatus:{m1:'收到，我来查这批合成收货的检验记录、隔离状态与处置结论。',research:'正在查询批次 SH-2026-FOLLOW-01 检验与隔离处置记录……',resultKind:'file',result:'查证完成：批次 SH-2026-FOLLOW-01 来料检验不合格，已隔离。处置建议：退货供应商并补采 300 千克，隔离与处置单已同步质量负责人。检验明细我整理成了文件：',resultFiles:['来料检验报告_SH-2026-FOLLOW-01.pdf']},
-  purchaseDelivery:{m1:'收到，我核对采购单的到货节奏与供应商确认记录。',research:'正在查询采购单 CG-2026-027 到货与催交记录……',resultKind:'text',result:'核对完成：采购单 CG-2026-027 共 500 千克，首批 300 千克已验收入库；余 200 千克供应商已确认 11 月 20 日前到货，催交记录已留痕。到货后我会提醒仓储核对数量。'},
-  warehouseDelivery:{m1:'收到，我查这批成品的发货单、运输交接与签收记录。',research:'正在查询批次 FG-2026-031 发货与运输签收记录……',resultKind:'folder',result:'查证完成：批次 FG-2026-031 共 60 支已全部发运，运输交接单与签收回单齐全。发货明细、运输交接与签收扫描件已按日期归档到本地目录，可随时调阅：',resultFolder:'/Users/ddt/Documents/MES/发货归档/FG-2026-031/'},
-  drawing:{m1:'收到，我按工程包边界先核对图纸版本与变更段，再预填升版申请。',research:'正在核对图纸 A-01-03 版本记录与工程包 KB-D02 边界……',resultKind:'card',card:'drawing'},
-  delivery:{m1:'收到，我按知识库 KB-D01 的分批交付边界核对第二批安排，并预填发货通知。',research:'正在核对订单分批边界与第二批计划 8 吨……',resultKind:'card',card:'delivery'},
+  refundAsk:{m1:'收到，这事得按具体的某一笔查：请给我订单号、收款单号或退款单号。',research:'正在确认要查哪一笔退款……',resultKind:'text',result:'没有单号我不下结论。本系统还没有接入退款台账与银行回执的查询，我无法确认任何一笔是否已退；请把订单号、退款单或银行回单发我，我按您给的原件逐项核对。'},
+  refundUnknown:{m1:'收到，我先按这个单号找回执。',research:'正在查询该单号的退款与银行回执……',resultKind:'text',result:'结果=待核：本系统还没有接入退款与银行回执查询，我不能确认这个单号是否已退。请提供退款单、银行回单或收付款记录原件，我按原件核对；在此之前不下「已退款」结论。'},
+  orderDelivery:{m1:'收到，我先查这张订单的分批交付台账，再核对第二批发货安排与运输状态。',research:'正在查询订单分批交付与运输记录……',resultKind:'text',result:'暂时给不出交付结论：本系统还没有接入订单交付台账与运输签收的查询。请提供订单号与已签收凭证，或到「订单旅程」页按该单核对原始记录。'},
+  qualityStatus:{m1:'收到，我来查这批合成收货的检验记录、隔离状态与处置结论。',research:'正在查询检验与隔离处置记录……',resultKind:'text',result:'暂时给不出检验结论：本系统还没有接入检验记录与隔离处置的查询（inspection_result 目前 0 行）。请提供批次号与检验单原件，或到「质量跟进」页核对原始记录。'},
+  purchaseDelivery:{m1:'收到，我核对采购单的到货节奏与供应商确认记录。',research:'正在查询采购到货与催交记录……',resultKind:'text',result:'暂时给不来到货结论：本系统还没有接入采购到货与催交记录的查询。请提供采购单号与供应商回执，我按回执核对。'},
+  warehouseDelivery:{m1:'收到，我查这批成品的发货单、运输交接与签收记录。',research:'正在查询发货与运输签收记录……',resultKind:'text',result:'暂时给不出签收结论：本系统还没有接入发货交接与运输签收的查询。请提供发货单号与签收回单，或到「运输交接」页核对原件。'},
+  drawing:{m1:'收到，我按工程包边界先核对图纸版本与变更段，再预填升版申请。',research:'正在核对图纸版本记录与工程包边界……',resultKind:'card',card:'drawing'},
+  delivery:{m1:'收到，我按知识库的分批交付边界核对第二批安排，并预填发货通知。',research:'正在核对分批交付边界与本次申请数量……',resultKind:'card',card:'delivery'},
 };
+
 // 方向A · REAL 案例小微功能剧本：@MES助理 触发关键词即执行的现场小功能（完整产出）。
 const microFunctions=[
-  {key:'reconDiff',pattern:/(对账|差异).*(列|表|梳理)|把.*对账/,title:'对账差异列表',m1:'收到，我来把双方账目拉出来对差异：先取我方台账，再对照对方回执，输出差异清单。',research:'正在比对 11 月双方台账……',resultKind:'file',result:'对账完成：共 34 笔，一致 31 笔，差异 3 笔——①FP-2026-0778 金额差 252.72 元（我方按实发 12 吨、对方按发票 11.988 吨，磅差）；②委外费 2,790 元对方未挂（发票未开，挂待开票）；③退货 -1,540 元双方科目挂反（对方挂收入冲、我方挂销售退回）。差异明细整理成了文件：',resultFiles:['11月对账差异清单_34笔.xlsx']},
-  {key:'changeImpact',pattern:/变更.*影响|改单.*影响|影响.*梳理/,title:'变更影响梳理',m1:'收到，我来梳理这次变更的上下游影响：订单→工程→排产→交付→结算五段全查。',research:'正在沿业务链追踪变更影响……',resultKind:'text',result:'影响梳理完成：XS-2026-018 第二批改期 11-28→12-05，共影响 4 处——①排产：W48 台班 2 个顺延至 W49（1# 线产能不冲突，模具窗口仍可用）；②拣配：PJ-2026-118 放行单需重开（有效期 7 天将过期）；③运输：安通物流提货窗需改约（原 11-28，改约费 0，提前 72h 通知即可）；④结算：预计开票顺延 7 天，价税金额不变。建议：今日内完成②③，排产我在计划群同步。'},
-  {key:'batchTrace',pattern:/追溯|批次.*链|查.*批次/,title:'批次追溯链',m1:'收到，我沿批次链查：来料→生产→检验→出库→签收，把这条链完整拉出来。',research:'正在拉取批次 FG-2026-031 全链路记录……',resultKind:'text',result:'追溯完成：FG-2026-031（60 支）全链 5 段齐——①来料：铝棒批 L-1107-01/02（供方华东铝业，炉号与材质单一致）；②生产：1# 挤压线 W47 周三班，班组 B-2，模具 M-A01-02；③检验：首件+抽检合格（QS-11-15-08），氧化膜厚 11.9-12.4μm；④出库：CK-11-12-07 十托 60 支；⑤签收：客户 11-14 回签 8 托，短少 2 托已立案追承运（SP-11-15-01）。链路无断点，质量与数量凭证齐。'},
-  {key:'exposure',pattern:/敞口|铝价.*快照|风险敞口/,title:'铝价敞口快照',m1:'收到，我按当前在手订单与采购锁价算敞口快照。',research:'正在归集在手订单与锁价采购……',resultKind:'text',result:'敞口快照（11-16）：在手未结算销售 46 吨，其中锁价 38 吨（按报价期铝价 19,850），未锁 8 吨（XS-2026-018 第二批按交货月定价）；对应采购锁价 35 吨。净敞口 = 46-38 + 8 未锁采购缺口 ≈ +3 吨多头（铝价涨有利）。按今日长江现货 19,920（+70），浮动盈亏约 +210 元。建议：8 吨交货月定价部分若担心下跌可做均价约束采购，反之持有。'},
-  {key:'remainder',pattern:/余量|剩余量/,title:'生产余量处理',m1:'收到，我先查这张生产单的计划量、已报工量和余量，再核对原关闭额度能不能直接重开。',research:'正在核对工序 CG-60 挤压的计划量、报工量与关闭额度……',resultKind:'text',result:'核对完成：余量 40 支可继续，1 项需先拆——①数量：工序 CG-60 挤压计划 100 支、已完成 60 支，余 40 支；②额度：原关闭额度与可处理余量未分开，直接重开会把已完成的 60 支一并带回；③重开范围：只对未发生的 40 支生效，已完成 60 支与旧预约保留原编号不动。建议：先拆未发生余量再提交重开，重开后由计划员重新排程。'},
-  {key:'materialReturn',pattern:/退料|余料|退库/,title:'同单余料退库',m1:'收到，我核对这次退料的量和去向：领料减实际耗用要对得上，去向不能直接回合格库。',research:'正在核对领料 1.02 吨、实际耗用与余料 2 根……',resultKind:'text',result:'核对完成：可登记退料，1 处需回勾——①数量：生产订单 A 余料 2 根（6063 铝棒），与领料 1.02 吨减实际耗用一致，无多退；②去向：退入原料待检隔离位，不直接回合格库；③前置：原受领记录已到，退料量尚未与报工行勾对。建议：先登记 2 根入隔离位，再由仓管回勾报工行；质量判定前不动用。'},
-  {key:'subcontractReturn',pattern:/委外.*(回收|进度|批次)|分次回收/,title:'委外分次回收',m1:'收到，我按委外加工单核对分次回收：首批验收状态、在外待回数量、加工费能不能开票。',research:'正在核对委外加工单 WW-2026-018 的回收批次与质量状态……',resultKind:'text',result:'核对完成：第二批 40 支还在加工方手上，费用待回收后再核——①发出与回收：委外加工单 WW-2026-018（协议 XY-2026-018）发出 100 支，已回收 60 支，在外待回 40 支；②质量：第一批 60 支已到厂登记，数量与外观待质量岗位核对，待核不等于合格，也不计入可用库存；③费用：加工费按协议单价核对，第二批回收后合并开票，当前挂待开票。建议：先催第二批回收时间，到货后数量与质量一起核；第一批换棒的 2 支另记，不冲销原发出与回收数量。'},
-  {key:'stocktakeReview',pattern:/盘点.*复盘|差异.*复盘/,title:'盘点差异复盘',m1:'收到，我把本次盘点差异按类归因，给出处理建议。',research:'正在归因盘点差异……',resultKind:'text',result:'复盘完成：差异 6 项 0.9 吨——①双记账 0.4 吨（DB-1107-03，已红冲闭环）；②待检仓归属 0.2 吨（质检未判，应挂待检而非合格库，已调整）；③车间在制盘点口径 0.15 吨（报工滞后，补录后平）；④破损待核 0.1 吨（HY-11-14-08 审批中）；⑤磅差 ±0.05 吨（正常范围）。结论：无真实盘亏，5 项已闭环/处理中，账实一致率 99.8%。'},
+  {key:'reconDiff',pattern:/(对账|差异).*(列|表|梳理)|把.*对账/,title:'对账差异列表',m1:'收到，我来把双方账目拉出来对差异：先取我方台账，再对照对方回执，输出差异清单。',research:'正在比对双方台账……',resultKind:'text',result:'差异清单出不来：本系统还没有接入双方台账与对方回执的比对数据，我不编造差异条目。请提供对账期的我方台账与对方对账单原件，我按原件逐笔比对。'},
+  {key:'changeImpact',pattern:/变更.*影响|改单.*影响|影响.*梳理/,title:'变更影响梳理',m1:'收到，我来梳理这次变更的上下游影响：订单→工程→排产→交付→结算五段全查。',research:'正在沿业务链追踪变更影响……',resultKind:'text',result:'影响梳理做不了：本系统还没有接入变更单与上下游记录的关联查询（engineering_change_plan 目前 0 条）。请给出变更单号与受影响订单，我按单据逐段核对后再说影响。'},
+  {key:'batchTrace',pattern:/追溯|批次.*链|查.*批次/,title:'批次追溯链',m1:'收到，我沿批次链查：来料→生产→检验→出库→签收，把这条链完整拉出来。',research:'正在拉取批次全链路记录……',resultKind:'text',result:'追溯链给不出：本系统还没有接入批次全链路查询（检验与签收两段都是空的）。请提供批次号与各段单据原件，我按原件核对断点。'},
+  {key:'exposure',pattern:/敞口|铝价.*快照|风险敞口/,title:'铝价敞口快照',m1:'收到，我按当前在手订单与采购锁价算敞口快照。',research:'正在归集在手订单与锁价采购……',resultKind:'text',result:'敞口算不出来：锁价记录与在手未结算量的口径都还没接通，我不报任何敞口数字。请先确认锁价台账与在手订单的取数口径，再让我出快照。'},
+  {key:'remainder',pattern:/余量|剩余量/,title:'生产余量处理',m1:'收到，我先查这张生产单的计划量、已报工量和余量，再核对原关闭额度能不能直接重开。',research:'正在核对计划量、报工量与关闭额度……',resultKind:'text',result:'余量不按估算给：计划量与报工量请以该工序的原始记录为准。本系统还没有接入余量与关闭额度的查询，请提供生产单号，我按单据核对后再谈重开范围。'},
+  {key:'materialReturn',pattern:/退料|余料|退库/,title:'同单余料退库',m1:'收到，我核对这次退料的量和去向：领料减实际耗用要对得上，去向不能直接回合格库。',research:'正在核对领料、实际耗用与余料……',resultKind:'text',result:'退料量我不替你估：领料减实际耗用要对得上才算数。本系统还没有接入领料与耗用的查询，请提供领料单与实际耗用记录，我按单据核数量与去向。'},
+  {key:'subcontractReturn',pattern:/委外.*(回收|进度|批次)|分次回收/,title:'委外分次回收',m1:'收到，我按委外加工单核对分次回收：首批验收状态、在外待回数量、加工费能不能开票。',research:'正在核对委外加工单的回收批次与质量状态……',resultKind:'text',result:'委外回收进度给不出：本系统还没有接入委外收发与加工费的查询。请提供委外加工单与回收登记，我按单据核发出、回收与在外数量。'},
+  {key:'stocktakeReview',pattern:/盘点.*复盘|差异.*复盘/,title:'盘点差异复盘',m1:'收到，我把本次盘点差异按类归因，给出处理建议。',research:'正在归因盘点差异……',resultKind:'text',result:'差异归因要有盘点明细才能做：本系统还没有接入盘点差异的查询（stock_count_adjustment 目前 0 条）。请提供盘点表与账面数，我按两边的原始记录逐项归因。'},
 ];
 // 非预设：按群给一条反问 + 随答后的产出。
 const fallbackByGroup={
-  finance:{question:'这个问题我想先确认一下：您指的是哪张订单或哪笔收付款？提供单号或金额我就去查。',resultKind:'text',result:'先说明：没有单号或回执，我只能看到台账记要，不能当成某一笔的结论——这类答复算「待核」，不下已核对。给我订单号、收款单号或退款单号，我再按那一笔核。'},
-  engineering:{question:'我先确认一下范围：是图纸版本、规格参数还是工艺路线方面的问题？',resultKind:'file',result:'好的，已按您指的范围核对完工程包：版本与规格记录一致，无待修订项。核对明细整理成了文件：',resultFiles:['工程包核对明细_A-01.pdf']},
-  sales:{question:'我先确认一下：是哪个客户的订单，关注交付进度还是报价？',resultKind:'text',result:'好的，已核对完该客户的订单与报价记录：交付节奏正常、报价版本为最新，无待确认事项。'},
-  production:{question:'我确认一下：是任务派工、报工记录还是现场异常方面的问题？',resultKind:'text',result:'好的，已核对完当班任务与报工记录：进度与计划一致，无异常待处理。'},
-  quality:{question:'我确认一下：是哪个批次、来料还是过程检验的问题？',resultKind:'file',result:'好的，已按批次核对完检验记录：结论与处置状态明确，隔离已解除。检验明细见文件：',resultFiles:['检验核对记录.docx']},
-  purchasing:{question:'我确认一下：是采购单到货、供应商报价还是对账方面的问题？',resultKind:'text',result:'好的，已核对完相关采购记录：到货与对账状态一致，无异常。'},
-  warehouse:{question:'我确认一下：是收货、库存还是发运环节的问题？',resultKind:'folder',result:'好的，已核对完相关单据：收发存记录一致。相关单据已归档到本地目录：',resultFolder:'/Users/ddt/Documents/MES/仓储单据归档/'},
-  tooling:{question:'我确认一下：是模具交接、试模还是维护记录的问题？',resultKind:'text',result:'好的，已核对完模具台账：编号、位置与状态一致，无待办。'},
-  equipment:{question:'我确认一下：是设备状态、维修工单还是能源计量的问题？',resultKind:'text',result:'好的，已核对完设备与维修记录：复验通过、状态正常。'},
-  people:{question:'我确认一下：是人员任职、考勤还是薪资核算的问题？',resultKind:'text',result:'好的，已核对完相关记录：数据一致，无异常。'},
-  document:{question:'我确认一下：是受控文件版本、审阅流程还是岗位知识的问题？',resultKind:'file',result:'好的，已核对完受控文件台账：版本与适用岗位匹配。清单整理成了文件：',resultFiles:['受控文件核对清单.xlsx']},
-  management:{question:'我确认一下：关注哪个经营指标或哪个风险事项？',resultKind:'text',result:'好的，已核对完经营看板：指标口径一致，风险事项均有责任人与措施。'},
+  finance:{question:'这个问题我想先确认一下：您指的是哪张订单或哪笔收付款？提供单号或金额我就去查。',resultKind:'text',result:'本系统还没有接入这项查询，我不能给出结论。请提供具体单号、批次或单据原件，我按原件核对；也可以先到对应工作区看原始记录。'},
+  engineering:{question:'我先确认一下范围：是图纸版本、规格参数还是工艺路线方面的问题？',resultKind:'text',result:'本系统还没有接入这项查询，我不能给出结论。请提供具体单号、批次或单据原件，我按原件核对；也可以先到对应工作区看原始记录。'},
+  sales:{question:'我先确认一下：是哪个客户的订单，关注交付进度还是报价？',resultKind:'text',result:'本系统还没有接入这项查询，我不能给出结论。请提供具体单号、批次或单据原件，我按原件核对；也可以先到对应工作区看原始记录。'},
+  production:{question:'我确认一下：是任务派工、报工记录还是现场异常方面的问题？',resultKind:'text',result:'本系统还没有接入这项查询，我不能给出结论。请提供具体单号、批次或单据原件，我按原件核对；也可以先到对应工作区看原始记录。'},
+  quality:{question:'我确认一下：是哪个批次、来料还是过程检验的问题？',resultKind:'text',result:'本系统还没有接入这项查询，我不能给出结论。请提供具体单号、批次或单据原件，我按原件核对；也可以先到对应工作区看原始记录。'},
+  purchasing:{question:'我确认一下：是采购单到货、供应商报价还是对账方面的问题？',resultKind:'text',result:'本系统还没有接入这项查询，我不能给出结论。请提供具体单号、批次或单据原件，我按原件核对；也可以先到对应工作区看原始记录。'},
+  warehouse:{question:'我确认一下：是收货、库存还是发运环节的问题？',resultKind:'text',result:'本系统还没有接入这项查询，我不能给出结论。请提供具体单号、批次或单据原件，我按原件核对；也可以先到对应工作区看原始记录。'},
+  tooling:{question:'我确认一下：是模具交接、试模还是维护记录的问题？',resultKind:'text',result:'本系统还没有接入这项查询，我不能给出结论。请提供具体单号、批次或单据原件，我按原件核对；也可以先到对应工作区看原始记录。'},
+  equipment:{question:'我确认一下：是设备状态、维修工单还是能源计量的问题？',resultKind:'text',result:'本系统还没有接入这项查询，我不能给出结论。请提供具体单号、批次或单据原件，我按原件核对；也可以先到对应工作区看原始记录。'},
+  people:{question:'我确认一下：是人员任职、考勤还是薪资核算的问题？',resultKind:'text',result:'本系统还没有接入这项查询，我不能给出结论。请提供具体单号、批次或单据原件，我按原件核对；也可以先到对应工作区看原始记录。'},
+  document:{question:'我确认一下：是受控文件版本、审阅流程还是岗位知识的问题？',resultKind:'text',result:'本系统还没有接入这项查询，我不能给出结论。请提供具体单号、批次或单据原件，我按原件核对；也可以先到对应工作区看原始记录。'},
+  management:{question:'我确认一下：关注哪个经营指标或哪个风险事项？',resultKind:'text',result:'本系统还没有接入这项查询，我不能给出结论。请提供具体单号、批次或单据原件，我按原件核对；也可以先到对应工作区看原始记录。'},
 };
 
 
@@ -139,8 +140,8 @@ function readRequestedTons(text) {
 }
 
 const taskCards={
-  delivery:{title:'第二批发货安排',knowledge:'KB-D01 · 分批交付边界 · v1 已批准 · 文章 D01-ART-001',article:'D01-ART-001',anchor:'#order-journey',plan:['查清：核对 XS-2026-018 第二批 8 吨交付状态','草稿：预填发货通知单（数量/库位/收货方）','缺项：运输方式未选择'],draft:tons=>`发货通知草稿 · ${secondBatchOrder} 第二批 · 计划 ${secondBatchPlannedTons} 吨 / 本次申请 ${tons} 吨 · 待选运输方式`,evidence:'依据：知识库 KB-D01（分批交付边界 v1）与订单 XS-2026-018 分批交付页；发货草稿为业务资料预览，运输方式与实际签收待核对。'},
-  drawing:{title:'图纸升版申请',knowledge:'KB-D02 · 工程包发布与修订边界 · v1 已批准 · 文章 D02-ART-001',article:'D02-ART-001',anchor:'#drawing-spec-demo',plan:['查清：核对铝型材 A-01 的图纸 A-01-03 第 3 版','草稿：预填升版申请（变更段：壁厚公差）','缺项：变更原因未填写'],draft:'升版申请 SG-2026-0xx · A-01-03 第 3 版 → 拟修订第 4 版 · 待变更原因',evidence:'依据：知识库 KB-D02（工程包发布与修订边界 v1）与图纸规格页；升版草稿为业务资料预览，变更原因与正式发布待人工确认。'},
+  delivery:{title:'发货通知草稿',knowledge:'知识库当前没有「分批交付边界」这篇文章（kb_article 0 条），草稿按页面规则生成',article:'',anchor:'#order-journey',plan:['查清：核对订单分批交付边界与本次可发数量','草稿：预填发货通知单（数量/库位/收货方）','缺项：运输方式未选择'],draft:tons=>`发货通知草稿 · 本次申请 ${tons} 吨 · 待选运输方式`,evidence:'依据：分批交付边界规则与订单交付页；发货草稿为待填资料，订单号、数量、收货方、运输方式与实际签收都要与订单原件核对。'},
+  drawing:{title:'图纸升版申请',knowledge:'知识库当前没有「工程包发布与修订边界」这篇文章（kb_article 0 条），草稿按页面规则生成',article:'',anchor:'#drawing-spec-demo',plan:['查清：核对本次要升版的图纸与当前版本','草稿：预填升版申请（变更段待填）','缺项：变更原因未填写'],draft:'升版申请草稿 · 图纸号与现版本待填 · 变更原因待填写',evidence:'依据：工程包发布与修订边界规则与图纸规格页；升版草稿为待填资料，图纸号、版本、变更原因与正式发布都要人工确认。'},
 };
 
 // 侧栏功能列：图标 + 悬浮提示（title），不再竖排文字占宽度。
@@ -195,13 +196,35 @@ export default function MesAssistantChat({route=''}) {
     const delivery=message.taskCard==='delivery';
     const task={
       id:message.id, role:delivery?'ROLE-02':'ROLE-04', title:card.title,
-      document:delivery?'XS-2026-018 · 第二批':'A-01-03 · 第 3 版',
+      document:delivery?'发货通知草稿（单号待填）':'图纸升版申请草稿（图纸号待填）',
       quantity:delivery?`${message.requestedTons} 吨`:'—',
       status:delivery?'待选运输方式':'待填写变更原因',
       nextRole:delivery?'客服跟单':'产品工程师', href:card.anchor,
     };
     setConfirmedTasks(tasks=>tasks.some(item=>item.id===task.id)?tasks:[...tasks,task]);
   }
+  // 旧存档里可能留着已删除示例人员的发言（苏晴(结算)/郑洁(检验)…）。名册到位后一次性清掉：
+  // 只保留「我」「MES 助理」和真库 employee 里查得到的人。
+  const [rosterTick,setRosterTick]=useState(0);
+  useEffect(()=>{loadRoster().catch(()=>{});return subscribeRoster(()=>setRosterTick(v=>v+1));},[]);
+  useEffect(()=>{
+    if(rosterStatus()!=='ready')return;
+    const known=sender=>{
+      if(!sender)return true;
+      if(sender==='我'||sender==='MES 助理')return true;
+      return Boolean(staffOf(String(sender).replace(/\(.*\)$/,'')));
+    };
+    setMessages(previous=>{
+      let changed=false;
+      const next={};
+      Object.entries(previous).forEach(([gid,list])=>{
+        const kept=list.filter(message=>known(message.sender));
+        if(kept.length!==list.length)changed=true;
+        next[gid]=kept;
+      });
+      return changed?next:previous;
+    });
+  },[rosterTick]);
   const meName=readLogin()?.person||'';
   const meLabel=staffLabel(meName)||'我';
   // 是不是我发的：sender 统一存 '我'（沿用旧结构），靠 author 区分真实发送人——
@@ -213,6 +236,41 @@ export default function MesAssistantChat({route=''}) {
   const mentionMembers=activeMembers.filter(member=>member!=='我'&&member.replace(/\s/g,'').toLowerCase().includes(mentionQuery.toLowerCase()));
   const insertMention=member=>{setText(previous=>/@[^\s@]*$/.test(previous)?`${previous.replace(/@[^\s@]*$/,'')}@${member.replace(/\s/g,'')} `:`${previous}${previous&&!/\s$/.test(previous)?' ':''}@${member.replace(/\s/g,'')} `);setMentionOpen(false);document.getElementById('mes-chat-input')?.focus();};
   const [messages,setMessages]=useState(()=>Object.fromEntries(Object.entries(groups).map(([id,item])=>[id,item.initial])));
+  // ===== 真实 IM 通道（对照）=====
+  // identifier 每台机不同：URL ?imSelf=m_1002 或 localStorage 指定，默认 m_1001。
+  // 这样跨机验证时 A 机发的消息不会被 B 机当成「自己发的」过滤掉。
+  const imSelfRef=useRef('m_1001');
+  const imBridgeRef=useRef(null);
+  const imClientRef=useRef(null);
+  const appendMessageRef=useRef(null);
+  const [imStatus,setImStatus]=useState('off'); // off | ready | error
+  useEffect(()=>{
+    try{
+      const url=new URL(window.location.href);
+      const fromUrl=url.searchParams.get('imSelf');
+      const saved=fromUrl||window.localStorage.getItem(IM_SELF_KEY);
+      if(saved&&/^m_\w+$/.test(saved)){imSelfRef.current=saved;if(fromUrl)window.localStorage.setItem(IM_SELF_KEY,saved);}
+      const bridge=createHttpImBridge({selfIdentifier:imSelfRef.current,pollIntervalMs:5000});
+      const client=createImClient({bridge});
+      imBridgeRef.current=bridge;
+      imClientRef.current=client;
+      // 只订阅：把真实群消息映射成本地气泡结构，sender 用清洗后姓名。
+      client.onMessage(msg=>{
+        const append=appendMessageRef.current;
+        if(typeof append!=='function')return;
+        const key=msg.conversationId;
+        if(!groups[key])return;
+        const who=bridge.displayName?.(msg.senderId)||msg.senderId;
+        append(key,{id:`im-${msg.id}`,sender:who,kind:'person',text:msg.body,remote:true,at:msg.createdAt});
+      });
+      // 探测后端是否可用；可用则开始轮询，不可用则静默降级为本地会话。
+      fetch('/api/im/groups',{headers:{Accept:'application/json'}})
+        .then(r=>r.ok?r.json():Promise.reject(new Error('groups unavailable')))
+        .then(()=>setImStatus('ready'))
+        .catch(()=>setImStatus('off'));
+      return ()=>{client.dispose();imClientRef.current=null;imBridgeRef.current=null;};
+    }catch{setImStatus('off');}
+  },[]);
  // 交接记录来自 localStorage：换登录人（整页重建）后仍然在，这是三向交接能演示下去的前提。
   const [handoffs,setHandoffs]=useState(readHandoffs);
   const [receiptDrafts,setReceiptDrafts]=useState({});
@@ -327,6 +385,7 @@ export default function MesAssistantChat({route=''}) {
     if(current.some(item=>item.id===message.id))return previous;
     return {...previous,[targetGroup]:[...current,message]};
   });
+  appendMessageRef.current=appendMessage; // 供真实 IM 订阅回调追加消息
   // 交接记录：本群 @ 就落在本群；@ 的是别的岗位同事，就定向落到该岗位的协作群，不在本群广播。
   const createHandoffs=(people,text,stamp)=>{
     const created=people.map((person,index)=>{
@@ -371,8 +430,8 @@ export default function MesAssistantChat({route=''}) {
     // 退款按单号分流：无单号只问不答，有单号才核，查不到标待核。
     const refundAsk=group==='finance'&&/退款/.test(value);
     const docNo=(value.match(/(?:XS|SK|TK|JS|FH)-\d{4}-\d{3}/)||[])[0]||null;
-    const refund=refundAsk&&Boolean(docNo)&&/^(XS-2026-018|TK-2026-051)$/.test(docNo);
-    const refundUnknown=refundAsk&&Boolean(docNo)&&!refund;
+    // 没有预置台账：任何单号都只能回「查不到、待核」，不许给「已退款」结论。
+    const refundUnknown=refundAsk&&Boolean(docNo);
     const refundNoDoc=refundAsk&&!docNo;
     const orderDelivery=group==='sales'&&/订单.*(交付|发货)/.test(value)&&current==='order-journey';
     const qualityStatus=group==='quality'&&/(来料|批次|检验).*(情况|结果|进度|怎样|如何)/.test(value)&&current==='quality-journey';
@@ -381,14 +440,11 @@ export default function MesAssistantChat({route=''}) {
     const arrangeDelivery=isAssistant&&group==='sales'&&/(安排|帮我|办理)/.test(value)&&value.includes('第二批');
     const drawingTask=isAssistant&&group==='engineering'&&/(安排|帮我|办理)/.test(value)&&value.includes('图纸');
     const requestedTons = arrangeDelivery ? readRequestedTons(value) : null;
-    // 单号守卫：请求里写了别的订单时，不能沿用本页订单出草稿，必须先让客户选定要办哪张单。
-    const requestedOrder=(value.match(/XS-\d{4}-\d{3}/)||[])[0]||null;
-    const orderIssue=arrangeDelivery&&requestedOrder&&requestedOrder!==secondBatchOrder
-      ? `本次请求的是 ${requestedOrder}，当前办理的第二批属于 ${secondBatchOrder}（计划 ${secondBatchPlannedTons} 吨）。两张不是同一张订单，我不会沿用 ${secondBatchOrder} 出草稿。请从 ${requestedOrder} 的订单页重新发起，或明确说「按 ${secondBatchOrder} 办理第二批」。`
-      : null;
+    // 没有「本页固定那一张订单」：草稿只按本次申请数量出，交期、收货方、可发量都要与订单原件核对，
+    // 所以这里只校验「有没有写数量」，不再拿任何假设的计划量去卡客户。
+    const orderIssue=null;
     const deliveryIssue = !arrangeDelivery ? null
-      : requestedTons === null || requestedTons <= 0 ? '请明确填写本次发货数量，例如「第二批发货 3 吨」。'
-      : requestedTons > secondBatchPlannedTons ? `本次申请 ${requestedTons} 吨，超过第二批计划 ${secondBatchPlannedTons} 吨。请核对订单后重新填写数量。` : null;
+      : requestedTons === null || requestedTons <= 0 ? '请明确填写本次发货数量，例如「第二批发货 3 吨」。' : null;
     const blockReason=orderIssue||deliveryIssue;
     const taskCard=arrangeDelivery&&!blockReason?'delivery':drawingTask&&!blockReason?'drawing':null;
     appendMessage(group,own);
@@ -396,11 +452,19 @@ export default function MesAssistantChat({route=''}) {
     setAttachments(previous=>({...previous,[group]:[]}));
     if(!isAssistant){
       if(mentionedStaff.length)createHandoffs(mentionedStaff,value,stamp);
+      // 真实 IM：真人发的文本 concurrently 投递到对应真实群（@ 同事的交接仍走本地会话逻辑）。
+      // 未映射的群或后端不可用时静默降级，不打断视觉稿演示。
+      if(value&&imClientRef.current&&imStatus==='ready'){
+        imClientRef.current.sendMessage({
+          conversationId:group, senderId:imSelfRef.current, kind:'text',
+          body:value, clientMsgId:`im-${stamp}-${group}`,
+        }).catch(()=>{/*离线/未建群：仅本地会话*/});
+      }
       return;
     }
     if(blockReason){appendMessage(group,{id:`${stamp}-reply`,sender:'MES助理',kind:'assistant',orderIssue:orderIssue||undefined,deliveryIssue:deliveryIssue||undefined,text:orderIssue?'这次请求的订单和本页不是同一张，我先不出草稿。':deliveryIssue?'本次发货数量还需要确认，我先不出草稿。':blockReason});return;}
     const micro=isAssistant?microFunctions.find(fn=>fn.pattern.test(value)):null;
-    const scriptKey=micro?'micro':taskCard?taskCard:refundNoDoc?'refundAsk':refund?'refund':refundUnknown?'refundUnknown':orderDelivery?'orderDelivery':qualityStatus?'qualityStatus':purchaseDelivery?'purchaseDelivery':warehouseDelivery?'warehouseDelivery':null;
+    const scriptKey=micro?'micro':taskCard?taskCard:refundNoDoc?'refundAsk':refundUnknown?'refundUnknown':orderDelivery?'orderDelivery':qualityStatus?'qualityStatus':purchaseDelivery?'purchaseDelivery':warehouseDelivery?'warehouseDelivery':null;
     const mkResult=(script,extra={})=>({id:`${stamp}-result-${Math.random().toString(36).slice(2,7)}`,sender:'MES助理',kind:'assistant',...(script.resultKind==='card'?{taskCard:script.card,requestedTons}:{taskCard:null}),...extra,
       text:script.resultKind==='card'?`已按「理解 → 查清 → 办理 → 协同 → 写回」完成核对，任务卡草稿已生成，请确认转待办：`:script.result,
       ...(script.resultKind==='file'?{resultFiles:script.resultFiles}:{}),
@@ -564,7 +628,7 @@ export default function MesAssistantChat({route=''}) {
   return <div className="mes-chat-root">
     {!open&&<button className="mes-chat-launch" type="button" onClick={()=>setOpen(true)} aria-label="打开 MES 协同对话">协同对话 <span>消息</span></button>}
     {open&&<aside className={`mes-chat-panel${sideOpen ? ' is-side-open' : ''}`} aria-label="MES 协同对话">
-      <header className="mes-chat-head"><button type="button" className="mes-chat-side-toggle" aria-label="展开或收起群列表" aria-pressed={sideOpen} onClick={()=>setSideOpen(v=>!v)}><Chats size={18} weight={sideOpen?'fill':'regular'}/></button><div><strong>{groups[group].name}（{activeMembers.length}）</strong><small>{activeMembers.join('、')}</small></div><button type="button" aria-label="收起对话" onClick={()=>setOpen(false)}>−</button></header>
+      <header className="mes-chat-head"><button type="button" className="mes-chat-side-toggle" aria-label="展开或收起群列表" aria-pressed={sideOpen} onClick={()=>setSideOpen(v=>!v)}><Chats size={18} weight={sideOpen?'fill':'regular'}/></button><div><strong>{groups[group].name}（{activeMembers.length}） <span title={imStatus==='ready'?`真实 IM 通道 · 本机身份 ${imSelfRef.current}`:'后端不可用，本地会话模式'} style={{fontSize:11,fontWeight:400,padding:'2px 7px',borderRadius:10,marginLeft:6,background:imStatus==='ready'?'#1a7f37':'#888',color:'#fff',verticalAlign:'middle'}}>{imStatus==='ready'?'真实 IM':'本地会话'}</span></strong><small>{activeMembers.join('、')}</small></div><button type="button" aria-label="收起对话" onClick={()=>setOpen(false)}>−</button></header>
       <div className="mes-chat-body">
         <div className="mes-chat-side">
           <nav className="mes-chat-side-fn" aria-label="面板功能">
@@ -593,7 +657,7 @@ export default function MesAssistantChat({route=''}) {
               <span className="mes-chat-side-caption">常用问法</span>
               <button type="button" className="mes-chat-side-item" onClick={resetConversation} title="清空对话与交接记录，回到初始状态">
                 <span className="mes-chat-side-glyph" aria-hidden="true">清空</span>
-                <span className="mes-chat-side-text"><strong>重置演示对话</strong><small>{storeInfo.source==='sqlite'?'清空本机 sqlite 里的记录':'清空浏览器当前记录'}</small></span>
+                <span className="mes-chat-side-text"><strong>重置对话</strong><small>{storeInfo.source==='sqlite'?'清空本机 sqlite 里的记录':'清空浏览器当前记录'}</small></span>
               </button>
             </>}
             {sideView==='domain'&&<>
@@ -609,6 +673,7 @@ export default function MesAssistantChat({route=''}) {
             </>}
             {sideView==='members'&&<>
               <span className="mes-chat-side-caption">{groups[group].name} · 群成员</span>
+              {activeMembers.length<=2&&<span className="mes-chat-side-caption" role="status">岗位与人员的映射还没有建立（账号未关联员工），暂不列具体成员。</span>}
               {activeMembers.map(name=><button type="button" key={name} className="mes-chat-side-item" onClick={()=>{insertMention(name);setSideView('groups');}} title={`在输入框 @${name.replace(/\s/g,'')}`}>
                 <span className="mes-chat-side-glyph" aria-hidden="true">{name.replace('MES 助理','MES').slice(0,2)}</span>
                 <span className="mes-chat-side-text"><strong>{name.includes('(')?name.slice(0,name.indexOf('(')):name}</strong><small>{name==='MES 助理'?'机器人 · 点击 @ 提问':name==='我'?`${meLabel} · 当前登录身份`:`${name.slice(name.indexOf('(')+1,-1)} · 点击 @ 该成员`}</small></span>
@@ -627,7 +692,7 @@ export default function MesAssistantChat({route=''}) {
             </button>)}
           </div>}
           <div className="mes-chat-context-line" title={groups[group].context}><span>所属领域</span>{groups[group].context}<small>业务资料 · 各工作区资料请分别核对 · 记录存于{storeInfo.source==='sqlite'?'本机 sqlite .data/chat.sqlite':'浏览器本地存储'}</small></div>
-          <div ref={messagesArea} className="mes-chat-messages" role="log" aria-label="群聊消息" aria-live="polite">{visibleMessages.map(message=>{const mine=message.sender==='我'&&(!message.author||message.author===meLabel);const who=message.sender==='MES助理'?'MES助理':message.sender==='我'?(message.author||'我'):message.sender;return <article className={`mes-chat-message ${mine?'is-own':''}`} key={message.id}><span className="mes-chat-avatar" aria-hidden="true">{who==='MES助理'?'MES':who.slice(0,1)}</span><div><small>{who}{message.handoffSrc?(' · 交接原话题 · 来自 '+message.handoffFrom+' · '+(message.handoffAt?stampTime(message.handoffAt):'')):message.handoffReceipt?(' · 回执 · '+(message.handoffAt?stampTime(message.handoffAt):'')):message.kind==='mention'?' · 已交接给同事':message.kind==='request'?' · 助理分析':''}</small><div className={`mes-chat-bubble${message.typing?' is-typing':''}`}><p>{message.typing?<span className="mes-chat-typing"><i/><i/><i/></span>:message.scheduleNotice?<><strong>【排程通报 · {message.schedTitle}】</strong>{message.schedDraft&&<span>（草案 {message.schedDraft}）</span>}<br/>{message.text}</>:message.text}</p>{message.themeLink&&<a className="mes-chat-theme-link" href={message.themeLink.href} onClick={()=>setOpen(false)}>{message.themeLink.label} ›</a>}{message.handoffSrc&&(()=>{const record=handoffs.find(item=>item.id===message.handoffId);return <div className="mes-chat-receipt-box">{record&&record.replied?<p className="mes-chat-receipt-done">已回执：{record.replyText}</p>:record&&record.to===meName?<><label htmlFor={`receipt-${message.id}`}>回执（写回这条原话题，发起方能看到）</label><input id={`receipt-${message.id}`} value={receiptDrafts[message.handoffId]||''} onChange={event=>setReceiptDrafts(previous=>({...previous,[message.handoffId]:event.target.value}))} placeholder="写一句处理结果，例如：数量已核对，差 20 支待补"/><button type="button" className="mes-chat-receipt-send" onClick={()=>submitReceipt(message.handoffId)}>发送回执</button></>:<p className="mes-chat-receipt-wait">已交接给 {record?record.toLabel:'同事'}，等对方回执。</p>}</div>;})()}{message.resultFolder&&<div className="mes-chat-result-folder"><Paperclip size={14}/><span title={friendlyFolder(message.resultFolder)}>{friendlyFolder(message.resultFolder)}</span><button type="button" className="mes-chat-result-open" aria-expanded={openResult===`${message.id}-folder`} onClick={()=>setOpenResult(v=>v===`${message.id}-folder`?null:`${message.id}-folder`)}>{openResult===`${message.id}-folder`?'收起说明':'打开归档位置'}</button></div>}{openResult===`${message.id}-folder`&&<div className="mes-chat-file-preview"><strong>归档位置 · 示例目录</strong><p>原型不连接本机文件系统，归档目录里的扫描件与交接单没有随原型提供；上面气泡里的核对结论取自本地样例。</p><a className="button secondary" href={resultTarget(message.resultFolder)}>去{resultTargetLabel(message.resultFolder)}看完整记录 →</a></div>}{message.resultFiles&&message.resultFiles.length>0&&<div className="mes-chat-bubble-files">{message.resultFiles.map((name,index)=><button type="button" className="mes-chat-attachment-chip is-clickable" key={`${message.id}-rf-${index}`} aria-expanded={openResult===`${message.id}-rf-${index}`} onClick={()=>setOpenResult(v=>v===`${message.id}-rf-${index}`?null:`${message.id}-rf-${index}`)}>{String(name).endsWith('.pdf')||String(name).endsWith('.docx')||String(name).endsWith('.xlsx')?<Paperclip size={14}/>:<ImageIcon size={14}/>}{name}</button>)}</div>}{String(openResult||'').startsWith(message.id+'-rf-')&&(()=>{const idx=Number(String(openResult).split('-rf-').pop()),name=message.resultFiles?.[idx];return <div className="mes-chat-file-preview"><strong>示例文件 · {name}</strong><p>原件没有随原型提供。这份文件的结论已写在上方气泡里，可到对应工作区核对原文与版本。</p><a className="button secondary" href={resultTarget(name)}>去{resultTargetLabel(name)}查看完整记录 →</a></div>;})()}{(message.files||[]).length>0&&<div className="mes-chat-bubble-files">{message.files.map((file,index)=><span className="mes-chat-attachment-chip" key={`${message.id}-${index}`}>{String(file.type||'').startsWith('image/')?<ImageIcon size={14}/>:<Paperclip size={14}/>}{file.name}</span>)}</div>}{message.aiReview&&<AiReviewTaskCard className="mes-chat-aireview" title={message.aiReview.title} role={message.aiReview.role||'责任岗'} source={message.aiReview.source} suggestion={message.aiReview.suggestion} dense/>}{message.theme&&reminderThemes[message.theme]&&<div className="mes-chat-theme"><ul>{reminderThemes[message.theme].points.map(point=><li key={point}>{point}</li>)}</ul><a href={reminderThemes[message.theme].anchor}>完整规则见 {reminderThemes[message.theme].anchor} 页面 →</a></div>}{message.refund&&<div className="mes-chat-task"><strong>退款核对任务 · 页面查看</strong><ol><li>已接收：核对订单退款情况</li><li>分析：当前对话缺少退款单和实际收款记录</li><li>结果待核：无法判断是否退款</li></ol><p>下一步：请财务在收付款工作区选择退款单和原收款记录核对。</p></div>}{message.orderDelivery&&<div className="mes-chat-task"><strong>订单交付跟进</strong><p>下一步：仓储核对第二批发货安排，销售跟进客户交期；实际签收情况待核对。</p><a href="#order-batch-review-demo">查看分批交付资料 →</a></div>}{message.qualityStatus&&<div className="mes-chat-task"><strong>来料质量跟进</strong><p>下一步：仓储核对隔离情况，质量负责人查看处置；处置和库存状态仍待确认。</p><a href="#quality-journey">查看来料质量跟进 →</a></div>}{message.purchaseDelivery&&<div className="mes-chat-task"><strong>分批到货跟进</strong><p>下一步：采购向供应商确认后续到货时间，仓储核对已到货数量。</p><a href="#purchase-delivery-demo">查看分批催交 →</a></div>}{message.warehouseDelivery&&<div className="mes-chat-task"><strong>发货与运输跟进</strong><p>下一步：发货员核对发货单，物流调度查看运输和签收资料。</p><a href="#transport-handoff-demo">查看运输交接 →</a></div>}{message.taskCard&&(()=>{const card=taskCards[message.taskCard];const confirmed=confirmedTasks.find(task=>task.id===message.id);return <div className={`mes-chat-taskcard${confirmed?' is-confirmed':''}`}><header><strong>办理任务 · {card.title}</strong><span className="task-state">{confirmed?'已转待办 · 待责任岗办理':'草稿待确认'}</span></header><div className="task-knowledge">知识依据：<a href={card.article?`#knowledge-wiki?article=${card.article}`:'#knowledge-wiki'} title={card.article?`打开知识库文章 ${card.article}`:'打开知识库目录'}>{card.knowledge}</a></div><ol className="task-plan">{card.plan.map(step=><li key={step}>{step}</li>)}</ol><div className="task-draft"><strong>草稿预览</strong><p>{typeof card.draft==='function'?card.draft(message.requestedTons):card.draft}</p></div><footer><button type="button" className="task-confirm" onClick={()=>confirmTask(message,card)}>确认转待办</button>{confirmed&&<span className="task-confirm-done">已转待办</span>}<small>{card.evidence}</small><a className="task-workbench-link" href="#workbench" onClick={navigateWithState?event=>navigateWithState(event,'#workbench'):undefined}>去我的工作查看待办 →</a></footer></div>})()}{message.deliveryIssue&&<div className="mes-chat-task"><strong>数量核对提示</strong><p>{message.deliveryIssue}</p></div>}{message.orderIssue&&<div className="mes-chat-task"><strong>订单核对提示</strong><p>{message.orderIssue}</p></div>}</div></div></article>})}</div>
+          <div ref={messagesArea} className="mes-chat-messages" role="log" aria-label="群聊消息" aria-live="polite">{visibleMessages.map(message=>{const mine=message.sender==='我'&&(!message.author||message.author===meLabel);const who=message.sender==='MES助理'?'MES助理':message.sender==='我'?(message.author||'我'):message.sender;return <article className={`mes-chat-message ${mine?'is-own':''}`} key={message.id}><span className="mes-chat-avatar" aria-hidden="true">{who==='MES助理'?'MES':who.slice(0,1)}</span><div><small>{who}{message.handoffSrc?(' · 交接原话题 · 来自 '+message.handoffFrom+' · '+(message.handoffAt?stampTime(message.handoffAt):'')):message.handoffReceipt?(' · 回执 · '+(message.handoffAt?stampTime(message.handoffAt):'')):message.kind==='mention'?' · 已交接给同事':message.kind==='request'?' · 助理分析':''}</small><div className={`mes-chat-bubble${message.typing?' is-typing':''}`}><p>{message.typing?<span className="mes-chat-typing"><i/><i/><i/></span>:message.scheduleNotice?<><strong>【排程通报 · {message.schedTitle}】</strong>{message.schedDraft&&<span>（草案 {message.schedDraft}）</span>}<br/>{message.text}</>:message.text}</p>{message.themeLink&&<a className="mes-chat-theme-link" href={message.themeLink.href} onClick={()=>setOpen(false)}>{message.themeLink.label} ›</a>}{message.handoffSrc&&(()=>{const record=handoffs.find(item=>item.id===message.handoffId);return <div className="mes-chat-receipt-box">{record&&record.replied?<p className="mes-chat-receipt-done">已回执：{record.replyText}</p>:record&&record.to===meName?<><label htmlFor={`receipt-${message.id}`}>回执（写回这条原话题，发起方能看到）</label><input id={`receipt-${message.id}`} value={receiptDrafts[message.handoffId]||''} onChange={event=>setReceiptDrafts(previous=>({...previous,[message.handoffId]:event.target.value}))} placeholder="写一句处理结果，例如：数量已核对，差 20 支待补"/><button type="button" className="mes-chat-receipt-send" onClick={()=>submitReceipt(message.handoffId)}>发送回执</button></>:<p className="mes-chat-receipt-wait">已交接给 {record?record.toLabel:'同事'}，等对方回执。</p>}</div>;})()}{message.resultFolder&&<div className="mes-chat-result-folder"><Paperclip size={14}/><span title={friendlyFolder(message.resultFolder)}>{friendlyFolder(message.resultFolder)}</span><button type="button" className="mes-chat-result-open" aria-expanded={openResult===`${message.id}-folder`} onClick={()=>setOpenResult(v=>v===`${message.id}-folder`?null:`${message.id}-folder`)}>{openResult===`${message.id}-folder`?'收起说明':'打开归档位置'}</button></div>}{openResult===`${message.id}-folder`&&<div className="mes-chat-file-preview"><strong>归档位置 · 目录</strong><p>原型不连接本机文件系统，归档目录里的扫描件与交接单没有随原型提供；上面气泡里的核对结论取自本地会话。</p><a className="button secondary" href={resultTarget(message.resultFolder)}>去{resultTargetLabel(message.resultFolder)}看完整记录 →</a></div>}{message.resultFiles&&message.resultFiles.length>0&&<div className="mes-chat-bubble-files">{message.resultFiles.map((name,index)=><button type="button" className="mes-chat-attachment-chip is-clickable" key={`${message.id}-rf-${index}`} aria-expanded={openResult===`${message.id}-rf-${index}`} onClick={()=>setOpenResult(v=>v===`${message.id}-rf-${index}`?null:`${message.id}-rf-${index}`)}>{String(name).endsWith('.pdf')||String(name).endsWith('.docx')||String(name).endsWith('.xlsx')?<Paperclip size={14}/>:<ImageIcon size={14}/>}{name}</button>)}</div>}{String(openResult||'').startsWith(message.id+'-rf-')&&(()=>{const idx=Number(String(openResult).split('-rf-').pop()),name=message.resultFiles?.[idx];return <div className="mes-chat-file-preview"><strong>文件 · {name}</strong><p>原件没有随原型提供。这份文件的结论已写在上方气泡里，可到对应工作区核对原文与版本。</p><a className="button secondary" href={resultTarget(name)}>去{resultTargetLabel(name)}查看完整记录 →</a></div>;})()}{(message.files||[]).length>0&&<div className="mes-chat-bubble-files">{message.files.map((file,index)=><span className="mes-chat-attachment-chip" key={`${message.id}-${index}`}>{String(file.type||'').startsWith('image/')?<ImageIcon size={14}/>:<Paperclip size={14}/>}{file.name}</span>)}</div>}{message.aiReview&&<AiReviewTaskCard className="mes-chat-aireview" title={message.aiReview.title} role={message.aiReview.role||'责任岗'} source={message.aiReview.source} suggestion={message.aiReview.suggestion} dense/>}{message.theme&&reminderThemes[message.theme]&&<div className="mes-chat-theme"><ul>{reminderThemes[message.theme].points.map(point=><li key={point}>{point}</li>)}</ul><a href={reminderThemes[message.theme].anchor}>完整规则见 {reminderThemes[message.theme].anchor} 页面 →</a></div>}{message.refund&&<div className="mes-chat-task"><strong>退款核对任务 · 页面查看</strong><ol><li>已接收：核对订单退款情况</li><li>分析：当前对话缺少退款单和实际收款记录</li><li>结果待核：无法判断是否退款</li></ol><p>下一步：请财务在收付款工作区选择退款单和原收款记录核对。</p></div>}{message.orderDelivery&&<div className="mes-chat-task"><strong>订单交付跟进</strong><p>下一步：仓储核对第二批发货安排，销售跟进客户交期；实际签收情况待核对。</p><a href="#order-batch-review-demo">查看分批交付资料 →</a></div>}{message.qualityStatus&&<div className="mes-chat-task"><strong>来料质量跟进</strong><p>下一步：仓储核对隔离情况，质量负责人查看处置；处置和库存状态仍待确认。</p><a href="#quality-journey">查看来料质量跟进 →</a></div>}{message.purchaseDelivery&&<div className="mes-chat-task"><strong>分批到货跟进</strong><p>下一步：采购向供应商确认后续到货时间，仓储核对已到货数量。</p><a href="#purchase-delivery-demo">查看分批催交 →</a></div>}{message.warehouseDelivery&&<div className="mes-chat-task"><strong>发货与运输跟进</strong><p>下一步：发货员核对发货单，物流调度查看运输和签收资料。</p><a href="#transport-handoff-demo">查看运输交接 →</a></div>}{message.taskCard&&(()=>{const card=taskCards[message.taskCard];const confirmed=confirmedTasks.find(task=>task.id===message.id);return <div className={`mes-chat-taskcard${confirmed?' is-confirmed':''}`}><header><strong>办理任务 · {card.title}</strong><span className="task-state">{confirmed?'已转待办 · 待责任岗办理':'草稿待确认'}</span></header><div className="task-knowledge">知识依据：<a href={card.article?`#knowledge-wiki?article=${card.article}`:'#knowledge-wiki'} title={card.article?`打开知识库文章 ${card.article}`:'打开知识库目录'}>{card.knowledge}</a></div><ol className="task-plan">{card.plan.map(step=><li key={step}>{step}</li>)}</ol><div className="task-draft"><strong>草稿预览</strong><p>{typeof card.draft==='function'?card.draft(message.requestedTons):card.draft}</p></div><footer><button type="button" className="task-confirm" onClick={()=>confirmTask(message,card)}>确认转待办</button>{confirmed&&<span className="task-confirm-done">已转待办</span>}<small>{card.evidence}</small><a className="task-workbench-link" href="#workbench" onClick={navigateWithState?event=>navigateWithState(event,'#workbench'):undefined}>去我的工作查看待办 →</a></footer></div>})()}{message.deliveryIssue&&<div className="mes-chat-task"><strong>数量核对提示</strong><p>{message.deliveryIssue}</p></div>}{message.orderIssue&&<div className="mes-chat-task"><strong>订单核对提示</strong><p>{message.orderIssue}</p></div>}</div></div></article>})}</div>
           <div className="mes-chat-compose">
             {mentionOpen&&<div className="mes-chat-mention" role="group" aria-label="选择当前群成员">{mentionMembers.map(member=><button key={member} type="button" onClick={()=>insertMention(member)}>{member}</button>)}{mentionMembers.length===0&&<p role="status">当前群没有匹配的成员</p>}</div>}
             <div className="mes-chat-compose-label"><label htmlFor="mes-chat-input">输入消息</label><span className="mes-chat-compose-chips"><button type="button" onClick={()=>{setText(previous=>/@\S*$/.test(previous)?previous:`${previous}${previous&&!/\s$/.test(previous)?' ':''}@`);setMentionOpen(true);document.getElementById('mes-chat-input')?.focus();}} title="输入 @ 提及成员或 MES 助理">@ 成员</button><button type="button" onClick={()=>setText(group==='finance'?'@MES助理 退款了吗？':group==='engineering'?'@MES助理 图纸版本是什么？':'@MES助理 ')} title="一键 @MES 助理提问">@MES助理</button></span></div>

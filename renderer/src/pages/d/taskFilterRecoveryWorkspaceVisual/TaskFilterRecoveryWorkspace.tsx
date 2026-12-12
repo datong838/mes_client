@@ -2,7 +2,13 @@
 import React,{useState} from 'react';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import './taskFilterRecoveryWorkspace.css';
-const tasks=[{id:'T-101',title:'核对采购到货安排',document:'采购单 CG-2026-018',status:'待处理',role:'采购员',due:'2026-11-14',href:'#purchase-journey'},{id:'T-102',title:'查看来料检验任务',document:'检验批次 JY-2026-036',status:'待处理',role:'检验员/化验员',due:'2026-11-15',href:'#mobile-inspection'},{id:'T-103',title:'查看第二批发货准备',document:'订单 XS-2026-018',status:'跟进中',role:'发货员/物流调度',due:'2026-11-16',href:'#shipping'},{id:'T-104',title:'8 吨补单齐套确认',document:'生产单 SC-2026-041',status:'待核对',role:'计划员',due:'2026-11-13',href:'#production-sources'},{id:'T-105',title:'挤压 1# 线当班派工接单',document:'派工单 PG-2026-009',status:'待处理',role:'班组长',due:'2026-11-14',href:'#production'},{id:'T-106',title:'铝棒到货暂收确认',document:'收货单 SH-2026-016',status:'待核对',role:'收货员/仓管',due:'2026-11-17',href:'#warehouse'},{id:'T-107',title:'首批结算价税核对',document:'结算单 JS-2026-009',status:'跟进中',role:'结算会计',due:'2026-11-20',href:'#sales-settlement'},{id:'T-108',title:'挤压机液压站渗漏派工',document:'报障单 SB-2026-017',status:'待处理',role:'维修员/设备主管',due:'2026-11-18',href:'#equipment-maintenance'}];
+// 2026-12-10（Q68）：原来 8 条任务写死（采购单 CG-2026-018、检验批次 JY-2026-036、订单 XS-2026-018、
+// 生产单 SC-2026-041、派工单 PG-2026-009、收货单 SH-2026-016、结算单 JS-2026-009、报障单 SB-2026-017），
+// 连"今天"都写死成 2026-11-14。
+// 库里没有统一任务表：admin/task-routes 返回 total 0，派工 schedule_assignment 也是 0。
+// 所以任务列表为空，筛选/恢复逻辑保留（还有用），但不展示编造任务。
+const tasks=[];
+
 const TODAY='2026-11-14';
 const dueBucket=due=>{const days=Math.round((new Date(due+'T00:00:00')-new Date(TODAY+'T00:00:00'))/86400000);return days<0?'已逾期':days===0?'今日到期':days<=3?'3 天内':'本月内';};
 export default function TaskFilterRecoveryWorkspace({onBack}){const [query,setQuery]=useWorkspaceState('task-filter-query',''),[filter,setFilter]=useWorkspaceState('task-filter-status','全部'),[role,setRole]=useWorkspaceState('task-filter-role','全部岗位'),[due,setDue]=useWorkspaceState('task-filter-due','全部交期'),[selected,setSelected]=useState(''),[saved,setSaved]=useWorkspaceState('task-filter-saved',null);

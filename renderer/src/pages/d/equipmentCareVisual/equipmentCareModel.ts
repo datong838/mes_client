@@ -1,19 +1,33 @@
 // @ts-nocheck — 视觉稿移植（九十节）
 import {isOffsetDateTime} from '../../../components/visualShared/calendarTime';
-export const tasks = [{ id: "new", code: "SB-2026-701", title: "新设备定义、资源与投用准备", note: "设备定义、生产资源、容量日历和投用分别形成；投用记录不授技术ready或机器启动。" }, { id: "capacity", code: "SB-2026-702", title: "共享容量与工作日历", note: "共享工位容量不等每小时产能；发表计划能力不清现实hold、不补idle。" }, { id: "restriction", code: "SB-2026-703", title: "有据限制技术资格", note: "具体Scope和实际安全观察单独记录，旧投用事实保留，不发送停机命令。" }, { id: "missing", code: "SB-2026-704", title: "当前来源缺证", note: "证据/完整影响未齐，保编制不冒完整正式发布。" }, { id: "changed", code: "SB-2026-705", title: "准备后版本来源变化", note: "旧定义和原资源保留，须回完整准备，不能改报告ID沿旧来源。" }, { id: "unknown", code: "SB-2026-706", title: "原日历发布结果未知", note: "保原resource/capacity/window/输入/key，只查原回执，不再发布补结果。" }];
-export const roles = [{ id: "master", name: "林工 · 另授设备主数据" }, { id: "publisher", name: "周工 · 定义/资源发布" }, { id: "technical", name: "王工 · 投用/资格责任" }];
+// 2026-12-11 Q91：原来这里是 6 条编造准备任务（编号、设备名、共享容量数量与窗口日期全写死）。
+// 真库 production_resource / resource_capacity_revision / resource_calendar_revision /
+// resource_capacity_pool / resource_live_hold / resource_actual_state / equipment_qualification_control /
+// equipment_commissioning / equipment_acceptance 全 0 → 没有可办理的准备任务，列表为空。
+export const tasks = [];
+// 2026-12-11 Q91：原来三个视图标签带人名。真库没有把设备准备责任指定到具体员工，只留岗位名。
+export const roles = [{ id: "master", name: "另授设备主数据" }, { id: "publisher", name: "定义/资源发布" }, { id: "technical", name: "投用/资格责任" }];
 export const actions = { create: { command: "master.equipment.createDraft", label: "登记设备定义草稿", role: "master" }, revise: { command: "master.equipment.reviseDraft", label: "修订设备定义草稿", role: "master" }, publish: { command: "master.equipment.publishDraft", label: "发布正式设备定义", role: "publisher" }, resource: { command: "productionResource.register", label: "登记对应生产资源", role: "publisher" }, pool: { command: "resourcePool.register", label: "登记独立容量池", role: "publisher" }, capacity: { command: "resource.publishCapacity", label: "发布有限窗容量", role: "publisher" }, calendar: { command: "resource.publishCalendar", label: "发布工作日历", role: "publisher" }, commission: { command: "equipment.recordCommissioning", label: "记录实际投用事实", role: "technical" }, restrict: { command: "equipment.restrictQualification", label: "登记当前Scope限制", role: "technical" } };
 export const workflow = [{ title: "核身份与各轴", who: "设备管理/现场", before: "设备真实定义、site/department、对应resource、当前资格、实际状态/hold及原来源。", done: "设备ID不冒资源ID；缺源/未知明确。", boundary: "登记设备不当投用；技术资格、实际占用、能源/费用分别核。" }, { title: "定义草稿与正式版", who: "另授主数据/发布岗", before: "真实设备参数、NULL与单位配对、原证据/政策、版本与完整摘要/依赖。", done: "草稿修订后正式转换，publishedRevisionId等原sourceDraftRevisionId。", boundary: "定义发布不自动资源/能力/日历/ready；不造equipment_revision UUID。" }, { title: "资源、容量与日历", who: "资源管理/计划责任", before: "真实kind/sourceRef、当前resource、正共享量/单位、窗口、真实shift/maintenance来源。", done: "独立资源登记、容量版及日历版；实际运行状态仍unknown。", boundary: "每小时产能不当同时容量；exclusive/NULL不冒数量1。" }, { title: "实际投用与限制", who: "技术责任岗", before: "独立冻结投用输入、实际人时/证据与Scope；或当前资格选择/真实安全限制。", done: "投用只unknown/restricted待资格；限制只相关Scope。", boundary: "不发送PLC/机器指令，不二次领料，不隐式验收/恢复。" }, { title: "后继验收与排程", who: "EQ03验收/恢复；现场/计划", before: "同commissioning的独立安全/功能验收、有限恢复、当前资源及实际占用完整门。", done: "由原准确动作决定有限资格与新用途，保历史。", boundary: "本页不造维修单或acceptance；工作日历不是维修已完成、能源实测或开机。" }];
-const seqOf = { new: "701", capacity: "702", restriction: "703", missing: "704", changed: "705", unknown: "706" };
-const baseline = (id) => ({ id: `EQ-2026-${seqOf[id] || "700"}`, version: "4", publishedRevision: "DEF-2026-04", sourceDraftRevision: "DEF-2026-04" });
-function makeTask(id) {
-  const exists = id !== "new";
-  return { id, role: id === "restriction" ? "technical" : id === "new" ? "master" : "publisher", form: { code: tasks.find((t) => t.id === id).code, name: "时效炉", kind: "furnace", rate: "", maxLength: "", reason: "按原设备技术档案与受准计划来源记录，不把计划当运行事实。", mode: "shared_quantity", capacity: "6", workCapacity: "6", holdCapacity: "2", from: "2026-10-27T08:00:00+08:00", until: "2026-10-27T16:00:00+08:00", intervalKind: "working", actualAt: "2026-10-26T13:00:00+08:00", poolName: "料框容量池" }, draft: null, equipment: exists ? baseline(id) : null, resource: exists ? { id: `ZR-2026-${seqOf[id] || "700"}`, version: "5", actualState: "unknown", epoch: "3" } : null, pool: null, capacity: id === "unknown" ? { id: "RL-2026-006", mode: "shared_quantity", quantity: "6", uom: "料框位" } : null, calendar: null, commission: null, qualification: null, restriction: null, actualOccupancy: "unknown", activeHold: "ZH-2026-008（其它Scope需现场核）", history: [], sourceRead: false, confirmation: null, unknown: id === "unknown" ? { key: "RC-2026-706", resource: "ZR-2026-706", capacity: "RL-2026-006", input: "RC-2026-706-01", window: "2026-10-27 08:00—16:00 +08:00" } : null, queried: false, error: "", notice: "" };
-}
+// 2026-12-11 Q91：原 makeTask() 为 6 条合成任务逐条填死设备名、容量、容量池、窗口与限制记录，
+// 以及编造的设备/定义/资源对象版本 —— 已整段删除。
 export function initialEquipmentCareState() {
-  return { selected: "new", cases: Object.fromEntries(tasks.map((t) => [t.id, makeTask(t.id)])) };
+  return { selected: "", cases: {} };
 }
-export const currentCase = (s) => s.cases[s.selected];
+// 无真实准备记录时的占位对象：所有业务字段为空，不填任何业务值；校验与状态机保持原样（读不到来源即处处阻断）。
+export const EMPTY_CASE = {
+  id: "", role: "", sourceRead: false, unknown: null, queried: false,
+  form: {
+    code: "", name: "", kind: "press", rate: "", maxLength: "", reason: "",
+    mode: "shared_quantity", capacity: "", workCapacity: "", holdCapacity: "",
+    from: "", until: "", intervalKind: "working", actualAt: "", poolName: "",
+  },
+  draft: null, equipment: null, resource: null, pool: null, capacity: null, calendar: null,
+  commission: null, qualification: null, restriction: null,
+  actualOccupancy: "unknown", activeHold: "未取得", history: [], confirmation: null,
+  error: "", notice: "",
+};
+export const currentCase = (s) => s.cases[s.selected] || EMPTY_CASE;
 export function numberValue(v) {
   if (!/^(0|[1-9]\d{0,13})(\.\d{1,6})?$/.test(v)) return null;
   const [whole, frac = ""] = v.split(".");
@@ -34,6 +48,8 @@ export function queueStatus(c) {
 export const token = (c, a) => JSON.stringify({ action: a, equipment: c.equipment, resource: c.resource, capacity: c.capacity, draft: c.draft, qualification: c.qualification, form: c.form });
 export const timeValid = isOffsetDateTime;
 export function issue(c, a) {
+  // 2026-12-11 Q91：真库没有资源化/容量/日历/资格/投用原记录时，任何准备动作都不成立。
+  if (!c.id) return "真库没有设备准备记录（production_resource 0、容量/日历版 0、资格与投用 0），本页不办理任何准备动作。";
   if (a === "query") return c.unknown ? "" : "当前无原日历未知。";
   if (c.unknown) return "原日历发布效力未知，保原输入/window/resource/key，只查原回执。";
   if (!actions[a]) return "未登记动作。";
@@ -101,15 +117,15 @@ function reduceCase(c, a) {
   const bump = (v) => String(BigInt(v) + 1n);
   if (a.type === "create" || a.type === "revise") {
     const v = c.draft ? bump(c.draft.version) : "1";
-    patch = { draft: { id: "SB-2026-701-DRAFT", version: v, revision: `SB-2026-701-DRAFT-R${v}`, content: definition(c) } };
+    patch = { draft: { id: `draft-${c.form.code}`, version: v, revision: `draft-${c.form.code}-r${v}`, content: definition(c) } };
   }
   if (a.type === "publish") patch = { equipment: { id: c.form.code, version: "1", publishedRevision: c.draft.revision, sourceDraftRevision: c.draft.revision, definition: c.draft.content } };
-  if (a.type === "resource") patch = { resource: { id: "ZR-2026-701-NEW", version: "1", epoch: "1", actualState: "unknown" } };
-  if (a.type === "pool") patch = { pool: { id: "CL-2026-008", version: "1", name: c.form.poolName, uom: "料框位" } };
-  if (a.type === "capacity") patch = { resource: { ...c.resource, version: bump(c.resource.version), epoch: bump(c.resource.epoch) }, capacity: { id: "RL-2026-008", mode: "shared_quantity", quantity: c.form.capacity, uom: "料框位", from: c.form.from, until: c.form.until } };
-  if (a.type === "calendar") patch = { resource: { ...c.resource, version: bump(c.resource.version), epoch: bump(c.resource.epoch) }, calendar: { id: "YR-2026-008", parentCapacity: c.capacity.id, mode: c.capacity.mode, from: c.form.from, until: c.form.until, interval: { kind: "working", workCapacity: c.form.workCapacity, holdAllowed: true, holdCapacity: c.form.holdCapacity, source: "ZB-2026-008 / v3" }, impact: "完整影响由服务原范围核；本例不据静态页面报0" } };
-  if (a.type === "commission") patch = { commission: { id: "TY-2026-008", stage: "commissioning_recorded_pending_qualification", kind: "new_install", actualAt: c.form.actualAt }, qualification: { id: "ZG-2026-008", version: "1", state: "unknown", restoration: null } };
-  if (a.type === "restrict") patch = { restriction: { id: "XZ-2026-008", scope: "ZY-2026-002", machineCommand: false }, qualification: { id: c.qualification?.id || "ZG-2026-008", version: c.qualification ? bump(c.qualification.version) : "1", state: "restricted", restoration: null } };
+  if (a.type === "resource") patch = { resource: { id: `resource-${c.form.code}`, version: "1", epoch: "1", actualState: "unknown" } };
+  if (a.type === "pool") patch = { pool: { id: `pool-${c.form.code}`, version: "1", name: c.form.poolName, uom: c.form.capacity ? "原单位" : "" } };
+  if (a.type === "capacity") patch = { resource: { ...c.resource, version: bump(c.resource.version), epoch: bump(c.resource.epoch) }, capacity: { id: `capacity-${c.form.code}`, mode: "shared_quantity", quantity: c.form.capacity, uom: "原单位", from: c.form.from, until: c.form.until } };
+  if (a.type === "calendar") patch = { resource: { ...c.resource, version: bump(c.resource.version), epoch: bump(c.resource.epoch) }, calendar: { id: `calendar-${c.form.code}`, parentCapacity: c.capacity.id, mode: c.capacity.mode, from: c.form.from, until: c.form.until, interval: { kind: "working", workCapacity: c.form.workCapacity, holdAllowed: true, holdCapacity: c.form.holdCapacity, source: "班次来源未取得" }, impact: "完整影响由服务原范围核；本例不据静态页面报0" } };
+  if (a.type === "commission") patch = { commission: { id: `commission-${c.form.code}`, stage: "commissioning_recorded_pending_qualification", kind: "new_install", actualAt: c.form.actualAt }, qualification: { id: `qualification-${c.form.code}`, version: "1", state: "unknown", restoration: null } };
+  if (a.type === "restrict") patch = { restriction: { id: `restriction-${c.form.code}`, scope: "", machineCommand: false }, qualification: { id: c.qualification?.id || `qualification-${c.form.code}`, version: c.qualification ? bump(c.qualification.version) : "1", state: "restricted", restoration: null } };
   return { ...c, ...patch, confirmation: null, history: [...c.history, { ...result, reference: patch.equipment?.publishedRevision || patch.resource?.id || patch.pool?.id || patch.commission?.id || patch.restriction?.id || patch.draft?.revision }], error: "", notice: a.type === "commission" ? "投用事实已记，仍待独立验收/资格；未发机器命令或二次领料。" : a.type === "resource" ? "生产资源已登记，actualState仍unknown，不当停机/空闲/ready。" : a.type === "calendar" ? "工作日历已记；是可计划窗口，不是已保养/已完成维修或清现实hold。" : "本动作业务资料结果已记；其它状态/责任不自动代办。" };
 }
 export function equipmentCareReducer(s, a) {

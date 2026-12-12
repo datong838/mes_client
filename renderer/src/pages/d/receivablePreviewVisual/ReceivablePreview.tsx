@@ -2,30 +2,37 @@
 import React from 'react';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import '../financeTaskRouteVisual/reviewShell.css';
+import {useFinanceReality,describeFinance} from '../shared/useFinanceReality';
 
+// 2026-12-10（Q68）：原来是两张编好的结算单（JS-2026-0187 ¥160,000 已收 ¥60,000、
+// 结算会计「周宁」/ 出纳「林明」、到账 2026-11-12）。老库结算单只有 2 张（xsjsdml）、
+// 结算行 16 条（xsjsdnr），资金流水 1,601 条；新实体侧 payment / cash_account_movement 都是 0。
+// 所以这里只留两种情形要核对什么，编号与金额一律不写。
 const cases={
- partial:{name:'部分到账',tag:'待继续跟进',tone:'wait',due:'¥ 160,000.00',received:'¥ 60,000.00',remaining:'¥ 100,000.00',age:'31 天',dueDate:'2026-12-10',code:'JS-2026-0187',period:'2026 年 11 月',owner:'结算会计 · 周宁',item:'JS-2026-0187 · 客户 华辰制造',
-  detail:'客户已支付 60,000.00 元，剩余 100,000.00 元未到账；部分到账按笔登记，不提前结转整张应收。',
-  history:[['2026-11-05','开具结算单 JS-2026-0187 · ¥ 160,000.00'],['2026-11-12','到账 60,000.00 元 · SK-2026-0407'],['2026-11-14','客户回复余款 12 月 10 日前支付']],
+ partial:{name:'部分到账',tag:'要逐笔核',tone:'wait',due:'应收金额以结算单为准',received:'按到账流水登记',remaining:'未收部分不提前结转',age:'按到期日算账龄',dueDate:'以结算单到期日为准',code:'本页无结算单编号',period:'以结算单所属期间为准',owner:'结算会计岗',item:'情形一 · 客户只付了一部分',
+  detail:'客户只支付一部分时，按笔登记到账，不提前把整张应收结转掉。',
+  history:[['第一步','拿结算单与客户回款对账'],['第二步','按到账流水登记已收金额'],['第三步','未收部分继续挂账并跟到期日']],
   next:'结算会计跟进余款到账；销售确认客户付款计划。'},
- pending:{name:'到账待核',tag:'等待确认',tone:'stop',due:'¥ 64,000.00',received:'待核对',remaining:'待核对',age:'12 天',dueDate:'2026-12-20',code:'JS-2026-0198',period:'2026 年 11 月',owner:'出纳 林明 · 结算会计 周宁',item:'JS-2026-0198 · 客户 恒昌电子',
-  detail:'银行流水出现一笔 64,000.00 元入账，尚未与结算单匹配；确认前不登记为已收。',
-  history:[['2026-11-08','开具结算单 JS-2026-0198 · ¥ 64,000.00'],['2026-11-13','银行流水出现 64,000.00 元 · 付款方待认领']],
+ pending:{name:'到账待核',tag:'先核付款方',tone:'stop',due:'应收金额以结算单为准',received:'银行流水先不登记为已收',remaining:'确认前保持待核',age:'未确认前不计账龄',dueDate:'以结算单到期日为准',code:'本页无结算单编号',period:'以结算单所属期间为准',owner:'出纳岗 · 结算会计岗',item:'情形二 · 银行有一笔钱但认不出是谁',
+  detail:'银行流水出现一笔入账但尚未与结算单匹配时，确认前不登记为已收。',
+  history:[['第一步','出纳核对回单付款方'],['第二步','结算会计匹配结算单'],['第三步','匹配成功后再登记已收']],
   next:'出纳核对回单付款方，结算会计匹配结算单后再登记。'},
 };
 
 export default function ReceivablePreview(){
+ const real=useFinanceReality();
  const [selected,setSelected]=useWorkspaceState('receivable-preview-selected','partial');
  const current=cases[selected]||cases.partial;
  return <main className="rv">
   <header className="rv-top"><div><p className="rv-kicker">财务工作台 / 收款与核对</p><h1>应收与收款跟进</h1><p>应收金额、已收金额与待收余额分别列示；到账未匹配时保持待核。</p></div><a className="rv-back" href="#finance-task-route">返回财务工作台</a></header>
 
   <div className="rv-stats">
-   <div className="rv-stat"><span>本期待办</span><strong>2 张结算单</strong><small>部分到账 1 · 到账待核 1</small></div>
-   <div className="rv-stat"><span>结算单</span><strong>JS-2026-0187</strong><small>客户 华辰制造 · 2026 年 11 月</small></div>
-   <div className="rv-stat"><span>应收金额</span><strong>¥ 160,000.00</strong><small>含税 · 到期 2026-12-10</small></div>
-   <div className="rv-stat"><span>已收 / 待收</span><strong>¥ 60,000.00 / ¥ 100,000.00</strong><small>已收来自 SK-2026-0407 · 待收账龄 31 天 · 结算会计 周宁</small></div>
+   <div className="rv-stat"><span>老库结算单</span><strong>2 张</strong><small>结算行 16 条（xsjsdml / xsjsdnr 实测）</small></div>
+   <div className="rv-stat"><span>老库资金流水</span><strong>1,601 条</strong><small>含票据号与发生日，可逐笔核</small></div>
+   <div className="rv-stat"><span>新实体收付记录</span><strong>{real.loading?'…':real.payments} 笔付款</strong><small>资金流水 {real.loading?'…':real.cashMovements} 条 · 收款登记未接入</small></div>
+   <div className="rv-stat"><span>责任岗</span><strong>出纳 / 结算会计</strong><small>岗位固定，不写具体人</small></div>
   </div>
+  <p className="rv-note">{describeFinance(real,'receivable')}</p>
 
   <div className="rv-cols">
    <section className="rv-card">

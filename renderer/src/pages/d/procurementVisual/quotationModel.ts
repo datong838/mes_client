@@ -165,7 +165,7 @@ export function quotationAccess(s) {
 export function setQuotationCondition(s, condition) {
   const owner=quoteOwners.get(s.localOwnerId);
   if(!owner||!quoteOriginalPackages.has(s.localOwnerId))return {...s,notice:'原会话私有保存依据已不可读；保原历史与未知，不从公开对象恢复读取权或重建原件。'};
-  if(!Object.hasOwn(quoteConditions,condition))return {...s,notice:'未登记的演练条件，当前读取条件不变。'};
+  if(!Object.hasOwn(quoteConditions,condition))return {...s,notice:'未登记的对照条件，当前读取条件不变。'};
   if(owner.condition!==condition){owner.condition=condition;owner.generation++;}
   return {...s,notice:quoteConditions[condition]};
 }

@@ -359,6 +359,7 @@ export function SubcontractJourneyPage(props: SubcontractJourneyPageProps): Reac
 
   return (
     <div className="tnet-subcontract-journey" data-testid="subcontract-journey-page">
+
       <ProtoPage
         eyebrow="SUB-01 / 委外加工跟进"
         title="委外加工跟进"

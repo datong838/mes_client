@@ -23,18 +23,40 @@ export function specDraftAuthority(s){return clone(owners.get(s?.owner)?.authori
 export function specDraftSource(s){return clone(owners.get(s?.owner)?.source||{state:'missing',revision:null});}
 export function setSpecDraftAuthority(s,patch){const o=owners.get(s?.owner);if(!o)return deny(s,'规格原作者会话已结束。');for(const k of ['reader','author'])if(typeof patch[k]==='boolean')o.authority[k]=patch[k];o.authority.revision++;clearPreparation(o);return {...s,authorityRevision:o.authority.revision,read:false,ack:false,error:'',notice:'当前合成读取/编制观察已更新，不授正式权限。'};}
 export function setSpecDraftSource(s,state){const o=owners.get(s?.owner);if(!o||!['current','stale'].includes(state))return deny(s,'没有可更新的本会话来源。');o.source={state,revision:o.source.revision+1};clearPreparation(o);return {...s,sourceRevision:o.source.revision,read:false,ack:false,error:'',notice:state==='current'?'本案例原件重新核到一致。':'来源已变化，先补当前原件，原稿与原结果保留。'};}
+// 单位只从真库取：GET page/spec-masters 的 uom（云端点 cloud/server/src/page/spec-masters.page.ts，
+// 已过滤 LEGACY_DEFAULT_*）。2026-12-12 实测 mes_911_ddl_probe.uom 53 行 / 租户 1111…-1：
+//   dimension 分布 count 41 / mass 8 / length 2（米、平方米）/ volume 1 / time 1，
+//   like '%微米%' 或 code='um' = 0 行，dimension='temperature_delta' = 0 行。
+// 两条 numeric 定义（涂层厚度 / 工艺温差）对单位的需求在真库无对应行 —— 按卡定口径
+// 「找不到对应单位不创建该定义，不造」：不生成假单位对象，也不拿「米」顶替「微米」（量级差 1e6）。
+// 定义量程 0–80 / ±500 仍是设计常量（真库 engineering_parameter_definition 0 行，无量程来源），
+// 只在单位存在时沿用；已登记为观察项，不在此卡造量程表。
+const SPEC_MASTERS_API='/api/tnet/page/spec-masters';
+const UNIT_CODE_FOR_DEFINITION=Object.freeze({COATING_UM:'um',TEMPERATURE_DELTA:'temperature_delta'});
+async function readSpecMasterUoms(){
+ const response=await fetch(SPEC_MASTERS_API+'?pageSize=1',{headers:{accept:'application/json'}});
+ if(!response.ok)throw new Error('规格主档服务不可用（HTTP '+response.status+'），不能建立规格草稿会话。');
+ const payload=await response.json();
+ const rows=Array.isArray(payload?.uoms)?payload.uoms:[];
+ const uoms=rows.filter(row=>row&&typeof row.id==='string'&&row.id&&typeof row.code==='string'&&row.code);
+ if(!uoms.length)throw new Error('规格主档没有返回可用单位（uom），不能建立规格草稿会话。');
+ return uoms;
+}
 export async function initialSpecDraftSession(kind='metal'){return createSpecDraftSession(kind);}
 async function createSpecDraftSession(kind='metal',tenantId=uid()){
  if(!['metal','minimal'].includes(kind))throw new Error('没有此规格业务数据。');
- const actorId=uid(),spec={id:uid(),expectedVersion:'9007199254740993',itemId:uid(),customerId:uid(),caseKind:kind},units=[{id:uid(),code:'um',name:'微米',dimension:'length'},{id:uid(),code:'temperature_delta',name:'温差摄氏度',dimension:'temperature_delta'}];
+ const uoms=await readSpecMasterUoms(),uomByCode=new Map(uoms.map(u=>[u.code,u]));
+ const coatingUom=uomByCode.get(UNIT_CODE_FOR_DEFINITION.COATING_UM)||null,deltaUom=uomByCode.get(UNIT_CODE_FOR_DEFINITION.TEMPERATURE_DELTA)||null;
+ const units=[coatingUom,deltaUom].filter(Boolean).map(u=>({id:u.id,code:u.code,name:u.name,dimension:u.dimension}));
+ const actorId=uid(),spec={id:uid(),expectedVersion:'9007199254740993',itemId:uid(),customerId:uid(),caseKind:kind};
  const definitions=kind==='metal'?[
-  {id:uid(),revisionId:uid(),code:'COATING_UM',name:'涂层厚度',valueType:'numeric',storageValueKind:'numeric',scopeKind:'spec',uomId:units[0].id,min:'0',max:'80'},
+  ...(coatingUom?[{id:uid(),revisionId:uid(),code:'COATING_UM',name:'涂层厚度',valueType:'numeric',storageValueKind:'numeric',scopeKind:'spec',uomId:coatingUom.id,min:'0',max:'80'}]:[]),
   {id:uid(),revisionId:uid(),code:'SURFACE_COLOR',name:'表面颜色',valueType:'enum',storageValueKind:'text',scopeKind:'spec',allowedValues:['本色','黑色']},
   {id:uid(),revisionId:uid(),code:'TRACE_REQUIRED',name:'需要追溯标识',valueType:'boolean',storageValueKind:'boolean',scopeKind:'spec'},
   {id:uid(),revisionId:uid(),code:'APPEARANCE',name:'外观说明',valueType:'text',storageValueKind:'text',scopeKind:'spec'},
-  {id:uid(),revisionId:uid(),code:'TEMPERATURE_DELTA',name:'工艺温差',valueType:'numeric',storageValueKind:'numeric',scopeKind:'spec',uomId:units[1].id,min:'-500',max:'500'},
+  ...(deltaUom?[{id:uid(),revisionId:uid(),code:'TEMPERATURE_DELTA',name:'工艺温差',valueType:'numeric',storageValueKind:'numeric',scopeKind:'spec',uomId:deltaUom.id,min:'-500',max:'500'}]:[]),
  ]:[];
- const drawings=kind==='metal'?[{id:uid(),name:'本案例图纸说明',origin:'合成说明，不是真实文件/检疫或客户确认',content:{sheet:'主尺寸',lengthMm:'6000',lengthToleranceMm:'0.5',note:'用于本地规格草稿输入核对，不作正式工程依据'}}]:[];
+ const drawings=kind==='metal'?[{id:uid(),name:'本案例图纸说明',origin:'合成说明，不是真实文件/检疫或客户确认',content:{sheet:'主尺寸',lengthMm:'',lengthToleranceMm:'',note:'本页没有接图纸原件，尺寸要人工按原件填写'}}]:[];
  const profile={requiredBuiltinFieldCodes:kind==='metal'?['alloyGrade','temper','lengthMm']:[],requiredDefinitionRevisionIds:definitions.slice(0,2).map(d=>d.revisionId),optionalDefinitionRevisionIds:definitions.slice(2).map(d=>d.revisionId),requireDrawing:kind==='metal',requireCustomerConfirmation:false};
  const sources={
   spec:{name:'本案例规格稳定身份与当前观察',original:spec},
@@ -45,7 +67,7 @@ async function createSpecDraftSession(kind='metal',tenantId=uid()){
   specPolicy:{name:kind==='metal'?'金属规格需求政策样张':'非金属最小需求政策样张',original:{id:uid(),tenantId,scope:{specId:spec.id,specVersion:spec.expectedVersion,itemId:spec.itemId,customerId:spec.customerId,purpose:'engineering_spec_revision'},parameters:profile,localSemanticChecks:{coatingBuiltinMatchesTyped:true},dictionaries:{alloyGrades:['6063'],tempers:['T5'],surfaceCodes:['AA'],colorCodes:['本色','黑色']}}},
  };
  for(const value of Object.values(sources)){value.origin='独立指定原件，不是企业发布政策或可信137源';value.digest=await specHash(value.original);}
- const body={spec:{id:spec.id,expectedVersion:spec.expectedVersion},parameters:definitions.map((d,i)=>({definitionId:d.id,definitionRevisionId:d.revisionId,valueKind:d.storageValueKind,...(d.valueType==='numeric'?{numberValue:i===4?'-5':'10',uomId:d.uomId}:d.valueType==='boolean'?{booleanValue:false}:{textValue:d.valueType==='enum'?'本色':'表面按本案例说明'})})),drawingRevisionIds:drawings.map(d=>d.id),draftPolicyRevisionId:sources.draftPolicy.original.id,engineeringSpecPolicyRevisionId:sources.specPolicy.original.id,...(kind==='metal'?{alloyGrade:'6063',temper:'T5',surfaceCode:'AA',colorCode:'本色',lengthMm:'6000',lengthToleranceMm:'0.5',linearMassKgM:'1.55',pieceMassKg:'9.3',coatingUm:'10',piecesPerPack:30}:{})};
+ const body={spec:{id:spec.id,expectedVersion:spec.expectedVersion},parameters:definitions.map((d,i)=>({definitionId:d.id,definitionRevisionId:d.revisionId,valueKind:d.storageValueKind,...(d.valueType==='numeric'?{numberValue:'',uomId:d.uomId}:d.valueType==='boolean'?{booleanValue:false}:{textValue:d.valueType==='enum'?'本色':''})})),drawingRevisionIds:drawings.map(d=>d.id),draftPolicyRevisionId:sources.draftPolicy.original.id,engineeringSpecPolicyRevisionId:sources.specPolicy.original.id,...(kind==='metal'?{alloyGrade:'',temper:'',surfaceCode:'',colorCode:'',lengthMm:'',lengthToleranceMm:'',linearMassKgM:'',pieceMassKg:'',coatingUm:''}:{})};
  const owner=uid(),state={owner,kind,bodyText:JSON.stringify(body,null,2),businessDate:'2026-10-27',reason:kind==='metal'?'按本案例完整固定定义与图纸说明编技术规格草稿':'按本案例明确最小需求编技术规格草稿',draft:null,mode:'create',delivery:'known',read:false,ack:false,inputRevision:0,authorityRevision:0,sourceRevision:0,unknown:null,selected:null,busy:false,error:'',notice:''};
  owners.set(owner,{tenantId,actorId,kind,sources:freeze(clone(sources)),head:null,sequence:0,pending:null,inflight:false,inputRevision:0,currentInputFrame:inputFrame(state),preparation:null,preparationRevision:0,authority:{reader:true,author:true,revision:0},source:{state:'current',revision:0},originals:new Map(),delivered:new Set()});
  return state;

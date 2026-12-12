@@ -12,7 +12,8 @@ import { statusLabel } from '../../../lib/statusLabel.js';
 export interface SharedTask {
   id: string;
   name: string;
-  status: 'pending' | 'running' | 'done' | 'failed';
+  /** 后端台账真实状态域：active / done / cancelled（2026-12-08 对齐契约，原声明 pending/running/failed 与后端不符） */
+  status: 'active' | 'done' | 'cancelled' | 'pending' | 'running' | 'failed';
   updatedAt: string;
 }
 
@@ -100,7 +101,12 @@ export function validateTaskId(id: unknown): SharedPageError | null {
   return null;
 }
 
-/** service 层：拉取共享任务列表。 */
+/**
+ * service 层：拉取共享任务列表。
+ *
+ * 2026-12-08 修正：原写成 `${API_BASE}/tasks` → 后端契约是 `GET page/shared`（无 /tasks 子路径），
+ * 实测该请求 404 `NO_CONTRACT`，页面因此永远显示错误而不是列表。
+ */
 export async function fetchSharedTasks(
   client: ApiClientLike,
   pageSize: number,
@@ -108,7 +114,7 @@ export async function fetchSharedTasks(
   const invalid = validatePageSize(pageSize);
   if (invalid) throw invalid;
   try {
-    const data = await client.get<SharedTaskListResponse>(`${API_BASE}/tasks`, { pageSize });
+    const data = await client.get<SharedTaskListResponse>(API_BASE, { pageSize });
     if (!data || !Array.isArray(data.items)) {
       throw { code: 'SERVER_ERROR', message: '响应格式非法' } as SharedPageError;
     }
@@ -132,11 +138,13 @@ export async function restoreTask(
   }
   submitted.add(id);
   try {
-    const data = await client.post<{ id: string; restored: boolean }>(
-      `${API_BASE}/tasks/${encodeURIComponent(id)}/restore`,
-      {},
+    // 后端契约是改状态：POST page/shared/{id}/status  body {status}
+    // 「恢复」语义 = 回到 active（后端已放开 done/cancelled → active）
+    const data = await client.post<{ id: string; status?: string }>(
+      `${API_BASE}/${encodeURIComponent(id)}/status`,
+      { status: 'active' },
     );
-    return data;
+    return { id: data?.id ?? id, restored: (data?.status ?? 'active') === 'active' };
   } catch (err) {
     submitted.delete(id);
     if (isSharedPageError(err)) throw err;

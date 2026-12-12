@@ -1,57 +1,466 @@
-// @ts-nocheck — 视觉稿移植（九十一节）
-import{DesignTool}from '../../../components/visualShared/DesignReviewTools';
-import ImportPreviewBasis from './ImportPreviewBasis';
-import React,{useCallback,useLayoutEffect,useRef,useState}from'react';import{useWorkspaceReducer}from '../customerDemand/WorkspaceSession';import{F,actions,names,groups,routes,initial,reducer,selectedMaster,selectedBatch,approvalMatches,validate,payload,frame,intentBody,parseCsv,clone,masterBody}from'./importsModel';import'./masterImports.css';import{PlatformTodo,PlatformExceptions}from '../documentJourneyVisual/platformSurface';
+/**
+ * MasterImportsWorkspace —— /page/master-imports（平台治理 · 主资料与受控导入）
+ *
+ * F7：本页原来是视觉稿移植，整页跑本地 `fixtures.json`（943 行 / 202 处演练编号 /
+ * `synthetic: true`，明细见 F7 执行记录），在内存里造法人草稿、导入批次、期初批次、退役执行与回执。
+ * 现在改成只读真库：
+ *   · 主资料口径、法人 / 场地真行、四类暂存真行数、已存导入草稿、退役申请 —— 全部来自
+ *     `GET /api/tnet/page/master-imports-board`（一表一 count，端点里不拼假值）
+ *   · 真库没有的东西（受控导入模板 0、期初批次 0、法人/场地草稿写入端点）→ 逐 tab 显式空态，
+ *     动作按钮保留位置但禁用并写明原因：不造草稿、不造回执、不把"空"写成"已完成"
+ *
+ * UI 结构（页头 / 待办 / 5 个 tab / 工具栏 / 左主右辅 / 例外区 / 弹层）与视觉稿一致，只换数据源。
+ */
+import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {PlatformTodo, PlatformExceptions} from '../documentJourneyVisual/platformSurface';
 import {AiWorkspaceReview} from '../../../components/chainNav/AiReviewLink';
-const MIMP_TODO=[{id:'import',no:'DR-2026-211',name:'受控导入 · 法人草稿批次',note:'固定模板三列，逐完整业务单元校验',amount:'2 个法人单元',amountNote:'预览不产生正式身份',owner:'主资料导入岗',status:'待核独立批准',tone:'warn'},{id:'legalEntity',no:'DR-2026-212',name:'法人资料变更',note:'代码、法定名称与本位币',amount:'1 个法人主体',amountNote:'本位币不随草稿改写',owner:'财务主体维护岗',status:'待核发布批准',tone:'warn'},{id:'site',no:'DR-2026-213',name:'场地资料维护',note:'名称与经营时区',amount:'1 个场地',amountNote:'不改变过去业务日',owner:'组织维护岗',status:'待核发布批准',tone:'warn'},{id:'opening',no:'DR-2026-214',name:'期初输入批次',note:'实物与价值两类来源分别核',amount:'100 千克 / 2,600.00 元',amountNote:'金额不换算成实物数量',owner:'期初批准岗',status:'待核独立批准',tone:'warn'},{id:'retirement',no:'DR-2026-215',name:'主资料退役',note:'全量引用与有限收尾范围',amount:'1 项历史收货 + 1 项收尾',amountNote:'退役不删历史义务',owner:'主资料退役岗',status:'待核退役范围',tone:'info'}];
-const MIMP_EXCEPTIONS=[{title:'预览 ≠ 正式身份',text:'预览只保存完整预览报告与可冻结输入，不调用目标领域正式提交；导入成功也只得到法人草稿，仍须校验审批发布。',tone:'info'},{title:'导入逐行修正，不整批重做',text:'错误预览保留输入集合并逐项修正后重新预览；独立单元模式已成功的单元不重做，被拒单元核其原冲突。',tone:'warn'},{title:'原回执未达 ≠ 未执行',text:'提交后未收到回执时只按同一原请求号查询，不换文件、不改范围补提交，也不把未知改成失败。',tone:'danger'},{title:'期初批准 ≠ 库存或财务过账',text:'只批准指定期初批次及输入集合；实物、价值、债务与人事期初仍由各自领域实际过账。',tone:'info'},{title:'退役 ≠ 删除历史',text:'退役不删除原物料、历史收货或未尽义务，只限制未来使用与获准收尾；实体报废、余额清零与退款另行办理。',tone:'info'},{title:'草稿 ≠ 批准 ≠ 生效',text:'新建与修订只保存草稿及来源；发布另办，且须与独立批准固定同一原稿、完整正文与生效时刻。',tone:'warn'}];
-function MimpAiHint(){
- return <details className="mimp-ai ai-block"><summary>AI 辅助核对 · 主资料导入</summary><p className="ai-review-why"><strong>为什么要核</strong>受控主数据要一次性导入；先核字段与来源版本，避免导入后污染其他工作区。</p><ol><li><strong>确认资料范围：</strong>核对本次模板、目标和填写模式。</li><li><strong>查看候选与依据：</strong>对照原文和建议；来源不足时不把对照写成已经预览。</li><li><strong>人工决定：</strong>由配置岗选择是否预览或提交；批准另办。</li></ol>
-<AiWorkspaceReview ws="masterImport" group="document" role="文控员"/><p>来源变化或读取权限变化时需重新核对；预览与提交分别由责任岗办理。</p></details>;
+import './masterImports.css';
+
+/* platformSurface / AiReviewLink 是无类型 JS 组件，默认参数把 props 推成 never[]；
+   这里只做本地类型放宽，不改公共组件。 */
+const Todo = PlatformTodo as unknown as (p: Record<string, unknown>) => React.ReactElement;
+const Exceptions = PlatformExceptions as unknown as (p: Record<string, unknown>) => React.ReactElement;
+
+type Source = {type: string; table: string; label: string; rowCount: number; status: string};
+type Draft = {id: string; type: string; table: string; rowCount: number; status: string; createdAt: string; rowKeys: string[]};
+type Retirement = {id: string; entityType: string; entityCode: string; reason: string; status: string; requestedAt: string};
+type LegalEntity = {code: string; name: string; functionalCurrency: string; status: string; version: string};
+type Site = {code: string; name: string; timezone: string; status: string; version: string};
+type Board = {
+  summary: {
+    legalEntities: number; legalEntityName: string; sites: number; partners: number; employees: number;
+    labelTemplates: number; importTemplates: number; manifestRevisions: number; manifestItems: number;
+    openingBatches: number; importDrafts: number; retirements: number;
+  };
+  legalEntities: LegalEntity[];
+  sites: Site[];
+  sources: Source[];
+  drafts: Draft[];
+  retirements: Retirement[];
+  evidence: string;
+};
+
+const GROUPS: Array<[string, string, string]> = [
+  ['import', '受控导入', '按固定模板校验完整业务单元，再按原批准提交；预览不产生正式身份。'],
+  ['legalEntity', '法人资料', '编制与完整修订，独立批准后发布；本位币与既往交易分开。'],
+  ['site', '场地资料', '受控维护名称与时区；不改变过去业务日，也不授数据库权限。'],
+  ['opening', '期初批次', '核期初来源与余额后批准指定输入集合；后续领域过账另行办理。'],
+  ['retirement', '主资料退役', '核全量引用，申请、批准、执行分开；保留历史与获准收尾范围。'],
+];
+
+const ROUTES: Record<string, Array<[string, string]>> = {
+  import: [
+    ['核模板与文件', '导入岗核固定模板、精确目标、原文件、稳定行键及字段读取权。'],
+    ['看完整预览', '规范化全部业务单元；逐行检查缺项、重复、币种与来源，预览只形成报告。'],
+    ['独立核批次', '业务责任岗核完整行集、原文件/映射/报告/模式/来源及目标权限；新预览不自批。'],
+    ['按原集合提交', '整批模式全部成功或回滚；独立单元模式保留逐单元真实结果，不自动降级。'],
+    ['核原回执与交接', '未知只查原请求号；草稿导入成功后仍须校验审批发布，不能当法人已生效。'],
+  ],
+  legalEntity: [
+    ['核法人原身份', '财务主体维护岗核当前资料、原证据、已发生交易和不可改字段。'],
+    ['编制完整草稿', '建立新身份或修改既存身份，完整保存字段与来源，不改正式对象。'],
+    ['独立校验审批', '当前正文、修订、目标、依赖、报告、生效时刻须与原批准一致。'],
+    ['发布并留历史', '写正式身份与独立内容版；已有交易后不可改本位币或迁移债务。'],
+    ['交财务治理', '账套、期间与跨主体经营责任另行办理，本页不创建余额。'],
+  ],
+  site: [
+    ['核场地与日历', '组织维护岗核真实场地、有效时区与经营日历使用情况。'],
+    ['编制完整草稿', '完整保存代码/名称/时区和证据；改稿不改变过去业务日。'],
+    ['独立校验审批', '核原稿修订、依赖、报告和批准；缺批准正常阻断。'],
+    ['发布受控身份', '形成正式场地身份与内容版，既往单据仍按原日历解释。'],
+    ['交组织与权限', '人员组织、场地范围和资源日历按各自责任链办理。'],
+  ],
+  opening: [
+    ['冻结期初来源', '导入责任岗按截点和实际范围核完整自然来源，旧新并行来源不可重复。'],
+    ['按维度对账', '实物量、货权/保管、在外/预留、金额和币种分别核；未知不是零。'],
+    ['核独立批准', '核同一原预览批次、输入集合、来源摘要及真实核对报告。'],
+    ['保存本批批准', '仅保存该批输入集合批准，没有库存、资金或会计过账。'],
+    ['交各领域正式办理', '库存/债务/人事等真实领域写入者各自复核来源防重与当前许可。'],
+  ],
+  retirement: [
+    ['查完整影响', '主资料责任岗核具体类型/父身份/版本和全部当前引用，未采全就停。'],
+    ['申请有限停用', '列出有限既存收尾任务及动作时窗，申请不等实际退役。'],
+    ['独立批准范围', '批准岗与申请人分离，引用、例外和生效时刻必须一致。'],
+    ['执行前重核', '执行岗再次核当前引用与批准；新增引用或改范围均阻断。'],
+    ['保历史与后继守卫', '禁止新业务使用，历史不删；已有义务仅按获准动作和时限收尾。'],
+  ],
+};
+
+const ACTION_NAMES: Record<string, string[]> = {
+  import: ['预览法人草稿导入', '提交已校验完整批次'],
+  legalEntity: ['新建法人变更草稿', '完整修订法人草稿', '发布获准法人资料'],
+  site: ['新建场地变更草稿', '完整修订场地草稿', '发布获准场地资料'],
+  opening: ['批准期初输入批次'],
+  retirement: ['申请主资料退役', '批准退役范围', '执行获准退役'],
+};
+
+/** 每个 tab 的阻断口径：真库里到底缺什么，用哪个 count 证明。 */
+function blockerOf(group: string, b: Board): {title: string; reason: string; next: string} {
+  if (group === 'import') {
+    return {
+      title: '真库没有受控导入模板，预览与提交都不成立',
+      reason: `import_template_revision ${b.summary.importTemplates} 条 / import_target_manifest_revision ${b.summary.manifestRevisions} 条 / `
+        + `import_target_manifest_item ${b.summary.manifestItems} 条 —— 一次模板发布都没有，无法固定三列模板、映射与目标命令。`,
+      next: '由导入岗先发布固定模板版本（主体代码 / 法定名称 / 本位币），再办预览与提交；本页不代造模板。',
+    };
+  }
+  if (group === 'legalEntity' || group === 'site') {
+    const label = group === 'legalEntity' ? '法人' : '场地';
+    return {
+      title: `真库有${label}正式资料，但没有${label}变更草稿的写入服务`,
+      reason: `正式${label} ${group === 'legalEntity' ? b.summary.legalEntities : b.summary.sites} 条可读；草稿表与 createDraft/publishDraft 端点均未落地，`
+        + '原来界面上的"草稿第 N 版 / 已发布"全是本地 fixture。',
+      next: `等${label}草稿写入与独立批准端点落地后，再按"草稿 → 独立批准 → 发布"办理；当前只读。`,
+    };
+  }
+  if (group === 'opening') {
+    return {
+      title: '真库没有期初批次',
+      reason: `cash_account_opening ${b.summary.openingBatches} 行，也没有期初预览批次或输入集合来源；批准对象不存在。`,
+      next: '由期初责任岗先冻结实物与价值两类来源，形成可批准的输入集合；本页不预置批次。',
+    };
+  }
+  return {
+    title: '退役只有待决申请，没有批准与执行端点',
+    reason: `records_data masterRetirement ${b.summary.retirements} 条（均为 status=pending），批准/执行写入未落地；`
+      + '把待决写成"已退役"会造成新业务误引用。',
+    next: '由批准岗与执行岗按各自端点办理；本页只读展示原申请与影响范围。',
+  };
 }
-function Tip({text}){const[off,setOff]=useState(false);return <span tabIndex="0" className={`imports-tip${off?' imports-tip-off':''}`} aria-label={text} onFocus={()=>setOff(false)} onMouseEnter={()=>setOff(false)} onKeyDown={e=>{if(e.key==='Escape'&&!off){setOff(true);e.stopPropagation();}}}>ⓘ<span role="tooltip">{text}</span></span>;}
-function Original({value,label='展开原记录与技术标识'}){return <details className="imports-original"><summary>{label}</summary><p>保留原字段与合成标识，供核来源；不是真实服务回执。摘要表示完整性指纹，版本表示读取时的对象版本。</p><pre>{JSON.stringify(value,null,2)}</pre></details>;}
-function Panel({title,close,children}){const ref=useRef(null),back=useRef(null);useLayoutEffect(()=>{back.current=document.activeElement;return()=>back.current?.isConnected&&back.current?.focus?.();},[]);useLayoutEffect(()=>{ref.current?.focus();},[title,close]);return <div className="imports-overlay" onMouseDown={e=>e.target===e.currentTarget&&close()}><section className="imports-panel" role="dialog" aria-modal="true" aria-label={title} tabIndex="-1" ref={ref} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();close();}if(e.key==='Tab'){const els=[...ref.current.querySelectorAll('input,button,select,textarea,summary,[tabindex="0"]')].filter(x=>!x.disabled&&x.getClientRects().length),f=els[0],l=els.at(-1);if(!f){e.preventDefault();return;}if(e.shiftKey&&(document.activeElement===f||document.activeElement===ref.current)){e.preventDefault();l.focus();}else if(!e.shiftKey&&(document.activeElement===l||document.activeElement===ref.current)){e.preventDefault();f.focus();}}}}><header><h2>{title}</h2><button className="button" onClick={close}>关闭并返回</button></header>{children}</section></div>;}
-async function hash(x,raw=false){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw?x:JSON.stringify(x)));return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');}
-const conditions={normal:'原件完整，当前许可有效',missing:'必要原件尚未取得',partial:'来源只取得一页，尚未完整',changed:'当前原版本或引用已变化',revoked:'独立批准已撤销',expired:'独立批准已过期',denied:'当前对象或字段用途无权',conflict:'导入第二单元当前代码冲突',duplicate:'期初自然来源已被纳入',newReference:'停用影响新增当前引用'};
-const cnKind={physical_stock:'实物库存',inventory_value:'库存价值',outside_stock:'在外库存',reservation:'预留责任',open_order:'未结订单',receivable:'应收',payable:'应付',employee_balance:'人员余额'};
-const mainCodes=g=>g==='import'?['import.preview','import.commitValidated']:g==='opening'?['opening.approveBatch']:g==='retirement'?['masterData.requestRetirement','masterData.approveRetirement','masterData.applyRetirement']:[`master.${g}.createDraft`,`master.${g}.reviseDraft`,`master.${g}.publishDraft`];
-function mimpTodoRows(s){const codes=(s.history||[]).map(h=>h.code);const has=(...c)=>c.some(x=>codes.includes(x));return MIMP_TODO.map(r=>{if(r.id==='import')return{...r,status:has('import.preview')?(has('import.commitValidated')?'已提交原回执':'预览已保存，待提交'):r.status,tone:has('import.commitValidated')?'done':r.tone};if(r.id==='opening')return{...r,status:has('opening.approveBatch')?'已批准原批次，待领域过账':r.status,tone:has('opening.approveBatch')?'done':r.tone};if(r.id==='retirement')return{...r,status:s.retireApplied?'已退役原资料':has('masterData.approveRetirement')?'已批准范围，待执行':has('masterData.requestRetirement')?'申请已保存，待批准':r.status,tone:s.retireApplied?'done':r.tone};const key=r.id==='legalEntity'?'legalEntity':'site';const published=s.published?.[key];return{...r,status:published?'已发布正式资料':s.drafts?.[key]?'草稿已保存，待批准':r.status,tone:published?'done':r.tone};});}
-export default function MasterImportsWorkspace(){const[s,dispatch]=useWorkspaceReducer('adm02-master-imports-v1',reducer,initial);const[delivery,setDelivery]=useState('known'),[queryOutcome,setQueryOutcome]=useState('unresolved');const[busy,setBusy]=useState(false),busyRef=useRef(false);useLayoutEffect(()=>{dispatch({type:'RESET_TRANSIENT'});},[]);const close=useCallback(()=>dispatch({type:'PANEL',value:null}),[]),set=(key,value)=>dispatch({type:'FIELD',key,value}),form=(key,value)=>dispatch({type:'FORM',key,value}),open=value=>dispatch({type:'PANEL',value}),codes=mainCodes(s.group),isMaster=['legalEntity','site'].includes(s.group),batch=selectedBatch(s),draft=selectedMaster(s),formal=isMaster?s.masters[s.group]:null;
-async function submit(code,unknown=false){if(busyRef.current)return;let es=validate(s,code);if(!s.ack)es.push('请确认本次完整范围与效力。');if(es.length){dispatch({type:'ERROR',value:es});return;}busyRef.current=true;setBusy(true);const frozen=frame(s,code);try{const body=code.endsWith('createDraft')||code.endsWith('reviseDraft')?masterBody(s):intentBody(s,code);const hashes={body:await hash(body),file:await hash(s.form.csv,true)};dispatch({type:'COMMIT',code,unknown,hashes,frame:frozen});}catch{dispatch({type:'ERROR',value:['未能保留完整输入，当前没有提交。请核对原稿。']});}finally{busyRef.current=false;setBusy(false);}}
-const actionPanel=actions.some(a=>a.code===s.panel),currentTitle=actionPanel?names[s.panel]:s.panel==='route'?'办理前：完整办事路线':s.panel?.startsWith('step-')?routes[s.group][Number(s.panel.slice(5))][0]:s.panel==='conditions'?'当前依据与岗位权限':s.panel==='history'?'原稿与原办理历史':s.panel==='result'?'本次结果与原请求号核对':'后继责任与交接';
-return <main className="imports-workspace">
-<DesignTool title="主资料来源与岗位验证"><label>当前条件<select value={s.scenario} disabled={!!s.pending} onChange={e=>dispatch({type:'SCENARIO',value:e.target.value})}>{Object.entries(conditions).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><p>切换的是独立当前条件，不重置已发生事实、不更新原批准。只对适用任务启用对应守卫；不是现实权限配置。</p><div className="imports-permissions">{[['read','读取本范围原件'],['author','编制与预览'],['execute','执行本任务正式动作']].map(([k,v])=><label key={k}><input type="checkbox" checked={s.permissions[k]} onChange={e=>dispatch({type:'PERMISSION',key:k,value:e.target.checked})}/>{v}（合成权限）</label>)}</div><p>普通管理员没有所有企业、所有字段或后台数据库权限；税号、薪资、账户及原始导入数据不向普通任务页公开。</p></DesignTool><DesignTool title="导入与主资料回执验证"><label>提交回执接收<select aria-label="提交回执接收" value={delivery} disabled={busy||!!s.pending||!!s.panel} onChange={e=>setDelivery(e.target.value)}><option value="known">正常取得原回执</option><option value="unknown">仅提交一次，回执暂未收到</option></select></label><label>原请求号查询观察<select aria-label="原请求号查询观察" value={queryOutcome} disabled={!!s.panel} onChange={e=>setQueryOutcome(e.target.value)}><option value="unresolved">尚未查得确定结果</option><option value="completed">取得已保全的原回执</option></select></label><p>仅控制本地验证接收情形，不补造批准或重新执行原业务。</p></DesignTool><header className="imports-heading"><div><p className="imports-eyebrow">平台治理 · 主资料与受控导入</p><h1>主资料变更与批次治理</h1><p className="ui-hint">固定原件、核完整范围，分清草稿、批准与正式生效。</p></div></header>{s.permissions.read&&<section className="imports-review" aria-label="当前主资料任务"><div className="imports-review-head"><div><small>主资料办理资料</small><h2>当前主资料任务</h2><p>查看资料范围后，再选择办理事项。</p></div><button type="button" className="button primary" onClick={()=>document.querySelector('.imports-main')?.scrollIntoView({behavior:'smooth',block:'start'})}>查看任务明细</button></div><dl><div><dt>任务类别</dt><dd>{groups.find(x=>x[0]===s.group)?.[1]}</dd></div><div><dt>资料状态</dt><dd>{['partial','missing'].includes(s.scenario)?'资料待补齐':'请核对当前资料'}</dd></div><div><dt>办理状态</dt><dd>{s.pending?'结果待核':'查看当前任务'}</dd></div>{s.group==='import'&&<div><dt>法人记录</dt><dd>{['partial','missing'].includes(s.scenario)?'数量待核':`${batch?.rows.length??parseCsv(s.form.csv).rows.length} 条`}</dd></div>}</dl></section>}
- <MimpAiHint/>
-<PlatformTodo dense title="当前待办与主资料事项" note="本页填写与切换只改本页办理草稿，不改设备状态、不改读数、不发布文件、不下发任何业务指标。" rows={mimpTodoRows(s)} value={s.group} onChange={value=>dispatch({type:'GROUP',value})}/><nav className="imports-tabs" aria-label="主资料办理任务">{groups.map(([key,name,summary])=><button className={`button${s.group===key?' primary':''}`} disabled={!!s.pending} key={key} onClick={()=>dispatch({type:'GROUP',value:key})}>{name} <Tip text={summary}/></button>)}</nav>
-<div className="imports-toolbar"><button className="button" onClick={()=>open('route')}>办理前看完整路线 <Tip text="先看所需原件、每一步责任和后继办理；路线不代表已经执行。"/></button><button className="button" onClick={()=>open('conditions')}>核当前条件与权限 <Tip text="读取、编制与执行用途分别核对；岗位权限不能代替独立批准。"/></button><button className="button" onClick={()=>open('history')}>查原稿与历史 <Tip text="按当时固定版本和原回执核对，不用今天数据重算旧结果。"/></button></div>
-<DesignTool title="主资料与导入设计依据"><p>业务资料，不连接真实文件服务、认证或数据库。各独立案例不能互相替代原批准。</p></DesignTool>
-{!s.permissions.read?<section className="surface"><h2>当前不能读取办理依据</h2><p>需核本岗位的对象范围和字段用途权限，旧稿及原结果继续保留。</p></section>:<div className="imports-layout"><section className="surface imports-main"><div className="imports-section-heading"><h2>{groups.find(x=>x[0]===s.group)[1]}</h2><span className="imports-badge">{s.pending?'原尝试待核':'按原件办理'}</span></div>
-{s.group==='import'&&<><DesignTool title="主资料独立任务材料"><label>本次原件<select disabled={!!s.pending} value={s.selected} onChange={e=>dispatch({type:'SELECT',value:e.target.value})}><option value="working">新文件预览任务（未获批准）</option><option value="approvedWhole">既存已批：两个法人草稿，整批提交</option><option value="approvedUnits">既存已批：两个独立完整单元</option></select></label></DesignTool><dl className="facts imports-facts"><div><dt>固定模板</dt><dd>法人身份草稿 · 第4修订</dd></div><div><dt>准确目标</dt><dd>建立法人变更草稿</dd><small>成功也不等法人已发布</small></div><div><dt>当前填写模式</dt><dd>{s.form.mode==='whole_batch'?'整批一起成功或回滚':'逐完整业务单元提交'}</dd></div><div><dt>所选原件完整性</dt><dd>{['partial','missing'].includes(s.scenario)?'尚未取得完整依据':`全部${batch?.rows.length??parseCsv(s.form.csv).rows.length}个法人记录已取得`}</dd><small>原资料读取时点：2026-10-26 10:00 东八区</small></div></dl><ImportPreviewBasis selected={s.selected} preview={s.preview} csv={s.form.csv} mode={s.form.mode} pending={!!s.pending}/>{batch&&<div className="imports-table-scroll"><table><thead><tr><th>原单元</th><th>主体代码 / 名称</th><th>本位币</th><th>原批次结果</th></tr></thead><tbody>{batch.rows.map((r,i)=><tr key={r.sourceRowKey}><td>{r.sourceRowKey}</td><td>{(r.fields||r.request.payload.fields).code}<small>{(r.fields||r.request.payload.fields).name}</small></td><td>{(r.fields||r.request.payload.fields).functionalCurrency==='CNY'?'人民币':'美元'}</td><td>{s.imports[batch.id]?.result.rowResults[i]?.state==='posted'?'草稿已生成':s.imports[batch.id]?.result.rowResults[i]?.state==='rejected'?'本单元被拒绝':r.errors?.length?'存在错误':'尚未正式提交'}</td></tr>)}</tbody></table></div>}<Original value={{template:F.importTemplate,selectedBatch:batch}}/></>}
-{isMaster&&<><DesignTool title="主资料独立任务材料"><label>办理原稿<select disabled={!!s.pending} value={s.selected} onChange={e=>dispatch({type:'SELECT',value:e.target.value})}><option value="working">本任务新编制 / 完整修订</option><option value="approved">独立既存已批原稿（只改名称）</option></select></label></DesignTool><dl className="facts imports-facts"><div><dt>当前正式代码</dt><dd>{formal.fields.code}</dd></div><div><dt>当前正式名称</dt><dd>{formal.fields.name}</dd></div><div><dt>{s.group==='legalEntity'?'本位币':'经营时区'}</dt><dd>{s.group==='legalEntity'?'人民币':formal.fields.timezone==='Asia/Shanghai'?'中国标准时间（上海）':formal.fields.timezone}</dd></div><div><dt>当前版本 / 草稿</dt><dd>正式第{formal.expectedVersion}版 / {draft?`草稿第${draft.version}版`:'未保存'}</dd></div></dl><p>{s.published[s.group]?'该既存原稿已按独立批准发布，查原回执；原历史未改写。':s.selected==='approved'?'既存原稿具备固定独立批准；改变内容、依赖或时点后不能沿旧批准发布。':'新建和修订只保存草稿及来源，不产生批准，也不改变正式名称。'}</p><Original value={{current:formal,selectedDraft:draft,sourceEvidence:F.evidence,policyRevisionId:F.policy}}/></>}
-{s.group==='opening'&&<><h3>期初预览：一厂 · 10月25日截点 <Tip text="固定两类来源：实物100千克、价值2600元分别核。批准不会产生库存流水或会计分录。"/></h3><div className="imports-table-scroll"><table><thead><tr><th>来源类别</th><th>原值</th><th>归属与保管</th><th>独立责任</th></tr></thead><tbody><tr><td>实物库存</td><td>100 千克</td><td>某精工所有 / 一厂仓储保管</td><td>其中预留20千克不再加到100上；在外0有据</td></tr><tr><td>库存价值</td><td>2,600.00 元人民币</td><td>同范围，独立价值来源</td><td>金额不换算成实物数量</td></tr></tbody></table></div><p>{s.openingApproved?'该原批次已批准，尚未办理领域实际过账。':'已有独立核对报告与精确批准原件，批准时还须重核来源防重与当前范围。'}</p><Original value={{batch:F.opening,binding:F.bindings.opening,read:F.sourceRead}}/></>}
-{s.group==='retirement'&&<><DesignTool title="主资料独立任务材料"><label>办理原任务<select disabled={!!s.pending} value={s.form.retireChoice} onChange={e=>form('retireChoice',e.target.value)}><option value="new">新申请任务：旧款包装辅料</option><option value="existingRequest">既存待决申请：已有独立批准依据</option><option value="existingApproved">既存已批原件：可核执行</option></select></label></DesignTool><dl className="facts imports-facts"><div><dt>退役物料</dt><dd>旧款包装辅料 · 物料主体</dd></div><div><dt>当前影响全集</dt><dd>{s.scenario==='partial'?'尚未采全':s.scenario==='newReference'?'新增引用，原批准失效':'历史收货1项＋既存收尾1项'}</dd></div><div><dt>有限继续任务</dt><dd>原订单收尾关单</dd><small>限10月26日—11月2日，不得释放新业务</small></div><div><dt>正式退役效力</dt><dd>{s.retireApplied?'已退役，新业务禁止引用':'尚未执行退役'}</dd></div></dl><p>退役不删除原物料、历史收货或未尽义务；仅按原批准限制未来使用和有限收尾。此案例不处理实体报废、余额清零、退款或替代物料。</p><Original value={{typedParent:F.retirement.typedParent,subject:F.retirement.subject,referenceRead:F.retirement.referenceRead,continuationScopes:F.retirement.continuationScopes,originalRequest:s.form.retireChoice==='existingApproved'?F.retirement.approved:s.form.retireChoice==='existingRequest'?F.retirement.request:s.retireRequested}}/></>}
-<div className="imports-actions">{codes.map(code=><button className={`button${code===codes.at(-1)?' primary':''}`} key={code} disabled={!!s.pending||code==='import.preview'&&s.selected!=='working'||isMaster&&s.selected==='approved'&&!code.endsWith('publishDraft')} onClick={()=>open(code)}>{names[code]} <Tip text={actionSummary(code)}/></button>)}{s.pending&&<button className="button primary" onClick={()=>open('result')}>只核对未知原尝试</button>}{s.last&&<button className="button" onClick={()=>open('result')}>查看上次结果</button>}</div>
-</section><aside className="imports-side"><section className="surface"><details><summary>完整办理路线</summary><ol className="imports-mini-route">{routes[s.group].map(([t,d],i)=><li key={t}><button className="link" onClick={()=>open('step-'+i)}>{i+1}. {t} <Tip text={d}/></button></li>)}</ol></details></section><section className="surface"><h2>后继岗位</h2><p>{s.group==='import'?'导入生成的只是法人草稿，后续仍由财务主体维护岗校验、送审与发布。':s.group==='opening'?'库存、财务与人事责任岗按各自专用写入者核实际开账，不因本批准自动产生余额。':s.group==='retirement'?'相关业务写入者持续核停用与限时继续范围。完整引用未明时，不宣称可安全停用。':'正式身份发布后，账套、经营日历、组织权限和其他用途资格仍须各自办理。'}</p><button className="button" onClick={()=>open('handoff')}>查看交接责任 <Tip text="只交原记录、版本和未完条件，不在此执行其他域的后继动作。"/></button></section><section className="surface"><h2>当前原记录</h2><p>{s.history.length}笔确定回执 · {s.draftRevisions.length}份固定草稿修订{s.pending?' · 1笔结果未知':''}</p></section></aside></div>}
-<PlatformExceptions title="例外与结果" note="以下情形各自独立判定，不能用前一步的结果替代。" items={MIMP_EXCEPTIONS}/>{s.panel&&<Panel title={currentTitle} close={close}>{!s.permissions.read&&s.panel!=='conditions'?<p>当前无权读取原件和历史，原尝试保留。请核权限后查看。</p>:<>
-{s.panel==='route'&&<ol className="imports-route">{routes[s.group].map(([t,d],i)=><li key={t}><button className="button" onClick={()=>open('step-'+i)}>{i+1}. {t} <Tip text={d}/></button><p>{d}</p></li>)}</ol>}
-{s.panel.startsWith('step-')&&<><p>{routes[s.group][Number(s.panel.slice(5))][1]}</p><p>本步缺原件、权限受限或原结果未知时，先交原责任岗位核清，不补零或代签。</p><button className="button" onClick={()=>open('route')}>返回完整路线</button></>}
-{s.panel==='conditions'&&<><h3>当前岗位用途</h3><p>读取原资料：{s.permissions.read?'可读取':'当前受限'}；编制与预览：{s.permissions.author?'可办理':'当前受限'}；本任务执行：{s.permissions.execute?'可办理':'当前受限'}。</p><p>仍须逐次核对完整来源、独立批准及适用范围，当前岗位权限不能代替业务批准。</p></>}
-{actionPanel&&<form onSubmit={e=>{e.preventDefault();submit(s.panel,delivery==='unknown');}}><p className="inline-note">{actionSummary(s.panel)}</p>
-{s.panel==='import.preview'&&<><p>模板固定三列：主体代码、法定名称、本位币。逗号分隔；仅接收当前三列模板；不支持脚本、额外列或引号转义。</p><label>导入文件内容（CSV）<textarea rows="6" value={s.form.csv} onChange={e=>form('csv',e.target.value)} /></label><label>模板许可模式<select value={s.form.mode} onChange={e=>form('mode',e.target.value)}><option value="whole_batch">整批：全部完整单元同一事务</option><option value="per_row">逐完整单元：每个法人草稿一笔事务</option></select></label><h3>固定字段映射</h3><ul>{Object.values(F.importTemplate.mapping).map(x=><li key={x}>{x}</li>)}</ul><p>0、空白、空值与缺列不混用；本模板没有实物量/金额列，不推导库存或财务开账。</p><Original value={{mappingDigest:F.importTemplate.content_digest,target:F.importTemplate.target,previewInput:payload(s,s.panel)}}/></>}
-{s.panel==='import.commitValidated'&&<><p>{batch?'核同一原批次及全部输入修订；原批准固定全部法人记录，不可缩减提交范围。':'尚无指定冻结预览，请返回预览任务。'}</p>{batch&&<ul>{batch.rows.map(r=><li key={r.sourceRowKey}>{r.sourceRowKey} · {(r.fields||r.request.payload.fields).name}</li>)}</ul>}<DesignTool title="导入批次范围反例">{batch?.rows.map((r,i)=><label className="imports-check" key={r.sourceRowKey}><input type="checkbox" checked={s.form.rows[i]!==false} onChange={e=>{const v=[...s.form.rows];v[i]=e.target.checked;form('rows',v);}}/>{r.sourceRowKey} · {(r.fields||r.request.payload.fields).name}</label>)}<label>本次提交模式<select value={s.form.mode} onChange={e=>form('mode',e.target.value)}><option value="whole_batch">整批全部提交</option><option value="per_row">逐完整业务单元提交</option></select></label></DesignTool><p>{approvalMatches(s,s.panel)?'已匹配该既存批次的独立批准，仍须重核目标当前权限与来源。':'本次没有匹配的独立批准；新预览、子集或改模式均不能借用原批准。'}</p><Original value={{input:payload(s,s.panel),batch,approval:s.selected==='approvedWhole'?F.bindings.importWHOLE:s.selected==='approvedUnits'?F.bindings.importUNITS:null}}/></>}
-{isMaster&&s.panel.startsWith('master.')&&<>{!s.panel.endsWith('publishDraft')?<><label>变更意图<select value={s.drafts[s.group]?.changeKind||s.form.intent} disabled={!!s.drafts[s.group]} onChange={e=>form('intent',e.target.value)}><option value="amend">修改既存正式身份</option><option value="create">建立新身份</option></select></label><div className="imports-form-grid">{Object.entries(s.form[s.group]).map(([k,v])=><label key={k}>{({code:'资料代码',name:'草稿名称',functionalCurrency:'本位币',timezone:'场地时区'})[k]}{k==='functionalCurrency'?<select value={v} onChange={e=>dispatch({type:'MASTER',key:k,value:e.target.value})}><option value="CNY">人民币</option><option value="USD">美元</option></select>:<input value={v} onChange={e=>dispatch({type:'MASTER',key:k,value:e.target.value})}/>}</label>)}</div><p>{s.group==='site'?'时区使用有效IANA标识，上海表示中国标准时间。已使用的经营日历不得原地改写。':'已有交易主体的身份代码与本位币受保护；修改名称仍须证据和发布批准。'}</p><p>来源：已归档证据第2修订；维护政策第3修订。此代表稿不上传真实税号或敏感证件。</p></>:<><p>{s.published[s.group]?'该原稿已发布，查原回执，不重复执行。':approvalMatches(s,s.panel)?'当前原稿与独立批准匹配。':'原稿没有匹配的独立批准，正常阻断；本页不提供自批开关。'}</p>{timeField('明确生效时刻')}<Original value={{draft,publishInput:payload(s,s.panel),approval:s.selected==='approved'?F.bindings[s.group]:null}}/></>}</>}
-{s.panel==='opening.approveBatch'&&<><p>核实际预览批次第4版、输入集合第3修订、原来源和独立核对报告。勾选类别变化会使原批准失效。</p><div className="imports-permissions">{Object.entries(cnKind).map(([k,v])=><label key={k}><input type="checkbox" checked={s.form.openingKinds.includes(k)} onChange={e=>form('openingKinds',e.target.checked?[...s.form.openingKinds,k]:s.form.openingKinds.filter(x=>x!==k))}/>{v}</label>)}</div>{timeField('期初业务截点')}<p>{approvalMatches(s,s.panel)?'原批次、类别、截点、来源和核对报告均与独立批准一致。':'本次范围或截点与原批准不一致，不能沿用旧批准。'}</p><Original value={{input:payload(s,s.panel),source:F.opening,binding:F.bindings.opening}}/></>}
-{s.panel.startsWith('masterData.')&&<>{timeField('原停用生效时刻')}<label className="imports-check"><input type="checkbox" checked={s.form.continuation} onChange={e=>form('continuation',e.target.checked)}/>保留原订单有限收尾：只允许关单，至11月2日10:00</label><p>停用对象对应指定物料领域根第6版，目录身份观察第1版；全部引用含历史收货与既存收尾。当前引用新增或集合不全时不得批准或执行。</p>{s.panel!=='masterData.requestRetirement'&&<p>{approvalMatches(s,s.panel)?'已匹配该既存原任务的独立批准依据。':'本任务没有匹配的独立原批准，不能把新申请自动批准或直接执行。'}</p>}<Original value={{input:payload(s,s.panel),source:F.retirement.referenceRead,subject:F.retirement.typedParent}}/></>}
-{commonFields()}{errorsView()}<label className="imports-confirm"><input type="checkbox" checked={s.ack} onChange={e=>dispatch({type:'ACK',value:e.target.checked})}/>我已核本次完整范围与实际效力；确认不等于业务批准。</label><div className="imports-actions"><button className="button primary" disabled={busy||!!s.pending} type="submit">{busy?'正在保留原输入…':names[s.panel]}</button></div></form>}
-{s.panel==='result'&&<>{s.originalReadNote&&!s.pending&&<p>{s.originalReadNote}</p>}{s.pending?<><h3>原尝试结果未知，先查原请求号</h3><p>不能当失败重做，也不能修改文件、范围或换键提交。查询只读取同一原尝试已保全的结果，不重复提交。</p><Original value={{originalKey:s.pending.originalKey,command:s.pending.command,input:s.pending.input}}/><div className="imports-actions"><button className="button primary" onClick={()=>dispatch({type:'QUERY',outcome:queryOutcome})}>按原请求号查询提交结果</button></div></>:s.last?<><h3>{names[s.last.code]} · 原结果</h3><p>{resultSummary(s.last)}</p>{s.last.code==='import.preview'&&s.preview?.errors?.length>0&&<ul className="imports-alert">{s.preview.errors.map(x=><li key={x}>{x}</li>)}</ul>}{s.last.code==='import.commitValidated'&&<div className="imports-table-scroll"><table><thead><tr><th>完整单元</th><th>真实阶段</th><th>后继</th></tr></thead><tbody>{s.last.nativeResult.rowResults.map(x=><tr key={x.sourceRowKey}><td>{x.sourceRowKey}</td><td>{x.state==='posted'?'草稿已保存':'当前代码冲突，未提交'}</td><td>{x.state==='posted'?'校验审批后才可发布':'核该单元原冲突，不重做成功单元'}</td></tr>)}</tbody></table></div>}<Original label="展开固定原输入、原结果和本地回执" value={s.last}/><button className="button" onClick={()=>open('handoff')}>查看尚未完成的后继责任</button></>:<p>尚无确定原结果。</p>}{errorsView()}</>}
-{s.panel==='history'&&<><p>固定原稿与原结果按当时内容保存，当前来源或权限变化不改写原历史。当前无权时不展示正文。</p>{s.draftRevisions.map(d=><section key={d.revisionId}><h3>{d.kind==='site'?'场地':'法人'}草稿第{d.version}版</h3><p>{d.body.fields.name} · 尚无发布批准</p><Original value={d}/></section>)}{s.history.map(h=><section key={h.id}><h3>{names[h.code]}</h3><p>{resultSummary(h)}</p><Original value={h}/></section>)}{!s.history.length&&<p>本任务尚无确定回执。既存已批原件是独立输入，不冒本次创建结果。</p>}</>}
-{s.panel==='handoff'&&<><ol className="imports-route">{routes[s.group].map(([t,d])=><li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol><p className="inline-note">本页没有数据库直连、终端同步、任意表导入、通知发送，也不创建其他域的实际库存/财务/组织事实。跨工作区接力由统一导航集成。</p><button className="button" onClick={()=>open('route')}>返回整件事路线</button></>}
-</>}</Panel>}
-</main>;
-function commonFields(){return <div className="imports-form-grid"><label>业务日期<input type="date" value={s.businessDate} onChange={e=>set('businessDate',e.target.value)}/></label><label>办理原因<textarea value={s.reason} maxLength="2000" onChange={e=>set('reason',e.target.value)}/></label></div>;}
-function timeField(label){return <label>{label}（东八区）<input type="datetime-local" value={s.effectiveAt?.slice(0,16)||''} onInput={e=>set('effectiveAt',e.target.value?e.target.value+':00+08:00':'')} onChange={e=>set('effectiveAt',e.target.value?e.target.value+':00+08:00':'')}/></label>;}
-function errorsView(){return s.error.length?<div className="imports-alert" role="alert"><strong>需要先核对以下条件</strong><ul>{s.error.map(x=><li key={x}>{x}</li>)}</ul></div>:null;}
+
+const EXCEPTIONS = [
+  {title: '预览 ≠ 正式身份', text: '预览只保存完整预览报告与可冻结输入，不调用目标领域正式提交；导入成功也只得到法人草稿，仍须校验审批发布。', tone: 'info'},
+  {title: '导入逐行修正，不整批重做', text: '错误预览保留输入集合并逐项修正后重新预览；独立单元模式已成功的单元不重做，被拒单元核其原冲突。', tone: 'warn'},
+  {title: '原回执未达 ≠ 未执行', text: '提交后未收到回执时只按同一原请求号查询，不换文件、不改范围补提交，也不把未知改成失败。', tone: 'danger'},
+  {title: '期初批准 ≠ 库存或财务过账', text: '只批准指定期初批次及输入集合；实物、价值、债务与人事期初仍由各自领域实际过账。', tone: 'info'},
+  {title: '退役 ≠ 删除历史', text: '退役不删除原物料、历史收货或未尽义务，只限制未来使用与获准收尾；实体报废、余额清零与退款另行办理。', tone: 'info'},
+  {title: '草稿 ≠ 批准 ≠ 生效', text: '新建与修订只保存草稿及来源；发布另办，且须与独立批准固定同一原稿、完整正文与生效时刻。', tone: 'warn'},
+];
+
+function Panel({title, close, children}: {title: string; close: () => void; children: React.ReactNode}) {
+  const ref = useRef<HTMLElement | null>(null);
+  const back = useRef<Element | null>(null);
+  useEffect(() => {
+    back.current = document.activeElement;
+    ref.current?.focus();
+    return () => {
+      const el = back.current as HTMLElement | null;
+      if (el?.isConnected) el.focus?.();
+    };
+  }, [title]);
+  return (
+    <div className="imports-overlay" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+      <section
+        className="imports-panel" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}
+        ref={(el) => { ref.current = el; }}
+        onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}
+      >
+        <header><h2>{title}</h2><button className="button" onClick={close}>关闭并返回</button></header>
+        {children}
+      </section>
+    </div>
+  );
 }
-function actionSummary(code){return code==='import.preview'?'仅保存完整预览报告和可冻结输入；不调用目标领域正式提交。':code==='import.commitValidated'?'同原文件、模板、全部行集和批准提交；目标是法人草稿，不是正式法人发布。':code==='opening.approveBatch'?'只批准指定期初批次及输入集合，库存与财务实际过账另行办理。':code==='masterData.requestRetirement'?'保存停用申请及完整引用、有限继续范围，不停用原资料。':code==='masterData.approveRetirement'?'独立批准同一原申请和影响范围，仍未执行停用。':code==='masterData.applyRetirement'?'重核原批准及当前引用后执行受控停用，保留全部历史与获准收尾。':code.endsWith('publishDraft')?'同原草稿、完整正文、依赖、报告和独立批准发布；原历史及已有业务责任不改写。':code.endsWith('reviseDraft')?'完整替代本任务草稿字段，保留旧修订，变更意图和正式目标不可偷换。':'仅创建指定变更草稿及来源，正式身份尚未改变，不产生批准。';}
-function resultSummary(h){if(h.code==='import.preview')return h.nativeResult.freezeState==='frozen'?'全部代表单元已校验并冻结，尚未取得提交批准，也没有生成正式业务事实。':'已保存错误预览，输入集合未冻结；请逐项修正后重新预览。';if(h.code==='import.commitValidated')return h.nativeResult.batchState==='partial'?'独立单元模式：第一单元草稿已保存，第二单元被拒。成功单元不能重做；仍无正式法人发布。':'两个完整法人草稿已按原集合提交。不是法人身份生效，更不是期初开账。';if(h.code==='opening.approveBatch')return'仅保存该原期初批次的批准；实物、价值、债务或人事期初尚未通过各自领域实际过账。';if(h.code==='masterData.requestRetirement')return'申请已保存，原物料仍未实际退役。新申请没有自动产生批准。';if(h.code==='masterData.approveRetirement')return'既存申请已批准有限范围，仍须执行前重核；新申请不能借用。';if(h.code==='masterData.applyRetirement')return'指定原资料已退役，新业务不得引用；历史收货保留，原订单仅可在批准时窗内关单。';return h.code.endsWith('publishDraft')?'已生成正式身份的新内容版本；原交易、日历与旧内容版保留，其他业务资格及余额未改变。':'完整草稿及固定修订已保存，正式身份未改变，尚无发布批准。';}
+
+export default function MasterImportsWorkspace() {
+  const [board, setBoard] = useState<Board | null>(null);
+  const [error, setError] = useState('');
+  const [group, setGroup] = useState('import');
+  const [panel, setPanel] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/tnet/page/master-imports-board', {headers: {Accept: 'application/json'}})
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+      .then((d: Board) => { if (alive) setBoard(d); })
+      .catch((e: Error) => { if (alive) setError(e.message); });
+    return () => { alive = false; };
+  }, []);
+
+  const todoRows = useMemo(() => {
+    const s = board?.summary;
+    return [
+      {id: 'import', no: '', name: '受控导入 · 法人草稿批次', note: '固定模板三列，逐完整业务单元校验', amount: String(s?.importTemplates ?? '—'), amountNote: '导入模板版本（真库）', owner: '主资料导入岗', status: s?.importTemplates ? '模板已就绪，可办预览' : '无模板，不能预览', tone: s?.importTemplates ? 'done' : 'warn'},
+      {id: 'legalEntity', no: '', name: '法人资料变更', note: '代码、法定名称与本位币', amount: String(s?.legalEntities ?? '—'), amountNote: '正式法人（真库）', owner: '财务主体维护岗', status: '只读，无草稿写入服务', tone: 'warn'},
+      {id: 'site', no: '', name: '场地资料维护', note: '名称与经营时区', amount: String(s?.sites ?? '—'), amountNote: '正式场地（真库）', owner: '组织维护岗', status: '只读，无草稿写入服务', tone: 'warn'},
+      {id: 'opening', no: '', name: '期初输入批次', note: '实物与价值两类来源分别核', amount: String(s?.openingBatches ?? '—'), amountNote: '期初批次（真库）', owner: '期初批准岗', status: '无批次，不能批准', tone: 'warn'},
+      {id: 'retirement', no: '', name: '主资料退役', note: '全量引用与有限收尾范围', amount: String(s?.retirements ?? '—'), amountNote: '退役申请（真库）', owner: '主资料退役岗', status: '待决申请，无批准端点', tone: 'info'},
+    ];
+  }, [board]);
+
+  const block = board ? blockerOf(group, board) : null;
+  const actions = ACTION_NAMES[group] ?? [];
+  const current = GROUPS.find((g) => g[0] === group) ?? GROUPS[0];
+
+  return (
+    <main className="imports-workspace">
+      <p className="imports-note" role="note">
+        {error ? `主资料口径读取失败：${error}` : board ? board.evidence : '正在读取真库主资料口径…'}
+      </p>
+
+      <header className="imports-heading">
+        <div>
+          <p className="imports-eyebrow">平台治理 · 主资料与受控导入</p>
+          <h1>主资料变更与批次治理</h1>
+          <p className="ui-hint">固定原件、核完整范围，分清草稿、批准与正式生效。</p>
+        </div>
+      </header>
+
+      {board && (
+        <section className="imports-review" role="status" aria-label="真库主资料口径">
+          <strong>
+            {`真库：法人 ${board.summary.legalEntities} 个（${board.summary.legalEntityName}）、场地 ${board.summary.sites} 个、`
+              + `商业伙伴 ${board.summary.partners} 个、员工 ${board.summary.employees} 人、标签模板版本 ${board.summary.labelTemplates} 个；`
+              + `受控导入模板 ${board.summary.importTemplates} 个、导入目标清单 ${board.summary.manifestRevisions} 个。`}
+          </strong>
+          <p>本页只读真库：正式法人/场地按库内字段展示，草稿、导入批次、期初批次与退役执行只显示已存在的记录，缺什么就写明缺什么。</p>
+        </section>
+      )}
+
+      <Todo
+        dense
+        title="当前待办与主资料事项"
+        note="本页只读真库；下面每行的数字都取自端点 real count，不是页面预设。"
+        rows={todoRows}
+        value={group}
+        onChange={(v: string) => setGroup(v)}
+      />
+
+      <nav className="imports-tabs" aria-label="主资料办理任务">
+        {GROUPS.map(([key, name]) => (
+          <button className={`button${group === key ? ' primary' : ''}`} key={key} onClick={() => setGroup(key)}>{name}</button>
+        ))}
+      </nav>
+
+      <div className="imports-toolbar">
+        <button className="button" onClick={() => setPanel('route')}>办理前看完整路线</button>
+        <button className="button" onClick={() => setPanel('conditions')}>核当前条件与权限</button>
+        <button className="button" onClick={() => setPanel('history')}>查原稿与历史</button>
+      </div>
+
+      <div className="imports-layout">
+        <section className="surface imports-main">
+          <div className="imports-section-heading">
+            <h2>{current[1]}</h2>
+            <span className="imports-badge">{block ? '真库缺项' : '只读'}</span>
+          </div>
+          <p className="inline-note">{current[2]}</p>
+
+          {block && (
+            <section className="imports-alert" role="status" aria-label={`${current[1]}阻断口径`}>
+              <strong>{block.title}</strong>
+              <p>{block.reason}</p>
+              <p>{block.next}</p>
+            </section>
+          )}
+
+          {group === 'import' && board && (
+            <>
+              <h3>四类导入暂存（真库行数）</h3>
+              <div className="imports-table-scroll">
+                <table>
+                  <thead><tr><th>来源类</th><th>暂存表</th><th>真库行数</th><th>状态</th></tr></thead>
+                  <tbody>
+                    {board.sources.map((s) => (
+                      <tr key={s.type}><td>{s.label}</td><td>{s.table}</td><td>{s.rowCount.toLocaleString('zh-CN')}</td><td>暂存待导入</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p>暂存表只是待导入行；没有模板版本就不能预览或提交，行数多也不等于导入过。</p>
+              <h3>已存导入草稿（{board.drafts.length} 条）</h3>
+              {board.drafts.length ? (
+                <div className="imports-table-scroll">
+                  <table>
+                    <thead><tr><th>草稿</th><th>来源类</th><th>暂存表</th><th>行数</th><th>列</th><th>建立时间</th></tr></thead>
+                    <tbody>
+                      {board.drafts.map((d) => (
+                        <tr key={d.id}>
+                          <td>{d.id}</td><td>{d.type}</td><td>{d.table}</td><td>{d.rowCount}</td>
+                          <td>{d.rowKeys.join(' / ') || '—'}</td>
+                          <td>{d.createdAt ? d.createdAt.slice(0, 19).replace('T', ' ') : '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : <p>真库没有已存导入草稿。</p>}
+            </>
+          )}
+
+          {(group === 'legalEntity' || group === 'site') && board && (
+            <>
+              <h3>真库正式资料</h3>
+              <div className="imports-table-scroll">
+                <table>
+                  {group === 'legalEntity' ? (
+                    <>
+                      <thead><tr><th>代码</th><th>法定名称</th><th>本位币</th><th>状态</th><th>版本</th></tr></thead>
+                      <tbody>{board.legalEntities.map((x) => (
+                        <tr key={x.code}><td>{x.code}</td><td>{x.name}</td><td>{x.functionalCurrency}</td><td>{x.status}</td><td>{x.version}</td></tr>
+                      ))}</tbody>
+                    </>
+                  ) : (
+                    <>
+                      <thead><tr><th>代码</th><th>名称</th><th>经营时区</th><th>状态</th><th>版本</th></tr></thead>
+                      <tbody>{board.sites.map((x) => (
+                        <tr key={x.code}><td>{x.code}</td><td>{x.name}</td><td>{x.timezone}</td><td>{x.status}</td><td>{x.version}</td></tr>
+                      ))}</tbody>
+                    </>
+                  )}
+                </table>
+              </div>
+              <p>以上是正式身份的当前值，按库内版本读；本页不改写，也不产生草稿。</p>
+            </>
+          )}
+
+          {group === 'opening' && board && (
+            <>
+              <h3>期初来源</h3>
+              <div className="imports-table-scroll">
+                <table>
+                  <thead><tr><th>来源类别</th><th>真库批次</th><th>当前值</th><th>说明</th></tr></thead>
+                  <tbody>
+                    <tr><td>库存价值</td><td>{board.summary.openingBatches}</td><td>未取得</td><td>期初批次表为空，金额不换算成实物数量</td></tr>
+                    <tr><td>实物库存</td><td>{board.summary.openingBatches}</td><td>未取得</td><td>预留与在外须按原批次核，未知不是零</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
+          {group === 'retirement' && board && (
+            <>
+              <h3>退役申请（{board.retirements.length} 条）</h3>
+              {board.retirements.length ? (
+                <div className="imports-table-scroll">
+                  <table>
+                    <thead><tr><th>对象类型</th><th>对象代码</th><th>原因</th><th>状态</th><th>申请时间</th></tr></thead>
+                    <tbody>
+                      {board.retirements.map((r) => (
+                        <tr key={r.id}>
+                          <td>{r.entityType}</td><td>{r.entityCode}</td><td>{r.reason}</td><td>{r.status}</td>
+                          <td>{r.requestedAt ? r.requestedAt.slice(0, 19).replace('T', ' ') : '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : <p>真库没有退役申请。</p>}
+              <p>退役不删除原对象、历史单据或未尽义务；申请不等于已退役。</p>
+            </>
+          )}
+
+          <div className="imports-actions">
+            {actions.map((name, i) => (
+              <button
+                className={`button${i === actions.length - 1 ? ' primary' : ''}`}
+                key={name}
+                disabled
+                title={block ? `${block.title}：${block.next}` : '真库缺写入服务'}
+              >{name}</button>
+            ))}
+          </div>
+        </section>
+
+        <aside className="imports-side">
+          <section className="surface">
+            <details>
+              <summary>完整办理路线</summary>
+              <ol className="imports-mini-route">
+                {(ROUTES[group] ?? []).map(([t, d], i) => (
+                  <li key={t}><button className="link" onClick={() => setPanel(`step-${i}`)}>{i + 1}. {t}</button><p>{d}</p></li>
+                ))}
+              </ol>
+            </details>
+          </section>
+          <section className="surface">
+            <h2>后继岗位</h2>
+            <p>
+              {group === 'import' ? '导入成功后仍由财务主体维护岗校验、送审与发布，本页不代替。'
+                : group === 'opening' ? '库存、财务与人事责任岗按各自专用写入者核实际开账，不因本批准自动产生余额。'
+                  : group === 'retirement' ? '相关业务写入者持续核停用与限时继续范围；完整引用未明时不宣称可安全停用。'
+                    : '正式身份发布后，账套、经营日历、组织权限与其他用途资格仍须各自办理。'}
+            </p>
+            <button className="button" onClick={() => setPanel('handoff')}>查看交接责任</button>
+          </section>
+          <section className="surface">
+            <h2>当前原记录</h2>
+            <p>
+              {board
+                ? `导入草稿 ${board.summary.importDrafts} 条 · 退役申请 ${board.summary.retirements} 条 · 期初批次 ${board.summary.openingBatches} 批（全部取自真库）`
+                : '正在读取真库…'}
+            </p>
+          </section>
+        </aside>
+      </div>
+
+      <Exceptions title="例外与结果" note="以下情形各自独立判定，不能用前一步的结果替代。" items={EXCEPTIONS} />
+
+      <details className="mimp-ai ai-block">
+        <summary>AI 辅助核对 · 主资料导入</summary>
+        <p className="ai-review-why"><strong>为什么要核</strong>受控主数据要一次性导入；先核字段与来源版本，避免导入后污染其他工作区。</p>
+        <ol>
+          <li><strong>确认资料范围：</strong>核对本次模板、目标和填写模式。</li>
+          <li><strong>查看候选与依据：</strong>对照原文和建议；来源不足时不把对照写成已经预览。</li>
+          <li><strong>人工决定：</strong>由配置岗选择是否预览或提交；批准另办。</li>
+        </ol>
+        <AiWorkspaceReview ws="masterImport" group="document" role="文控员" script={undefined}/>
+        <p>来源变化或读取权限变化时需重新核对；预览与提交分别由责任岗办理。</p>
+      </details>
+
+      {panel && (
+        <Panel
+          title={panel === 'route' ? '办理前：完整办事路线'
+            : panel === 'conditions' ? '当前依据与岗位权限'
+              : panel === 'history' ? '原稿与原办理历史'
+                : panel === 'handoff' ? '后继责任与交接'
+                  : `第 ${Number(panel.slice(5)) + 1} 步`}
+          close={() => setPanel(null)}
+        >
+          {panel === 'route' && (
+            <ol className="imports-route">
+              {(ROUTES[group] ?? []).map(([t, d], i) => (
+                <li key={t}><button className="button" onClick={() => setPanel(`step-${i}`)}>{i + 1}. {t}</button><p>{d}</p></li>
+              ))}
+            </ol>
+          )}
+          {panel.startsWith('step-') && (
+            <>
+              <p>{(ROUTES[group] ?? [])[Number(panel.slice(5))]?.[1]}</p>
+              <p>本步缺原件、权限受限或原结果未知时，先交原责任岗位核清，不补零或代签。</p>
+              <button className="button" onClick={() => setPanel('route')}>返回完整路线</button>
+            </>
+          )}
+          {panel === 'conditions' && (
+            <>
+              <h3>当前岗位用途</h3>
+              <p>本页对真库只读：可读取法人、场地、暂存行数与已存记录；编制、提交、批准与执行都需要后端写入端点，当前一个都没有。</p>
+              <p>岗位权限不能代替业务批准；批准也不等于领域过账。</p>
+            </>
+          )}
+          {panel === 'history' && (
+            <>
+              <p>真库里的原记录只有导入草稿与退役申请两类，逐条列在对应 tab；没有历史回执表，因此不展示「已提交/已批准」的本地记录。</p>
+              {board && (
+                <ul>
+                  <li>导入草稿：{board.drafts.length} 条（{board.drafts.map((d) => d.type || d.id).join('、') || '—'}）</li>
+                  <li>退役申请：{board.retirements.length} 条（{board.retirements.map((r) => `${r.entityType}:${r.entityCode}`).join('、') || '—'}）</li>
+                </ul>
+              )}
+            </>
+          )}
+          {panel === 'handoff' && (
+            <>
+              <ol className="imports-route">
+                {(ROUTES[group] ?? []).map(([t, d]) => (<li key={t}><h3>{t}</h3><p>{d}</p></li>))}
+              </ol>
+              <p className="inline-note">本页没有数据库直连、终端同步、任意表导入、通知发送，也不创建其他域的实际库存/财务/组织事实。</p>
+              <button className="button" onClick={() => setPanel('route')}>返回整件事路线</button>
+            </>
+          )}
+        </Panel>
+      )}
+    </main>
+  );
+}

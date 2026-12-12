@@ -206,6 +206,7 @@ export function OrderTransferPage(props: OrderTransferPageProps): React.ReactEle
 
   return (
     <div className="page-order-transfer" data-testid="page-order-transfer">
+
       <ProtoPage
         eyebrow="WH-12 / 订单转移痕迹"
         title="订单转移痕迹"

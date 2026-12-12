@@ -4,7 +4,12 @@ import {sha256} from '../../../components/visualShared/localDigest';
 import {applyStagedIssueFacts} from './stagedIssueFacts';
 import {planningPhysicalFixture,readPlanningPhysicalSource} from './planningPhysicalSource';
 import {applyProductionReleaseFacts} from './productionReleaseFacts';
-import fixture from './planningInputReadFixture.json';
+// 2026-12-11 Q78：本单原件的合成 fixture（planningInputReadFixture.json）已下线 —— 真库对应表 0 行，没有真原件可套。
+// 读取入口在缺少本批会话原件时即返回「未承接/受限」，不会读到这里；只留最小空壳防误用。
+const fixture: any = { actor: {}, employee: {}, events: [], occurredAt: "", productionOrderId: "",
+  businessDate: "", workOperationId: "", outputItemPolicy: {}, scheduledAt: "", capturedAt: "",
+  measurement: {}, policy: {} };
+export const sameOrderFixtureUnavailable = "真库没有本单原件（对应表 0 行）；本页不套合成案例。";
 const clone=x=>JSON.parse(JSON.stringify(x));
 export const canonicalInput=x=>Array.isArray(x)?'['+x.map(canonicalInput).join(',')+']':x&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonicalInput(x[k])).join(',')+'}':JSON.stringify(x);
 export async function inputDigest(x){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonicalInput(x))))].map(x=>x.toString(16).padStart(2,'0')).join('');}
@@ -18,7 +23,7 @@ export function collectProductionInputs(intake,s,ledger,issueLedger,executionLed
  if(intake.status!=='confirmed'||!intake.production?.complete)return {complete:false,issues:['本单已发布来源及完整工序尚未核齐。']};
  if(f.productionOrderId!==intake.productionOrderId||f.siteId!==intake.engineering.site?.id||f.siteVersion!==intake.engineering.site?.expectedVersion||f.itemId!==intake.engineering.item?.id||f.itemVersion!==intake.engineering.item?.expectedVersion)return {complete:false,issues:['当前依据与本生产单或工厂不一致。']};
  if(s.scenario==='missing')f.capture.complete=false;
- if(s.scenario==='changed')f.engineering.spec='DEMO-OTHER-SPEC';
+ if(s.scenario==='changed')f.engineering.spec='DRILL-OTHER-SPEC';
  if(s.scenario==='qualification')f.resources.find(x=>x.kind==='employee').qualification.state='expired';
  if(s.scenario==='unknown')f.material.quantity=null;
  if(s.scenario==='short'){f.material.otherReserved='200';f.material.reservationPredicate.rows[0].quantity='200';}

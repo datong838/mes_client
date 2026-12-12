@@ -1,8 +1,8 @@
 // @ts-nocheck — 视觉稿移植（九十节）
 import {isOffsetDateTime} from '../../../components/visualShared/calendarTime';
 export const actions = { accept: { code: "maintenance.recordAcceptance", label: "登记这次独立验收", role: "inspector" }, restore: { code: "equipment.restoreAccepted", label: "按所选依据有限恢复", role: "authority" }, restrict: { code: "equipment.restrictQualification", label: "登记本Scope资格限制", role: "authority" } };
-export const roles = [{ id: "inspector", name: "赵工 · 独立验收人" }, { id: "same-person", name: "陈工另一账号 · 同维修自然人（不独立）" }, { id: "authority", name: "周工 · 恢复/限制责任" }];
-export const tasks = [{ id: "maintenance", code: "YR-2026-901", title: "维修后双类验收与有限恢复", note: "同完工basis，先安全再功能；第二类齐备才实际产生工单验收事件。" }, { id: "commissioning", code: "YR-2026-902", title: "新设备投用后的独立验收", note: "真实commissioning basis，无维修单，orderControl与验收事件均NULL。" }, { id: "future", code: "YR-2026-903", title: "已有两类通过 · 明日有效窗", note: "已完成独立来源可恢复，但validFrom未到，不显示当前可开工。" }, { id: "recheck", code: "YR-2026-904", title: "已恢复依据的失败/不确定复验", note: "按同basis当前依赖限制，保旧不可变restoration。" }, { id: "unrelated", code: "YR-2026-905", title: "另一历史basis的复验", note: "不相关历史fail不无差别撤销当前Scope资格。" }, { id: "hold", code: "YR-2026-906", title: "双类通过但本Scope仍有现实hold", note: "完整源有未解决约束，不把两类通过当全门齐。" }, { id: "uninitialized", code: "YR-2026-907", title: "尚无资格头 · 有据限制", note: "uninitialized是选择，服务锁设备父核absence；不提前造control或版本。" }, { id: "missing", code: "YR-2026-908", title: "必要原件/独立身份来源缺失", note: "源不完整不当现场unknown，不签独立通过或恢复。" }, { id: "unknown", code: "YR-2026-909", title: "原有限恢复提交未知", note: "保原key、同basis两验收、Scope和窗口，只查询原回执。" }];
+export const roles = [{ id: "inspector", name: "独立验收岗" }, { id: "same-person", name: "同维修自然人另一账号（不独立）" }, { id: "authority", name: "恢复/限制责任岗" }];
+export const tasks = [{ id: "maintenance", code: "验收任务（未编号）", title: "维修后双类验收与有限恢复", note: "同完工basis，先安全再功能；第二类齐备才实际产生工单验收事件。" }, { id: "commissioning", code: "验收情形-902", title: "新设备投用后的独立验收", note: "真实commissioning basis，无维修单，orderControl与验收事件均NULL。" }, { id: "future", code: "验收情形-903", title: "已有两类通过 · 明日有效窗", note: "已完成独立来源可恢复，但validFrom未到，不显示当前可开工。" }, { id: "recheck", code: "验收情形-904", title: "已恢复依据的失败/不确定复验", note: "按同basis当前依赖限制，保旧不可变restoration。" }, { id: "unrelated", code: "验收情形-905", title: "另一历史basis的复验", note: "不相关历史fail不无差别撤销当前Scope资格。" }, { id: "hold", code: "验收情形-906", title: "双类通过但本Scope仍有现实hold", note: "完整源有未解决约束，不把两类通过当全门齐。" }, { id: "uninitialized", code: "验收情形-907", title: "尚无资格头 · 有据限制", note: "uninitialized是选择，服务锁设备父核absence；不提前造control或版本。" }, { id: "missing", code: "验收情形-908", title: "必要原件/独立身份来源缺失", note: "源不完整不当现场unknown，不签独立通过或恢复。" }, { id: "unknown", code: "验收情形-909", title: "原有限恢复提交未知", note: "保原key、同basis两验收、Scope和窗口，只查询原回执。" }];
 export const route = [{ title: "先核依据与独立性", who: "验收人与设备责任", before: "同设备真实maintenance(order/completion)或commissioning，全部实际维修自然人/提交人和验收人；当前资格与原恢复。", after: "区分可登记真实检验事实、可形成工单验收、可恢复哪一Scope。", boundary: "不同账号不等不同人；资料缺页不当现场测量unknown。" }, { title: "实际检查与原值", who: "独立验收人", before: "受准profile、真实checkedAt和普通原件；每项numeric/text/boolean/unknown恰一，false合法。", after: "不可变acceptance/test及完整inputIndex→lineNo→testId映射。", boundary: "未知必检不pass，产品试产不替代安全/功能。" }, { title: "双类与工单验收", who: "验收结果写入责任", before: "同basis安全/功能都pass，必要独立性/材料与真实完工门齐；按实际策略。", after: "维修必要两类齐才实际accept_work；投用无工单且两个order字段NULL。", boundary: "验收不恢复资格；单类结果不预造未来工单事件。" }, { title: "有限恢复与停机观察", who: "有权恢复责任", before: "真实equipment→resource、两类验收ID、受准Scope/窗口/准确批准，全部未决故障/hold/材料/质量；逐停机id/版/实际结束原件。", after: "真实restoration及ready/limited_ready本次结果，只有明确选择的停机结束。", boundary: "无开机命令、不自动idle/清hold/放产品质量/重排。" }, { title: "看当前效力与再检", who: "现场/计划/设备责任", before: "fresh截点、validFrom/Until、最早依赖及相关Scope新fail/inconclusive。", after: "未来/过期/失效分清；旧恢复原件保留，必要限制只对实际相关依据。", boundary: "原posted结果不等永久开工权；unknown只查原key。" }];
 export const kindLabel = { safety: "安全验收", function: "功能验收", product_trial: "产品试产检查" };
 export function fixed(v) {
@@ -12,29 +12,29 @@ export function fixed(v) {
 }
 const time = isOffsetDateTime;
 const testsFor = (k) => k === "safety" ? [{ testCode: "INSULATION", kind: "numeric", value: "2.5", uom: "MΩ", unknown: false, reason: "" }, { testCode: "LEAK_FOUND", kind: "boolean", value: false, uom: null, unknown: false, reason: "" }] : k === "function" ? [{ testCode: "CONTINUOUS_RUN", kind: "text", value: "连续运行正常", uom: null, unknown: false, reason: "" }, { testCode: "TEMP_DRIFT", kind: "numeric", value: "0.03", uom: "℃", unknown: false, reason: "" }] : [{ testCode: "PRODUCT_TRIAL_NOTE", kind: "text", value: "关联真实产品检验，设备验收不解除产品质量锁。", uom: null, unknown: false, reason: "" }];
-const basis = (id) => ({ kind: id === "commissioning" ? "commissioning" : "maintenance", ...id === "commissioning" ? { commissioningId: "TY-2026-902" } : { orderId: "WX-2026-" + id, completionId: "WG-2026-" + id } });
-const prior = (id, k, b) => ({ id: "YS-2026-" + id + "-" + k, basis: b, kind: k, verdict: "pass", checkedAt: "2026-10-26T14:00:00+08:00", tests: testsFor(k), preexisting: true });
-// 每个复验案例对应自己的设备。原来所有案例都写死 SB-2026-008，
+const basis = (id) => ({ kind: id === "commissioning" ? "commissioning" : "maintenance", ...id === "commissioning" ? { commissioningId: "投用情形-902" } : { orderId: "维修单（未编号）-" + id, completionId: "完工单（未编号）-" + id } });
+const prior = (id, k, b) => ({ id: "验收单（未编号）-" + id + "-" + k, basis: b, kind: k, verdict: "pass", checkedAt: "2026-10-26T14:00:00+08:00", tests: testsFor(k), preexisting: true });
+// 每个复验案例对应自己的设备。原来所有案例都写死 设备（台账编号 #008），
 // 客户点不同工单看到的却是同一台设备（复审：三张工单两张显示错设备）。
 // 这里按案例语义分配，设备与资源强关联、一一对应。
 const DEVICE_OF = {
-  maintenance: { equipmentId: "SB-2026-008", equipmentVersion: "4", resourceId: "RL-2026-008", resourceVersion: "9" },
-  uninitialized: { equipmentId: "SB-2026-008", equipmentVersion: "4", resourceId: "RL-2026-008", resourceVersion: "9" },
-  commissioning: { equipmentId: "SB-2026-701", equipmentVersion: "1", resourceId: "RL-2026-701", resourceVersion: "1" },
-  future: { equipmentId: "SB-2026-004", equipmentVersion: "6", resourceId: "RL-2026-004", resourceVersion: "6" },
-  missing: { equipmentId: "SB-2026-004", equipmentVersion: "6", resourceId: "RL-2026-004", resourceVersion: "6" },
-  recheck: { equipmentId: "SB-2026-042", equipmentVersion: "3", resourceId: "RL-2026-042", resourceVersion: "3" },
-  unrelated: { equipmentId: "SB-2026-705", equipmentVersion: "2", resourceId: "RL-2026-705", resourceVersion: "2" },
-  hold: { equipmentId: "SB-2026-706", equipmentVersion: "2", resourceId: "RL-2026-706", resourceVersion: "2" }
+  maintenance: { equipmentId: "设备（台账编号 #008）", equipmentVersion: "4", resourceId: "恢复单（未编号-008）", resourceVersion: "9" },
+  uninitialized: { equipmentId: "设备（台账编号 #008）", equipmentVersion: "4", resourceId: "恢复单（未编号-008）", resourceVersion: "9" },
+  commissioning: { equipmentId: "设备（台账编号 #701）", equipmentVersion: "1", resourceId: "恢复单（未编号-701）", resourceVersion: "1" },
+  future: { equipmentId: "设备（台账编号 #004）", equipmentVersion: "6", resourceId: "恢复单（未编号-004）", resourceVersion: "6" },
+  missing: { equipmentId: "设备（台账编号 #004）", equipmentVersion: "6", resourceId: "恢复单（未编号-004）", resourceVersion: "6" },
+  recheck: { equipmentId: "设备（台账编号 #042）", equipmentVersion: "3", resourceId: "恢复单（未编号-042）", resourceVersion: "3" },
+  unrelated: { equipmentId: "设备（台账编号 #705）", equipmentVersion: "2", resourceId: "恢复单（未编号-705）", resourceVersion: "2" },
+  hold: { equipmentId: "设备（台账编号 #706）", equipmentVersion: "2", resourceId: "恢复单（未编号-706）", resourceVersion: "2" }
 };
 export const deviceOf = id => DEVICE_OF[id] || DEVICE_OF.maintenance;
 
 function make(id) {
   const b = id === "uninitialized" ? null : basis(id), pre = ["future", "recheck", "unrelated", "hold", "unknown"].includes(id);
-  const rb = id === "unrelated" ? { kind: "maintenance", orderId: "WX-2026-QT", completionId: "WG-2026-QT" } : b;
+  const rb = id === "unrelated" ? { kind: "maintenance", orderId: "维修单（未编号）-QT", completionId: "完工单（未编号）-QT" } : b;
   const restored = ["recheck", "unrelated"].includes(id);
   const dv = deviceOf(id);
-  return { id, role: "inspector", basis: b, equipmentId: dv.equipmentId, equipmentVersion: dv.equipmentVersion, resourceId: dv.resourceId, resourceVersion: dv.resourceVersion, order: !b || id === "commissioning" ? null : { id: b.orderId, version: "7", state: pre ? "accepted" : "awaiting_acceptance" }, qualification: id === "uninitialized" ? null : { controlId: "ZG-2026-008", version: "8", state: restored ? "limited_ready" : "restricted", currentRestorationId: restored ? "HF-2026-OLD-" + id : null }, acceptances: pre ? [prior(id, "safety", b), prior(id, "function", b)] : [], restorations: restored ? [{ id: "HF-2026-OLD-" + id, basis: rb, scope: "ZY-2026-003", validity: { mode: "finite", validFrom: "2026-10-26T14:30:00+08:00", validUntil: "2026-10-26T18:00:00+08:00" }, preexisting: true }] : [], downtimes: [{ id: "DT-2026-PRIMARY", version: "3", startedAt: "2026-10-26T09:05:00+08:00", endedAt: null, withinScope: true }, { id: "DT-2026-OTHER", version: "6", startedAt: "2026-10-25T21:00:00+08:00", endedAt: null, withinScope: false }], hold: id === "hold" ? "ZD-2026-IN-SCOPE" : null, occupancy: "unknown", sourceComplete: id !== "missing", sourceChanged: false, sourceRead: false, confirmation: null, history: [], error: "", notice: "", queried: false, unknown: id === "unknown" ? { key: "HF-2026-UNKNOWN-909", input: "HF-2026-INPUT-909", basis: b, safetyId: "YS-2026-unknown-safety", functionId: "YS-2026-unknown-function", scope: "ZY-2026-003", validFrom: "2026-10-26T15:00:00+08:00", validUntil: "2026-10-26T18:00:00+08:00" } : null, form: { kind: "safety", verdict: "pass", checkedAt: ["recheck", "unrelated"].includes(id) ? "2026-10-26T15:30:00+08:00" : "2026-10-26T14:10:00+08:00", tests: testsFor("safety"), productInspection: "JY-2026-008", scope: "ZY-2026-003", mode: "finite", from: id === "future" ? "2026-10-27T08:00:00+08:00" : "2026-10-26T15:00:00+08:00", until: id === "future" ? "2026-10-27T16:00:00+08:00" : "2026-10-26T18:00:00+08:00", safetyId: pre ? "YS-2026-" + id + "-safety" : "", functionId: pre ? "YS-2026-" + id + "-function" : "", endPrimary: false, endedAt: "2026-10-26T15:05:00+08:00", reason: "按同basis原件、真实独立性和全部当前约束办理。", observation: "现场安全观察保原件与当前Scope，不发物理命令。", asOf: "2026-10-26T16:00:00+08:00" } };
+  return { id, role: "inspector", basis: b, equipmentId: dv.equipmentId, equipmentVersion: dv.equipmentVersion, resourceId: dv.resourceId, resourceVersion: dv.resourceVersion, order: !b || id === "commissioning" ? null : { id: b.orderId, version: "7", state: pre ? "accepted" : "awaiting_acceptance" }, qualification: id === "uninitialized" ? null : { controlId: "资格（未编号-008）", version: "8", state: restored ? "limited_ready" : "restricted", currentRestorationId: restored ? "交接旧单（未编号）-" + id : null }, acceptances: pre ? [prior(id, "safety", b), prior(id, "function", b)] : [], restorations: restored ? [{ id: "交接旧单（未编号）-" + id, basis: rb, scope: "来源（未编号-003）", validity: { mode: "finite", validFrom: "2026-10-26T14:30:00+08:00", validUntil: "2026-10-26T18:00:00+08:00" }, preexisting: true }] : [], downtimes: [{ id: "停机观察（本机-未编号）", version: "3", startedAt: "2026-10-26T09:05:00+08:00", endedAt: null, withinScope: true }, { id: "停机观察（其他-未编号）", version: "6", startedAt: "2026-10-25T21:00:00+08:00", endedAt: null, withinScope: false }], hold: id === "hold" ? "范围-IN-SCOPE" : null, occupancy: "unknown", sourceComplete: id !== "missing", sourceChanged: false, sourceRead: false, confirmation: null, history: [], error: "", notice: "", queried: false, unknown: id === "unknown" ? { key: "交接未知（未编号-909）", input: "交接输入（未编号-909）", basis: b, safetyId: "验收单（未编号）-unknown-safety", functionId: "验收单（未编号）-unknown-function", scope: "来源（未编号-003）", validFrom: "2026-10-26T15:00:00+08:00", validUntil: "2026-10-26T18:00:00+08:00" } : null, form: { kind: "safety", verdict: "pass", checkedAt: ["recheck", "unrelated"].includes(id) ? "2026-10-26T15:30:00+08:00" : "2026-10-26T14:10:00+08:00", tests: testsFor("safety"), productInspection: "检验单（未编号-008）", scope: "来源（未编号-003）", mode: "finite", from: id === "future" ? "2026-10-27T08:00:00+08:00" : "2026-10-26T15:00:00+08:00", until: id === "future" ? "2026-10-27T16:00:00+08:00" : "2026-10-26T18:00:00+08:00", safetyId: pre ? "验收单（未编号）-" + id + "-safety" : "", functionId: pre ? "验收单（未编号）-" + id + "-function" : "", endPrimary: false, endedAt: "2026-10-26T15:05:00+08:00", reason: "按同basis原件、真实独立性和全部当前约束办理。", observation: "现场安全观察保原件与当前Scope，不发物理命令。", asOf: "2026-10-26T16:00:00+08:00" } };
 }
 export function initialQualificationState() {
   return { selected: "maintenance", cases: Object.fromEntries(tasks.map((t) => [t.id, make(t.id)])) };
@@ -106,7 +106,7 @@ export function issue(c, a) {
     if (!s || !f || s.kind !== "safety" || f.kind !== "function" || !same(s.basis, c.basis) || !same(f.basis, c.basis) || s.verdict !== "pass" || f.verdict !== "pass") return "必须选择同真实basis的安全/功能两个pass，不用产品trial替代。";
     if (latest(c, "safety")?.verdict !== "pass" || latest(c, "function")?.verdict !== "pass") return "相关依据已有新fail/inconclusive，旧pass不能继续冒当前有效。";
     if (!time(c.form.from) || c.form.mode === "finite" && (!time(c.form.until) || Date.parse(c.form.until) <= Date.parse(c.form.from))) return "有效窗须带时区；finite结束严格晚于开始。";
-    if (c.form.scope !== "ZY-2026-003") return "本包只选择已有受准Scope原件，不把任意文本当受准范围。";
+    if (c.form.scope !== "来源（未编号-003）") return "本包只选择已有受准Scope原件，不把任意文本当受准范围。";
     if (c.form.endPrimary) {
       const d = c.downtimes[0];
       if (d.endedAt || !time(c.form.endedAt) || Date.parse(c.form.endedAt) <= Date.parse(d.startedAt)) return "明确选定停机的真实结束必须晚于开始，原版及证据另核。";
@@ -127,10 +127,10 @@ function reduceCase(c, a) {
   const error = issue(c, a.type);
   if (error) return { ...c, error, notice: "" };
   if (a.type === "query") return { ...c, queried: true, notice: "原恢复回执仍unknown，不换key再恢复。" };
-  const next = String(c.history.length + 1), event = "ZG-2026-EVENT-" + c.id + "-" + next, bump = (v) => String(BigInt(v) + 1n);
+  const next = String(c.history.length + 1), event = "资格事件（未编号）-" + c.id + "-" + next, bump = (v) => String(BigInt(v) + 1n);
   let patch = {}, result = { stage: "", physicalMachineCommandSent: false, secondStockIssuePosted: false };
   if (a.type === "accept") {
-    const id = "YS-2026-" + c.id + "-" + next;
+    const id = "验收单（未编号）-" + c.id + "-" + next;
     const actualTests = c.form.tests.map((t, i) => ({ inputIndex: i, lineNo: i + 1, acceptanceTestId: id + "-TEST-" + (i + 1), testCode: t.testCode, result: t.unknown ? { kind: "unknown", reason: t.reason } : { kind: t.kind, value: t.value, ...t.kind === "numeric" ? { uom: t.uom } : {} } }));
     const acceptance = { id, basis: { ...c.basis }, kind: c.form.kind, verdict: c.form.verdict, checkedAt: c.form.checkedAt, tests: actualTests };
     const all = [...c.acceptances, acceptance];
@@ -138,7 +138,7 @@ function reduceCase(c, a) {
     const accepted = Boolean(c.order) && has("safety") && has("function");
     const affected = c.form.verdict !== "pass" ? c.restorations.filter((r) => r.id === c.qualification?.currentRestorationId && same(r.basis, c.basis)).map((r) => r.id) : [];
     patch = { acceptances: all, order: c.order ? accepted && c.order.state !== "accepted" ? { ...c.order, state: "accepted", version: bump(c.order.version) } : c.order : null, restrictionActive: affected.length ? true : c.restrictionActive, qualification: affected.length ? { ...c.qualification, version: bump(c.qualification.version), state: "restricted", currentRestorationId: null } : c.qualification };
-    result = { ...result, stage: "acceptance_recorded", acceptanceId: id, basis: { ...c.basis }, acceptanceKind: c.form.kind, verdict: c.form.verdict, testMappings: { documentRevisionId: id + "-MAP", schemaRevisionId: "YS-2026-MAP-SCHEMA", expectedTestCount: actualTests.length }, testRows: actualTests, orderAcceptanceEventId: accepted && c.order.state !== "accepted" ? event + "-ACCEPT-WORK" : null, orderControl: patch.order, qualification: patch.qualification, affectedCurrentRestorationIds: affected };
+    result = { ...result, stage: "acceptance_recorded", acceptanceId: id, basis: { ...c.basis }, acceptanceKind: c.form.kind, verdict: c.form.verdict, testMappings: { documentRevisionId: id + "-MAP", schemaRevisionId: "验收单（未编号）-MAP-SCHEMA", expectedTestCount: actualTests.length }, testRows: actualTests, orderAcceptanceEventId: accepted && c.order.state !== "accepted" ? event + "-ACCEPT-WORK" : null, orderControl: patch.order, qualification: patch.qualification, affectedCurrentRestorationIds: affected };
   }
   if (a.type === "restore") {
     const id = "HF-2026-" + c.id + "-" + next, validity = c.form.mode === "finite" ? { mode: "finite", validFrom: c.form.from, validUntil: c.form.until } : { mode: "until_revoked", validFrom: c.form.from };
@@ -148,7 +148,7 @@ function reduceCase(c, a) {
     result = { ...result, stage: "qualification_restored_limited_scope", restorationId: id, equipmentId: c.equipmentId, basis: { ...c.basis }, resourceId: c.resourceId, restorationScope: c.form.scope, validity, qualification: patch.qualification, endedDowntimes: ended };
   }
   if (a.type === "restrict") {
-    patch = { restrictionActive: true, qualification: { controlId: c.qualification?.controlId || "ZG-2026-INITIALIZED", version: c.qualification ? bump(c.qualification.version) : "1", state: "restricted", currentRestorationId: null } };
+    patch = { restrictionActive: true, qualification: { controlId: c.qualification?.controlId || "资格初始事件（未编号）", version: c.qualification ? bump(c.qualification.version) : "1", state: "restricted", currentRestorationId: null } };
     result = { ...result, stage: "qualification_restricted", equipmentId: c.equipmentId, qualificationEventId: event, qualification: patch.qualification };
   }
   return { ...c, ...patch, confirmation: null, error: "", notice: "本动作合成结果已记，当前效力仍按Scope/窗口和实际依赖读取。", history: [...c.history, { event, action: a.type, command: actions[a.type].code, result, input: structuredClone(c.form) }] };

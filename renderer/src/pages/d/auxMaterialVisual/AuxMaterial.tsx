@@ -1,4 +1,5 @@
 // @ts-nocheck — 视觉稿移植（九十四节）+ 2026-12-08 整页重写数据层
+// 已改服务端分页（服务端 page/pageSize + 方向计数），不再取全，因此无需 PAGE_TRUNCATION_OK 声明。
 import React, {useEffect, useMemo, useState} from 'react';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import {useDocFrozen} from '../../../components/visualShared/documentFreeze';
@@ -42,11 +43,15 @@ export default function AuxMaterial() {
   const freezeIn = useDocFrozen('AUX_IN');
 
   const [api, setApi] = useState({loading: true, error: '', out: [], in: [], outTotal: 0, inTotal: 0});
+  // 2026-12-10：分页下推到 SQL（端点已 limit/offset），前端只取当前页。
+  // 非当前方向只取 1 条拿 total（用页签上的计数），不再把两个方向全量拉回来。
   useEffect(() => {
     let alive = true;
-    const load = (dir) =>
-      fetch(`/api/tnet/page/aux-ledger?direction=${dir}&page=1&pageSize=200`, {headers: {Accept: 'application/json'}})
-        .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))));
+    const pageOf = (dir, targetPage) =>
+      fetch(`/api/tnet/page/aux-ledger?direction=${dir}&page=${targetPage}&pageSize=${PAGE}`, {headers: {Accept: 'application/json'}})
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    const dirs = tab === '领用' ? ['out', 'in'] : ['in', 'out'];
+    const load = (dir) => pageOf(dir, dir === dirs[0] ? page : 1);
     Promise.all([load('out'), load('in')])
       .then(([outJ, inJ]) => {
         if (!alive) return;
@@ -101,12 +106,14 @@ export default function AuxMaterial() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [page, tab]);
 
   const rows = tab === '领用' ? api.out : api.in;
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
+  const totalRows = (tab === '领用' ? api.outTotal : api.inTotal) || rows.length;
+  const pages = Math.max(1, Math.ceil(totalRows / PAGE));
   const pageNo = Math.min(page, pages);
-  const shown = rows.slice((pageNo - 1) * PAGE, pageNo * PAGE);
+  // 服务端已分页：本页就是当前页，不再 slice
+  const shown = rows;
   const current = rows.find((r) => r.id === selected) || rows[0] || null;
   const frozen = tab === '领用' ? freezePick.frozen : freezeIn.frozen;
 
@@ -186,7 +193,7 @@ export default function AuxMaterial() {
           </table>}
           {!shown.length && !api.loading && <p className="empty-state">{api.error ? '数据加载失败，见上方提示。' : '当前页签没有记录。'}</p>}
         </div>
-        <Pager page={pageNo} pages={pages} total={rows.length} size={PAGE} onChange={setPage} label="辅料台账分页" />
+        <Pager page={pageNo} pages={pages} total={totalRows} size={PAGE} onChange={setPage} label="辅料台账分页" />
         <p className="rp-muted">数量按各自单位（kg / 件 / 卷）分列，合计不能跨单位相加；金额取源表原值；退料量取回损列，语义待业务确认。</p>
       </section>
 

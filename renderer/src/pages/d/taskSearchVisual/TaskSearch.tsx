@@ -3,7 +3,7 @@ import React,{useMemo,useState,useEffect} from 'react';
 import {useWorkspaceState,useWorkspaceNavigationState} from '../customerDemand/WorkspaceSession';
 import roles from '../roleTaskHomeVisual/roleViews.json';
 import labels from '../roleTaskHomeVisual/businessEntryLabels.json';
-import {handoffs} from '../collaborationVisual/CollaborationWorkspace';
+import {useHandoffFacts, buildHandoffs} from '../collaborationVisual/handoffFacts';
 import './taskSearch.css';
 
 const entries=Object.values(roles.roles.reduce((all,role)=>{role.pages.forEach(page=>{const key=page.href.replace(/^#/,'');const label=labels[key]||{};if(!all[key])all[key]={key,name:page.name,href:page.href,description:label.description||'查看工作区和办理事项',action:label.action||'进入工作区',roles:[]};all[key].roles.push(role.name);});return all;},{}));
@@ -59,10 +59,13 @@ entries.push({key:'order-change-preview',name:'订单交期变更对比',href:'#
 entries.push({key:'order-outcome',name:'订单交付结果与历史',href:'#order-outcome',description:'查看分批交付结果、历史和待确认事项。',action:'查看交付结果',roles:['销售业务员','客服跟单','销售主管']});
 entries.push({key:'order-preparation',name:'订单交付准备',href:'#order-preparation',description:'查看订单、工程资料、物料与发货准备。',action:'查看交付准备',roles:['销售业务员','客服跟单','销售主管']});
 entries.push({key:'order-journey',name:'销售订单跟进',href:'#order-journey',description:'查看销售订单、生产计划和发货环节。',action:'查看订单跟进',roles:['销售业务员','客服跟单','销售主管']});
-const dueByDoc={'生产单 SC-2026-101':'今日到期','客户需求 XQ-2026-028':'3 天内','收货批次 SH-2026-016':'已逾期','报价单 BJ-2026-052':'本月内','销售订单 XS-2026-018':'3 天内'};
-const dueOptions=['全部交期','今日到期','3 天内','已逾期','本月内'];
+// 2026-12-11 Q73：原来这里按 5 个编造单号写死交期分档（今日到期 / 3 天内 / 已逾期 / 本月内）。
+// 改为按单据真实 due_at 与当前时间算（handoffFacts.dueBucket）；其余单据无交期字段就写「未登记交期」。
+const dueOptions=['全部交期','已逾期','今日到期','3 天内','本月内','本月之后','未登记交期'];
 export default function TaskSearch(){
  const navigate=useWorkspaceNavigationState();
+ const facts=useHandoffFacts();
+ const handoffs=useMemo(()=>buildHandoffs(facts),[facts]);
  const openHandoff=id=>{
   navigate('handoff-filter','全部事项');
   navigate('handoff-query',id);
@@ -75,7 +78,7 @@ export default function TaskSearch(){
  const [recent,setRecent]=useWorkspaceState('task-search-recent',[]);const [recentOnly,setRecentOnly]=useWorkspaceState('task-search-recent-only',false);const remember=item=>setRecent(previous=>[item.key,...previous.filter(key=>key!==item.key)].slice(0,4));const recentEntries=recent.map(key=>entries.find(item=>item.key===key)).filter(Boolean); const [visibleCount,setVisibleCount]=useState(12);
  useEffect(()=>setVisibleCount(12),[query,role,kind,category,recentOnly]);
  const results=useMemo(()=>{const term=query.trim().toLocaleLowerCase();return entries.filter(item=>(!recentOnly||recent.includes(item.key))&&(role==='全部岗位'||item.roles.includes(role))&&[item.name,item.description,item.action,...item.roles].some(value=>value.toLocaleLowerCase().includes(term)));},[query,role,recentOnly,recent]);
- const documents=useMemo(()=>{const term=query.trim().toLocaleLowerCase();return handoffs.filter(item=>(category==='全部状态'||item.category===category)&&(due==='全部交期'||dueByDoc[item.document]===due)&&[item.id,item.document,item.title,item.from,item.to].some(value=>value.toLocaleLowerCase().includes(term)));},[query,category,due]);
+ const documents=useMemo(()=>{const term=query.trim().toLocaleLowerCase();return handoffs.filter(item=>(category==='全部状态'||item.category===category)&&(due==='全部交期'||item.due===due)&&[item.id,item.document,item.title,item.from,item.to].some(value=>value.toLocaleLowerCase().includes(term)));},[query,category,due,handoffs]);
  return <main className="find-work"><header><div><p>我的工作 / 查找工作区</p><h1>查找工作区与任务</h1><span>按业务名称查找工作区，或按单号查找交接中的单据。</span></div><a className="find-back" href="#workbench">返回我的工作</a></header>
  <nav className="find-tabs" aria-label="查找范围">{['工作区','交接单据'].map(name=><button key={name} type="button" aria-pressed={kind===name} onClick={()=>setKind(name)}>{name}</button>)}</nav>
  <section className="find-controls"><label>查找内容<input autoFocus value={query} onChange={event=>setQuery(event.target.value)} placeholder={kind==='工作区'?'例如：采购、报工、报价':'例如：交接编号、生产单或收货批次'}/></label>{kind==='工作区'&&<label>岗位<select value={role} onChange={event=>setRole(event.target.value)}><option>全部岗位</option>{roles.roles.map(item=><option key={item.id}>{item.name}</option>)}</select></label>}{kind==='交接单据'&&<label>交接状态<select value={category} onChange={event=>setCategory(event.target.value)}><option>全部状态</option>{categories.map(name=><option key={name}>{name}</option>)}</select></label>}{kind==='交接单据'&&<label>交期<select value={due} onChange={event=>setDue(event.target.value)}><option>全部交期</option>{dueOptions.slice(1).map(name=><option key={name}>{name}</option>)}</select></label>}{query&&<button type="button" onClick={()=>setQuery('')}>清除搜索</button>}{(query||(kind==='工作区'?(role!=='全部岗位'||recentOnly):(category!=='全部状态'||due!=='全部交期')))&&<button type="button" onClick={()=>{setQuery('');if(kind==='工作区'){setRole('全部岗位');setRecentOnly(false);}else{setCategory('全部状态');setDue('全部交期');}}}>恢复全部结果</button>}<div className="find-suggestions"><span>常用查找</span>{['采购','报工','报价','质量','库存'].map(word=><button type="button" key={word} onClick={()=>setQuery(word)}>{word}</button>)}</div></section>

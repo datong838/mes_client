@@ -1,12 +1,16 @@
 // @ts-nocheck — 视觉稿移植（八十七节）
-import fixture from './sameOrderReturnReadFixture.json';
+// 2026-12-11 Q78：本单原件的合成 fixture（sameOrderReturnReadFixture.json）已下线 —— 真库对应表 0 行，没有真原件可套。
+// 读取入口在缺少本批会话原件时即返回「未承接/受限」，不会读到这里；只留最小空壳防误用。
+const fixture: any = { actor: {}, employee: {}, events: [], occurredAt: "", productionOrderId: "", businessDate: "" };
+export const sameOrderFixtureUnavailable = "真库没有本单原件（对应表 0 行）；本页不套合成案例。";
+
 import {readSameOrderReturnSource} from './sameOrderReturnSource';
 import {lifecycleDigest as digest,lifecycleCanonical as canonical} from '../productionSourcesVisual/executionLifecycleState';
 import {qty,show} from '../reporting/reportModel';
 import {readMaterialReturnFacts} from './sameOrderReturnFacts';
 const clone=x=>JSON.parse(JSON.stringify(x));
 export const returnConditions={normal:'本单余料、保管责任与隔离位已核齐',restricted:'生产用途受限，保原限制退入隔离位',missing:'当前完整后继预算未齐',returned:'原余料已有退库后继',transferred:'原余料已转交他人',scope:'当前保管质量账户换版',measurement:'两根实物的独立称量未齐',target:'隔离接收位置未核齐',period:'退料业务期间关闭',stale:'当前读取已过期'};
-export const initialSameOrderReturn=()=>({canRead:true,canWrite:true,scenario:'normal',quantity:'20',reason:'挤压报工后将陈领料在手余料49、50两根实际退回原料仓隔离位',read:null,ack:false,receipts:[],pending:null,error:''});
+export const initialSameOrderReturn=()=>({canRead:true,canWrite:true,scenario:'normal',quantity:'',reason:'',read:null,ack:false,receipts:[],pending:null,error:''});
 const allowed=(ctx,s)=>s.canRead&&ctx.reportState?.canRead===true&&ctx.issueState?.canRead===true;
 export function sameOrderReturnCurrent(ctx,s){
  const c=clone(fixture),r=ctx.reportState?.receipts?.[0];c.reportId=r?.report.id;c.reportDigest=r?.integrityDigest;c.canRead=allowed(ctx,s);
@@ -19,8 +23,9 @@ export function readSameOrderReturn(ctx,s){
  if(s.pending)return {status:'pending',issues:['原退库结果未知，只查原退料编号，不再次登记。']};
  if(s.receipts.length){const facts=readMaterialReturnFacts(s,ctx.reportState,ctx.issueState);return {status:facts.status==='known'?'recorded':'incomplete',issues:facts.status==='known'?[]:['原退料与原报告关联待核，不重新退同一余料。'],facts};}
  const current=sameOrderReturnCurrent(ctx,s),v=readSameOrderReturnSource({...ctx,current});if(v.status!=='ready')return v;
+ if(!String(s.quantity??'').trim())return {status:'incomplete',issues:['先按本单原件填写本次实际退料量（千克）。']};
  try{
-  if(current.productionOrderId!==fixture.productionOrderId||qty(s.quantity)!==qty(v.source.quantity)||qty(s.quantity)!==qty(current.observation.quantity))throw Error('本次称量对应20千克、两根；改量须新的真实称量和完整成员，不沿用原证据。');
+  if(current.productionOrderId!==fixture.productionOrderId||qty(s.quantity)!==qty(v.source.quantity)||qty(s.quantity)!==qty(current.observation.quantity))throw Error('本次填写量与原件余量、独立称量不一致；改量须新的真实称量和完整成员，不沿用原证据。');
   if(!s.reason.trim()||s.reason.length>2000)throw Error('填写本次实际退料原因，最多2000字。');
   if(Date.parse(current.occurredAt)<Date.parse(current.capturedAt)||Date.parse(current.occurredAt)>Date.parse(current.validUntil)||!current.target.emptyBucketConfirmed)throw Error('实际退库时点或新隔离桶完整来源未齐。');
   const measures=current.observation.memberMeasurements;if(measures.length!==v.source.memberIds.length||new Set(measures.map(x=>x.id)).size!==measures.length||measures.some(x=>!v.source.memberIds.includes(x.id)||x.uomId!==current.observation.uomId||qty(x.nativeQuantity)<=0n)||measures.reduce((n,x)=>n+qty(x.nativeQuantity),0n)!==qty(v.source.quantity))throw Error('本次两根实物各自称量与退料总量未守恒。');
@@ -37,6 +42,7 @@ export function readSameOrderReturn(ctx,s){
 }
 const frame=(ctx,s)=>canonical({view:readSameOrderReturn(ctx,s),canWrite:s.canWrite});
 export function sameOrderReturnReducer(s,a){const fail=error=>({...s,error}),ctx=a.ctx;
+ if(a.type==='CLEAR_ERROR')return s.error?{...s,error:''}:s;
  if(a.type==='CURRENT'){if(s.pending&&Object.keys(a).some(k=>!['type','ctx','canRead','canWrite'].includes(k)))return fail('原退库未知，不能改量、改条件或换键再退。');return {...s,...Object.fromEntries(['canRead','canWrite','scenario','quantity','reason'].filter(k=>k in a).map(k=>[k,a[k]])),read:null,ack:false,error:''};}
  if(a.type==='ACK')return {...s,ack:!!a.value};
  if(a.type==='QUERY'){if(!allowed(ctx,s)||ctx.reportState.pending||ctx.issueState.pending)return fail('原件读取受限或父办理待核，保原退料编号。');if(!s.pending)return s;const facts=readMaterialReturnFacts({...s,pending:null},ctx.reportState,ctx.issueState);if(facts.status!=='known'||facts.receiptId!==s.pending.receiptId)return fail('原退料回执和父原件尚未核齐，不清未知。');return a.completed?{...s,pending:null,read:null,ack:false,error:''}:fail('原退料仍未确定；不再退两根、不换新编号。');}

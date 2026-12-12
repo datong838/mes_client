@@ -1,5 +1,5 @@
 // @ts-nocheck — 视觉稿移植（八十六节）
-import SubcontractBoundProcessingSource from './SubcontractBoundProcessingSource';
+import SubcontractBoundProcessingSource from './BoundProcessingSourcePanel.js';
 import {receiveTargetPatterns} from './subcontractReceiveDimensions';
 import React from 'react';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';

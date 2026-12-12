@@ -397,7 +397,7 @@ export function ProductSpecificationPage(props: ProductSpecificationPageProps): 
             id="productName"
             value={productName}
             onChange={(e) => setProductName(e.target.value)}
-            placeholder="示例产品"
+            placeholder="填写产品名称"
           />
         </div>
         <div className="field">

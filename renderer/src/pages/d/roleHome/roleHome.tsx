@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { readLogin, writeLogin, staffByRole, type LoginState } from '../../../lib/loginSession.js';
+import { liveClient } from '../../../lib/liveClient.js';
 import { roleProfiles } from './roleProfiles.js';
 import roleViews from './roleViews.json';
 import { AiRoleReview } from '../../../components/chainNav/AiReviewLink.js';
@@ -17,8 +18,9 @@ import './roleTaskHome.css';
  *   ⑤ 待办任务（surface）：队列摘要 + 待办表（办理任务/数量/当前状态/下一岗/操作）
  *   ⑥ 本岗工作区（surface）：搜索框 + 工作区表（工作区/办理内容/操作）
  *
- * 诚实声明：待办/工作区数据源是 roleViews.json 视觉稿样例（页面底部已标注）；
- * 真实岗位待办接口上线后替换数据源。
+ * 诚实声明（2026-12-12 F10 更新）：岗位 / 部门 / 在岗人数来自真端点
+ * `GET /api/tnet/page/role-workbench-summary?role=<ROLE-xx>`（`employment_assignment` × O1 岗位映射，1,039 行）；
+ * 待办表**无真源**（5 张派工表 0 行、`production_order` 无责任岗字段）→ 表头保留、数据空态，`roleViews.json` 的 76 条样例已清。
  */
 
 interface RoleTask {
@@ -41,6 +43,19 @@ interface RoleEntry {
   preparation: string;
   boundary: string;
   pages: Array<{ name: string; href: string }>;
+}
+
+/** 端点 `page/role-workbench-summary` 返回体（F10 建，2026-12-12：真组织/岗位/在岗人数）。 */
+interface RoleWorkbench {
+  roleId: string;
+  headcount: number;
+  positionCount: number;
+  positions: Array<{ code: string; name: string; tier: string; headcount: number; department?: string | null }>;
+  departments: Array<{ name: string; headcount: number }>;
+  /** 本角色族是否存在「任务派到岗位/人」的真源。实测恒 false（5 张派工表 0 行），前端据此显示 `—` 而非 `0 项`。 */
+  pendingSupported: boolean;
+  pendingRows: Record<string, number>;
+  note?: string;
 }
 
 const data = roleViews as { roles: RoleEntry[] };
@@ -92,7 +107,7 @@ const routeOf = (href: string): string => {
   return map[raw] ?? `/${raw}`;
 };
 
-/** 视觉稿「生产任务与现场报工」的四入口：计划员岗位示例是 查看齐套与排程/打开生产任务路线/查看生产单跟进/查看生产记录差异。按岗位 pages 前 4 项生成。 */
+/** 视觉稿「生产任务与现场报工」的四入口：计划员岗位的典型入口是 查看齐套与排程/打开生产任务路线/查看生产单跟进/查看生产记录差异。按岗位 pages 前 4 项生成。 */
 const productionEntries = (role: RoleEntry): Array<{ name: string; note: string; href: string }> => [
   { name: '查看齐套与排程', note: '看本岗需求的物料齐套与排程状态', href: routeOf('production-sources') },
   { name: '打开生产任务路线', note: '按任务路线逐步办理', href: '/production/correction-journey' },
@@ -114,6 +129,11 @@ function metricValue(def: { dimension: string; match?: string }, role: RoleEntry
   return role.tasks.length;
 }
 
+/** 派工真源行数合计（5 张表全 0 时用于页面写明「为什么空」）。 */
+function pendingRowsTotal(rows: Record<string, number> | undefined): number {
+  return Object.values(rows ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
+}
+
 export function RoleHome(): React.ReactElement {
   const [login, setLogin] = useState<LoginState>(() => readLogin());
   const [mode, setMode] = useState<ModeKey>('tasks');
@@ -126,6 +146,25 @@ export function RoleHome(): React.ReactElement {
     () => roles.find((r) => r.id === login.role) ?? roles.find((r) => r.id === 'ROLE-06') ?? roles[0],
     [login.role],
   );
+
+  /**
+   * 岗位/在岗人数真值（F10）。切岗位即重取；失败保持 null（页面显示「—」，不回落样例）。
+   * 这里是本页**唯一**的网络请求，改前零请求。
+   */
+  const [workbench, setWorkbench] = useState<RoleWorkbench | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setWorkbench(null);
+    liveClient
+      .get<RoleWorkbench>('page/role-workbench-summary', { role: role.id })
+      .then((d) => { if (alive) setWorkbench(d); })
+      .catch(() => { if (alive) setWorkbench(null); });
+    return () => { alive = false; };
+  }, [role.id]);
+
+  /** 待办是否有真源：端点明确回 pendingSupported=false（实测 5 张派工表 0 行）。 */
+  const pendingSupported = workbench?.pendingSupported === true;
+
   const profile = roleProfiles[role.id as keyof typeof roleProfiles] ?? {
     tone: 'plan', badge: '岗', tagline: role.goal, metricDefs: [] as Array<{ label: string; dimension: string; match?: string; note: string }>, entryNote: '',
   };
@@ -163,12 +202,17 @@ export function RoleHome(): React.ReactElement {
     return role.pages.filter((p) => !q || p.name.toLowerCase().includes(q) || role.preparation.toLowerCase().includes(q));
   }, [role, query]);
 
-  /** 切岗位 = 切登录人（视觉稿口径：人员按岗位归属）。 */
+  /**
+   * 切岗位 = 切登录人（视觉稿口径：人员按岗位归属）。
+   * `staffByRole` 在「角色族 ↔ 员工」映射建立前恒返回 null（见 `loginSession.ts:80` 注释），
+   * 此时**必须置空而不是沿用上一个人的名字**——否则切到 ROLE-09 仍显示 ROLE-06 的人 = 岗位与人错配的假象。
+   * 顶栏按 loginSession 既有口径显示「未选择人员」。
+   */
   const switchRole = (roleId: string): void => {
     const holder = staffByRole(roleId);
     const target = roles.find((r) => r.id === roleId);
     const next: LoginState = {
-      person: holder?.name ?? login.person,
+      person: holder?.name ?? '',
       factory: login.factory,
       role: roleId,
       roleName: target?.name ?? login.roleName,
@@ -213,18 +257,22 @@ export function RoleHome(): React.ReactElement {
         </div>
         <div className="role-home-id-metrics">
           {profile.metricDefs.map((def) => {
-            const value = metricValue(def, role);
+            /**
+             * 待办无真源时显示 `—` 而不是 `0 项`：`0 项` 意味着「查了，确实是 0」，
+             * 而实际是「这块数据在新系统还没产生」——两者不可混。有真源时才现算。
+             */
+            const value = pendingSupported ? metricValue(def, role) : null;
             return (
               <button
                 key={def.label}
                 type="button"
                 className={`role-home-metric${bucket && bucket.label === def.label ? ' is-on' : ''}`}
                 onClick={() => openBucket(def)}
-                title={`${def.note}；点一下看这 ${value} 项`}
+                title={value === null ? `${def.note}；本岗待办库内无源` : `${def.note}；点一下看这 ${value} 项`}
                 data-testid={`role-metric-${def.label}`}
               >
                 <span>{def.label}</span>
-                <strong>{value} 项</strong>
+                <strong>{value === null ? '—' : `${value} 项`}</strong>
                 <small>{def.note}</small>
               </button>
             );
@@ -300,8 +348,12 @@ export function RoleHome(): React.ReactElement {
             <div className="role-home-list-head">
               <div>
                 <h2>待办任务</h2>
-                <span className="role-home-local">
-                  按当前办理记录继续{role.tasks.length ? ` · 本岗 ${role.tasks.length} 项${bucket ? `，当前显示 ${filtered.length} 项` : ''}` : ''}
+                <span className="role-home-local" title={workbench?.note ?? undefined}>
+                  按当前办理记录继续{workbench
+                    ? workbench.positionCount > 0
+                      ? ` · 本岗在岗 ${workbench.headcount} 人 / ${workbench.positionCount} 个岗位`
+                      : ' · 本岗在 80 个真实岗位里无对应岗位'
+                    : ''}{role.tasks.length ? ` · 本岗 ${role.tasks.length} 项${bucket ? `，当前显示 ${filtered.length} 项` : ''}` : ''}
                 </span>
               </div>
               <div className="role-home-list-actions">
@@ -315,7 +367,9 @@ export function RoleHome(): React.ReactElement {
               </p>
             ) : null}
             <p className="role-home-queue-summary" role="status">
-              共 {filtered.length} 项待办任务 · 按交期排序 · 办完当前环节回到本页看下一项
+              {workbench && !workbench.pendingSupported
+                ? `共 0 项待办任务 · 本岗待办库内无源（5 张派工表 ${pendingRowsTotal(workbench.pendingRows)} 行），产生后按交期排列`
+                : `共 ${filtered.length} 项待办任务 · 按交期排序 · 办完当前环节回到本页看下一项`}
             </p>
             <div className="role-home-table-scroll">
               <table data-testid="role-task-table">
@@ -344,7 +398,11 @@ export function RoleHome(): React.ReactElement {
                 </tbody>
               </table>
             </div>
-          <p className="role-home-task-foot">本岗 {role.tasks.length} 项待办{bucket ? `，当前按「${bucket.label}」显示 ${filtered.length} 项` : ''}；每项已标当前状态与下一步责任岗，数量与状态以对应工作区记录为准。</p>
+          <p className="role-home-task-foot">
+            {workbench && !workbench.pendingSupported
+              ? `本岗 0 项待办：库内暂无「任务派到岗位/人」的数据（5 张派工表共 ${pendingRowsTotal(workbench.pendingRows)} 行），待办产生后在此按交期排列。`
+              : `本岗 ${role.tasks.length} 项待办${bucket ? `，当前按「${bucket.label}」显示 ${filtered.length} 项` : ''}；每项已标当前状态与下一步责任岗，数量与状态以对应工作区记录为准。`}
+          </p>
 
           {/* ⑤.2 关闭余量恢复与重新排程（视觉稿待办区第二张表 + 恢复步骤 details） */}
           {role.id === 'ROLE-06' ? (

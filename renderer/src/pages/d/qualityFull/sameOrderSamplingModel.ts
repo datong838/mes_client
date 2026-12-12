@@ -1,5 +1,11 @@
 // @ts-nocheck — 视觉稿移植（八十九节）
-import fixture from './sameOrderSamplingReadFixture.json';
+// 2026-12-11 Q78：本单原件的合成 fixture（sameOrderSamplingReadFixture.json）已下线 —— 真库 quality_observation 0 条、
+// quality_measurement_attempt 0 次、inspection（真单）0 张，没有本单采样/测量/检验原件可套。
+// 读取入口在 ctx 无本会话待检任务时即返回「先取得本单任务与原报告」，不会读到这里；
+// 这里只留最小空壳，避免任何路径再把合成值当原件。
+const fixture: any = { actor: {}, outputItemPolicy: {}, productionOrderId: "", scheduledAt: "", workOperationId: "" };
+export const sameOrderFixtureUnavailable = "真库没有本单的采样/测量/检验原件（对应表 0 行）；本页不套合成案例。";
+
 import {confirmedInspectionTask} from './sameOrderInspectionModel';
 import {lifecycleDigest as digest,lifecycleCanonical as canonical} from '../productionSourcesVisual/executionLifecycleState';
 import {utc6,instant,inWindow} from '../inspectionVisual/physicalCodec';

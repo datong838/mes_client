@@ -276,7 +276,7 @@ export function EquipmentFaultDraftPage({ service }: EquipmentFaultDraftPageProp
             id="reporter"
             value={form.reporter}
             onChange={(e) => onChange('reporter', e.target.value)}
-            placeholder="张三"
+            placeholder="填写真实姓名"
           />
         </div>
         <button type="submit" disabled={loading}>

@@ -1,5 +1,10 @@
 // @ts-nocheck — 视觉稿移植（八十八节）
-import fixture from './sameOrderMeasurementStartReadFixture.json';
+// 2026-12-11 Q78：本单原件的合成 fixture（sameOrderMeasurementStartReadFixture.json）已下线 —— 真库对应表 0 行，没有真原件可套。
+// 读取入口在缺少本批会话原件时即返回「未承接/受限」，不会读到这里；只留最小空壳防误用。
+const fixture: any = { actor: {}, employee: {}, events: [], occurredAt: "", productionOrderId: "",
+  businessDate: "", workOperationId: "", outputItemPolicy: {}, scheduledAt: "", capturedAt: "",
+  measurement: {}, policy: {} };
+export const sameOrderFixtureUnavailable = "真库没有本单原件（对应表 0 行）；本页不套合成案例。";
 import {readMeasurementPreparationFacts} from './sameOrderMeasurementModel';
 import {lifecycleDigest as digest,lifecycleCanonical as canonical} from '../productionSourcesVisual/executionLifecycleState';
 import {utc6,instant,inWindow} from '../inspectionPhysical/physicalCodec';

@@ -1,880 +1,187 @@
 {
   "localOnly": true,
-  "label": "独立合成教学原件，非真实UUID/服务回执",
-  "now": "2026-10-26T10:00:00+08:00",
+  "label": "真库无来源追溯原件：本页不套合成案例，也不再生成本地回执",
+  "now": "",
   "draft": {
-    "id": "PLN01-APPROVED-DRAFT-A",
-    "version": "4",
-    "revisionId": "PLN01-APPROVED-T4",
-    "schemaId": "PLN01-SOURCE-SCHEMA-1",
+    "id": "",
+    "version": "",
+    "revisionId": "",
+    "schemaId": "",
     "body": {
       "site": {
-        "id": "PLN01-SITE-A",
-        "expectedVersion": "2"
+        "id": "",
+        "expectedVersion": ""
       },
       "item": {
-        "id": "PLN01-ITEM-6063",
-        "expectedVersion": "8"
+        "id": "",
+        "expectedVersion": ""
       },
       "specRevision": {
-        "id": "PLN01-SPEC-R7",
-        "expectedVersion": "7"
+        "id": "",
+        "expectedVersion": ""
       },
       "routeRevision": {
-        "id": "PLN01-ROUTE-R4",
-        "expectedVersion": "4"
+        "id": "",
+        "expectedVersion": ""
       },
       "bomRevision": {
-        "id": "PLN01-BOM-R6",
-        "expectedVersion": "6"
+        "id": "",
+        "expectedVersion": ""
       },
       "plannedQuantity": {
-        "value": "100",
-        "uomId": "PLN01-UOM-PIECE"
+        "value": "",
+        "uomId": ""
       },
-      "dueAt": "2026-11-02T17:00:00+08:00",
-      "priority": 2,
-      "sourceAllocations": [
-        {
-          "clientLineKey": "ORDER-A-1",
-          "sourceKind": "sales_order",
-          "quantity": {
-            "value": "50",
-            "uomId": "PLN01-UOM-PIECE"
-          },
-          "salesOrderLine": {
-            "id": "PLN01-ORDER-A-L1",
-            "expectedVersion": "9007199254740993"
-          }
-        },
-        {
-          "clientLineKey": "ORDER-A-2",
-          "sourceKind": "sales_order",
-          "quantity": {
-            "value": "30",
-            "uomId": "PLN01-UOM-PIECE"
-          },
-          "salesOrderLine": {
-            "id": "PLN01-ORDER-A-L1",
-            "expectedVersion": "9007199254740993"
-          }
-        },
-        {
-          "clientLineKey": "BUFFER-1",
-          "sourceKind": "stock",
-          "quantity": {
-            "value": "20",
-            "uomId": "PLN01-UOM-PIECE"
-          },
-          "stockIntent": {
-            "purpose": "inventory_buffer",
-            "reason": "已批准的常用规格备库20支"
-          }
-        }
-      ],
-      "draftPolicyRevisionId": "PLN01-DRAFT-POLICY-3",
+      "dueAt": "",
+      "priority": "",
+      "sourceAllocations": [],
+      "draftPolicyRevisionId": "",
       "sourceContentContractCode": "production.plan.sources.1"
     },
-    "contentDigest": "de2a140e76b610bf89ed88a65ad39db12e27cdb2d7468ec4b409c25a3ade2222",
-    "sourceLineRefs": [
-      {
-        "clientLineKey": "ORDER-A-1",
-        "sourceDraftLineId": "PLN01-APPROVED-T4-L1"
-      },
-      {
-        "clientLineKey": "ORDER-A-2",
-        "sourceDraftLineId": "PLN01-APPROVED-T4-L2"
-      },
-      {
-        "clientLineKey": "BUFFER-1",
-        "sourceDraftLineId": "PLN01-APPROVED-T4-L3"
-      }
-    ]
+    "contentDigest": "",
+    "sourceLineRefs": []
   },
   "dependency": {
-    "id": "PLN01-DEPENDENCY-A",
+    "id": "",
     "site": {
-      "id": "PLN01-SITE-A",
-      "expectedVersion": "2"
+      "id": "",
+      "expectedVersion": ""
     },
     "item": {
-      "id": "PLN01-ITEM-6063",
-      "expectedVersion": "8"
+      "id": "",
+      "expectedVersion": ""
     },
     "specRevision": {
-      "id": "PLN01-SPEC-R7",
-      "expectedVersion": "7"
+      "id": "",
+      "expectedVersion": ""
     },
     "routeRevision": {
-      "id": "PLN01-ROUTE-R4",
-      "expectedVersion": "4"
+      "id": "",
+      "expectedVersion": ""
     },
     "bomRevision": {
-      "id": "PLN01-BOM-R6",
-      "expectedVersion": "6"
+      "id": "",
+      "expectedVersion": ""
     },
-    "order": {
-      "id": "PLN01-ORDER-A-L1",
-      "expectedVersion": "9007199254740993",
-      "remaining": {
-        "value": "120",
-        "uomId": "PLN01-UOM-PIECE"
-      }
-    },
-    "unitPolicy": "PLN01-PIECE-IDENTITY-1",
-    "customerSource": "PLN01-CUSTOMER-COLLECTION-A",
+    "order": null,
+    "unitPolicy": "",
+    "customerSource": "",
     "stockScope": {
-      "quantity": "20",
-      "purpose": "inventory_buffer",
-      "specRevision": "PLN01-SPEC-R7"
+      "quantity": "",
+      "purpose": "",
+      "specRevision": ""
     }
   },
   "report": {
-    "id": "PLN01-REPORT-A",
-    "draftId": "PLN01-APPROVED-DRAFT-A",
-    "draftRevisionId": "PLN01-APPROVED-T4",
-    "contentDigest": "de2a140e76b610bf89ed88a65ad39db12e27cdb2d7468ec4b409c25a3ade2222",
-    "dependencySnapshotId": "PLN01-DEPENDENCY-A",
-    "dependencyDigest": "3c016da75b253d9b7d6ff162f8b28ae2ec0738dfde7b93a2e1d9d3760dc7cde1",
-    "result": "passed",
-    "sourceLineCount": 3
+    "id": "",
+    "draftId": "",
+    "draftRevisionId": "",
+    "contentDigest": "",
+    "dependencySnapshotId": "",
+    "dependencyDigest": "",
+    "result": "incomplete",
+    "sourceLineCount": 0
   },
   "binding": {
-    "id": "PLN01-APPROVAL-BINDING-A",
-    "version": "3",
-    "approvalId": "PLN01-INDEPENDENT-APPROVAL-A",
-    "command": "production.releaseOrder",
-    "draftId": "PLN01-APPROVED-DRAFT-A",
-    "draftRevisionId": "PLN01-APPROVED-T4",
-    "draftVersion": "4",
-    "contentDigest": "de2a140e76b610bf89ed88a65ad39db12e27cdb2d7468ec4b409c25a3ade2222",
-    "dependencySnapshotId": "PLN01-DEPENDENCY-A",
-    "dependencyDigest": "3c016da75b253d9b7d6ff162f8b28ae2ec0738dfde7b93a2e1d9d3760dc7cde1",
-    "reportId": "PLN01-REPORT-A",
-    "reportDigest": "2a8ec4a5f4c7438fab6c5bf4fb675ad80fa88639be1e758325de2730e34475f0",
-    "payload": {
-      "draft": {
-        "id": "PLN01-APPROVED-DRAFT-A",
-        "expectedVersion": "4"
-      },
-      "contentDigest": "de2a140e76b610bf89ed88a65ad39db12e27cdb2d7468ec4b409c25a3ade2222",
-      "dependencySnapshotId": "PLN01-DEPENDENCY-A",
-      "validationReportId": "PLN01-REPORT-A",
-      "releasePolicyRevisionId": "PLN01-RELEASE-POLICY-2",
-      "productionApprovalBinding": {
-        "id": "PLN01-APPROVAL-BINDING-A",
-        "expectedVersion": "3"
-      },
-      "sourceContentContractCode": "production.plan.sources.1"
-    },
-    "scope": [
-      {
-        "clientLineKey": "ORDER-A-1",
-        "sourceKind": "sales_order",
-        "quantity": {
-          "value": "50",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "salesOrderLine": {
-          "id": "PLN01-ORDER-A-L1",
-          "expectedVersion": "9007199254740993"
-        }
-      },
-      {
-        "clientLineKey": "ORDER-A-2",
-        "sourceKind": "sales_order",
-        "quantity": {
-          "value": "30",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "salesOrderLine": {
-          "id": "PLN01-ORDER-A-L1",
-          "expectedVersion": "9007199254740993"
-        }
-      },
-      {
-        "clientLineKey": "BUFFER-1",
-        "sourceKind": "stock",
-        "quantity": {
-          "value": "20",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "stockIntent": {
-          "purpose": "inventory_buffer",
-          "reason": "已批准的常用规格备库20支"
-        }
-      }
-    ],
-    "scopeDigest": "2c89e77d4153d935cf3b78f290603ab5902cad4ee5344aa36a9607e163f2e7d6",
-    "businessDate": "2026-10-26",
-    "reason": "按已批订单80支和备库20支发布生产来源",
-    "validFrom": "2026-10-26T08:00:00+08:00",
-    "validUntil": "2026-10-26T18:00:00+08:00",
-    "independentReviewer": "合成计划审批岗乙",
-    "author": "合成计划编制岗甲",
+    "id": "",
+    "version": "",
+    "approvalId": "",
+    "command": "",
+    "draftId": "",
+    "draftRevisionId": "",
+    "draftVersion": "",
+    "contentDigest": "",
+    "dependencySnapshotId": "",
+    "dependencyDigest": "",
+    "reportId": "",
+    "reportDigest": "",
+    "payload": {},
+    "scope": [],
+    "scopeDigest": "",
+    "businessDate": "",
+    "reason": "",
+    "validFrom": "",
+    "validUntil": "",
+    "independentReviewer": "",
+    "author": "",
     "revoked": false
   },
   "release": {
     "draft": {
-      "id": "PLN01-APPROVED-DRAFT-A",
-      "expectedVersion": "4"
+      "id": "",
+      "expectedVersion": ""
     },
-    "contentDigest": "de2a140e76b610bf89ed88a65ad39db12e27cdb2d7468ec4b409c25a3ade2222",
-    "dependencySnapshotId": "PLN01-DEPENDENCY-A",
-    "validationReportId": "PLN01-REPORT-A",
-    "releasePolicyRevisionId": "PLN01-RELEASE-POLICY-2",
+    "contentDigest": "",
+    "dependencySnapshotId": "",
+    "validationReportId": "",
+    "releasePolicyRevisionId": "",
     "productionApprovalBinding": {
-      "id": "PLN01-APPROVAL-BINDING-A",
-      "expectedVersion": "3"
+      "id": "",
+      "expectedVersion": ""
     },
     "sourceContentContractCode": "production.plan.sources.1"
   },
   "eligibilityBody": {
-    "purpose": "production.releaseOrder",
-    "complete": true,
-    "sourceDraftId": "PLN01-APPROVED-DRAFT-A",
-    "dependencySnapshotId": "PLN01-DEPENDENCY-A",
-    "customerUnits": [
-      {
-        "id": "PLN01-CUSTOMER-UNIT-A",
-        "customer": "合成客户青松",
-        "salesOrderLine": {
-          "id": "PLN01-ORDER-A-L1",
-          "expectedVersion": "9007199254740993"
-        },
-        "quantity": "80",
-        "status": "eligible",
-        "applicationId": "PLN01-CUSTOMER-APPLICATION-A"
-      }
-    ],
+    "purpose": "",
+    "complete": false,
+    "sourceDraftId": "",
+    "dependencySnapshotId": "",
+    "customerUnits": [],
     "stockScope": {
-      "quantity": "20",
-      "purpose": "inventory_buffer",
-      "basis": "既存批准完整涵盖此备库范围"
+      "quantity": "",
+      "purpose": "",
+      "basis": ""
     }
   },
   "result": {
-    "productionOrderId": "PLN01-PRODUCTION-ORDER-A",
-    "state": "released",
-    "sourceDraftId": "PLN01-APPROVED-DRAFT-A",
-    "customerEligibility": {
-      "complete": true,
-      "eligibility": "eligible",
-      "unitCount": 1,
-      "archive": {
-        "id": "PLN01-CUSTOMER-ARCHIVE-A",
-        "schemaRevisionId": "PLN01-CUSTOMER-ARCHIVE-SCHEMA",
-        "sha256": "8f498033987d9d32abfdcf50c4a6a404ad81186a63623af3e3da646feeb23362"
-      },
-      "applicationIds": [
-        "PLN01-CUSTOMER-APPLICATION-A"
-      ]
-    },
-    "sourceContentContractCode": "production.plan.sources.1",
-    "sourceMappings": [
-      {
-        "clientLineKey": "ORDER-A-1",
-        "sourceOriginId": "PLN01-ORIGIN-1",
-        "sourceDraftLineId": "PLN01-APPROVED-T4-L1",
-        "sourceKind": "sales_order",
-        "sourceQuantity": {
-          "value": "50",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "orderAllocationId": "PLN01-ORDER-ALLOCATION-A"
-      },
-      {
-        "clientLineKey": "ORDER-A-2",
-        "sourceOriginId": "PLN01-ORIGIN-2",
-        "sourceDraftLineId": "PLN01-APPROVED-T4-L2",
-        "sourceKind": "sales_order",
-        "sourceQuantity": {
-          "value": "30",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "orderAllocationId": "PLN01-ORDER-ALLOCATION-A"
-      },
-      {
-        "clientLineKey": "BUFFER-1",
-        "sourceOriginId": "PLN01-ORIGIN-3",
-        "sourceDraftLineId": "PLN01-APPROVED-T4-L3",
-        "sourceKind": "stock",
-        "sourceQuantity": {
-          "value": "20",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "orderAllocationId": null
-      }
-    ],
-    "sourceMappingCount": 3,
-    "sourceSnapshotDigest": "1f3ccf9d383939e4bbca7bc3eabdf8b000e8bf5b9405cb3868dc239b3258db1b"
+    "productionOrderId": "",
+    "state": "",
+    "sourceDraftId": "",
+    "customerEligibility": {},
+    "sourceContentContractCode": "",
+    "sourceMappings": [],
+    "sourceMappingCount": 0,
+    "sourceSnapshotDigest": ""
   },
   "scopeBody": {
-    "tenant": "PLN01-TENANT",
+    "tenant": "",
     "site": {
-      "id": "PLN01-SITE-A",
-      "expectedVersion": "2"
+      "id": "",
+      "expectedVersion": ""
     },
     "item": {
-      "id": "PLN01-ITEM-6063",
-      "expectedVersion": "8"
+      "id": "",
+      "expectedVersion": ""
     },
     "specRevision": {
-      "id": "PLN01-SPEC-R7",
-      "expectedVersion": "7"
+      "id": "",
+      "expectedVersion": ""
     },
     "routeRevision": {
-      "id": "PLN01-ROUTE-R4",
-      "expectedVersion": "4"
+      "id": "",
+      "expectedVersion": ""
     },
     "bomRevision": {
-      "id": "PLN01-BOM-R6",
-      "expectedVersion": "6"
+      "id": "",
+      "expectedVersion": ""
     },
-    "draftId": "PLN01-APPROVED-DRAFT-A",
-    "draftRevisionId": "PLN01-APPROVED-T4",
-    "sources": [
-      {
-        "clientLineKey": "ORDER-A-1",
-        "sourceKind": "sales_order",
-        "quantity": {
-          "value": "50",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "salesOrderLine": {
-          "id": "PLN01-ORDER-A-L1",
-          "expectedVersion": "9007199254740993"
-        }
-      },
-      {
-        "clientLineKey": "ORDER-A-2",
-        "sourceKind": "sales_order",
-        "quantity": {
-          "value": "30",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "salesOrderLine": {
-          "id": "PLN01-ORDER-A-L1",
-          "expectedVersion": "9007199254740993"
-        }
-      },
-      {
-        "clientLineKey": "BUFFER-1",
-        "sourceKind": "stock",
-        "quantity": {
-          "value": "20",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "stockIntent": {
-          "purpose": "inventory_buffer",
-          "reason": "已批准的常用规格备库20支"
-        }
-      }
-    ],
-    "approvalScope": [
-      {
-        "clientLineKey": "ORDER-A-1",
-        "sourceKind": "sales_order",
-        "quantity": {
-          "value": "50",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "salesOrderLine": {
-          "id": "PLN01-ORDER-A-L1",
-          "expectedVersion": "9007199254740993"
-        }
-      },
-      {
-        "clientLineKey": "ORDER-A-2",
-        "sourceKind": "sales_order",
-        "quantity": {
-          "value": "30",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "salesOrderLine": {
-          "id": "PLN01-ORDER-A-L1",
-          "expectedVersion": "9007199254740993"
-        }
-      },
-      {
-        "clientLineKey": "BUFFER-1",
-        "sourceKind": "stock",
-        "quantity": {
-          "value": "20",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "stockIntent": {
-          "purpose": "inventory_buffer",
-          "reason": "已批准的常用规格备库20支"
-        }
-      }
-    ],
-    "releasePolicy": "PLN01-RELEASE-POLICY-2"
+    "draftId": "",
+    "draftRevisionId": "",
+    "sources": [],
+    "approvalScope": [],
+    "releasePolicy": ""
   },
-  "sourceScopeDigest": "e309774edb5f152497e7a757332169ac5ea48cba150363a3f4b368f12182acb6",
+  "sourceScopeDigest": "",
   "snapshotBody": {
-    "sourceDraftId": "PLN01-APPROVED-DRAFT-A",
-    "draftRevisionId": "PLN01-APPROVED-T4",
-    "originalSources": [
-      {
-        "clientLineKey": "ORDER-A-1",
-        "sourceKind": "sales_order",
-        "quantity": {
-          "value": "50",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "salesOrderLine": {
-          "id": "PLN01-ORDER-A-L1",
-          "expectedVersion": "9007199254740993"
-        }
-      },
-      {
-        "clientLineKey": "ORDER-A-2",
-        "sourceKind": "sales_order",
-        "quantity": {
-          "value": "30",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "salesOrderLine": {
-          "id": "PLN01-ORDER-A-L1",
-          "expectedVersion": "9007199254740993"
-        }
-      },
-      {
-        "clientLineKey": "BUFFER-1",
-        "sourceKind": "stock",
-        "quantity": {
-          "value": "20",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "stockIntent": {
-          "purpose": "inventory_buffer",
-          "reason": "已批准的常用规格备库20支"
-        }
-      }
-    ],
-    "sourceMappings": [
-      {
-        "clientLineKey": "BUFFER-1",
-        "sourceOriginId": "PLN01-ORIGIN-3",
-        "sourceDraftLineId": "PLN01-APPROVED-T4-L3",
-        "sourceKind": "stock",
-        "sourceQuantity": {
-          "value": "20",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "orderAllocationId": null
-      },
-      {
-        "clientLineKey": "ORDER-A-1",
-        "sourceOriginId": "PLN01-ORIGIN-1",
-        "sourceDraftLineId": "PLN01-APPROVED-T4-L1",
-        "sourceKind": "sales_order",
-        "sourceQuantity": {
-          "value": "50",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "orderAllocationId": "PLN01-ORDER-ALLOCATION-A"
-      },
-      {
-        "clientLineKey": "ORDER-A-2",
-        "sourceOriginId": "PLN01-ORIGIN-2",
-        "sourceDraftLineId": "PLN01-APPROVED-T4-L2",
-        "sourceKind": "sales_order",
-        "sourceQuantity": {
-          "value": "30",
-          "uomId": "PLN01-UOM-PIECE"
-        },
-        "orderAllocationId": "PLN01-ORDER-ALLOCATION-A"
-      }
-    ]
+    "sourceDraftId": "",
+    "draftRevisionId": "",
+    "originalSources": [],
+    "sourceMappings": []
   },
-  "originProjection": [
-    {
-      "client_line_key": "ORDER-A-1",
-      "source_kind": "sales_order",
-      "source_quantity": "50",
-      "uom_id": "PLN01-UOM-PIECE",
-      "stock_reason": null,
-      "order_allocation_id": "PLN01-ORDER-ALLOCATION-A",
-      "source_draft_line_id": "PLN01-APPROVED-T4-L1",
-      "source_scope_digest": "d11a3848558c361601cd16f561c00306dacbd5e70ce350db058aefcf75605e11",
-      "source_line_digest": "d22fe3debd9ba780494c3d47d229f9c220ab252ed795141570580cdbbfce3906",
-      "scopeBody": {
-        "tenant": "PLN01-TENANT",
-        "site": {
-          "id": "PLN01-SITE-A",
-          "expectedVersion": "2"
-        },
-        "item": {
-          "id": "PLN01-ITEM-6063",
-          "expectedVersion": "8"
-        },
-        "specRevision": {
-          "id": "PLN01-SPEC-R7",
-          "expectedVersion": "7"
-        },
-        "routeRevision": {
-          "id": "PLN01-ROUTE-R4",
-          "expectedVersion": "4"
-        },
-        "bomRevision": {
-          "id": "PLN01-BOM-R6",
-          "expectedVersion": "6"
-        },
-        "draftId": "PLN01-APPROVED-DRAFT-A",
-        "draftRevisionId": "PLN01-APPROVED-T4",
-        "sources": [
-          {
-            "clientLineKey": "ORDER-A-1",
-            "sourceKind": "sales_order",
-            "quantity": {
-              "value": "50",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "salesOrderLine": {
-              "id": "PLN01-ORDER-A-L1",
-              "expectedVersion": "9007199254740993"
-            }
-          },
-          {
-            "clientLineKey": "ORDER-A-2",
-            "sourceKind": "sales_order",
-            "quantity": {
-              "value": "30",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "salesOrderLine": {
-              "id": "PLN01-ORDER-A-L1",
-              "expectedVersion": "9007199254740993"
-            }
-          },
-          {
-            "clientLineKey": "BUFFER-1",
-            "sourceKind": "stock",
-            "quantity": {
-              "value": "20",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "stockIntent": {
-              "purpose": "inventory_buffer",
-              "reason": "已批准的常用规格备库20支"
-            }
-          }
-        ],
-        "approvalScope": [
-          {
-            "clientLineKey": "ORDER-A-1",
-            "sourceKind": "sales_order",
-            "quantity": {
-              "value": "50",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "salesOrderLine": {
-              "id": "PLN01-ORDER-A-L1",
-              "expectedVersion": "9007199254740993"
-            }
-          },
-          {
-            "clientLineKey": "ORDER-A-2",
-            "sourceKind": "sales_order",
-            "quantity": {
-              "value": "30",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "salesOrderLine": {
-              "id": "PLN01-ORDER-A-L1",
-              "expectedVersion": "9007199254740993"
-            }
-          },
-          {
-            "clientLineKey": "BUFFER-1",
-            "sourceKind": "stock",
-            "quantity": {
-              "value": "20",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "stockIntent": {
-              "purpose": "inventory_buffer",
-              "reason": "已批准的常用规格备库20支"
-            }
-          }
-        ],
-        "releasePolicy": "PLN01-RELEASE-POLICY-2",
-        "sourceOriginId": "PLN01-ORIGIN-1",
-        "sourceDraftLineId": "PLN01-APPROVED-T4-L1",
-        "originalSource": {
-          "clientLineKey": "ORDER-A-1",
-          "sourceKind": "sales_order",
-          "quantity": {
-            "value": "50",
-            "uomId": "PLN01-UOM-PIECE"
-          },
-          "salesOrderLine": {
-            "id": "PLN01-ORDER-A-L1",
-            "expectedVersion": "9007199254740993"
-          }
-        }
-      }
-    },
-    {
-      "client_line_key": "ORDER-A-2",
-      "source_kind": "sales_order",
-      "source_quantity": "30",
-      "uom_id": "PLN01-UOM-PIECE",
-      "stock_reason": null,
-      "order_allocation_id": "PLN01-ORDER-ALLOCATION-A",
-      "source_draft_line_id": "PLN01-APPROVED-T4-L2",
-      "source_scope_digest": "f6fa37a9403ea2ccef3799181768ac9bb0c587963545f9874460890ef5ca4226",
-      "source_line_digest": "d900289f0745f7c2f36e3d114c9d0c1b107adc0571ff15c3987f56288a550180",
-      "scopeBody": {
-        "tenant": "PLN01-TENANT",
-        "site": {
-          "id": "PLN01-SITE-A",
-          "expectedVersion": "2"
-        },
-        "item": {
-          "id": "PLN01-ITEM-6063",
-          "expectedVersion": "8"
-        },
-        "specRevision": {
-          "id": "PLN01-SPEC-R7",
-          "expectedVersion": "7"
-        },
-        "routeRevision": {
-          "id": "PLN01-ROUTE-R4",
-          "expectedVersion": "4"
-        },
-        "bomRevision": {
-          "id": "PLN01-BOM-R6",
-          "expectedVersion": "6"
-        },
-        "draftId": "PLN01-APPROVED-DRAFT-A",
-        "draftRevisionId": "PLN01-APPROVED-T4",
-        "sources": [
-          {
-            "clientLineKey": "ORDER-A-1",
-            "sourceKind": "sales_order",
-            "quantity": {
-              "value": "50",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "salesOrderLine": {
-              "id": "PLN01-ORDER-A-L1",
-              "expectedVersion": "9007199254740993"
-            }
-          },
-          {
-            "clientLineKey": "ORDER-A-2",
-            "sourceKind": "sales_order",
-            "quantity": {
-              "value": "30",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "salesOrderLine": {
-              "id": "PLN01-ORDER-A-L1",
-              "expectedVersion": "9007199254740993"
-            }
-          },
-          {
-            "clientLineKey": "BUFFER-1",
-            "sourceKind": "stock",
-            "quantity": {
-              "value": "20",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "stockIntent": {
-              "purpose": "inventory_buffer",
-              "reason": "已批准的常用规格备库20支"
-            }
-          }
-        ],
-        "approvalScope": [
-          {
-            "clientLineKey": "ORDER-A-1",
-            "sourceKind": "sales_order",
-            "quantity": {
-              "value": "50",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "salesOrderLine": {
-              "id": "PLN01-ORDER-A-L1",
-              "expectedVersion": "9007199254740993"
-            }
-          },
-          {
-            "clientLineKey": "ORDER-A-2",
-            "sourceKind": "sales_order",
-            "quantity": {
-              "value": "30",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "salesOrderLine": {
-              "id": "PLN01-ORDER-A-L1",
-              "expectedVersion": "9007199254740993"
-            }
-          },
-          {
-            "clientLineKey": "BUFFER-1",
-            "sourceKind": "stock",
-            "quantity": {
-              "value": "20",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "stockIntent": {
-              "purpose": "inventory_buffer",
-              "reason": "已批准的常用规格备库20支"
-            }
-          }
-        ],
-        "releasePolicy": "PLN01-RELEASE-POLICY-2",
-        "sourceOriginId": "PLN01-ORIGIN-2",
-        "sourceDraftLineId": "PLN01-APPROVED-T4-L2",
-        "originalSource": {
-          "clientLineKey": "ORDER-A-2",
-          "sourceKind": "sales_order",
-          "quantity": {
-            "value": "30",
-            "uomId": "PLN01-UOM-PIECE"
-          },
-          "salesOrderLine": {
-            "id": "PLN01-ORDER-A-L1",
-            "expectedVersion": "9007199254740993"
-          }
-        }
-      }
-    },
-    {
-      "client_line_key": "BUFFER-1",
-      "source_kind": "stock",
-      "source_quantity": "20",
-      "uom_id": "PLN01-UOM-PIECE",
-      "stock_reason": "已批准的常用规格备库20支",
-      "order_allocation_id": null,
-      "source_draft_line_id": "PLN01-APPROVED-T4-L3",
-      "source_scope_digest": "47e6c01025dd81c267a735c24f2e0cd581a00ede5691dfeb1f2d8a0041e3db3f",
-      "source_line_digest": "f5970fd2b7270e499da9d77ac19f4c449fa55fccb8c35b79ac43674ddd7c459d",
-      "scopeBody": {
-        "tenant": "PLN01-TENANT",
-        "site": {
-          "id": "PLN01-SITE-A",
-          "expectedVersion": "2"
-        },
-        "item": {
-          "id": "PLN01-ITEM-6063",
-          "expectedVersion": "8"
-        },
-        "specRevision": {
-          "id": "PLN01-SPEC-R7",
-          "expectedVersion": "7"
-        },
-        "routeRevision": {
-          "id": "PLN01-ROUTE-R4",
-          "expectedVersion": "4"
-        },
-        "bomRevision": {
-          "id": "PLN01-BOM-R6",
-          "expectedVersion": "6"
-        },
-        "draftId": "PLN01-APPROVED-DRAFT-A",
-        "draftRevisionId": "PLN01-APPROVED-T4",
-        "sources": [
-          {
-            "clientLineKey": "ORDER-A-1",
-            "sourceKind": "sales_order",
-            "quantity": {
-              "value": "50",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "salesOrderLine": {
-              "id": "PLN01-ORDER-A-L1",
-              "expectedVersion": "9007199254740993"
-            }
-          },
-          {
-            "clientLineKey": "ORDER-A-2",
-            "sourceKind": "sales_order",
-            "quantity": {
-              "value": "30",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "salesOrderLine": {
-              "id": "PLN01-ORDER-A-L1",
-              "expectedVersion": "9007199254740993"
-            }
-          },
-          {
-            "clientLineKey": "BUFFER-1",
-            "sourceKind": "stock",
-            "quantity": {
-              "value": "20",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "stockIntent": {
-              "purpose": "inventory_buffer",
-              "reason": "已批准的常用规格备库20支"
-            }
-          }
-        ],
-        "approvalScope": [
-          {
-            "clientLineKey": "ORDER-A-1",
-            "sourceKind": "sales_order",
-            "quantity": {
-              "value": "50",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "salesOrderLine": {
-              "id": "PLN01-ORDER-A-L1",
-              "expectedVersion": "9007199254740993"
-            }
-          },
-          {
-            "clientLineKey": "ORDER-A-2",
-            "sourceKind": "sales_order",
-            "quantity": {
-              "value": "30",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "salesOrderLine": {
-              "id": "PLN01-ORDER-A-L1",
-              "expectedVersion": "9007199254740993"
-            }
-          },
-          {
-            "clientLineKey": "BUFFER-1",
-            "sourceKind": "stock",
-            "quantity": {
-              "value": "20",
-              "uomId": "PLN01-UOM-PIECE"
-            },
-            "stockIntent": {
-              "purpose": "inventory_buffer",
-              "reason": "已批准的常用规格备库20支"
-            }
-          }
-        ],
-        "releasePolicy": "PLN01-RELEASE-POLICY-2",
-        "sourceOriginId": "PLN01-ORIGIN-3",
-        "sourceDraftLineId": "PLN01-APPROVED-T4-L3",
-        "originalSource": {
-          "clientLineKey": "BUFFER-1",
-          "sourceKind": "stock",
-          "quantity": {
-            "value": "20",
-            "uomId": "PLN01-UOM-PIECE"
-          },
-          "stockIntent": {
-            "purpose": "inventory_buffer",
-            "reason": "已批准的常用规格备库20支"
-          }
-        }
-      }
-    }
-  ],
+  "originProjection": [],
   "orderProjection": {
-    "planned_qty": "100",
-    "uom_id": "PLN01-UOM-PIECE",
+    "planned_qty": "",
+    "uom_id": "",
     "planned_pieces": null,
     "planned_weight_kg": null
   }

@@ -1,5 +1,9 @@
 // @ts-nocheck — 视觉稿移植（八十五节）
-import fixture from './sameOrderStartReadFixture.json';
+// 2026-12-11 Q78：本单原件的合成 fixture（sameOrderStartReadFixture.json）已下线 —— 真库对应表 0 行，没有真原件可套。
+// 读取入口在缺少本批会话原件时即返回「未承接/受限」，不会读到这里；只留最小空壳防误用。
+const fixture: any = { actor: {}, employee: {}, events: [], occurredAt: "", productionOrderId: "", businessDate: "" };
+export const sameOrderFixtureUnavailable = "真库没有本单原件（对应表 0 行）；本页不套合成案例。";
+
 import {canonicalInput} from './productionPlanningInputs';
 import {releasedHandoffScope} from './productionReleasedHandoffModel';
 import {readStagedIssueCurrent,issueUnits,issueDecimal} from './stagedIssueModel';
@@ -13,7 +17,7 @@ export function readSameOrderStart(context,s){
   const {released,handoff,issueState}=context;
   if(!s.canRead||released?.status==='restricted')return {status:'restricted',issues:['当前无权读取本单现场原件与原开工回执。']};
   if(s.pending)return {status:'pending',issues:['原开工结果未知，只查原编号，不展示内部执行与占用为已成功。']};
-  if(released?.status!=='confirmed')throw Error('本会话原生产单与排程释放尚未确认，请先核原回执。');
+  if(released?.status!=='confirmed')throw Error('本批的原生产单与排程释放尚未确认，请先核原回执。');
   if(!released.assignmentResources?.length)throw Error('原释放未提供真实派工资源片；不能用预约编号补造资源片后开工。');
   const accepted=handoff?.receipts?.find(r=>r.scope.role==='shop'&&r.scope.releaseId===released.releaseId);
   if(handoff?.pending||handoff?.canRead!==true||!accepted||accepted.state!=='accepted'||!same(accepted.scope,releasedHandoffScope(released,'shop')))throw Error('现场班组尚未接收这份准确派工范围；仓储接单不能代替现场接单。');

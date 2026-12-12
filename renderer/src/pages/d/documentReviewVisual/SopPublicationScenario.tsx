@@ -29,6 +29,6 @@ export default function SopPublicationScenario({instruments,task,byteOwner,metho
  </>}
  </>}{!hidden&&notice&&<p role="status">{notice}</p>}{!hidden&&error&&<p role="alert" className="emt-error">{error}</p>}
  {!hidden&&s?.stage==='received'&&!pending&&<MethodReleaseVisualPanel instruments={instruments} task={task} sop={s} role={role} endpoint={endpoint} delivery={delivery} readAllowed={readAllowed}/>}
- <DesignTool title="操作规程发布交付边界"><details><summary>原型与工程交付边界</summary><p>当前是按准确合同组织的合成业务交互。扫描、不可变封存、当前来源与权限服务、批准和发布登记须由工程实现；本演练不写回原方法，不声称生产发布已运行。原有文档依赖仍须按实际业务逐项提供，本案例不证明依赖集合完整。</p></details></DesignTool>
+ <DesignTool title="操作规程发布交付边界"><details><summary>原型与工程交付边界</summary><p>当前是按准确合同组织的合成业务交互。扫描、不可变封存、当前来源与权限服务、批准和发布登记须由工程实现；本对照不写回原方法，不声称生产发布已运行。原有文档依赖仍须按实际业务逐项提供，本案例不证明依赖集合完整。</p></details></DesignTool>
  </section>;
 }

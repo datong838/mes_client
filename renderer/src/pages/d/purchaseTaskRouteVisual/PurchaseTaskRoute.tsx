@@ -1,5 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十六节）
 import React from 'react';
+import {usePurchaseTaskReal} from './usePurchaseTaskReal';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import './purchaseTaskRoute.css';
 
@@ -11,11 +12,13 @@ const steps = [
  {id:'follow', label:'查看收货与后续', tag:'下一步', title:'到货后由仓储核对收货记录', detail:'采购单签发与实际到货分别办理；进入收货工作区查看该页面中的收货资料。', checks:['收货单与到货数量','批次、单位与交接记录','质量及后续责任'], action:'进入收货工作区', href:'#warehouse'},
 ];
 export default function PurchaseTaskRoute({onOpen, onBack}) {
+ const real = usePurchaseTaskReal();
  const [selected,setSelected]=useWorkspaceState('purchase-task-route.selection.v1','need');
  const current=steps.find(s=>s.id===selected);
  const index=steps.findIndex(s=>s.id===selected);
  const nextText=current.next || (current.id==='order' ? '核对采购单交期后，继续查看到货和收货安排。' : '实际到货后，在收货工作区核对单据、数量和批次。');
  return <section className="ptr" aria-labelledby="ptr-title">
+  <p className="ptr-note" role="note">{real.loading?'正在读取老库采购任务…':real.error?`老库采购任务读取失败：${real.error}`:`老库采购任务：${real.taskCount < 0 ? '接口未给总数，本页加载 50 条' : `${real.taskCount} 条`}${real.topTaskNo?`，最近一条 ${real.topTaskNo} · ${real.topStatus}（${real.topRemark}）`:''}；本页其余为办理路径说明。`}</p>
   <header className="ptr-header"><div><p className="ptr-kicker">采购工作台 / 采购需求与采购单</p><h1 id="ptr-title">从采购需求到收货</h1><p>选择要办理的环节，进入对应工作区核对资料。</p></div><button type="button" className="ptr-back" onClick={()=>onBack ? onBack() : (window.location.hash='#workbench')}>返回我的工作</button></header>
   <div className="ptr-note"><strong>办理前请核对资料</strong><span>进入各工作区后分别选择并核对相应单据；页面切换不会自动带入单据。</span></div>
   <div className="ptr-layout"><nav className="ptr-steps" aria-label="采购办理环节"><h2>办理环节</h2>{steps.map((step,i)=><button key={step.id} type="button" className="ptr-step" aria-pressed={selected===step.id} onClick={()=>setSelected(step.id)}><span className="ptr-num">0{i+1}</span><span><small>{step.tag}</small><strong>{step.label}</strong></span><span aria-hidden="true">›</span></button>)}</nav>

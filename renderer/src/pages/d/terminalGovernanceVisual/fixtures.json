@@ -222,7 +222,7 @@
         "expiresAt": "2026-11-26T10:00:00+08:00"
       },
       "details": {
-        "label": "采集绑定：一厂称重",
+        "label": "采集绑定：称重",
         "terminalObservedRef": {
           "id": "TERM-2026-capture-TERMINAL",
           "expectedVersion": "4"
@@ -324,7 +324,7 @@
           ]
         },
         "sourceSnapshot": {
-          "label": "采集绑定：一厂称重",
+          "label": "采集绑定：称重",
           "terminalObservedRef": {
             "id": "TERM-2026-capture-TERMINAL",
             "expectedVersion": "4"

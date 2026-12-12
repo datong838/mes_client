@@ -371,7 +371,7 @@ export const PurchaseDelayHandoffPage: React.FC<PurchaseDelayHandoffPageProps> =
           { label: '延迟交接（本步骤）', path: '/purchase/delay-handoff', current: true },
           { label: '采购需求分配', path: '/page/purchase-demand-allocation' },
           { label: '比价选商', path: '/purchase/supplier-comparison' },
-          { label: '采购订单', path: '/purchase/orders' },
+          { label: '采购订单', path: '/page/purchase-order' },
         ]}
         stepLabel={{ title: '采购链', note: '需求 → 比价 → 下单 → 到货 → 延迟交接' }}
         steps={[

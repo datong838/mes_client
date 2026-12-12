@@ -194,7 +194,8 @@ export interface FreightHandoffPageProps {
   apiBaseUrl?: string;
 }
 
-const DEFAULT_API_BASE_URL = '/api';
+// base 设空：页面内默认 client 与路由注入的 liveClient 保持同一口径（都是绝对路径 /api/tnet/…）
+const DEFAULT_API_BASE_URL = '';
 
 export function FreightHandoffPage(props: FreightHandoffPageProps): React.ReactElement {
   const handler = useMemo<HandoffHandler>(() => {

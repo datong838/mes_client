@@ -35,3 +35,27 @@ export function view(s){const readable=selectionValid(s)&&s.readState!=='denied'
 const comparisonInstant=value=>{if(typeof value!=='string'||!isOffsetDateTime(value))return null;const fraction=/\.(\d{1,9})(?=Z|[+-]\d{2}:\d{2}$)/.exec(value),seconds=value.replace(/\.\d{1,9}(?=Z|[+-]\d{2}:\d{2}$)/,'');return BigInt(Date.parse(seconds))*1000000n+BigInt((fraction?.[1]||'').padEnd(9,'0'));};
 export function comparison(metric,mode='prior'){if(!metric||metric.state!=='known'||!metric.source?.sourceComplete)return {state:'unavailable',reason:'当前指标或必需来源不完整，不能比较'};if(mode==='different_currency')return {state:'incomparable',reason:'币种不同，且没有同一获准估值基础；不作差额或比例'};if(mode==='different_scope')return {state:'incomparable',reason:'对象范围或分母不同；不能把受准子集与企业全集直接比较'};if(mode!=='prior')return {state:'unavailable',reason:'没有该比较方式的受准来源，不能自动改用另一份原件'};if(!metric.comparison)return {state:'not_applicable',reason:'本指标尚未提供同口径的独立前期原件，不能猜一个趋势'};const current=metric.source,prior=metric.comparison,identity=value=>typeof value==='string'&&value.trim()===value&&value.length>0;if(!identity(current.sourceSnapshot)||!identity(prior.sourceSnapshot))return {state:'unavailable',reason:'本期或前期独立原件定位缺失，不能只凭同名或完整标记计算差额'};const currentAt=comparisonInstant(current.asOf),currentCut=comparisonInstant(current.knowledgeCutAt),priorAt=comparisonInstant(prior.asOf),priorCut=comparisonInstant(prior.knowledgeCutAt);if([currentAt,currentCut,priorAt,priorCut].some(value=>value===null))return {state:'unavailable',reason:'本期或前期双截止缺失或无合法带时区时刻，不能解释为同口径前期'};if(priorAt>=currentAt)return {state:'incomparable',reason:'所选原件业务截止并不早于本期；同一时刻或未来期不能标为前期'};const ctx=prior.context;if(!ctx||!ctx.sourceComplete||ctx.scope!==metric.source.scope||ctx.unit!==metric.unit||ctx.metricRevision!==metric.source.metricRevision||ctx.definition!==metric.source.definition||ctx.grain!==metric.source.grain||ctx.basis!==metric.source.basis||ctx.windowKind!==metric.source.windowKind)return {state:'incomparable',reason:'独立前期原件与本期的范围、粒度、单位、定义或阶段不一致，不能借同名指标比较'};const after=n(metric.value,4),before=n(metric.comparison.priorValue,4);if(after===null||before===null)return {state:'unavailable',reason:'原金额格式无法准确解释，不进行差额计算'};return {state:'comparable',difference:number(after-before,4),currency:metric.unit,prior:metric.comparison.priorValue,current:metric.value,reason:'同口径原币余额对照，只描述变化，不证明原因或财务收益'};}
 export const catalogFor=axis=>reportCatalog.filter(r=>axis==='all'||r.axis===axis||axis==='resources'&&r.axis==='governance');
+
+// 2026-12-10 Q70：上面 metrics(s) 的 9 个数值是合成样本（100 吨/200 吨/40,000 元… 且带 zero/late/over/multi 切换）。
+// applyRealFacts 用真库现算值覆盖每一个指标；任何缺真数来源的指标一律降为「待核」，不让合成数字上屏。
+export function applyRealFacts(v, facts){
+  if(!v||!Array.isArray(v.metrics))return v;
+  const metrics=v.metrics.map(m=>{
+    const f=facts?facts[m.id]:null;
+    if(!f){
+      return {...m,state:'unknown',value:'待核',explanation:'没有真数来源，不显示合成样本。',
+        parts:[],series:[],qualitySummary:null,
+        source:{...(m.source||{}),datasetRevision:'无来源',metricRevision:'REAL-0'}};
+    }
+    if(f.state==='unknown'){
+      // 有真数但口径不足（例如往来余额有数、逾期没有到期日可判）：保留真值，状态仍标待核。
+      return {...m,state:'unknown',value:f.value||'待核',unit:f.unit||m.unit,
+        explanation:f.note,parts:[],series:[],qualitySummary:null,comparison:null,ratio:null,
+        source:{...(m.source||{}),datasetRevision:'真库现算',metricRevision:'REAL-1'}};
+    }
+    return {...m,state:'known',value:f.value,unit:f.unit||m.unit,
+      explanation:f.note,parts:[],series:[],qualitySummary:null,comparison:null,ratio:null,
+      source:{...(m.source||{}),datasetRevision:'真库现算',metricRevision:'REAL-1',sourceSnapshot:'CURRENT'}};
+  });
+  return {...v,metrics,consistency:'九个指标分别取自各自真库来源现算；未证明跨域同一事务快照',realFacts:true};
+}

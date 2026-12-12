@@ -212,7 +212,7 @@ export function PurchaseRequestPage(props: PurchaseRequestPageProps): JSX.Elemen
         {
           id: `line-${Date.now()}`,
           materialCode: 'MAT-0001',
-          materialName: '示例物料',
+          materialName: '物料名称待核',
           quantity: 1,
           unit: 'PCS',
           unitPrice: 100,

@@ -11,28 +11,11 @@ import './payableImport.css';
 //   行级可改（金额≠数量×单价、数量为负、单价为 0）→ 标红，改完重校验；
 //   整批拒（单号重复、跨已结账期间）→ 不是跳行能解决的，必须换文件或改口径；
 //   源缺（供应商不存在、汇率缺失）→ 要先去主数据补，回来重导。
-const ROWS = [
-  {no: 2, sup: '宏泰铝业', code: 'CG-2026-1182', date: '11 月 3 日', qty: 32.500, price: 21800, cur: 'CNY', rate: 1, err: null},
-  {no: 3, sup: '宏泰铝业', code: 'CG-2026-1183', date: '11 月 5 日', qty: 18.000, price: 21950, cur: 'CNY', rate: 1, err: '金额 ¥394,200 ≠ 数量 × 单价 ¥395,100'},
-  {no: 4, sup: '永盛氧化', code: 'CG-2026-1183', date: '11 月 6 日', qty: 6.400, price: 8600, cur: 'CNY', rate: 1, err: '单号 CG-2026-1183 在本批重复（第 3 行）', hard: true},
-  {no: 5, sup: '新亚金属', code: 'CG-2026-1184', date: '11 月 7 日', qty: 12.000, price: 21400, cur: 'CNY', rate: 1, err: '供应商「新亚金属」不在供应商档案', hard: true},
-  {no: 6, sup: '华昌模具', code: 'CG-2026-1185', date: '11 月 8 日', qty: 4.000, price: 46000, cur: 'CNY', rate: 1, err: null},
-  {no: 7, sup: '宏泰铝业', code: 'CG-2026-1186', date: '11 月 9 日', qty: 26.800, price: 21700, cur: 'USD', rate: 1, err: '币种 USD 与供应商档案（CNY）不一致'},
-  {no: 8, sup: '永盛氧化', code: 'CG-2026-1187', date: '11 月 10 日', qty: -3.200, price: 8600, cur: 'CNY', rate: 1, err: '数量为负，退货请走退货单而不是负明细'},
-  {no: 9, sup: '恒达包装', code: 'CG-2026-1188', date: '11 月 11 日', qty: 1200, price: 8.6, cur: 'CNY', rate: 1, err: null},
-  {no: 10, sup: '宏泰铝业', code: 'CG-2026-1190', date: '9 月 28 日', qty: 15.000, price: 21300, cur: 'CNY', rate: 1, err: '9 月已结账，不能再进明细；走期初或调整单', hard: true},
-  {no: 11, sup: '金桥物流', code: 'CG-2026-1191', date: '11 月 13 日', qty: 1, price: 4800, cur: 'CNY', rate: 1, err: null},
-  {no: 12, sup: '宏泰铝业', code: 'CG-2026-1192', date: '11 月 14 日', qty: 22.400, price: 21850, cur: 'CNY', rate: 1, err: null},
-  {no: 13, sup: '永盛氧化', code: 'CG-2026-1193', date: '11 月 15 日', qty: 8.200, price: 8600, cur: 'CNY', rate: 1, err: null},
-  {no: 14, sup: '恒达包装', code: 'CG-2026-1194', date: '11 月 16 日', qty: 860, price: 0, cur: 'CNY', rate: 1, err: '单价为 0，未税赠送也须填 0.01 并备注'},
-  {no: 15, sup: '宏泰铝业', code: 'CG-2026-1195', date: '11 月 18 日', qty: 30.000, price: 21900, cur: 'CNY', rate: 1, err: null},
-];
+// 静态样例已按用户要求删除：真库当前没有待导入的应付款明细。
+const ROWS = [];
 
-const BATCHES = [
-  {id: 'IMP-2026-11-03', at: '11 月 3 日 09:12', file: '应付明细-2026-10.xlsx', rows: 42, ok: 42, by: '结算会计 周琳', result: '已入库'},
-  {id: 'IMP-2026-10-28', at: '10 月 28 日 16:40', file: '宏泰对账-10月.xlsx', rows: 18, ok: 16, by: '结算会计 周琳', result: '16 行入库 · 2 行退回'},
-  {id: 'IMP-2026-10-20', at: '10 月 20 日 10:05', file: '辅料采购明细.xlsx', rows: 9, ok: 0, by: '采购 赵磊', result: '整批拒绝（单号重复）'},
-];
+// 静态导入批次同样删除：真库没有导入批次记录。
+const BATCHES = [];
 
 const PAGE_SIZE = 10;
 const yuan = v => `¥${Math.round(v).toLocaleString('zh-CN')}`;
@@ -55,8 +38,21 @@ export default function PayableImport() {
   const shown = rows.slice((Math.min(page, pages) - 1) * PAGE_SIZE, Math.min(page, pages) * PAGE_SIZE);
   const current = rows.find(r => r.no === selected) || rows[0];
   const blocked = hard.length > 0;
+  if (!rows.length) {
+    return <div className="rp">
+      <header className="rp-head"><div>
+        <p className="eyebrow">FN-06 · 外部明细</p>
+        <h1>导入应付款明细</h1>
+        <p className="rp-sub">供应商账单与财务系统导出的明细走这里进系统。</p>
+      </div></header>
+      <section className="rp-empty" role="status">
+        <p>当前没有待导入的应付款明细：真库里没有可校验的外部导入行，也没有导入批次记录。</p>
+      </section>
+    </div>;
+  }
 
   return <div className="rp">
+
     <header className="rp-head">
       <div>
         <p className="eyebrow">FN-06 · 外部明细</p>

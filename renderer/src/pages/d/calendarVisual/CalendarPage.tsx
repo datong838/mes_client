@@ -1,8 +1,8 @@
 // @ts-nocheck — 视觉稿移植（九十四节）
-import React, {useMemo, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 // phosphor-icons 内联替换（视觉稿移植）
 const Warning=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 2L14.5 13.5H1.5L8 2zM8 6.5v3.2M8 11.6v.1"/></svg>;;
-import {AXES, monthOf, MAT_LIST, COLOR_LIST} from './calendarData';
+import {AXES, fetchCalendar, EMPTY_CALENDAR} from './calendarData';
 import './calendar.css';
 
 // 一个组件渲染三个路由（订单/产量/材质），材质页内含「色质」子维度。
@@ -11,13 +11,25 @@ export function CalendarPage({axis}) {
   const [sub, setSub] = useState('material');            // 仅材质页使用
   const [picked, setPicked] = useState(5);
   const axisKey = axis === 'material' ? sub : axis;
-  const cells = useMemo(() => monthOf(axis, axis === 'material' ? sub : null), [axis, sub]);
+  const [data, setData] = useState(EMPTY_CALENDAR);
+  const [err, setErr] = useState('');
+  const apiAxis = axis === 'material' ? sub : axis;
+  useEffect(() => {
+    let alive = true; setErr('');
+    fetchCalendar(apiAxis).then(d => { if (alive) setData(d); }).catch(e => { if (alive) { setData(EMPTY_CALENDAR); setErr(String(e?.message || e)); } });
+    return () => { alive = false; };
+  }, [apiAxis]);
+  const cells = data.cells;
+  const unit = data.unit || '';
+  const capKnown = data.capKnown === true;
+  const cap = data.cap;
   const day = cells.find(c => c.d === picked) || cells[0];
-  const over = cells.filter(c => c.load > cfg.cap);
   const total = Math.round(cells.reduce((s, c) => s + c.load, 0) * 10) / 10;
   const switches = cells.reduce((s, c) => s + c.switches, 0);
+  const loadDays = cells.filter(c => c.load > 0).length;
 
-  const toneOf = c => (c.load > cfg.cap ? 'over' : c.load > cfg.cap * 0.85 ? 'near' : c.load > 0 ? 'ok' : 'idle');
+  // 真库没有日产能标准（capacity_revision / resource_calendar_* / shift_calendar 全 0），只分「有量/空」。
+  const toneOf = c => (c.load > 0 ? 'ok' : 'idle');
   const weekday = d => ['日', '一', '二', '三', '四', '五', '六'][(d + 6) % 7]; // 2026-11-01 是周日
   const firstGap = (new Date(2026, 10, 1).getDay() + 6) % 7;  // 周日=0 → 周一为首列时补 6 格
 
@@ -29,9 +41,9 @@ export function CalendarPage({axis}) {
         <p className="cal-sub">{cfg.sub}</p>
       </div>
       <div className="cal-sum" role="group" aria-label="本月概况">
-        <div><span>本月{cfg.unit}</span><strong>{total} {cfg.capUnit}</strong><small>30 天合计</small></div>
-        <div><span>超日产能</span><strong>{over.length} 天</strong><small>日产能 {cfg.cap} {cfg.capUnit}</small></div>
-        <div><span>{axis === 'material' ? '切换次数' : '满负荷'}</span><strong>{axis === 'material' ? switches : cells.filter(c => c.load > cfg.cap * 0.85).length}{axis === 'material' ? ' 次' : ' 天'}</strong><small>{axis === 'material' ? '换棒/换色，越少越好' : '≥85% 日产能'}</small></div>
+        <div><span>本月{cfg.unit}</span><strong>{total} {unit}</strong><small>30 天合计</small></div>
+        <div><span>有量天数</span><strong>{loadDays} 天</strong><small>{capKnown ? '日产能 ' + cap + ' ' + unit : '真库无日产能标准'}</small></div>
+        <div><span>{axis === 'material' ? '切换次数' : '峰值日'}</span><strong>{axis === 'material' ? switches + ' 次' : (data.summary?.peak ?? 0) + ' ' + unit}</strong><small>{axis === 'material' ? '按当日材质种类数推算' : '本月单日最高'}</small></div>
       </div>
     </header>
 
@@ -43,7 +55,7 @@ export function CalendarPage({axis}) {
         <button type="button" aria-pressed={sub === 'material'} onClick={() => setSub('material')}>按材质</button>
         <button type="button" aria-pressed={sub === 'color'} onClick={() => setSub('color')}>按色质</button>
       </span>}
-      <span className="cal-src">读取族：planning.calendar.read(axis={axis === 'material' ? sub : axis === 'output' ? 'output' : 'order'})</span>
+      <span className="cal-src">数据：/api/tnet/page/calendar-reality?axis={apiAxis}</span>
     </nav>
 
     <div className="cal-layout">
@@ -53,28 +65,28 @@ export function CalendarPage({axis}) {
           {/* 月初补空格：2026-11-01 是周日，前面空 6 格，否则整月错位一天 */}
           {Array.from({length: firstGap}).map((_, i) => <div key={`gap-${i}`} className="cal-blank" aria-hidden="true" />)}
           {cells.map(c => <button type="button" key={c.d} className={`cal-cell is-${toneOf(c)}${c.d === picked ? ' is-picked' : ''}`}
-            onClick={() => setPicked(c.d)} aria-label={`${c.d} 日 ${c.load} ${cfg.capUnit}`}>
+            onClick={() => setPicked(c.d)} aria-label={`${c.d} 日 ${c.load} ${unit}`}>
             <span className="cal-day">{c.d}<em>{weekday(c.d)}</em></span>
-            <strong>{c.load}<small>{cfg.capUnit}</small></strong>
-            <span className="cal-meta">{c.items.length} 单{axis === 'material' ? ` · 换 ${c.switches}` : ''}</span>
+            <strong>{c.load}<small>{unit}</small></strong>
+            <span className="cal-meta">{axis === 'order' ? '当日到期' : axis === 'output' ? `${c.count ?? 0} 单报工` : `${c.count ?? 0} 项 · 换 ${c.switches}`}</span>
           </button>)}
         </div>
         <p className="cal-legend">
-          <i className="is-ok" />正常 <i className="is-near" />≥85% <i className="is-over" />超产能 <i className="is-idle" />空
-          <span>格子里的数字是当日{cfg.unit}量；点格子看清单。</span>
+          <i className="is-ok" />有量 <i className="is-idle" />空
+          <span>格子里的数字是当日{cfg.unit}量；真库没有日产能标准，本页不判定超产能；点格子看清单。</span>
         </p>
       </section>
 
       <aside className="cal-detail" aria-label={`${day.d} 日明细`}>
         <header className="cal-detail-head">
           <div><small>2026-11 · 星期{weekday(day.d)}</small><strong>{day.d} 日</strong></div>
-          <span className={`cal-load is-${toneOf(day)}`}>{day.load} / {cfg.cap} {cfg.capUnit}</span>
+          <span className={`cal-load is-${toneOf(day)}`}>{day.load} {unit}</span>
         </header>
-        {day.load > cfg.cap && <p className="cal-warn"><Warning size={15} />超日产能 {day.load - cfg.cap} {cfg.capUnit}：再插单要顺延或加线。</p>}
+        {capKnown && day.load > cap && <p className="cal-warn"><Warning size={15} />超日产能 {Math.round((day.load - cap) * 10) / 10} {unit}：再插单要顺延或加线。</p>}
         <ul className="cal-items">{day.items.map((it, i) => <li key={i}>
           <a className="cal-item-no" href="#sales-orders" title="去订单页看这张单的交期与未交量">{it.no}</a>
           <span className="cal-item-main">{it.customer}<small>{it.mat} · {it.color}</small></span>
-          <em>{it.qty} {cfg.capUnit}</em>
+          <em>{it.qty} {unit}</em>
           <i className={`cal-tag is-${it.state === '逾期风险' ? 'bad' : it.state === '已完工' ? 'ok' : 'run'}`}>{it.state}</i>
         </li>)}</ul>
 

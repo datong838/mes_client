@@ -1,6 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十三节）
 // Finite local synthetic state machine. No database, enterprise collector or approved writer.
-import {sourceProfiles,canonical,decimal,format,digest,prepareSources,available} from './sourcePreparation';
+import {canonical,decimal,format,digest,prepareSources,available} from './sourcePreparation';
 import {sourceEligibility} from './sourceEligibility';
 const vault=new Map();
 const clone=v=>structuredClone(v);
@@ -11,13 +11,24 @@ function record(s){const v=vault.get(s?.caseId);if(!v||s.modelVersion!==version|
 function store(s,v){const fixed=freeze(clone(s));v.head=canonical(fixed);return fixed;}
 function allowed(s){if(!s.allowed)throw Error('无当前读取或办理权限');if(!s.online)throw Error('离线不能核当前原件');}
 function ready(s){allowed(s);if(!s.periodOpen)throw Error('结算期间关闭，需期间控制岗');if(s.attempts.some(a=>a.status==='unknown'))throw Error('原确认仍unknown，先沿原键核回执');}
-export function createSettlementCase({profile='payable'}={}){if(!sourceProfiles[profile])throw Error('未定义的独立来源案例');const s={caseId:uid(),profile,originalSourceEvidence:sourceProfiles[profile].sources.map(r=>clone(r.originEvidence||null)),modelVersion:version,generation:'1',sources:clone(sourceProfiles[profile].sources),allowed:true,online:true,periodOpen:true,documents:[],attempts:[]};const v={head:'',preparations:new Map(),originals:new Map(),inFlight:false};vault.set(s.caseId,v);return store(s,v);}
+/** 案例只装真源行（F14：本地合成 sourceProfiles 已整块移除，不再有 payable/sales/expense 假案例）。 */
+export function createSettlementCase({kind='receipt',sources=[]}={}){const s={caseId:uid(),kind,originalSourceEvidence:(sources||[]).map(r=>clone(r.originEvidence||null)),modelVersion:version,generation:'1',sources:clone(sources||[]),allowed:true,online:true,periodOpen:true,documents:[],attempts:[]};const v={head:'',preparations:new Map(),originals:new Map(),inFlight:false};vault.set(s.caseId,v);return store(s,v);}
 export function canReadSettlement(s){try{record(s);allowed(s);return true;}catch{return false;}}
-export function currentSources(s){record(s);allowed(s);if(s.attempts.some(a=>a.status==='unknown'))return {kind:'unknown',rows:null};return {kind:'known',generation:s.generation,rows:s.sources.map(r=>{const e=sourceEligibility(r);return {id:r.id,label:r.label,kind:e.kind,remaining:e.kind==='eligible'?available(r):null,uom:r.uomLabel||(r.amountBasis==='gross'?'CNY原含税额':'CNY原净额'),...(e.kind==='eligible'?{}:{reason:e.reason,code:e.code,next:e.next})};})};}
+export function currentSources(s){record(s);allowed(s);if(s.attempts.some(a=>a.status==='unknown'))return {kind:'unknown',rows:null};return {kind:'known',generation:s.generation,rows:s.sources.map(r=>{const e=sourceEligibility(r);const uom=r.uomLabel||(r.amountBasis==='gross'?'CNY原含税额':'CNY原净额');
+ // 历史未采齐（真库无结算回指表，H8）→ 可结余量不可知：逐行显式标 blocked，不补 0、不拿原源量顶替。
+ let remaining=null,block=null;if(e.kind==='eligible'){try{remaining=available(r);}catch(err){block={reason:err.message,code:'historyIncomplete',next:'补结算单↔来源行回指表（H8）后重算'};}}
+ return {id:r.id,label:r.label,kind:block?'blocked':e.kind,remaining,uom,...(block||{}),...(e.kind!=='eligible'?{reason:e.reason,code:e.code,next:e.next}:{})};})};}
 export function transitionSettlement(s,kind){const v=record(s);if(v.inFlight)throw Error('正在封存，不可改变办理条件');const next=clone(s);if(kind==='revoke')next.allowed=false;else if(kind==='restore')next.allowed=true;else if(kind==='offline')next.online=false;else if(kind==='online')next.online=true;else if(kind==='close_period')next.periodOpen=false;else if(kind==='open_period')next.periodOpen=true;else throw Error('未定义的本地条件变化');next.generation=String(BigInt(next.generation)+1n);v.preparations.clear();return store(next,v);}
 export async function prepareSettlement(s,selections){const v=record(s);ready(s);if(v.inFlight)throw Error('正在封存');const head=v.head,frame=clone({s,selections});const p=await prepareSources(frame.selections,{sources:frame.s.sources,allowed:frame.s.allowed,online:frame.s.online,periodOpen:frame.s.periodOpen});if(v.head!==head)throw Error('准备期间当前来源或权限改变，重新准备');const prepared=freeze({...p,caseId:frame.s.caseId,generation:frame.s.generation});v.preparations.set(prepared.requestDigest,canonical(prepared));return prepared;}
 function matchingPrepared(s,p,v){if(p.caseId!==s.caseId||p.generation!==s.generation||v.preparations.get(p.requestDigest)!==canonical(p))throw Error('原准备已改变或不属当前头，需重准备');}
 export async function executeSettlement(s,prepared,{loseResponse=false,commit=true}={}){
+ // F14：真库没有结算确认写入服务（trade_settlement / settlement_allocation 全 0 行，也没有 writer），
+ // 这段 makeEffect 以前在内存里伪造成财务单/回执/价税快照。按"无源整块空态"降级：直接阻断，不产出假结果。
+ throw Error('真库无结算确认写入服务：新库 trade_settlement 与 settlement_allocation 均 0 行、后端无确认写入端点；本页只做来源核对，不产出债务/贷项/回执');
+}
+// 以下 __legacyExecuteSettlement / makeEffect 保留为**设计原码**（记录 161 物理行的字段口径），
+// 已无调用方、不再执行；真库写入服务落地后按后端契约重写，不从内存投影恢复。
+async function __legacyExecuteSettlement(s,prepared,{loseResponse=false,commit=true}={}){
  const v=record(s);ready(s);if(v.inFlight)throw Error('已有同头确认正在封存');matchingPrepared(s,prepared,v);
  const frame=freeze(clone({s,prepared,loseResponse,commit}));v.inFlight=true;
  try{

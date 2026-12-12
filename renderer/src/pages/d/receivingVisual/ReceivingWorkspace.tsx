@@ -17,6 +17,9 @@ import {AiReviewPanel} from '../../../components/chainNav/AiReviewLink';
 import {transactionQuantity} from '../purchaseOrderVisual/orderModel';
 import {actions,initial,reducer,validate,confirmed,text,scopeQuantity,currentPrice,units,receivingNavigation} from './receivingModel';
 import './receiving.css';
+import {useReceivingSummary,describeReceiving} from '../shared/useTodaySummaries';
+function RcRealSummary(){const real=useReceivingSummary();return <section className="ui-hint" role="status">
+<strong>{describeReceiving(real)}</strong><br/><span>收货判定、让步接收与计价在真库为 0 条，本页不展示此类条目。</span></section>;}
 import './purchaseArrivalPresentation.css';
 import './receivingHistoryPresentation.css';
 import SendToStats from '../../../components/visualShared/SendToStats';
@@ -34,15 +37,23 @@ export default function ReceivingWorkspace({navigationIntent=null,navigationNoti
  const submit=e=>{e.preventDefault();const problems=validate(s);if(problems.length){field('error',problems.join(' '));return;}if(!s.ack){field('error','请先核对本次收货事项、数量范围和办理内容；勾选仅表示已查阅。');return;}dispatch({type:'COMMIT'});};
  const axes=registration?[['实物',reg?`${reg.quantity} ${receiptUnit(reg.uom)} · 隔离`:'尚未登记'],['采购来源',reg?(s.action==='temporary'?'计划来源已绑定':'未绑定采购'):'待核对采购来源'],['数量确认','本次尚未确认实收'],['计价', '待定价，不能按0计价'],['质量','隔离 / 未授用途']]:[['实物',`${f.physical} kg · 原实物不增加`],['采购绑定',`${f.bound} kg / 原100`],['数量确认',`${text(confirmed(s))} kg 已确认`],['计价',`${f.rootPrice?'原总范围已有定价':'原总范围价格待定'} / 已确认分量分别核价`],['质量','隔离 / 独立检验用途']];
  const title={priceNavigation:'价格责任与原任务保护',route:'办理前完整路线',step:route[s.step]?.[0],axis:`${axes[s.axis]?.[0]}轴：来源与当前效力`,source:'本次收货、数量与重量单位',result:`${receiptActionName(s.action)} · 实际结果`,history:'保留的原事实与本地历史',unknown:'查询这次收货的原回执',missing:'先补齐来源，不新办理',handoff:'未结责任交给谁',scope:'五准确身份与本轮边界'}[s.panel];
- return <div className="receiving-workspace"><div className="receiving-heading"><div><small className="receiving-eyebrow">WH-01 / 暂收与实收</small><h1>收货、实收与计价</h1><p className="ui-hint">实物、采购绑定、数量确认、计价和质量各有依据；一次“收货”不会全部完成。</p></div><DesignTool title="收货验证场景"><label className="receiving-case">切换核查场景<select value={s.mode} onChange={e=>{field('mode',e.target.value);field('ack',false);field('panel',null);field('queried',false);}}><option value="normal">正常办理与后继分量</option><option value="missing">来源不完整</option><option value="unknown">提交结果未知</option></select><small>切换场景不撤销、重置或重试原业务</small></label></DesignTool></div>
+ // 2026-12-10 Q68：待定价收货队列原来写死三笔（SH-2026-016/019/021、CG-2026-018、WW-2026-006 与 7.6 吨/780 卷/2.8 吨）。
+ // 改为读真收货单（page/material-inbound-list，老库 clrkdml 4,610 张）里金额为 0 的记录；没有就如实说没有。
+ const [unpriced,setUnpriced]=React.useState([]);
+ const [unpricedErr,setUnpricedErr]=React.useState("");
+ React.useEffect(()=>{let alive=true;fetch("/api/tnet/page/material-inbound-list?pageSize=200",{headers:{Accept:"application/json"}})
+   .then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status)))
+   .then(d=>{if(!alive)return;const list=Array.isArray(d&&d.items)?d.items:[];setUnpriced(list.filter(x=>Number(x.amount||0)===0).slice(0,5));})
+   .catch(e=>{if(alive)setUnpricedErr(String(e&&e.message||e));});
+  return()=>{alive=false;};},[]);
+ return <div className="receiving-workspace"><RcRealSummary/><div className="receiving-heading"><div><small className="receiving-eyebrow">WH-01 / 暂收与实收</small><h1>收货、实收与计价</h1><p className="ui-hint">实物、采购绑定、数量确认、计价和质量各有依据；一次“收货”不会全部完成。</p></div><DesignTool title="收货验证场景"><label className="receiving-case">切换核查场景<select value={s.mode} onChange={e=>{field('mode',e.target.value);field('ack',false);field('panel',null);field('queried',false);}}><option value="normal">正常办理与后继分量</option><option value="missing">来源不完整</option><option value="unknown">提交结果未知</option></select><small>切换场景不撤销、重置或重试原业务</small></label></DesignTool></div>
  <div style={{margin:'0 0 8px'}}><SendToStats className="link" page="收货、实收与计价" source="库存" label="本批到货 · 待核" /></div>
  <section className="recv-review" aria-label="收货明细"><div className="recv-review-head"><div><small>仓储 / 收货</small><h2>{receiptActionName(s.action)}</h2><p>当前资料 · 华源供方 · 一厂</p></div><span>{normal?(reg?'已登记，待核后续':'待核对'):'来源待核'}</span></div><div className="recv-review-grid"><div className="recv-review-scroll"><table><thead><tr><th>收货事项</th><th>物料与批次</th><th>到货数量</th><th>收货状态</th><th>质量状态</th></tr></thead><tbody><tr><td><button type="button" onClick={()=>open('source')}>{receiptActionName(s.action)}</button></td><td>已登记物料 · 批次待核</td><td>{registration?<label><input aria-label="本次到货数量" disabled={disabled} value={d.quantity} onChange={e=>edit('quantity',e.target.value)} inputMode="decimal"/><span>{s.action==='temporary'?'件':'kg'}</span></label>:normal?`${f.physical} kg`:'待核对'}</td><td>{normal?(registration?(reg?'已登记':'尚未登记'):'查看原收货'):'待核对'}</td><td>{normal?(registration&&!reg?'登记后待检':'隔离待检'):'待核对'}</td></tr></tbody></table></div><aside><small>当前数量</small><strong>{registration?(d.quantity||'尚未填写')+(d.quantity?(s.action==='temporary'?' 件':' kg'):''):normal?`${f.physical} kg`:'待核对'}</strong><p><strong>当前事项：</strong>{receiptActionName(s.action)}</p><p><strong>下一步：</strong>{!normal?'先核对当前收货来源。':reg?'核对收货记录，并交质量岗查看。':({temporary:'填写到货数量并核对交接时间。',unplanned:'填写到货数量并核对交接时间及来源。',bind:'核对原收货与采购来源。',confirm:'核对本次实收数量。',price:'核对本范围价格资料。'})[s.action]}</p><button type="button" onClick={()=>document.getElementById('receiving-task-main')?.scrollIntoView({behavior:'smooth',block:'start'})}>查看收货办理</button></aside></div><p className="recv-review-note">填写使用当前任务资料；登记、实收确认和质量检验分别办理。</p></section>
  <section className="recv-review recv-pending" aria-label="待定价收货队列">
-  <div className="recv-review-head"><div><small>仓储 / 收货 · 缺价处理</small><h2>待定价收货队列</h2><p>缺价可以收货，但不能按 0 记：下面三笔物资已经进库，金额是「未知」。</p></div><span>3 笔 · 1 笔超 7 天</span></div>
+  <div className="recv-review-head"><div><small>仓储 / 收货 · 缺价处理</small><h2>待定价收货队列</h2><p>缺价可以收货，但不能按 0 记：下列记录已进库，金额是「未知」。</p></div><span>{unpricedErr?`读取失败：${unpricedErr}`:`${unpriced.length} 笔 · 金额未定`}</span></div>
   <div className="recv-review-scroll"><table><thead><tr><th>收货单</th><th>物料 / 来源</th><th>已收数量</th><th>缺价原因</th><th>已等</th><th>下一步责任岗</th></tr></thead><tbody>
-   <tr><td><a href="#purchase-order">SH-2026-016</a></td><td>6063 铝棒 · 采购单 CG-2026-018</td><td>7.6 吨（实收）</td><td>供应商来价未批，无批准单价</td><td>5 天</td><td>采购主管</td></tr>
-   <tr><td>SH-2026-019</td><td>包装膜 · 无计划到货</td><td>780 卷（含 20 卷破损）</td><td>无采购单，来价缺失</td><td className="recv-overdue">12 天 · 超期</td><td>采购员</td></tr>
-   <tr><td>SH-2026-021</td><td>氧化委外回收 · WW-2026-006</td><td>2.8 吨（已回）</td><td>加工费待定，协议未定价</td><td>2 天</td><td>采购主管/委外协调</td></tr>
+   {unpriced.length?unpriced.map(r=><tr key={r.inboundNo}><td><a href="#purchase-order">{r.inboundNo}</a></td><td>{r.supplierName||'供应商未标'} · {r.lineCount} 行</td><td>{r.receivedOn}</td><td>金额未定（{r.settleName||'未记帐'}）</td><td>按收货日期核</td><td>采购岗</td></tr>)
+     :<tr><td colSpan={6}>真库没有「已收货且金额为 0/未定价」的记录：material-inbound-list 返回的收货单都有金额或尚未收货。此处不摆样例收货单。</td></tr>}
   </tbody></table></div>
   <p className="recv-review-note">金额状态记「未知」：不写 0，也不填估计价。定价完成才进成本与应付；超过 7 天标红，避免「收进来就算完」。</p>
  </section>

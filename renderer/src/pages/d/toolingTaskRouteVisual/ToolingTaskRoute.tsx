@@ -1,5 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十六节）
 import React from 'react';
+import {useToolingTaskReal} from './useToolingTaskReal';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import './toolingTaskRoute.css';
 
@@ -10,9 +11,11 @@ const steps = [
 ];
 const checks = [['batch','模指定称或编号'],['standard','模具位置与保管信息'],['sample','使用记录与维修资料']];
 export default function ToolingTaskRoute({onOpen,onBack}) {
+  const real = useToolingTaskReal();
   const [ready,setReady] = useWorkspaceState('tooling-route-preparation',{});
   const count = checks.filter(([id])=>ready[id]).length;
   return <main className="tooling-route" aria-labelledby="tooling-route-title">
+    <p className="tooling-route-note" role="note">{real.loading?'正在读取老库工装数据…':real.error?`老库工装读取失败：${real.error}`:`老库在用模具 ${real.moldCount.toLocaleString('zh-CN')} 副、工装任务 ${real.taskCount} 条`}{real.note?`（${real.note}）`:''}。</p>
     <header className="tooling-route-header"><div><p className="tooling-route-eyebrow">模具工作台 / 资料、借还与维护</p><h1 id="tooling-route-title">模具资料、借还与维护</h1><p>选择当前要办理的事项，进入工作区核对资料。</p></div>{onBack&&<button type="button" className="tooling-route-back" onClick={onBack}>返回我的工作</button>}</header>
     <details className="tooling-route-prepare"><summary><span><strong>办理前准备</strong><small>模具、保管与维修资料</small></span><b>{count} / {checks.length} 项已勾选</b></summary><div><p>根据手头资料勾选，方便进入工作区前检查。</p><ul>{checks.map(([id,label])=><li key={id}><label><input type="checkbox" checked={!!ready[id]} onChange={event=>setReady(previous=>({...previous,[id]:event.target.checked}))}/><span>{label}</span></label></li>)}</ul><small>勾选仅用于整理准备情况，进入工作区后仍需选择并核对具体模具。</small></div></details>
     <div className="tooling-route-note"><strong>进入后选择模具</strong><span>各工作区分别选择并核对模具，此处不显示具体模具状态。</span></div>

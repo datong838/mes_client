@@ -5,7 +5,7 @@
 // points 原句逐字保留（一字不改，源自各域原型源码真实边界句/流程句）。
 // sourcePage 为原句所在业务页面的路由 hash（均在 App.jsx 真实注册）。
 // 库级字段：kind = domain|role|case；领域库/案例库 status:'approved'；mounts=挂载本库的岗位库（正文不复制只引用）。
-// status:'draft' 的未批准草稿不进入 AI 有效规范检索（视觉形态演示，每批库各标 1 篇）。
+// status:'draft' 的未批准草稿不进入 AI 有效规范检索（每批库各标 1 篇草稿）。
 export const domainKnowledgeBases = {
   'KB-D01': {
     id: 'KB-D01', name: '销售订单领域知识库', domain: 'sales', kind: 'domain',
@@ -74,7 +74,7 @@ export const domainKnowledgeBases = {
       { code: 'D10-ART-002', title: '能源计量原值边界', category: 'term', owner: '能源管理员', version: 'v1', status: 'approved', sourcePage: '#energy-metering',
         points: ['换表不改旧读数：换表时旧表 BC-2026-A 的终值 110 与新表 BC-2026-B 的初值 5 各自保留；两表累计值不能直接相减，用量按各自时段分别形成。', '真实 0 ≠ 缺数：已确认的 0 kWh 是真实事实，不等于未知；后继正式分摊须有正量。', '缺读不插值：DL-2026-1009 缺中间原值时回到原观察补 110 并独立确认，不按时长插值，也不按今日倍率乘总差。'] },
       { code: 'D10-ART-003', title: '维修完修边界', category: 'faq', owner: '维修员/设备主管', version: 'v1', status: 'draft', sourcePage: '#equipment-maintenance',
-        points: ['完修 ≠ 复机：WX-2026-801 已提交完工，设备资格与实际占用仍另行核对；完修记录不能作为排产或开机依据。', '备件未到不记完修：WX-2026-807 材料来源缺页，工单保持维修中，不记完成、不改保养计划日期。', '维修费与能源读数各自独立：费用源未读取时不显示 0 元；本页不产生能耗读数，也不代能源计量岗确认用量。'] },
+        points: ['完修 ≠ 复机：工单已提交完工，设备资格与实际占用仍另行核对；完修记录不能作为排产或开机依据。', '备件未到不记完修：材料来源缺页时工单保持维修中，不记完成、不改保养计划日期。', '维修费与能源读数各自独立：费用源未读取时不显示 0 元；本页不产生能耗读数，也不代能源计量岗确认用量。'] },
     ],
   },
   'KB-D11': {

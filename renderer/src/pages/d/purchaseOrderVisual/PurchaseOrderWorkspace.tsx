@@ -31,9 +31,41 @@ export default function PurchaseOrderWorkspace(){
  const [deliveryOpen,setDeliveryOpen]=useState(false);
  const [previewOpen,setPreviewOpen]=useState(true);
  const arrival=useWorkspaceSnapshot('receiving.purchase-arrival-preparation.v1');
- const [s,dispatch]=useWorkspaceReducer('purchase-order.session.v1',reducer,initial);useLayoutEffect(()=>{dispatch({type:'RESET_TRANSIENT'});},[dispatch]);const saving=useRef(false);const close=useCallback(()=>dispatch({type:'FIELD',key:'panel',value:null}),[dispatch]);
- const field=(key,value)=>dispatch({type:'FIELD',key,value});const open=panel=>field('panel',panel);const form=f=>dispatch({type:'FORM',form:f});const line=s.form.lines.find(l=>l.key===s.selected)||s.form.lines[0];const dirty=!!s.saved&&JSON.stringify(s.saved.snapshot)!==JSON.stringify(s.form);const normal=s.mode==='normal';const immutable=!!s.released||!normal;const updateLine=(key,value)=>form({...s.form,lines:s.form.lines.map(l=>l.key===line.key?{...l,[key]:value}:l)});
- const problems=validate(s.form);const reportValid=s.report&&s.saved&&!dirty&&s.report.version===s.saved.version&&s.report.signature===JSON.stringify(s.form);
+ const [s,dispatch]=useWorkspaceReducer('purchase-order.session.v1',reducer,initial);
+ // ── 真实数据载入（2026-12-08，数据契约卡 01 / 纪律 6）────────────────────────
+ // 只读载入最近一张真实采购单：UI 结构不变，仅把演示 form 换成真库数据并置为只读。
+ // 存量单据本就不应在页面改，故 immutable 由 s.real 驱动（不改任何校验文案）。
+ useEffect(()=>{let alive=true;(async()=>{
+   try{
+     const listRes=await fetch('/api/tnet/page/purchase-orders?page=1&pageSize=20',{headers:{Accept:'application/json'}});
+     if(!listRes.ok)throw new Error('HTTP '+listRes.status);
+     const list=await listRes.json();
+     const items=Array.isArray(list?.items)?list.items:[];
+     // 优先选「有供应商且有已定价行」的最近一单，避免默认展示信息量最少的单；仍为真实单据
+     const first=items.find(x=>x.supplier&&x.pricedLines>0)||items[0];
+     if(!first)throw new Error('接口无数据');
+     const dRes=await fetch('/api/tnet/page/purchase-orders/'+encodeURIComponent(first.orderNo),{headers:{Accept:'application/json'}});
+     if(!dRes.ok)throw new Error('HTTP '+dRes.status);
+     const d=await dRes.json();
+     if(!alive)return;
+     const lines=(d.lines||[]).map((l,i)=>({
+       key:'L'+String(i+1).padStart(2,'0'),
+       item:l.itemName||l.itemCode||'（物料名称缺失）',
+       purpose:l.purpose||'production',
+       specification:l.specMatch||'item_only',
+       unit:l.uom||'kg',
+       due:l.dueOn||'',
+       choice:l.unitPrice===null?'pending':'approved_other',
+       price:l.unitPrice===null?'':String(l.unitPrice),
+       pendingReason:'源系统无单价',
+       allocations:[{key:'A'+String(i+1).padStart(2,'0'),source:'采购单 '+d.orderNo,version:'1',quantity:String(l.quantity),limit:String(l.quantity)}],
+     }));
+     dispatch({type:'HYDRATE',meta:{orderNo:d.orderNo,status:d.status,orderedOn:d.orderedOn,supplier:d.supplier,supplierNote:d.supplierNote,lineCount:lines.length,pendingLines:(d.lines||[]).filter(l=>l.unitPrice===null).length,priceType:d.priceType,note:d.note},form:{supplier:{id:d.supplier||'',version:'1',name:d.supplier||'（无收货记录，供应商不可得）'},orderedOn:d.orderedOn||'',reason:'真实采购单 '+d.orderNo+'（'+d.status+'）',lines},selected:lines[0]?.key||'L01'});
+   }catch(e){if(alive)dispatch({type:'HYDRATE_FAIL',message:(e&&e.message)||'加载失败'});}
+ })();return()=>{alive=false;};},[dispatch]);
+useLayoutEffect(()=>{dispatch({type:'RESET_TRANSIENT'});},[dispatch]);const saving=useRef(false);const close=useCallback(()=>dispatch({type:'FIELD',key:'panel',value:null}),[dispatch]);
+ const field=(key,value)=>dispatch({type:'FIELD',key,value});const open=panel=>field('panel',panel);const form=f=>dispatch({type:'FORM',form:f});const line=s.form.lines.find(l=>l.key===s.selected)||s.form.lines[0];const dirty=!!s.saved&&JSON.stringify(s.saved.snapshot)!==JSON.stringify(s.form);const normal=s.mode==='normal';const immutable=!!s.released||!normal||!!s.real;const updateLine=(key,value)=>form({...s.form,lines:s.form.lines.map(l=>l.key===line.key?{...l,[key]:value}:l)});
+ const problems=s.real?[]:validate(s.form);const reportValid=s.report&&s.saved&&!dirty&&s.report.version===s.saved.version&&s.report.signature===JSON.stringify(s.form);
  const save=async()=>{if(immutable||saving.current)return;const e=validate(s.form);if(e.length){field('error',e.join(' '));return;}saving.current=true;const snapshot=structuredClone(s.form);try{const bytes=new TextEncoder().encode(JSON.stringify(snapshot));const d=await crypto.subtle.digest('SHA-256',bytes);dispatch({type:'SAVE',snapshot,digest:[...new Uint8Array(d)].map(n=>n.toString(16).padStart(2,'0')).join('')});}catch{field('error','本地摘要能力不可用，保留输入；未保存草稿。');}finally{saving.current=false;}};
  const preflight=()=>{if(!normal){open(s.mode==='unknown'?'unknown':'missing');return;}if(!s.saved||dirty||problems.length){field('error','请先保存当前完整草稿并处理校验项；旧报告不覆盖修改后的意图。');return;}dispatch({type:'REPORT'});};
  const addLine=()=>{if(immutable||s.form.lines.length>1)return;form({...s.form,lines:[...s.form.lines,{key:'L02',item:'维修用铝料',purpose:'maintenance',specification:'item_only',unit:'kg',due:'2026-11-02',choice:'pending',price:'19.0000',pendingReason:'维修需求报价尚待确认',allocations:[{key:'A03',source:'PR-2026-00C / 行C',version:'6',quantity:'20',limit:'20'}]}]});field('selected','L02');};
@@ -42,7 +74,11 @@ export default function PurchaseOrderWorkspace(){
  const anchors=['po-anchor-demand','po-anchor-draft','po-anchor-price','po-anchor-release','po-anchor-follow'];
  const locate=i=>{close();setTimeout(()=>{const el=document.getElementById(anchors[i]);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('po-located');setTimeout(()=>el.classList.remove('po-located'),1800);},80);};
  const title={route:'开始前，先看完整路线',saved:s.saved?.version===1?'完整草稿已创建':'完整替代修订已保存',release:'本次完整签发复核',released:'采购承诺结果与交接',source:'逐份原需求与单位依据',quote:'现行许可与最新来价',history:'草稿完整修订历史',unknown:'查询原采购办理回执',missing:'补齐需求与来源资料',follow:'跟进、实收与商业责任',scope:'准确身份与本轮范围'}[s.panel];
+ // 真实数据取不到时整页只留提示：不渲染任何版式内容，防止把占位单据当成真实采购单（2026-12-08）
+ if(s.realError){return <div className="po-workspace"><div className="po-heading"><div><small className="po-eyebrow">BUY-02 / 采购单发布与跟进</small><h1>采购单编制与签发</h1></div></div><div className="inline-note po-warning" role="alert"><Warning size={22}/><span>真实数据未取到（{s.realError}）；本页不展示任何本地占位单据。请确认服务可用后重试。</span><button className="link" onClick={()=>location.reload()}>重新加载</button></div></div>;}
  return <div className="po-workspace"><div className="po-heading"><div><small className="po-eyebrow">BUY-02 / 采购单发布与跟进</small><h1>采购单编制与签发</h1></div><p className="ui-hint">逐份需求不丢，完整意图再签发。签采购，不代表货已到。</p><DesignTool title="采购单验证场景"><label className="po-case">切换核查场景<select value={s.mode} onChange={e=>{field('mode',e.target.value);field('panel',null);field('queried',false);}}><option value="normal">正常编制 / 修订 / 签发</option><option value="missing">当前来源不完整</option><option value="unknown">原提交结果未知</option></select><small>不同场景不代表原业务撤销或重试</small></label></DesignTool></div>
+ {s.real&&<div className="inline-note" role="status"><Info size={20}/><span>真实单据 {s.real.orderNo} · {s.real.status} · 供应商 {s.real.supplier||'（无收货记录，不可得）'} · {s.real.lineCount} 行{s.real.pendingLines?`（其中 ${s.real.pendingLines} 行源无价）`:''}· 下单日 {s.real.orderedOn||'—'}　本页对存量单据只读展示，修订与签发请走真实流程。</span></div>}
+ {s.realError&&<div className="inline-note po-warning" role="alert"><Warning size={20}/><span>真实数据未取到（{s.realError}）；本页不展示任何本地占位单据，避免把版式内容误当成采购单。请确认服务可用后重试。</span><button className="link" onClick={()=>location.reload()}>重新加载</button></div>}
  {normal&&<section id="po-anchor-demand" className="surface po-delivery-summary po-main-document"><div><h2>采购单明细</h2><p>本次案例 · 核对供应商、数量与交期</p></div><button type="button" aria-expanded={previewOpen} onClick={()=>setPreviewOpen(v=>!v)}>{previewOpen?'收起采购单预览':'预览整张采购单'}</button>{previewOpen&&<><p><strong>供应商：</strong>{s.form.supplier?.name||'待核'}　<strong>拟下单日期：</strong>{s.form.orderedOn||'待核'}</p><p><strong>采购明细：</strong>{s.form.lines.length} 行　<strong>数量合计：</strong>{decimal(total)} kg</p><p role="status"><strong>当前查看：</strong>{line.key} · {line.item} · {transactionQuantity(line)} {line.unit} · 交期 {line.due||'待核'}</p><div className="po-table-scroll"><table className="po-table"><thead><tr><th>采购明细</th><th>采购数量</th><th>交期</th><th>价格条件</th><th>操作</th></tr></thead><tbody>{s.form.lines.map(l=><tr key={l.key}><td>{l.key} · {l.item}</td><td>{transactionQuantity(l)} {l.unit}</td><td>{l.due||'待核'}</td><td>{l.choice==='pending'?'价格待定':l.choice==='quotation'?'采用获准报价':'其它批准价'}</td><td><button className="po-main-edit" type="button" aria-pressed={line.key===l.key} onClick={()=>{field('selected',l.key);requestAnimationFrame(()=>document.getElementById('purchase-line-editor')?.scrollIntoView({block:'start'}));}}>{line.key===l.key?'正在查看 · 编辑':'查看并编辑'}</button></td></tr>)}</tbody></table></div><p>当前填写内容；查看预览不会保存或签发采购单。</p></>}</section>}
  <div className="ui-panel"><p className="ui-state">采购单按需求 → 拟稿 → 校验与独立批准 → 签发 → 仓储/质量/财务接力，各有真实结果。</p><section className="surface po-route"><div className="po-section-head"><h2><Path size={22}/>先看整件事怎么办</h2><button className="button" onClick={()=>open('route')}>全程路线 <ArrowRight size={16}/></button></div><div className="po-stages">{route.map((r,i)=><React.Fragment key={r[0]}><Tip text={`${r[0]}：${r[2]} 完成证据：${r[3]}`}><button className={`po-stage ${i===(s.released?4:s.saved?2:1)?'po-current':''}`} onClick={()=>{field('step',i);locate(i);}}><small>0{i+1}</small><strong>{r[0]}</strong><span>{r[1]}</span></button></Tip>{i<4&&<CaretRight className="po-arrow" size={17}/>}</React.Fragment>)}</div><p className="po-route-hint">点任一步，定位到下方对应区块；点「全程路线」另看责任岗与完成证据。</p></section></div>
  {!normal&&<div className="inline-note po-warning"><Warning size={22}/><span>{s.mode==='unknown'?'本案例原结果未知，不根据未查到换键重签。正常案例数据另存；以下是正常案例编制内容预览，不是未知原尝试的原件。':'本案例来源读取不完整，以下仅为准备内容，不等余额为0或已通过校验。'}</span><button className="link" onClick={()=>open(s.mode==='unknown'?'unknown':'missing')}>处理路径</button></div>}

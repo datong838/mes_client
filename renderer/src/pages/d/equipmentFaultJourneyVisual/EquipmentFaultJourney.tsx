@@ -1,13 +1,13 @@
 // @ts-nocheck — 视觉稿移植（九十五节）
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { WorkSurface, Split, Queue, Panel, Fields, PreviewBlock, Notices, Facts, Actions } from "../maintenanceJourneyVisual/equipmentSurface";
 import "./equipmentFaultJourney.css";
 
-const faults = [
-  { id: "bf014", no: "BF-2026-014", name: "挤压机 EX-04 · 运行时异响", note: "11-14 06:55 现场报障", amount: "停机 2.5 h", amountNote: "影响 1 张生产单", owner: "现场班组长 李贵", status: "待接责", tone: "warn" },
-  { id: "bf011", no: "BF-2026-011", name: "挤压机 EX-01 · 液压油温偏高", note: "11-13 15:10 报障，已接责", amount: "维修中", amountNote: "更换密封件", owner: "维修员 周敏", status: "维修中", tone: "info" },
-  { id: "bf009", no: "BF-2026-009", name: "时效炉 RL-03 · 风机异响", note: "11-12 报障，已复机观察", amount: "观察 3 炉", amountNote: "12:00 复核", owner: "现场班组长 李贵", status: "复机观察", tone: "done" },
-];
+// 2026-12-11 Q92：原来这里是 3 条编造报障单（编号、挤压机与时效炉、班组人名、维修员人名、
+// 停机时长、影响生产单号）。真库 maintenance_order 仅 1 行 LEGACY 占位，没有真实报障单 ——
+// 列表改为读 page/equipment-maintenance-reality，没有就空态，不预置本地单据。
+const REALITY_API = "/api/tnet/page/equipment-maintenance-reality";
+const EMPTY_FAULT = { id: "", no: "未取得", name: "真库没有报障单 · 未取得", note: "真库 0 条", amount: "未取得", amountNote: "未取得", owner: "未指定责任岗", status: "未取得", tone: "info" };
 
 const stages = [
   { id: "report", no: "01", name: "现场报障", owner: "现场人员", next: "维修员接责", accept: ["设备编号与位置", "发现时间与现象", "是否停机、影响哪张生产单"] },
@@ -17,10 +17,28 @@ const stages = [
 ];
 
 export default function EquipmentFaultJourney({ onOpen, onBack }) {
-  const [active, setActive] = useState("bf014");
+  const [real, setReal] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    fetch(REALITY_API, {headers: {Accept: "application/json"}})
+      .then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
+      .then(d => { if (alive) setReal(d); })
+      .catch(e => { if (alive) setReal({error: String((e && e.message) || e)}); });
+    return () => { alive = false; };
+  }, []);
+  const orders = Array.isArray(real?.orders) ? real.orders : [];
+  const equipments = Array.isArray(real?.equipments) ? real.equipments : [];
+  const faults = orders.map(o => ({
+    id: o.orderNo, no: o.orderNo,
+    name: `${o.equipmentCode || "未取得"} · ${o.failureCode || "现象未取得"}`,
+    note: o.reportedAt ? `报障 ${o.reportedAt.slice(0, 16).replace("T", " ")}` : "报障时刻未取得",
+    amount: "未取得", amountNote: "停机时长未取得",
+    owner: "未指定责任岗", status: o.status || "未取得", tone: "info",
+  }));
+  const [active, setActive] = useState("");
   const [stage, setStage] = useState("report");
-  const [notes, setNotes] = useState({ report: "06:55 接班巡检听到 3 号位异响，已停机挂牌，未拆检", repair: "", verify: "", restore: "" });
-  const current = faults.find((item) => item.id === active) || faults[0];
+  const [notes, setNotes] = useState({ report: "", repair: "", verify: "", restore: "" });
+  const current = faults.find((item) => item.id === active) || faults[0] || EMPTY_FAULT;
   const stageInfo = stages.find((item) => item.id === stage) || stages[0];
 
   return (
@@ -28,14 +46,14 @@ export default function EquipmentFaultJourney({ onOpen, onBack }) {
       eyebrow="跨岗协同 / 设备故障"
       title="设备故障处理跟进"
       lead="同一张报障单在四个岗位间流转，每岗只交出自己的记录：报障不等于已派工，完修不等于复验合格，复验合格不等于已复机。"
-      meta={["关注设备：挤压机 EX-04（EQ-2026-004）", "当前岗位：现场班组长 李贵", "单号：BF-2026-014"]}
+      meta={[`关注设备：${equipments[0]?.code || "未取得"}（真库设备台账）`, "当前岗位：未指定（真库无指派）", `单号：${faults[0]?.no || "未取得"}`]}
       back={{ href: "#maintenance-journey", label: "返回设备维修跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
-        { label: "待接责报障", value: "1 单", note: "BF-2026-014 · 06:55" },
-        { label: "维修中", value: "1 单", note: "BF-2026-011 换密封件", tone: "info" },
-        { label: "生产单影响", value: "1 张", note: "MO-2026-1188 · 12 t" },
-        { label: "今日复机观察", value: "1 台", note: "RL-03 · 12:00 复核", tone: "done" },
+        { label: "报障单", value: `${faults.length} 单`, note: faults.length ? "按真库维修工单" : "真库 0 条报障单" },
+        { label: "维修中", value: "未取得", note: "真库无维修事件记录", tone: "info" },
+        { label: "生产单影响", value: "未取得", note: "无报障单即无影响记录" },
+        { label: "设备台账", value: `${Number(real?.summary?.equipments ?? equipments.length)} 台`, note: "真库设备台账总数（清单取前 12 台）", tone: "done" },
       ]}
     >
       <Split
@@ -99,10 +117,10 @@ export default function EquipmentFaultJourney({ onOpen, onBack }) {
             </Panel>
             <Notices
               items={[
-                { title: "报障 ≠ 已派工", text: "BF-2026-014 仍待接责；未接责前不计维修工时、不占用备件。", tone: "warn" },
-                { title: "完修 ≠ 复机", text: "BF-2026-011 更换密封件完成，复验未做，设备保持不可排产。", tone: "danger" },
+                { title: "报障 ≠ 已派工", text: "报障后仍待接责；未接责前不计维修工时、不占用备件。", tone: "warn" },
+                { title: "完修 ≠ 复机", text: "维修完成不等于复验通过，未复验前设备保持不可排产。", tone: "danger" },
                 { title: "复验人不得是维修人", text: "同一人维修并复验的记录视为无效，需重新安排复验员。", tone: "danger" },
-                { title: "复机后回填生产单", text: "复机时间需回填 MO-2026-1188 的实际开工时间，排产不自动修改。", tone: "info" },
+                { title: "复机后回填生产单", text: "复机时间需回填受影响生产单的实际开工时间，排产不自动修改。", tone: "info" },
               ]}
             />
           </>

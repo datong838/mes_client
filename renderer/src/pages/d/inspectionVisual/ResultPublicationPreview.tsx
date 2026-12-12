@@ -40,7 +40,7 @@ export default function ResultPublicationPreview(){
   useEffect(()=>{request();},[]);
   const readable=view?.readable===true,installed=readable?view.result?.installed:null;
   return <main className="qvalue-preview">
-    <header><div><a href="/result-draft">← 返回结果集准备</a><p>质量与处置 / 采样与测量 / 结果登记</p><h1>核对准备稿，登记本次检验结果</h1></div><span className="qvalue-local">本地交互演练 · 业务资料</span></header>
+    <header><div><a href="/result-draft">← 返回结果集准备</a><p>质量与处置 / 采样与测量 / 结果登记</p><h1>核对准备稿，登记本次检验结果</h1></div><span className="qvalue-local">本地对照办理 · 业务资料</span></header>
     <p className="qvalue-intro">把已核对的原值、明确缺测和用途选择一起登记。检验结论与后续处置仍由对应职责继续办理。</p>
     <ol className="qvalue-route"><li>核原值与缺测来源</li><li>确认本次准备稿</li><li>登记并核回执</li><li>交判定与处置职责</li></ol>
     <p><a href="/original-values">回看本次原值原件与接收回执</a> · <a href="/result-draft">回看本次结果准备稿</a></p>

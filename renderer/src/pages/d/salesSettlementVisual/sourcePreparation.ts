@@ -1,5 +1,8 @@
 // @ts-nocheck — 视觉稿移植（九十三节）
-// Local synthetic preparation only. No receipt, execution authority or business effect.
+// 2026-12-12 F14：本地合成来源（catalog 3 + sourceProfiles 11，共 14 个 synthetic 对象）整块移除。
+// 来源行唯一入口 = 端点 page/settlement-sources（5 类真接、3 类无承载空态）。
+// 本文件只保留：十进制/摘要工具、可结余量（available）、原冻结分量（remainingFrozen）、
+// 校验链（inspectSelection）、准备封存（prepareSources）。真库没有的东西一律不补值。
 import {sourceEligibility} from './sourceEligibility';
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 const uuid=n=>`16010000-0000-4000-8000-${String(n).padStart(12,'0')}`;
@@ -8,40 +11,31 @@ export const decimal=(s,d)=>{if(typeof s!=='string'||!new RegExp(`^(?:0|[1-9][0-
 export const format=(n,d)=>`${n/10n**BigInt(d)}.${String(n%10n**BigInt(d)).padStart(d,'0')}`;
 export const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
 export async function digest(v){return [...new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(v))))].map(v=>v.toString(16).padStart(2,'0')).join('');}
-const row=(n,kind,label,uom,total,history,unitPrice,taxRate)=>({id:uuid(n),version:'9007199254740993',kind,label,legalEntityId:uuid(1),partnerId:uuid(2),currencyCode:'CNY',direction:'payable',sourceMeasureKind:uom?'quantity':'amount',uomId:uom?uuid(uom):null,uomLabel:uom===20?'kg':uom===21?'件':null,total,amountBasis:uom?null:'net',history:history.map((amount,i)=>({id:uuid(n*100+i),amount,financialLineId:uuid(n*100+i+20),financialDocumentId:uuid(n*100+i+40),effect:'committed_settlement'})),historyComplete:true,eligible:true,price:{revisionId:uuid(n+100),unitPrice,taxRate,basis:'net',rounding:'half_up_line_4',synthetic:true,approved:false}});
-export const catalog=freeze([
- row(10,'receipt','采购实收 GR-701 / 原收货行',20,'1000.000000',['200.000000','100.000000'],'2.50000000','0.130000'),
- row(11,'subcontract','委外回收 SC-702 / 原回收',21,'80.000000',['20.000000'],'12.00000000','0.130000'),
- row(12,'transport','运输 TR-703 / 已完成运输',null,'600.0000',['100.0000'],null,'0.090000'),
-]);
-function profileSource(n,kind,label,total,history,price,direction,extra={}){
- const amount=['allowance','financial_adjustment','expense'].includes(kind);const s=row(n,kind,label,amount?null:20,total,history,price,'0.130000');s.direction=direction;s.documentKind=extra.documentKind||(['sales_return','purchase_return','allowance'].includes(kind)?'credit_note':'settlement');s.history=s.history.map(h=>({...h,effect:'committed_'+s.documentKind}));
- if(extra.frozenAmounts){const basis=extra.frozenAmounts;s.history=s.history.map(h=>{const gross=decimal(h.amount,4),whole=decimal(basis.grossAmount,4),net=(gross*decimal(basis.netAmount,4)+whole/2n)/whole;return {...h,netAmount:format(net,4),taxAmount:format(gross-net,4),grossAmount:h.amount,amountBasis:'gross'};});}
- return {...s,...extra};
+/** 端点 page/settlement-sources 返回的一行（真库原样，缺的字段就是 null）。 */
+export const SOURCE_KINDS={'receipt':'采购实收','subcontract':'委外回收','transport':'运输结算','delivery':'销售交付','sales_return':'销售退货','purchase_return':'采购实退','allowance':'折让','financial_adjustment':'财务差异调整'};
+const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+/**
+ * 真行 → 校验链认的来源对象。**只搬运、不补值**：
+ * 老库明细没有主体/价税快照 UUID（只有往来方编码），也没有单位列（单位取物料主单位），
+ * 所以 identityGaps 会如实列出缺口，由 inspectSelection 显式拦下，不给占位 UUID。
+ */
+export function toSource(row,kind,direction){
+ const quantity=row.quantity,amount=row.amount;
+ const measureKind=quantity!==null&&quantity!==undefined?'quantity':'amount';
+ const total=measureKind==='quantity'?quantity:(amount??'0');
+ const gaps=[];
+ if(!UUID_RE.test(String(row.uomId||'')))gaps.push('uomId');
+ if(direction==='payable'||direction==='receivable'){gaps.push('legalEntityId','partnerId','price.revisionId');}
+ return {id:row.id,version:row.version,kind,label:(SOURCE_KINDS[kind]||kind)+' / '+(row.docNo||'')+(row.itemName?' · '+row.itemName:''),
+  legalEntityId:null,partnerId:null,currencyCode:'CNY',direction,
+  partnerCode:row.partnerCode,partnerName:row.partnerName,itemCode:row.itemCode,itemName:row.itemName,
+  docNo:row.docNo,docDate:row.docDate,versionKind:row.versionKind,
+  sourceMeasureKind:measureKind,uomId:measureKind==='quantity'?row.uomId:null,
+  uomLabel:measureKind==='quantity'?(row.uomName||row.uomCode||null):null,
+  total,amountBasis:measureKind==='amount'?'net':null,
+  history:[],historyComplete:false,eligible:true,identityGaps:gaps,
+  price:{revisionId:null,unitPrice:row.unitPrice,taxRate:row.taxRate??'0',basis:'net',rounding:'half_up_line_4'}};
 }
-function financialDifference(n,kind,net,tax,gross){
- const lineId=uuid(n),docId=uuid(n+500),snapId=uuid(n+600),receiptId=uuid(n+700),policyId=uuid(n+100);
- return profileSource(n,'financial_adjustment',kind==='credit_note'?'原财务行差异贷项 ADJ-901':'原财务行追加差异 ADJ-902',gross,[],null,'receivable',{documentKind:kind,amountBasis:'gross',frozenAmounts:{netAmount:net,taxAmount:tax,grossAmount:gross},price:{revisionId:policyId,unitPrice:null,taxRate:'0.130000',basis:'gross',allocationRule:'original_ratio_final_residual_4',rounding:'half_up_line_4',synthetic:true,approved:false},originEvidence:{sourceFinancialLineId:lineId,sourceDocumentId:docId,priceSnapshotId:snapId,originalSourceClosure:{scope:'local_synthetic_only',financialLineId:lineId,documentId:docId,readViewId:uuid(n+800),complete:true,tradeBillingSources:[{id:uuid(n+900),financialLineId:lineId,sourceKind:'delivery',sourceLineId:uuid(n+1000)}],directExpenseLinks:{complete:true,members:[]},reverseExpenseLinks:{complete:true,members:[]}},originalDocument:{id:docId,legalEntityId:uuid(1),partnerId:uuid(2),currencyCode:'CNY',direction:'receivable',documentKind:'settlement'},originalLine:{id:lineId,documentId:docId,netAmount:'1000.0000',taxAmount:'130.0000',grossAmount:'1130.0000'},originalPriceSnapshot:{id:snapId,financialLineId:lineId,taxRate:'0.130000',taxBasis:'inclusive',currencyCode:'CNY',netAmount:'1000.0000',taxAmount:'130.0000',grossAmount:'1130.0000'},differenceProof:{receiptId,sourceFinancialLineId:lineId,sourceDocumentId:docId,legalEntityId:uuid(1),partnerId:uuid(2),currencyCode:'CNY',direction:'receivable',documentKind:kind,measureKind:'amount',completed:true,netAmount:net,taxAmount:tax,grossAmount:gross},approvalPolicy:{id:policyId,amountBasis:'gross',sourceReceiptId:receiptId}}});
-}
-function expenseCandidate(n,nature,link){return profileSource(n,'expense','原费用 EXP-'+n,'500.0000',[],null,'payable',{partnerId:nature==='external_payable'?uuid(2):null,historyComplete:false,originEvidence:{expense:{id:uuid(n),expenseNature:nature,expenseDirection:'charge',amount:'500.0000',currencyCode:'CNY',legalEntityId:uuid(1),partnerId:nature==='external_payable'?uuid(2):null,employeeId:nature==='employee_reimbursement'?uuid(900+n):null,status:'posted',lifecycle:{id:uuid(n+200),version:'9007199254740993',state:'active'},financialDocumentLink:link}}});}
-export const sourceProfiles=freeze({
- payable:{label:'采购委外运输应付',amounts:['200.000000','10.000000','200.0000'],sources:catalog},
- sales:{label:'销售交付应收',amounts:['200.000000','100.000000'],sources:[
-  profileSource(30,'delivery','销售交付 DEL-801 / 第一批','1000.000000',['300.000000'],'2.50000000','receivable',{originEvidence:{deliveryLineId:uuid(30),deliveryId:uuid(330),quantityBasis:'native',sourceKind:'stock',stockPurpose:'stock_sale',completed:true}}),
-  profileSource(31,'delivery','销售交付 DEL-802 / 第二原价','500.000000',[],'3.00000000','receivable',{originEvidence:{deliveryLineId:uuid(31),deliveryId:uuid(331),quantityBasis:'native',sourceKind:'stock',stockPurpose:'stock_sale',completed:true}}),
- ]},
- sales_credit:{label:'销售退货与折让独立贷项',amounts:['10.000000','113.0000'],sources:[
-  profileSource(40,'sales_return','客户实退 RET-811','50.000000',['10.000000'],'2.50000000','receivable',{originEvidence:{deliveryLineId:uuid(340),originalDeliveredQuantity:'200.000000',returnLineId:uuid(40),quantitySourceStatus:'complete',qualityScopeReturnStatus:'complete',physicalReturnCompleted:true}}),
-  profileSource(41,'allowance','原批准折让 ALW-812','1130.0000',['113.0000'],null,'receivable',{version:null,sourceReceiptId:uuid(341),amountBasis:'gross',frozenAmounts:{netAmount:'1000.0000',taxAmount:'130.0000',grossAmount:'1130.0000'},price:{allocationRule:'original_ratio_final_residual_4',revisionId:uuid(141),unitPrice:null,taxRate:'0.130000',basis:'gross',rounding:'half_up_line_4',synthetic:true,approved:false},originEvidence:{sourceFinancialLineId:uuid(441),sourceDocumentId:uuid(541),priceSnapshotId:uuid(641),approvedReceiptId:uuid(341),amountBasisEvidence:'local original gross approval policy plus original tax snapshot',approvedOnly:true,originalDocument:{id:uuid(541),legalEntityId:uuid(1),partnerId:uuid(2),currencyCode:'CNY',direction:'receivable'},originalLine:{id:uuid(441),documentId:uuid(541)},originalPriceSnapshot:{id:uuid(641),financialLineId:uuid(441),taxRate:'0.130000',taxBasis:'inclusive',currencyCode:'CNY'},approvalPolicy:{id:uuid(141),amountBasis:'gross',sourceReceiptId:uuid(341)}}}),
- ]},
- purchase_credit:{label:'采购实退独立贷项',amounts:['10.000000'],sources:[profileSource(50,'purchase_return','供应商实退 PR-821','25.000000',[],'2.50000000','payable',{originEvidence:{receiptLineId:uuid(350),originalReceivedQuantity:'100.000000',returnLineId:uuid(50),confirmationSourceStatus:'complete',physicalReturnCompleted:true}})]},
- financial_credit:{label:'原财务行具名差异贷项',amounts:['113.0000'],sources:[financialDifference(60,'credit_note','100.0000','13.0000','113.0000')]},
- financial_debit:{label:'原财务行具名追加差异',amounts:['226.0000'],sources:[financialDifference(61,'settlement','200.0000','26.0000','226.0000')]},
- expense_existing:{label:'外部费用已有债务（只读交接）',amounts:['100.0000'],sources:[expenseCandidate(70,'external_payable',{kind:'known',id:uuid(770)})]},
- expense_employee:{label:'员工报销（贸易结算不适用）',amounts:['100.0000'],sources:[expenseCandidate(71,'employee_reimbursement',{kind:'known',id:uuid(771)})]},
- expense_accrual:{label:'内部预提（贸易结算不适用）',amounts:['100.0000'],sources:[expenseCandidate(72,'internal_accrual',{kind:'known',id:null})]},
- expense_unknown:{label:'费用债务关系未读（待核）',amounts:['100.0000'],sources:[expenseCandidate(73,'external_payable',{kind:'unread'})]},
-});
 export function available(source){if(!source.historyComplete)throw Error('历史全集未采齐，剩余未知');const d=source.sourceMeasureKind==='quantity'?6:4;const ids=new Set();let used=0n;for(const h of source.history){if(ids.has(h.id)||h.effect!=='committed_'+(source.documentKind||'settlement')||!h.financialLineId||!h.financialDocumentId)throw Error('历史效力或成员身份待核');ids.add(h.id);used+=decimal(h.amount,d);}const rest=decimal(source.total,d)-used;if(rest<0n)throw Error('历史净量超原源，需来源责任岗核查');return format(rest,d);}
 export function remainingFrozen(source){
  const f=source.frozenAmounts;if(!f)throw Error('缺原净税含税冻结分量');
@@ -49,11 +43,18 @@ export function remainingFrozen(source){
  let n=net,t=tax,g=gross;for(const h of source.history){const hn=decimal(h.netAmount,4),ht=decimal(h.taxAmount,4),hg=decimal(h.grossAmount,4);if(hn+ht!==hg||hg!==decimal(h.amount,4)||h.amountBasis!=='gross')throw Error('原历史净税含税依据不足');n-=hn;t-=ht;g-=hg;}
  if(n<0n||t<0n||g<0n||n+t!==g)throw Error('原冻结分量超用');return {net:n,tax:t,gross:g};
 }
-export const initialSelection=(profile='payable')=>{const p=sourceProfiles[profile];if(!p)throw Error('未定义来源案例');return p.sources.map((s,i)=>({sourceId:s.id,...(s.kind==='allowance'?{sourceReceiptId:s.sourceReceiptId}:{expectedVersion:s.version}),selected:true,amount:p.amounts[i]}));};
+/** 勾选项初值：分量默认取该行真实源量（真库原样，不是造出来的额度）；默认不勾选，由用户核后选。 */
+export const selectionFor=sources=>sources.map(s=>({sourceId:s.id,expectedVersion:s.version,selected:false,amount:s.total}));
 export function inspectSelection(selections,{sources=catalog,allowed=true,online=true,periodOpen=true}={}){
  if(!allowed)throw Error('无当前数据范围或结算准备权限');if(!online)throw Error('离线不能核当前来源');if(!periodOpen)throw Error('结算期间范围关闭，交期间控制岗');
  const chosen=selections.filter(s=>s.selected);if(!chosen.length||chosen.length>500)throw Error('请选择1至500个来源分量');const seen=new Set();const lines=[];
- for(const request of chosen){const source=sources.find(s=>s.id===request.sourceId);if(!source||!source.eligible)throw Error('来源缺失或效力不足');const eligibility=sourceEligibility(source);if(eligibility.kind!=='eligible')throw Error(eligibility.code+'：'+eligibility.reason);if(seen.has(source.id))throw Error('同一来源本次重复；请合并同口径分量');seen.add(source.id);if(source.kind==='allowance'?(source.sourceReceiptId!==request.sourceReceiptId||'expectedVersion'in request):source.version!==request.expectedVersion)throw Error('来源版本或原批准回执变化，保原输入并重读差异');if(!['receipt','subcontract','transport','delivery','sales_return','purchase_return','allowance','financial_adjustment'].includes(source.kind)||!['payable','receivable'].includes(source.direction)||!['net','gross'].includes(source.price?.basis)||source.price?.rounding!=='half_up_line_4')throw Error('本包未覆盖该来源或价格口径');if(source.legalEntityId!==chosenSource(chosen,sources).legalEntityId||source.partnerId!==chosenSource(chosen,sources).partnerId||source.currencyCode!==chosenSource(chosen,sources).currencyCode||source.direction!==chosenSource(chosen,sources).direction||(source.documentKind||'settlement')!==(chosenSource(chosen,sources).documentKind||'settlement'))throw Error('不同主体、往来方或币种须分别准备');
+ for(const request of chosen){const source=sources.find(s=>s.id===request.sourceId);if(!source||!source.eligible)throw Error('来源缺失或效力不足');
+ // F14 降级①：真库没有「某结算行已结算多少」的回指表（老库 xsjsdml 2 / xsjsdnr 16；新库 trade_settlement 0）
+ // → 历史不齐时可结余量不可知，先显式阻断，不补 0、不把原源量当可结量。见 H8。
+ if(source.historyComplete!==true)throw Error('历史全集未采齐，剩余未知');
+ const eligibility=sourceEligibility(source);if(eligibility.kind!=='eligible')throw Error(eligibility.code+'：'+eligibility.reason);
+ // F14 降级②：老库明细只有往来方编码与量价税，没有主体/价税快照 UUID → 如实列出缺口，不造占位身份。
+ if(source.identityGaps?.length)throw Error('原来源身份未接齐：'+source.identityGaps.join('、')+'；真库明细无主体与价税快照标识，交业务身份责任岗补源');if(seen.has(source.id))throw Error('同一来源本次重复；请合并同口径分量');seen.add(source.id);if(source.kind==='allowance'?(source.sourceReceiptId!==request.sourceReceiptId||'expectedVersion'in request):source.version!==request.expectedVersion)throw Error('来源版本或原批准回执变化，保原输入并重读差异');if(!['receipt','subcontract','transport','delivery','sales_return','purchase_return','allowance','financial_adjustment'].includes(source.kind)||!['payable','receivable'].includes(source.direction)||!['net','gross'].includes(source.price?.basis)||source.price?.rounding!=='half_up_line_4')throw Error('本包未覆盖该来源或价格口径');if(source.legalEntityId!==chosenSource(chosen,sources).legalEntityId||source.partnerId!==chosenSource(chosen,sources).partnerId||source.currencyCode!==chosenSource(chosen,sources).currencyCode||source.direction!==chosenSource(chosen,sources).direction||(source.documentKind||'settlement')!==(chosenSource(chosen,sources).documentKind||'settlement'))throw Error('不同主体、往来方或币种须分别准备');
  const validId=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
  if(![source.id,source.legalEntityId,source.partnerId,source.price.revisionId].every(validId)||!/^[A-Z]{3}$/.test(source.currencyCode))throw Error('原来源身份或币码不符');
  if(source.kind==='allowance'){
@@ -91,10 +92,12 @@ export function inspectSelection(selections,{sources=catalog,allowed=true,online
 }
 const chosenSource=(chosen,sources)=>sources.find(s=>s.id===chosen[0].sourceId);
 export async function prepareSources(selections,options={}){
+ // 真源行必须由调用方显式传入（F14：不再有本地 catalog 兜底）。
+ if(!Array.isArray(options.sources)||!options.sources.length)throw Error('未传入真实来源行：本页只接 page/settlement-sources 的端点数据');
  // Capture before hashing: caller edits during await cannot alter the prepared original.
- const frame=structuredClone({selections,options:{...options,sources:options.sources||catalog}});const preview=inspectSelection(frame.selections,frame.options);const src=frame.options.sources;const first=src.find(s=>s.id===preview.lines[0].sourceId);
- const priceSnapshot={scope:'local_synthetic_preparation',enterpriseCollectorVerified:false,lines:preview.lines.map(l=>({sourceId:l.sourceId,price:l.price,measure:l.measure,...(src.find(s=>s.id===l.sourceId).frozenAmounts?{originalFrozenAmounts:src.find(s=>s.id===l.sourceId).frozenAmounts,usedFrozenHistory:src.find(s=>s.id===l.sourceId).history,allocated:{netAmount:l.netAmount,taxAmount:l.taxAmount,grossAmount:l.totalAmount}}:{}),...(l.sourceKind==='financial_adjustment'?{originEvidence:src.find(s=>s.id===l.sourceId).originEvidence}:{})})),rounding:'half_up_line_4'};
- const business={...identity,businessDate:'2026-10-27',reason:first.documentKind==='credit_note'?'核对实际退货或原批准折让的独立贷项应用；业务资料准备':first.direction==='receivable'?'核对销售交付逐来源原价税；业务资料准备':'核对采购、委外及运输原来源逐行分量；业务资料准备',payload:{legalEntityId:first.legalEntityId,partnerId:first.partnerId,direction:first.direction,currencyCode:first.currencyCode,issuedOn:'2026-10-27',dueOn:'2026-11-26',sources:preview.lines.map(l=>{const s=src.find(s=>s.id===l.sourceId),quantity=s.sourceMeasureKind==='quantity';return {sourceLine:s.kind==='allowance'?{id:s.id,sourceReceiptId:s.sourceReceiptId}:{id:s.id,expectedVersion:s.version},sourceKind:s.kind,sourceRowKey:s.id,sourceMeasureKind:s.sourceMeasureKind,pricingOrigin:'source_policy',expectedCurrencyCode:s.currencyCode,expectedTaxRate:s.price.taxRate,billingMode:quantity?'quantity':'amount_only',...(quantity?{sourceQuantity:{value:l.measure,uomId:s.uomId},settledQuantity:{value:l.measure,uomId:s.uomId},pricePolicyRevisionId:s.price.revisionId}:{settledAmount:l.measure})};}),roundingPolicyRevisionId:uuid(200),priceSnapshotDigest:await digest(priceSnapshot),documentKind:first.documentKind||'settlement',balanceDateIntent:{requestedOn:'2026-10-27',requestedBasis:'source_value_date',dateBasisEvidence:{id:uuid(201),contentSchemaRevisionId:uuid(202),contentDigest:await digest({sourceDates:preview.lines.map(l=>({sourceId:l.sourceId,valueDate:'2026-10-27'})),scope:'synthetic_date_evidence'})}}}};
- const dateEvidence={sourceDates:preview.lines.map(l=>({sourceId:l.sourceId,valueDate:'2026-10-27'})),scope:'synthetic_date_evidence'};
+ const frame=structuredClone({selections,options:{...options,sources:options.sources}});const preview=inspectSelection(frame.selections,frame.options);const src=frame.options.sources;const first=src.find(s=>s.id===preview.lines[0].sourceId);
+ const priceSnapshot={scope:'source_value_preparation',enterpriseCollectorVerified:false,lines:preview.lines.map(l=>({sourceId:l.sourceId,price:l.price,measure:l.measure,...(src.find(s=>s.id===l.sourceId).frozenAmounts?{originalFrozenAmounts:src.find(s=>s.id===l.sourceId).frozenAmounts,usedFrozenHistory:src.find(s=>s.id===l.sourceId).history,allocated:{netAmount:l.netAmount,taxAmount:l.taxAmount,grossAmount:l.totalAmount}}:{}),...(l.sourceKind==='financial_adjustment'?{originEvidence:src.find(s=>s.id===l.sourceId).originEvidence}:{})})),rounding:'half_up_line_4'};
+ const business={...identity,businessDate:'2026-10-27',reason:first.documentKind==='credit_note'?'核对实际退货或原批准折让的独立贷项应用；业务资料准备':first.direction==='receivable'?'核对销售交付逐来源原价税；业务资料准备':'核对采购、委外及运输原来源逐行分量；业务资料准备',payload:{legalEntityId:first.legalEntityId,partnerId:first.partnerId,direction:first.direction,currencyCode:first.currencyCode,issuedOn:'2026-10-27',dueOn:'2026-11-26',sources:preview.lines.map(l=>{const s=src.find(s=>s.id===l.sourceId),quantity=s.sourceMeasureKind==='quantity';return {sourceLine:s.kind==='allowance'?{id:s.id,sourceReceiptId:s.sourceReceiptId}:{id:s.id,expectedVersion:s.version},sourceKind:s.kind,sourceRowKey:s.id,sourceMeasureKind:s.sourceMeasureKind,pricingOrigin:'source_policy',expectedCurrencyCode:s.currencyCode,expectedTaxRate:s.price.taxRate,billingMode:quantity?'quantity':'amount_only',...(quantity?{sourceQuantity:{value:l.measure,uomId:s.uomId},settledQuantity:{value:l.measure,uomId:s.uomId},pricePolicyRevisionId:s.price.revisionId}:{settledAmount:l.measure})};}),roundingPolicyRevisionId:uuid(200),priceSnapshotDigest:await digest(priceSnapshot),documentKind:first.documentKind||'settlement',balanceDateIntent:{requestedOn:'2026-10-27',requestedBasis:'source_value_date',dateBasisEvidence:{id:uuid(201),contentSchemaRevisionId:uuid(202),contentDigest:await digest({sourceDates:preview.lines.map(l=>({sourceId:l.sourceId,valueDate:'2026-10-27'})),scope:'source_date_evidence'})}}}};
+ const dateEvidence={sourceDates:preview.lines.map(l=>({sourceId:l.sourceId,valueDate:'2026-10-27'})),scope:'source_date_evidence'};
  return freeze({kind:'local_preparation',business,requestDigest:await digest(business),preview,priceSnapshot,dateEvidence,sourceCapture:frame.options.sources,executionAuthorized:false,result:null});
 }

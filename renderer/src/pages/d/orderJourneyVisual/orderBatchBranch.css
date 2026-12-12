@@ -1,4 +1,4 @@
-/* 分批交付异常分支：订单 XS-2026-018 的批次事实，供 P06 各页面共用 */
+/* 分批交付异常分支：新库没有分批交付异常登记，各页面共用同一空态样式 */
 .ob-branch{margin:18px 0;padding:20px;border:1px solid var(--blue-line);border-radius:12px;background:var(--canvas);min-width:0}
 .ob-branch>header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .ob-branch>header h2{font-size:18px;margin:0 0 5px;color:var(--ink)}

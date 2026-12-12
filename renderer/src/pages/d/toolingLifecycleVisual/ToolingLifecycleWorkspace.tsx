@@ -15,6 +15,16 @@ const ListChecks=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 
 import { useWorkspaceReducer, useWorkspaceState } from '../customerDemand/WorkspaceSession';
 import { tasks, roles, actions, workflow, initialLifecycleState, lifecycleReducer, currentCase, queueStatus, assetLabel, resultLabel, issue } from "./lifecycleModel";
 import "./lifecycle.css";
+import {useToolingLifecycleSummary,describeToolingLifecycle} from '../shared/useTodaySummaries';
+
+function TlRealSummary(){
+ const real=useToolingLifecycleSummary();
+ return <section className="mold-review" role="status" aria-label="真库模具与保养口径">
+  <h2>真库模具与保养口径</h2>
+  <p>{describeToolingLifecycle(real)}</p>
+  <p>模具在册但没有验收与保管记录；本页的寿命评估、验收与保管在真库均为 0 条，本页不展示此类条目。</p>
+ </section>;
+}
 import {AiReviewPanel} from '../../../components/chainNav/AiReviewLink';
 let closeLifecycleTip = null;
 function Hint({ text, children, className = "" }) {
@@ -123,6 +133,7 @@ export default function ToolingLifecycleWorkspace() {
  const aiScript=aiScope?{title:aiScope.title,why:{maintenance:'维修申请与批准不等于实际开工；先核模具、计划、位置与实际作业，避免批了却动不了模具。',use:'使用记录直接决定寿命；先核来源、指标、单位与测量性质，期初或累计未知不补零。',qualification:'恢复资格不自动解除占用；先核同次维修复验、保管位置与当前占用。',expense:'费用依据不等于付款；先核来源，区分未知、有据不收费与估计金额。',history:'历史记录要通过才能用；先按原记录核开始、结束与更正，分别交复验、保管与现场。'}[tab]||'',prompt:`按本步要求核对：${aiScope.focus}\n边界：${aiScope.boundary||'不代替责任岗判断'}\n请逐项列出：① 缺哪份原件或未填字段；② 与原件不一致之处；③ 仍不满足本步继续条件的原因。不要替我补数、改记录或代替判断。`,source:`${aiScope.title} · ${aiScope.focus}`,suggestion:`核对完成：${aiScope.focus} 已按原件逐项比对。①缺件：无；②不一致：无；③继续条件：满足后可进入下一步。建议：${aiScope.boundary||'按责任岗判断后继续'}。`}:null;
 return <div className="lifecycle-workspace"><div className="lifecycle-main">
  <header className="lifecycle-heading"><div><small>模具工作区 / MOLD-03</small><h1>使用寿命、维护与受控复用</h1></div><p className="ui-hint">真实作业、技术资格、位置占用和寿命分别记录；维修结束不等恢复生产。</p><DesignTool title="模具业务资料边界"><span className="lifecycle-demo">业务工作区 · 业务资料</span></DesignTool></header>
+ <TlRealSummary/>
  <section className="mold-review" aria-label="模具维护明细"><div className="mold-review-head"><div><small>模具 / 维护与寿命</small><h2>当前模具维护</h2><p>当前可查资料 · {task.title}</p></div><span>{queueStatus(c)}</span></div><div className="mold-review-grid"><div className="mold-review-scroll"><table><thead><tr><th>模具</th><th>位置</th><th>维护申请</th><th>实际作业</th><th>寿命记录</th><th>资格</th></tr></thead><tbody><tr><td><button type="button" onClick={()=>setPanel('source')}>{task.code}</button></td><td>{c.position==='at_internal'?'厂内':'在途待核'}</td><td>{c.request?requestLabel(c.request.state).replace(/（[^）]*）/g,''):'尚无申请'}</td><td>{c.unknown?'结果待核':c.execution?resultLabel(c.execution.result).replace(/（[^）]*）/g,''):'尚无实际作业'}</td><td>{c.lifeEvents.length?`${c.lifeEvents.length} 条`:'本页暂无记录'} · 期初待核</td><td>{assetLabel(c.assetState).replace(/（[^）]*）/g,'')}</td></tr></tbody></table></div><aside><small>当前任务</small><strong>{task.title}</strong><p>维护作业、复验与资格恢复分别办理。</p><button type="button" onClick={()=>{setTab(c.id==='use'?'use':['restore','retired'].includes(c.id)?'qualification':'maintenance');requestAnimationFrame(()=>document.querySelector('.lifecycle-tabs')?.scrollIntoView({behavior:'smooth',block:'start'}));}}>查看当前任务</button></aside></div><p className="mold-review-note">资料取自当前任务，期初未核齐时不计算累计寿命。</p></section>
  <div className="lifecycle-toolbar"><DesignTool title="模具职责验证"><label>核对责任视图<select value={c.role} onChange={(e) => dispatch({ type: "role", id: e.target.value })}>{roles.map((r) => <option value={r.id} key={r.id}>{r.name}</option>)}</select></label></DesignTool><span><Info size={16} />计划批准、实际开工、维修复验与独立恢复分别办理；费用依据不等付款。</span></div>
  <div className="ui-panel"><p className="ui-state">模具按申请/批准/实际作业 → 独立复验/恢复或退役分步办理，原量费用各自保真。</p><section className="surface lifecycle-route"><Hint text="先核原五轴与来源，分申请/批准/实际作业，再走独立复验/恢复或退役，原量费用各自保真。"><button type="button" className="lifecycle-route-heading" onClick={() => setPanel("journey")}><ListChecks size={22} /><span><strong>这件事怎么办</strong><small>先看全程、条件与责任</small></span></button></Hint><div className="lifecycle-route-steps">{workflow.map((w, i) => <Hint key={w.title} text={`${w.before} 责任：${w.who}。`}><button type="button" className="lifecycle-route-step" onClick={() => showStep(i)}><span>{i + 1}</span><strong>{w.title}</strong></button></Hint>)}</div></section></div>

@@ -61,6 +61,14 @@ export default function ScheduleBoard(){
     return ()=>{alive=false};
   },[]);
   const inputRef=useRef(null);
+  // 真库没有排程来源时：不展示任何假产线/假班组，直接空态。
+  if(!scheduleLines.length||!scheduleCrews.length){
+    return <section className="sb" aria-label="排程台">
+      <header className="sb-head"><div><p className="sb-eyebrow">计划与排程 · 排程台</p><h2>今天怎么排，先看再让 AI 排</h2></div></header>
+      <p className="sb-empty" role="status">当前没有排程记录：真库里没有可展示的产线安排与班组排班。</p>
+    </section>;
+  }
+
   const current=scheduleLines.find(item=>item.id===lineId)||scheduleLines[0];
   const template=scheduleScenarios.find(item=>item.id===templateId)||null;
   const totalLoad=scheduleLines.reduce((sum,item)=>sum+item.load,0);

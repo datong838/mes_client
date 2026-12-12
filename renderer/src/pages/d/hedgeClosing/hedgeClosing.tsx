@@ -177,6 +177,7 @@ export function HedgeClosingPage(props: HedgeClosingPageProps): React.ReactEleme
 
   return (
     <div className="page-hedge-closing" data-testid="page-hedge-closing">
+
       <ProtoPage
         eyebrow="FIN-09 / 价格敞口与套保"
         title="铝价与套保平仓"

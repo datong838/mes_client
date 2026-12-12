@@ -12,7 +12,8 @@ import './productionReleasedHandoff.css';
 import {AiWorkspaceReview} from '../../../components/chainNav/AiReviewLink';
 import OriginalFacts from '../../../components/visualShared/OriginalFacts';
 const at=x=>new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(x));
-const messages={missing:'尚未取得本会话的原排程释放',unreleased:'本会话尚无已确认排程释放',pending:'原排程释放仍待核，请先查原释放回执',restricted:'当前无权读取本单安排和原交接范围',incomplete:'原释放、批准或安排预约预留未准确对应，请交计划岗核清'};
+// 2026-12-11 Q78：原排程释放的措辞统一改为「本批」，避免读起来像还有一份隐藏的演示数据。
+const messages={missing:'本批还没有原排程释放',unreleased:'本批尚无已确认排程释放',pending:'原排程释放仍待核，请先查原释放回执',restricted:'当前无权读取本单安排和原交接范围',incomplete:'原释放、批准或安排预约预留未准确对应，请交计划岗核清'};
 function HandoffAiHint(){
  return <details className="handoff-ai ai-block"><summary>AI 辅助核对 · 派工接收</summary><p className="ai-review-why"><strong>为什么要核</strong>计划已释放到车间，要接收成待办；先核释放范围与资源，避免现场接错单。</p><ol><li><strong>确认资料范围：</strong>核对本次释放回执、工序安排和材料预留范围。</li><li><strong>查看候选与依据：</strong>对照单据原文和建议；来源不足时不把案例写成当前待办。</li><li><strong>人工决定：</strong>由接单岗选择是否接收待办；领料和开工分别办理。</li></ol>
 <AiWorkspaceReview ws="releasedHandoff" group="production" role="班组长"/><p>来源变化或读取权限变化时，需重新核对。建议随原文实时更新，采纳前不写入业务记录。</p></details>;

@@ -46,14 +46,14 @@ export default function DocumentFreeze() {
       <label className="dfz-period">期间
         <select value={period} onChange={e => { setPeriod(e.target.value); setMsg(''); }}>
           <option value={OPEN_PERIOD}>2026 年 11 月（未结账）</option>
-          <option value={CLOSED_PERIOD}>2026 年 10 月（已结账）</option>
+          <option value={CLOSED_PERIOD}>2026 年 10 月（真库无结账记录）</option>
         </select>
       </label>
     </header>
 
     {msg && <p className="dfz-msg" role="status">{msg}</p>}
 
-    {closed && <p className="dfz-msg is-warn"><Warning size={14} /> 2026 年 10 月已结账：下列冻结全部转为失效态，解冻按钮不可用。要改这一期的单据，只能在「有限重开」里按原批准的操作、对象与时限办理。</p>}
+    {closed && <p className="dfz-msg is-warn"><Warning size={14} /> 真库没有任何期间结过账：下列冻结按未结账期间口径处理：下列冻结全部转为失效态，解冻按钮不可用。要改这一期的单据，只能在「有限重开」里按原批准的操作、对象与时限办理。</p>}
 
     <div className="dfz-grid">
       {rows.map(r => <article key={r.code} className={`dfz-card is-${r.state}`}>

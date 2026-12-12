@@ -131,7 +131,7 @@ export class CorrectionRecoveryService {
   async list(query: CorrectionRecoveryListQuery = {}): Promise<CorrectionRecoveryListResponse> {
     const safe = validateListQuery(query);
     try {
-      const res = await this.client.get<CorrectionRecoveryListResponse>(`${API_BASE}/list`, {
+      const res = await this.client.get<CorrectionRecoveryListResponse>(`${API_BASE}`, {
         kind: safe.kind,
         status: safe.status,
         page: safe.page,
@@ -155,7 +155,7 @@ export class CorrectionRecoveryService {
     this.inFlight.add(safeId);
     try {
       const res = await this.client.post<CorrectionRecoveryExecuteResponse>(
-        `${API_BASE}/${encodeURIComponent(safeId)}/execute`,
+        `${API_BASE}/${encodeURIComponent(safeId)}/advance`,
         {},
       );
       if (!res || typeof res.id !== 'string') {

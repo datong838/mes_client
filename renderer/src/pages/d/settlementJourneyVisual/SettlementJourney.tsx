@@ -1,30 +1,203 @@
-// @ts-nocheck — 视觉稿移植（九十五节）
-import React, {useState} from 'react';
+// @ts-nocheck — 视觉稿移植（九十五节）· 数据版接线（2026-12-09）
+import React, {useEffect, useState} from 'react';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import '../orderJourneyVisual/orderJourney.css';
 import './settlementJourney.css';
 import '../qualityJourneyVisual/qualityJourney.css';
-const batches=[
- {id:'first',name:'第一批',quantity:'12 吨',delivery:'已发货',amount:'¥96,000.00',receipt:'¥60,000.00',note:'本批 12 吨已发货，含税结算金额 ¥96,000.00；已登记收款 ¥60,000.00，尚有 ¥36,000.00 未核销。结算金额为应收口径，不等于已收款。',progress:'结算资料待复核，收款待核销',todos:['结算会计核对本批发货单 FH-2026-018 与含税结算金额 ¥96,000.00','出纳核对收款 ¥60,000.00 的银行回单','结算会计将剩余 ¥36,000.00 与应收账款核销']},
- {id:'second',name:'第二批',quantity:'8 吨',delivery:'待安排',amount:'¥64,000.00',receipt:'未登记',note:'本批 8 吨尚未发货，计划含税金额 ¥64,000.00；发货后再核对结算资料，收款需另行登记。',progress:'发货待安排，结算与收款均未开始',todos:['销售跟单与仓储确认 8 吨发货时间','结算会计在发货后核对本批结算及价税资料','出纳在收款后登记银行回单']},
-];
-const steps=[
- {id:'settlement',number:'01',name:'销售结算',state:'待复核',owner:'结算会计',title:'核对销售结算资料',detail:'核对客户、本批 12 吨含税结算金额与价税资料（增值税 13%）。',facts:[['客户','华辰制造'],['第一批结算金额','¥96,000.00'],['当前经办','结算会计 · 待复核']],href:'#sales-settlement',action:'进入结算工作区'},
- {id:'invoice',number:'02',name:'发票登记',state:'待核对',owner:'结算会计',title:'核对发票登记情况',detail:'进入发票工作区，核对票面金额、税率与开票资料；本页不办理开票。',facts:[['客户','华辰制造'],['票面资料','待核对 · 未开票'],['当前经办','结算会计']],href:'#invoicing',action:'进入发票工作区'},
- {id:'receipt',number:'03',name:'收款登记',state:'部分收款',owner:'出纳',title:'核对客户收款记录',detail:'在收付款工作区核对已登记的客户款项与银行回单。',facts:[['客户','华辰制造'],['已登记收款','¥60,000.00 待核'],['当前经办','出纳']],href:'#payments',action:'进入收付款工作区'},
- {id:'matching',number:'04',name:'账款核销',state:'待核销',owner:'结算会计',title:'核对收款与应收账款',detail:'在核销工作区选择本笔收款与应收账款，核对本次核销金额。',facts:[['客户','华辰制造'],['待核销金额','¥36,000.00'],['当前经办','结算会计']],href:'#finance',action:'进入核销工作区'},
-];
-const rows=[
- {no:'JS-2026-018',type:'销售结算',object:'华辰制造 · 第一批 12 吨',qty:'12 吨',state:'待复核',tone:'warning',owner:'结算会计 陈静',due:'11-22',href:'#sales-settlement'},
- {no:'FP-2026-018',type:'发票登记',object:'票面金额与税率待核对',qty:'¥96,000.00',state:'待核对',tone:'info',owner:'结算会计 陈静',due:'11-23',href:'#invoicing'},
- {no:'FP-2026-018-H',type:'发票红冲',object:'原票保留留痕',qty:'¥96,000.00',state:'红冲待复核',tone:'danger',owner:'结算会计 陈静',due:'11-24',href:'#invoice-history-demo'},
- {no:'SK-2026-018',type:'收款登记',object:'银行回单 ¥60,000.00',qty:'¥60,000.00',state:'部分收款',tone:'info',owner:'出纳 吴敏',due:'11-22',href:'#payments'},
- {no:'HX-2026-018',type:'账款核销',object:'剩余 ¥36,000.00 待核销',qty:'¥36,000.00',state:'待核销',tone:'warning',owner:'结算会计 陈静',due:'11-25',href:'#finance'},
-];
-const statusOptions=['全部状态','待复核','待核对','红冲待复核','部分收款','待核销'];
-export default function SettlementJourney({onOpen,onBack}){const [open,setOpen]=useState(false),[question,setQuestion]=useState('@MES助理 第一批结算和收款情况如何？'),[asked,setAsked]=useState('');const [selected,setSelected]=useWorkspaceState('settlement-journey-selected','settlement');const [batch,setBatch]=useWorkspaceState('order-journey-batch','first');const selectedBatch=batches.find(item=>item.id===batch)||batches[0];const current=steps.find(step=>step.id===selected)||steps[0];const [keyword,setKeyword]=React.useState('');const [status,setStatus]=React.useState('全部状态');const shown=rows.filter(r=>(status==='全部状态'||r.state===status)&&(!keyword.trim()||`${r.no}${r.object}${r.owner}`.includes(keyword.trim())));const go=(href)=>{onOpen?.(href.slice(1));window.location.hash=href;};return <main className="oj qj-ui"><header className="oj-header"><div><p>财务工作台 / 结算与收款跟进</p><h1>销售结算与收款跟进</h1><span className="qj-header-state"><i className="qj-dot" data-tone="warning"/>当前结算单 JS-2026-018 · 4 个环节 · 2 项待核</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#workbench')}>返回我的工作</button></header>
- <section className="oj-order" aria-label="结算概况"><div><span>结算单</span><strong>JS-2026-018</strong><small>华辰制造</small></div><div><span>关联订单</span><strong>XS-2026-018</strong><small>销售订单</small></div><div><span>结算金额</span><strong>¥96,000.00</strong><small>第一批含税 · 订单合计 ¥160,000.00</small></div><div><span>当前查看</span><strong>{current.name}</strong><small>{current.owner} · {current.state}</small></div></section>
- {false && (<section className="sj-assistant"><button type="button" className="sj-assistant-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'收起 MES 助理':'向 MES 助理提问'} <span aria-hidden="true">{open?'−':'+'}</span></button>{open&&<div className="sj-assistant-panel"><header><strong>MES 助理</strong><span>结算单 JS-2026-018 · 订单 XS-2026-018</span></header><label htmlFor="sj-question">向助理提问</label><textarea id="sj-question" rows="2" value={question} onChange={event=>setQuestion(event.target.value)}/><button type="button" disabled={!question.trim()} onClick={()=>setAsked(question.trim())}>查看答复</button>{asked&&<article className="sj-answer" aria-live="polite"><p>{asked}</p>{asked==='@MES助理 第一批结算和收款情况如何？'?<><h3>第一批结算与收款</h3><p><strong>结论：</strong>第一批 12 吨已发货；页面所示结算 96,000 元、收款 60,000 元，剩余 36,000 元待核对。</p><dl><div><dt>依据</dt><dd>本页第一批结算与收款对照</dd></div><div><dt>范围</dt><dd>订单 XS-2026-018 第一批；金额与其他工作区记录不自动接上</dd></div><div><dt>截止</dt><dd>以当前页面展示为准，更新时间待核</dd></div><div><dt>不确定项</dt><dd>收款原记录及是否核销待核对</dd></div><div><dt>下一步</dt><dd>出纳核对收款原记录，结算会计核对剩余金额和核销情况。</dd></div></dl><div><span>查看来源与版本</span><p>结算跟进页第一批结算与收款对照；资料版本待核。进入相关工作区需重新选择单据。</p></div></>:<p>当前资料不足，暂无法分析该问题；请核对结算、发票或收款资料。</p>}</article>}</div>}</section>)}
- <section className="qj-related" aria-label="分批结算与收款明细"><header className="qj-related-head"><div><h2>分批结算与收款明细</h2><span>共 2 批 · 订单 XS-2026-018 合计 20 吨</span></div></header><div className="qj-table-wrap"><table className="qj-table"><thead><tr><th>批次</th><th>数量</th><th>发货状态</th><th>结算金额</th><th>收款记录</th><th>状态</th><th>操作</th></tr></thead><tbody><tr><td data-label="批次"><strong>第一批</strong></td><td data-label="数量">12 吨</td><td data-label="发货状态"><span className="qj-badge" data-tone="success">已发货</span></td><td data-label="结算金额">¥96,000.00</td><td data-label="收款记录">¥60,000.00</td><td data-label="状态"><span className="qj-badge" data-tone="warning">结算待复核</span></td><td data-label="操作"><button type="button" className="qj-link" onClick={()=>go('#sales-settlement')}>打开 →</button></td></tr><tr><td data-label="批次"><strong>第二批</strong></td><td data-label="数量">8 吨</td><td data-label="发货状态"><span className="qj-badge" data-tone="warning">待安排</span></td><td data-label="结算金额">¥64,000.00</td><td data-label="收款记录">未登记</td><td data-label="状态"><span className="qj-badge" data-tone="info">未开始</span></td><td data-label="操作"><button type="button" className="qj-link" onClick={()=>go('#order-journey')}>打开 →</button></td></tr></tbody></table></div><p className="qj-hint">两批金额分别按含税口径与收款对照，不合并计算；结算金额为应收口径，不等于已收款。</p></section>
- <section className="oj-journey"><header><div><h2>结算办理进度</h2><p>选择环节查看该环节的工作内容。</p></div><span>结算 → 发票 → 收款 → 核销</span></header><nav aria-label="结算办理环节">{steps.map(step=><button type="button" key={step.id} aria-pressed={current.id===step.id} onClick={()=>{setSelected(step.id);if(window.matchMedia("(max-width: 700px)").matches)requestAnimationFrame(()=>document.getElementById("settlementJourney-detail")?.scrollIntoView({behavior:"smooth",block:"start"}));}}><b>{step.number}</b><span><strong>{step.name}</strong><small>{step.owner}</small></span><em>{step.state}</em></button>)}</nav></section>
- <section id="settlementJourney-detail" className="oj-detail qj-detail" aria-live="polite"><header className="qj-detail-head"><div><span className="qj-docno">JS-2026-018 · {current.name}</span><h2>{current.title}</h2></div><span className="qj-badge" data-tone="warning">{current.state}</span></header><dl className="qj-head-meta"><div><dt>责任岗位</dt><dd>{current.owner}</dd></div><div><dt>要求完成</dt><dd>11-25 前</dd></div><div><dt>来源环节</dt><dd>{current.number} {current.name}</dd></div></dl><dl className="qj-fieldgrid">{current.facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><div className="qj-table-head"><h3>办理明细</h3><span>共 {rows.length} 条</span></div><div className="qj-table-wrap"><table className="qj-table"><thead><tr><th>单据号</th><th>对象</th><th>数量</th><th>状态</th><th>责任岗位</th><th>操作</th></tr></thead><tbody>{rows.map(r=><tr key={r.no}><td data-label="单据号"><strong>{r.no}</strong></td><td data-label="对象">{r.object}</td><td data-label="数量">{r.qty}</td><td data-label="状态"><span className="qj-badge" data-tone={r.tone}>{r.state}</span></td><td data-label="责任岗位">{r.owner}</td><td data-label="操作"><button type="button" className="qj-link" onClick={()=>go(r.href)}>打开 →</button></td></tr>)}</tbody></table></div><p className="qj-hint">红冲不删原票：发票红冲登记冲销记录，原票保留留痕不删除；已收 ¥60,000.00、未收 ¥36,000.00 需另行核销。</p><footer className="qj-actions"><button type="button" className="qj-primary" onClick={()=>go(current.href)}>{current.action} →</button></footer></section><section className="qj-related" aria-label="关联单据"><header className="qj-related-head"><div><h2>关联单据</h2><span>共 {shown.length} 条</span></div><button type="button" onClick={()=>window.dispatchEvent(new CustomEvent("mes-chat-open",{detail:"finance"}))}>打开财务协作群</button></header><div className="qj-filter"><label>单号／对象<input value={keyword} onChange={e=>setKeyword(e.target.value)} placeholder="输入单号或岗位"/></label><label>状态<select value={status} onChange={e=>setStatus(e.target.value)}>{statusOptions.map(t=><option key={t}>{t}</option>)}</select></label><button type="button" onClick={()=>{setKeyword('');setStatus('全部状态');}}>重置</button></div><div className="qj-table-wrap"><table className="qj-table"><thead><tr><th>单据号</th><th>类型</th><th>对象</th><th>数量</th><th>状态</th><th>责任岗位</th><th>交期</th><th>操作</th></tr></thead><tbody>{shown.map(r=><tr key={r.no}><td data-label="单据号"><strong>{r.no}</strong></td><td data-label="类型">{r.type}</td><td data-label="对象">{r.object}</td><td data-label="数量">{r.qty}</td><td data-label="状态"><span className="qj-badge" data-tone={r.tone}>{r.state}</span></td><td data-label="责任岗位">{r.owner}</td><td data-label="交期">{r.due}</td><td data-label="操作"><button type="button" className="qj-link" onClick={()=>go(r.href)}>打开 →</button></td></tr>)}</tbody></table></div>{shown.length===0&&<p className="qj-empty">当前条件下没有关联单据。<button type="button" onClick={()=>{setKeyword('');setStatus('全部状态');}}>清除条件</button>后查看全部 {rows.length} 条。</p>}</section></main>}
+
+// 销售结算与收款跟进（结算 → 发票 → 收款 → 核销）
+// 数据来源：GET /api/tnet/page/settlementJourney → items[]（老库结算单 xsjsdml/xsjsdnr）
+//   settlementNo / customerCode / settledOn / totalAmount / totalQtyKg / invoicedAmount
+//   / uninvoicedAmount / payDate / lineCount / sourceBills[]
+// 实测只有 2 张结算单（合计 ¥316,193.95 / 9,549.00 kg），全部未开票 —— 这是老库的真实规模，
+// 不是筛选掉了。设计版原来的 JS-2026-018 / 第一批 12 吨 / ¥96,000 全为示意，已删除。
+// **核销环节老库无核销记录**：显示空态并说明。
+const API = '/api/tnet/page/settlementJourney';
+
+const money = v => (v === null || v === undefined ? '—' : `¥ ${Number(v).toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`);
+const ton = v => (v === null || v === undefined ? '—' : `${Number((Number(v) / 1000).toFixed(2))} 吨`);
+const day = v => (v ? String(v).slice(0, 10) : '—');
+
+export default function SettlementJourney({onOpen, onBack}) {
+  const [selected, setSelected] = useWorkspaceState('settlement-journey-selected', 'settlement');
+  const [items, setItems] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState('');
+  const [keyword, setKeyword] = useState('');
+  const [status, setStatus] = useState('全部状态');
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true); setErr('');
+    fetch(`${API}?pageSize=200`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then(d => { if (alive) { setItems(d.items || []); setTotal(d.total || 0); } })
+      .catch(e => { if (alive) setErr(String(e.message || e)); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, []);
+
+  const rows = items.map(s => {
+    const uninvoiced = Number(s.uninvoicedAmount || 0);
+    const state = uninvoiced > 0 ? '待开票' : '已开票';
+    return {
+      no: s.settlementNo,
+      type: '销售结算',
+      object: `客户 ${s.customerCode || '—'} · ${s.lineCount ?? '—'} 行 · 来源单 ${(s.sourceBills || []).length} 张`,
+      qty: ton(s.totalQtyKg),
+      amount: Number(s.totalAmount || 0),
+      invoiced: Number(s.invoicedAmount || 0),
+      uninvoiced,
+      payDate: s.payDate,
+      state,
+      tone: uninvoiced > 0 ? 'warning' : 'success',
+      owner: '结算会计',
+      due: day(s.settledOn),
+      href: '#sales-settlement',
+      bills: s.sourceBills || [],
+    };
+  }).sort((a, b) => b.amount - a.amount);
+
+  const sumAmount = rows.reduce((s, r) => s + r.amount, 0);
+  const sumUninv = rows.reduce((s, r) => s + r.uninvoiced, 0);
+  const sumQty = items.reduce((s, r) => s + Number(r.totalQtyKg || 0), 0);
+  const paidCount = rows.filter(r => r.payDate).length;
+  const top = rows[0] || null;
+
+  const steps = [
+    {id: 'settlement', number: '01', name: '结算', state: loading ? '读取中' : `${rows.length} 单`, owner: '结算会计', title: '查看销售结算单',
+      detail: `老库共 ${total} 张结算单，合计 ${money(sumAmount)}，数量 ${ton(sumQty)}；来源发货单已关联。`,
+      facts: [['结算单', `${rows.length} 张`], ['合计金额', money(sumAmount)], ['责任岗位', '结算会计']],
+      href: '#sales-settlement', action: '进入销售结算'},
+    {id: 'invoice', number: '02', name: '发票', state: loading ? '读取中' : `${rows.filter(r => r.uninvoiced > 0).length} 单待开`, owner: '税务会计', title: '查看开票与红冲',
+      detail: `未开票金额合计 ${money(sumUninv)}；红冲不删原票，登记冲销记录并保留原票留痕。`,
+      facts: [['未开票金额', money(sumUninv)], ['已开票金额', money(rows.reduce((s, r) => s + r.invoiced, 0))], ['责任岗位', '税务会计']],
+      href: '#invoice-issue', action: '进入开票工作区'},
+    {id: 'receipt', number: '03', name: '收款', state: loading ? '读取中' : `${paidCount} 单有日期`, owner: '出纳', title: '查看收款登记',
+      detail: `结算单登记了收款日期的有 ${paidCount} 张；结算金额是应收口径，不等于已收款，实收以银行回单为准。`,
+      facts: [['已登记收款日期', `${paidCount} 张`], ['责任岗位', '出纳']],
+      href: '#receipt-register', action: '进入收款登记'},
+    {id: 'writeoff', number: '04', name: '核销', state: '无记录', owner: '结算会计', title: '查看核销记录',
+      detail: '老库没有收款核销表（应收与实收的核销关系未留痕），本环节显示空态，不代表已核销。',
+      facts: [['核销记录', '老库无'], ['责任岗位', '结算会计']],
+      href: '#ar-writeoff', action: '进入核销工作区'},
+  ];
+  const current = steps.find(s => s.id === selected) || steps[0];
+
+  const statusOptions = ['全部状态', '待开票', '已开票'];
+  const shown = rows.filter(r => (status === '全部状态' || r.state === status)
+    && (!keyword.trim() || `${r.no}${r.object}${r.owner}`.includes(keyword.trim())));
+  const go = href => { onOpen?.(href.slice(1)); window.location.hash = href; };
+
+  return <main className="oj qj-ui">
+    <header className="oj-header">
+      <div>
+        <p>财务工作台 / 结算与收款跟进</p>
+        <h1>销售结算与收款跟进</h1>
+        <span className="qj-header-state">
+          <i className="qj-dot" data-tone="warning" />
+          {loading ? '正在读取结算单…' : `结算单 ${rows.length} 张 · 未开票 ${money(sumUninv)}`}
+        </span>
+      </div>
+      <button type="button" onClick={() => onBack ? onBack() : (window.location.hash = '#workbench')}>返回我的工作</button>
+    </header>
+
+    <section className="oj-order" aria-label="结算概况">
+      <div><span>结算单</span><strong>{loading ? '…' : `${rows.length} 张`}</strong><small>老库结算单合计 {total} 张</small></div>
+      <div><span>结算金额</span><strong>{loading ? '…' : money(sumAmount)}</strong><small>应收口径，不等于已收款</small></div>
+      <div><span>结算数量</span><strong>{loading ? '…' : ton(sumQty)}</strong><small>按结算单汇总</small></div>
+      <div><span>未开票</span><strong>{loading ? '…' : money(sumUninv)}</strong><small>{rows.filter(r => r.uninvoiced > 0).length} 张待开票</small></div>
+    </section>
+
+    <section className="qj-related" aria-label="结算单与收款明细">
+      <header className="qj-related-head">
+        <div><h2>结算单与收款明细</h2><span>共 {rows.length} 张 · 合计 {ton(sumQty)}</span></div>
+      </header>
+      <div className="qj-table-wrap">
+        <table className="qj-table">
+          <thead><tr><th>结算单</th><th>数量</th><th>结算日期</th><th>结算金额</th><th>未开票</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>{rows.slice(0, 5).map(r => <tr key={r.no}>
+            <td data-label="结算单"><strong>{r.no}</strong></td>
+            <td data-label="数量">{r.qty}</td>
+            <td data-label="结算日期">{r.due}</td>
+            <td data-label="结算金额">{money(r.amount)}</td>
+            <td data-label="未开票">{money(r.uninvoiced)}</td>
+            <td data-label="状态"><span className="qj-badge" data-tone={r.tone}>{r.state}</span></td>
+            <td data-label="操作"><button type="button" className="qj-link" onClick={() => go(r.href)}>打开 →</button></td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      {!loading && !rows.length && <p className="qj-empty">{err ? `读取失败：${err}` : '老库没有结算单。'}</p>}
+      <p className="qj-hint">金额按含税口径逐单对照，不合并计算；结算金额为应收口径，不等于已收款。</p>
+    </section>
+
+    <section className="oj-journey">
+      <header><div><h2>结算办理进度</h2><p>选择环节查看该环节的工作内容。</p></div><span>结算 → 发票 → 收款 → 核销</span></header>
+      <nav aria-label="结算办理环节">{steps.map(s => <button type="button" key={s.id} aria-pressed={current.id === s.id} onClick={() => setSelected(s.id)}><b>{s.number}</b><span><strong>{s.name}</strong><small>{s.owner}</small></span><em>{s.state}</em></button>)}</nav>
+    </section>
+
+    <section id="settlementJourney-detail" className="oj-detail qj-detail" aria-live="polite">
+      <header className="qj-detail-head">
+        <div><span className="qj-docno">{top ? top.no : '—'} · {current.name}</span><h2>{current.title}</h2></div>
+        <span className="qj-badge" data-tone="warning">{current.state}</span>
+      </header>
+      <dl className="qj-head-meta">
+        <div><dt>责任岗位</dt><dd>{current.owner}</dd></div>
+        <div><dt>要求完成</dt><dd>—</dd></div>
+        <div><dt>来源环节</dt><dd>{current.number} {current.name}</dd></div>
+      </dl>
+      <dl className="qj-fieldgrid">{current.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        <div><dt>数据说明</dt><dd>{current.detail}</dd></div>
+      </dl>
+
+      <div className="qj-table-head"><h3>办理明细</h3><span>共 {rows.length} 条</span></div>
+      <div className="qj-table-wrap">
+        <table className="qj-table">
+          <thead><tr><th>单据号</th><th>对象</th><th>数量</th><th>状态</th><th>责任岗位</th><th>操作</th></tr></thead>
+          <tbody>{rows.map(r => <tr key={r.no}>
+            <td data-label="单据号"><strong>{r.no}</strong></td>
+            <td data-label="对象">{r.object}</td>
+            <td data-label="数量">{r.qty}</td>
+            <td data-label="状态"><span className="qj-badge" data-tone={r.tone}>{r.state}</span></td>
+            <td data-label="责任岗位">{r.owner}</td>
+            <td data-label="操作"><button type="button" className="qj-link" onClick={() => go(r.href)}>打开 →</button></td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      {!loading && current.id === 'writeoff' && <p className="qj-empty">老库没有核销记录表，本环节无可核对单据；不代表这些结算单已核销。</p>}
+      <p className="qj-hint">红冲不删原票：发票红冲登记冲销记录，原票保留留痕不删除；未开票 {money(sumUninv)} 需按单核对后开票。</p>
+      <footer className="qj-actions"><button type="button" className="qj-primary" onClick={() => go(current.href)}>{current.action} →</button></footer>
+    </section>
+
+    <section className="qj-related" aria-label="关联单据">
+      <header className="qj-related-head">
+        <div><h2>关联单据</h2><span>共 {shown.length} 条</span></div>
+        <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('mes-chat-open', {detail: 'finance'}))}>打开财务协作群</button>
+      </header>
+      <div className="qj-filter">
+        <label>单号／对象<input value={keyword} onChange={e => setKeyword(e.target.value)} placeholder="输入结算单号或客户" /></label>
+        <label>状态<select value={status} onChange={e => setStatus(e.target.value)}>{statusOptions.map(t => <option key={t}>{t}</option>)}</select></label>
+        <button type="button" onClick={() => { setKeyword(''); setStatus('全部状态'); }}>重置</button>
+      </div>
+      <div className="qj-table-wrap">
+        <table className="qj-table">
+          <thead><tr><th>单据号</th><th>类型</th><th>对象</th><th>数量</th><th>状态</th><th>责任岗位</th><th>交期</th><th>操作</th></tr></thead>
+          <tbody>{shown.map(r => <tr key={`rel-${r.no}`}>
+            <td data-label="单据号"><strong>{r.no}</strong></td>
+            <td data-label="类型">{r.type}</td>
+            <td data-label="对象">{r.object}</td>
+            <td data-label="数量">{r.qty}</td>
+            <td data-label="状态"><span className="qj-badge" data-tone={r.tone}>{r.state}</span></td>
+            <td data-label="责任岗位">{r.owner}</td>
+            <td data-label="交期">{r.due}</td>
+            <td data-label="操作"><button type="button" className="qj-link" onClick={() => go(r.href)}>打开 →</button></td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      {!loading && shown.length === 0 && <p className="qj-empty">
+        当前条件下没有关联单据。<button type="button" onClick={() => { setKeyword(''); setStatus('全部状态'); }}>清除条件</button>后查看全部 {rows.length} 条。
+      </p>}
+    </section>
+  </main>;
+}

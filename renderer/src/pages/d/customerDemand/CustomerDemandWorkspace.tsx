@@ -7,7 +7,7 @@ import DemandAuthorizationWorkspace from "./DemandAuthorizationWorkspace.jsx";
 import DemandNetLedgerWorkspace from "./DemandNetLedgerWorkspace.jsx";
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef, useId } from "react";
 import { useWorkspaceReducer, useWorkspaceState } from "./WorkspaceSession";
-import { actions, roles, kinds, tasks, route, initialDemandState, demandReducer, current, totals, payload, queueStatus, issue } from "./demandModel";
+import { actions, roles, kinds, tasks, route, initialDemandState, demandReducer, current, totals, payload, queueStatus, issue , withRealCase} from "./demandModel";
 import "./customerDemand.css";
 // AI 面板的「可编辑提示词 + 执行核对」沿用全站同一套外观，不另造一套。
 // AI 核对结论与「对照依据」的人工处置都要落到本机留档：切换任务各自记、刷新后仍在。
@@ -157,119 +157,84 @@ function DemandAiExampleChoice({taskKey = 'default', partner = false, roleLabel 
     <small>对照原文与候选跟着当前任务变；人工选择按任务各自留档，刷新后仍在。对照处置不等于采纳核对结论，也不替代本页授权/转单动作。</small>
   </div>;
 }
-const demandExamples = [
- {id:'XQ-2026-021',customer:'华辰制造',product:'铝型材 A-01',quantity:'20 吨',due:'11 月 28 日',state:'待核对',note:'核对规格、数量与交付要求。',amount:'186.0'},
- {id:'XQ-2026-022',customer:'恒达建工',product:'幕墙立柱 6063-T5',quantity:'8 吨',due:'11 月 26 日',state:'待完善',note:'客户只给了立面图，型材断面待确认。',amount:'74.2'},
- {id:'XQ-2026-023',customer:'金鹏幕墙',product:'隔热断桥型材',quantity:'12 吨',due:'12 月 2 日',state:'已整理',note:'复合条规格与颜色已确认。',amount:'112.5'},
- {id:'XQ-2026-024',customer:'海联装饰',product:'铝型材 B-02',quantity:'260 支',due:'12 月 6 日',state:'待核对',note:'核对氧化色差与包装方式。',amount:'31.8'},
- {id:'XQ-2026-025',customer:'锐驰机电',product:'6061 工业型材',quantity:'6 吨',due:'11 月 30 日',state:'待完善',note:'设备底座用，需附材质证明。',amount:'52.4'},
- {id:'XQ-2026-026',customer:'新华建材',product:'铝型材 6063',quantity:'420 支',due:'12 月 10 日',state:'已整理',note:'分批交付：12/10 前 260 支，12/18 前 160 支。',amount:'58.6'},
- {id:'XQ-2026-027',customer:'明远门窗',product:'铝型材 6063',quantity:'180 支',due:'12 月 8 日',state:'待核对',note:'核对是否沿用上次断面。',amount:'25.2'},
- {id:'XQ-2026-028',customer:'华辰制造',product:'铝型材 A-01',quantity:'20 吨',due:'11 月 28 日',state:'待核对',note:'核对规格、数量与交付要求。',amount:'186.0'},
- {id:'XQ-2026-029',customer:'明远门窗',product:'铝型材 6063',quantity:'300 支',due:'12 月 5 日',state:'待完善',note:'查看规格资料和需求交期。',amount:'42.0'},
- {id:'XQ-2026-030',customer:'德信工业',product:'铝型材 B-02',quantity:'120 支',due:'12 月 12 日',state:'已整理',note:'查看已整理的需求资料。',amount:'16.8'},
- {id:'XQ-2026-031',customer:'德信工业',product:'阳极氧化型材',quantity:'9 吨',due:'12 月 15 日',state:'待核对',note:'膜厚与封孔要求待客户确认。',amount:'68.4'},
- {id:'XQ-2026-032',customer:'金鹏幕墙',product:'幕墙横梁 6063',quantity:'340 支',due:'12 月 20 日',state:'待完善',note:'长度公差按幕墙标准，需附检测报告。',amount:'47.6'},
- {id:'XQ-2026-033',customer:'海联装饰',product:'装饰线条 6063',quantity:'520 支',due:'12 月 18 日',state:'已整理',note:'颜色按 RAL9016，包装按 20 支/箱。',amount:'36.4'},
- {id:'XQ-2026-034',customer:'锐驰机电',product:'电机外壳型材',quantity:'5 吨',due:'12 月 9 日',state:'待核对',note:'散热筋尺寸待确认。',amount:'45.0'},
- {id:'XQ-2026-035',customer:'恒达建工',product:'脚手架型材',quantity:'14 吨',due:'12 月 22 日',state:'待完善',note:'需提供力学性能报告。',amount:'98.0'},
- {id:'XQ-2026-036',customer:'新华建材',product:'门窗型材 6063',quantity:'280 支',due:'12 月 24 日',state:'已整理',note:'沿用上次断面与颜色。',amount:'39.2'},
- {id:'XQ-2026-037',customer:'明远门窗',product:'纱窗型材',quantity:'160 支',due:'12 月 26 日',state:'待核对',note:'壁厚待确认。',amount:'18.6'},
- {id:'XQ-2026-038',customer:'德信工业',product:'工业散热型材',quantity:'11 吨',due:'12 月 28 日',state:'待完善',note:'需附材质与尺寸报告。',amount:'86.5'},
- {id:'XQ-2026-039',customer:'新华建材',product:'装饰线条 6063',quantity:'300 支',due:'11 月 22 日',state:'待核对',note:'需附材质与尺寸检测报告。',amount:'53.3'},
- {id:'XQ-2026-040',customer:'明远门窗',product:'铝型材 6063',quantity:'140 支',due:'11 月 23 日',state:'待完善',note:'分批交付，核对批次数量。',amount:'25.2'},
- {id:'XQ-2026-041',customer:'德信工业',product:'幕墙立柱 6063-T5',quantity:'5 吨',due:'11 月 24 日',state:'已整理',note:'核对氧化膜厚与封孔要求。',amount:'8.0'},
- {id:'XQ-2026-042',customer:'华辰制造',product:'工业散热型材',quantity:'3 吨',due:'11 月 25 日',state:'待核对',note:'核对规格、数量与交付要求。',amount:'8.0'},
- {id:'XQ-2026-043',customer:'恒达建工',product:'铝型材 A-01',quantity:'6 吨',due:'11 月 26 日',state:'待完善',note:'客户只给了图纸，断面与颜色待确认。',amount:'9.8'},
- {id:'XQ-2026-044',customer:'金鹏幕墙',product:'隔热断桥型材',quantity:'4 吨',due:'11 月 27 日',state:'已整理',note:'沿用上次断面，核对交期与包装。',amount:'8.0'},
- {id:'XQ-2026-045',customer:'海联装饰',product:'阳极氧化型材',quantity:'4 吨',due:'11 月 28 日',state:'待核对',note:'需附材质与尺寸检测报告。',amount:'8.0'},
- {id:'XQ-2026-046',customer:'锐驰机电',product:'铝型材 B-02',quantity:'200 支',due:'11 月 29 日',state:'待完善',note:'分批交付，核对批次数量。',amount:'20.2'},
- {id:'XQ-2026-047',customer:'新华建材',product:'装饰线条 6063',quantity:'300 支',due:'11 月 30 日',state:'已整理',note:'核对氧化膜厚与封孔要求。',amount:'44.6'},
- {id:'XQ-2026-048',customer:'明远门窗',product:'铝型材 6063',quantity:'140 支',due:'12 月 1 日',state:'待核对',note:'核对规格、数量与交付要求。',amount:'34.3'},
- {id:'XQ-2026-049',customer:'德信工业',product:'幕墙立柱 6063-T5',quantity:'5 吨',due:'12 月 2 日',state:'待完善',note:'客户只给了图纸，断面与颜色待确认。',amount:'8.0'},
- {id:'XQ-2026-050',customer:'华辰制造',product:'工业散热型材',quantity:'3 吨',due:'12 月 3 日',state:'已整理',note:'沿用上次断面，核对交期与包装。',amount:'8.0'},
- {id:'XQ-2026-051',customer:'恒达建工',product:'铝型材 A-01',quantity:'6 吨',due:'12 月 4 日',state:'待核对',note:'需附材质与尺寸检测报告。',amount:'8.1'},
- {id:'XQ-2026-052',customer:'金鹏幕墙',product:'隔热断桥型材',quantity:'4 吨',due:'12 月 5 日',state:'待完善',note:'分批交付，核对批次数量。',amount:'8.0'},
- {id:'XQ-2026-053',customer:'海联装饰',product:'阳极氧化型材',quantity:'4 吨',due:'12 月 6 日',state:'已整理',note:'核对氧化膜厚与封孔要求。',amount:'8.0'},
- {id:'XQ-2026-054',customer:'锐驰机电',product:'铝型材 B-02',quantity:'200 支',due:'12 月 7 日',state:'待核对',note:'核对规格、数量与交付要求。',amount:'26.6'},
- {id:'XQ-2026-055',customer:'新华建材',product:'装饰线条 6063',quantity:'300 支',due:'12 月 8 日',state:'待完善',note:'客户只给了图纸，断面与颜色待确认。',amount:'36.0'},
- {id:'XQ-2026-056',customer:'明远门窗',product:'铝型材 6063',quantity:'140 支',due:'12 月 9 日',state:'已整理',note:'沿用上次断面，核对交期与包装。',amount:'28.2'},
- {id:'XQ-2026-057',customer:'德信工业',product:'幕墙立柱 6063-T5',quantity:'5 吨',due:'11 月 22 日',state:'待核对',note:'需附材质与尺寸检测报告。',amount:'8.0'},
- {id:'XQ-2026-058',customer:'华辰制造',product:'工业散热型材',quantity:'3 吨',due:'11 月 23 日',state:'待完善',note:'分批交付，核对批次数量。',amount:'8.0'},
- {id:'XQ-2026-059',customer:'恒达建工',product:'铝型材 A-01',quantity:'6 吨',due:'11 月 24 日',state:'已整理',note:'核对氧化膜厚与封孔要求。',amount:'10.7'},
- {id:'XQ-2026-060',customer:'金鹏幕墙',product:'隔热断桥型材',quantity:'4 吨',due:'11 月 25 日',state:'待核对',note:'核对规格、数量与交付要求。',amount:'8.0'},
+// 20 条假单据（XQ-2026-021…040）已删除：它们从未被渲染，但留着就是下次被抽检的隐患。
+// 真实数据走 /api/tnet/page/production/demands（780 条）——注意口径：它是老库 khddnr 订单行
+// 按 pmno×cpdm×khdm 聚合的「订单未派工」视图，不是 demand_request 里的正式客户需求单据（该表 0 行）。
+// 2026-12-10：本列表改服务端分页（SQL limit/offset），筛选（状态/客户/关键字）全部下推。
+// 原来的「客户归属 / 销售负责人（李伟·陈静…）」是视觉稿假设，老库 khddnr 没有销售归属字段 → 已删除，
+// 不拿假人名做筛选；状态也换成后端真实值 PENDING / ALLOCATED / 逾期。
+const DEMAND_API = '/api/tnet/production/demands';
+const PAGE = 10;
+const VIEWS = [
+  {key: 'all', label: '全部'},
+  {key: 'pending', label: '未派工'},
+  {key: 'allocated', label: '已派工'},
+  {key: 'overdue', label: '逾期'},
 ];
-// 客户归属：一个客户只归一个销售，避免「谁都能认领」；按客户映射，不必逐行写。
-const CUSTOMER_OWNER = {
-  '华辰制造':'李伟', '恒达建工':'李伟', '明远门窗':'李伟',
-  '金鹏幕墙':'陈静', '海联装饰':'陈静', '德信工业':'陈静',
-  '锐驰机电':'王芳', '新华建材':'王芳'
-};
-const ownerOf = item => CUSTOMER_OWNER[item.customer] || '李伟';
-const SALES_OWNERS = [...new Set(Object.values(CUSTOMER_OWNER))];
 function DemandList({selected,onSelect,search,onSearch}) {
- // 真实数据：production/demands（2026-12-09 接真；字段对齐见 tasknet/P0-customer-demand-对齐表.md）
- const [rows,setRows]=useState([]);
- const [loading,setLoading]=useState(true);
- const [error,setError]=useState('');
- useEffect(()=>{
-   let alive=true;
-   fetch('/api/tnet/production/demands?pageSize=200',{headers:{Accept:'application/json'}})
-     .then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
-     .then(j=>{ if(!alive)return;
-       setRows((j.items||[]).map(x=>({
-         id:x.id||x.productCode,
-         customer:x.customerCode||'—',
-         product:x.productName||x.productCode||'—',
-         quantity:(x.quantity==null?'—':x.quantity)+(x.unit?' '+x.unit:''),
-         due:x.dueDate||'—',
-         state:x.status||'—',
-         note:x.overdueDays>0?('逾期 '+x.overdueDays+' 天'):'',
-       })));
-     })
-     .catch(e=>{ if(alive) setError(e.message||'加载失败'); })
-     .finally(()=>{ if(alive) setLoading(false); });
-   return ()=>{alive=false};
- },[]);
+  const [rows,setRows]=useState([]);
+  const [total,setTotal]=useState(0);
+  const [summary,setSummary]=useState({groups:0,totalQty:0,allocatedGroups:0,pendingGroups:0,overdueGroups:0,overdueQty:0});
+  const [orderSamples,setOrderSamples]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState('');
+  const [view,setView]=useState('all');
+  const [orderNo,setOrderNo]=useState('');
+  const [page,setPage]=useState(1);
 
- const [statusFilter,setStatusFilter]=useState('全部');
- const [customerFilter,setCustomerFilter]=useState('全部');
- const [dueFilter,setDueFilter]=useState('全部');
- const [page,setPage]=useState(1);
- const PAGE=10;
- const [ownerOnly,setOwnerOnly]=useDurableState('customer.demand.mine.v1',false);
- // 按客户负责人收窄：登录人是销售就看本人在跟的客户；不是销售（如计划员）时按销售业务员李伟兜底，避免点下去永远 0 条。
- const loginName=readLogin()?.person;
- const ownerName=SALES_OWNERS.includes(loginName)?loginName:'李伟';
- const ownerCount=rows.filter(item=>ownerOf(item)===ownerName).length;
- const customers=[...new Set(rows.filter(item=>!ownerOnly||ownerOf(item)===ownerName).map(item=>item.customer))];
- const dueOf=text=>{const s=String(text);const iso=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(iso)return{month:Number(iso[2]),day:Number(iso[3])};const m=s.match(/(\d+)\s*月\s*(\d+)/);return m?{month:Number(m[1]),day:Number(m[2])}:null;};
- const dueMatch=item=>{
-   if(dueFilter==='全部')return true;
-   const due=dueOf(item.due);if(!due)return false;
-   if(dueFilter==='11 月内')return due.month===11;
-   if(dueFilter==='12 月上半')return due.month===12&&due.day<=15;
-   if(dueFilter==='12 月下半')return due.month===12&&due.day>15;
-   return true;
- };
- const keyword=search.trim().toLowerCase();
- const all=rows.map((item,index)=>({...item,index,owner:ownerOf(item)})).filter(item=>(statusFilter==='全部'||item.state===statusFilter)&&(customerFilter==='全部'||item.customer===customerFilter)&&dueMatch(item)&&(!ownerOnly||item.owner===ownerName)&&[item.id,item.customer,item.product].some(value=>String(value).toLowerCase().includes(keyword)));
- const filtersOn=statusFilter!=='全部'||customerFilter!=='全部'||dueFilter!=='全部'||ownerOnly||!!keyword;
- const resetFilters=()=>{setStatusFilter('全部');setCustomerFilter('全部');setDueFilter('全部');setOwnerOnly(false);onSearch('');setPage(1);};
- const [sort,setSort]=useDurableState('customer.demand.sort.v1',{key:'due',dir:'asc'});
- const sorted=[...all];
- if(sort.key==='due')sorted.sort((a,b)=>{const x=dueOf(a.due)||{month:99,day:99},y=dueOf(b.due)||{month:99,day:99};return (x.month*40+x.day)-(y.month*40+y.day);});
- if(sort.key==='amount')sorted.sort((a,b)=>Number(a.amount||0)-Number(b.amount||0));
- if(sort.key==='state')sorted.sort((a,b)=>String(a.state).localeCompare(String(b.state),'zh'));
- if(sort.dir==='desc')sorted.reverse();
- const toggleSort=key=>{setSort(current=>current.key===key?{key,dir:current.dir==='asc'?'desc':'asc'}:{key,dir:'asc'});setPage(1);};
- const sortMark=key=>sort.key===key?(sort.dir==='asc'?'▲':'▼'):'';
- const pages=Math.max(1,Math.ceil(all.length/PAGE));
- const pageNo=Math.min(page,pages);
- const visible=sorted.slice((pageNo-1)*PAGE,pageNo*PAGE);
- const current=visible.find(item=>item.index===selected)||visible[0];
- const totalAmount=all.some(item=>item.amount!=null)?all.reduce((sum,item)=>sum+Number(item.amount||0),0).toFixed(1):null;
- return <section className="surface cdemand-examples"><header><div><h2>客户需求列表</h2><p>本次案例；下方办理任务使用独立资料。</p></div><label>查找需求<input value={search} onChange={event=>{onSearch(event.target.value);setPage(1);}} placeholder="客户、产品或需求编号"/></label></header><div className="cdemand-filter-bar"><div className="cdemand-task-filters" role="group" aria-label="按需求状态筛选">{["全部","待核对","待完善","已整理"].map(status=><button type="button" key={status} aria-pressed={statusFilter===status} onClick={()=>{setStatusFilter(status);setPage(1);}}>{status}</button>)}</div><button type="button" className="cdemand-owner-toggle" aria-pressed={ownerOnly} aria-label="按客户负责人筛选需求" onClick={()=>{const next=!ownerOnly;setOwnerOnly(next);if(next)setCustomerFilter('全部');setPage(1);}}>客户筛选<em>{ownerName} · {ownerCount} 条</em></button><label className="cdemand-filter-field">客户<select value={customerFilter} onChange={event=>{setCustomerFilter(event.target.value);setPage(1);}}><option value="全部">全部客户</option>{customers.map(name=><option value={name} key={name}>{name}</option>)}</select></label><label className="cdemand-filter-field">交期<select value={dueFilter} onChange={event=>{setDueFilter(event.target.value);setPage(1);}}>{["全部","11 月内","12 月上半","12 月下半"].map(option=><option value={option} key={option}>{option==='全部'?'不限':option}</option>)}</select></label>{filtersOn&&<button type="button" className="cdemand-filter-reset" onClick={resetFilters}>清除筛选</button>}</div><p role="status">{loading?'加载中…':error?('加载失败：'+error):('共 '+all.length+' 条需求')} · 合计预估 ¥ {totalAmount ?? '—'} 万 · 本页 {visible.length} 条{ownerOnly?` · 客户筛选：${ownerName} 在跟的客户`:''}</p><div className="cdemand-example-layout"><div className="cdemand-example-list">{visible.length?<><div className="cdemand-table-scroll ui-dense-list"><table className="cdemand-demand-table"><thead><tr><th>需求单 / 客户</th><th>产品</th><th className="cdemand-col-amount"><button type="button" className={`cdemand-sort${sort.key==='amount'?' is-on':''}`} aria-sort={sort.key==='amount'?(sort.dir==='asc'?'ascending':'descending'):'none'} onClick={()=>toggleSort('amount')}>数量 / 金额<span aria-hidden="true">{sortMark('amount')}</span></button></th><th><button type="button" className={`cdemand-sort${sort.key==='due'?' is-on':''}`} aria-sort={sort.key==='due'?(sort.dir==='asc'?'ascending':'descending'):'none'} onClick={()=>toggleSort('due')}>交期 <span aria-hidden="true">{sortMark('due')}</span></button></th></tr></thead><tbody>{visible.map(item=><tr key={item.id}><td><button type="button" aria-pressed={current?.id===item.id} onClick={()=>onSelect(item.index)}><strong>{item.id}</strong><span>{item.customer}</span><em className={`cdemand-row-state is-${item.state==='待核对'?'check':item.state==='待完善'?'draft':'ready'}`}>{item.state}</em></button></td><td>{item.product}</td><td className="cdemand-col-amount">{item.quantity}<small>¥ {item.amount} 万</small></td><td>{item.due}</td></tr>)}</tbody></table></div><Pager page={pageNo} pages={pages} total={all.length} size={PAGE} label="需求列表分页" onChange={n=>{setPage(n);const first=all[(n-1)*PAGE];first&&onSelect(first.index);}}/></>:<div><p>没有找到符合条件的客户需求。</p><button type="button" onClick={resetFilters}>清除筛选</button></div>}</div>{current&&<section className="cdemand-example-detail" aria-live="polite"><h3>需求详情 · {current.id}</h3><p>{current.note}</p><dl>{[['客户',current.customer],['产品',current.product],['需求数量',current.quantity],['要求交期',current.due],['当前状态',current.state],['销售负责人',current.owner]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p><a href="#quotation">查看报价工作区 →</a></p><small>对照资料独立；进入报价后请重新选择客户和需求，不自动带入。</small></section>}</div></section>;
+  useEffect(()=>{
+    let alive=true;
+    setLoading(true); setError('');
+    const qs=new URLSearchParams({page:String(page),pageSize:String(PAGE),view});
+    if(search.trim())qs.set('keyword',search.trim());
+    if(orderNo.trim())qs.set('orderNo',orderNo.trim());
+    fetch(`${DEMAND_API}?${qs}`,{headers:{Accept:'application/json'}})
+      .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+      .then(j=>{ if(!alive)return;
+        setRows((j.items||[]).map((x,i)=>({
+          index:i,
+          id:x.id||x.productCode,
+          orderNo:x.orderNo||'—',
+          product:x.productName||x.productCode||'—',
+          quantity:(x.quantity==null?'—':x.quantity)+(x.unit?' '+x.unit:''),
+          due:x.dueDate||'—',
+          state:x.status==='ALLOCATED'?'已派工':'未派工',
+          note:x.overdueDays>0?('逾期 '+x.overdueDays+' 天'):'',
+          overdue:x.overdueDays>0,
+          lines:x.orderLineCount,
+          orders:x.orderCount,
+        })));
+        setTotal(Number(j.total??0));
+        setSummary(j.summary||{groups:0,totalQty:0,allocatedGroups:0,pendingGroups:0,overdueGroups:0,overdueQty:0});
+        setOrderSamples(j.orderNoSamples||[]);
+      })
+      .catch(e=>{ if(alive) setError(e.message||'加载失败'); })
+      .finally(()=>{ if(alive) setLoading(false); });
+    return ()=>{alive=false};
+  },[page,view,orderNo,search]);
+
+  const pages=Math.max(1,Math.ceil(total/PAGE));
+  const pageNo=Math.min(page,pages);
+  const current=rows.find(item=>item.id===selected)||rows[0];
+  const filtersOn=view!=='all'||orderNo.trim()!==''||!!search.trim();
+  const resetFilters=()=>{setView('all');setOrderNo('');onSearch('');setPage(1);};
+  return <section className="surface cdemand-examples"><header><div><h2>客户订单未派工（按产品×客户聚合）</h2><p>数据来自老库客户订单行（khddnr），不是正式客户需求单据——合同口径的 demand_request 表当前 0 行。分页在数据库层完成。</p></div><label>查找需求<input value={search} onChange={event=>{onSearch(event.target.value);setPage(1);}} placeholder="模号、产品编码或品名"/></label></header>
+    <div className="cdemand-filter-bar">
+      <div className="cdemand-task-filters" role="group" aria-label="按派工状态筛选">{VIEWS.map(v=><button type="button" key={v.key} aria-pressed={view===v.key} onClick={()=>{setView(v.key);setPage(1);}}>{v.label}</button>)}</div>
+      <label className="cdemand-filter-field">客户订单号<input value={orderNo} onChange={event=>{setOrderNo(event.target.value);setPage(1);}} placeholder="如 KYC-CGDD2412295" list="demand-order-samples" style={{width:150}}/><datalist id="demand-order-samples">{orderSamples.slice(0,50).map(c=><option value={c.code} key={c.code}>{`${c.code}（${c.count} 组）`}</option>)}</datalist></label>
+      {filtersOn&&<button type="button" className="cdemand-filter-reset" onClick={resetFilters}>清除筛选</button>}
+    </div>
+    <p role="status">{loading?'加载中…':error?('加载失败：'+error):(`当前条件 ${total} 组 / 全库 ${summary.groups} 组 · 未派工 ${summary.pendingGroups} · 已派工 ${summary.allocatedGroups} · 逾期 ${summary.overdueGroups}`)}{loading?'':` · 合计 ${Math.round(summary.totalQty).toLocaleString('zh-CN')} kg · 本页 ${rows.length} 组`}</p>
+    <div className="cdemand-example-layout">
+      <div className="cdemand-example-list">
+        {rows.length?<><div className="cdemand-table-scroll ui-dense-list"><table className="cdemand-demand-table"><thead><tr><th>需求单 / 客户订单号</th><th>产品</th><th className="cdemand-col-amount">数量</th><th>交期</th></tr></thead>
+          <tbody>{rows.map(item=><tr key={item.id}><td><button type="button" aria-pressed={current?.id===item.id} onClick={()=>onSelect(item.id)}><strong>{item.id}</strong><span>{item.orderNo}</span><em className={`cdemand-row-state is-${item.state==='未派工'?'draft':'ready'}`}>{item.state}</em></button></td><td>{item.product}</td><td className="cdemand-col-amount">{item.quantity}</td><td>{item.due}</td></tr>)}</tbody>
+        </table></div>
+        <Pager page={pageNo} pages={pages} total={total} size={PAGE} label="需求列表分页" onChange={n=>{setPage(n);onSelect(0);}}/></>:
+        <div><p>{error?'数据未取到':'没有找到符合条件的订单未派工。'}</p>{filtersOn&&<button type="button" onClick={resetFilters}>清除筛选</button>}</div>}
+      </div>
+      {current&&<section className="cdemand-example-detail" aria-live="polite"><h3>需求详情 · {current.id}</h3><p>{current.note||'按老库订单行聚合；派工记在 productionAllocation，不改老库。'}</p><dl>{[['客户订单号',current.orderNo],['产品',current.product],['需求量',current.quantity],['要求交期',current.due],['派工状态',current.state],['订单行数',`${current.lines??'—'} 行`],['涉及订单数',`${current.orders??'—'} 张`]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p><a href="#quotation">查看报价工作区 →</a></p><small>对照资料独立；进入报价后请重新选择客户和需求，不自动带入。</small></section>}
+    </div></section>;
 }
 export default function CustomerDemandWorkspace() {
   const [state, dispatch] = useWorkspaceReducer("customer.demand.workspace.v1", demandReducer, initialDemandState);
@@ -313,13 +278,111 @@ export default function CustomerDemandWorkspace() {
   useLayoutEffect(() => {
     dispatch({ type: "mount" });
   }, [dispatch]);
-  const c = current(state), task = tasks.find((t2) => t2.id === c.id), t = totals(c), f = c.form, p = c.partnerForm, locked = !!c.unknown;
+  // 真实选中的订单未派工组（「订单未派工」页签点一行 → 办理区六个数字都取这一组）
+  const [pickedId, setPickedId] = useWorkspaceState('customer.demand.picked.v1', '');
+  // 客户主档（真数据）：business_partner 里 customer_enabled=true 的 34 户，按关键字在服务端筛
+  const [partnerOpts, setPartnerOpts] = useState([]);
+  const [partnerTotal, setPartnerTotal] = useState(0);
+  useEffect(() => {
+    if (!customerPicker) return;
+    let alive = true;
+    const qs = new URLSearchParams({ role: 'customer', pageSize: '50' });
+    if (customerSearch.trim()) qs.set('keyword', customerSearch.trim());
+    fetch(`/api/tnet/page/partner-list?${qs}`, { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+      .then((j) => { if (alive) { setPartnerOpts(j.items || []); setPartnerTotal(j.summary?.customer ?? 0); } })
+      .catch(() => { if (alive) { setPartnerOpts([]); } });
+    return () => { alive = false; };
+  }, [customerPicker, customerSearch]);
+  const [picked, setPicked] = useState(null);
+  useEffect(() => {
+    if (!pickedId) { setPicked(null); return; }
+    let alive = true;
+    fetch(`/api/tnet/production/demands?page=1&pageSize=1&id=${encodeURIComponent(pickedId)}`, {headers: {Accept: 'application/json'}})
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+      .then(j => { if (alive) setPicked((j.items || [])[0] || null); })
+      .catch(() => { if (alive) setPicked(null); });
+    return () => { alive = false; };
+  }, [pickedId]);
+  const cRaw = current(state);
+  const c = withRealCase(cRaw, picked);
+  const task = tasks.find((t2) => t2.id === c.id), t = totals(c), f = c.form, p = c.partnerForm, locked = !!c.unknown;
   const edit = (patch) => dispatch({ type: "edit", patch }), pedit = (patch) => dispatch({ type: "partnerEdit", patch });
   const field = (label, key, partner2 = false) => {
     const values = partner2 ? p : f;
     return <label className="cdemand-field">{label}<input value={values[key]} disabled={locked || c.role === "reader"} onChange={(e) => (partner2 ? pedit : edit)({ [key]: e.target.value })} /></label>;
   };
   const pick = (label, key, options) => <label className="cdemand-field">{label}<select value={f[key]} disabled={locked || c.role === "reader"} onChange={(e) => edit({ [key]: e.target.value })}>{options.map(([v, text]) => <option value={v} key={v}>{text}</option>)}</select></label>;
+  // ── 真命令调用（2026-12-10）：办理动作不再只出本地 reducer 的假结果 ───────────
+  // 5 条 demand 命令都已是契约实现且不写业务表；这里把提交接到真命令上，
+  // 成功就显示命令返回的 draftId / draftRevisionId / orderRef / formalDemandRef，
+  // 失败就显示真实错误码（INVALID_REQUEST / IDEMPOTENCY_CONFLICT），不再自己编结果。
+  const [cmdResult, setCmdResult] = useState(null);
+  const [cmdBusy, setCmdBusy] = useState(false);
+  const CMD_OF_ACTION = {
+    create: 'demand.createDraft',
+    revise: 'demand.reviseDraft',
+    preview: 'demand.importPreview',
+    authorize: 'demand.authorizeDraft',
+    convert: 'demand.convertToOrder',
+  };
+  const buildCmdPayload = (key) => {
+    const commandCode = CMD_OF_ACTION[key];
+    const doc = (extra) => ({
+      refId: `urn:mrpmes:page:customer-demand:${key}`,
+      refType: 'document',
+      schemaVersion: 'u22-sales-engineering-plan.design.1',
+      ...extra,
+    });
+    const base = {
+      idempotencyKey: `${commandCode}:${c.id}:${f.sourceKey || ''}:${f.convertQuantity || f.quantity || ''}`,
+      draftId: c.draft?.id || c.demand?.id || '',
+      customer: f.customer || '',
+      spec: f.spec || '',
+      quantity: f.quantity || '',
+      uom: f.uom || '',
+      fileRef: f.file || '',
+      kind: f.kind || '',
+      businessDate: f.businessDate || '',
+    };
+    const nativeRequest = key === 'convert'
+      ? {
+          ...base,
+          demandId: c.demand?.id || f.customer || '',
+          lines: [{
+            itemRef: f.spec || '',
+            quantity: f.convertQuantity || '',
+            uom: f.uom === 'piece' ? '支' : (f.uom || ''),
+          }],
+        }
+      : base;
+    return {
+      schemaVersion: 'u22-sales-engineering-plan.design.1',
+      commandCode,
+      businessIntent: doc({ kind: f.kind || 'demand' }),
+      source: doc({ key: f.sourceKey || '' }),
+      guard: doc({ approvalRef: c.approval?.id || '', note: '页面提交，未携独立批准依据时命令会回诊断' }),
+      nativeRequest,
+    };
+  };
+  const runCommand = (key) => {
+    const commandCode = CMD_OF_ACTION[key];
+    if (!commandCode) return;
+    setCmdBusy(true);
+    setCmdResult({ commandCode, state: 'pending' });
+    fetch(`/api/cmd/${commandCode}`, {
+      method: 'POST',
+      headers: {'content-type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify(buildCmdPayload(key)),
+    })
+      .then(async (r) => {
+        const body = await r.json().catch(() => ({}));
+        setCmdResult({ commandCode, state: r.ok ? 'ok' : 'error', httpStatus: r.status, body });
+      })
+      .catch((e) => setCmdResult({ commandCode, state: 'error', httpStatus: 0, body: { code: 'NETWORK', message: String(e.message || e) } }))
+      .finally(() => setCmdBusy(false));
+  };
+
   const actionButton = (key) => <Hint text={actions[key].note}><button type="button" className="button secondary" onClick={() => {
     setSelectedAction(key);
     setPanel("action");
@@ -473,7 +536,7 @@ export default function CustomerDemandWorkspace() {
   if (fullOpen) return <div><button className="cdraft-entry-button" onClick={() => setFullOpen(false)}>返回原客户需求与转单工作区</button><DemandDraftWorkspace /></div>;
   return <div className="cdemand-workspace"><div className="cdemand-main" inert={!!panel}>
   <header className="cdemand-heading"><div><small>销售 / SAL-01 · 客户与需求池</small><h1>客户需求</h1><p className="ui-hint">需求、客户主档、转单和订单承诺，分别完成各自责任。</p></div><DesignTool title="客户需求交付边界"><span className="cdemand-demo">业务工作区 · 本地数据</span><p>任务来源与批准分别按原任务保留。主工作面的 AI 核对建议由 AI 实时生成，采纳由责任岗决定。</p></DesignTool></header>
-  <InPageTabs label="客户需求分段" items={[['work','本岗具体任务'],['list','客户需求列表'],['basis','核对资料与办理全程']]} active={sectab} onChange={setSectab} note="默认停在干活的「本岗具体任务」；核对资料与办理全程、需求列表各自独立，切换不丢当前选中的需求。"/>
+  <InPageTabs label="客户需求分段" items={[['work','本岗具体任务'],['list','订单未派工'],['basis','核对资料与办理全程']]} active={sectab} onChange={setSectab} note="默认停在干活的「本岗具体任务」；核对资料与办理全程、需求列表各自独立，切换不丢当前选中的需求。"/>
   <section hidden={sectab!=='basis'} className="ui-panel" aria-label="五项核对资料"><header className="ui-panel-head"><h2>五项核对资料</h2><span>共 5 项 · 各自保留原件与核对结果，互不替代</span></header><div className="ui-table-wrap"><table className="ui-table"><thead><tr><th>类型</th><th>要做的事</th><th>状态</th><th>操作</th></tr></thead><tbody>
   <tr><td data-label="类型">数量核对</td><td data-label="要做的事"><strong>核对历史数量</strong><br/>核对过往的订单变更和剩余数量；来源不齐时留空，不按 0 计。</td><td data-label="状态"><span className="ui-badge">可进入</span></td><td data-label="操作"><button type="button" className="ui-link" onClick={() => setNetOpen(true)}>去核对 →</button><button type="button" className="ui-link cdemand-ai-inline" onClick={() => aiForTask('核历史上本客户相关订单变更与剩余数量：列出每笔承诺、已发货、已关闭、剩余；缺源的行留空并标注，不要按 0 计。')}>AI 先核 →</button></td></tr>
   <tr><td data-label="类型">授权与转单</td><td data-label="要做的事"><strong>确认授权并转订单</strong><br/>核对原件和报告，领导独立批准后，把需求草稿转成正式需求。</td><td data-label="状态"><span className="ui-badge">可进入</span></td><td data-label="操作"><button type="button" className="ui-link" onClick={() => setAuthorizationOpen(true)}>去核对 →</button><button type="button" className="ui-link cdemand-ai-inline" onClick={() => aiForTask('核本次转单原件：授权书、检查报告、独立批准是否齐套且在有效期；缺哪份、由谁补、能否先转。')}>AI 先核 →</button></td></tr>
@@ -490,12 +553,13 @@ export default function CustomerDemandWorkspace() {
     setStep(i);
     setPanel("step");
   }}><span>{i + 1}</span>{r.title}</button></Hint>)}</div></section></div>
-  <div hidden={sectab!=='list'}><DemandList selected={demandView} onSelect={setDemandView} search={demandSearch} onSearch={setDemandSearch}/></div>
-  <div hidden={sectab!=='work'} className="cdemand-layout"><aside className="surface cdemand-queue"><h2>本岗具体任务</h2><p role="status" className="cdemand-note">{conv.loading?'读取系统待办…':conv.error?('待办读取失败：'+conv.error):('系统内真实待办：'+conv.total+' 条 · 下方为业务动作清单')}</p><label className="cdemand-field">查找任务<input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="客户、用途或异常" /></label><div className="cdemand-task-filters" role="group" aria-label="按任务类型筛选">{[["all","全部"],["demand","需求办理"],["import","导入核对"],["partner","伙伴主档"]].map(([id,label])=><button type="button" key={id} aria-pressed={taskGroup===id} onClick={()=>setTaskGroup(id)}>{label}</button>)}</div><p role="status">显示 {visibleTasks.length} 项任务{visibleTasks.length===0?"，请更换筛选条件。":""}</p>{visibleTasks.map((item) => <Hint key={item.id} text={item.note}><button className={"cdemand-task" + (c.id === item.id ? " selected" : "")} onClick={() => {
+  <div hidden={sectab!=='list'}><DemandList selected={pickedId} onSelect={(id)=>{ setPickedId(id); setDemandView(0); }} search={demandSearch} onSearch={setDemandSearch}/></div>
+  <div hidden={sectab!=='work'} className="cdemand-layout"><aside className="surface cdemand-queue"><h2>本岗具体任务</h2><p role="status" className="cdemand-note">{conv.loading?'读取系统待办…':conv.error?('待办读取失败：'+conv.error)
+              :`转换类待办 ${conv.total} 条 · 下方 ${tasks.length} 项是业务动作清单，不是具体单据；真实的客户订单未派工在「订单未派工」页签`}</p><label className="cdemand-field">查找任务<input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="客户、用途或异常" /></label><div className="cdemand-task-filters" role="group" aria-label="按任务类型筛选">{[["all","全部"],["demand","需求办理"],["import","导入核对"],["partner","伙伴主档"]].map(([id,label])=><button type="button" key={id} aria-pressed={taskGroup===id} onClick={()=>setTaskGroup(id)}>{label}</button>)}</div><p role="status">显示 {visibleTasks.length} 项业务动作{visibleTasks.length===0?"，请更换筛选条件。":"（点开是按该动作办理，不是某一具体单据）"}</p>{visibleTasks.map((item) => <Hint key={item.id} text={item.note}><button className={"cdemand-task" + (c.id === item.id ? " selected" : "")} onClick={() => {
     dispatch({ type: "select", id: item.id });
     setTab("task");
   }}><small>{item.group === "partner" ? "伙伴主档" : item.group === "import" ? "导入核对" : "需求办理"}</small><strong>{item.title}</strong><span>{queueStatus(state.cases[item.id])}</span></button></Hint>)}</aside>
-  <div className="cdemand-content"><section className="surface cdemand-object"><div className="cdemand-title"><div><small>A法人 / 一厂</small><h2>{task.title}</h2></div>{open("source", "核本次来源与条件", "完整原需求修订、全部正反转单与关闭行，当前权限/源授权/报告/批准分别核，列表一页不冒完整来源。")}</div><div className="cdemand-facts"><Fact label="客户身份">{partner ? p.name : f.customer ? "明远门窗有限公司" : "客户尚未确定"}<small>{partner ? p.code : f.customer || "草稿允许暂未定，不造客户ID"}</small></Fact><Fact label={partner ? "当前正式主档" : "需求效力"}>{partner ? c.partner ? "账期 " + c.partner.paymentTermsDays + " 天" : "尚无正式伙伴" : c.demand ? "已有正式需求" : "仅草稿/尚未建立"}<small>{partner ? c.partner?.id || "保存草稿不先造正式ID" : c.demand?.id || c.draft?.id || "下一结果由本动作产生"}</small></Fact><Fact label={partner ? "变更草稿" : "原需求量"}>{partner ? c.partnerDraft ? "修订 " + c.partnerDraft.version : "尚未保存" : c.demand ? c.demand.quantity + "支" : f.quantity + "支 · 草稿内容"}<small>{partner ? "原批准只适用其固定内容" : c.demand?.revision || "规格可未定；未定不等无要求"}</small></Fact><Fact label="当前任务状态">{queueStatus(c)}<small>{c.unknown ? "原签收未确定，当前可转量未知；只查原key" : c.sourceComplete ? "来源已具备原件，仍须本轮复核" : "来源缺页/无权，不能补0"}</small></Fact></div></section>
+  <div className="cdemand-content"><section className="surface cdemand-object"><div className="cdemand-title"><div><small>A法人 / 一厂</small><h2>{task.title}</h2></div>{open("source", "核本次来源与条件", "完整原需求修订、全部正反转单与关闭行，当前权限/源授权/报告/批准分别核，列表一页不冒完整来源。")}</div><div className="cdemand-facts"><Fact label="客户订单号">{picked ? (picked.orderNo || "该组无客户单号") : partner ? p.name : "未选择订单"}<small>{picked ? `产品 ${picked.productCode || "—"} · ${picked.orderCount || 0} 张订单` : partner ? p.code : "在「订单未派工」页签选一行"}</small></Fact><Fact label={partner ? "当前正式主档" : "已派工 / 可转"}>{partner ? c.partner ? "账期 " + c.partner.paymentTermsDays + " 天" : "尚无正式伙伴" : picked ? `${picked.allocatedQty} / ${picked.allocatedRemain} ${picked.unit || "kg"}` : "—"}<small>{partner ? c.partner?.id || "保存草稿不先造正式ID" : picked ? `${picked.allocationCount || 0} 条派工记录` : "未选订单时不显示数量"}</small></Fact><Fact label={partner ? "变更草稿" : "需求量"}>{partner ? c.partnerDraft ? "修订 " + c.partnerDraft.version : "尚未保存" : picked ? `${picked.quantity} ${picked.unit || "kg"}` : "—"}<small>{partner ? "原批准只适用其固定内容" : picked ? `交期 ${picked.dueDate || "—"}${picked.overdueDays > 0 ? ` · 逾期 ${picked.overdueDays} 天` : ""}` : "数据来自老库订单行聚合"}</small></Fact><Fact label="当前任务状态">{queueStatus(c)}<small>{c.unknown ? "原签收未确定，当前可转量未知；只查原key" : c.sourceComplete ? "来源已具备原件，仍须本轮复核" : "来源缺页/无权，不能补0"}</small></Fact></div></section>
   <div className="cdemand-next" role="status"><div><small>本步 · {queueStatus(c)}</small><strong>{nextStep.title}</strong><p>{nextStep.text}</p></div>{nextStep.panel === "unknown" ? <button type="button" className="button" onClick={() => setPanel("unknown")}>{nextStep.cta}</button> : nextStep.action ? (nextStep.action.mine ? <button type="button" className="button" onClick={() => { setSelectedAction(nextStep.action.key); setPanel("action"); }}>去办：{nextStep.action.label}</button> : <span className="cdemand-next-role">这一步由「{nextStep.action.owner}」办</span>) : null}</div>
   <details className="cdemand-ai ai-block" ref={aiRef}><summary><span className="cdemand-ai-icon" aria-hidden="true">✦</span><span className="cdemand-ai-title"><strong>{partner ? "AI 伙伴资料助手" : "AI 需求助手"}</strong><small>{partner ? "梳理身份与用途，辅助主数据核对" : "梳理条件，辅助销售核对"}</small></span><span className="cdemand-ai-badge">交互对照</span></summary><div className="cdemand-ai-body"><p className="cdemand-ai-context"><strong>本次关注</strong><span>{c.unknown ? "原转单回执待核，请保留原请求号查询，不能重复转单。" : !c.sourceComplete ? "来源不完整，先核全部原转换和关闭事实，不推算剩余数量。" : c.role === "reader" ? "当前为只读岗位；核原记录，不代其他岗位办理。" : partner ? "伙伴资料由主数据岗位核原身份和草稿；发布不授信用或客户授权。" : importing ? "先核固定文件、模板和逐行结果；预览不产生正式需求。" : c.demand ? "核正式需求、剩余数量和当前授权；转单不等订单确认。" : c.draft ? "核当前草稿及对应报告、独立批准；草稿不等正式需求。" : "核客户用途与原来源，整理草稿；未知内容保留待核。"}</span></p><ol><li><strong>确认资料范围：</strong>{partner ? "核对伙伴身份、申请用途和来源资料。" : "核对本次客户、用途、需求量和来源版本。"}</li><li><strong>查看候选与依据：</strong>{partner ? "对照伙伴原件与草稿；来源不足时保留待核。" : "对照原文和建议；来源不足时保留待核，不把对照写成当前需求。"}</li><li><strong>人工决定：</strong>{partner ? "由主数据责任岗核原件；草稿、批准和发布分别办理。" : "由对应责任岗核对原件；授权、转单和订单承接分别办理。"}</li></ol><details className="cdemand-ai-sample"><summary>查看资料核对照</summary><p>对照当前任务的资料原文与候选处理方式；对照不替代本页办理。</p><DemandAiExampleChoice key={c.id} taskKey={c.id} partner={partner} roleLabel={aiRoleName} src={contrast.src} cand={contrast.cand} /></details><div className="cdemand-ai-foot">
               <label className="ai-review-prompt-label">告诉 AI 你要核对什么（可改）
@@ -512,23 +576,24 @@ export default function CustomerDemandWorkspace() {
   {!c.sourceComplete && <p className="cdemand-block">完整转换/关闭来源未齐，现在不知道还剩多少能转；不能只看首屏或空列表就判断可以转。</p>}
   <nav className="cdemand-tabs" aria-label="客户需求工作面">{[["task", "本次办理"], ["ledger", "来源与净额度"], ["history", "原结果与后继"]].map(([id, label]) => <Hint key={id} text={{ task: "按任务办理具体草稿、授权、导入或伙伴主档，不把动作合成一个通过按钮。", ledger: "原修订、正反转换、关闭与现授权各自保留；不把原量与转单量重复相加。", history: "查看原输入与实际结果；已发生事实不覆盖，订单确认等后继另办。" }[id]}><button className={tab === id ? "active" : ""} onClick={() => setTab(id)}>{label}</button></Hint>)}</nav>
   {tab === "task" && <section className="surface cdemand-editor">
-   {partner ? <><h2>伙伴身份与受控变更</h2><p>商业主数据岗维护身份，原主档与本次草稿并排核；角色启用不替代信用或客户工程授权。</p><div className="cdemand-form">{field("伙伴代码", "code", true)}{field("伙伴法定/业务名称", "name", true)}{field("税务标识（可未提供）", "taxNo", true)}{field("已启用结算币种", "currencyCode", true)}{field("付款账期（天；真实0合法）", "paymentTermsDays", true)}{field("申请生效时刻（含时区）", "effectiveAt", true)}{field("业务日", "businessDate", true)}{field("本次维护原因", "reason", true)}</div><div className="cdemand-roles">{[["customerEnabled", "客户用途"], ["supplierEnabled", "供应商用途"], ["subcontractorEnabled", "委外用途"]].map(([key, label]) => <label key={key}><input type="checkbox" checked={p[key]} disabled={c.role === "reader"} onChange={(e) => pedit({ [key]: e.target.checked })} />{label}</label>)}</div><p className="cdemand-note">至少一种用途。启用供应商不等质量资质通过；客户用途不授客户代表授权，账期也不增加信用额度。原合同/旧交易继续引用原条款。</p><div className="cdemand-compare"><Fact label="原单式主档">{c.partner ? c.partner.paymentTermsDays + "天 / 版本" + c.partner.version : "不存在，不能预先造正式身份"}</Fact><Fact label="当前草稿意图">{c.partnerDraft?.target ? "修订 · 改的是现有档案 " + c.partnerDraft.target.id : "新建 · 还没有目标档案"}<small>{c.partnerDraft ? "草稿版" + c.partnerDraft.version : "待保存"}</small></Fact></div><div className="cdemand-actions">{actionButton("partnerCreate")}{actionButton("partnerRevise")}{actionButton("partnerPublish")}</div></> : importing ? <><h2>固定文件与逐行导入预览</h2><p>“明远十月需求-R2”已受权上传，固定模板R3、源系统customer_portal、A法人/一厂。预览不产生正式需求或订单。</p><div className="cdemand-form">{pick("来源文件及摘要绑定", "file", [["MY-4ROWS-R2", "明远四行需求 R2 · 原摘要"], ["CHANGED-FILE", "另一个内容版 · 无匹配原映射"]])}{pick("相同来源键处理策略", "duplicatePolicy", [["reject", "拒绝重复（reject）"], ["reuse_identical", "仅复用内容相同（reuse_identical）"]])}</div>{actionButton("preview")}{c.preview && <><div className="cdemand-title"><h3>冻结预览 {c.preview.previewBatchId}</h3><span>{c.preview.hasMore ? "还有未读页，不能冒全量核齐" : "本批两页已读，仍非正式单"}</span></div><div className="cdemand-table-wrap"><table><thead><tr><th>源行身份</th><th>实际状态</th><th>错误及责任</th></tr></thead><tbody>{c.preview.validationRows.slice(c.previewPage * 2, c.previewPage * 2 + 2).map((row) => <tr key={row.sourceRowKey}><td><button type="button" className="cdemand-preview-row" aria-pressed={previewRow === row.sourceRowKey} onClick={() => setPreviewRow(row.sourceRowKey)}>{row.sourceRowKey}</button></td><td>{statusLabels[row.status]}<small>{row.status}</small></td><td>{row.errorCodes.join(" / ") || "无行级错误；不等正式授权"}</td></tr>)}</tbody></table></div>{c.preview.validationRows.slice(c.previewPage * 2, c.previewPage * 2 + 2).filter((row) => row.sourceRowKey === previewRow).map((row) => <section className="cdemand-preview-detail" key={row.sourceRowKey} aria-label="导入行详情"><h4>导入行详情 · {row.sourceRowKey}</h4><p>检查状态：{statusLabels[row.status]}</p><p>检查结果：{row.errorCodes.join(" / ") || "无行级错误"}</p><small>这是文件预览，尚未生成正式客户需求。</small></section>)}<div className="cdemand-actions"><button className="button secondary" disabled={c.previewPage === 0} onClick={() => dispatch({ type: "previewFirst" })}>返回前页</button><Hint text="沿同一冻结批次游标读下一页，不能改过滤器后复用旧游标。"><button className="button secondary" disabled={c.previewPage === 1} onClick={() => dispatch({ type: "nextPreview" })}>读取下一冻结页</button></Hint></div></>}</> : <><h2>{c.demand ? "本次分批转单" : "需求完整草稿与授权"}</h2>{!c.demand ? <><div className="cdemand-form">{pick("需求用途", "kind", Object.entries(kinds))}{pick("客户身份（按kind允许暂未定）", "customer", [["", "尚未确定，草稿不造身份"], ["MY-001", "MY-001 明远门窗有限公司"]])}<div className="cdemand-field"><button type="button" className="button secondary" disabled={locked || c.role === "reader"} aria-expanded={customerPicker} onClick={() => setCustomerPicker(v => !v)}>{customerPicker ? "收起客户选择" : "搜索选择客户"}</button>{customerPicker && <section aria-label="选择客户"><label className="cdemand-field">搜索客户<input value={customerSearch} onChange={e => setCustomerSearch(e.target.value)} placeholder="输入名称或编号" /></label>{"MY-001 明远门窗有限公司".toLowerCase().includes(customerSearch.trim().toLowerCase()) ? <button type="button" className="button secondary" onClick={() => { edit({customer:"MY-001"}); setCustomerPicker(false); }}>明远门窗有限公司 · MY-001</button> : <p>未找到客户，请修改搜索词或保留尚未确定。</p>}<small>仅显示本次需求可选的本地客户资料。</small></section>}</div>{pick("固定规格版", "spec", [["", "尚未确定，等待工程补齐"], ["SPEC-MY-6063-R6", "MY-6063 · 已批准R6"]])}{field("需求量（最多6位小数）", "quantity")}{pick("原计量单位", "uom", [["piece", "支 · piece"], ["kg", "千克 · 未具本案例换算依据"]])}{field("申请授权截止（不等获准）", "authorizedUntil")}{field("来源稳定键", "sourceKey")}{field("受控来源系统", "sourceSystem")}{field("业务日", "businessDate")}{field("办理原因", "reason")}</div><p className="cdemand-note">源原件：明远PO-R2，物料6063型材R4，草稿政策R3。kind允许的未知项保留，forecast不生成交付承诺；正式授权需匹配真实报告/批准。</p><div className="cdemand-actions">{actionButton("create")}{actionButton("revise")}{actionButton("authorize")}</div></> : <><div className="cdemand-budget-grid"><Fact label="原需求">{c.demand.quantity}支</Fact><Fact label="净已转（正行−冲销）">{t.converted === null ? "未知" : t.converted + "支"}</Fact><Fact label="已关闭余量">{t.closed === null ? "未知" : t.closed + "支"}</Fact><Fact label="当前净可转">{t.remaining === null ? "未知" : t.remaining + "支"}</Fact></div><div className="cdemand-flow"><div>需求300支</div><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><div>净已转{t.converted ?? "未知"}支</div><span>＋</span><div>关闭{t.closed ?? "未知"}支</div><span>＋</span><div>剩余{t.remaining ?? "未知"}支</div></div><div className="cdemand-form">{field("本次转单量（支）", "convertQuantity")}{pick("必须真实存在的订单", "order", [["same", "MY-SO-026 · 明远 / A法人 / 支"], ["other", "HX-SO-019 · 海星客户（不相容）"], ["kg", "MY-SO-KG · 千克（缺换算）"]])}{pick("目标订单行", "lineMode", [["existing", "写既有MY-SO-026-L1"], ["new", "同事务返回本次实际新行（不手填未来ID）"]])}{field("本次要求交期", "dueOn")}{pick("价政策固定版", "price", [["PRICE-MY-R4", "已采用PRICE-MY-R4"], ["PRICE-OTHER", "另一价版（无本次采用依据）"]])}</div><p className="cdemand-note">固定客户MY-001 / 规格MY-6063-R6 / 支；当前源授权 {c.sourceAuthorization.id} 剩 {t.sourceRemaining ?? "未知"}支，有效至 {c.sourceAuthorization.until}；信用依据 XY-2026-MY-R4 独立核。授权由可信准备处理，不让用户手填批准号。</p><div className="cdemand-actions">{actionButton("convert")}{open("handoff", "查看转单后谁接手", "本次只是转单来源与真实订单行结果，订单岗还须独立核工程、信用、客户条件及批次商业承诺。")}</div></>}</>}
+   {partner ? <><h2>伙伴身份与受控变更</h2><p>商业主数据岗维护身份，原主档与本次草稿并排核；角色启用不替代信用或客户工程授权。</p><div className="cdemand-form">{field("伙伴代码", "code", true)}{field("伙伴法定/业务名称", "name", true)}{field("税务标识（可未提供）", "taxNo", true)}{field("已启用结算币种", "currencyCode", true)}{field("付款账期（天；真实0合法）", "paymentTermsDays", true)}{field("申请生效时刻（含时区）", "effectiveAt", true)}{field("业务日", "businessDate", true)}{field("本次维护原因", "reason", true)}</div><div className="cdemand-roles">{[["customerEnabled", "客户用途"], ["supplierEnabled", "供应商用途"], ["subcontractorEnabled", "委外用途"]].map(([key, label]) => <label key={key}><input type="checkbox" checked={p[key]} disabled={c.role === "reader"} onChange={(e) => pedit({ [key]: e.target.checked })} />{label}</label>)}</div><p className="cdemand-note">至少一种用途。启用供应商不等质量资质通过；客户用途不授客户代表授权，账期也不增加信用额度。原合同/旧交易继续引用原条款。</p><div className="cdemand-compare"><Fact label="原单式主档">{c.partner ? c.partner.paymentTermsDays + "天 / 版本" + c.partner.version : "不存在，不能预先造正式身份"}</Fact><Fact label="当前草稿意图">{c.partnerDraft?.target ? "修订 · 改的是现有档案 " + c.partnerDraft.target.id : "新建 · 还没有目标档案"}<small>{c.partnerDraft ? "草稿版" + c.partnerDraft.version : "待保存"}</small></Fact></div><div className="cdemand-actions">{actionButton("partnerCreate")}{actionButton("partnerRevise")}{actionButton("partnerPublish")}</div></> : importing ? <><h2>固定文件与逐行导入预览</h2><p>本机没有可用的导入文件记录（demand_request 及其版本表当前 0 行），所以这里不列任何样例文件。真实导入需先在源系统导出文件并上传，预览不产生正式需求或订单。</p><div className="cdemand-form">{pick("来源文件及摘要绑定", "file", [["", "尚无可选文件（无上传记录）"]])}{pick("相同来源键处理策略", "duplicatePolicy", [["reject", "拒绝重复（reject）"], ["reuse_identical", "仅复用内容相同（reuse_identical）"]])}</div>{actionButton("preview")}{c.preview && <><div className="cdemand-title"><h3>冻结预览 {c.preview.previewBatchId}</h3><span>{c.preview.hasMore ? "还有未读页，不能冒全量核齐" : "本批两页已读，仍非正式单"}</span></div><div className="cdemand-table-wrap"><table><thead><tr><th>源行身份</th><th>实际状态</th><th>错误及责任</th></tr></thead><tbody>{c.preview.validationRows.slice(c.previewPage * 2, c.previewPage * 2 + 2).map((row) => <tr key={row.sourceRowKey}><td><button type="button" className="cdemand-preview-row" aria-pressed={previewRow === row.sourceRowKey} onClick={() => setPreviewRow(row.sourceRowKey)}>{row.sourceRowKey}</button></td><td>{statusLabels[row.status]}<small>{row.status}</small></td><td>{row.errorCodes.join(" / ") || "无行级错误；不等正式授权"}</td></tr>)}</tbody></table></div>{c.preview.validationRows.slice(c.previewPage * 2, c.previewPage * 2 + 2).filter((row) => row.sourceRowKey === previewRow).map((row) => <section className="cdemand-preview-detail" key={row.sourceRowKey} aria-label="导入行详情"><h4>导入行详情 · {row.sourceRowKey}</h4><p>检查状态：{statusLabels[row.status]}</p><p>检查结果：{row.errorCodes.join(" / ") || "无行级错误"}</p><small>这是文件预览，尚未生成正式客户需求。</small></section>)}<div className="cdemand-actions"><button className="button secondary" disabled={c.previewPage === 0} onClick={() => dispatch({ type: "previewFirst" })}>返回前页</button><Hint text="沿同一冻结批次游标读下一页，不能改过滤器后复用旧游标。"><button className="button secondary" disabled={c.previewPage === 1} onClick={() => dispatch({ type: "nextPreview" })}>读取下一冻结页</button></Hint></div></>}</> : <><h2>{c.demand ? "本次分批转单" : "需求完整草稿与授权"}</h2>{!c.demand ? <><div className="cdemand-form">{pick("需求用途", "kind", Object.entries(kinds))}{pick("客户身份（按kind允许暂未定）", "customer", [["", "尚未确定，草稿不造身份"], ...partnerOpts.map(x => [x.code, `${x.name} · ${x.code}`])])}<div className="cdemand-field"><button type="button" className="button secondary" disabled={locked || c.role === "reader"} aria-expanded={customerPicker} onClick={() => setCustomerPicker(v => !v)}>{customerPicker ? "收起客户选择" : "搜索选择客户"}</button>{customerPicker && <section aria-label="选择客户"><label className="cdemand-field">搜索客户<input value={customerSearch} onChange={e => setCustomerSearch(e.target.value)} placeholder="输入名称或编号" /></label>{partnerOpts.filter(x => !customerSearch.trim() || `${x.code}${x.name}`.toLowerCase().includes(customerSearch.trim().toLowerCase())).map(x => <button type="button" key={x.code} className="button secondary" onClick={() => { edit({customer:x.code}); setCustomerPicker(false); }}>{x.name} · {x.code}{x.taxNo ? ` · 税号 ${x.taxNo}` : ""}</button>)}{!partnerOpts.length && <p>客户主档读取中或为空（business_partner 里 customer_enabled=true 共 {partnerTotal} 户）。</p>}<small>来自商业伙伴主档 business_partner（customer_enabled=true 才有）；老库订单行没有客户码，这里选的客户不自动与订单关联。</small></section>}</div>{pick("固定规格版", "spec", picked ? [["", "尚未确定，等待工程补齐"], [picked.productCode || "", `${picked.productCode} · 本次订单产品`]] : [["", "尚未确定，等待工程补齐"]])}{field("需求量（最多6位小数）", "quantity")}{pick("原计量单位", "uom", [["piece", "支 · piece"], ["kg", "千克 · 未具本案例换算依据"]])}{field("申请授权截止（不等获准）", "authorizedUntil")}{field("来源稳定键", "sourceKey")}{field("受控来源系统", "sourceSystem")}{field("业务日", "businessDate")}{field("办理原因", "reason")}</div><p className="cdemand-note">{picked ? `源：客户订单号 ${picked.orderNo || "—"}、产品 ${picked.productCode || "—"}（老库订单行快照，无原件版本链、无草稿政策记录）。` : "未选择订单：来源键、原件与政策均取不到。"}forecast 不生成交付承诺；正式授权需匹配真实报告/批准。</p><div className="cdemand-actions">{actionButton("create")}{actionButton("revise")}{actionButton("authorize")}</div></> : <><div className="cdemand-budget-grid"><Fact label="原需求">{c.demand.quantity}支</Fact><Fact label="净已转（正行−冲销）">{t.converted === null ? "未知" : t.converted + "支"}</Fact><Fact label="已关闭余量">{t.closed === null ? "未知" : t.closed + "支"}</Fact><Fact label="当前净可转">{t.remaining === null ? "未知" : t.remaining + "支"}</Fact></div><div className="cdemand-flow"><div>需求{picked ? `${picked.quantity}${picked.unit || "kg"}` : "—"}</div><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><div>净已转{t.converted ?? "未知"}支</div><span>＋</span><div>关闭{t.closed ?? "未知"}支</div><span>＋</span><div>剩余{t.remaining ?? "未知"}支</div></div><div className="cdemand-form">{field("本次转单量（支）", "convertQuantity")}{pick("必须真实存在的订单", "order", picked ? [["same", `${picked.orderNo || "该组无客户单号"} · 本次所选订单`]] : [["same", "先在上方页签选一行订单未派工"]])}{pick("目标订单行", "lineMode", [["existing", "老库订单行未与本组建立映射（需先在订单侧建映射）"], ["new", "同事务返回本次实际新行（不手填未来ID）"]])}{field("本次要求交期", "dueOn")}{pick("价政策固定版", "price", [["PRICE-MY-R4", "老库无价政策表（仅保留代码位）"], ["PRICE-OTHER", "另一价版（无本次采用依据）"]])}</div><p className="cdemand-note">{picked ? `客户订单号 ${picked.orderNo || "—"} / 产品 ${picked.productCode || "—"} / 单位 ${picked.unit || "kg"}；需求量 ${picked.quantity}，已派工 ${picked.allocatedQty}，净可转 ${picked.allocatedRemain}。` : "未选择订单：数量、客户与产品均取不到，请到「订单未派工」页签选一行。"}老库订单行快照没有客户主档、价政策与源授权记录，这三项不作数；授权由可信准备处理，不让用户手填批准号。</p><div className="cdemand-actions">{actionButton("convert")}{open("handoff", "查看转单后谁接手", "本次只是转单来源与真实订单行结果，订单岗还须独立核工程、信用、客户条件及批次商业承诺。")}</div></>}</>}
   </section>}
   {tab === "ledger" && <section className="surface cdemand-editor"><h2>原事实与当前判断分开读</h2><div className="cdemand-compare"><Fact label="来源完整性">{c.sourceComplete ? "本案例完整原件已准备" : "当前来源缺页/无权"}<small>complete不授执行权，当前权限与新不利变化另核。</small></Fact><Fact label="法律主体与业务工厂">A法人 / 一厂<small>集团归账不合并法律身份；伙伴不是员工身份。</small></Fact></div>{!partner && <><h3>全部转换行与关闭</h3><div className="cdemand-table-wrap"><table><thead><tr><th>原事实</th><th>量 / 单位</th><th>关联与效力</th></tr></thead><tbody>{c.conversions.map((x) => <tr key={x.id}><td>{x.id}</td><td>{x.quantity}支</td><td>{x.reversesId ? "冲销原行 " + x.reversesId : "正向转换；不冒订单确认"}</td></tr>)}<tr><td>原关闭事实</td><td>{c.sourceComplete ? c.closedQuantity + "支" : "未知"}</td><td>只关闭原未发生余量，不是发货</td></tr></tbody></table></div><p>净可转 = 原需求 − 全部正转 + 原冲销 − 净关闭。原300与已转量不能直接相加当需求；有unknown/缺页先恢复原来源，不凭空归零。</p></>}<h3>真实原报告与独立批准</h3>{c.approval ? <dl className="cdemand-source"><dt>原修订</dt><dd>{c.approval.draftVersion}</dd><dt>完整报告</dt><dd>{c.approval.reportId}</dd><dt>当时依据的资料</dt><dd>{c.approval.dependency}</dd><dt>独立批准</dt><dd>{c.approval.approvalId} / {c.approval.independentActor}</dd></dl> : <p className="cdemand-note">本任务没有当前完整草稿的独立批准，不伪造“已审核”。可编辑和保存草稿；正式授权/发布需后续准确报告与批准。</p>}<p>旧批准读权不授今天执行。伙伴角色、客户授权、信用、工程规格和正式承诺分别适用，不能一处“通过”解除所有限制。</p></section>}
-  {tab === "history" && <section className="surface cdemand-editor"><h2>本任务原结果与接力</h2><p>每条记录保本次原输入和实际结果。草稿、预览、需求成立、转单与主档发布的效力不同。</p>{c.history.length ? c.history.map((h, i) => <article className="cdemand-history" key={h.key}><div className="cdemand-title"><h3>{i + 1}. {h.command}</h3><small>{h.key}</small></div>{h.command === "demand.convertToOrder" && <><dl className="cdemand-source"><dt>本次转入数量</dt><dd>{h.input?.conversionQuantity?.value ?? "待核"} {h.input?.conversionQuantity?.uomId === "DEMO-UOM-PIECE" ? "支" : "单位待核"}</dd><dt>接收订单与订单行</dt><dd>{h.result?.orderId ?? "待核"} / {h.result?.orderLineId ?? "待核"}</dd><dt>本次转单后净剩余</dt><dd>{h.result?.remainingDemandQuantity?.value ?? "待核"} {h.result?.remainingDemandQuantity?.uomId === "DEMO-UOM-PIECE" ? "支" : "单位待核"}</dd></dl><p>这是该次原结果；订单确认和后续办理另核。</p></>}{h.command === "demand.convertToOrder" ? <details><summary>查看本次原输入与完整结果</summary><div className="cdemand-compare"><div><h4>本次原输入展示</h4><pre>{JSON.stringify(h.input, null, 2)}</pre></div><div><h4>原结果展示</h4><pre>{JSON.stringify(h.result, null, 2)}</pre></div></div></details> : <div className="cdemand-compare"><div><h4>本次原输入展示</h4><pre>{JSON.stringify(h.input, null, 2)}</pre></div><div><h4>原结果展示</h4><pre>{JSON.stringify(h.result, null, 2)}</pre></div></div>}</article>) : <p>尚无本任务新办理结果；既有原件不会被冒成本轮新动作。</p>}{open("handoff", "查看后继责任", "转单不确认订单，伙伴发布不授信用/客户授权；各自带原对象/范围/结果交接。")}</section>}
+  {tab === "history" && <section className="surface cdemand-editor"><h2>本任务原结果与接力</h2><p>每条记录保本次原输入和实际结果。草稿、预览、需求成立、转单与主档发布的效力不同。</p>{c.history.length ? c.history.map((h, i) => <article className="cdemand-history" key={h.key}><div className="cdemand-title"><h3>{i + 1}. {h.command}</h3><small>{h.key}</small></div>{h.command === "demand.convertToOrder" && <><dl className="cdemand-source"><dt>本次转入数量</dt><dd>{h.input?.conversionQuantity?.value ?? "待核"} {picked?.unit || "单位待核"}</dd><dt>接收订单与订单行</dt><dd>{h.result?.orderId ?? "待核"} / {h.result?.orderLineId ?? "待核"}</dd><dt>本次转单后净剩余</dt><dd>{h.result?.remainingDemandQuantity?.value ?? "待核"} {picked?.unit || "单位待核"}</dd></dl><p>这是该次原结果；订单确认和后续办理另核。</p></>}{h.command === "demand.convertToOrder" ? <details><summary>查看本次原输入与完整结果</summary><div className="cdemand-compare"><div><h4>本次原输入展示</h4><pre>{JSON.stringify(h.input, null, 2)}</pre></div><div><h4>原结果展示</h4><pre>{JSON.stringify(h.result, null, 2)}</pre></div></div></details> : <div className="cdemand-compare"><div><h4>本次原输入展示</h4><pre>{JSON.stringify(h.input, null, 2)}</pre></div><div><h4>原结果展示</h4><pre>{JSON.stringify(h.result, null, 2)}</pre></div></div>}</article>) : <p>尚无本任务新办理结果；既有原件不会被冒成本轮新动作。</p>}{open("handoff", "查看后继责任", "转单不确认订单，伙伴发布不授信用/客户授权；各自带原对象/范围/结果交接。")}</section>}
   {(c.error || c.notice) && <p className={c.error ? "cdemand-block" : "cdemand-feedback"} role="status">{c.error || c.notice}</p>}
  </div></div></div>
  {panel && <Detail title={panel === "action" ? actions[selectedAction].label : panel === "result" ? "本步实际结果" : panel === "journey" ? "整件事从头到尾怎么走" : panel === "step" ? route[step].title : panel === "unknown" ? "原请求号查询与恢复" : panel === "handoff" ? "本步完成之后，谁接手" : "本次来源、版本与准入边界"} close={close}>
  {panel === "journey" && <>{route.map((r, i) => <section className="cdemand-route-detail" key={r.title}><h3>{i + 1}. {r.title}</h3><p>{r.before}</p><p className="cdemand-note">{r.after}</p></section>)}<p>另外，伙伴主档（客户、供应商档案）是这条线前面的小事：先存草稿，再出正式报告并独立批准，然后发布，发布后身份才能用；发布不会顺带给信用额度、供应资格或客户工程代表权。</p></>}
  {panel === "step" && <><p>{route[step].before}</p><p className="cdemand-note">{route[step].after}</p><button className="button secondary" onClick={() => setPanel("journey")}>展开完整路线</button></>}
- {panel === "source" && <><dl className="cdemand-source"><dt>本次范围</dt><dd>A法人 / 一厂 / 明远来源键；当前岗位、对象、字段目的逐项核。</dd><dt>需求/伙伴</dt><dd>{c.demand?.id || c.draft?.id || c.partnerDraft?.id || "首次草稿尚未出生；不填未来ID"}</dd><dt>原版本</dt><dd>{c.demand?.revision || c.draft?.version || c.partnerDraft?.version || "尚无版本；不伪0/1"}</dd><dt>完整事实</dt><dd>{c.sourceComplete ? "本任务全部所需独立指定原件已准备" : "缺全转换/关闭事实或来源权限，不能判剩余数量"}</dd><dt>批准</dt><dd>{c.approval?.approvalId || "此任务没有草稿正式生效批准"}；源授权与信用另由可信准备核</dd><dt>源效力</dt><dd>complete/本轮查阅不是执行许可；原Schema current source executionAuthorized=false。</dd><dt>准确入口</dt><dd>5项需求interactive_main＋3项伙伴interactive_subtask；原logical未声明具体渠道，不自推触摸/移动全端许可。</dd></dl><p>业务输入不允许手填完整source/guard/已批准字段；核对只展示本任务可读展示。原结果中的DocRef/摘要/UUID均作合成标签，不能直接作为服务请求。</p></>}
+ {panel === "source" && <><dl className="cdemand-source"><dt>本次范围</dt><dd>{picked ? `客户订单号 ${picked.orderNo || "—"} / 产品 ${picked.productCode || "—"}；` : ""}当前岗位、对象、字段目的逐项核。</dd><dt>需求/伙伴</dt><dd>{c.demand?.id || c.draft?.id || c.partnerDraft?.id || "首次草稿尚未出生；不填未来ID"}</dd><dt>原版本</dt><dd>{c.demand?.revision || c.draft?.version || c.partnerDraft?.version || "尚无版本；不伪0/1"}</dd><dt>完整事实</dt><dd>{c.sourceComplete ? "本任务全部所需独立指定原件已准备" : "缺全转换/关闭事实或来源权限，不能判剩余数量"}</dd><dt>批准</dt><dd>{c.approval?.approvalId || "此任务没有草稿正式生效批准"}；源授权与信用另由可信准备核</dd><dt>源效力</dt><dd>complete/本轮查阅不是执行许可；原Schema current source executionAuthorized=false。</dd><dt>准确入口</dt><dd>5项需求interactive_main＋3项伙伴interactive_subtask；原logical未声明具体渠道，不自推触摸/移动全端许可。</dd></dl><p>业务输入不允许手填完整source/guard/已批准字段；核对只展示本任务可读展示。原结果中的DocRef/摘要/UUID均作合成标签，不能直接作为服务请求。</p></>}
  {panel === "unknown" && <><p>{c.unknown?.key}</p><p>{c.unknown?.input}</p><p>查询仍未知时留原key、原意图和120支，不再增加转换或换批重做。</p><button className="button" onClick={() => dispatch({ type: "query" })}>查询原签收</button><p role="status">已查{c.unknown?.queryCount || 0}次 / {c.notice || "尚无新的确定回执"}</p></>}
  {panel === "handoff" && <><h3>转单之后：订单岗</h3><p>带着新建的订单和订单行、原需求的版本、数量单位和剩余额度过去，继续核对工程、信用、客户条件和批次承诺。这里不会替客户确认订单，也不生成发货单或排产。</p><h3>主档之后：专项责任岗</h3><p>伙伴身份启用，不等于给了信用额度、客户签约权、供应商质量资格或工程确认。以前的交易还按原来的条款走；这次发布档案不会改动历史记录。</p></>}
  {panel === "action" && <><p>{actions[selectedAction].note}</p><div className="cdemand-confirm"><h3>先核本次前提</h3><p>当前办理岗位：{roles.find((r) => r.id === c.role)?.label}；原修订/范围或输入变化，旧查阅确认不复用。</p><label className="cdemand-check"><input type="checkbox" checked={c.read} onChange={(e) => dispatch({ type: "read", value: e.target.checked })} />本轮已查完整原源及当前条件（只表示查阅，不生成批准）</label><label className="cdemand-check"><input type="checkbox" checked={c.confirmation?.action === selectedAction} onChange={(e) => dispatch({ type: "confirm", action: selectedAction, value: e.target.checked })} />已理解本动作有限实际效力与后继职责</label><p className={issue(c, selectedAction) ? "cdemand-block" : "cdemand-ready"}>{issue(c, selectedAction).replace("当前责任无此动作；实际仍须服务端岗位/对象/字段目的准入。", "当前岗位不能办理此步骤，请交对应责任岗核对。") || "当前办理条件齐备，请核对本次内容后提交。"}</p><Hint text="仅执行当前准确动作的业务资料分支，不串联自动审批/订单确认。"><button className="button" onClick={() => {
     dispatch({ type: selectedAction });
+    runCommand(selectedAction);
     setPanel("result");
   }}>{actions[selectedAction].label}</button></Hint></div></>}
- {panel === "result" && <><h3>{c.error ? "本步未产生业务效果" : "本步结果已保留"}</h3><p className={c.error ? "cdemand-block" : "cdemand-ready"}>{c.error || c.notice}</p>{!c.error && c.history.at(-1) && <>{c.history.at(-1).command === "demand.convertToOrder" && <><h4>本次转单与后继</h4><dl className="cdemand-source"><dt>本次转入数量</dt><dd>{c.history.at(-1).input?.conversionQuantity?.value ?? "待核"} {c.history.at(-1).input?.conversionQuantity?.uomId === "DEMO-UOM-PIECE" ? "支" : "单位待核"}</dd><dt>接收订单</dt><dd>{c.history.at(-1).result?.orderId ?? "待核"}</dd><dt>接收订单行</dt><dd>{c.history.at(-1).result?.orderLineId ?? "待核"}</dd><dt>本次后需求净剩余</dt><dd>{c.history.at(-1).result?.remainingDemandQuantity?.value ?? "待核"} {c.history.at(-1).result?.remainingDemandQuantity?.uomId === "DEMO-UOM-PIECE" ? "支" : "单位待核"}</dd></dl><p>订单岗继续核原订单与商业承诺；本次转单不代表订单已确认。</p></>}<details><summary>查看原办理类型与完整结果</summary><p>{c.history.at(-1).command}</p><pre>{JSON.stringify(c.history.at(-1).result, null, 2)}</pre></details></>}{!c.error && stepHandoff && <section className="cdemand-handoff" aria-label="本步交接"><h4>本步办完，带什么交给谁</h4><dl><div><dt>交给</dt><dd>{stepHandoff.to}</dd></div><div><dt>要带</dt><dd><ul>{stepHandoff.what.map((x) => <li key={x}>{x}</li>)}</ul></dd></div><div><dt>边界</dt><dd>{stepHandoff.edge}</dd></div></dl>{stepHandoffDone ? <p className="cdemand-handoff-state" role="status">已交接 · {stepHandoffDone.by} · {stepHandoffDone.at} → {stepHandoff.to}</p> : <button type="button" className="button" onClick={() => { const record = {by: aiRoleName, at: aiStamp(), to: stepHandoff.to, command: lastCommand}; saveChoice(stepHandoffKey, record); setStepHandoffDone(record); }}>记下已交接给{stepHandoff.to.split(' · ')[0]}</button>}<small>交接只记录「这一单已经交给谁」，不等于对方已受理；受理与后续办理在对方工作区各自留痕。</small></section>}<p>缺源/旧批准/不相容时不消费量、不造正式ID。结果未知另沿原key恢复。</p><button className="button secondary" onClick={() => {
+ {panel === "result" && <><div className="cdemand-command-result" role="status"><h3>命令实际返回（{cmdResult ? cmdResult.commandCode : "尚未调用"}）</h3>{cmdBusy && <p className="cdemand-note">正在调用后端命令…</p>}{!cmdBusy && !cmdResult && <p className="cdemand-note">这一步还没提交过；下方是本页原有的本地结果。</p>}{!cmdBusy && cmdResult && cmdResult.state === "ok" && <><p className="cdemand-ready">HTTP {cmdResult.httpStatus} · 命令已受理</p><dl className="cdemand-source"><div><dt>命令</dt><dd>{cmdResult.commandCode}</dd></div><div><dt>draftId</dt><dd>{(cmdResult.body.response?.draftContent?.draftId) || (cmdResult.body.response?.nativeResponse?.formalDemandRef) || "—"}</dd></div><div><dt>draftRevisionId</dt><dd>{cmdResult.body.response?.draftContent?.draftRevisionId || "—"}</dd></div><div><dt>orderRef（仅转单）</dt><dd>{cmdResult.body.response?.nativeResponse?.orderRef || "—"}</dd></div><div><dt>persisted</dt><dd>{String(cmdResult.body.response?.nativeResponse?.persisted)}</dd></div><div><dt>contentDigest</dt><dd>{String(cmdResult.body.response?.draftContent?.contentDigest || "").slice(0, 16) || "—"}</dd></div></dl>{cmdResult.body.response?.diagnostic && <p className="cdemand-block">命令诊断：{String(cmdResult.body.response.diagnostic.code || "")} · {String(cmdResult.body.response.diagnostic.message || "")}</p>}</>}{!cmdBusy && cmdResult && cmdResult.state === "error" && <><p className="cdemand-block">HTTP {cmdResult.httpStatus} · {cmdResult.body.code || "未知错误"}</p><p className="cdemand-note">{String(cmdResult.body.message || "")}</p></>}</div><h3>{c.error ? "本步未产生业务效果" : "本步结果已保留"}</h3><p className={c.error ? "cdemand-block" : "cdemand-ready"}>{c.error || c.notice}</p>{!c.error && c.history.at(-1) && <>{c.history.at(-1).command === "demand.convertToOrder" && <><h4>本次转单与后继</h4><dl className="cdemand-source"><dt>本次转入数量</dt><dd>{c.history.at(-1).input?.conversionQuantity?.value ?? "待核"} {picked?.unit || "单位待核"}</dd><dt>接收订单</dt><dd>{c.history.at(-1).result?.orderId ?? "待核"}</dd><dt>接收订单行</dt><dd>{c.history.at(-1).result?.orderLineId ?? "待核"}</dd><dt>本次后需求净剩余</dt><dd>{c.history.at(-1).result?.remainingDemandQuantity?.value ?? "待核"} {picked?.unit || "单位待核"}</dd></dl><p>订单岗继续核原订单与商业承诺；本次转单不代表订单已确认。</p></>}<details><summary>查看原办理类型与完整结果</summary><p>{c.history.at(-1).command}</p><pre>{JSON.stringify(c.history.at(-1).result, null, 2)}</pre></details></>}{!c.error && stepHandoff && <section className="cdemand-handoff" aria-label="本步交接"><h4>本步办完，带什么交给谁</h4><dl><div><dt>交给</dt><dd>{stepHandoff.to}</dd></div><div><dt>要带</dt><dd><ul>{stepHandoff.what.map((x) => <li key={x}>{x}</li>)}</ul></dd></div><div><dt>边界</dt><dd>{stepHandoff.edge}</dd></div></dl>{stepHandoffDone ? <p className="cdemand-handoff-state" role="status">已交接 · {stepHandoffDone.by} · {stepHandoffDone.at} → {stepHandoff.to}</p> : <button type="button" className="button" onClick={() => { const record = {by: aiRoleName, at: aiStamp(), to: stepHandoff.to, command: lastCommand}; saveChoice(stepHandoffKey, record); setStepHandoffDone(record); }}>记下已交接给{stepHandoff.to.split(' · ')[0]}</button>}<small>交接只记录「这一单已经交给谁」，不等于对方已受理；受理与后续办理在对方工作区各自留痕。</small></section>}<p>缺源/旧批准/不相容时不消费量、不造正式ID。结果未知另沿原key恢复。</p><button className="button secondary" onClick={() => {
     setTab("history");
     close();
   }}>回到任务查看原结果</button></>}

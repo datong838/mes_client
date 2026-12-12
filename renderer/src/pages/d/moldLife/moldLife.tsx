@@ -136,6 +136,11 @@ export function MoldLifePage({ api }: MoldLifePageProps): React.ReactElement {
     setReloadToken((t) => t + 1);
   }, []);
 
+  // 2026-12-09：补回演示壳的「维护安排预览」（D-66 删壳前置，用户要求"正式页不漏功能"）。
+  // 纯前端预览，不创建维护任务、不改变模具资格。
+  const [planDate, setPlanDate] = useState('');
+  const [planWork, setPlanWork] = useState('清洁与外观检查');
+
   return (
     <div data-testid="mold-life-page">
       <ProtoPage
@@ -242,6 +247,41 @@ export function MoldLifePage({ api }: MoldLifePageProps): React.ReactElement {
             </div>
           </ProtoSection>
         )}
+
+        <ProtoSection
+          title="维护安排预览"
+          bleed={false}
+          meta="仅为预览"
+          lead="填写拟维护时间与检查内容，供交接时核对；本页不创建维护任务，也不改变模具资格。"
+        >
+          <div className="mold-life-plan" data-testid="mold-life-plan">
+            <label>
+              计划维护日期
+              <input
+                type="date"
+                value={planDate}
+                onChange={(e) => setPlanDate(e.target.value)}
+                data-testid="mold-life-plan-date"
+              />
+            </label>
+            <label>
+              维护内容
+              <input
+                value={planWork}
+                onChange={(e) => setPlanWork(e.target.value)}
+                placeholder="填写检查内容"
+                data-testid="mold-life-plan-work"
+              />
+            </label>
+            <div role="status">
+              <strong>安排预览</strong>
+              <p>
+                {planDate || '日期待填写'} · {planWork.trim() || '维护内容待填写'}
+              </p>
+              <small>仅为页面预览，不创建维护任务。</small>
+            </div>
+          </div>
+        </ProtoSection>
 
         <ProtoSection title="这页的口径" bleed={false} meta="3 条">
           <p>

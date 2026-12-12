@@ -1,5 +1,5 @@
 // @ts-nocheck — 视觉稿移植（九十节）
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 // phosphor-icons 内联替换（视觉稿移植）
 const Warning=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 2L14.5 13.5H1.5L8 2zM8 6.5v3.2M8 11.6v.1"/></svg>;
 const FileText=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 1.5h5l3 3v10H4zM9 1.5v3h3M6 8h4M6 10.5h4"/></svg>;;
@@ -11,24 +11,11 @@ import './personAttachments.css';
 //   1) 附件不参与工资计算——工资只看任职、定额与报工，不看这里有没有传合同；
 //   2) 过期只提示不阻断——证件过期照样能排班，但列表与排班前检查会亮出来；
 //   3) 删除是逻辑撤回——留痕、可追，不物理删；文件本体走内容存储，不复制进业务表。
-const PEOPLE = [
-  {id: 'EMP-1', code: 'EMP-2026-018', name: '陈晓', dept: '生产一部 · 挤压'},
-  {id: 'EMP-2', code: 'EMP-2026-024', name: '李明', dept: '生产一部 · 挤压'},
-  {id: 'EMP-3', code: 'EMP-2026-031', name: '周敏', dept: '精整部 · 时效'},
-];
+// 2026-12-11 Q95：原来这里是编造员工与编造附件（编号、体积、经办人都写死）。
+// 真库 employee 4,030、employment_contract 115 是真的；没有证件/证书附件表 —— 只映射合同行，其余显性未取得。
+const PEOPLE_API = '/api/tnet/page/people-reality';
+// 附件类型筛选（不是数据）：合同有真原件，证件/证书/其他在真库没有对应表 → 选中时走空态。
 const KINDS = ['全部', '合同', '证件', '证书', '其他'];
-const FILES = [
-  {id: 'F1', emp: 'EMP-1', kind: '合同', name: '劳动合同 2026（签署版）', ref: 'DOC-ROOT-2026-A', from: '2026-01-01', to: '2026-12-31', size: '1.8 MB', by: '人事 林薇', at: '1 月 3 日'},
-  {id: 'F2', emp: 'EMP-1', kind: '合同', name: '岗位津贴补充协议', ref: 'DOC-ROOT-2026-A-2', from: '2026-07-01', to: '2026-12-31', size: '420 KB', by: '人事 林薇', at: '7 月 2 日'},
-  {id: 'F3', emp: 'EMP-1', kind: '证件', name: '身份证（正反面）', ref: 'DOC-ID-EMP1', from: '2021-05-20', to: '2031-05-20', size: '2.1 MB', by: '人事 林薇', at: '1 月 3 日'},
-  {id: 'F4', emp: 'EMP-1', kind: '证件', name: '从业人员健康证', ref: 'DOC-HC-EMP1', from: '2025-11-30', to: '2026-11-30', size: '860 KB', by: '人事 林薇', at: '2025 年 12 月 1 日'},
-  {id: 'F5', emp: 'EMP-1', kind: '证书', name: '挤压设备操作证 L2', ref: 'CERT-EMP1-REV2', from: '2025-12-01', to: '2026-12-01', size: '1.2 MB', by: '人事 林薇', at: '2025 年 12 月 2 日'},
-  {id: 'F6', emp: 'EMP-1', kind: '证书', name: '叉车作业证（复审前）', ref: 'CERT-FK-EMP1-V1', from: '2022-09-30', to: '2026-09-30', size: '740 KB', by: '人事 林薇', at: '2022 年 10 月 8 日'},
-  {id: 'F7', emp: 'EMP-2', kind: '合同', name: '劳动合同 2026（签署版）', ref: 'DOC-ROOT-2026-B', from: '2026-01-15', to: '2026-12-31', size: '1.7 MB', by: '人事 林薇', at: '1 月 16 日'},
-  {id: 'F8', emp: 'EMP-2', kind: '证件', name: '身份证（正反面）', ref: 'DOC-ID-EMP2', from: '2022-03-11', to: '2032-03-11', size: '1.9 MB', by: '人事 林薇', at: '1 月 16 日'},
-  {id: 'F9', emp: 'EMP-3', kind: '证书', name: '时效炉操作证 L1', ref: 'CERT-EMP3-L1', from: '2026-02-01', to: '2027-02-01', size: '980 KB', by: '人事 林薇', at: '2 月 3 日'},
-];
-
 const TODAY = '2026-11-20';
 const days = iso => Math.round((new Date(`${iso}T00:00:00`) - new Date(`${TODAY}T00:00:00`)) / 86400000);
 const status = f => {
@@ -37,15 +24,45 @@ const status = f => {
 };
 
 export default function PersonAttachments() {
-  const [emp, setEmp] = useWorkspaceState('pa.emp.v1', 'EMP-1');
+  const [real, setReal] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    fetch(PEOPLE_API, {headers: {Accept: 'application/json'}})
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+      .then(d => { if (alive) setReal(d); })
+      .catch(() => { if (alive) setReal({error: true}); });
+    return () => { alive = false; };
+  }, []);
+  // 人员按「有任职或有合同」的人来列（真库 employee 4,030，端点给了前 20 名 + 最近任职/合同：
+  // 只用前 20 名会出现「选谁都没有附件」的假齐备，所以优先列端点里有原件的人）。
+  const PEOPLE = (() => {
+    const seen = new Map();
+    for (const a of (Array.isArray(real?.assignments) ? real.assignments : [])) {
+      if (a.employeeCode && !seen.has(a.employeeCode)) seen.set(a.employeeCode, {id: a.employeeCode, code: a.employeeCode, name: a.employeeName || '未取得', dept: a.departmentName || '未取得'});
+    }
+    for (const k of (Array.isArray(real?.contracts) ? real.contracts : [])) {
+      if (k.employeeCode && !seen.has(k.employeeCode)) seen.set(k.employeeCode, {id: k.employeeCode, code: k.employeeCode, name: k.employeeName || '未取得', dept: '部门未取得'});
+    }
+    if (!seen.size) for (const e of (Array.isArray(real?.employees) ? real.employees : [])) seen.set(e.code, {id: e.code, code: e.code, name: e.name, dept: '未取得'});
+    return [...seen.values()];
+  })();
+  const isPh = v => !v || String(v).startsWith('LEGACY');
+  const FILES = (Array.isArray(real?.contracts) ? real.contracts : []).map((k, i) => ({
+    id: 'K' + i, emp: k.employeeCode, kind: '合同',
+    name: '劳动合同 ' + (isPh(k.contractNo) ? '（合同号未取得·迁移占位）' : k.contractNo), ref: isPh(k.contractNo) ? '未取得' : k.contractNo,
+    from: k.startsOn || '未取得', to: k.endsOn || '未取得',
+    size: '未取得', by: '未指定经办岗', at: k.startsOn || '未取得',
+  }));
+  const [emp, setEmp] = useWorkspaceState('pa.emp.v1', '');
   const [kind, setKind] = useWorkspaceState('pa.kind.v1', '全部');
-  const [selected, setSelected] = useWorkspaceState('pa.sel.v1', 'F4');
+  const [selected, setSelected] = useWorkspaceState('pa.sel.v1', '');
   const [revoked, setRevoked] = useState([]);
   const [msg, setMsg] = useState('');
 
-  const person = PEOPLE.find(p => p.id === emp) || PEOPLE[0];
-  const rows = FILES.filter(f => f.emp === emp && (kind === '全部' || f.kind === kind));
-  const current = rows.find(f => f.id === selected) || rows[0] || FILES[0];
+  const person = PEOPLE.find(p => p.id === emp) || PEOPLE[0] || {id:'',code:'',name:'未取得',dept:'未取得'};
+  const activeId = emp || person.id;
+  const rows = FILES.filter(f => f.emp === activeId && (kind === '全部' || f.kind === kind));
+  const current = rows.find(f => f.id === selected) || rows[0] || FILES[0] || {id:'',kind:'未取得',name:'真库没有该员工的附件',ref:'未取得',from:'未取得',to:'未取得',size:'未取得',by:'未取得',at:'未取得'};
   const expired = FILES.filter(f => f.emp === emp && days(f.to) < 0).length;
   const soon = FILES.filter(f => f.emp === emp && days(f.to) >= 0 && days(f.to) <= 30).length;
 
@@ -65,10 +82,10 @@ export default function PersonAttachments() {
     <div className="pa-bar">
       <div className="pa-chips" role="group" aria-label="按类别筛选">
         {KINDS.map(k => <button key={k} type="button" className="pa-chip" aria-pressed={kind === k} onClick={() => setKind(k)}>
-          {k}<strong>{k === '全部' ? FILES.filter(f => f.emp === emp).length : FILES.filter(f => f.emp === emp && f.kind === k).length}</strong>
+          {k}<strong>{k === '全部' ? FILES.filter(f => f.emp === activeId).length : FILES.filter(f => f.emp === activeId && f.kind === k).length}</strong>
         </button>)}
       </div>
-      <span className="pa-note">{person.name}：{FILES.filter(f => f.emp === emp).length} 份附件 · 已过期 {expired} · 30 天内到期 {soon}</span>
+      <span className="pa-note">{person.name}：{FILES.filter(f => f.emp === activeId).length} 份合同原件 · 已过期 {expired} · 30 天内到期 {soon}；证件/证书类真库没有对应表，不显示为 0</span>
     </div>
 
     {msg && <p className="pa-msg" role="status">{msg}</p>}
@@ -80,7 +97,7 @@ export default function PersonAttachments() {
         const soonN = mine.filter(f => days(f.to) >= 0 && days(f.to) <= 30).length;
         return <button key={p.id} type="button" className={`pa-person${p.id === emp ? ' is-on' : ''}`} onClick={() => setEmp(p.id)}>
           {p.name}
-          {bad ? <span className="pa-pdot is-bad">{bad} 过期</span> : soonN ? <span className="pa-pdot is-wait">{soonN} 将到期</span> : <span className="pa-pdot is-ok">齐备</span>}
+          {!mine.length ? <span className="pa-pdot is-wait">无附件记录</span> : bad ? <span className="pa-pdot is-bad">{bad} 过期</span> : soonN ? <span className="pa-pdot is-wait">{soonN} 将到期</span> : <span className="pa-pdot is-ok">齐备</span>}
         </button>;
       })}
       <span className="pa-note">人员列表上的到期标记来自这里；过期不阻断排班，但开机前检查会提示补证。</span>
@@ -103,7 +120,7 @@ export default function PersonAttachments() {
             </tr>;
           })}</tbody>
         </table>
-        {!rows.length && <p className="pa-empty">这个类别下还没有附件；上传后即可在人员页与排班前检查里看到。</p>}
+        {!rows.length && <p className="pa-empty">真库没有该员工在这个类别下的附件原件（合同表 115 份，证件/证书无对应表）；不把空列表当成材料齐全。</p>}
       </div>
 
       <aside className="pa-detail">

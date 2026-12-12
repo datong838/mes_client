@@ -6,9 +6,9 @@ import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import {TodoTable} from '../endpointOverviewVisual/EndpointOverview';
 
 const receipts = [
-  ['BG-2026-041','甲班工序报工','已收到回执'],
-  ['JY-2026-036','来料测量记录','已收到回执'],
-  ['SH-2026-026','到货数量核对','数量有差异，待仓管核对'],
+  ['未编号','甲班工序报工','已收到回执'],
+  ['未编号','来料测量记录','已收到回执'],
+  ['未编号','到货数量核对','数量有差异，待仓管核对'],
 ];
 
 export default function DeviceSyncWorkspace(){

@@ -11,13 +11,10 @@ import SendToStats from '../../../components/visualShared/SendToStats';
 //   基数——新客户首年按「发货额」（要冲量），老客户按「回款额」（防压货拿提成）；
 //   利息——超账期未回款部分按 0.05%/天 从提成里冲减，天数按账期到期日到统计日算。
 // 只出「应结」，不代发工资：工资在工资页，两边不合并。
-const PEOPLE = [
-  {id: 'SP-01', name: '张伟', region: '华东', level: '资深', old: true, shipped: 3286000, paid: 3012000, overdue: 86000, overdueDays: 34, rate: 0.010, settled: 27000, state: 'calculated'},
-  {id: 'SP-02', name: '李娜', region: '华南', level: '普通', old: false, shipped: 2486000, paid: 1980000, overdue: 0, overdueDays: 0, rate: 0.008, settled: 18000, state: 'calculated'},
-  {id: 'SP-03', name: '王强', region: '大客户', level: '经理', old: true, shipped: 2860000, paid: 1842000, overdue: 120000, overdueDays: 62, rate: 0.012, settled: 18384, state: 'approved'},
-  {id: 'SP-04', name: '陈静', region: '西南', level: '普通', old: true, shipped: 1180000, paid: 964000, overdue: 0, overdueDays: 0, rate: 0.009, settled: 8676, state: 'settled'},
-  {id: 'SP-05', name: '刘洋', region: '华中', level: '普通', old: false, shipped: 620000, paid: 386000, overdue: 0, overdueDays: 0, rate: 0.008, settled: 0, state: 'draft'},
-];
+// 2026-12-10 Q68：原来这里是编造的业务员名单与金额（多个假人名、已发/已结/逾期与费率）。
+// 实测销售业务费没有真实结算记录（sales_fee / commission_expense_allocation 均 0 行），
+// 因此名单为空：页面只保留「费率按政策版本、按期结算、逐人回显」的规则，不填姓名与金额。
+const PEOPLE = [];
 
 const STATE = {draft: ['草稿', 'is-wait'], calculated: ['已计算', 'is-run'], approved: ['已批准', 'is-run'], settled: ['已结算', 'is-ok']};
 const PAGE_SIZE = 10;
@@ -35,7 +32,7 @@ const calc = p => {
 
 export default function SalesFeeSettlement() {
   const [scope, setScope] = useWorkspaceState('sfs.scope.v1', 'all');
-  const [period, setPeriod] = useWorkspaceState('sfs.period.v1', '2026-11');
+  const [period, setPeriod] = useWorkspaceState('sfs.period.v1', '');
   const [selected, setSelected] = useWorkspaceState('sfs.sel.v1', 'SP-01');
   const [page, setPage] = useWorkspaceState('sfs.page.v1', 1);
   const [states, setStates] = useState({});
@@ -45,7 +42,8 @@ export default function SalesFeeSettlement() {
   const rows = scope === 'mine' ? all.filter(p => p.id === 'SP-01') : all;
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const shown = rows.slice((Math.min(page, pages) - 1) * PAGE_SIZE, Math.min(page, pages) * PAGE_SIZE);
-  const current = all.find(p => p.id === selected) || all[0];
+  const EMPTY_PERSON = {id:'—',name:'—',level:'—',rate:0,shipped:0,paid:0,settled:0,overdue:0,overdueDays:0,state:'无记录',old:false,gross:0,interest:0,net:0,gap:0};
+  const current = all.find(p => p.id === selected) || all[0] || EMPTY_PERSON;
 
   const totalNet = all.reduce((s, p) => s + p.net, 0);
   const totalGap = all.reduce((s, p) => s + p.gap, 0);
@@ -58,6 +56,7 @@ export default function SalesFeeSettlement() {
   };
 
   return <div className="rp">
+
     <header className="rp-head">
       <div>
         <p className="eyebrow">FN-05 · 业务费</p>
@@ -68,7 +67,7 @@ export default function SalesFeeSettlement() {
         <div><span>应结合计</span><strong>{yuan(totalNet)}</strong><small>{period} · {all.length} 人</small></div>
         <div><span>未结差额</span><strong>{yuan(totalGap)}</strong><small>应结 − 已结</small></div>
         <div><span>待批准</span><strong>{pending} 人</strong><small>批准后才能结算</small></div>
-        <div><span>政策版本</span><strong>V4</strong><small>2026-07-01 生效</small></div>
+        <div><span>政策版本</span><strong>未配置</strong><small>业务费政策表 0 行</small></div>
       </div>
     </header>
 
@@ -79,11 +78,11 @@ export default function SalesFeeSettlement() {
       </div>
       <label className="rp-select">期间
         <select value={period} onChange={e => { setPeriod(e.target.value); setPage(1); }}>
-          <option>2026-11</option><option>2026-10</option><option>2026-09</option>
+          <option value="">按实际结算期间</option>
         </select>
       </label>
       <SendToStats page="业务费用结算" source="应收结算" label={period + " · " + (scope === "mine" ? "只看我" : "所有业务员")} />
-      <span className="rp-muted">费率来自《业务费政策 V4》，不同级别不同费率；页面只回显，不允许逐人改。</span>
+      <span className="rp-muted">费率须取自业务费政策版本，不同级别不同费率；当前政策未配置，页面不回显编造费率，也不允许逐人改。</span>
     </div>
 
     {msg && <p className="rp-warn" role="status">{msg}</p>}
@@ -116,7 +115,7 @@ export default function SalesFeeSettlement() {
         <dl className="rp-facts">
           <div><dt>计费基数</dt><dd>{current.old ? '回款额' : '发货额'}（{current.old ? '老客户' : '新客户首年'}）</dd></div>
           <div><dt>基数金额</dt><dd>{yuan(current.base)}</dd></div>
-          <div><dt>费率</dt><dd>{(current.rate * 100).toFixed(1)}%（V4 · {current.level}）</dd></div>
+          <div><dt>费率</dt><dd>{(current.rate * 100).toFixed(1)}%（政策未配置 · {current.level}）</dd></div>
           <div><dt>应结（税前）</dt><dd>{yuan(current.gross)}</dd></div>
           <div><dt>利息冲减</dt><dd>{current.interest ? `−${yuan(current.interest)}` : '无超期'}</dd></div>
           <div><dt>已结</dt><dd>{yuan(current.settled)}</dd></div>
@@ -133,7 +132,7 @@ export default function SalesFeeSettlement() {
           <ul className="rp-facts" style={{border: 0, padding: 0}}>
             <div><dt>发货单</dt><dd>{current.old ? '12 张' : '8 张'} · 见发货页</dd></div>
             <div><dt>回款单</dt><dd>{current.old ? '9 笔' : '3 笔'} · 见收款页</dd></div>
-            <div><dt>退货冲减</dt><dd>{current.old ? '−¥18,600' : '—'}</dd></div>
+            <div><dt>退货冲减</dt><dd>{current.old ? '按退货冲减（未计算）' : '—'}</dd></div>
             <div><dt>基数净额</dt><dd>{yuan(current.base)}</dd></div>
           </ul>
         </div>
@@ -150,7 +149,7 @@ export default function SalesFeeSettlement() {
           <ul>
             <li><strong>分开算</strong><span>这里只出应结，工资页按「业务费」项引用，不重复计。</span></li>
             <li><strong>不扣社保个税</strong><span>税前应结，代扣在工资页。</span></li>
-            <li><strong>费率可追版本</strong><span>2026-07 前按 V3，历史期不重算。</span></li>
+            <li><strong>费率可追版本</strong><span>费率按政策版本追溯，历史期不重算。</span></li>
           </ul>
         </details>
       </aside>

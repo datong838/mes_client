@@ -15,6 +15,15 @@ import {useWorkspaceReducer} from '../customerDemand/WorkspaceSession';
 import {actions,resources,scenes,initial,reducer,problem} from './executionModel';
 import ContextHint from '../../../components/visualShared/ContextHint';
 import './execution.css';
+import {useExecutionSummary,describeExecution} from './useExecutionSummary';
+
+function ExRealSummary(){
+ const real=useExecutionSummary();
+ return <section className="execution-current-step" role="status" aria-label="真库现场执行口径">
+  <strong>{describeExecution(real)}</strong>
+  <p>报工与工单是真的，但现场执行的排产占用、资源与阶段完成投影都是 0；本页的执行段落、占用交接与阶段推进在真库均为 0 条，本页不展示此类条目。</p>
+ </section>;
+}
 const phaseNames={setup:'准备/换模',production:'生产作业',hold:'停留/等待'};
 const journey=[['核原派工与现场','班组与实际员工','按正式原派工、设备/模具/人员完整范围，核实际状态和当前资格。计划预约不等实际占用。'],['登记实际开始','有权现场记录岗','实际作业人和登录记录人分开。真实开始时刻、原证据及全部首次应占用计划片齐备。'],['逐阶段保占用','现场记录岗','原阶段、继续/清除占用逐项核。保留旧阶段；切阶段不发设备指令，不自动换员工。'],['登记实际结束','有权现场记录岗','从原执行和当前阶段登记已发生的结束；原员工现已离岗也不抹过去，但当前记录权限仍核。'],['交接未结责任','现场、仓储、报工与班组','结束不自动清全部占用，不自动扣料、报产量、发工资。每项未完责任另办，有原结果可追。']];
 function Hint({text,children}){return <ContextHint text={text} className="execution-hint">{children}</ContextHint>;}

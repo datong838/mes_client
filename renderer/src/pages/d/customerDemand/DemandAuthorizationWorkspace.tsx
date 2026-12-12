@@ -28,5 +28,5 @@ const gateCopy={
  validation_report:{label:'当前完整校验报告',reason:'需有绑定同一固定稿、引用与政策的本需求报告，不能拿其它任务或局部检查代替。'},
  dependency_snapshot:{label:'冻结依赖与引用版本',reason:'尚未取得本固定稿的依赖冻结原件；当前列表不代替冻结时点。'},
  independent_approval:{label:'独立批准原件与准确范围',reason:'需有覆盖同一固定稿、报告和依赖的独立批准。草稿编制与批准责任分开。'},
- current_source_guard:{label:'来源核验与岗位权限',reason:'当前只有指定当前来源示例数据；完整来源核验、适用期间与办理岗位权限尚待确认。'}
+ current_source_guard:{label:'来源核验与岗位权限',reason:'当前只有指定当前来源数据；完整来源核验、适用期间与办理岗位权限尚待确认。'}
 };

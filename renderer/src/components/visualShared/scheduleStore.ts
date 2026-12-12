@@ -74,29 +74,13 @@ export const PLAN_STATUS = {
 export const planEvent = (type, by, note = '') => ({at: new Date().toISOString(), type, by, note});
 export const EVENT_LABEL = {adopted: '采纳为草案', submitted: '提交评审', approved: '评审通过', returned: '评审退回', dispatched: '生成派工任务'};
 
-// 预置一条「已通过」的样例方案：这样一进派工页就能演示「已通过 → 直接生成派工任务」这条路径，
-// 不必先自己去排程台造一条。它不写盘，只有被操作时才物化进列表。
-export const seedPlans = () => [{
-  id: 'SC-20261117-01',
-  at: '2026-11-17T08:30:00+08:00',
-  templateId: 'N2',
-  title: '挤压 1# 线 11-17 白班排程',
-  headline: '四单按交期先后排，027 加班 2 小时收尾；028 顺延到中班。',
-  owner: '计划员出案 → 生产主管审批 → 班组长派工',
-  status: 'approved',
-  seed: true,
-  events: [
-    {at: '2026-11-17T08:30:00+08:00', type: 'adopted', by: '张工(计划)', note: '按交期优先排'},
-    {at: '2026-11-17T09:10:00+08:00', type: 'submitted', by: '张工(计划)', note: '提交生产主管评审'},
-    {at: '2026-11-17T10:05:00+08:00', type: 'approved', by: '王主管(生产)', note: '同意，027 加班需报备'},
-  ],
-}];
+// 2026-12-11 Q83：原来这里预置一条「已通过」样例方案（编造单号、假审批人、
+// 假排程标题「挤压 1# 线 11-17 白班排程」），注释自承是为了「一进派工页就能演示已通过→生成派工任务」。
+// 真库 schedule_plan / schedule_draft 0 行，派工页应走空态，不再注入任何演示方案。
+export const seedPlans = () => [];
 
-// 合并预置方案：按 id 去重（已被物化或改过的不会重复注入）。
-export const mergeSeedPlans = list => {
-  const exist = new Set((list || []).map(item => item && item.id));
-  return [...seedPlans().filter(item => !exist.has(item.id)), ...(list || [])];
-};
+// 保留同一入口：现在只返回读到的真实草稿，不合并任何预置项。
+export const mergeSeedPlans = list => [...(list || [])];
 
 // 改一条方案（状态流转 / 生成任务）并写盘。seed 被操作时会自动物化。
 export function updatePlan(list, id, patch) {

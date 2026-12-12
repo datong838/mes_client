@@ -1,5 +1,10 @@
 // @ts-nocheck — 视觉稿移植（八十五节）
-import fixture from './planningPhysicalReadFixture.json';
+// 2026-12-11 Q78：本单原件的合成 fixture（planningPhysicalReadFixture.json）已下线 —— 真库对应表 0 行，没有真原件可套。
+// 读取入口在缺少本批会话原件时即返回「未承接/受限」，不会读到这里；只留最小空壳防误用。
+const fixture: any = { actor: {}, employee: {}, events: [], occurredAt: "", productionOrderId: "",
+  businessDate: "", workOperationId: "", outputItemPolicy: {}, scheduledAt: "", capturedAt: "",
+  measurement: {}, policy: {} };
+export const sameOrderFixtureUnavailable = "真库没有本单原件（对应表 0 行）；本页不套合成案例。";
 const clone=x=>JSON.parse(JSON.stringify(x));
 const q=x=>typeof x==='string'&&/^(?:0|[1-9][0-9]{0,13})(?:\.[0-9]{1,6})?$/.test(x)?BigInt(x.split('.')[0])*1000000n+BigInt((x.split('.')[1]||'').padEnd(6,'0')):null;
 export const planningPhysicalFixture=fixture;

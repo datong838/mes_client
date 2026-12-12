@@ -50,7 +50,7 @@ function fixture(t){
  if(['inheritMismatch','forbidden'].includes(t.id))members[0].required=false;
  if(t.id==='duplicate')members.push({...members[0],clientLineKey:'重复定义',sortNo:3});
  if(t.id==='wrongScope')members.push(member(definitions[3],3));
- const body={schemaVersion:'route.parameter-profile.draft.1',operationTypeId:uuid(20),profileCode:t.action==='create'?'华星挤压试用清单':'华星挤压标准清单',baseProfileRevisionId:base,requiredPolicyRevisionId:policies[t.policy].id,members};
+ const body={schemaVersion:'route.parameter-profile.draft.1',operationTypeId:uuid(20),profileCode:t.action==='create'?'主体（未接入）挤压试用清单':'主体（未接入）挤压标准清单',baseProfileRevisionId:base,requiredPolicyRevisionId:policies[t.policy].id,members};
  const sources={complete:true,baseBirthComplete:true,operationType:{id:uuid(20),name:'挤压',version:'5'},definitionHeads:definitions.map(d=>({id:d.id,version:d.head})),policy:{id:policies[t.policy].id,controlVersion:'4',available:true},formalSeries:base?[{id:uuid(b+2),revisionNo:1},{id:base,revisionNo:2}]:[],allowEmpty:t.id==='empty',manifestRevision:'1.1',schemaRevision:uuid(30),algorithmRevision:uuid(31)};
  const sourceLines=members.map((m,i)=>({id:uuid(b+10+i),draftRevisionId:uuid(b+4),clientLineKey:m.clientLineKey,lineKind:'profile_member',parentLineId:null,payload:linePayload(m)}));
  const draft={id:uuid(b+3),version:t.action==='revise'?'3':'7',revisionId:uuid(b+4),contentDigest:digest(body),body:clone(body),state:t.action==='revise'?'draft':'approved',sourceLines};
@@ -71,7 +71,7 @@ function fixture(t){
  if(t.id==='expired')c.now='2026-10-27T09:30:00+08:00';
  if(t.id==='wrongBinding')c.approval={...approval,draftRevisionId:uuid(999)};
  if(t.id==='emptyDenied'){c.draft.state='draft';c.report={...report,outcome:'failed',plan:null,planDigest:null,issues:[{code:'EMPTY_PROFILE_NOT_ALLOWED',message:'受信检查器不允许空清单。'}]};}
- if(t.id==='unknown')c.unknown={key:'华星-参数清单-原发布尝试-1026',draftId:draft.id,draftRevisionId:draft.revisionId,draftDigest:draft.contentDigest,note:'尚未读到原完成回执；不判断成功或失败。'};
+ if(t.id==='unknown')c.unknown={key:'主体（未接入）-参数清单-原发布尝试-1026',draftId:draft.id,draftRevisionId:draft.revisionId,draftDigest:draft.contentDigest,note:'尚未读到原完成回执；不判断成功或失败。'};
  return c;
 }
 const FIXTURES=deepFreeze(Object.fromEntries(tasks.map(t=>[t.id,fixture(t)])));
@@ -167,7 +167,7 @@ export function validate(c){
 export function request(c){
  const d=c.draft,a=c.approval;
  const payload=c.phase==='publish'?{draft:{id:d.id,expectedVersion:d.version},draftRevisionId:d.revisionId,contentDigest:d.contentDigest,approvalBinding:{id:a?.id||uuid(999),expectedVersion:c.bindingVersion||'1'},dependencySnapshot:{id:c.dependency.id,expectedVersion:c.dependency.version},validationReportId:c.report.id,draftType:TYPE}:{body:clone(c.form.body),...(c.phase==='revise'?{draft:{id:d.id,expectedVersion:c.form.expectedVersion}}:{})};
- const command=commands[c.phase],nativeRequest={schemaVersion:'u22-chain436-native.design.1.native464',idempotencyKey:`华星-参数清单-${c.task}-${c.history.length+1}`,businessDate:c.form.businessDate,reason:c.form.reason,payload,...(c.phase==='publish'?{approvalRef:a.approvalInstanceId}:{})};
+ const command=commands[c.phase],nativeRequest={schemaVersion:'u22-chain436-native.design.1.native464',idempotencyKey:`主体（未接入）-参数清单-${c.task}-${c.history.length+1}`,businessDate:c.form.businessDate,reason:c.form.reason,payload,...(c.phase==='publish'?{approvalRef:a.approvalInstanceId}:{})};
  const business={schemaVersion:'chain436-business.1',tenantId:uuid(1),actorId:actors[c.role].id,entryCode:command,wireVersion:'u22-sales-engineering-plan.design.1',business:{businessDate:c.form.businessDate,reason:c.form.reason,payload},captureDependentProofsAllowed:false};
  return {nativeRequest,logical:{schemaVersion:'mes.logical-business.design.509.1',actionVariantKey:identities[c.phase].av,commandCode:command,business}};
 }

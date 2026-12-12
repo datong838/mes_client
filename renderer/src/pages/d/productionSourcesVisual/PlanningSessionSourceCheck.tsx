@@ -26,9 +26,9 @@ export default function PlanningSessionSourceCheck(){
   if(!handoff.ok){setResult({state:'engineering_unavailable'});return;}
   setResult(assessPlanningOrderEngineering(handoff.handle,selectedOrder.handle,lineId));
  }
- return <section className="surface sources-session-check" aria-label="同会话订单与工程来源核对"><h2>核对本会话的订单与工程资料</h2><p>选择工程岗交来的资料和销售岗已确认的订单行，核对本次来源身份。这里不创建生产来源，也不占用订单额度。</p><p className="inline-note">订单行与工程资料须按原来源分别核对；来源不一致时请回销售岗或工程发布岗处理。本页核对不创建生产来源。</p><DesignTool title="来源核查设计边界"><p className="inline-note">当前核对中的订单和工程资料分别建立，同一来源的订单编制尚未接通；核对不一致时须回原责任岗，不能把独立案例当作同一张订单。</p></DesignTool>
- {!candidates.length&&<p>本会话尚无交给计划岗的工程资料。请先由工程发布岗交接，计划岗读取并核对。 <a href="#engineering-bundle">前往工程工作区</a></p>}
- {!orders.length&&<p>本会话尚无订单办理事项。请先由销售岗办理并确认订单。 <a href="#sales-orders">前往销售订单办理</a></p>}
+ return <section className="surface sources-session-check" aria-label="本批订单与工程来源核对"><h2>核对本批的订单与工程资料</h2><p>选择工程岗交来的资料和销售岗已确认的订单行，核对本次来源身份。这里不创建生产来源，也不占用订单额度。</p><p className="inline-note">订单行与工程资料须按原来源分别核对；来源不一致时请回销售岗或工程发布岗处理。本页核对不创建生产来源。</p><DesignTool title="来源核查设计边界"><p className="inline-note">当前核对中的订单和工程资料分别建立，同一来源的订单编制尚未接通；核对不一致时须回原责任岗，不能把独立案例当作同一张订单。</p></DesignTool>
+ {!candidates.length&&<p>本批尚无交给计划岗的工程资料。请先由工程发布岗交接，计划岗读取并核对。 <a href="#engineering-bundle">前往工程工作区</a></p>}
+ {!orders.length&&<p>本批尚无订单办理事项。请先由销售岗办理并确认订单。 <a href="#sales-orders">前往销售订单办理</a></p>}
  <div className="sources-form-grid"><label>工程交接<select value={ei<0?'':ei} onChange={e=>{setSelectedEngineering(e.target.value===''?null:candidates[Number(e.target.value)]);setResult(null);}}><option value="">选择工程资料</option>{candidates.map((x,i)=><option key={x.grant.id} value={i}>工程交接 {i+1} · 有效期至 {new Date(x.grant.expiresAt).toLocaleString('zh-CN')}</option>)}</select></label><label>订单事项<select value={oi<0?'':oi} onChange={e=>{setSelectedOrder(e.target.value===''?null:orders[Number(e.target.value)]);setLineId('');setResult(null);}}><option value="">选择订单事项</option>{orders.map((x,i)=><option key={i} value={i}>来源组{x.group} · 事项{x.caseId}</option>)}</select></label><label>确认订单行<select value={lineId} onChange={e=>{setLineId(e.target.value);setResult(null);}} disabled={!lines.length}><option value="">选择订单原行</option>{lines.map((x,i)=><option key={x.id} value={x.id}>第{i+1}行 · {x.clientLineKey}</option>)}</select></label></div>
  {entry&&!lines.length&&<p>该事项当前没有可选的已确认原行；请回订单岗核对读取权、办理状态与原结果。</p>}
  <button className="button" onClick={check}>重新读取并核对来源</button>

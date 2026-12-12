@@ -1,69 +1,92 @@
 // @ts-nocheck — 视觉稿移植（九十三节）
-// Entirely synthetic, independent SAL-05 evidence. These names are not runtime authority.
-export const commands={freeze:'customerConfirmation.freezePackage',response:'customerConfirmation.recordResponse',verify:'customerConfirmation.verifyResponse',evaluate:'customerConfirmation.evaluateCondition',apply:'customerConfirmation.applyVerifiedDecision',caseControl:'customerConfirmation.changeCaseAvailability',activate:'customerAuthority.activate',authorityControl:'customerAuthority.changeAvailability',claim:'customerAuthority.recordClaim',qualify:'customerAuthority.verifyClaim'};
-export const labels={freeze:'冻结送审资料包',response:'登记客户原回复',verify:'核验客户响应',evaluate:'评价一项客户条件',apply:'采用已核证客户决定',caseControl:'办理案件限制',activate:'启用已核证授权',authorityControl:'办理授权限制',claim:'登记客户授权声明',qualify:'独立核验客户授权'};
-export const roles=[['sales','林岚 · 客户跟单'],['engineer','陈序 · 工程责任岗'],['verifier','许真 · 独立核验岗'],['acceptor','周宁 · 独立接受岗'],['manager','方衡 · 限制管理岗'],['reader','只读查看']];
-export const NOW='2026-10-26T03:00:00.000000Z';
-export const route=[['确认对象与责任','先核客户、法人、规格固定版本、用途和所需原件。客户代表授权与企业内部岗位授权分开。'],['冻结送审内容','固定本次客户真正看到的规格、附件、范围和期限。冻结资料包不等于已经外发或客户同意。'],['登记原话与原件','原渠道事件、客户原话和声称时间保留。接收时刻由服务记录，不能拿接收时间冒客户作出回应的时间。'],['独立核验与条件评价','核响应时身份、授权、范围、内容和全部客户条件。核验失败或依据不全也应原样记录。'],['独立采用与当前限制','用对应完整意图的独立批准采用核实决定；逐条限制分别处理，不能抹去其他未处置不利信号。'],['交给具体业务使用','工程发布、订单承诺、生产、发货仍按各自用途重核完整义务；本页不替它们发布或放行。']];
-const descriptions={freeze:'把晨光幕墙的隔热型材规格第四版和两份附件固定为一个客户送审包。',response:'原件上传和销售代录只形成客户原话观察，下一岗仍要核验。',verify:'按原回复时点核客户代表、授权范围和真正审核内容；保存报告不强制通过。',evaluate:'针对一个真实条件和一个固定正式目标评价；每项原条件都要有自己的证据。',apply:'从原核验报告追加客户决定，不允许改写决定或删去客户条件。',caseControl:'逐原因暂停、解除、纠错、替代、到期或重算全部条件；管理动作不新增客户同意。',claim:'记录客户代表声明及其原授权范围、期限和原件，初始仍待核验。',qualify:'按授权绑定、撤销或替代的具体目的核验，不把各类报告互相借用。',activate:'只采用授权绑定目的的通过报告和独立批准，使该授权在限定范围生效。',authorityControl:'管理一个客户代表授权的具体限制，不修改旧响应时已经记录的授权事实。'};
-const defs=[
- ['apply','apply','采用已核实的同意','acceptor','accepted'],['freeze','freeze','准备两份送审附件','engineer','normal'],['response','response','登记客户邮件原话','sales','normal'],['ambiguous','response','原回复未说清哪份包','sales','ambiguous'],['verify','verify','核验同意回复','verifier','passed'],['adverse','verify','已证撤销：保原决定并冻结','verifier','adverse'],['verifyMissing','verify','缺少客户响应时点','verifier','incomplete'],['verifyFailed','verify','签署人与授权原件不符','verifier','failed'],['conditional','apply','采用附两项条件的决定','acceptor','conditional'],['otherHold','apply','采用同意但保留管理冻结','acceptor','otherHold'],['applyAdverse','apply','存在另一条待处置信号','acceptor','adverse'],['newObservation','apply','新回复尚无独立批准','acceptor','new'],['stale','apply','原批准对应旧案件版本','acceptor','stale'],['revoked','apply','原独立批准已撤销','acceptor','revoked'],['missing','apply','当前来源读取不完整','acceptor','missing'],['unknown','apply','上次采用结果尚未确定','acceptor','unknown'],
- ['condition','evaluate','评价尺寸条件：满足','engineer','satisfied'],['conditionFailed','evaluate','评价尺寸条件：不满足','engineer','failed'],['conditionMissing','evaluate','评价后续客户认可：缺证','engineer','incomplete'],
- ...['suspend','release_hold','invalidate_verification','supersede','expire','discharge_all_conditions'].map(x=>['case-'+x,'caseControl',({'suspend':'按管理原因暂停案件','release_hold':'解除指定管理冻结','invalidate_verification':'纠正一条错误核验','supersede':'由已核准的新包替代','expire':'登记已到期资料包','discharge_all_conditions':'全部条件已满足后重算'})[x],'manager',x]),
- ['claim','claim','登记客户代表授权声明','sales','normal'],['qualify','qualify','核验代表的确认授权','verifier','passed'],['qualifyMissing','qualify','授权期限尚未明确','verifier','incomplete'],['activate','activate','独立启用已核证授权','acceptor','normal'],['wrongPurpose','activate','撤销报告不能用于启用','acceptor','wrongPurpose'],
- ...['suspend','release_hold','revoke','supersede','expire','reject'].map(x=>['authority-'+x,'authorityControl',({'suspend':'暂停代表授权','release_hold':'解除指定授权冻结','revoke':'按已核实撤销停止新回应','supersede':'由新授权声明替代','expire':'登记已到期授权','reject':'拒绝不成立的授权声明'})[x],'manager',x])
+//
+// 2026-12-10（Q63）：本文件原来是 27 个案例的数据生成器（fixture()），
+// 以及 2,658 行的合成请求/响应（engineeringApprovals.ts），把合成 payload 当「独立批准」的证据展示。
+// 按用户要求（不存在演练数据，静态假数据一律去掉）：只保留**规则文案**，不再生成任何业务数据。
+export const commands = {
+  freeze: 'customerConfirmation.freezePackage',
+  response: 'customerConfirmation.recordResponse',
+  verify: 'customerConfirmation.verifyResponse',
+  evaluate: 'customerConfirmation.evaluateCondition',
+  apply: 'customerConfirmation.applyVerifiedDecision',
+  caseControl: 'customerConfirmation.changeCaseAvailability',
+  activate: 'customerAuthority.activate',
+  authorityControl: 'customerAuthority.changeAvailability',
+  claim: 'customerAuthority.recordClaim',
+  qualify: 'customerAuthority.verifyClaim',
+};
+
+export const labels = {
+  freeze: '冻结送审资料包',
+  response: '登记客户原回复',
+  verify: '核验客户响应',
+  evaluate: '评价一项客户条件',
+  apply: '采用已核证客户决定',
+  caseControl: '办理案件限制',
+  activate: '启用已核证授权',
+  authorityControl: '办理授权限制',
+  claim: '登记客户授权声明',
+  qualify: '独立核验客户授权',
+};
+
+// 岗位（不含人名：真库员工与岗位的映射还没建立）
+export const roles = [
+  ['sales', '客户跟单'],
+  ['engineer', '工程责任岗'],
+  ['verifier', '独立核验岗'],
+  ['acceptor', '独立接受岗'],
+  ['manager', '限制管理岗'],
+  ['reader', '只读查看'],
 ];
-export const tasks=defs.map(([id,action,title,role,variant])=>({id,action,title,role,variant,description:descriptions[action]}));
-export const doc=(id)=>({id:'DEMO-'+id,sha256:'ab'.repeat(32)});
-export const archive=(id)=>({...doc(id),schemaRevisionId:'DEMO-SCHEMA-'+id});
-export const ref=(id,version='1')=>({id:'DEMO-'+id,expectedVersion:version});
-export const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':x&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
-export const clone=x=>JSON.parse(JSON.stringify(x));
-export function fixture(t){
- const suffix=t.id,caseId='DEMO-CASE-'+suffix,packageId='DEMO-PACKAGE-'+suffix,authorityId='DEMO-AUTHORITY-'+suffix;
- const c={id:caseId,packageId,customerId:'DEMO-CUSTOMER-MORNING',legalEntityId:'DEMO-LEGAL-NORTH',version:'3',state:'verification_pending',currentFactId:null,currentSequenceNo:null,currentDecision:null,pendingAdverseSummary:false,lastResolutionId:'DEMO-RESOLUTION-PREV-'+suffix};
- const control={id:'DEMO-CONTROL-'+suffix,authorityRevisionId:authorityId,version:'2',state:'pending',lastResolutionId:'DEMO-AUTH-RESOLUTION-PREV-'+suffix};
- const source={customer:'晨光幕墙有限公司',legalEntity:'北辰铝业有限公司',item:'隔热型材 CG-60',spec:ref('SPEC-CG60','4'),formalSpecRevisionId:'DEMO-SPEC-REV4',policy:ref('CONFIRM-POLICY','6'),algorithm:ref('CONFIRM-ALGORITHM','3'),authorityRevisionId:authorityId,contact:'李明 · 客户工程代表',scope:'晨光幕墙 / CG-60规格 / 确认与撤销',qualifiedAt:'2026-10-23T01:00:00.000000Z',respondedAt:'2026-10-25T01:30:00.000000Z',receivedAt:'2026-10-25T02:00:00.000000Z',expiresAt:'2026-12-01T00:00:00.000000Z',complete:true,reportRevision:'DEMO-RESPONSE-REPORT-'+suffix,dependencyRevision:'DEMO-CURRENT-SOURCE-'+suffix,authorityActive:true,authorityPurpose:'grant_binding',projectionDigest:'cd'.repeat(32),authorityCapture:'ef'.repeat(32),attachments:[{...doc('DRAWING-CG60-R4'),displayName:'CG-60客户图纸 · 第四版',ordinal:1},{...doc('PACKING-CG60-R2'),displayName:'包装要求 · 第二版',ordinal:2}],conditions:[{id:'DEMO-COND-DIMENSION-'+suffix,title:'成品宽度不大于60毫米',kind:'field_compare',locator:'客户邮件第2段',evidence:'第四版正式规格宽度60毫米',result:null},{id:'DEMO-COND-PACKING-'+suffix,title:'客户另行认可包装标识',kind:'customer_followup',locator:'客户邮件第3段',evidence:'后续客户认可事实已独立核实',result:null}],originalMessage:'同意CG-60第四版图纸和包装要求。',verificationResult:'passed',qualifiedDecision:'accepted',purpose:'工程正式版用于本客户后续订单',reportExpiresAt:'2026-11-01T00:00:00.000000Z'};
- const form={businessDate:'2026-10-26',reason:t.title,confirmationKind:'drawing',validityMode:'finite',validUntil:'2026-12-01T00:00:00.000000Z',attachmentSet:'complete',channel:'email',originalEventKey:'MAIL-CG60-'+suffix,claimedDecision:'accepted',claimedRespondedAt:source.respondedAt,rawEvidence:'original',conditionIndex:'0',targetChoice:'current',followupChoice:'verified',authorityPurpose:'grant_binding',scopeKind:'spec',principalKind:'contact',permittedAction:'both',authorityCode:'CG-REP-2026',action:t.variant,holdChoice:'first',evaluationSet:'all'};
- let holds=[],observation={id:'DEMO-OBSERVATION-'+suffix,claimedDecision:'accepted',respondedAt:source.respondedAt,receivedAt:source.receivedAt},report={id:source.reportRevision,result:'passed',kind:'response_binding',comparisonDigest:source.projectionDigest,archive:archive('RESPONSE-CAPTURE-'+suffix),expiresAt:source.reportExpiresAt};
- if(t.action==='freeze'){c.version='1';c.state='awaiting_response';c.lastResolutionId=null;observation=null;report=null;}
- if(t.action==='response'){c.version='1';c.state='awaiting_response';c.lastResolutionId=null;observation=null;report=null;}
- if(t.variant==='ambiguous'){form.claimedDecision='unknown';form.claimedRespondedAt='';source.originalMessage='同意。';}
- if(t.variant==='adverse'){source.originalMessage='撤销此前对CG-60第四版的同意。';source.qualifiedDecision='revoked';observation&&(observation.claimedDecision='revoked');c.currentFactId='DEMO-FACT-OLD-'+suffix;c.currentSequenceNo=1;c.currentDecision='accepted';c.state='confirmed';if(t.action==='apply'){c.state='suspended';c.pendingAdverseSummary=true;holds=[{id:'DEMO-HOLD-OTHER-'+suffix,reasonKind:'verified_adverse',title:'另一条客户撤销尚未处置',verificationId:'DEMO-OTHER-VERIFICATION',open:true}];}}
- if(t.variant==='incomplete'){source.verificationResult='incomplete';source.respondedAt=null;source.originalMessage='客户后续认可原件尚缺';form.claimedRespondedAt='';form.followupChoice='missing';}
- if(t.variant==='failed'){source.verificationResult='failed';source.originalMessage='落款身份与授权原件不符';}
- if(t.variant==='conditional'||t.action==='evaluate'||t.variant==='discharge_all_conditions'){source.qualifiedDecision='conditional';source.originalMessage='同意图纸，但须宽度不大于60毫米，并另行确认包装标识。';observation&&(observation.claimedDecision='conditional');}
- if(t.variant==='otherHold'){holds=[{id:'DEMO-HOLD-MANAGEMENT-'+suffix,reasonKind:'management',title:'合同范围待管理复核',open:true}];c.state='suspended';}
- if(t.variant==='missing')source.complete=false;
- if(t.variant==='stale')c.version='4';
- if(t.action==='evaluate'){c.state='condition_pending';c.currentDecision='conditional';c.currentFactId='DEMO-FACT-'+suffix;c.currentSequenceNo=1;source.conditions[0].evidence=t.variant==='failed'?'第四版正式规格宽度61毫米':'第四版正式规格宽度60毫米';if(t.variant==='incomplete')form.conditionIndex='1';}
- if(t.action==='caseControl'){c.currentFactId='DEMO-FACT-'+suffix;c.currentSequenceNo=1;c.currentDecision=t.variant==='discharge_all_conditions'?'conditional':'accepted';c.state=t.variant==='discharge_all_conditions'?'condition_pending':'confirmed';if(['release_hold','invalidate_verification'].includes(t.variant)){c.state='suspended';holds=[{id:'DEMO-HOLD-1-'+suffix,reasonKind:t.variant==='release_hold'?'management':'verified_adverse',title:t.variant==='release_hold'?'图纸范围复核':'错误包关联产生的不利核验',verificationId:source.reportRevision,open:true},{id:'DEMO-HOLD-2-'+suffix,reasonKind:'management',title:'另一条合同范围复核',open:true}];c.pendingAdverseSummary=t.variant==='invalidate_verification';}if(t.variant==='expire')source.expiresAt='2026-10-25T00:00:00.000000Z';if(t.variant==='discharge_all_conditions')source.conditions.forEach(x=>x.result='satisfied');}
- if(t.action==='claim'){control.version='1';control.lastResolutionId=null;}
- if(t.id==='qualifyMissing'){form.validityMode='unknown';source.verificationResult='incomplete';}
- if(t.variant==='wrongPurpose')source.authorityPurpose='authority_revocation';
- if(t.action==='authorityControl'){control.state=t.variant==='reject'?'pending':'active';if(t.variant==='release_hold'){control.state='suspended';holds=[{id:'DEMO-AUTH-HOLD-1-'+suffix,reasonKind:'management',title:'代表证件复核',open:true}];}if(t.variant==='expire')source.expiresAt='2026-10-25T00:00:00.000000Z';if(t.variant==='revoke')source.authorityPurpose='authority_revocation';if(t.variant==='supersede')source.authorityPurpose='authority_replacement';if(t.variant==='reject')source.verificationResult='failed';}
- if(report){report.result=source.verificationResult;if(['qualify','activate','authorityControl'].includes(t.action))report.kind='authority_qualification';} if(['verify','qualify'].includes(t.action)) report=null;
- if(t.action==='caseControl'&&t.variant==='discharge_all_conditions')source.conditionEvaluations=source.conditions.map((x,i)=>({id:'DEMO-PRIOR-CONDITION-EVALUATION-'+suffix+'-'+(i+1),conditionId:x.id,targetSpecRevisionId:source.formalSpecRevisionId,result:'satisfied',capture:archive('PRIOR-CONDITION-'+suffix+'-'+(i+1)),expiresAt:source.reportExpiresAt}));
- if(t.action==='caseControl'&&t.variant==='supersede')source.successor={id:'DEMO-SUCCESSOR-PACKAGE-'+suffix,customerId:c.customerId,legalEntityId:c.legalEntityId,specRevisionId:'DEMO-SPEC-REV5',state:'awaiting_response',customerReviewDigest:'34'.repeat(32),scope:'同客户CG-60规格，替代旧图纸审核包'};
- if(t.action==='authorityControl'&&t.variant==='supersede')source.successor={id:'DEMO-AUTHORITY-SUCCESSOR-'+suffix,customerId:c.customerId,legalEntityId:c.legalEntityId,state:'active',principal:'李明',scope:'同客户CG-60规格确认与撤销',revisionNo:2,verificationId:'DEMO-AUTH-REPLACEMENT-VERIFIED-'+suffix};
- if(t.action==='caseControl'&&t.variant==='invalidate_verification')source.correction={observationId:'DEMO-CORRECTING-OBSERVATION-'+suffix,verificationId:'DEMO-CORRECTING-VERIFICATION-'+suffix,caseId:c.id,packageId:c.packageId,reportResult:'passed',purpose:'证明原核验错误地使用另一包装版本',originalEvidence:doc('CORRECTING-PACKING-EVIDENCE-'+suffix)};
- if(!(t.variant==='conditional'||t.action==='evaluate'||t.variant==='discharge_all_conditions'))source.conditions=[];
- return {taskId:t.id,form,case:c,control,source,observation,report,holds,package:t.action==='freeze'?null:{id:packageId,customerReviewDigest:source.projectionDigest},authorityClaim:null,conditions:clone(source.conditions),evaluations:clone(source.conditionEvaluations||[]),facts:c.currentFactId?[{id:c.currentFactId,decision:c.currentDecision,sequenceNo:c.currentSequenceNo}]:[],history:[],read:false,ack:false,error:'',notice:'',approvalKey:t.id,completed:false,unknown:t.variant==='unknown'?{key:'DEMO-CLIENT-ENGINEERING-APPLY-UNKNOWN-01',command:commands.apply,originalCaseVersion:'3',originalVerificationId:source.reportRevision,status:'unknown'}:null};
-}
-export function business(c,t){
- const f=c.form,s=c.source,caseRef={id:c.case.id,expectedVersion:c.case.version},controlRef={id:c.control.id,expectedVersion:c.control.version};let payload;
- switch(t.action){
- case'freeze':payload={customerId:c.case.customerId,legalEntityId:c.case.legalEntityId,spec:s.spec,itemId:'DEMO-ITEM-CG60',target:{kind:'spec_formal',specRevisionId:s.formalSpecRevisionId,contentDigest:s.projectionDigest},scope:{kind:'product'},confirmationKind:f.confirmationKind,policyRevision:s.policy,validity:{mode:f.validityMode,from:NOW,until:f.validityMode==='finite'?f.validUntil:null},projectionAlgorithm:s.algorithm,expectedProjectionDigest:s.projectionDigest,visibleAttachments:(f.attachmentSet==='complete'?s.attachments:s.attachments.slice(0,1)).map(x=>({document:{id:x.id,sha256:x.sha256},metadataSchemaRevisionId:'DEMO-METADATA-SCHEMA',roleCode:'customer_review',purposeRevisionId:'DEMO-ATTACHMENT-PURPOSE',displayName:x.displayName,ordinal:x.ordinal}))};break;
- case'response':payload={caseId:c.case.id,candidatePackageId:c.case.packageId,channel:f.channel,channelAccountKey:'12'.repeat(32),originalEventKey:f.originalEventKey,rawMessage:doc(f.rawEvidence==='original'?'CUSTOMER-MESSAGE-'+t.id:'OTHER-MESSAGE'),claimedDecision:f.claimedDecision,claimedRespondedAt:f.claimedRespondedAt||null};break;
- case'verify':payload={caseId:c.case.id,observationId:c.observation?.id,authorityRevisionId:s.authorityRevisionId,algorithm:s.algorithm,policyRevision:s.policy,originalEvidence:[doc(f.rawEvidence==='original'?'RESPONSE-EVIDENCE-'+t.id:'OTHER-EVIDENCE')]};break;
- case'evaluate':payload={conditionId:c.conditions[Number(f.conditionIndex)]?.id,targetSpecRevisionId:f.targetChoice==='current'?s.formalSpecRevisionId:'DEMO-SPEC-OTHER',customerFollowupFactId:f.conditionIndex==='1'&&f.followupChoice==='verified'?'DEMO-FOLLOWUP-'+t.id:null,algorithm:s.algorithm,policyRevision:s.policy,originalEvidence:[doc('CONDITION-EVIDENCE-'+t.id)]};break;
- case'apply':payload={case:caseRef,verificationId:c.report?.id};break;
- case'caseControl':payload={action:f.action,case:caseRef};if(f.action==='suspend')payload.evidenceRevisionIds=['DEMO-MANAGEMENT-EVIDENCE-'+t.id];if(['release_hold','invalidate_verification'].includes(f.action))payload.holdId=c.holds[f.holdChoice==='first'?0:1]?.id;if(f.action==='invalidate_verification')Object.assign(payload,{verificationId:s.reportRevision,correctingVerificationId:'DEMO-CORRECTING-VERIFICATION-'+t.id,correctingObservationId:'DEMO-CORRECTING-OBSERVATION-'+t.id});if(f.action==='supersede')payload.successorPackageId='DEMO-SUCCESSOR-PACKAGE-'+t.id;if(f.action==='discharge_all_conditions')Object.assign(payload,{targetSpecRevisionId:s.formalSpecRevisionId,evaluationIds:(f.evaluationSet==='all'?s.conditionEvaluations:s.conditionEvaluations.slice(0,1)).map(x=>x.id)});break;
- case'claim':payload={claim:{customerId:c.case.customerId,legalEntityId:c.case.legalEntityId,authorityCode:f.authorityCode,revisionNo:1,previousRevisionId:null,principal:f.principalKind==='contact'?{kind:'contact',contactId:'DEMO-CONTACT-LIMING',principalEvidence:doc('PRINCIPAL-EVIDENCE')}:{kind:'organization_channel',channelRegistrationRevisionId:'DEMO-REGISTERED-CHANNEL',principalEvidence:doc('ORG-EVIDENCE')},scope:f.scopeKind==='spec'?{kind:'spec',itemId:'DEMO-ITEM-CG60',specId:s.spec.id}:{kind:'customer_wide'},permittedActions:f.permittedAction==='both'?['confirm','revoke']:[f.permittedAction],validity:{mode:f.validityMode,from:NOW,until:f.validityMode==='finite'?f.validUntil:null},originalGrant:doc('ORIGINAL-GRANT-'+t.id),scopeQualifiers:[]}};break;
- case'qualify':payload={authorityRevisionId:s.authorityRevisionId,purpose:f.authorityPurpose,algorithm:s.algorithm,policyRevision:s.policy,originalEvidence:[doc('AUTHORITY-EVIDENCE-'+t.id)]};break;
- case'activate':payload={control:controlRef,qualificationVerificationId:c.report?.id,expectedCaptureDigest:s.authorityCapture};break;
- case'authorityControl':payload={action:f.action,control:controlRef};if(f.action==='suspend')payload.evidenceRevisionIds=['DEMO-AUTH-MANAGEMENT-'+t.id];if(f.action==='release_hold')Object.assign(payload,{holdId:c.holds[0]?.id,qualificationVerificationId:c.report?.id});if(['revoke','supersede','reject'].includes(f.action))payload.verificationId=c.report?.id;if(f.action==='supersede')payload.successorAuthorityRevisionId='DEMO-AUTHORITY-SUCCESSOR-'+t.id;break;
- }
- return {command:commands[t.action],businessDate:f.businessDate,reason:f.reason,payload};
-}
-export function dependencies(c){return {customer:c.case.customerId,legalEntity:c.case.legalEntityId,sourceRevision:c.source.dependencyRevision,reportId:c.report?.id||null,captureDigest:c.source.authorityCapture,projectionDigest:c.source.projectionDigest,formalSpec:c.source.formalSpecRevisionId,expiresAt:c.source.expiresAt,authorityPurpose:c.source.authorityPurpose,successor:c.source.successor||null,correction:c.source.correction||null,conditionEvaluations:c.source.conditionEvaluations||[],conditions:c.conditions.map(x=>({id:x.id,result:x.result})),holds:c.holds.filter(h=>h.open).map(h=>({id:h.id,reasonKind:h.reasonKind,verificationId:h.verificationId||null}))};}
+
+export const route = [
+  ['确认对象与责任', '先核客户、法人、规格固定版本、用途和所需原件。客户代表授权与企业内部岗位授权分开。'],
+  ['冻结送审内容', '固定本次客户真正看到的规格、附件、范围和期限。冻结资料包不等于已经外发或客户同意。'],
+  ['登记原话与原件', '原渠道事件、客户原话和声称时间保留。接收时刻由服务记录，不能拿接收时间冒客户作出回应的时间。'],
+  ['独立核验与条件评价', '核响应时身份、授权、范围、内容和全部客户条件。核验失败或依据不全也应原样记录。'],
+  ['独立采用与当前限制', '用对应完整意图的独立批准采用核实决定；逐条限制分别处理，不能抹去其他未处置不利信号。'],
+  ['交给具体业务使用', '工程发布、订单承诺、生产、发货仍按各自用途重核完整义务；本页不替它们发布或放行。'],
+];
+
+export const actionRules = {
+  freeze: '把客户规格与附件固定为一个客户送审包。冻结不表示已发送，也不表示客户同意。',
+  response: '原件上传和销售代录只形成「客户原话观察」，下一岗仍要独立核验；接收时刻不能冒客户回应时刻。',
+  verify: '按原回复时点核客户代表、授权范围与真正审核内容；保存报告不等于通过，核验失败也要原样记录。',
+  evaluate: '针对一个真实条件和一个固定正式目标评价；每项条件都要有自己的证据，缺证不能视为满足。',
+  apply: '从原核验报告追加客户决定；不允许改写决定或删去客户条件，也不允许借旧批准重基。',
+  caseControl: '逐原因暂停、解除、纠错、替代、到期或重算；管理动作不新增客户同意。',
+  claim: '记录客户代表声明及其原授权范围、期限与原件，初始仍为待核验。',
+  qualify: '按授权绑定的具体目的核验，不把各类报告互相借用。',
+  activate: '只采用授权绑定目的的通过报告与独立批准，使该授权在限定范围内生效。',
+  authorityControl: '管理一个客户代表授权的具体限制，不修改旧回复时已记录的授权事实。',
+};
+
+// 26 条边界规则（原案例标题本身就是规则，去掉案例数据、只留规则）
+export const rules = [
+  ['确认对象', '先锁客户、法人、规格固定版本、用途与所需原件；客户代表授权与企业内部岗位授权必须分开。'],
+  ['确认对象', '冻结资料包不等于已外发，也不等于客户同意。'],
+  ['原话登记', '客户原话、渠道事件、声称时点都要保留。'],
+  ['原话登记', '接收时刻由服务记录，不能拿接收时间冒客户作出回应的时间。'],
+  ['原话登记', '客户回复说不清针对哪一份包时，先问清再核，不能自行推定。'],
+  ['核验', '核验失败或依据不全也要原样记录，不能只记通过。'],
+  ['核验', '签署人与授权原件不符时，核验结论必须是失败，不能降级为「待补」。'],
+  ['核验', '缺少客户响应时点时，核验结论为不完整，不能当满足。'],
+  ['条件', '每个客户条件都要有独立证据；缺证视为未满足。'],
+  ['条件', '条件评价要绑定一个固定正式目标（版本），不能跨版本引用。'],
+  ['条件', '全部条件满足后才能重算，不能逐条放行代替整体重算。'],
+  ['采用', '新登记的原话或新报告不能自动成为批准，必须交独立接受岗。'],
+  ['采用', '原批准对应旧案件版本时不能沿用，必须重新核验并独立审查。'],
+  ['采用', '原独立批准被撤销后，本次不能继续。'],
+  ['采用', '存在另一条待处置的不利信号时，不能只处理当前这一条就采用。'],
+  ['采用', '来源读取不完整时不能采用；「未知」不等于「无影响」。'],
+  ['采用', '上次采用结果未确定时，只能按原记录核对，不能换键重做。'],
+  ['限制', '逐原因暂停、解除、纠错、替代、到期或重算，一条一条办。'],
+  ['限制', '管理动作不新增客户同意，也不修改旧回复时已记录的授权事实。'],
+  ['限制', '已到期的资料包与授权要登记到期，不能继续当有效证据。'],
+  ['授权', '客户代表的授权要绑定具体目的，撤销报告不能用于启用授权。'],
+  ['授权', '授权声明初始为待核验，声明本身不等于授权已核实。'],
+  ['授权', '授权期限不明确时核验结论为不完整。'],
+  ['授权', '按已核实撤销停止新回应，但已发生的决定保留。'],
+  ['交接', '本页不替工程发布、订单承诺、生产、发货做决定，它们各自重核完整义务。'],
+  ['交接', '采用客户决定不等于工程发布，也不等于可以发货。'],
+];

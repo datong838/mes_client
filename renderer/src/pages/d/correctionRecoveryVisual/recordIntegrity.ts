@@ -7,7 +7,7 @@ export const archiveValid=a=>!!(a?.ref?.id&&a.ref.contentSchemaRevisionId&&a.bod
 const refMatches=(r,a)=>archiveValid(a)&&same(r,a.ref);
 export function correctionRecordValid(r,c,retainedSeal){try{
  if(!r||retainedSeal&&seal(r)!==retainedSeal)return false;const n=r.nativeResult,b=r.bridgeArchive?.body;
- if(n?.kind!=='applied'||!r.id||!r.originalKey||r.id===r.nativeReceiptId||r.innerKey!==c.innerKey||r.nativeReceiptId!=='DEMO-RECOVERY-'+c.key+'-NATIVE-RECEIPT')return false;
+ if(n?.kind!=='applied'||!r.id||!r.originalKey||r.id===r.nativeReceiptId||r.innerKey!==c.innerKey||r.nativeReceiptId!=='DRILL-RECOVERY-'+c.key+'-NATIVE-RECEIPT')return false;
  if(r.request?.commandCode!=='correction.executeApproved'||r.request?.actionVariantKey!=='AV458-c5dfa2adb8381257445e'||r.request?.idempotencyKey!==r.originalKey||!same(r.request.business,c.body)||!same(r.nativeBusiness,c.nativeBusiness))return false;
  if(n.planId!==c.body.payload.correctionPlan.id||n.applicationOuterReceiptId!==r.id||n.nativeReceiptId!==r.nativeReceiptId||n.nativeEffectStage!==c.target.nativeEffectStage||n.nativeInvocationCountThisRequest!==1||n.secondDomainEffect!==false||n.planVersion!==(BigInt(c.body.payload.correctionPlan.expectedVersion)+1n).toString())return false;
  if(!refMatches(n.receiptBridge,r.bridgeArchive)||!refMatches(n.nativeResponseDocument,r.nativeArchive)||!refMatches(n.sourceUsed,r.sourceArchive)||!refMatches(n.readAuthorizationEvidence,r.readAuthorization))return false;

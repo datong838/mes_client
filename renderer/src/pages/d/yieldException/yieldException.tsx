@@ -131,7 +131,7 @@ export function createYieldExceptionRepo(http: HttpClient): YieldExceptionRepo {
   return {
     async fetchPage(query: YieldExceptionQuery): Promise<YieldExceptionPage> {
       try {
-        return await http.get<YieldExceptionPage>('/api/tnet/yield-exception/page', {
+        return await http.get<YieldExceptionPage>('/api/tnet/yield-exception', {
           lineCode: query.lineCode,
           productCode: query.productCode,
           from: query.from,

@@ -62,6 +62,7 @@ export default function MaterialVariance() {
   const balanced = Math.abs((sum.price + sum.qty) - sum.total) < 0.01;
 
   return <div className="rp">
+
     <header className="rp-head">
       <div>
         <p className="eyebrow">CO-02 · 成本差异</p>

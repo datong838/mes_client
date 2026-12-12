@@ -5,7 +5,7 @@
 // - 各岗业务域工作区源码（见每篇 sourcePage 对应页面 hash，均在 App.jsx 真实注册）。
 // 文章字段：code:{库号}-ART-{序号}、category 六类（term/sop/policy/faq/case/training）、owner、version、status、sourcePage。
 // 岗位库 kind:'role'、库级 status:'mounted'；mountedFrom=按 domain 映射挂载的领域库（正文不复制只引用）。
-// status:'draft' 的未批准草稿不进入 AI 有效规范检索（视觉形态演示，每库标 1 篇）。
+// status:'draft' 的未批准草稿不进入 AI 有效规范检索（每库标 1 篇草稿）。
 // domain→领域库映射：sales→KB-D01、eng→KB-D02、plan/prod→KB-D03、quality→KB-D04、tooling→KB-D05、
 // procurement→KB-D06、warehouse→KB-D07、finance→KB-D08、people→KB-D09、equipment→KB-D10、doc/admin→KB-D11。
 export const roleKnowledgeBases = {

@@ -2,8 +2,8 @@
 import { isCalendarDate, isOffsetDateTime } from '../../../components/visualShared/calendarTime.js';
 export const kinds = { forecast: "预测需求", firm: "正式客户申请", stock_authorized: "授权备货申请", sample: "样品需求", customer_material: "客户来料", internal_replenishment: "内部补库" };
 export const actions = { create: { label: "保存需求草稿", command: "demand.createDraft", role: "sales", note: "只产生草稿及内容修订，来源原件与未知项保真；不建立订单或批准。" }, revise: { label: "保存完整需求修订", command: "demand.reviseDraft", role: "sales", note: "核原草稿版本，完整替换内容；旧报告/批准不适用新修订，正式量不被修改。" }, preview: { label: "生成导入预览", command: "demand.importPreview", role: "sales", note: "固定文件/摘要、模板、源系统和重复策略；保逐行状态及游标，不出生正式需求。" }, authorize: { label: "按原批准授权需求", command: "demand.authorizeDraft", role: "supervisor", note: "采用真实草稿R7、原报告/依赖/独立批准，返回正式需求及完整映射，不等订单承诺。" }, convert: { label: "按剩余数量转入订单", command: "demand.convertToOrder", role: "sales", note: "原需求净剩余、当前授权及同客户/规格/单位既有订单逐项核；返回本次转换及真实订单行，不自动确认。" }, partnerCreate: { label: "保存伙伴变更草稿", command: "master.partner.createDraft", role: "master", note: "无target建立新身份草稿，有真实target仅申请修改；不立即改变正式伙伴。" }, partnerRevise: { label: "保存完整伙伴修订", command: "master.partner.reviseDraft", role: "master", note: "保target与create/amend意图，完整替换八类业务字段及证据；当前正式身份不变。" }, partnerPublish: { label: "发布获准伙伴主档", command: "master.partner.publishDraft", role: "publisher", note: "固定草稿/报告/独立批准/生效时点和唯一编码，产生实际主档与发布版；角色标记不授信用或客户授权。" } };
-export const roles = [{ id: "sales", label: "陈宁 · 销售编制/转单" }, { id: "supervisor", label: "林岚 · 需求授权办理" }, { id: "master", label: "周怡 · 商业主数据编制" }, { id: "publisher", label: "赵琛 · 主数据发布办理" }, { id: "reader", label: "获权跟单 · 只读" }];
-export const tasks = [{ id: "draft", title: "整理明远门窗十月预测", note: "客户与规格可暂未定；只办需求草稿和完整修订。", group: "demand" }, { id: "authorize", title: "授权已核齐的300支需求", note: "既有R7、报告V7与林岚以外独立批准，不临时编造批准。", group: "demand" }, { id: "convert", title: "分批转入明远正式订单", note: "原300，正转80/冲销20，已关闭40；当前净可转200支。", group: "demand" }, { id: "import", title: "核对客户四行导入文件", note: "valid/invalid/相同重复/冲突重复分开，预览不生正式单。", group: "import" }, { id: "partner", title: "新增合作伙伴主档", note: "新伙伴草稿尚无正式ID；至少一种角色，保存不授信用。", group: "partner" }, { id: "partnerPublish", title: "发布已批准伙伴变更", note: "明远账期从30改45天的独立已批R3，不改变旧条款和授权。", group: "partner" }, { id: "stale", title: "草稿变更后的旧批准", note: "真实草稿R8与旧报告/批准R7不相容，不能换标签发布。", group: "demand" }, { id: "expired", title: "备货转为正式授权已到期", note: "已有正式需求和净剩余，但当前转为正式授权到期。", group: "demand" }, { id: "missing", title: "完整转换来源缺页", note: "未取得全部正反行和关闭事实，未知不作0。", group: "demand" }, { id: "unknown", title: "查询原转单未知回执", note: "保DEMO-DEMAND-CONVERT-UNKNOWN-01及原120支输入，只查询不重发。", group: "demand" }, { id: "conflict", title: "伙伴编码已被占用", note: "独立已批主档草稿，但当前唯一性变化；不合并既有身份。", group: "partner" }];
+export const roles = [{ id: "sales", label: "销售内勤 · 需求编制/转单" }, { id: "supervisor", label: "销售主管 · 需求授权办理" }, { id: "master", label: "主数据专员 · 商业主数据编制" }, { id: "publisher", label: "主数据主管 · 主数据发布办理" }, { id: "reader", label: "跟单员 · 只读" }];
+export const tasks = [{ id: "draft", title: "整理客户预测需求草稿", note: "客户与规格可暂未定；只办需求草稿和完整修订。", group: "demand" }, { id: "authorize", title: "授权已核齐的需求", note: "须有原草稿版本、完整报告与编制人以外的独立批准，不临时编造批准。", group: "demand" }, { id: "convert", title: "分批转入正式订单", note: "原需求、已转、冲销与关闭量都以原单为准；净可转由系统算，不手填。", group: "demand" }, { id: "import", title: "核对客户四行导入文件", note: "valid/invalid/相同重复/冲突重复分开，预览不生正式单。", group: "import" }, { id: "partner", title: "新增合作伙伴主档", note: "新伙伴草稿尚无正式ID；至少一种角色，保存不授信用。", group: "partner" }, { id: "partnerPublish", title: "发布已批准伙伴变更", note: "账期变更须有独立已批记录，不改变旧条款和授权。", group: "partner" }, { id: "stale", title: "草稿变更后的旧批准", note: "真实草稿R8与旧报告/批准R7不相容，不能换标签发布。", group: "demand" }, { id: "expired", title: "备货转为正式授权已到期", note: "已有正式需求和净剩余，但当前转为正式授权到期。", group: "demand" }, { id: "missing", title: "完整转换来源缺页", note: "未取得全部正反行和关闭事实，未知不作0。", group: "demand" }, { id: "unknown", title: "查询原转单未知回执", note: "保留原请求号与原始输入，只按原 key 查询，不重发。", group: "demand" }, { id: "conflict", title: "伙伴编码已被占用", note: "独立已批主档草稿，但当前唯一性变化；不合并既有身份。", group: "partner" }];
 export const route = [
   // 标题一律「动作 + 对象」：让人不点进去也知道这一步要做什么；细节放在展开后的两句里。
   { title: "确认客户和需求", before: "先问清是哪个客户、哪个厂区，要买什么、要多少、什么时候要；问不到的先空着，别替客户编。", after: "客户身份不等于签约授权；客户口头说的数量只是意向，不能当成正式订单。" },
@@ -23,9 +23,13 @@ export function text(n) {
   return sign + p.slice(0, -6) + (p.slice(-6).replace(/0+$/, "") ? "." + p.slice(-6).replace(/0+$/, "") : "");
 }
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const fixedDemand = { kind: "forecast", customer: "MY-001", spec: "SPEC-MY-6063-R6", quantity: "300", uom: "piece", sourceKey: "MY-PO-202610-018", sourceSystem: "customer_portal", businessDate: "2026-10-26", authorizedUntil: "2026-11-30T18:00:00+08:00", reason: "承接明远十月预测，按批准分批转为正式" };
-const partnerFields = { code: "MY-001", name: "明远门窗有限公司", taxNo: "DEMO-TAX-MY-001", customerEnabled: true, supplierEnabled: false, subcontractorEnabled: false, currencyCode: "CNY", paymentTermsDays: "45", effectiveAt: "2026-10-26T08:00:00+08:00", businessDate: "2026-10-26", reason: "按原协议将未来主档账期调为45天" };
-const initialDemandForm = () => ({ ...fixedDemand, quantity: "300", convertQuantity: "120", dueOn: "2026-11-15", order: "same", lineMode: "existing", price: "PRICE-MY-R4", duplicatePolicy: "reject", file: "MY-4ROWS-R2" });
+// 2026-12-10 Q16：原来的 MY-001 / SPEC-MY-6063-R6 / 300 是视觉稿样例，看着像真实主数据。
+// 全部清空，真实值由 withRealCase 从选中行覆盖；未选就留空由页面显示「尚未确定」。
+const fixedDemand = { kind: "forecast", customer: "", spec: "", quantity: "", uom: "piece", sourceKey: "MY-PO-202610-018", sourceSystem: "customer_portal", businessDate: "2026-10-26", authorizedUntil: "2026-11-30T18:00:00+08:00", reason: "承接本月客户预测，按批准分批转为正式" };
+// 2026-12-10 Q17：伙伴表单原来预填「MY-001 客户（未接入主数据） / DEMO-TAX-MY-001」，看着像真实主档。
+// 清空，改为从 business_partner 真数据里选或手填；预填假值比留空更容易被当真。
+const partnerFields = { code: "", name: "", taxNo: "", customerEnabled: true, supplierEnabled: false, subcontractorEnabled: false, currencyCode: "CNY", paymentTermsDays: "", effectiveAt: "", businessDate: "2026-10-26", reason: "按原协议将未来主档账期调为45天" };
+const initialDemandForm = () => ({ ...fixedDemand, quantity: "", convertQuantity: "", dueOn: "2026-11-15", order: "same", lineMode: "existing", price: "PRICE-MY-R4", duplicatePolicy: "reject", file: "MY-4ROWS-R2" });
 function fixture(t) {
   const f = initialDemandForm(), pf = { ...partnerFields };
   let draft = null, demand = null, partnerDraft = null, partner = null, approval = null;
@@ -38,21 +42,18 @@ function fixture(t) {
     draft = { id: "DEMO-DEMAND-DRAFT-" + t.id, version: t.id === "stale" ? "8" : "7", content: { ...fixedDemand }, digest: "DEMO-DEMAND-CONTENT-R" + (t.id === "stale" ? "8" : "7") };
     approval = { draftVersion: "7", content: { ...fixedDemand }, reportId: "DEMO-DEMAND-VALIDATION-R7", dependency: "DEMO-DEMAND-DEPS-R7", approvalId: "DEMO-DEMAND-APPROVAL-R7", independentActor: "孟远 · 独立授权审核" };
   }
-  if (isFormal) demand = { id: "XQ-2026-" + t.id, version: "9", quantity: "300", customer: "MY-001", spec: "SPEC-MY-6063-R6", uom: "piece", kind: t.id === "expired" ? "stock_authorized" : "forecast", revision: "XQ-2026-SOURCE-R7" };
+  if (isFormal) demand = { id: "XQ-2026-" + t.id, version: "9", quantity: "", customer: "", spec: "", uom: "piece", kind: t.id === "expired" ? "stock_authorized" : "forecast", revision: "XQ-2026-SOURCE-R7" };
   if (t.id === "partner") {
-    pf.code = "HZ-009";
-    pf.name = "海泽精工有限公司";
-    pf.taxNo = "DEMO-TAX-HZ-009";
-    pf.paymentTermsDays = "30";
-    pf.reason = "登记海泽新合作伙伴";
+    // 不再注入「HZ-009 海泽精工」这类样例伙伴：编码/名称由办理人填或从主档搜索选。
+    pf.reason = "登记新的商业伙伴";
   }
   if (["partnerPublish", "conflict"].includes(t.id)) {
-    partner = { id: "DEMO-PARTNER-MY", version: "5", name: "明远门窗有限公司", paymentTermsDays: "30", customerEnabled: true, customerAuthority: "未由本工作区授予", credit: "原信用政策独立核" };
+    partner = { id: "", version: "", name: "", paymentTermsDays: "", customerEnabled: true, customerAuthority: "未由本工作区授予", credit: "原信用政策独立核" };
     partnerDraft = { id: "DEMO-PARTNER-DRAFT-" + t.id, version: "3", target: { id: partner.id, expectedVersion: "5" }, fields: { ...pf }, digest: "DEMO-PARTNER-CONTENT-R3" };
     approval = { draftVersion: "3", content: { ...pf }, reportId: "DEMO-PARTNER-REPORT-R3", dependency: "DEMO-PARTNER-DEPS-R3", approvalId: "DEMO-PARTNER-APPROVAL-R3", independentActor: "董清 · 独立主档批准" };
   }
   const conversions = isFormal ? [{ id: "DEMO-CONVERT-OLD80", quantity: "80", reversesId: null }, { id: "DEMO-CONVERT-REVERSE20", quantity: "20", reversesId: "DEMO-CONVERT-OLD80" }] : [];
-  return { id: t.id, form: f, partnerForm: pf, draft, demand, partnerDraft, partner, approval, conversions, closedQuantity: isFormal ? "40" : "0", sourceComplete: t.id !== "missing", sourceAuthorization: { id: "SQ-2026-200", remaining: "200", until: t.id === "expired" ? "2026-10-25T18:00:00+08:00" : "2026-11-30T18:00:00+08:00", customer: "MY-001", spec: "SPEC-MY-6063-R6", uom: "piece" }, orderVersion: "12", lineVersion: "5", role: t.group === "partner" ? "master" : "sales", read: false, confirmation: null, preview: null, previewPage: 0, history: [], error: "", notice: "", published: false, unknown: t.id === "unknown" ? { key: "DEMO-DEMAND-CONVERT-UNKNOWN-01", command: "demand.convertToOrder", input: "原需求R7 / 既有MY-SO-026 / 原行MY-SO-026-L1 / 120支 / 2026-11-15", queryCount: 0 } : null };
+  return { id: t.id, form: f, partnerForm: pf, draft, demand, partnerDraft, partner, approval, conversions, closedQuantity: isFormal ? "40" : "0", sourceComplete: t.id !== "missing", sourceAuthorization: { id: "SQ-2026-200", remaining: "200", until: t.id === "expired" ? "2026-10-25T18:00:00+08:00" : "2026-11-30T18:00:00+08:00", customer: "MY-001", spec: "SPEC-MY-6063-R6", uom: "piece" }, orderVersion: "12", lineVersion: "5", role: t.group === "partner" ? "master" : "sales", read: false, confirmation: null, preview: null, previewPage: 0, history: [], error: "", notice: "", published: false, unknown: t.id === "unknown" ? { key: "", command: "demand.convertToOrder", input: "", queryCount: 0 } : null };
 }
 export function initialDemandState() {
   return { selected: "convert", cases: Object.fromEntries(tasks.map((t) => [t.id, fixture(t)])) };
@@ -60,10 +61,21 @@ export function initialDemandState() {
 export const current = (s) => s.cases[s.selected];
 export function totals(c) {
   if (!c.sourceComplete || c.unknown) return { converted: null, closed: null, remaining: null, sourceRemaining: null };
+  // 2026-12-10：demand / closedQuantity / sourceAuthorization.remaining 在没有选中真实单据时是空串，
+  // decimal('') 会返回 null，再 text(null) 就抛 "Cannot read properties of null (reading 'toString')"。
+  // 这里逐个判空——没有数就返回 null，由页面显示「—」，绝不用 0 冒充。
   const converted = c.conversions.reduce((n, l) => n + (l.reversesId ? -1n : 1n) * decimal(l.quantity), 0n);
-  const closed = decimal(c.closedQuantity), remaining = c.demand ? decimal(c.demand.quantity) - converted - closed : null;
+  const closed = decimal(c.closedQuantity);
+  const demandQty = c.demand ? decimal(c.demand.quantity) : null;
+  const remaining = demandQty === null ? null : demandQty - converted - (closed ?? 0n);
   const newConverted = c.conversions.filter((l) => l.current).reduce((n, l) => n + decimal(l.quantity), 0n);
-  return { converted: text(converted), closed: text(closed), remaining: remaining === null ? null : text(remaining), sourceRemaining: text(decimal(c.sourceAuthorization.remaining) - newConverted) };
+  const srcRemain = decimal(c.sourceAuthorization?.remaining);
+  return {
+    converted: text(converted),
+    closed: closed === null ? null : text(closed),
+    remaining: remaining === null ? null : text(remaining),
+    sourceRemaining: srcRemain === null ? null : text(srcRemain - newConverted),
+  };
 }
 export function payload(c) {
   const f = c.form;
@@ -243,4 +255,55 @@ export function demandReducer(s, a) {
   n.read = false;
   n.notice = actions[a.type].label + "的业务资料结果已保留；后继职责另行办理。";
   return put();
+}
+
+// ── 真实数据覆盖（2026-12-10 Q16）──────────────────────────────────────────────
+// 办理区的「原需求量 / 净已转 / 已关闭 / 净可转」原来取自视觉稿 fixture（300 / 60 / 40 / 200）。
+// 现在用列表选中的真实一组（production/demands 的 id=`pmno|cpdm`）覆盖：
+//   需求量 = 该组订单行订货量之和；已派工 = productionAllocation 求和；可转 = 需求量 − 已派工。
+// 没有选中真实行时，把业务量清空并标记 real=null，页面显示「未选择」，不再拿样例数字冒充。
+export function withRealCase(c, real) {
+  if (!c) return c;
+  if (!real) {
+    return {
+      ...c,
+      real: null,
+      demand: null,
+      conversions: [],
+      closedQuantity: "",
+      sourceAuthorization: { ...(c.sourceAuthorization || {}), remaining: "" },
+    };
+  }
+  const qty = Number(real.quantity || 0);
+  const allocated = Number(real.allocatedQty || 0);
+  const remain = Number(real.allocatedRemain ?? Math.max(0, qty - allocated));
+  return {
+    ...c,
+    real,
+    // 表单默认值同样取真实量：转单量默认 = 净可转（不写死 120）
+    form: { ...c.form, quantity: String(qty), convertQuantity: String(remain), customer: real.orderNo || "", spec: real.productCode || "" },
+    demand: {
+      id: real.id,
+      version: "",
+      quantity: String(qty),
+      customer: real.orderNo || "",
+      spec: real.productCode || "",
+      uom: real.unit || "kg",
+      kind: "order_undispatched",
+      revision: "",
+    },
+    partner: null,            // 老库订单行快照没有客户主档，不显示伙伴身份块
+    partnerDraft: null,
+    conversions: allocated > 0 ? [{ id: "（已派工记录 " + (real.allocationCount || 0) + " 条）", quantity: String(allocated), reversesId: null }] : [],
+    closedQuantity: String(allocated),
+    sourceAuthorization: { ...(c.sourceAuthorization || {}), remaining: String(remain) },
+    // 「查询原转单回执」用真实幂等键与原输入（同键同载荷才能查到原结果）
+    unknown: c.unknown
+      ? {
+          ...c.unknown,
+          key: `${c.unknown.command}:${real.id}`,
+          input: `客户订单号 ${real.orderNo || "—"} / 产品 ${real.productCode || "—"} / ${real.quantity}${real.unit || "kg"} / 交期 ${real.dueDate || "—"}`,
+        }
+      : c.unknown,
+  };
 }

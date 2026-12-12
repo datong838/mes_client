@@ -1,10 +1,14 @@
 // @ts-nocheck — 视觉稿移植（八十五节）
-import fixture from './executionLifecycleReadFixture.json';
+// 2026-12-11 Q78：本单原件的合成 fixture（executionLifecycleReadFixture.json）已下线 —— 真库对应表 0 行，没有真原件可套。
+// 读取入口在缺少本批会话原件时即返回「未承接/受限」，不会读到这里；只留最小空壳防误用。
+const fixture: any = { actor: {}, employee: {}, events: [], occurredAt: "", productionOrderId: "", businessDate: "" };
+export const sameOrderFixtureUnavailable = "真库没有本单原件（对应表 0 行）；本页不套合成案例。";
+
 import {projectExecutionLifecycle,lifecycleCanonical as canonical,lifecycleDigest as digest} from './executionLifecycleState';
 const clone=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>canonical(a)===canonical(b),inc=x=>(BigInt(x)+1n).toString();
 const time=x=>Number.isFinite(Date.parse(x))?Date.parse(x):null,positive=x=>typeof x==='string'&&/^[1-9][0-9]{0,18}$/.test(x)&&BigInt(x)<=9223372036854775807n;
 export const lifecycleEvents=Object.entries(fixture.events).map(([key,e])=>({key,label:e.label,kind:e.kind}));
-export function initialExecutionLifecycle(){return {eventKey:'production',canRead:true,canWrite:true,scenario:'normal',reason:fixture.events.production.reason,read:null,ack:false,operations:[],pending:null,error:''};}
+export function initialExecutionLifecycle(){return {eventKey:'production',canRead:true,canWrite:true,scenario:'normal',reason:fixture.events?.production?.reason||'',read:null,ack:false,operations:[],pending:null,error:''};}
 export function readExecutionLifecycle(start,s){
  const projected=projectExecutionLifecycle(start,s);if(projected.status!=='ready')return projected;
  try{
@@ -70,7 +74,7 @@ export function suggestNextLifecycle(s,start){
  else if(c.phase.kind==='setup')key='production';
  else if(c.phase.kind==='hold')key=c.resourceStates.find(r=>r.resourceId===fixture.employee.resourceId)?.state==='idle'?'resume':'observeWorker';
  else key=s.operations.some(r=>r.eventKey==='resume')?'finish':'pause';
- return {...s,eventKey:key,reason:fixture.events[key].reason,read:null,ack:false};
+ return {...s,eventKey:key,reason:fixture.events?.[key]?.reason||'',read:null,ack:false};
 }
 export function executionLifecycleReducer(s,a){
  const fail=error=>({...s,error});

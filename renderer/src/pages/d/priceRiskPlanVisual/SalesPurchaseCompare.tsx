@@ -9,13 +9,9 @@ import './salesPurchaseCompare.css';
 // 只做分析不改单：异常行只标出来，处置是业务岗的事（重谈价、查成本、看是不是抢单）。
 // 阈值来自政策 P-03（毛利率下限 10%），不写死在页面里——政策改了这里跟着变。
 const POLICY = {code: 'P-03', minMargin: 0.10, from: '2026-07-01'};
-const ROWS = [
-  {id: 'C1', customer: '华辰建材', product: '6063 型材 6m', buy: 21850, sell: 26400, ton: 34.2, orders: 6, note: '含氧化加工费'},
-  {id: 'C2', customer: '金鹏门窗', product: '6063 型材 6m', buy: 21900, sell: 25600, ton: 28.6, orders: 5, note: ''},
-  {id: 'C3', customer: '明远幕墙', product: '6061 型材 6m', buy: 22100, sell: 25200, ton: 18.4, orders: 4, note: '小批量，单支成本偏高'},
-  {id: 'C4', customer: '恒达铝业', product: '6063 型材 6m', buy: 21850, sell: 24100, ton: 22.8, orders: 3, note: '季度框架价，年初锁价'},
-  {id: 'C5', customer: '德信工程', product: '7005 型材 6m', buy: 23400, sell: 26800, ton: 9.2, orders: 2, note: ''},
-];
+// F19：原 C1–C5 五条报价对比的客户、买价、卖价、吨位、订单数全是本机造的，
+// 真库没有可绑定的采销对比原件 —— 整块空态，不补 0、不造样例行。
+const ROWS: Array<{id:string;customer:string;product:string;buy:number;sell:number;ton:number;orders:number;note:string}> = [];
 
 const yuan = v => `¥${Math.round(v).toLocaleString('zh-CN')}`;
 
@@ -60,7 +56,7 @@ export default function SalesPurchaseCompare() {
         <table className="spc-table">
           <colgroup><col style={{width: '20%'}} /><col style={{width: '19%'}} /><col style={{width: '14%'}} /><col style={{width: '14%'}} /><col style={{width: '10%'}} /><col style={{width: '13%'}} /><col style={{width: '10%'}} /></colgroup>
           <thead><tr><th>客户 / 产品</th><th>采购均价</th><th>销售均价</th><th>价差</th><th>毛利率</th><th>量（吨）</th><th>结论</th></tr></thead>
-          <tbody>{list.map(r => <tr key={r.id} className={`${r.id === current.id ? 'is-selected' : ''}${r.bad ? ' is-bad' : ''}`}>
+          <tbody>{list.map(r => <tr key={r.id} className={`${r.id === current?.id ? 'is-selected' : ''}${r.bad ? ' is-bad' : ''}`}>
             <td><button type="button" className="spc-key" onClick={() => setSelected(r.id)}>{r.customer}</button><small>{r.product}</small><a className="spc-go" href="#sales-orders">查 {r.orders} 张订单</a></td>
             <td className="is-num">{yuan(r.buy)}</td>
             <td className="is-num">{yuan(r.sell)}</td>
@@ -73,7 +69,7 @@ export default function SalesPurchaseCompare() {
         {!list.length && <p className="spc-empty">这个期间没有低于下限的行。<button type="button" className="spc-link" onClick={() => setOnlyBad(false)}>看全部</button></p>}
       </div>
 
-      <aside className="spc-side">
+      {current?<aside className="spc-side">
         <header>
           <small>{period} · {current.orders} 张订单</small>
           <strong>{current.customer}</strong>
@@ -109,7 +105,7 @@ export default function SalesPurchaseCompare() {
         </div>
 
         <p className="spc-foot">只读分析：不改订单价、不改成本、不自动调价。阈值改在政策 {POLICY.code}（{POLICY.from} 起），页面只回显。</p>
-      </aside>
+      </aside>:<aside className="spc-side"><p className="spc-empty">真库没有该期间的采销对比原件（客户、买价、卖价、吨位均无真源），本页不预置 C1–C5 假报价。</p></aside>}
     </div>
   </section>;
 }

@@ -11,48 +11,29 @@ import './quickStats.css';
 // 统计小助手：业务人员临时问一句「这批加起来多少」，不用导 Excel。
 // 它不落正式报表、不写业务库，只对当前条件下的行做合计与分组小计。
 // 关键约束：度量只能选该数据源真有的字段；不同度量的合计不能互相引用（金额与吨不同维）。
+// 2026-12-10（Q68）：原来四个来源各塞了编好的行（XS-2026-118…135 / 宏建门窗 / 精工幕墙 / 南方装饰 /
+// 金辉工业 / 远洋幕墙 / ¥412,000 等）。统计小助手还没有接数据源端点，行一律为空，
+// 页面如实说明「0 行参与」，不再拿编好的行做合计。
 const SOURCES = {
   客户订单: {
     hint: '订单未交与在制都在这份数据里，按「状态」筛能只看未交。',
     groups: {客户: 'g1', 产品类型: 'g2'},
-    rows: [
-      {id: 'XS-2026-118', g1: '宏建门窗', g2: '门窗料', qty: 6600, ton: 16.0, amount: 412000, state: '未交'},
-      {id: 'XS-2026-121', g1: '宏建门窗', g2: '幕墙料', qty: 3200, ton: 7.7, amount: 198000, state: '在制'},
-      {id: 'XS-2026-124', g1: '精工幕墙', g2: '幕墙料', qty: 4330, ton: 10.3, amount: 268000, state: '未交'},
-      {id: 'XS-2026-127', g1: '南方装饰', g2: '门窗料', qty: 2800, ton: 7.7, amount: 190000, state: '已交'},
-      {id: 'XS-2026-131', g1: '金辉工业', g2: '工业型材', qty: 1460, ton: 3.5, amount: 96000, state: '未交'},
-      {id: 'XS-2026-135', g1: '远洋幕墙', g2: '幕墙料', qty: 730, ton: 2.0, amount: 58000, state: '在制'},
-    ],
+    rows: [],
   },
   发货: {
     hint: '按发货单汇总，重量取过磅净重，金额取未税。',
     groups: {客户: 'g1', 产品类型: 'g2'},
-    rows: [
-      {id: 'FH-2026-091', g1: '宏建门窗', g2: '门窗料', qty: 4200, ton: 10.4, amount: 268000, state: '已发'},
-      {id: 'FH-2026-094', g1: '精工幕墙', g2: '幕墙料', qty: 3100, ton: 7.2, amount: 187000, state: '已发'},
-      {id: 'FH-2026-097', g1: '南方装饰', g2: '门窗料', qty: 2800, ton: 7.7, amount: 190000, state: '已发'},
-      {id: 'FH-2026-099', g1: '宏建门窗', g2: '幕墙料', qty: 1800, ton: 4.1, amount: 106000, state: '待发'},
-    ],
+    rows: [],
   },
   库存: {
     hint: '只算可用库存，冻结与待检不计入可用量。',
     groups: {仓库: 'g1', 物料: 'g2'},
-    rows: [
-      {id: 'K-01', g1: '成品库', g2: '铝棒 6063', qty: 1520, ton: 22.4, amount: 489000, state: '可用'},
-      {id: 'K-02', g1: '成品库', g2: '铝棒 6061', qty: 960, ton: 14.1, amount: 312000, state: '可用'},
-      {id: 'K-03', g1: '在制库', g2: '型材 6063', qty: 4300, ton: 9.8, amount: 214000, state: '可用'},
-      {id: 'K-04', g1: '待检库', g2: '型材 6061', qty: 1200, ton: 2.7, amount: 59000, state: '冻结'},
-    ],
+    rows: [],
   },
   应收结算: {
     hint: '金额为未收余额，按到期日与今天比出账龄。',
     groups: {客户: 'g1'},
-    rows: [
-      {id: 'YS-118', g1: '宏建门窗', g2: '—', qty: 0, ton: 0, amount: 286000, state: '未到期'},
-      {id: 'YS-121', g1: '精工幕墙', g2: '—', qty: 0, ton: 0, amount: 194000, state: '逾期 12 天'},
-      {id: 'YS-124', g1: '南方装饰', g2: '—', qty: 0, ton: 0, amount: 88000, state: '逾期 41 天'},
-      {id: 'YS-127', g1: '金辉工业', g2: '—', qty: 0, ton: 0, amount: 56000, state: '未到期'},
-    ],
+    rows: [],
   },
 };
 
@@ -116,6 +97,7 @@ export default function QuickStats() {
   }, [rows, groupField, m.key, total]);
 
   return <div className="rp">
+
     <header className="rp-head">
       <div>
         <p className="eyebrow">RP-09 · 临时合计</p>
@@ -136,6 +118,11 @@ export default function QuickStats() {
     </p>}
 
     {msg && <p className="rp-warn" role="status">{msg}</p>}
+
+    {rows.length === 0 && <p className="rp-warn" role="status">
+      当前数据源 <b>{source}</b> 是 0 行：统计小助手还没有接数据端点（订单、发货、库存、应收四份数据都还没有在这里可读的来源）。
+      本页不会用编好的行凑数——要看真数，先去对应列表页（订单/发货/库存/应收），从那里带条件进来，或等这些端点接上。
+    </p>}
 
     <div className="rp-bar">
       <div className="rp-chips" role="group" aria-label="数据源">

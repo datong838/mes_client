@@ -120,6 +120,7 @@ export function OpeningPage({config}) {
       <span>四类共用「批次 + 校验 + 签认」骨架；期初只建账，不进当期发生额。</span>
     </nav>
 
+    {config.notice && <p className="op-muted" role="note" style={{margin: '0 0 10px', padding: '8px 12px', border: '1px solid #d9b44a', borderRadius: 8, background: '#fff8e1', fontSize: 13, lineHeight: 1.6}}>{config.notice}</p>}
     <section className="op-batch" aria-label="批次与状态">
       <div className="op-batch-id">
         <span className={`op-step is-${step}`}>{STEPS.find(s => s.key === step)?.label}</span>
@@ -172,11 +173,11 @@ export function OpeningPage({config}) {
           <table className="op-table" style={{minWidth: cols.reduce((s, c) => s + c.w * 6, 0)}}>
             <colgroup>{cols.map(c => <col key={c.key} style={{width: `${c.w}%`}} />)}</colgroup>
             <thead><tr>{cols.map(c => <th key={c.key}>{c.label}</th>)}</tr></thead>
-            <tbody>{visible.map(r => <tr key={r.id} className={`${r.id === current?.id ? 'is-selected' : ''}${badIds.has(r.id) ? ' is-bad' : ''}`}>
+            <tbody>{visible.length===0?<tr><td colSpan={cols.length}>当前没有期初批次记录</td></tr>:null}{visible.map(r => <tr key={r.id} className={`${r.id === current?.id ? 'is-selected' : ''}${badIds.has(r.id) ? ' is-bad' : ''}`}>
               {cols.map((c, ci) => <td key={c.key} className={c.type === 'money' || c.type === 'qty' ? 'is-num' : ''}>
                 {ci === 0
                   ? <button type="button" className="op-key" onClick={() => { setSelectedId(r.id); setConfirm(false); }}>{r[c.key]}</button>
-                  : c.type === 'money' ? `${r.currency && r.currency !== 'CNY' && c.key !== 'total' ? r.currency : '¥'} ${Number(r[c.key] || 0).toLocaleString('zh-CN')}` : (r[c.key] ?? '—')}
+                  : c.type === 'money' ? (r[c.key] == null ? '—' : `${r.currency && r.currency !== 'CNY' && c.key !== 'total' ? r.currency : '¥'} ${Number(r[c.key]).toLocaleString('zh-CN')}`) : (r[c.key] ?? '—')}
               </td>)}
             </tr>)}</tbody>
           </table>
@@ -187,9 +188,9 @@ export function OpeningPage({config}) {
       </section>
 
       <aside className="op-detail" aria-label="行详情与校验">
-        <header className="op-detail-head"><div><small>{config.batch.no} · 第 {current?.id} 行{isDetail ? ' · 明细视图' : ''}</small><strong>{isDetail ? config.detail.main(current) : config.main(current)}</strong></div></header>
+        <header className="op-detail-head"><div><small>{config.batch.no} · 第 {current?.id} 行{isDetail ? ' · 明细视图' : ''}</small><strong>{current ? (isDetail ? config.detail.main(current) : config.main(current)) : '当前没有期初记录'}</strong></div></header>
         <dl className="op-facts">
-          {cols.slice(1).map(c => <div key={c.key}><dt>{c.label}</dt><dd>{c.type === 'money' ? `${current?.currency && current.currency !== 'CNY' && c.key !== 'total' ? current.currency : '¥'} ${Number(current?.[c.key] || 0).toLocaleString('zh-CN')}` : (current?.[c.key] ?? '—')}</dd></div>)}
+          {cols.slice(1).map(c => <div key={c.key}><dt>{c.label}</dt><dd>{c.type === 'money' ? (current?.[c.key] == null ? '—' : `${current?.currency && current.currency !== 'CNY' && c.key !== 'total' ? current.currency : '¥'} ${Number(current[c.key]).toLocaleString('zh-CN')}`) : (current?.[c.key] ?? '—')}</dd></div>)}
         </dl>
 
         <div className="op-block">

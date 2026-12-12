@@ -1,5 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十四节）
 import React, {useMemo, useState} from 'react';
+import {useHedgeReal} from './useHedgeReal';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import '../../../components/visualShared/reportPage.css';
 import './hedgeClosing.css';
@@ -25,6 +26,7 @@ const COVER_TARGET = 90; // 政策目标覆盖率，来自风控政策 V2
 const pct = v => `${(v * 100).toFixed(1)}%`;
 
 export default function HedgeClosing() {
+  const real = useHedgeReal();
   const [date, setDate] = useWorkspaceState('hc.date.v1', '2026-11-20');
   const [selected, setSelected] = useWorkspaceState('hc.sel.v1', '2026-11-20');
   const [msg, setMsg] = useState('');
@@ -45,6 +47,7 @@ export default function HedgeClosing() {
   const avgCover = SNAPS.reduce((s, x) => s + (x.lots * LOT_TON) / x.spot, 0) / SNAPS.length;
 
   return <div className="rp">
+    <p className="rp-warn" role="note">{real.loading?'正在读取铝价与平仓登记…':real.error?`读取失败：${real.error}`:`老库有 ${real.priceCount} 天铝价（最近 ${real.latestDate}：上游 ${real.latestTop?.toLocaleString('zh-CN') ?? '—'} / 下游 ${real.latestDown?.toLocaleString('zh-CN') ?? '—'}）、平仓登记 ${real.closeCount} 条；`}下面 <b>现货敞口、期货持仓、结算价</b> 三项老库无来源（接口 _noLegacyPosition 已标注），按纪律空着不填数——不是版式样张，是这三列确实没有账可接。{real.note?`（${real.note}）`:''}</p>
     <header className="rp-head">
       <div>
         <p className="eyebrow">PR-09 · 风控日课</p>

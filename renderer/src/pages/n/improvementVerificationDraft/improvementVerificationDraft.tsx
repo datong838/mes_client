@@ -274,7 +274,7 @@ export function ImprovementVerificationDraftPage(props: ImprovementVerificationD
             name="owner"
             value={form.owner}
             onChange={(e) => onChange('owner', e.target.value)}
-            placeholder="张三"
+            placeholder="填写真实姓名"
             aria-invalid={issueMap.has('owner')}
           />
           {issueMap.get('owner') ? (

@@ -4,8 +4,8 @@ import { WorkSurface, Split, Queue, Panel, Notices, Facts, Actions } from "../ma
 import "./energyReviewWalkthrough.css";
 
 const stages = [
-  { id: "replace", no: "HB-2026-021", name: "换表记录 · 旧表末值 18,420 kWh", note: "新旧表计分别保留原值", amount: "2 段", amountNote: "旧表 2,200 + 新表缺读", owner: "能源管理员 何静", status: "已确认", tone: "done", href: "#meter-replacement-demo", action: "查看换表分段" },
-  { id: "reading", no: "SD-2026-114", name: "现场抄表 · 新表读数待补", note: "11-25 后续读数缺读", amount: "缺读 1 次", amountNote: "不按 0 计量", owner: "抄表员 曹阳", status: "缺读待补", tone: "danger", href: "#meter-reading-demo", action: "查看现场抄表" },
+  { id: "replace", no: "换表记录（未编号）", name: "换表记录 · 读数待补", note: "新旧表计分别保留原值", amount: "2 段", amountNote: "读数未取得", owner: "能源管理员 何静", status: "已确认", tone: "done", href: "#meter-replacement-demo", action: "查看换表分段" },
+  { id: "reading", no: "现场抄表（未编号）", name: "现场抄表 · 读数待补", note: "后续读数缺读", amount: "缺读", amountNote: "不按 0 计量", owner: "抄表岗（未分配）", status: "缺读待补", tone: "danger", href: "#meter-reading-demo", action: "查看现场抄表" },
   { id: "sharing", no: "FT-2026-011", name: "用量分摊 · 比例与金额分开", note: "挤压 62.5% / 时效 29.2% / 公共 8.3%", amount: "12,000 kWh", amountNote: "金额待成本岗确认", owner: "能源主管 罗成", status: "待批准", tone: "warn", href: "#energy-sharing-demo", action: "查看分摊试算" },
   { id: "cost", no: "CB-2026-011", name: "成本与经营 · 11 月未结账", note: "能源明细待接入成本单", amount: "2 份分摊", amountNote: "电、天然气", owner: "成本会计 邓琳", status: "待核对", tone: "info", href: "#cost-history-demo", action: "查看成本来源" },
 ];
@@ -30,7 +30,7 @@ export default function EnergyReviewWalkthrough({ onOpen, onBack }) {
       back={{ href: "#energy-journey", label: "返回能源跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
-        { label: "换表", value: "2 段", note: "旧 2,200 + 新缺读", tone: "done" },
+        { label: "换表", value: "2 段", note: "旧表读数 + 新表缺读", tone: "done" },
         { label: "缺读", value: "1 次", note: "11-25 未抄", tone: "danger" },
         { label: "分摊", value: "3 项", note: "待能源主管批准", tone: "warn" },
         { label: "成本", value: "未结账", note: "2026-11 期间" },

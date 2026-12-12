@@ -4,7 +4,7 @@ import './supplierSelectorReview.css';
 
 const suppliers = [
   {id:'hy',name:'华源材料',code:'GY-2026-001',scope:'6063 铝棒、铝型材',status:'资料待核'},
-  {id:'dx',name:'德信包装',code:'GY-2026-002',scope:'包装膜、保护胶带',status:'资料待核'},
+  {id:'dx',name:'',code:'',scope:'包装膜、保护胶带',status:'资料待核'},
   {id:'hx',name:'恒新材料',code:'GY-2026-003',scope:'6063 铝棒、辅料',status:'资料待核'},
 ];
 

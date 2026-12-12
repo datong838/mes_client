@@ -378,7 +378,7 @@ export function PurchaseOrderPage({ http }: PurchaseOrderPageProps): React.React
             id="po-supplier-name"
             value={supplierName}
             onChange={(e) => setSupplierName(e.target.value)}
-            placeholder="示例供应商"
+            placeholder="填写供应商名称"
           />
         </div>
         <div className="field">

@@ -92,7 +92,7 @@ function reduceCase(c, a) {
     const decision = c.acceptForm.decision;
     const effect = decision === "restricted" ? "restricted" : decision === "rejected" ? "not_granted" : basis(c) === "maintenance" ? "awaiting_maintenance_restore" : "granted_initial";
     const state = effect === "granted_initial" ? "ready" : effect === "restricted" ? "pending_qualification" : c.assetState;
-    const acceptance = { id: `ACCEPTANCE-2026-${c.id}`, decision, effect, basis: basis(c), scope: c.acceptForm.scope, inspection: `DEMO-INSPECTION-${c.id}`, state, custodyChanged: false, financialPaymentEffect: false, sourceMoldVersion: c.objectVersion, originalInput: `DEMO-ACCEPT-INPUT-${c.id}` };
+    const acceptance = { id: `ACCEPTANCE-2026-${c.id}`, decision, effect, basis: basis(c), scope: c.acceptForm.scope, inspection: `DRILL-INSPECTION-${c.id}`, state, custodyChanged: false, financialPaymentEffect: false, sourceMoldVersion: c.objectVersion, originalInput: `DRILL-ACCEPT-INPUT-${c.id}` };
     return { ...c, acceptance, assetState: state, objectVersion: String(BigInt(c.objectVersion) + 1n), confirmation: null, history: [...c.history, { kind: "mold.accept", decision, effect }], error: "", notice: effect === "awaiting_maintenance_restore" ? "维修复验已记录；资产未直接ready，restoreQualified及完整当前门另办。" : effect === "granted_initial" ? "首次技术资格已记录；真实位置/保管/占用/用途另核，不是开机许可。" : "真实负/受限结论已保留，未授正向资格。" };
   }
   return c;

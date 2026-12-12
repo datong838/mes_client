@@ -1,5 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十四节）
-import React, {useMemo, useState} from 'react';
+// 已改服务端分页（SQL limit/offset），不再取全，因此无需 PAGE_TRUNCATION_OK 声明。
+import React, {useEffect, useMemo, useState} from 'react';
 // phosphor-icons 内联替换（视觉稿移植）
 const Info=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.5v3.6M8 5.2v.1"/></svg>;;
 import Pager from '../../../components/visualShared/Pager';
@@ -9,45 +10,25 @@ import './stockLedger.css';
 // 内部库存明细账 / 物料序时账 / 产品进出存：三张账共用一处口径——期初 + 收 − 发 = 结存。
 // 老系统这三张是三个窗体；这里按「同一份库存事实的三种切法」做成页签，避免三个口径各算一次。
 
-const LEDGER = [
-  {id: 'L1', wh: 'WH-01 原料仓', item: '6063 铝棒 φ120', unit: '吨', open: 14.0, in: 108.0, out: 101.9, close: 20.1},
-  {id: 'L2', wh: 'WH-01 原料仓', item: '6061 铝棒 φ100', unit: '吨', open: 9.8, in: 12.0, out: 11.4, close: 10.4},
-  {id: 'L3', wh: 'WH-01 原料仓', item: '6063 型材坯 6m', unit: '托', open: 38, in: 60, out: 27, close: 71},
-  {id: 'L4', wh: 'WH-01 原料仓', item: '包装膜 / 护角', unit: '托', open: 9, in: 6, out: 8, close: 7},
-  {id: 'L5', wh: 'WH-02 在制仓', item: '挤压在制 6063', unit: '托', open: 14, in: 26, out: 22, close: 18},
-  {id: 'L6', wh: 'WH-02 在制仓', item: '氧化在制 6063', unit: '挂', open: 20, in: 32, out: 28, close: 24},
-  {id: 'L7', wh: 'WH-03 成品仓', item: '6063 型材成品 6m', unit: '托', open: 26, in: 34, out: 30, close: 30},
-  {id: 'L8', wh: 'WH-03 成品仓', item: '6061 型材成品 6m', unit: '托', open: 8, in: 12, out: 11, close: 9},
-  {id: 'L9', wh: 'WH-05 隔离仓', item: '隔离品（色差）', unit: '托', open: 2, in: 2, out: 1, close: 3},
-  {id: 'L10', wh: 'WH-06 废料仓', item: '废铝屑', unit: '托', open: 7, in: 9, out: 7, close: 9},
-  {id: 'L11', wh: 'WH-01 原料仓', item: '6005 型材坯 6.5m', unit: '托', open: 18, in: 14, out: 6, close: 26},
-  {id: 'L12', wh: 'WH-03 成品仓', item: '6005 型材成品 6.5m', unit: '托', open: 6, in: 9, out: 3, close: 12},
-];
+// 2026-12-10 Q68：原来这里是编造的LEDGER明细（假单号/假数量/假结存）。
+// 实测 inventory_balance 1 行且 quantity=0、inventory_txn 8,483 行只有表头、inventory_txn_line 1 行
+// —— 库存账尚未承接，页面不给数量编数字，表格为空。
+const LEDGER = [];
 
-const SERIAL = [
-  // 序时账必须「同一物料连续」才有意义：混着记的结存是假的。
-  // 这里全部是 6063 型材坯 6m，期初 38 托，逐笔加减，末笔结存 71 —— 与明细账 L3 必须相等。
-  {id: 'S1', at: '2026-11-02', no: 'RC-2026-031', memo: '收货入库 6063 型材坯', item: '6063 型材坯 6m', in: 42, out: 0, bal: 80},
-  {id: 'S2', at: '2026-11-06', no: 'LL-2026-040', memo: '领料 挤压在制', item: '6063 型材坯 6m', in: 0, out: 6, bal: 74},
-  {id: 'S3', at: '2026-11-09', no: 'PD-2026-011', memo: '盘亏调整（复盘确认）', item: '6063 型材坯 6m', in: 0, out: 1, bal: 73},
-  {id: 'S4', at: '2026-11-12', no: 'RC-2026-034', memo: '收货入库 6063 型材坯', item: '6063 型材坯 6m', in: 12, out: 0, bal: 85},
-  {id: 'S5', at: '2026-11-15', no: 'FH-2026-012', memo: '发货出库 华辰 XS-2026-041', item: '6063 型材坯 6m', in: 0, out: 12, bal: 73},
-  {id: 'S6', at: '2026-11-18', no: 'LL-2026-045', memo: '领料 氧化上挂', item: '6063 型材坯 6m', in: 0, out: 8, bal: 65},
-  {id: 'S7', at: '2026-11-20', no: 'RC-2026-038', memo: '收货入库 6063 型材坯', item: '6063 型材坯 6m', in: 6, out: 0, bal: 71},
-];
+// 2026-12-10 Q68：原来这里是编造的SERIAL明细（假单号/假数量/假结存）。
+// 实测 inventory_balance 1 行且 quantity=0、inventory_txn 8,483 行只有表头、inventory_txn_line 1 行
+// —— 库存账尚未承接，页面不给数量编数字，表格为空。
+const SERIAL = [];
 
-const FLOW = [
-  {id: 'F1', period: '2026-11', item: '6063 型材 6m', unit: '托', open: 26, made: 34, ship: 30, close: 30, check: '平'},
-  {id: 'F2', period: '2026-11', item: '6061 型材 6m', unit: '托', open: 8, made: 12, ship: 11, close: 9, check: '平'},
-  {id: 'F3', period: '2026-11', item: '6005 型材 6.5m', unit: '托', open: 6, made: 9, ship: 3, close: 12, check: '平'},
-  {id: 'F4', period: '2026-11', item: '6063 型材 6.5m', unit: '托', open: 4, made: 6, ship: 7, close: 2, check: '差 1'},
-  {id: 'F5', period: '2026-11', item: '工业型材 4m', unit: '托', open: 2, made: 0, ship: 1, close: 1, check: '平'},
-];
+// 2026-12-10 Q68：原来这里是编造的FLOW明细（假单号/假数量/假结存）。
+// 实测 inventory_balance 1 行且 quantity=0、inventory_txn 8,483 行只有表头、inventory_txn_line 1 行
+// —— 库存账尚未承接，页面不给数量编数字，表格为空。
+const FLOW = [];
 
 const TABLES = {
   ledger: {
     key: 'ledger', name: '内部库存明细账', unit: '行',
-    note: '按仓库 × 物料看期初、收、发、结存；期初取自期初建账批次，收发出自库存事务。',
+    note: '按仓库 × 物料看期初、收、发、结存；期初取自期初建账批次，收发出自库存事务。当前库存账未承接（余额表 1 行 0 量），表格为空。',
     columns: [
       {k: 'wh', l: '仓库', w: 20}, {k: 'item', l: '物料', w: 26}, {k: 'open', l: '期初', w: 12, n: 1},
       {k: 'in', l: '入库', w: 12, n: 1}, {k: 'out', l: '出库', w: 12, n: 1}, {k: 'close', l: '结存', w: 12, n: 1}, {k: 'unit', l: '单位', w: 6},
@@ -56,7 +37,7 @@ const TABLES = {
   },
   serial: {
     key: 'serial', name: '物料序时账', unit: '笔',
-    note: '按时间顺序记每一笔收发与结存；同一物料连续看，能追到某一笔是哪张单。',
+    note: '按时间顺序记每一笔收发与结存；同一物料连续看，能追到某一笔是哪张单。当前无库存流水明细（inventory_txn_line 1 行），表格为空。',
     columns: [
       {k: 'at', l: '日期', w: 11}, {k: 'no', l: '单据号', w: 15}, {k: 'item', l: '物料', w: 18}, {k: 'memo', l: '摘要', w: 22},
       {k: 'in', l: '入库', w: 10, n: 1}, {k: 'out', l: '出库', w: 10, n: 1}, {k: 'bal', l: '结存', w: 14, n: 1},
@@ -83,16 +64,50 @@ export default function StockLedger() {
   const [page, setPage] = useState(1);
   const cfg = TABLES[tab];
 
-  const filtered = useMemo(() => cfg.rows.filter(r => {
-    const kw = keyword.trim().toLowerCase();
-    return !kw || JSON.stringify(r).toLowerCase().includes(kw);
-  }), [cfg, keyword]);
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
+  // ── 真实数据（2026-12-08，数据契约卡 04 / 纪律 6）────────────────────────────
+  // 端点 page/stock-ledger：按物料聚合的期初/收/发/结存，四要素取自同一张进销存快照表
+  // （legacy.full.yearInitStoreForMegerPh 3,235 行），恒等式在本表内 100% 成立。
+  // 序时账 / 产品进出存两张账：需逐笔流水与期间×产品口径，本库当前无同域源，
+  // 因此**不给演示行**，改为空表 + 页面内说明（宁缺不假）。
+  const [ledgerRows, setLedgerRows] = useState([]);
+  const [apiState, setApiState] = useState({loading: true, error: '', total: 0, summary: null, unitNote: ''});
+  // 2026-12-10：分页下推到 SQL（limit/offset），前端只取当前页。
+  // 关键字也走服务端（端点支持 keyword），不再"取全量再在前端 filter"。
+  useEffect(() => {
+    let alive = true;
+    const qs = new URLSearchParams({page: String(page), pageSize: String(PAGE)});
+    if (keyword.trim()) qs.set('keyword', keyword.trim());
+    fetch(`/api/tnet/page/stock-ledger?${qs}`, {headers: {Accept: 'application/json'}})
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(j => {
+        if (!alive) return;
+        setLedgerRows((j.items || []).map(x => ({
+          id: x.id,
+          wh: x.departmentCount > 1 ? `${x.departmentCount} 个部门` : '单部门',
+          item: x.materialName,
+          code: x.materialCode,
+          unit: '—',
+          open: x.opening, in: x.inflow, out: x.outflow, close: x.closing,
+          balanced: x.balanced, batchCount: x.batchCount,
+        })));
+        setApiState({loading: false, error: '', total: j.total || 0, summary: j.summary || null, unitNote: j.unitNote || ''});
+      })
+      .catch(e => { if (alive) setApiState(s0 => ({...s0, loading: false, error: (e && e.message) || '加载失败'})); });
+    return () => { alive = false; };
+  }, [page, keyword]);
+
+  const rows = tab === 'ledger' ? ledgerRows : [];
+  const noSource = tab !== 'ledger';
+
+  // 服务端已分页 + 已按关键字过滤：这里不再二次过滤/切片
+  const filtered = rows;
+  const totalRows = apiState.total || rows.length;
+  const pages = Math.max(1, Math.ceil(totalRows / PAGE));
   const pageNo = Math.min(page, pages);
-  const visible = filtered.slice((pageNo - 1) * PAGE, pageNo * PAGE);
-  const current = filtered.find(r => r.id === selected) || filtered[0] || cfg.rows[0];
+  const visible = rows;
+  const current = filtered.find(r => r.id === selected) || filtered[0] || rows[0] || null;
   // 业务自查：三张账都守「期初 + 收 − 发 = 结存」，这里实时算，别让不平的账悄悄过
-  const unbalanced = cfg.rows.filter(r => {
+  const unbalanced = rows.filter(r => {
     if (tab === 'ledger') return Number((r.open + r.in - r.out).toFixed(2)) !== Number(r.close.toFixed(2));
     if (tab === 'flow') return r.open + r.made - r.ship !== r.close;
     return false;
@@ -109,11 +124,15 @@ export default function StockLedger() {
       </div>
       <div className="sl-sum" role="group" aria-label="账表概况">
         <div><span>账表</span><strong>3 张</strong><small>同一份库存事实</small></div>
-        <div><span>本期笔数</span><strong>{SERIAL.length}</strong><small>收发各半</small></div>
+        <div><span>物料数</span><strong>{tab === 'ledger' ? apiState.total : rows.length}</strong><small>进销存快照</small></div>
         <div><span>本期不平</span><strong>{unbalanced.length}</strong><small>{unbalanced.length ? `需核：${unbalanced.map(r => r.item).join('、')}` : '三张账都平'}</small></div>
       </div>
     </header>
 
+    {tab !== 'ledger' && <div className="inline-note" role="status"><span>{cfg.name}：逐笔流水与「期间 × 产品」口径在本库暂无同域数据源，本页不提供该账行（不填占位数据）；「内部库存明细账」已接真实进销存快照。</span></div>}
+    {apiState.error && <div className="inline-note" role="alert"><span>库存账加载失败（{apiState.error}）；请确认服务可用后刷新。</span></div>}
+    {tab === 'ledger' && apiState.loading && <div className="inline-note" role="status"><span>正在读取进销存快照…</span></div>}
+    {tab === 'ledger' && !apiState.loading && !apiState.error && <div className="inline-note" role="status"><span>数据源：进销存快照 · {apiState.total} 个物料 · 不平 {apiState.summary ? apiState.summary.unbalancedMaterials : 0} 个 · {apiState.unitNote}</span></div>}
     <nav className="sl-tabs" role="tablist" aria-label="账表切换">
       {Object.values(TABLES).map(t => <button type="button" key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => switchTab(t.key)}>{t.name}</button>)}
       <span className="sl-src">读取族：inventory.ledger.read（三张共用）</span>
@@ -140,7 +159,7 @@ export default function StockLedger() {
           </table>
           {!visible.length && <p className="empty-state">当前筛选没有记录。</p>}
         </div>
-        <Pager page={pageNo} pages={pages} total={filtered.length} size={PAGE} unit={cfg.unit} label="账表分页" onChange={setPage} />
+        <Pager page={pageNo} pages={pages} total={totalRows} size={PAGE} unit={cfg.unit} label="账表分页" onChange={setPage} />
       </section>
 
       <aside className="sl-detail" aria-label="行详情">

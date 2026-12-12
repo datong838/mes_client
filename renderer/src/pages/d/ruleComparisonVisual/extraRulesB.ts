@@ -17,7 +17,7 @@ export const extraRulesB = {
     name: '免检范围和数量权利',
     before: '包装膜 A 的免检样例范围为 500 卷。',
     draft: '包装膜 A 的免检样例范围调整为 800 卷。',
-    note: '样例：展示范围及数量的变化，不代表实际批次已获免检。',
+    note: '展示范围及数量的变化；实际批次是否免检以批准原件为准。',
   },
   quality_obligation: {
     name: '强制质量义务',

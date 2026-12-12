@@ -1,5 +1,5 @@
 // @ts-nocheck — 视觉稿移植（九十六节）
-// 以下为客户视觉评审的本地演示，并非已生效业务规则。
+// 以下为本地规则草案，尚未生效。
 export const extraRulesC={
  costAllocation:{name:'成本分配',before:'制造费用按生产工时分配',draft:'制造费用按设备工时分配',note:'对照调整分配口径，需由成本岗位核对。'},
  countVariance:{name:'盘点差异',before:'盘点差异交仓库主管核对',draft:'盘点差异同时交仓库和财务岗位核对',note:'对照调整差异核对岗位。'},

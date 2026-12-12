@@ -37,10 +37,15 @@ export default function SameOrderStart({productionSource,order,releaseLedger}){
  const jumpAfterRender=id=>{scrollTo(id,'auto');setTimeout(()=>scrollTo(id,'auto'),200);};
  const goStep=step=>{if(step.tab&&step.tab!==tab){setTab(step.tab);requestAnimationFrame(()=>requestAnimationFrame(()=>jumpAfterRender(step.anchor)));}else scrollTo(step.anchor);};
  const goTab=(next,anchor)=>{setTab(next);requestAnimationFrame(()=>requestAnimationFrame(()=>jumpAfterRender(anchor)));};
- const plan=dispatchExamples.normal.assignments.rows,plan0=plan[0],hm=x=>at(x).slice(-5),live=source?.assignment,me=readLogin()?.person||'张工';
+ // 2026-12-11 Q75：派工读案例已改为空集（真库 schedule_assignment 0 行）→ 本页不再有合成任务；
+// plan0 给兜底对象，避免白屏；核对扫描会明确提示「没有已发布派工任务」。
+ const plan=dispatchExamples.normal.assignments.rows||[];
+ const EMPTY_ASSIGN={id:'—',order:'—',operation:'—',product:'—',workshop:'—',uom:'kg',planned_qty:'—',starts_at:'',ends_at:'',predecessors:[],requiredMaterial:null,equipment_id:null};
+ const plan0=plan[0]||EMPTY_ASSIGN,hm=x=>at(x||'').slice(-5),live=source?.assignment,me=readLogin()?.person||'按登录账号';
  const [scanValue,setScanValue]=useState(plan0?.order||''),[scanStatus,setScanStatus]=useState(null),[endpoint,setEndpoint]=useState('workshop');
- const checkScan=()=>{const value=scanValue.trim();if(!value){setScanStatus({ok:false,text:'请扫描或输入生产单号；空值不能当作已核对。'});return;}const ok=value===plan0.order||value===plan0.product||value.includes(plan0.order);setScanStatus({ok,text:ok?`已核对 ${plan0.order} · ${plan0.operation} · 本单首道，任务来源与派工资源片一致。`:'扫描对象与本单不符；请核对派工单或重新扫描，不能用别的单号开工。'});};
- const gear=['一号挤压机 / 6063实体模具','二号时效炉','包装工位 ×2'];
+ const checkScan=()=>{const value=scanValue.trim();if(!plan[0]){setScanStatus({ok:false,text:'真库没有已发布派工任务（schedule_assignment 0 行），先完成排程发布与资源预约后再核对。'});return;}if(!value){setScanStatus({ok:false,text:'请扫描或输入生产单号；空值不能当作已核对。'});return;}const ok=value===plan0.order||value===plan0.product||value.includes(plan0.order);setScanStatus({ok,text:ok?`已核对 ${plan0.order} · ${plan0.operation} · 本单首道，任务来源与派工资源片一致。`:'扫描对象与本单不符；请核对派工单或重新扫描，不能用别的单号开工。'});};
+ // 2026-12-11 Q75：原来这里写死三台设备/模具名称；真库没有派工预约 → 按实际派工资源显示。
+ const gear=plan.map(()=>'按实际派工资源（真库无预约）');
  const liveQty=live?.quantity?.value!=null?`${live.quantity.value} ${plan0.uom}`:`${plan0.planned_qty} ${plan0.uom}`;
  const liveSpan=live?`${hm(live.start)} — ${hm(live.end)}`:`${hm(plan0.starts_at)} — ${hm(plan0.ends_at)}`;
  const checked=!!source||!!receipt,heldCount=source?.resources?.length??receipt?.holds?.length;

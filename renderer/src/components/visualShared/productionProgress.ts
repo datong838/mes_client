@@ -14,9 +14,9 @@ const STEPS = [
 
 // 由会话快照算出：走到第几步、每步状态、卡点、下一环
 export function productionProgress({order, hasRelease, hasExecution, hasLifecycle, hasReport, hasInspection}) {
-  // 会话里存的是内部标识（PLN01-PRODUCTION-ORDER-A），页面讲的是业务单号，同一个实体两个标识别。
-  // 展示用业务单号，进度用会话状态；两者不混写在同一行里，避免看起来像两张单。
-  const displayNo = /^SC-/.test(order || '') ? order : 'SC-2026-026';
+  // 2026-12-11 Q83：原来 order 为空时回落到编造单号；真库里生产单号是纯数字（如 2026111667），
+  // 内部标识是 PLN01-* 前缀。这里只展示真单号，两者都没有就写「未取得」，不再编一个。
+  const displayNo = order && !/^PLN01-/.test(order) ? order : '未取得';
   const reached = hasInspection ? 4 : hasReport ? 3 : hasLifecycle || hasExecution ? 2 : hasRelease ? 1 : 0;
 
   const stateOf = index => {
@@ -58,7 +58,7 @@ export function productionProgress({order, hasRelease, hasExecution, hasLifecycl
 // 给页面和 App 层的 AI 核对共用：都读同一批会话节点，结果必然一致
 export function useProductionProgress() {
   const sources = useWorkspaceSnapshot('pln01-production-sources-v1');
-  const order = sources?.released?.result?.productionOrderId || sources?.released?.result?.order || 'SC-2026-026';
+  const order = sources?.released?.result?.productionOrderId || sources?.released?.result?.order || '';
   const hasRelease = !!useWorkspaceSnapshot(`pln02-release:${order}`);
   const hasExecution = !!useWorkspaceSnapshot(`pln04-execution:${order}`);
   const hasLifecycle = !!useWorkspaceSnapshot(`pln05-execution-lifecycle:${order}`);

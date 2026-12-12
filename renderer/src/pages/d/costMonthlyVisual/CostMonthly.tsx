@@ -1,5 +1,5 @@
 // @ts-nocheck — 视觉稿移植（九十二节）
-import React from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import '../../../components/visualShared/reportPage.css';
 import './costMonthly.css';
@@ -8,55 +8,68 @@ import './costMonthly.css';
 // 这个月每吨成本多少、钱花在哪一项、和消耗页/流转页的数对不对得上。
 // 与 #costing（FIN-05）的关系必须写在页面上：那边是按工单算的、可冻结可发布；
 // 这边只是它的月度视图，不能反过来改工单成本，也不替它发布。
-const OUTPUT = 216.3;   // 完工产出（吨），与流转平衡表、材质统计同数
-const INPUT = 253;    // 主料投入（吨），与消耗页、材料差异页同数
-
-const ITEMS = [
-  {
-    id: 'MAT_MAIN', name: '主料 · 铝棒', amount: 5523045, mom: -1.8, link: '#material-consumption',
-    base: '按材质分别计价，单价取采购当月加权均价',
-    parts: [['6063', 2226515, '101.9 吨 × 21,850'], ['6061', 1451970, '65.7 吨 × 22,100'], ['6005', 1055020, '49.3 吨 × 21,400'], ['6060', 483000, '23 吨 × 21,000'], ['7005', 306540, '13.1 吨 × 23,400']],
-  },
-  {
-    id: 'MAT_AUX', name: '辅料 · 粉与包装', amount: 196311, mom: 2.4, link: '#aux-material',
-    base: '按领用净耗（领用 − 退料）计价',
-    parts: [['粉末 · 银灰', 46129, '1,774.2 kg × 26'], ['粉末 · 深灰', 44159, '1,577.1 kg × 28'], ['包装纸角', 55373, '17,304 件 × 3.2'], ['缠绕膜', 50650, '4,052 卷 × 12.5']],
-  },
-  {
-    id: 'LABOR', name: '直接人工', amount: 205920, mom: 0, link: '#payroll-calculation',
-    base: '按实际工时与计件系数归集；与工资应付分开，不互相替代',
-    parts: [['挤压（8.6 吨/人）', 115200, '16 人 × 7,200'], ['精整/喷涂/包装', 90720, '27 人 × 3,360']],
-  },
-  {
-    id: 'ENERGY', name: '能源', amount: 99883, mom: 3.1, link: '#material-consumption',
-    base: '按确认用量 × 当月单价；不按设备铭牌功率估',
-    parts: [['电（挤压+时效）', 54508, '75,705 kWh × 0.72'], ['天然气（喷涂固化）', 40583, '12,682.3 m³ × 3.2'], ['水', 4792, '1,916.6 吨 × 2.5']],
-  },
-  {
-    id: 'SUB', name: '委外加工', amount: 88788, mom: -0.6, link: '#subcontracting',
-    base: '氧化按吨计价，取当月对账后的应付',
-    parts: [['阳极氧化', 88788, '211.4 吨 × 420']],
-  },
-  {
-    id: 'MOH', name: '制造费用', amount: 225373, mom: 1.2, link: '#equipment',
-    base: '折旧 + 模具摊销 + 维修，按月固定分摊到产出吨',
-    parts: [['设备折旧', 145042], ['模具摊销', 53554], ['维修与备件', 26777]],
-  },
+// ── 真实数据（2026-12-08，契约卡 06 / 纪律 6）────────────────────────────────
+// 端点 page/cost-monthly：材料成本取自 clpdbnr（price × hssl，按 kjqj 期间）；
+// 工时取 statWorkerMonthly；主料投入按单位分组；完工产出 produceFinishDetails.quantity。
+// 六项成本科目中**只有材料成本有源**，其余四项库内无成本核算结果表 →
+// 金额显式置 null，页面渲染为「—」并标注「源系统无成本核算结果」，绝不填占位金额。
+const ITEM_DEFS = [
+  {id: 'MAT_MAIN', name: '主料 · 铝棒', link: '#material-consumption',
+   base: '材料成本取 clpdbnr：单价 × 回损量，按会计期间 kjqj 汇总'},
+  {id: 'MAT_AUX', name: '辅料 · 粉与包装', link: '#aux-material',
+   base: '源系统无按科目的成本核算结果，暂不可得'},
+  {id: 'LABOR', name: '直接人工', link: '#payroll-calculation',
+   base: '源系统无人工成本核算结果（有工时，无金额）'},
+  {id: 'ENERGY', name: '能源', link: '#material-consumption',
+   base: '源系统无能源成本核算结果'},
+  {id: 'SUB', name: '委外加工', link: '#subcontracting',
+   base: '委外加工单价 jsdj 全为 0，加工费不可得'},
+  {id: 'MOH', name: '制造费用', link: '#equipment',
+   base: '源系统无制造费用核算结果'},
 ];
 
-const yuan = v => `¥ ${Math.round(v).toLocaleString('zh-CN')}`;
-const per = v => (v / OUTPUT).toFixed(1);
+const NO_SOURCE = '源系统无成本核算结果';
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const yuan = (v) => (isNum(v) ? `¥ ${Math.round(v).toLocaleString('zh-CN')}` : '—');
+const pct = (v, d = 1) => (isNum(v) ? `${v.toFixed(d)}%` : '—');
+const numOr = (v, d = 1) => (isNum(v) ? v.toFixed(d) : '—');
 
 export default function CostMonthly() {
   const [selected, setSelected] = useWorkspaceState('cm.sel.v1', 'MAT_MAIN');
   const [onlyTop, setOnlyTop] = useWorkspaceState('cm.top.v1', '全部');
 
-  const total = ITEMS.reduce((s, r) => s + r.amount, 0);
-  const rows = ITEMS.map(r => ({...r, unit: r.amount / OUTPUT, share: r.amount / total * 100}))
-    .sort((a, b) => b.amount - a.amount);
-  const shown = onlyTop === '材料两项' ? rows.filter(r => r.id.startsWith('MAT')) : rows;
-  const current = rows.find(r => r.id === selected) || rows[0];
-  const matAmount = ITEMS.filter(r => r.id.startsWith('MAT')).reduce((s, r) => s + r.amount, 0);
+  const [api, setApi] = useState({loading: true, error: '', data: null});
+  useEffect(() => {
+    let alive = true;
+    // 材料成本源表 clpdbnr 仅 2024-07/08 两期有数，先取有数期次；
+    // 其余期间返回成本项为空，页面按「无源」如实显示。
+    fetch('/api/tnet/page/cost-monthly?period=2024-08', {headers: {Accept: 'application/json'}})
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(j => { if (alive) setApi({loading: false, error: '', data: j}); })
+      .catch(e => { if (alive) setApi({loading: false, error: (e && e.message) || '加载失败', data: null}); });
+    return () => { alive = false; };
+  }, []);
+
+  const d = api.data;
+  const periodLabel = d?.period || '—';
+  const materialAmount = d?.costItems?.[0]?.amount ?? null;
+  const laborInfo = d?.labor || null;
+  const inputRow = (d?.inputUnits || []).find(u => /kg/i.test(u.uom || '')) || (d?.inputUnits || [])[0] || null;
+  const outputRow = (d?.outputUnits || [])[0] || null;
+
+  // 六项科目：只有材料成本有金额；其余为 null（渲染「—」+ 无源说明）
+  const rows = useMemo(() => ITEM_DEFS.map(def => ({
+    ...def,
+    amount: def.id === 'MAT_MAIN' ? materialAmount : null,
+    mom: null,
+    unit: null,   // 单吨成本需要「产出吨」，源表 quantity 无统一单位 → 不计算
+  })), [materialAmount]);
+
+  const total = rows.reduce((s, r) => s + (isNum(r.amount) ? r.amount : 0), 0);
+  const withShare = rows.map(r => ({...r, share: isNum(r.amount) && total > 0 ? r.amount / total * 100 : null}));
+  const shown = onlyTop === '材料两项' ? withShare.filter(r => r.id.startsWith('MAT')) : withShare;
+  const current = withShare.find(r => r.id === selected) || withShare[0] || null;
+  const matAmount = materialAmount;
 
   return <div className="rp">
     <header className="rp-head">
@@ -69,13 +82,20 @@ export default function CostMonthly() {
         </p>
       </div>
       <div className="rp-sum" role="group" aria-label="本月成本概况">
-        <div><span>本月总成本</span><strong>{yuan(total)}</strong><small>2026-11 · 六项合计</small></div>
-        <div><span>单位成本</span><strong>{yuan(total / OUTPUT)}<em className="cm-per">/吨</em></strong><small>产出 {OUTPUT} 吨</small></div>
-        <div><span>投入 / 产出</span><strong>{INPUT} / {OUTPUT} 吨</strong><small>成品率 {(OUTPUT / INPUT * 100).toFixed(1)}%</small></div>
-        <div><span>材料占比</span><strong>{(matAmount / total * 100).toFixed(1)}%</strong><small>铝价一动，全月成本跟着动</small></div>
+        <div><span>材料成本合计</span><strong>{api.loading ? '读取中' : yuan(total)}</strong><small>{periodLabel} · 仅材料科目有源</small></div>
+        <div><span>单吨成本</span><strong>—<em className="cm-per">/吨</em></strong><small>完工产出无统一单位，不计算</small></div>
+        <div><span>主料投入 / 完工产出</span><strong>{inputRow ? Math.round(inputRow.qty).toLocaleString('zh-CN') + ' ' + inputRow.uom : '—'} / {outputRow ? Math.round(outputRow.qty).toLocaleString('zh-CN') : '—'}</strong><small>{inputRow ? '投入按单位分组' : '该期无材料出库记录（出库自 2024-09 起）'} · 产出源表无单位</small></div>
+        <div><span>工时</span><strong>{laborInfo ? Math.round(laborInfo.totalMinutes / 60).toLocaleString('zh-CN') + ' 小时' : '—'}</strong><small>{laborInfo ? laborInfo.workers + ' 人 · ' + laborInfo.activeDays + ' 出勤日' : '无工时数据'}</small></div>
       </div>
     </header>
 
+    <div className="inline-note" role="status">
+      <span>
+        数据源：材料成本取 <b>clpdbnr</b>（单价 × 回损，按会计期间）· 工时取 <b>statWorkerMonthly</b> · 完工产出取 <b>produceFinishDetails.quantity</b>。
+        <b>期间不重叠</b>：成本仅 2024-07/08 两期有数，材料出库自 2024-09 起 —— 同期的「投入」不可得，故不计算单耗与单吨成本。
+        直接人工 / 能源 / 委外加工 / 制造费用在源系统无成本核算结果，金额显示为 —，不填占位值。
+      </span>
+    </div>
     <div className="rp-bar">
       <label className="rp-select">范围
         <select value={onlyTop} onChange={e => setOnlyTop(e.target.value)}>
@@ -91,42 +111,42 @@ export default function CostMonthly() {
           <table className="rp-table">
             <colgroup><col style={{width: '26%'}} /><col style={{width: '19%'}} /><col style={{width: '17%'}} /><col style={{width: '14%'}} /><col style={{width: '24%'}} /></colgroup>
             <thead><tr><th>成本项目</th><th>本月金额</th><th>单吨成本</th><th>占比</th><th>环比</th></tr></thead>
-            <tbody>{shown.map(r => <tr key={r.id} className={r.id === current.id ? 'is-selected' : ''}>
+            <tbody>{shown.map(r => <tr key={r.id} className={r.id === current?.id ? 'is-selected' : ''}>
               <td><button type="button" className="rp-key" onClick={() => setSelected(r.id)}>{r.name}</button></td>
               <td className="is-num">{yuan(r.amount)}</td>
               <td className="is-num">{yuan(r.unit)}</td>
-              <td className="is-num">{r.share.toFixed(1)}%</td>
-              <td className={`is-num ${r.mom > 0 ? 'cm-up' : r.mom < 0 ? 'cm-down' : ''}`}>{r.mom > 0 ? '+' : ''}{r.mom}%</td>
+              <td className="is-num">{pct(r.share)}</td>
+              <td className={`is-num ${isNum(r.mom) && r.mom > 0 ? 'cm-up' : isNum(r.mom) && r.mom < 0 ? 'cm-down' : ''}`}>{isNum(r.mom) ? (r.mom > 0 ? '+' : '') + r.mom + '%' : '—'}</td>
             </tr>)}
-            <tr className="cm-total"><td>合计</td><td className="is-num">{yuan(total)}</td><td className="is-num">{yuan(total / OUTPUT)}</td><td className="is-num">100.0%</td><td className="is-num">—</td></tr>
+            <tr className="cm-total"><td>合计（有源科目）</td><td className="is-num">{yuan(total)}</td><td className="is-num">—</td><td className="is-num">{total > 0 ? '100.0%' : '—'}</td><td className="is-num">—</td></tr>
             </tbody>
           </table>
         </div>
-        <p className="rp-muted">环比涨用红色、跌用绿色（材料跌价是好事）；材料两项占九成，铝价每涨 100 元/吨，全月成本约增 {Math.round(INPUT * 100).toLocaleString('zh-CN')} 元。</p>
+        <p className="rp-muted">环比需上月同口径金额才能算，本页暂无（不填占位值）。六项科目中仅材料成本有源，其余四项在源系统无成本核算结果。</p>
       </section>
 
       <aside className="rp-detail" aria-label="成本项目构成">
-        <header className="rp-detail-head"><small>2026-11 · 占 {current.share.toFixed(1)}%</small><strong>{current.name}</strong></header>
+        <header className="rp-detail-head"><small>{periodLabel} · 占 {pct(current?.share)}</small><strong>{current?.name || '—'}</strong></header>
         <dl className="rp-facts">
-          <div><dt>本月金额</dt><dd>{yuan(current.amount)}</dd></div>
-          <div><dt>单吨成本</dt><dd>{yuan(current.unit)} / 吨</dd></div>
-          <div><dt>计价口径</dt><dd>{current.base}</dd></div>
-          <div><dt>环比</dt><dd>{current.mom > 0 ? '+' : ''}{current.mom}%</dd></div>
+          <div><dt>本月金额</dt><dd>{yuan(current?.amount)}{current && !isNum(current.amount) ? `（${NO_SOURCE}）` : ''}</dd></div>
+          <div><dt>单吨成本</dt><dd>{yuan(current?.unit)} / 吨</dd></div>
+          <div><dt>计价口径</dt><dd>{current?.base || '—'}</dd></div>
+          <div><dt>环比</dt><dd>{isNum(current?.mom) ? (current.mom > 0 ? '+' : '') + current.mom + '%' : '—'}</dd></div>
         </dl>
 
         <div className="rp-block">
           <p className="rp-block-head"><strong>这一项怎么来的</strong><small>逐笔可核</small></p>
           <ul className="rp-facts" style={{border: 0, padding: 0}}>
-            {current.parts.map(([t, v, f]) => <div key={t}><dt>{t}</dt><dd>{yuan(v)}<small className="cm-f">　{f}</small></dd></div>)}
+            {isNum(current?.amount) ? <div><dt>材料成本</dt><dd>{yuan(current.amount)}<small className="cm-f">　clpdbnr：单价 × 回损量，按会计期间汇总</small></dd></div> : <div><dt>逐项构成</dt><dd>—<small className="cm-f">　{NO_SOURCE}，不拆分</small></dd></div>}
           </ul>
         </div>
 
         <div className="rp-block">
           <p className="rp-block-head"><strong>交叉对账</strong><small>三个数必须对得上</small></p>
           <p className="rp-formula">
-            ① 主料 {INPUT} 吨 ↔ <a className="rp-link" href="#material-consumption">物料消耗</a> 的净耗；
-            ② 产出 {OUTPUT} 吨 ↔ <a className="rp-link" href="#product-flow-balance">流转平衡</a> 的完工；
-            ③ 单位成本 {yuan(total / OUTPUT)} = {yuan(total)} ÷ {OUTPUT} 吨。
+            ① 主料投入 {inputRow ? Math.round(inputRow.qty).toLocaleString('zh-CN') + ' ' + inputRow.uom : '—'} ↔ <a className="rp-link" href="#material-consumption">物料消耗</a> 的净耗；
+            ② 完工产出 {outputRow ? Math.round(outputRow.qty).toLocaleString('zh-CN') + '（源表无单位）' : '—'} ↔ <a className="rp-link" href="#product-flow-balance">流转平衡</a>；
+            ③ 单吨成本需要「产出吨」；源表 quantity 无统一单位，故本页不计算，避免给出一个看似精确的错数。
           </p>
           <p className="rp-muted">任一处不等，先查期间与是否含在制，再查计价版本——顺序反了会白找一天。</p>
         </div>

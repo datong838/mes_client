@@ -1,11 +1,17 @@
 // @ts-nocheck — 视觉稿移植（八十九节）
-import fixture from './sameOrderInspectionReadFixture.json';
+// 2026-12-11 Q78：本单原件的合成 fixture（sameOrderInspectionReadFixture.json）已下线 —— 真库 quality_observation 0 条、
+// quality_measurement_attempt 0 次、inspection（真单）0 张，没有本单采样/测量/检验原件可套。
+// 读取入口在 ctx 无本会话待检任务时即返回「先取得本单任务与原报告」，不会读到这里；
+// 这里只留最小空壳，避免任何路径再把合成值当原件。
+const fixture: any = { actor: {}, outputItemPolicy: {}, productionOrderId: "", scheduledAt: "", workOperationId: "" };
+export const sameOrderFixtureUnavailable = "真库没有本单的采样/测量/检验原件（对应表 0 行）；本页不套合成案例。";
+
 import {lifecycleDigest as digest,lifecycleCanonical as canonical} from '../productionSourcesVisual/executionLifecycleState';
 import {readReportMaterialFacts} from '../reportingVisual/sameOrderReportFacts';
 const clone=x=>JSON.parse(JSON.stringify(x)),ref=x=>({id:x.id,expectedVersion:x.version}),valid=r=>{if(!r)return false;const {integrityDigest,...body}=r;return digest(body)===integrityDigest;};
 export const inspectionTaskConditions={normal:'产出批、固定标准与分派依据齐备',plan:'固定检验标准尚未发布',method:'采样方法当前暂停',lot:'产出批当前质量状态已变化',purpose:'标准与本单规格不适用',reportLine:'原报工行当前明细版本未齐',employee:'预定检验员当时资格未齐',budget:'完整在检任务与后继未齐',duplicate:'本批已有同用途检验任务',period:'任务业务期间关闭',stale:'当前来源已过期',alias:'独立审核人与编制人为同一员工'};
 export const initialSameOrderInspection=()=>({role:'compiler',canRead:true,canWrite:true,scenario:'normal',reason:'按本单挤压实际待检产出批建立过程检验任务',scheduledAt:fixture.scheduledAt,draft:null,validation:null,approval:null,receipts:[],pending:null,read:null,ack:false,error:''});
-export function sameInspectionCurrent(s){const f=clone(fixture);if(s.scenario==='reportLine')f.reportLineData.state='unknown';if(s.scenario==='plan')f.plan.status='draft';if(s.scenario==='method')f.method.state='suspended';if(s.scenario==='lot')f.lot.qualityStatus='released';if(s.scenario==='purpose')f.plan.specRevisionId='DEMO-OTHER-SPEC';if(s.scenario==='employee')f.assignedInspector.state='unknown';if(s.scenario==='budget')f.budget.complete=false;if(s.scenario==='duplicate')f.budget.existingInspections.push({id:'PLN09-OTHER-INSPECTION'});if(s.scenario==='period')f.period.state='closed';if(s.scenario==='stale')f.capturedAt='2026-11-02T10:56:00+08:00';if(s.scenario==='alias')f.actors.approver.employeeId=f.actors.compiler.employeeId;return f;}
+export function sameInspectionCurrent(s){const f=clone(fixture);if(s.scenario==='reportLine')f.reportLineData.state='unknown';if(s.scenario==='plan')f.plan.status='draft';if(s.scenario==='method')f.method.state='suspended';if(s.scenario==='lot')f.lot.qualityStatus='released';if(s.scenario==='purpose')f.plan.specRevisionId='DRILL-OTHER-SPEC';if(s.scenario==='employee')f.assignedInspector.state='unknown';if(s.scenario==='budget')f.budget.complete=false;if(s.scenario==='duplicate')f.budget.existingInspections.push({id:'PLN09-OTHER-INSPECTION'});if(s.scenario==='period')f.period.state='closed';if(s.scenario==='stale')f.capturedAt='2026-11-02T10:56:00+08:00';if(s.scenario==='alias')f.actors.approver.employeeId=f.actors.compiler.employeeId;return f;}
 function acl(ctx,s){return s.canRead&&ctx.reportState?.canRead===true&&ctx.issueState?.canRead===true;}
 export function readSameOrderInspection(ctx,s){
  if(s.canRead===false||ctx.reportState?.canRead===false||ctx.issueState?.canRead===false)return {status:'restricted',issues:['当前无权读取本单报告、受领或检验任务原件。']};

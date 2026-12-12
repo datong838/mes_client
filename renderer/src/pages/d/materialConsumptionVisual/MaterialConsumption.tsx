@@ -1,5 +1,5 @@
 // @ts-nocheck — 视觉稿移植（九十二节）
-import React, {useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import Pager from '../../../components/visualShared/Pager';
 import '../../../components/visualShared/reportPage.css';
@@ -37,7 +37,7 @@ const n1 = v => Math.round(v * 10) / 10;
 // 单耗显示：值 <10 保留 3 位（吨/吨 这类 1.170），≥10 保留 1 位（15.9 kg/吨）——
 // 先按 1 位四舍五入再 toFixed(3) 会把 1.1696 显示成 1.200，是假的精确。
 const uFmt = v => (v >= 10 ? v.toFixed(1) : v.toFixed(3));
-const yuan = v => `¥${Math.round(v).toLocaleString('zh-CN')}`;
+const yuan = v => (v === null || v === undefined ? '—' : `¥${Math.round(v).toLocaleString('zh-CN')}`);
 
 export default function MaterialConsumption() {
   const [tab, setTab] = useWorkspaceState('mc.tab.v1', '部门');
@@ -45,25 +45,48 @@ export default function MaterialConsumption() {
   const [selected, setSelected] = useWorkspaceState('mc.sel.v1', 'D1');
   const [page, setPage] = useWorkspaceState('mc.page.v1', 1);
 
-  const deptRows = useMemo(() => DEPTS.map(d => {
-    const net = n1(d.got - d.back);
-    return {...d, net, usage: d.out ? net / d.out : null, amount: Math.round(net * d.price)};
-  }), []);
-  const matRows = useMemo(() => MATERIALS.map(m => {
-    const net = n1(m.got - m.back);
-    return {...m, net, amount: Math.round(net * m.price), usage: m.out ? net / m.out : null};
-  }), []);
+  // ── 真实数据（2026-12-08，数据契约卡 07 / 纪律 6）────────────────────────
+  // 端点 page/material-consumption-v2：物料维度 / 部门维度（部门维度按单位分组，跨单位不给假合计）
+  const [apiRows, setApiRows] = useState([]);
+  const [apiState, setApiState] = useState({ loading: true, error: '', total: 0 });
+  useEffect(() => {
+    let alive = true;
+    setApiState(s => ({ ...s, loading: true, error: '' }));
+    const gb = tab === '部门' ? 'dept' : 'material';
+    const url = `/api/tnet/page/material-consumption-v2?groupBy=${gb}&period=${encodeURIComponent(period || '')}&page=${page}&pageSize=${PAGE_SIZE}`;
+    fetch(url, { headers: { Accept: 'application/json' } })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(j => {
+        if (!alive) return;
+        const mapped = (j.items || []).map((x, i) => ({
+          id: x.department || x.materialCode || String(i),
+          name: x.department || x.materialName || x.materialCode || '（未知）',
+          cat: x.category || '—',
+          main: x.mixedUnit ? `多单位（${(x.unitBreakdown || []).length} 种）` : (x.uom || '—'),
+          got: x.inQty, back: x.returnQty, net: x.netQty, unit: x.uom || '',
+          out: null, outUnit: '', usage: null,
+          amount: x.amount ?? null, price: x.unitPrice ?? null,
+          note: x.note || x.amountNote || '',
+        }));
+        setApiRows(mapped);
+        setApiState({ loading: false, error: '', total: j.total || 0 });
+      })
+      .catch(e => { if (alive) setApiState({ loading: false, error: (e && e.message) || '加载失败', total: 0 }); });
+    return () => { alive = false; };
+  }, [tab, period, page]);
 
-  const rows = tab === '部门' ? deptRows : matRows;
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  const shown = rows.slice((Math.min(page, pages) - 1) * PAGE_SIZE, Math.min(page, pages) * PAGE_SIZE);
-  const current = rows.find(r => r.id === selected) || rows[0];
+  const rows = apiRows;
+  const pages = Math.max(1, Math.ceil(apiState.total / PAGE_SIZE));
+  const shown = rows;
+  const current = rows.find(r => r.id === selected) || rows[0] || { id: '', name: '—', cat: '—', main: '—', got: null, back: null, net: null, unit: '', out: null, outUnit: '', usage: null, amount: null, price: null };
+  const nOr = (v) => (v === null || v === undefined ? '—' : Number(v).toLocaleString('zh-CN'));
+  const buildRows = rows;
 
   // 主料吨位可以合计，辅料/包装不同单位不能加——合计只对同一单位同一类别成立。
-  const mainTon = matRows.filter(m => m.cat === '主料').reduce((s, m) => s + m.net, 0);
-  const mainOut = matRows.filter(m => m.cat === '主料').reduce((s, m) => s + m.out, 0);
-  const avgUsage = mainTon / mainOut;
-  const auxAmount = matRows.filter(m => m.cat === '辅料').reduce((s, m) => s + m.amount, 0);
+  const mainTon = buildRows.filter(m => m.cat === '主料').reduce((s, m) => s + (Number(m.net) || 0), 0);
+  const mainOut = buildRows.filter(m => m.cat === '主料').reduce((s, m) => s + (Number(m.out) || 0), 0);
+  const avgUsage = mainOut ? mainTon / mainOut : null;
+  const auxAmount = buildRows.filter(m => m.cat === '辅料').reduce((s, m) => s + (Number(m.amount) || 0), 0);
 
   return <div className="rp">
     <header className="rp-head">
@@ -75,7 +98,7 @@ export default function MaterialConsumption() {
       <div className="rp-sum" role="group" aria-label="消耗概况">
         <div><span>主料净耗</span><strong>{n1(mainTon)} 吨</strong><small>铝棒三类合计</small></div>
         <div><span>主料产出</span><strong>{n1(mainOut)} 吨</strong><small>按报工完工量</small></div>
-        <div><span>加权单耗</span><strong>{avgUsage.toFixed(3)}</strong><small>吨/吨 · 按净耗加权</small></div>
+        <div><span>加权单耗</span><strong>{avgUsage === null ? '—' : avgUsage.toFixed(3)}</strong><small>吨/吨 · 按净耗加权（需主料类别与完工产出）</small></div>
         <div><span>辅料金额</span><strong>{yuan(auxAmount)}</strong><small>按标准成本 V3</small></div>
       </div>
     </header>
@@ -98,27 +121,27 @@ export default function MaterialConsumption() {
           {tab === '部门' ? <table className="rp-table">
             <colgroup><col style={{width: '15%'}} /><col style={{width: '19%'}} /><col style={{width: '12%'}} /><col style={{width: '10%'}} /><col style={{width: '11%'}} /><col style={{width: '12%'}} /><col style={{width: '11%'}} /><col style={{width: '10%'}} /></colgroup>
             <thead><tr><th>部门</th><th>主要消耗</th><th>领用</th><th>退料</th><th>净耗</th><th>完工产出</th><th>单耗</th><th>金额</th></tr></thead>
-            <tbody>{shown.map(d => <tr key={d.id} className={d.id === current.id ? 'is-selected' : ''}>
+            <tbody>{shown.map(d => <tr key={d.id} className={d.id === current?.id ? 'is-selected' : ''}>
               <td><button type="button" className="rp-key" onClick={() => setSelected(d.id)}>{d.name}</button></td>
               <td>{d.main}</td>
-              <td className="is-num">{d.got.toLocaleString('zh-CN')} {d.unit}</td>
-              <td className="is-num">{d.back.toLocaleString('zh-CN')}</td>
-              <td className="is-num">{d.net.toLocaleString('zh-CN')} {d.unit}</td>
+              <td className="is-num">{nOr(d.got)} {d.unit}</td>
+              <td className="is-num">{nOr(d.back)}</td>
+              <td className="is-num">{nOr(d.net)} {d.unit}</td>
               <td className="is-num">{d.out ? `${d.out} ${d.outUnit}` : '—'}</td>
               <td className="is-num">{d.usage === null ? '—' : <>{uFmt(d.usage)}<span className="rp-muted"> {d.unit}/{d.outUnit}</span></>}</td>
-              <td className="is-num">{yuan(d.amount)}</td>
+              <td className="is-num">{d.amount === null ? '—' : yuan(d.amount)}</td>
             </tr>)}</tbody>
           </table> : <table className="rp-table">
             <colgroup><col style={{width: '17%'}} /><col style={{width: '8%'}} /><col style={{width: '11%'}} /><col style={{width: '9%'}} /><col style={{width: '10%'}} /><col style={{width: '11%'}} /><col style={{width: '11%'}} /><col style={{width: '11%'}} /><col style={{width: '12%'}} /></colgroup>
             <thead><tr><th>物料</th><th>类别</th><th>领用</th><th>退料</th><th>净耗</th><th>单价</th><th>金额</th><th>单耗</th><th>口径</th></tr></thead>
-            <tbody>{shown.map(m => <tr key={m.id} className={m.id === current.id ? 'is-selected' : ''}>
+            <tbody>{shown.map(m => <tr key={m.id} className={m.id === current?.id ? 'is-selected' : ''}>
               <td><button type="button" className="rp-key" onClick={() => setSelected(m.id)}>{m.name}</button></td>
               <td>{m.cat}</td>
-              <td className="is-num">{m.got.toLocaleString('zh-CN')} {m.unit}</td>
-              <td className="is-num">{m.back.toLocaleString('zh-CN')}</td>
-              <td className="is-num">{m.net.toLocaleString('zh-CN')} {m.unit}</td>
-              <td className="is-num">{m.price.toLocaleString('zh-CN')}</td>
-              <td className="is-num">{yuan(m.amount)}</td>
+              <td className="is-num">{nOr(m.got)} {m.unit}</td>
+              <td className="is-num">{nOr(m.back)}</td>
+              <td className="is-num">{nOr(m.net)} {m.unit}</td>
+              <td className="is-num">{nOr(m.price)}</td>
+              <td className="is-num">{m.amount === null ? '—' : yuan(m.amount)}</td>
               <td className="is-num">{m.usage === null ? '—' : <>{uFmt(m.usage)}<span className="rp-muted"> {m.unit}/吨</span></>}</td>
               <td><span className="rp-tag is-run">V3</span></td>
             </tr>)}</tbody>
@@ -133,21 +156,21 @@ export default function MaterialConsumption() {
       </section>
 
       <aside className="rp-detail" aria-label="消耗详情">
-        <header className="rp-detail-head"><small>{period} · {tab}口径</small><strong>{current.name}</strong></header>
+        <header className="rp-detail-head"><small>{period} · {tab}口径</small><strong>{current?.name}</strong></header>
         <dl className="rp-facts">
-          <div><dt>领用</dt><dd>{current.got.toLocaleString('zh-CN')} {current.unit}</dd></div>
-          <div><dt>退料</dt><dd>{current.back.toLocaleString('zh-CN')} {current.unit}</dd></div>
-          <div><dt>净耗</dt><dd>{current.net.toLocaleString('zh-CN')} {current.unit}</dd></div>
-          <div><dt>完工产出</dt><dd>{current.out ? `${current.out} ${current.outUnit}` : '无产出（辅助部门）'}</dd></div>
-          <div><dt>单耗</dt><dd>{current.usage === null ? '不适用' : `${uFmt(current.usage)} ${current.unit}/${current.outUnit}`}</dd></div>
-          <div><dt>金额</dt><dd>{yuan(current.amount)}</dd></div>
+          <div><dt>领用</dt><dd>{nOr(current?.got)} {current?.unit}</dd></div>
+          <div><dt>退料</dt><dd>{nOr(current?.back)} {current?.unit}</dd></div>
+          <div><dt>净耗</dt><dd>{nOr(current?.net)} {current?.unit}</dd></div>
+          <div><dt>完工产出</dt><dd>{current?.out ? `${current?.out} ${current?.outUnit}` : '无产出（辅助部门）'}</dd></div>
+          <div><dt>单耗</dt><dd>{current && current?.usage !== null && current?.usage !== undefined ? `${uFmt(current?.usage)} ${current?.unit}/${current?.outUnit}` : '不适用（源未提供产出）'}</dd></div>
+          <div><dt>金额</dt><dd>{yuan(current?.amount)}</dd></div>
         </dl>
 
         <div className="rp-block">
           <p className="rp-block-head"><strong>算式摊开</strong><small>与成本页同一版本</small></p>
           <p className="rp-formula">
-            净耗 = {current.got.toLocaleString('zh-CN')} − {current.back.toLocaleString('zh-CN')} = <b>{current.net.toLocaleString('zh-CN')} {current.unit}</b><br />
-            单耗 = {current.net.toLocaleString('zh-CN')} ÷ {current.out || '—'} = <b>{current.usage === null ? '不适用' : uFmt(current.usage)}</b>{current.usage !== null ? ` ${current.unit}/${current.outUnit}` : ''}
+            净耗 = {nOr(current?.got)} − {nOr(current?.back)} = <b>{nOr(current?.net)} {current?.unit}</b><br />
+            单耗 = {current && current?.net !== null && current?.net !== undefined ? Number(current?.net).toLocaleString('zh-CN') : '—'} ÷ {current?.out || '—'} = <b>{current && current?.usage !== null && current?.usage !== undefined ? uFmt(current?.usage) : '不适用（源未提供产出）'}</b>{current && current?.usage !== null && current?.usage !== undefined ? ` ${current?.unit}/${current?.outUnit}` : ''}
           </p>
           <p className="rp-muted">在制不在分子里：在制领了料但没产出，算进去会把单耗抬高。要看含在制口径，用<span> 材料差异页 </span>的「在制」列。</p>
         </div>

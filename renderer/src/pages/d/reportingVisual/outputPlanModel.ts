@@ -1,5 +1,10 @@
 // @ts-nocheck — 视觉稿移植（八十八节）
-import fixture from './outputPlanReadFixture.json';
+// 2026-12-11 Q78：本单原件的合成 fixture（outputPlanReadFixture.json）已下线 —— 真库对应表 0 行，没有真原件可套。
+// 读取入口在缺少本批会话原件时即返回「未承接/受限」，不会读到这里；只留最小空壳防误用。
+const fixture: any = { actor: {}, employee: {}, events: [], occurredAt: "", productionOrderId: "",
+  businessDate: "", workOperationId: "", outputItemPolicy: {}, scheduledAt: "", capturedAt: "",
+  measurement: {}, policy: {} };
+export const sameOrderFixtureUnavailable = "真库没有本单原件（对应表 0 行）；本页不套合成案例。";
 import {readProductionPlanIntake} from '../productionSourcesVisual/productionPlanIntake';
 import {lifecycleCanonical as canonical,lifecycleDigest as digest,projectExecutionLifecycle} from '../productionSourcesVisual/executionLifecycleState';
 const clone=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>canonical(a)===canonical(b);
@@ -14,7 +19,7 @@ export function readSameOrderOutputPlan(production,startState,lifeState,s){
  if(!op.version||op.version!=='1')issues.push('工序当前版本与本次工程批准不一致。');
  if(startState?.pending||startState?.canRead===false)issues.push('本单原执行结果待核或读取受限，完整影响不能确认。');
  const executions=[];for(const start of startState?.receipts||[]){if(start.productionOrderId!==intake.productionOrderId||!start.sourceBefore?.operationId||start.sourceBefore.assignment?.id!==start.assignmentId){issues.push('实际执行与本单工序原父链未齐，不能按编号格式猜归属。');continue;}if(start.sourceBefore.operationId!==op.id)continue;const v=projectExecutionLifecycle(start,lifeState);if(v.status!=='ready')issues.push('本单原执行、阶段或结束当前读取未齐。');else executions.push({id:v.current.execution.id,version:v.current.execution.version,endedAt:v.current.execution.endedAt,activeHolds:v.current.holds.filter(h=>h.active).map(h=>h.id)});}
- const source=clone(fixture);if(s.scenario==='missing')source.scopeComplete=false;if(s.scenario==='approval')source.approval.state='revoked';if(s.scenario==='engineering')source.specRevisionId='DEMO-OTHER-SPEC';if(s.scenario==='algorithm')source.algorithm.id='DEMO-OTHER-ALGORITHM';if(s.scenario==='prior')source.priorOutputPlans=[{id:'DEMO-EXISTING-PLAN',revisionNo:'1'}];if(s.scenario==='period')source.periodOpen=false;if(s.scenario==='expired')source.capturedAt='2026-11-02T10:22:00+08:00';if(s.scenario==='changed')source.workOperationVersion='2';
+ const source=clone(fixture);if(s.scenario==='missing')source.scopeComplete=false;if(s.scenario==='approval')source.approval.state='revoked';if(s.scenario==='engineering')source.specRevisionId='DRILL-OTHER-SPEC';if(s.scenario==='algorithm')source.algorithm.id='DRILL-OTHER-ALGORITHM';if(s.scenario==='prior')source.priorOutputPlans=[{id:'DRILL-EXISTING-PLAN',revisionNo:'1'}];if(s.scenario==='period')source.periodOpen=false;if(s.scenario==='expired')source.capturedAt='2026-11-02T10:22:00+08:00';if(s.scenario==='changed')source.workOperationVersion='2';
  if(!source.scopeComplete||!source.policy.fullImpactRead)issues.push('输出定义、既存报告及影响集合尚未完整返回，不能把缺读当空。');
  if(source.approval.state!=='approved')issues.push('原独立工程批准已撤销，交工程审核岗重新处理。');
  if(!source.periodOpen)issues.push('当前发布期间关闭，交期间责任岗处理。');if(Date.parse(source.capturedAt)>Date.parse(source.validUntil))issues.push('本次输出定义读取已超过有效期。');

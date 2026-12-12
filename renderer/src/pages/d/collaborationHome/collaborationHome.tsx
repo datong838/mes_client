@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './collaboration.css';
 
 /**
@@ -7,17 +7,16 @@ import './collaboration.css';
  * 差异声明（诚实记录）：
  *  - useWorkspaceState/useWorkspaceNavigationState（跨页会话记忆）暂用 useState 替代（刷新重置）；
  *  - 顶部「工作对话」按钮 dispatch 的 mes-chat-open 事件在业务页无协同对话组件接收——保留按钮（视觉稿形态）；
- *  - 交接事项为视觉稿演示数据（5 条 handoffs 原数据），真实交接接口上线后替换数据源；
+ *  - 交接事项已改为真实来源：老库无协作任务表 → 列表空态 + 说明；数字改用真实 backlog（在用模具/未结采购行/待处理单据）；
  *  - quotationReviewSample.number 直接内联为视觉稿同值（BJ-2026-052）。
  */
 
-const handoffs = [
-  { id: 'CO-101', title: '核对生产单的现场开工条件', from: '生产计划', to: '现场班组长', category: '待核对', document: '生产单 SC-2026-101', content: '排程已形成，现场还需核对设备、人员和物料是否具备开工条件。', next: '核对现场条件后，在生产工作区继续办理。', href: '#/production/output-summary', action: '查看生产任务' },
-  { id: 'CO-102', title: '确认产品规格与工艺资料', from: '客户需求', to: '工程技术', category: '待核对', document: '客户需求 XQ-2026-028', content: '客户需求已整理，请工程岗核对产品规格和适用工艺资料。', next: '查看规格资料，确认后交计划岗使用。', href: '#/page/product-specification', action: '查看产品规格' },
-  { id: 'CO-103', title: '查看来料检验结果', from: '仓储收货', to: '质量检验', category: '处理中', document: '收货批次 SH-2026-036', content: '仓储已整理收货资料，质量岗需查看本批检验进度。', next: '在质量工作区查看检验记录及后续处理。', href: '#/page/quality-journey', action: '查看来料质量跟进' },
-  { id: 'CO-104', title: '核对客户报价', from: '销售需求', to: '报价负责人', category: '处理中', document: '报价单 BJ-2026-052', content: '报价资料已准备，请查看产品、数量及报价内容。', next: '在报价工作区继续完善报价资料。', href: '#/quotation/ledger', action: '进入报价工作区' },
-  { id: 'CO-105', title: '安排订单第二批发货', from: '销售跟单', to: '仓储发货', category: '待核对', document: '销售订单 XS-2026-018', content: '该订单共 20 吨，第一批 12 吨已发；请查看第二批 8 吨的发货安排。', next: '核对第二批数量、交期及由谁确认改期。', href: '#/more/order-journey', action: '查看第二批交付' },
-];
+/**
+ * 事项来源：老库没有协作任务表（page/collaboration 返回 total=0 / byStatus 全 0，
+ * note 明确「老库无协作任务表」），所以「交接事项」列表显示空态；
+ * 真正有数的是 backlog —— 未完成的模具/采购行/单据，来自真实表计数，作为「有多少事在等」的参照。
+ */
+const API = '/api/tnet/page/collaboration';
 
 interface Handoff {
   id: string; title: string; from: string; to: string; category: string;
@@ -28,9 +27,22 @@ export default function CollaborationWorkspace(): React.ReactElement {
   const detailRef = useRef<HTMLElement>(null);
   const [filter, setFilter] = useState('全部事项');
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState(handoffs[0].id);
+  const [selected, setSelected] = useState('');
   const [perspective, setPerspective] = useState<'send' | 'receive'>('receive');
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [handoffs, setHandoffs] = useState<Handoff[]>([]);
+  const [board, setBoard] = useState<any>({total: 0, byStatus: {}, backlog: {}, note: ''});
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let alive = true;
+    setLoading(true); setErr('');
+    fetch(API).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then((d: any) => { if (alive) setBoard({total: d.total ?? 0, byStatus: d.byStatus || {}, backlog: d.backlog || {}, note: d.note || ''}); })
+      .catch(e => { if (alive) setErr(String(e.message || e)); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, []);
 
   const visible = useMemo(() => handoffs.filter((item: Handoff) =>
     (filter === '全部事项' || item.category === filter)
@@ -43,7 +55,7 @@ export default function CollaborationWorkspace(): React.ReactElement {
         <div>
           <p>协同工作 / 交接事项</p>
           <h1>跨岗协同</h1>
-          <span>前岗交来的事项在这里集中查看，明确当前要处理的内容和下一步。本页为当前可查资料，非线上真实数据。</span>
+          <span>{loading ? '正在读取协同待办…' : err ? `读取失败：${err}` : `老库没有协作任务表（交接事项 ${board.total} 条）；下方数字是真实未完成单据：在用模具 ${board.backlog.moldsInUse ?? '—'} 副、未结采购行 ${board.backlog.openPurchaseLines ?? '—'} 条、待处理单据 ${board.backlog.pendingDocs ?? '—'} 张。`}</span>
         </div>
         <div className="collab-header-links">
           <a href="#/page/task-search" className="collab-back">查找任务</a>
@@ -53,9 +65,9 @@ export default function CollaborationWorkspace(): React.ReactElement {
         </div>
       </header>
       <section className="collab-summary" aria-label="交接事项概览">
-        <div><span>全部交接</span><strong>{handoffs.length}</strong><small>需关注</small></div>
-        <div><span>待核对</span><strong>{handoffs.filter((item) => item.category === '待核对').length}</strong><small>待岗位确认</small></div>
-        <div><span>处理中</span><strong>{handoffs.filter((item) => item.category === '处理中').length}</strong><small>跟进中</small></div>
+        <div><span>全部交接</span><strong>{loading ? '…' : board.total}</strong><small>老库无协作任务表</small></div>
+        <div><span>在用模具</span><strong>{loading ? '…' : (board.backlog.moldsInUse ?? '—')}</strong><small>未退模，真实计数</small></div>
+        <div><span>未结采购行</span><strong>{loading ? '…' : (board.backlog.openPurchaseLines ?? '—')}</strong><small>未收货/未关闭</small></div>
       </section>
       <section className="collab-route-examples">
         <div>
@@ -95,7 +107,7 @@ export default function CollaborationWorkspace(): React.ReactElement {
             ))}
             {!visible.length && (
               <div className="collab-empty">
-                <p>没有找到相关交接事项。请换一个单号、关键词或筛选条件。</p>
+                <p>{loading ? '正在读取…' : `老库没有协作任务表，交接事项为空（待处理单据 ${board.backlog.pendingDocs ?? 0} 张，可在各自工作区查看）。`}</p>
                 <button type="button" className="collab-back" onClick={() => { setFilter('全部事项'); setQuery(''); }}>查看全部交接事项</button>
               </div>
             )}
