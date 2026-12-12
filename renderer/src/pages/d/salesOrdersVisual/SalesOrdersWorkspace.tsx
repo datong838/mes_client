@@ -115,7 +115,7 @@ function Fact({ label, children }) {
 function OrderRegister(){
  const [page,setPage]=useState(1);
  const [keyword,setKeyword]=useState('');
- const PAGE=10;
+ const PAGE=20; // F26/P5：全站统一每页 20 条（与 TableAutoPager 口径一致）
  // 2026-12-10 Q22：分页/筛选/排序全部下推后端；页面只渲染当前页。
  const [sort,setSort]=useDurableState('sales.order.register.sort.v1',{key:'due',dir:'asc'});
  const sortToApi = sort.key==='no' ? 'order' : sort.key==='open' ? 'pending' : 'due';

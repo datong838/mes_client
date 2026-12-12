@@ -1056,8 +1056,10 @@ tbody td[colSpan] {
   font-size: 12.5px;
 }
 
-/* ---- 自动分页：被分出去的行不占位 ---- */
-:where(html[data-page-kind='legacy']) .app-content table tr.is-paged-out {
+/* ---- 自动分页：被分出去的行不占位 ----
+ * F26/P4：分页行为由 TableAutoPager 全局生效（不分新旧页），隐藏规则也必须全局——
+ * 原先限定 legacy 作用域导致 9 个视觉稿页「分页条显示但行全部可见」。 */
+:where(html[data-page-kind]) .app-content table tr.is-paged-out {
   display: none !important;
 }
 
@@ -1339,3 +1341,26 @@ tbody td[colSpan] {
   margin: 0;
   padding: 0;
 }
+
+/* ---- F26/P5：全站表格统一紧凑行高（sales-orders 口径）----
+ * 口径：td 7px 10px / 12.5px；th 9px 11px / 11px / 700。两作用域同一套，legacy 吸顶保留。
+ * visual 页自带的类级覆盖（如 .sorder-register）仍优先生效（specificity 更高），不受影响。 */
+:where(html[data-page-kind='visual']) .app-content table td {
+  padding: 7px 10px;
+  font-size: 12.5px;
+}
+:where(html[data-page-kind='visual']) .app-content table th {
+  padding: 9px 11px;
+  font-size: 11px;
+  font-weight: 700;
+}
+/* legacy 同步紧凑：表头高度 56px → 40px（吸顶功能保留），行 padding 14px → 7px */
+:where(html[data-page-kind='legacy']) table thead th {
+  height: 40px;
+}
+:where(html[data-page-kind='legacy']) table tbody td {
+  padding: 7px 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+

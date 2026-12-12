@@ -109,7 +109,9 @@ function buildPager(state: TableState, size: number, onGo: (page: number) => voi
   // 页码信息放进 meta：视觉稿的 .pager-page 是隐藏的，光靠页码按钮看不出「第几页」
   const meta = document.createElement('span');
   meta.className = 'pager-meta';
-  meta.textContent = `第 ${state.page} / ${state.pages} 页 · 共 ${state.total} 条 · 每页 ${size} 条`;
+  // F26/P5：与 sales-orders 的 sorder-pager 同一口径「共 N 条 · 本页 M 条」，页码信息保留
+  const shown = Math.min(size, state.total - (state.page - 1) * size);
+  meta.textContent = `共 ${state.total} 条 · 本页 ${Math.max(0, shown)} 条 · 第 ${state.page} / ${state.pages} 页`;
 
   box.append(prev, nums, next, meta);
   return box;
