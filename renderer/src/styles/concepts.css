@@ -7,34 +7,34 @@
  */
 
 /* ---- 字段 / 标签 / 值 ---- */
-:where(html[data-page-kind='legacy']) [class*='field'],
-:where(html[data-page-kind='legacy']) [class*='form-row'] {
+:where(html[data-page-kind='common-style']) [class*='field'],
+:where(html[data-page-kind='common-style']) [class*='form-row'] {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-:where(html[data-page-kind='legacy']) [class*='field'] > label,
-:where(html[data-page-kind='legacy']) [class*='field'] > [class*='label'] {
+:where(html[data-page-kind='common-style']) [class*='field'] > label,
+:where(html[data-page-kind='common-style']) [class*='field'] > [class*='label'] {
   font-size: 12px;
   color: #5b6d88;
 }
 
-:where(html[data-page-kind='legacy']) [class*='label'] {
+:where(html[data-page-kind='common-style']) [class*='label'] {
   font-size: 12px;
   color: #5b6d88;
 }
 
-:where(html[data-page-kind='legacy']) [class*='value'] {
+:where(html[data-page-kind='common-style']) [class*='value'] {
   font-size: 13px;
   color: #22314f;
 }
 
 /* ---- 告警 / 提示 ---- */
-:where(html[data-page-kind='legacy']) [class*='alert'],
-:where(html[data-page-kind='legacy']) [class*='banner'],
-:where(html[data-page-kind='legacy']) [class*='notice'],
-:where(html[data-page-kind='legacy']) [class*='message'] {
+:where(html[data-page-kind='common-style']) [class*='alert'],
+:where(html[data-page-kind='common-style']) [class*='banner'],
+:where(html[data-page-kind='common-style']) [class*='notice'],
+:where(html[data-page-kind='common-style']) [class*='message'] {
   padding: 9px 12px;
   margin: 8px 0;
   font-size: 12.5px;
@@ -45,26 +45,26 @@
   border-radius: 6px;
 }
 
-:where(html[data-page-kind='legacy']) [class*='alert'][class*='error'],
-:where(html[data-page-kind='legacy']) [class*='alert'][class*='danger'],
-:where(html[data-page-kind='legacy']) [class*='error'] {
+:where(html[data-page-kind='common-style']) [class*='alert'][class*='error'],
+:where(html[data-page-kind='common-style']) [class*='alert'][class*='danger'],
+:where(html[data-page-kind='common-style']) [class*='error'] {
   color: var(--danger);
   background: #fdf1ef;
   border-color: #f0cec7;
 }
 
-:where(html[data-page-kind='legacy']) [class*='alert'][class*='success'],
-:where(html[data-page-kind='legacy']) [class*='alert-success'] {
+:where(html[data-page-kind='common-style']) [class*='alert'][class*='success'],
+:where(html[data-page-kind='common-style']) [class*='alert-success'] {
   color: var(--success);
   background: #effbf5;
   border-color: #cbeadb;
 }
 
 /* ---- 状态 / 徽章 ---- */
-:where(html[data-page-kind='legacy']) [class*='badge'],
-:where(html[data-page-kind='legacy']) [class*='chip'],
-:where(html[data-page-kind='legacy']) [class*='tag'],
-:where(html[data-page-kind='legacy']) [class*='pill'] {
+:where(html[data-page-kind='common-style']) [class*='badge'],
+:where(html[data-page-kind='common-style']) [class*='chip'],
+:where(html[data-page-kind='common-style']) [class*='tag'],
+:where(html[data-page-kind='common-style']) [class*='pill'] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -78,8 +78,8 @@
   white-space: nowrap;
 }
 
-:where(html[data-page-kind='legacy']) [class*='badge'][class*='success'],
-:where(html[data-page-kind='legacy']) [class*='status'][class*='success'] {
+:where(html[data-page-kind='common-style']) [class*='badge'][class*='success'],
+:where(html[data-page-kind='common-style']) [class*='status'][class*='success'] {
   color: var(--success);
   background: #effbf5;
   border-color: #cbeadb;
@@ -91,35 +91,35 @@
  * 2026-12-06 再踩同款：[class*='metric'] 属性选择器不认词边界，把视觉稿的
  * .role-home-id-metrics（横排指标容器）也撞成 column。加 :not([class*='role-home-'])
  * 排除视觉稿体系类名（role-home 前缀的布局以 roleTaskHome.css 为准）。 */
-:where(html[data-page-kind='legacy']) [class*='kpi']:not(.live-kpis):not([class*='role-home-']),
-:where(html[data-page-kind='legacy']) [class*='metric']:not([class*='role-home-']),
-:where(html[data-page-kind='legacy']) [class*='stat']:not([class*='role-home-']) {
+:where(html[data-page-kind='common-style']) [class*='kpi']:not(.live-kpis):not([class*='role-home-']),
+:where(html[data-page-kind='common-style']) [class*='metric']:not([class*='role-home-']),
+:where(html[data-page-kind='common-style']) [class*='stat']:not([class*='role-home-']) {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-:where(html[data-page-kind='legacy']) [class*='kpi']:not([class*='role-home-']) [class*='value'],
-:where(html[data-page-kind='legacy']) [class*='metric']:not([class*='role-home-']) [class*='value'],
-:where(html[data-page-kind='legacy']) [class*='stat']:not([class*='role-home-']) [class*='value'] {
+:where(html[data-page-kind='common-style']) [class*='kpi']:not([class*='role-home-']) [class*='value'],
+:where(html[data-page-kind='common-style']) [class*='metric']:not([class*='role-home-']) [class*='value'],
+:where(html[data-page-kind='common-style']) [class*='stat']:not([class*='role-home-']) [class*='value'] {
   font-size: 20px;
   font-weight: 650;
   letter-spacing: -0.3px;
   color: var(--ink);
 }
 
-:where(html[data-page-kind='legacy']) [class*='kpi']:not([class*='role-home-']) [class*='label'],
-:where(html[data-page-kind='legacy']) [class*='metric']:not([class*='role-home-']) [class*='label'],
-:where(html[data-page-kind='legacy']) [class*='stat']:not([class*='role-home-']) [class*='label'] {
+:where(html[data-page-kind='common-style']) [class*='kpi']:not([class*='role-home-']) [class*='label'],
+:where(html[data-page-kind='common-style']) [class*='metric']:not([class*='role-home-']) [class*='label'],
+:where(html[data-page-kind='common-style']) [class*='stat']:not([class*='role-home-']) [class*='label'] {
   font-size: 11px;
   color: var(--muted);
 }
 
 /* ---- 工具条 / 操作组 ---- */
-:where(html[data-page-kind='legacy']) [class*='toolbar'],
-:where(html[data-page-kind='legacy']) [class*='actions'],
-:where(html[data-page-kind='legacy']) [class*='action-bar'],
-:where(html[data-page-kind='legacy']) [class*='controls'] {
+:where(html[data-page-kind='common-style']) [class*='toolbar'],
+:where(html[data-page-kind='common-style']) [class*='actions'],
+:where(html[data-page-kind='common-style']) [class*='action-bar'],
+:where(html[data-page-kind='common-style']) [class*='controls'] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -127,15 +127,15 @@
 }
 
 /* ---- 卡片 / 分区 ---- */
-:where(html[data-page-kind='legacy']) [class*='card'],
-:where(html[data-page-kind='legacy']) [class*='panel'],
-:where(html[data-page-kind='legacy']) [class*='surface'],
-:where(html[data-page-kind='legacy']) [class*='section'] {
+:where(html[data-page-kind='common-style']) [class*='card'],
+:where(html[data-page-kind='common-style']) [class*='panel'],
+:where(html[data-page-kind='common-style']) [class*='surface'],
+:where(html[data-page-kind='common-style']) [class*='section'] {
   border-radius: var(--radius);
 }
 
-:where(html[data-page-kind='legacy']) [class*='card'],
-:where(html[data-page-kind='legacy']) [class*='panel'] {
+:where(html[data-page-kind='common-style']) [class*='card'],
+:where(html[data-page-kind='common-style']) [class*='panel'] {
   padding: 14px 16px;
   background: #fff;
   border: 1px solid var(--line);
@@ -143,8 +143,8 @@
 }
 
 /* ---- 分页（各页旧写法） ---- */
-:where(html[data-page-kind='legacy']) [class*='pagination'],
-:where(html[data-page-kind='legacy']) [class*='pager'] {
+:where(html[data-page-kind='common-style']) [class*='pagination'],
+:where(html[data-page-kind='common-style']) [class*='pager'] {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -155,8 +155,8 @@
   color: #5b6d88;
 }
 
-:where(html[data-page-kind='legacy']) [class*='pagination'] button,
-:where(html[data-page-kind='legacy']) [class*='pager'] button {
+:where(html[data-page-kind='common-style']) [class*='pagination'] button,
+:where(html[data-page-kind='common-style']) [class*='pager'] button {
   min-height: 26px;
   height: 26px;
   padding: 0 10px;
@@ -169,37 +169,37 @@
 }
 
 /* ---- 联动文本 ---- */
-:where(html[data-page-kind='legacy']) [class*='hint'],
-:where(html[data-page-kind='legacy']) [class*='help'],
-:where(html[data-page-kind='legacy']) [class*='caption'] {
+:where(html[data-page-kind='common-style']) [class*='hint'],
+:where(html[data-page-kind='common-style']) [class*='help'],
+:where(html[data-page-kind='common-style']) [class*='caption'] {
   font-size: 12px;
   color: var(--muted);
 }
 
-:where(html[data-page-kind='legacy']) [class*='mono'] {
+:where(html[data-page-kind='common-style']) [class*='mono'] {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
 }
 
 /* ---- 表格内的紧凑控件 ---- */
-:where(html[data-page-kind='legacy']) td [class*='button'],
-:where(html[data-page-kind='legacy']) td button {
+:where(html[data-page-kind='common-style']) td [class*='button'],
+:where(html[data-page-kind='common-style']) td button {
   min-height: 26px;
   padding: 2px 10px;
   font-size: 12px;
 }
 
-:where(html[data-page-kind='legacy']) td input,
-:where(html[data-page-kind='legacy']) td select {
+:where(html[data-page-kind='common-style']) td input,
+:where(html[data-page-kind='common-style']) td select {
   min-height: 28px;
   padding: 3px 7px;
   font-size: 12px;
 }
 
 /* ---- 弹层 ---- */
-:where(html[data-page-kind='legacy']) [class*='modal'],
-:where(html[data-page-kind='legacy']) [class*='drawer'],
-:where(html[data-page-kind='legacy']) [class*='dialog'] {
+:where(html[data-page-kind='common-style']) [class*='modal'],
+:where(html[data-page-kind='common-style']) [class*='drawer'],
+:where(html[data-page-kind='common-style']) [class*='dialog'] {
   background: #fff;
   border: 1px solid var(--blue-line);
   border-radius: var(--radius);
@@ -207,47 +207,47 @@
 }
 
 /* ---- 零散容器 / 标题 / 元信息 ---- */
-:where(html[data-page-kind='legacy']) [class*='__title'],
-:where(html[data-page-kind='legacy']) [class*='-title'] {
+:where(html[data-page-kind='common-style']) [class*='__title'],
+:where(html[data-page-kind='common-style']) [class*='-title'] {
   font-weight: 600;
   color: var(--ink);
 }
 
-:where(html[data-page-kind='legacy']) [class*='__meta'],
-:where(html[data-page-kind='legacy']) [class*='-meta'] {
+:where(html[data-page-kind='common-style']) [class*='__meta'],
+:where(html[data-page-kind='common-style']) [class*='-meta'] {
   font-size: 12px;
   color: var(--muted);
 }
 
-:where(html[data-page-kind='legacy']) [class*='__loading'],
-:where(html[data-page-kind='legacy']) [class*='-loading'] {
+:where(html[data-page-kind='common-style']) [class*='__loading'],
+:where(html[data-page-kind='common-style']) [class*='-loading'] {
   padding: 28px;
   text-align: center;
   color: var(--muted);
 }
 
-:where(html[data-page-kind='legacy']) [class*='__filter'],
-:where(html[data-page-kind='legacy']) [class*='-filter'] {
+:where(html[data-page-kind='common-style']) [class*='__filter'],
+:where(html[data-page-kind='common-style']) [class*='-filter'] {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 10px;
 }
 
-:where(html[data-page-kind='legacy']) [class*='__total'],
-:where(html[data-page-kind='legacy']) [class*='-total'] {
+:where(html[data-page-kind='common-style']) [class*='__total'],
+:where(html[data-page-kind='common-style']) [class*='-total'] {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 
-:where(html[data-page-kind='legacy']) [class*='__desc'],
-:where(html[data-page-kind='legacy']) [class*='-desc'] {
+:where(html[data-page-kind='common-style']) [class*='__desc'],
+:where(html[data-page-kind='common-style']) [class*='-desc'] {
   font-size: 12px;
   color: var(--muted);
 }
 
-:where(html[data-page-kind='legacy']) [class*='view'],
-:where(html[data-page-kind='legacy']) [class*='draft'],
-:where(html[data-page-kind='legacy']) [class*='grid'] {
+:where(html[data-page-kind='common-style']) [class*='view'],
+:where(html[data-page-kind='common-style']) [class*='draft'],
+:where(html[data-page-kind='common-style']) [class*='grid'] {
   border-radius: var(--radius);
 }

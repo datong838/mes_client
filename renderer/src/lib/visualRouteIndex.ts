@@ -1,6 +1,8 @@
 // 自动生成，勿手改。来源：docs/产品视觉交互设计/交互原型/路由与组件索引.json
-// 用途：判定当前路由是否为「视觉稿移植页」，供 html[data-page-kind] 区分新旧两套样式作用域。
-// 旧业务系统的 app.css 有 20 条 [class$='-xxx'] 属性选择器，会误伤视觉稿的类名体系（前缀-语义）。
+// 用途：判定当前路由是否为「前缀样式页」（prefixed-style），供 html[data-page-kind] 区分两套样式作用域。
+// F30 命名消歧：visual→prefixed-style（前缀-语义类名，自带 css）；其余路由→common-style
+// （通用类名，吃 app.css 全局规则）。两者都是新系统新写的 React 页——「样式体系来源」标记，不是代码新旧。
+// 背景：app.css 有 20 条 [class$='-xxx'] 属性选择器，会误伤前缀类名体系，才按路由打标隔离。
 export const VISUAL_ROUTES: ReadonlySet<string> = new Set([
   'account-access',
   'actual-observation',

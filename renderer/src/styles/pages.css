@@ -7,28 +7,28 @@
  */
 
 /* ========== 后缀归一化：BEM 写法补齐 ========== */
-:where(html[data-page-kind='legacy']) [class*='__header'] {
+:where(html[data-page-kind='common-style']) [class*='__header'] {
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin-bottom: 14px;
 }
 
-:where(html[data-page-kind='legacy']) [class*='__header'] h1 {
+:where(html[data-page-kind='common-style']) [class*='__header'] h1 {
   margin: 0;
 }
 
-:where(html[data-page-kind='legacy']) [class*='__subtitle'],
-:where(html[data-page-kind='legacy']) [class*='__hint'],
-:where(html[data-page-kind='legacy']) [class*='__note'] {
+:where(html[data-page-kind='common-style']) [class*='__subtitle'],
+:where(html[data-page-kind='common-style']) [class*='__hint'],
+:where(html[data-page-kind='common-style']) [class*='__note'] {
   color: var(--muted);
   font-size: 12px;
 }
 
-:where(html[data-page-kind='legacy']) [class*='__filters'],
-:where(html[data-page-kind='legacy']) [class*='__form'],
-:where(html[data-page-kind='legacy']) [class*='__selectors'],
-:where(html[data-page-kind='legacy']) [class*='-controls'] {
+:where(html[data-page-kind='common-style']) [class*='__filters'],
+:where(html[data-page-kind='common-style']) [class*='__form'],
+:where(html[data-page-kind='common-style']) [class*='__selectors'],
+:where(html[data-page-kind='common-style']) [class*='-controls'] {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -41,8 +41,8 @@
   box-shadow: var(--shadow-card);
 }
 
-:where(html[data-page-kind='legacy']) [class*='__table'],
-:where(html[data-page-kind='legacy']) [class*='__list'] {
+:where(html[data-page-kind='common-style']) [class*='__table'],
+:where(html[data-page-kind='common-style']) [class*='__list'] {
   overflow: auto;
   background: #fff;
   border: 1px solid var(--line);
@@ -50,13 +50,13 @@
   box-shadow: var(--shadow-card);
 }
 
-:where(html[data-page-kind='legacy']) [class*='__table'] > table,
-:where(html[data-page-kind='legacy']) [class*='__list'] > table {
+:where(html[data-page-kind='common-style']) [class*='__table'] > table,
+:where(html[data-page-kind='common-style']) [class*='__list'] > table {
   border: none;
   border-radius: 0;
 }
 
-:where(html[data-page-kind='legacy']) [class*='__summary'] {
+:where(html[data-page-kind='common-style']) [class*='__summary'] {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
@@ -67,7 +67,7 @@
   border-radius: var(--radius);
 }
 
-:where(html[data-page-kind='legacy']) [class*='__error'] {
+:where(html[data-page-kind='common-style']) [class*='__error'] {
   padding: 8px 12px;
   margin: 8px 0;
   color: var(--danger);
@@ -335,7 +335,7 @@ tbody td[colSpan] {
 }
 
 /* ========== 弹窗 ========== */
-:where(html[data-page-kind='legacy']) [class$='-dialog'] {
+:where(html[data-page-kind='common-style']) [class$='-dialog'] {
   padding: 16px 18px;
   margin: 12px 0;
   background: #fff;
@@ -344,7 +344,7 @@ tbody td[colSpan] {
   box-shadow: 0 12px 32px rgba(20, 33, 61, 0.12);
 }
 
-:where(html[data-page-kind='legacy']) [class$='-dialog-actions'] {
+:where(html[data-page-kind='common-style']) [class$='-dialog-actions'] {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
@@ -352,8 +352,8 @@ tbody td[colSpan] {
 }
 
 /* 页头内嵌查询表单（文档旅程 / 版本对照这类「标题+一行查询」写法） */
-:where(html[data-page-kind='legacy']) [class*='__header'] form,
-:where(html[data-page-kind='legacy']) header[class$='-header'] form {
+:where(html[data-page-kind='common-style']) [class*='__header'] form,
+:where(html[data-page-kind='common-style']) header[class$='-header'] form {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -365,19 +365,19 @@ tbody td[colSpan] {
   border-radius: var(--radius);
 }
 
-:where(html[data-page-kind='legacy']) [class*='__header'] form label,
-:where(html[data-page-kind='legacy']) header[class$='-header'] form label {
+:where(html[data-page-kind='common-style']) [class*='__header'] form label,
+:where(html[data-page-kind='common-style']) header[class$='-header'] form label {
   gap: 2px;
 }
 
 /* 页头与首行查询合并成一条时，标题占满整行 */
-:where(html[data-page-kind='legacy']) [class*='__header'] {
+:where(html[data-page-kind='common-style']) [class*='__header'] {
   row-gap: 6px;
 }
 
 /* 无数据时的留白：给内容区一个浅底提示块，避免大片空白显得像坏了 */
-:where(html[data-page-kind='legacy']) [class*='-page'][data-testid$='-page']:empty::after,
-:where(html[data-page-kind='legacy']) [class$='__table']:empty::after {
+:where(html[data-page-kind='common-style']) [class*='-page'][data-testid$='-page']:empty::after,
+:where(html[data-page-kind='common-style']) [class$='__table']:empty::after {
   content: '暂无数据';
   display: block;
   padding: 40px;
@@ -386,7 +386,7 @@ tbody td[colSpan] {
 }
 
 /* 无类名的裸表单（文档任务派发这类）：收成一张窄卡片，按钮不再横贯整屏 */
-:where(html[data-page-kind='legacy']) .app-content form:not([class]) {
+:where(html[data-page-kind='common-style']) .app-content form:not([class]) {
   display: grid;
   gap: 10px;
   max-width: 760px;
@@ -396,19 +396,19 @@ tbody td[colSpan] {
   border-radius: var(--radius);
 }
 
-:where(html[data-page-kind='legacy']) .app-content form:not([class]) label {
+:where(html[data-page-kind='common-style']) .app-content form:not([class]) label {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-:where(html[data-page-kind='legacy']) .app-content form:not([class]) input,
-:where(html[data-page-kind='legacy']) .app-content form:not([class]) select,
-:where(html[data-page-kind='legacy']) .app-content form:not([class]) textarea {
+:where(html[data-page-kind='common-style']) .app-content form:not([class]) input,
+:where(html[data-page-kind='common-style']) .app-content form:not([class]) select,
+:where(html[data-page-kind='common-style']) .app-content form:not([class]) textarea {
   width: 100%;
 }
 
-:where(html[data-page-kind='legacy']) .app-content form:not([class]) button {
+:where(html[data-page-kind='common-style']) .app-content form:not([class]) button {
   justify-self: start;
   min-width: 120px;
 }
@@ -858,19 +858,19 @@ tbody td[colSpan] {
  * ========================================================================== */
 
 /* 内容宽度：视觉稿按 ~1240px 排版；超宽屏不再把一行拉成一条 */
-:where(html[data-page-kind='legacy']) .app-content .router-shell > section,
-:where(html[data-page-kind='legacy']) .app-content .router-shell > div {
+:where(html[data-page-kind='common-style']) .app-content .router-shell > section,
+:where(html[data-page-kind='common-style']) .app-content .router-shell > div {
   max-width: 1360px;
   min-width: 0;
 }
 
 /* ---- 页头：标题 28px + 说明 13px 灰，与视觉稿一致 ---- */
-:where(html[data-page-kind='legacy']) .router-shell > * > :is(header, [class$='-header'], [class$='__header']):first-child {
+:where(html[data-page-kind='common-style']) .router-shell > * > :is(header, [class$='-header'], [class$='__header']):first-child {
   margin: 0 0 16px;
 }
 
-:where(html[data-page-kind='legacy']) .router-shell header h1,
-:where(html[data-page-kind='legacy']) .router-shell > * > h1:first-child {
+:where(html[data-page-kind='common-style']) .router-shell header h1,
+:where(html[data-page-kind='common-style']) .router-shell > * > h1:first-child {
   margin: 0;
   font-size: 28px;
   line-height: 1.34;
@@ -880,10 +880,10 @@ tbody td[colSpan] {
 }
 
 /* 页头下的一句话说明：统一 13px 灰；页面自己写了 .page-desc 之类也一并收口 */
-:where(html[data-page-kind='legacy']) .router-shell > * > header > p,
-:where(html[data-page-kind='legacy']) .router-shell .page-desc,
-:where(html[data-page-kind='legacy']) .router-shell [class$='-subtitle'],
-:where(html[data-page-kind='legacy']) .router-shell [class$='__subtitle'] {
+:where(html[data-page-kind='common-style']) .router-shell > * > header > p,
+:where(html[data-page-kind='common-style']) .router-shell .page-desc,
+:where(html[data-page-kind='common-style']) .router-shell [class$='-subtitle'],
+:where(html[data-page-kind='common-style']) .router-shell [class$='__subtitle'] {
   margin: 6px 0 0;
   font-size: 13px;
   line-height: 1.75;
@@ -898,9 +898,9 @@ tbody td[colSpan] {
  * 实际层级是 router-shell > section.page-shell > div(pageRoot) > section，
  * 上面两条都打不中 —— 59 个走 PageShell 的页面因此完全没有卡片（radius 0 / border 0 / padding 0）。
  * 现在 PageShell 根元素改成 div，这里把两种情况都显式写上，避免再被外壳层数影响。 */
-:where(html[data-page-kind='legacy']) .router-shell > div > section:not(.proto-section),
-:where(html[data-page-kind='legacy']) .router-shell > section > section:not(.proto-section),
-:where(html[data-page-kind='legacy']) .router-shell > .page-shell > div > section:not(.proto-section) {
+:where(html[data-page-kind='common-style']) .router-shell > div > section:not(.proto-section),
+:where(html[data-page-kind='common-style']) .router-shell > section > section:not(.proto-section),
+:where(html[data-page-kind='common-style']) .router-shell > .page-shell > div > section:not(.proto-section) {
   padding: 16px 18px;
   margin: 0 0 14px;
   background: #fff;
@@ -911,7 +911,7 @@ tbody td[colSpan] {
 }
 
 /* 卡片里再套 section 时不重复画边框，只留间距 */
-:where(html[data-page-kind='legacy']) .router-shell > * > section section section {
+:where(html[data-page-kind='common-style']) .router-shell > * > section section section {
   padding: 0;
   margin: 0 0 14px;
   background: none;
@@ -920,8 +920,8 @@ tbody td[colSpan] {
 }
 
 /* 区块标题（视觉稿 h3 15px/650，副标题 12.5px 灰） */
-:where(html[data-page-kind='legacy']) .router-shell section > h2,
-:where(html[data-page-kind='legacy']) .router-shell section > header > h2 {
+:where(html[data-page-kind='common-style']) .router-shell section > h2,
+:where(html[data-page-kind='common-style']) .router-shell section > header > h2 {
   margin: 0 0 10px;
   font-size: 16px;
   line-height: 1.4;
@@ -929,22 +929,22 @@ tbody td[colSpan] {
   letter-spacing: -0.2px;
 }
 
-:where(html[data-page-kind='legacy']) .router-shell section > h3 {
+:where(html[data-page-kind='common-style']) .router-shell section > h3 {
   margin: 0 0 8px;
   font-size: 14px;
   font-weight: 600;
 }
 
 /* section 里紧跟标题的说明段落 */
-:where(html[data-page-kind='legacy']) .router-shell section > h2 + p,
-:where(html[data-page-kind='legacy']) .router-shell section > p:first-of-type {
+:where(html[data-page-kind='common-style']) .router-shell section > h2 + p,
+:where(html[data-page-kind='common-style']) .router-shell section > p:first-of-type {
   margin-top: 0;
   color: var(--muted);
   font-size: 12.5px;
 }
 
 /* 卡片直接包表格时，表格不再额外画外层框、也不留双重圆角 */
-:where(html[data-page-kind='legacy']) .router-shell > * > section > table {
+:where(html[data-page-kind='common-style']) .router-shell > * > section > table {
   margin: 0;
 }
 
@@ -952,20 +952,20 @@ tbody td[colSpan] {
  * 全局 table 是 white-space: nowrap（视觉稿口径，列表类表格靠它保持单行）。
  * 但「口径说明 / 规则解释」这类表格放的是整段文字，不换行会把整页撑出横向滚动条。
  * 加 .wrap-cells 表示这张表按内容换行。 */
-:where(html[data-page-kind='legacy']) .router-shell table.wrap-cells td,
-:where(html[data-page-kind='legacy']) .router-shell table.wrap-cells th {
+:where(html[data-page-kind='common-style']) .router-shell table.wrap-cells td,
+:where(html[data-page-kind='common-style']) .router-shell table.wrap-cells th {
   white-space: normal;
   line-height: 1.7;
 }
 
 /* ---- 表格：卡片内的表格不再自带外边距 ---- */
-:where(html[data-page-kind='legacy']) .router-shell section table,
-:where(html[data-page-kind='legacy']) .router-shell section .pager {
+:where(html[data-page-kind='common-style']) .router-shell section table,
+:where(html[data-page-kind='common-style']) .router-shell section .pager {
   margin-bottom: 0;
 }
 
 /* 分页条与上方表格留一点呼吸 */
-:where(html[data-page-kind='legacy']) .router-shell .pager {
+:where(html[data-page-kind='common-style']) .router-shell .pager {
   margin-top: 12px;
 }
 
@@ -974,7 +974,7 @@ tbody td[colSpan] {
  * （stat 是 status 的子串），改成 flex-column，整行会竖着堆起来。
  * 这是子串误伤的第三次（前两次：shor-tag-e / route-error）。
  * 这里用 (0,2,0) 拿回横排，不改概念层——概念层要覆盖 366 个页面，动它风险更大。 */
-:where(html[data-page-kind='legacy']) .router-shell .status-line {
+:where(html[data-page-kind='common-style']) .router-shell .status-line {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -983,7 +983,7 @@ tbody td[colSpan] {
   margin: 0 0 18px;
 }
 
-:where(html[data-page-kind='legacy']) .router-shell .status-line > span {
+:where(html[data-page-kind='common-style']) .router-shell .status-line > span {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -995,37 +995,37 @@ tbody td[colSpan] {
  * 通用 dl 是 auto-fit 网格（适合「名称/值」这种短键值对），但把整段说明文字放进 dd 时，
  * 网格会把 dt 和 dd 当同级单元格横向铺开，读起来顺序全乱（客户授信页的「看不了什么」就是）。
  * .kv 表示「左标签右长文」，dt 定宽、dd 占满剩余宽度。 */
-:where(html[data-page-kind='legacy']) .router-shell dl.kv {
+:where(html[data-page-kind='common-style']) .router-shell dl.kv {
   grid-template-columns: minmax(120px, max-content) 1fr;
   align-items: start;
   row-gap: 14px;
 }
 
-:where(html[data-page-kind='legacy']) .router-shell dl.kv dt {
+:where(html[data-page-kind='common-style']) .router-shell dl.kv dt {
   color: var(--ink-2, #5b6270);
   font-weight: 600;
 }
 
-:where(html[data-page-kind='legacy']) .router-shell dl.kv dd {
+:where(html[data-page-kind='common-style']) .router-shell dl.kv dd {
   margin: 0;
   line-height: 1.75;
 }
 
 /* ---- 定义列表（模具身份、单据详情这类 dl 明细）---- */
-:where(html[data-page-kind='legacy']) .router-shell dl {
+:where(html[data-page-kind='common-style']) .router-shell dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 10px 18px;
   margin: 0;
 }
 
-:where(html[data-page-kind='legacy']) .router-shell dl > dt {
+:where(html[data-page-kind='common-style']) .router-shell dl > dt {
   font-size: 11.5px;
   font-weight: 600;
   color: var(--muted);
 }
 
-:where(html[data-page-kind='legacy']) .router-shell dl > dd {
+:where(html[data-page-kind='common-style']) .router-shell dl > dd {
   margin: 2px 0 0;
   font-size: 13px;
   color: #243a5f;
@@ -1033,21 +1033,21 @@ tbody td[colSpan] {
 }
 
 /* ---- 工具条：页头里的查询/操作行，控件统一 34px 高 ---- */
-:where(html[data-page-kind='legacy']) .router-shell [class$='-toolbar'],
-:where(html[data-page-kind='legacy']) .router-shell [class$='__toolbar'],
-:where(html[data-page-kind='legacy']) .router-shell [class$='-actions'],
-:where(html[data-page-kind='legacy']) .router-shell .toolbar,
-:where(html[data-page-kind='legacy']) .router-shell .actions {
+:where(html[data-page-kind='common-style']) .router-shell [class$='-toolbar'],
+:where(html[data-page-kind='common-style']) .router-shell [class$='__toolbar'],
+:where(html[data-page-kind='common-style']) .router-shell [class$='-actions'],
+:where(html[data-page-kind='common-style']) .router-shell .toolbar,
+:where(html[data-page-kind='common-style']) .router-shell .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-:where(html[data-page-kind='legacy']) .router-shell [class$='-toolbar'] input,
-:where(html[data-page-kind='legacy']) .router-shell [class$='__toolbar'] input,
-:where(html[data-page-kind='legacy']) .router-shell [class$='-toolbar'] select,
-:where(html[data-page-kind='legacy']) .router-shell [class$='__toolbar'] select {
+:where(html[data-page-kind='common-style']) .router-shell [class$='-toolbar'] input,
+:where(html[data-page-kind='common-style']) .router-shell [class$='__toolbar'] input,
+:where(html[data-page-kind='common-style']) .router-shell [class$='-toolbar'] select,
+:where(html[data-page-kind='common-style']) .router-shell [class$='__toolbar'] select {
   height: 34px;
   padding: 0 10px;
   border: 1px solid var(--line);
@@ -1064,32 +1064,32 @@ tbody td[colSpan] {
 }
 
 /* 自动分页条跟着表格右对齐，与视觉稿一致 */
-:where(html[data-page-kind='legacy']) .app-content .auto-pager {
+:where(html[data-page-kind='common-style']) .app-content .auto-pager {
   justify-content: flex-end;
 }
 
 /* 页面底部留白：滚到最后一行不贴着窗口边 */
-:where(html[data-page-kind='legacy']) .app-content .router-shell {
+:where(html[data-page-kind='common-style']) .app-content .router-shell {
   padding-bottom: 32px;
 }
 
 /* 自动分页条：靠右、紧凑，与表格右边对齐；页码信息跟在按钮后面
  * （类名同时命中 [class$='-pager']，会带来 space-between 的旧写法，这里收回到 flex-end） */
-:where(html[data-page-kind='legacy']) .app-content .pager.auto-pager {
+:where(html[data-page-kind='common-style']) .app-content .pager.auto-pager {
   justify-content: flex-end;
   gap: 6px;
   padding: 12px 2px 2px;
   background: transparent;
 }
 
-:where(html[data-page-kind='legacy']) .app-content .pager.auto-pager .pager-meta {
+:where(html[data-page-kind='common-style']) .app-content .pager.auto-pager .pager-meta {
   margin-left: 4px;
   color: #7a8aa3;
   white-space: nowrap;
 }
 
 /* ================= 路由级错误页（单页渲染失败时兜住，不白屏） ================= */
-:where(html[data-page-kind='legacy']) .app-content .route-fail {
+:where(html[data-page-kind='common-style']) .app-content .route-fail {
   max-width: 860px;
   padding: 22px 24px;
   background: #fff;
@@ -1098,21 +1098,21 @@ tbody td[colSpan] {
   box-shadow: var(--shadow-card);
 }
 
-:where(html[data-page-kind='legacy']) .app-content .route-fail__head h1 {
+:where(html[data-page-kind='common-style']) .app-content .route-fail__head h1 {
   margin: 0 0 8px;
   font-size: 24px;
   font-weight: 650;
   letter-spacing: -0.4px;
 }
 
-:where(html[data-page-kind='legacy']) .app-content .route-fail__head p {
+:where(html[data-page-kind='common-style']) .app-content .route-fail__head p {
   margin: 0 0 14px;
   font-size: 13px;
   line-height: 1.8;
   color: var(--muted);
 }
 
-:where(html[data-page-kind='legacy']) .app-content .route-fail__detail {
+:where(html[data-page-kind='common-style']) .app-content .route-fail__detail {
   max-height: 180px;
   margin: 0 0 16px;
   padding: 12px 14px;
@@ -1127,25 +1127,25 @@ tbody td[colSpan] {
   white-space: pre-wrap;
 }
 
-:where(html[data-page-kind='legacy']) .app-content .route-fail__actions {
+:where(html[data-page-kind='common-style']) .app-content .route-fail__actions {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-:where(html[data-page-kind='legacy']) .app-content .route-fail__link {
+:where(html[data-page-kind='common-style']) .app-content .route-fail__link {
   font-size: 13px;
   color: var(--blue);
   text-decoration: none;
 }
 
-:where(html[data-page-kind='legacy']) .app-content .route-fail__link:hover {
+:where(html[data-page-kind='common-style']) .app-content .route-fail__link:hover {
   text-decoration: underline;
 }
 
 /* 有些页面把页标题写成 h2（历史写法）：页头第一行是 h2 时按页标题口径渲染，
  * 与 h1 页标题视觉一致；页面已有 h1 时这条不会命中，不会出现双标题。 */
-:where(html[data-page-kind='legacy']) .router-shell > * > :is(header, [class$='-header'], [class$='__header']):first-child > h2:first-child {
+:where(html[data-page-kind='common-style']) .router-shell > * > :is(header, [class$='-header'], [class$='__header']):first-child > h2:first-child {
   margin: 0;
   font-size: 28px;
   line-height: 1.34;
@@ -1155,7 +1155,7 @@ tbody td[colSpan] {
 }
 
 /* 空白页提示：页头下面什么都没有时给一句说明，避免整屏空白像故障 */
-:where(html[data-page-kind='legacy']) .app-content .page-blank-hint {
+:where(html[data-page-kind='common-style']) .app-content .page-blank-hint {
   padding: 22px 20px;
   font-size: 13px;
   line-height: 1.8;
@@ -1167,12 +1167,12 @@ tbody td[colSpan] {
 
 /* 分页条里的「第 x / y 页」：与页码按钮重复，且会被 [class*='pager'] 的 display:flex 顶开，
  * 与自动分页条口径一致地隐藏（页码按钮已表达当前页）。 */
-:where(html[data-page-kind='legacy']) .app-content .pager .pager-page {
+:where(html[data-page-kind='common-style']) .app-content .pager .pager-page {
   display: none;
 }
 
 /* 顶栏「全部页面」入口：371 个页面不都在左导航里，给一个固定可达的索引入口 */
-:where(html[data-page-kind='legacy']) .app-content .topbar-link,
+:where(html[data-page-kind='common-style']) .app-content .topbar-link,
 .topbar .topbar-link {
   font-size: 12.5px;
   color: var(--blue);
@@ -1345,20 +1345,20 @@ tbody td[colSpan] {
 /* ---- F26/P5：全站表格统一紧凑行高（sales-orders 口径）----
  * 口径：td 7px 10px / 12.5px；th 9px 11px / 11px / 700。两作用域同一套，legacy 吸顶保留。
  * visual 页自带的类级覆盖（如 .sorder-register）仍优先生效（specificity 更高），不受影响。 */
-:where(html[data-page-kind='visual']) .app-content table td {
+:where(html[data-page-kind='prefixed-style']) .app-content table td {
   padding: 7px 10px;
   font-size: 12.5px;
 }
-:where(html[data-page-kind='visual']) .app-content table th {
+:where(html[data-page-kind='prefixed-style']) .app-content table th {
   padding: 9px 11px;
   font-size: 11px;
   font-weight: 700;
 }
 /* legacy 同步紧凑：表头高度 56px → 40px（吸顶功能保留），行 padding 14px → 7px */
-:where(html[data-page-kind='legacy']) table thead th {
+:where(html[data-page-kind='common-style']) table thead th {
   height: 40px;
 }
-:where(html[data-page-kind='legacy']) table tbody td {
+:where(html[data-page-kind='common-style']) table tbody td {
   padding: 7px 10px;
   font-size: 12.5px;
   line-height: 1.5;

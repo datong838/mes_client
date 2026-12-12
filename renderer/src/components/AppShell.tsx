@@ -323,11 +323,12 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
   // 样式作用域标记（2026-12-07）：app.css 里 20 条 [class$='-xxx'] 属性选择器是旧业务系统的
   // 「偷懒式通用样式」，会误伤视觉稿的类名体系（前缀-语义，如 bcn-special-card / pln-page）。
   // 实测：业务链导航两个卡片被强加 padding/margin/border，每页多占 69px。
-  // 这里按路由打标，app.css 侧用 :where(html[data-page-kind='legacy']) 前缀把规则限定回旧页；
+  // 这里按路由打标，app.css 侧用 :where(html[data-page-kind='common-style']) 前缀把规则限定回通用样式页；
+  // F30 改名：legacy→common-style、visual→prefixed-style（样式体系来源标记，非代码新旧）。
   // 用 :where() 是为了保持原 specificity(0,1,0) 不变，旧页内部层叠关系不受影响。
   // 用 useLayoutEffect 在首次 paint 前写入，避免视觉稿页闪一帧旧样式。
   React.useLayoutEffect(() => {
-    document.documentElement.dataset.pageKind = VISUAL_ROUTES.has(pageRouteOf(path)) ? 'visual' : 'legacy';
+    document.documentElement.dataset.pageKind = VISUAL_ROUTES.has(pageRouteOf(path)) ? 'prefixed-style' : 'common-style';
   }, [path]);
   // 视觉稿口径（App.jsx 顶栏）：面包屑 = 本页所属「导航域」的显示名（如「计划与排程」「质量与处置」），
   // 不是页名也不是分组名。域名从侧栏 NAV_ITEMS 反查（域首页条目优先）。
