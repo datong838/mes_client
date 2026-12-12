@@ -1,5 +1,7 @@
 // @ts-nocheck — 视觉稿移植（八十五节）
-import{tasks,fixture,clone,canonical,commands,labels,NOW,remaining,payload,intent,dependency,captureContent,fixed,archive}from './remainderFixtures';import{actionSnapshots,approvalDocuments}from './remainderRecords';import{isCalendarDate,isOffsetDateTime}from '../../../components/visualShared/calendarTime';
+import{tasks,fixture,clone,canonical,commands,labels,NOW,remaining,payload,intent,dependency,captureContent,fixed,archive}from './remainderFixtures';// F16（2026-12-12）：remainderRecords.ts 2,258 处 DRILL 死数据已隔离（改名 .bak，保留在盘）；
+// actionSnapshots/approvalDocuments 内联为空 dict——真库无已派工作业（S2 实证），cases 由空 tasks 生成，此路径不可达。
+const actionSnapshots={},approvalDocuments={};import{isCalendarDate,isOffsetDateTime}from '../../../components/visualShared/calendarTime';
 export{tasks,commands,labels,payload,intent,dependency,canonical,captureContent,remaining,approvalDocuments};
 export const current=s=>s.cases[s.selected],taskOf=c=>tasks.find(t=>t.id===c.id);
 export function initialRemainderState(){return{selected:'close',role:'manager',cases:Object.fromEntries(tasks.map(t=>{const c=fixture(t);c.actionSnapshot=clone(actionSnapshots[t.id]||null);return[t.id,c];}))};}
