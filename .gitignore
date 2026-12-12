@@ -12,3 +12,4 @@ out/
 
 # 本机 sqlite 演示数据（dev server 落盘，不进版本库）
 renderer/.data/
+renderer/index.html.m4-backup
