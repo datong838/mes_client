@@ -42,7 +42,7 @@ export const EDGES = [
 ].map(([from,to,label],i)=>({id:`relationship-${i+1}`,from,to,label}));
 export const GROUPS={all:'全部关系',sales:'订单与接力',engineering:'客户与工程',planning:'计划、材料与资源',quality:'质量',production:'现场执行',logistics:'发运与认可',finance:'结算'};
 const uid=n=>`66000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
-export const AS_OF='2026-10-26T09:30:00+08:00';
+export const AS_OF=new Date().toISOString().replace('Z','+08:00');
 const vis=(value,id)=>({state:'visible',value,sourceIdentity:{id:uid(id)},readViewId:uid(900)});
 const absent=(state,reason)=>({state,safeReasonCode:reason});
 const cellName=['pause','close','reopen','reported','confirmed','disputed','incomplete','not_requested','pending','partial','materialized','no_post','execution','resource_observation','live_hold','delivery','inventory_txn','stock_debit','custody_only','mixed'];
@@ -56,11 +56,11 @@ export function cellText(cell){
 function record(id,root,values){const identity={'余量关闭原件':100,'余量重开原件':110,'物理案件原件':200,'实际效果原件':210,'混合来源另一原件':220}[id];return {id,label:id,root,rootIdentity:uid(root==='sales_order_line'?1:2),sourceId:uid(identity),asOf:AS_OF,cells:FIELD_DEFS.map((f,i)=>({field:f.id,...(values[i]===undefined?absent('not_applicable','OTHER_ROOT_OR_NO_SINGLE_SOURCE'):vis(values[i],identity))}))};}
 function batch(id,q,shipment,reverse,returnReopen,close,reopen){return{id,name:`承诺批次${id}`,status:'active',unit:'kg',q,shipment,reverse,returnReopen,close,reopen,complete:true,asOf:AS_OF};}
 function source(node,status='clear',note='已读到指定原件，仍按各责任域判断可执行条件。'){
- return {node,status,note,owner:NODES.find(n=>n.id===node).owner,record:`主体（未接入）-2026-${node}-01`,asOf:AS_OF,knowledgeCut:'2026-10-26T09:32:00+08:00',completeness:'complete',handoff:'已接受，尚未完成',permission:'summary_and_detail',unit:node==='material'?'kg':null};
+ return {node,status,note,owner:NODES.find(n=>n.id===node).owner,record:`主体（未接入）-2026-${node}-01`,asOf:AS_OF,knowledgeCut:AS_OF,completeness:'complete',handoff:'已接受，尚未完成',permission:'summary_and_detail',unit:node==='material'?'kg':null};
 }
 const clone=o=>JSON.parse(JSON.stringify(o));
 function makeSnapshot(id){
- const s={id,company:'主体（未接入）',site:'一厂',customer:'江城门窗',order:'主体（未接入）销售单2026-1026-06',line:'隔热型材 / 第1行',lineId:uid(1),readViewId:uid(900),asOf:AS_OF,knowledgeCut:'2026-10-26T09:32:00+08:00',complete:true,permissionGeneration:'6'.repeat(64),executionAuthorized:false,actionHints:[],note:CASES.find(x=>x.id===id).note,
+ const s={id,company:'主体（未接入）',site:'一厂',customer:'江城门窗',order:'主体（未接入）销售单2026-1026-06',line:'隔热型材 / 第1行',lineId:uid(1),readViewId:uid(900),asOf:AS_OF,knowledgeCut:AS_OF,complete:true,permissionGeneration:'6'.repeat(64),executionAuthorized:false,actionHints:[],note:CASES.find(x=>x.id===id).note,
  batches:[batch('甲',100,45,0,0,20,5),batch('乙',80,10,0,0,0,0)],
  retired:[{id:'旧乙',q:60,unit:'kg',status:'retired',note:'原60 kg批次已退役，保原应用和历史，不计当前承诺。'}],
  ordinaryReturn:10,

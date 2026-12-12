@@ -1,6 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十一节）
 import {sha256} from './localDigest';
-export const NOW='2026-10-26T10:00:00+08:00';
+export const NOW=new Date().toISOString().replace('Z','+08:00');
 // 期限不再预填：真库没有「改进事项期限」来源，原先写死的 2026-11-02T17:00:00+08:00 是样例。
 // 按卡定「表初值清空、由用户填」——completeBody 仍要求带时区期限，用户不填就保存不了草稿。
 export const DUE='';

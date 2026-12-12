@@ -1,5 +1,5 @@
 // @ts-nocheck — 视觉稿移植（九十二节）
-export const CUT='2026-10-26T10:00:00+08:00';
+export const CUT=new Date().toISOString().replace('Z','+08:00');
 export const COMMERCIAL={installation:'300000.0000',firstYearIncluded:true,laterMaintenance:'10000.0000',currency:'CNY',upgrade:'按功能范围评估收费',ai:'客户自行订阅和充值，与安装、维护、升级费分开'};
 export const FAMILY=[{id:'enterprise',candidate:'CUST-SVC-01',name:'我的企业服务',summary:'核本企业合同、交付、已购模块、维护期间和服务联系人；不开放数据库或平台运维。'},{id:'upgrade',candidate:'CUST-SVC-02',name:'升级需求与确认',summary:'先说明业务需求，再核准确报价版本与范围；客户确认意向、实际发布部署和交付验收分别看。'},{id:'ai',candidate:'CUST-SVC-03',name:'我的模型额度',summary:'核本企业获权模型账户、实际接入方、余额截至、已确认/估算/未知用量和实际充值路径。'}];
 export const ACTORS={manager:{name:'赵蕾 · 客户授权管理人',service:true,upgrade:true,confirm:true,account:true},contact:{name:'陈青 · 项目联系人',service:true,upgrade:true,confirm:false,account:false},employee:{name:'周敏 · 普通业务员工',service:false,upgrade:false,confirm:false,account:false},revoked:{name:'当前服务读取权限已撤回',service:false,upgrade:false,confirm:false,account:false}};
