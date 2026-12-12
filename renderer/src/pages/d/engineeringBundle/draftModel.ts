@@ -1,9 +1,34 @@
 // @ts-nocheck — 视觉稿移植
 // Local, synthetic draft editing only. No approval, formal engineering or inventory effects.
-export const operations = Object.freeze({
-  extrusion:{id:'DEMO-OP-EXTRUSION',version:'4',name:'挤压',subcontractEligible:false,profile:'DEMO-PROFILE-EXTRUSION-R3'},
-  aging:{id:'DEMO-OP-AGING',version:'6',name:'时效',subcontractEligible:true,profile:'DEMO-PROFILE-AGING-R2'},
-});
+// 工序类型字典：由真实 operation_type（86 条，code=00 铝挤 / 37 时效 …）在页面加载后注册进来，
+// 键 = 工序代码。注册前保持空对象——不再放 DEMO-OP-* 假类型（F24，2026-12-12）。
+export const operations = {};
+export function registerOperations(list){
+  for(const k of Object.keys(operations)) delete operations[k];
+  for(const o of list||[]){
+    if(!o||!o.code) continue;
+    operations[o.code]={id:o.id,version:'1',name:o.name||o.code,subcontractEligible:false,profile:null};
+  }
+  return operations;
+}
+// 把真实路线灌进尚未编辑过的草稿态：工序链来自 route_step（step_no 顺序、前道=上一道），
+// 工时/温度本库无真值 → 留空待填；良率保留源值（老库 yieldRate=100 是百分比口径，页面会标「待核对」）。
+export function applyRealRoute(state,data){
+  if(!data||!data.route||!data.route.steps||!data.route.steps.length) return state;
+  if(state.route||state.routeHistory.length||state.stepsChanged) return state;
+  const steps=data.route.steps.map((s,i)=>({
+    key:'S'+(s.stepNo??i+1),
+    op:String(s.operationCode??''),
+    predecessors:i?['S'+(data.route.steps[i-1].stepNo??i)]:[],
+    minutes:'',
+    yield:s.yieldRatio===null||s.yieldRatio===undefined?'':String(s.yieldRatio),
+    subcontract:!!s.allowSubcontract,
+    temperature:'',
+    instruction:'',
+    inspection:false,
+  }));
+  return {...state,routeCode:data.route.code,steps,nextStep:steps.length+1,lines:[]};
+}
 export const stable = value => value===null||typeof value!=='object'?JSON.stringify(value):Array.isArray(value)?'['+value.map(stable).join(',')+']':'{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stable(value[k])).join(',')+'}';
 export async function contentHash(value){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(stable(value))))].map(x=>x.toString(16).padStart(2,'0')).join('');}
 export function decimal(value,{positive=false,max=99999999999999n,ratio=false}={}){

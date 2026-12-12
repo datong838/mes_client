@@ -1,7 +1,8 @@
 // @ts-nocheck — 视觉稿移植
 import React,{useEffect,useState,useRef} from 'react';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
-import {initialDrafts,operations,step,saveDraft} from './draftModel';
+import {initialDrafts,operations,step,saveDraft,registerOperations,applyRealRoute} from './draftModel';
+import {useEngineeringRouteSource} from './useEngineeringRouteSource';
 import Hint from '../../../components/visualShared/ContextHint';
 import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import './engineeringBundle.css';
@@ -15,6 +16,14 @@ function RouteAiHint(){
 }
 export default function EngineeringBundleWorkspace(){
  const [s,set]=useWorkspaceState('engineering.bundle.drafts.v1',initialDrafts),[technical,setTechnical]=useState(false);
+ // F24：工序类型与路线改读真实来源（operation_type 86 条 / route_revision 1,386 条）。
+ // 只在「还没编辑过」时灌入，避免覆盖用户已填内容；加载失败不兜底假数据。
+ const routeSrc=useEngineeringRouteSource();
+ useEffect(()=>{
+   if(routeSrc.state!=='ready')return;
+   registerOperations(routeSrc.operationTypes);
+   set(x=>applyRealRoute(x,routeSrc));
+ }, [routeSrc.state, routeSrc.route?routeSrc.route.code:'']);
  const [selectedStep,setSelectedStep]=useState(null);
  const materialRefs=useRef({}), materialSummaryRef=useRef(null), stepRefs=useRef({}), stepPreviewRef=useRef(null);
  useEffect(()=>{set(x=>({...x,read:false,busy:false}));},[]);
