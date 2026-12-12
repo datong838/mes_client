@@ -19,7 +19,7 @@ function useFxReality(){
 }
 
 // 2026-12-10（Q68）：原页写死 USD 10,000.00 / 记账 7.2000 / 结算 7.2200 / 差额 CNY 200.00，
-// 以及 YS-2026-0192、WSK-2026-0031、HX-2026-0209 三个单号与「结算会计周宁」。
+// （原演示单号与演示人名已清理：结算会计岗为职能名。）
 // 库里实测：外币收款 0 条（老库 hkhl 1,601 条汇率 100% = 1，没有一笔外币流水）、fx_rate_revision 0 条。
 // 所以三个环节保留语义，金额与单号一律不写，真数走 useFxReality。
 const views=[
@@ -112,7 +112,7 @@ export default function ForeignCurrencyMatch(){
      <div className="rv-actions"><button type="button" className="rv-btn primary" disabled={!valid} onClick={()=>setPreview(true)}>预览反核销资料</button></div>
     </div>}
     {selected==='reverse'&&preview&&valid&&<div className="rv-outcome hold"><strong>反核销草稿 · 未提交</strong>
-      <p>原核销单 HX-2026-0209 保留，追加反向记录 USD {money(usd)}。</p>
+      <p>原核销单未取得（真库无核销记录），本次填写的反向记录仅为草稿 USD {money(usd)}。</p>
       <p>没有原核销记录可反：本页不引用任何核销单，反核销后的有效金额无法计算。</p>
       <p>不产生退款；如需退款，须另开付款单并单独审批。</p>
       <p>本次填写不上账、不生成反向凭证，原核销记录不删除；需资金主管审批后才生效。</p>
