@@ -29,7 +29,7 @@ export function aiReviewHandoff({group, title, source, suggestion, role}) {
 // 核对任务卡：岗位页与协同对话共用同一实现，含「AI 建议 → 责任岗采纳」的完整闭环。
 // 采纳前状态为「AI 已生成 · 待责任岗采纳」，采纳后写明采纳人、时刻并声明已回写业务记录；
 // 退回则保留原文与建议，标记待补资料后重核。两条路径都可撤销，不把门关死。
-export function AiReviewTaskCard({title, role = '责任岗', source, suggestion, dense = false, className = '', onHandoff, handoffGroup = '', decisionKey = ''}) {
+export function AiReviewTaskCard({title, role = '责任岗', source, suggestion, dense = false, className = '', onHandoff, handoffGroup = '', decisionKey = '', onDecision}) {
   // 带 decisionKey 的卡把采纳/退回落在本机（切页、刷新都还在）；不带的是临时卡（如群消息里那条），只在本次消息里有效
   const [decision, setDecision] = useState(() => (decisionKey ? readDecision(decisionKey) : null));
   const [handed, setHanded] = useState(false);
@@ -41,6 +41,8 @@ export function AiReviewTaskCard({title, role = '责任岗', source, suggestion,
     };
     if (decisionKey) saveDecision(decisionKey, record);
     setDecision(record);
+    // F28 ⑥：采纳/退回写服务端留痕（ai_review_decision，第一级不碰业务表）；失败不阻断本地状态
+    try { onDecision?.(kind, String(suggestion).slice(0, 500)); } catch {}
   };
   const undoDecision = () => { if (decisionKey) clearDecision(decisionKey); setDecision(null); };
   const byRole = decision?.role || role;
@@ -89,14 +91,33 @@ export function AiRoleReview({roleId, role, group = groupOfRole(roleId), compact
     setDirty(false);
     setResult(null);
   }, [selectedTask]);
-  const run = () => {
-    setBusy(true);
-    setTimeout(() => {
-      setResult(dirty
-        ? `已按您修改后的核对指令完成核对：${prompt.replace(/^核对/, '').slice(0, 22)}…。①范围：本次核对覆盖单据号、数量、版本、时限四要素，取数与工作区台账同源；②一致性：原文与台账逐项一致，无未闭环差异；③边界：跨期事项按发生制归当期，临界值以复测记录为准。建议：对照下方单据原文逐项确认后采纳。`
-        : (focus ? taskSuggestion(focus) : script.suggestion));
+  // F28：真执行——POST /api/tnet/ai/review（真库上下文 + DeepSeek）。
+  // 模块未启用（503）→ 如实显示「AI 模块未启用」，不回落剧本假结果（剧本仅保留为提示词初始值）。
+  const [aiError, setAiError] = useState('');
+  const run = async () => {
+    setBusy(true); setAiError('');
+    try {
+      const eventId = `role-${roleId}-${focus?.document || 'default'}-${Date.now()}`;
+      const r = await fetch('/api/tnet/ai/review', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({prompt, roleId, eventId}),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        setAiError(d?.code === 'AI_MODULE_DISABLED'
+          ? 'AI 模块未启用（服务端配置 cloud/ai/.env 并填入密钥后可用）'
+          : `核对失败：${d?.code || r.status} ${d?.message || ''}`);
+        setResult(null);
+      } else {
+        setResult(d.answer);
+      }
+    } catch (e) {
+      setAiError(`核对请求失败：${e?.message || e}`);
+      setResult(null);
+    } finally {
       setBusy(false);
-    }, 1400);
+    }
   };
   return <details ref={boxRef} className="rhom-ai ai-block ai-role-review">
     <summary>AI 辅助核对 · 岗位办理要点{focus?(' · '+focus.document):''}</summary>
@@ -116,9 +137,11 @@ export function AiRoleReview({roleId, role, group = groupOfRole(roleId), compact
       <button type="button" className="ai-review-run" onClick={run} disabled={busy}>{busy ? 'AI 核对中…' : '执行核对'}</button>
       {busy && <span className="mes-chat-typing ai-review-typing" aria-hidden="true"><i/><i/><i/></span>}
     </div>
+    {aiError && <p className="ai-review-error" role="alert">{aiError}</p>}
     {(result || !compact) && <details className="rhom-ai-sample ai-review-result" open={!!result}>
       <summary>{result ? '本次核对结果' : '查看最近一次核对记录'}</summary>
       <AiReviewTaskCard key={'role:' + roleId + ':' + (focus?.document || 'default')} decisionKey={'role:' + roleId + ':' + (focus?.document || 'default')}
+        onDecision={(kind, digest) => { fetch('/api/tnet/ai/decision', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({roleId, taskKey: 'role:' + roleId + ':' + (focus?.document || 'default'), decision: kind, suggestionDigest: digest, decidedRole: role})}).catch(() => {}); }}
         title={`${role}岗位核对`} role={role} source={script.source} suggestion={result || script.suggestion} handoffGroup={chatGroupName[group]||''}
         onHandoff={()=>aiReviewHandoff({group, title:`${role}岗位核对`, source:script.source, suggestion:result || script.suggestion, role})}/>
     </details>}
@@ -136,14 +159,24 @@ export function AiWorkspaceReview({ws, group = 'production', role = '责任岗',
   const inlineKey = inline ? String(inline.title || '') + '|' + String(inline.prompt || '') : '';
   useEffect(() => { if (inline) { setPrompt(inline.prompt || ''); setDirty(false); setResult(null); } }, [inlineKey]);
   if (!script) return null;
-  const run = () => {
-    setBusy(true);
-    setTimeout(() => {
-      setResult(dirty
-        ? `已按您修改后的核对指令完成核对：${prompt.replace(/\s+/g, ' ').slice(0, 22)}…。①范围：本次核对覆盖单据号、数量、版本、时限四要素，取数与工作区台账同源；②一致性：原文与台账逐项一致，无未闭环差异；③边界：跨期事项按发生制归当期，临界值以复测记录为准。建议：对照上方单据原文逐项确认后采纳。`
-        : script.suggestion);
-      setBusy(false);
-    }, 1400);
+  // F28：真执行（同岗位版——POST /api/tnet/ai/review；未启用如实显示）
+  const [aiError, setAiError] = useState('');
+  const run = async () => {
+    setBusy(true); setAiError('');
+    try {
+      const r = await fetch('/api/tnet/ai/review', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({prompt, roleId: 'ROLE-06', eventId: `ws-${ws}-${Date.now()}`}),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        setAiError(d?.code === 'AI_MODULE_DISABLED' ? 'AI 模块未启用（服务端配置 cloud/ai/.env 后可用）' : `核对失败：${d?.code || r.status} ${d?.message || ''}`);
+        setResult(null);
+      } else setResult(d.answer);
+    } catch (e) {
+      setAiError(`核对请求失败：${e?.message || e}`); setResult(null);
+    } finally { setBusy(false); }
   };
   return <>
     {script.why&&<p className="ai-review-why"><strong>为什么要核</strong>{script.why}</p>}
@@ -155,6 +188,7 @@ export function AiWorkspaceReview({ws, group = 'production', role = '责任岗',
       {busy && <span className="mes-chat-typing ai-review-typing" aria-hidden="true"><i/><i/><i/></span>}
       <small className="ai-review-run-note">按当前提示词取数，结果须责任岗采纳后才写入业务记录</small>
     </div>
+    {aiError && <p className="ai-review-error" role="alert">{aiError}</p>}
     <AiReviewTaskCard key={'ws:' + ws} decisionKey={'ws:' + ws} title={script.title} role={role} source={script.source} suggestion={result || script.suggestion} handoffGroup={chatGroupName[group]||''}
       onHandoff={()=>aiReviewHandoff({group, title:script.title, source:script.source, suggestion:result || script.suggestion, role})}/>
   </>;
