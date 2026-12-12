@@ -31,7 +31,7 @@ export default function JobStation() {
   const [err, setErr] = useState('');
   const [selected, setSelected] = useState('');
 
-  useEffect(() => {
+  const load = React.useCallback(() => {
     let alive = true;
     setLoading(true); setErr('');
     fetch(`${API}?pageSize=200`)
@@ -41,6 +41,10 @@ export default function JobStation() {
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, []);
+  const reload = React.useCallback(() => { loadRef.current(); }, []);
+  const loadRef = React.useRef(load);
+  loadRef.current = load;
+  useEffect(() => load(), [load]);
 
   const shown = useMemo(
     () => (onlyStaffed ? rows.filter((x) => x.headcount > 0) : rows),
@@ -84,6 +88,12 @@ export default function JobStation() {
         employeeStation 的 dataType 含义老库未标明，本页不用于过滤。
       </span>
     </div>
+
+    {/* F27 ⑤：岗位在线维护（details 折叠面板——需要时新增/编辑岗位，不再新开发） */}
+    <details className="rp-block" data-testid="position-maintain">
+      <summary>岗位在线维护（新增 / 编辑 · 写审计）</summary>
+      <PositionMaintain onDone={reload} />
+    </details>
 
     <div className="rp-layout">
       <section className="rp-list">
@@ -146,4 +156,79 @@ export default function JobStation() {
 
 function money(v) {
   return Number(v).toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+/** F27 ⑤：岗位在线维护面板（POST page/org-catalog/position；成功后回调刷新）。 */
+function PositionMaintain({ onDone }: { onDone: () => void }) {
+  const [name, setName] = useState('');
+  const [departmentCode, setDepartmentCode] = useState('0299');
+  const [group, setGroup] = useState('operator');
+  const [status, setStatus] = useState('active');
+  const [editName, setEditName] = useState(''); // 编辑模式：已有岗位名
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const GROUPS = [
+    ['sales', '销售/客服'], ['tech', '技术'], ['quality', '质量'], ['production', '生产管理'],
+    ['foreman', '班组长'], ['operator', '操作工'], ['mold', '模具'], ['purchasing', '采购'],
+    ['warehouse', '仓管'], ['finance', '财务'], ['management', '公司管理'], ['hr', '人事'],
+    ['statistics', '统计'], ['logistics', '后勤'],
+  ];
+  const DEPTS = [
+    ['0299', '车间工种（一线岗默认）'], ['0201', '制造科'], ['020101', '制造一科(挤压)'],
+    ['020102', '制造二科(加工)'], ['020103', '制造三科(喷涂)'], ['020104', '制造四科(全检)'],
+    ['0202', '技术科'], ['0204', '品质科'], ['0205', '仓库'], ['0203', '业务科'], ['0206', '财务科'],
+  ];
+
+  const post = async (body: Record<string, unknown>) => {
+    setBusy(true); setMsg('');
+    try {
+      const r = await fetch('/api/tnet/page/org-catalog/position', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(`${d.code || r.status}: ${d.message || '失败'}`);
+      setMsg(`✅ ${body.action === 'create' ? '已新增' : '已更新'}：${d.name || d.id}${d.changed ? `（${JSON.stringify(d.changes)}）` : ''}`);
+      onDone();
+    } catch (e) {
+      setMsg(`❌ ${String((e as Error).message || e)}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return <div style={{ display: 'grid', gap: 8 }}>
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+      <label>新增岗位名 <input value={name} onChange={(e) => setName(e.target.value)} placeholder="如：包装工" /></label>
+      <label>部门 <select value={departmentCode} onChange={(e) => setDepartmentCode(e.target.value)}>
+        {DEPTS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+      </select></label>
+      <label>分组 <select value={group} onChange={(e) => setGroup(e.target.value)}>
+        {GROUPS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+      </select></label>
+      <label>状态 <select value={status} onChange={(e) => setStatus(e.target.value)}>
+        <option value="active">active（在用）</option>
+        <option value="draft">draft（草稿）</option>
+        <option value="retired">retired（停用）</option>
+      </select></label>
+      <button type="button" disabled={busy || !name.trim()} onClick={() => post({ action: 'create', name, departmentCode, group, status })}>新增</button>
+    </div>
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+      <label>编辑已有岗位（按名） <input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="输入现有岗位名" /></label>
+      <label>改分组 <select value={group} onChange={(e) => setGroup(e.target.value)}>
+        <option value="">（不变）</option>
+        {GROUPS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+      </select></label>
+      <label>改状态 <select value={status} onChange={(e) => setStatus(e.target.value)}>
+        <option value="">（不变）</option>
+        <option value="active">active</option>
+        <option value="retired">retired（停用）</option>
+      </select></label>
+      <button type="button" disabled={busy || !editName.trim()} onClick={() => post({ action: 'update', name: editName, group, status })}>按名更新</button>
+    </div>
+    {msg ? <p className="rp-muted" role="status">{msg}</p> : null}
+    <p className="rp-muted">说明：按名更新需先在下方列表选中岗位后复制其名（id 更新走 API 直调）；每次操作写 position_audit_log 审计。</p>
+  </div>;
 }

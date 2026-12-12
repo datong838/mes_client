@@ -91,10 +91,12 @@ export default function SessionPreview(){
       <label>岗位<select aria-label="岗位" value={positionCode} onChange={e=>pickPosition(e.target.value)}>
         {org===null?<option value="">{rosterStatus()==='ready'?'正在读取岗位目录…':'正在读取…'}</option>:null}
         {org&&!positionCode?<option value="">请选择岗位（{orgPositions.length} 个真实岗位 / {(org.departments||[]).length} 个部门）</option>:null}
-        {org?(org.departments||[]).map(dept=>{
+        {org?(org.departments||[]).filter(dept=>!dept.isLegacy).map(dept=>{
+          // F27/P1：LEGACY_DEFAULT_department 是迁移兜底（挂的多为拼接串/无工号「人」），
+          // 用户定版「不删行、不展示」——下拉不再出现该组，其岗位一并不列。
           const items=orgPositions.filter(item=>item.department===dept.name);
           if(!items.length) return null;
-          return <optgroup key={dept.name} label={`${dept.isLegacy?'未标注部门（迁移兜底）':dept.name} · ${items.length} 个岗位`}>
+          return <optgroup key={dept.name} label={`${dept.name} · ${items.length} 个岗位`}>
             {items.map(item=><option key={item.code||item.name} value={item.code||item.name}>{item.name}{item.roleMapped?'':UNMAPPED_TAG}{item.headcount>0?` · 在岗 ${item.headcount} 人`:''}</option>)}
           </optgroup>;
         }):null}

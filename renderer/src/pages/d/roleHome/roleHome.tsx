@@ -280,6 +280,35 @@ export function RoleHome(): React.ReactElement {
         </div>
       </section>
 
+      {/* ②.4 角色族实际岗位（F27 ④：workbench.positions 已返回但从未展示——补齐缺失端面。
+          数据 = role-workbench-summary 真岗位（tier REAL/LEG + 部门 + 在岗数），零新增请求。 */ }
+      {workbench && workbench.positions.length > 0 ? (
+        <details className="surface role-home-family" data-testid="role-family-positions">
+          <summary>
+            本角色族实际岗位 · {workbench.positionCount} 个 / 在岗 {workbench.headcount} 人
+            <small>点开展开 {role.name} 族下全部真实岗位（含部门与在岗数）</small>
+          </summary>
+          <div className="role-home-table-scroll">
+            <table>
+              <thead>
+                <tr><th>岗位</th><th>部门</th><th>口径</th><th>在岗</th></tr>
+              </thead>
+              <tbody>
+                {workbench.positions.map((pos) => (
+                  <tr key={pos.code || pos.name}>
+                    <td data-label="岗位">{pos.name}</td>
+                    <td data-label="部门">{pos.department ?? '未分部门'}</td>
+                    <td data-label="口径">{pos.tier === 'REAL' ? '档案岗' : '一线岗'}</td>
+                    <td data-label="在岗">{pos.headcount > 0 ? `${pos.headcount} 人` : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <small>「一线岗」= 车间工种（0299 部门，老库排班实用名）；「档案岗」= 组织档案岗位。两写法并存属真实双源，视图层按角色族抹平。</small>
+        </details>
+      ) : null}
+
       {/* ②.5 AI 辅助核对（视觉稿 85 行：AiRoleReview，岗位核对任务选择+提示词+结果） */}
       <AiRoleReview key={role.id} roleId={role.id} role={role.name} group={groupOfRole(role.id)} tasks={role.tasks as never} selectedTask={focusTask} onSelectTask={(id: string) => setFocusTask(String(id))} />
 
