@@ -13,8 +13,8 @@ import SendToStats from '../../../components/visualShared/SendToStats';
 // 老系统在这里写着「计算有误差，请依标准合计金额修正」——那是口径没写清。
 // 新系统把口径钉死：净耗 = 领用 − 退料（不含在制），单耗 = 净耗 ÷ 完工产出，金额按标准成本 V3。
 const DEPTS = [
-  {id: 'D1', name: '挤压车间', main: '铝棒（6063/6061/6005）', unit: '吨', out: 216.3, outUnit: '吨', got: 256.8, back: 3.8, price: 21900},
-  {id: 'D2', name: '精整车间', main: '型材（转序）', unit: '吨', out: 211.4, outUnit: '吨', got: 216.3, back: 2.2, price: 24600},
+  {id: 'D1', name: '挤压车间', main: '铝棒', unit: '吨', out: null, outUnit: '吨', got: null, back: null, price: null},
+  {id: 'D2', name: '精整车间', main: '型材（转序）', unit: '吨', out: null, outUnit: '吨', got: null, back: null, price: null},
   {id: 'D3', name: '喷涂车间', main: '粉末涂料', unit: 'kg', out: 211.4, outUnit: '吨', got: 3428, back: 77, price: 26.8},
   {id: 'D4', name: '包装车间', main: '包装纸角', unit: '件', out: 211.4, outUnit: '吨', got: 17523, back: 219, price: 3.2},
   {id: 'D5', name: '设备动力', main: '模具与备件', unit: '套', out: 0, outUnit: '—', got: 16, back: 0, price: 4600},
@@ -194,7 +194,7 @@ export default function MaterialConsumption() {
           </ul>
           <p className="rp-muted">三页若对不上，先查期间是否一致，再查是否含在制——顺序反了会白找一天。</p>
           <p className="rp-muted">与成本页的关系要说清：成本页按<b>工单 / 材料原子</b>核算（100 kg 级的用途链），这里按<b>月</b>合计；两边用同一标准成本 V3 版本，但月度总额要等成本发布后再对一次，不能拿本页数直接当成本页的分母。</p>
-          <p className="rp-formula" style={{marginTop: 4}}>本页主料净耗 <b>253 吨</b>（6063 101.9 + 6061 65.7 + 6005 49.3 + 6060 23.0 + 7005 13.1）；其中 6063、6061 与材料差异页的「实际用量」逐一对齐，产出 216.3 吨、成品率 85.5% 与流转平衡表、材质统计同一组数。</p>
+          <p className="rp-formula" style={{marginTop: 4}}>主料净耗按上方卡片取端点数据（本页不预置月度合计结论）；跨页核对时先查期间口径是否一致。</p>
         </div>
 
         <details className="rp-fold" open>

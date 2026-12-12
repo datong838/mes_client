@@ -119,7 +119,7 @@ export default function MobileInspection({onOpen}){
           <label className="mobile-receiving-note">产出单号<input value={scanInput} onChange={(e)=>setScanInput(e.target.value)} placeholder="例如 2026112106"/></label>
           <button type="submit">查找</button>
         </form>
-        <p>快速选择（本页 8 条）</p>
+        <p>快速选择（本页 {rows.length} 条）</p>
         <div>{rows.map((item)=><button type="button" key={item.reportNo+item.id} onClick={()=>{setScanInput(item.reportNo); setScanBatch(item.reportNo); setFilter('全部');}}>{item.reportNo}</button>)}</div>
         {scanBatch && <button type="button" onClick={()=>{setScanInput(''); setScanBatch('');}}>清除单号</button>}
       </details>

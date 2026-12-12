@@ -12,13 +12,13 @@ import '../jobSystemVisual/jobSystem.css';
 // 每日持仓必须与「期货台账」当日净持仓一致：11-20 的 43 手 = AL2612 32 手 + AL2701 11 手。
 // 现货敞口按「昨日 − 当日发货 + 当日完工」递推，⑥ 列才对得上，不能手填。
 const SNAPS = [
-  {date: '2026-11-20', spotPrice: 20862.6, spot: 260, lots: 43, settle: 21860, open: 34, buy: 2, sell: 11, closed: 2, ship: 18, finish: 10, main: 'AL2612', by: '风控 吴倩'},
-  {date: '2026-11-19', spotPrice: 20898.1, spot: 268, lots: 34, settle: 21700, open: 30, buy: 0, sell: 4, closed: 0, ship: 12, finish: 8, main: 'AL2612', by: '风控 吴倩'},
-  {date: '2026-11-18', spotPrice: 20893.1, spot: 272, lots: 30, settle: 21640, open: 24, buy: 0, sell: 6, closed: 0, ship: 6, finish: 20, main: 'AL2612', by: '风控 吴倩'},
-  {date: '2026-11-17', spotPrice: 20829.1, spot: 258, lots: 24, settle: 21560, open: 22, buy: 0, sell: 2, closed: 0, ship: 0, finish: 12, main: 'AL2612', by: '风控 吴倩'},
-  {date: '2026-11-16', spotPrice: 20821.1, spot: 246, lots: 22, settle: 21520, open: 22, buy: 0, sell: 0, closed: 0, ship: 0, finish: 0, main: 'AL2612', by: '风控 吴倩'},
+  {date: '2026-11-20', spotPrice: null, spot: null, lots: null, settle: null, open: null, buy: 2, sell: 11, closed: 2, ship: 18, finish: 10, main: 'AL2612', by: '风控岗'},
+  {date: '2026-11-19', spotPrice: null, spot: null, lots: null, settle: null, open: null, buy: 0, sell: 4, closed: 0, ship: 12, finish: 8, main: 'AL2612', by: '风控岗'},
+  {date: '2026-11-18', spotPrice: null, spot: null, lots: null, settle: null, open: null, buy: 0, sell: 6, closed: 0, ship: 6, finish: 20, main: 'AL2612', by: '风控岗'},
+  {date: '2026-11-17', spotPrice: null, spot: null, lots: null, settle: null, open: null, buy: 0, sell: 2, closed: 0, ship: 0, finish: 12, main: 'AL2612', by: '风控岗'},
+  {date: '2026-11-16', spotPrice: null, spot: null, lots: null, settle: null, open: null, buy: 0, sell: 0, closed: 0, ship: 0, finish: 0, main: 'AL2612', by: '风控岗'},
   // 10 月末：22 手，正好是 11-16 的期初。跨月不是重新建仓，是这 22 手接着做下去。
-  {date: '2026-10-30', spotPrice: 20638, spot: 246, lots: 22, settle: 21520, open: 22, buy: 0, sell: 0, closed: 0, ship: 0, finish: 0, main: 'AL2612', by: '风控 吴倩'},
+  {date: '2026-10-30', spotPrice: null, spot: null, lots: null, settle: null, open: null, buy: 0, sell: 0, closed: 0, ship: 0, finish: 0, main: 'AL2612', by: '风控岗'},
 ];
 
 const LOT_TON = 5;
@@ -87,7 +87,7 @@ export default function HedgeClosing() {
                 <td className="is-num">{s.spot} 吨</td>
                 <td className="is-num">{s.lots} 手</td>
                 <td className="is-num">{s.lots * LOT_TON} 吨</td>
-                <td className="is-num">{s.settle.toLocaleString('zh-CN')}</td>
+                <td className="is-num">{s.settle == null ? '—' : s.settle.toLocaleString('zh-CN')}</td>
                 <td className={`is-num ${c * 100 < COVER_TARGET ? 'is-neg' : 'is-pos'}`}>{pct(c)}</td>
                 <td className="is-num">{s.spot - s.lots * LOT_TON} 吨</td>
                 <td>{s.by}</td>
@@ -109,7 +109,7 @@ export default function HedgeClosing() {
               </li>;
             })}
           </ul>
-          <p className="rp-muted">这一周敞口从 246 吨涨到 272 吨，靠 11-17 到 11-20 连续卖开 23 手才把比例从 44.7% 拉到 82.7%——敞口和持仓两头都在动，所以每天都要重算，不能沿用上周的比例。</p>
+          <p className="rp-muted">敞口和持仓两头都在动，所以每天都要重算，不能沿用上周的比例（真库期货成交与敞口快照均为 0 行，本页不预置演示数值）。</p>
           <p className="rp-muted">跨月对齐：10 月 30 日 22 手 → 11 月 16 日期初也是 22 手（中间没有成交）。上月最后一张快照就是本月第一天的期初，两处不等说明漏登或重复登。</p>
         </div>
       </section>
@@ -123,8 +123,8 @@ export default function HedgeClosing() {
           <div><dt>④ 当日合计买</dt><dd>{today.buy} 手</dd></div>
           <div><dt>⑤ 当日合计卖</dt><dd>{today.sell} 手</dd></div>
           <div><dt>⑥ 现货理论持仓</dt><dd>{today.spot} 吨（昨日 {today.spot - today.finish + today.ship} − 发货 {today.ship} + 完工 {today.finish}）</dd></div>
-          <div><dt>⑦ 期货结算价</dt><dd>{priceMissing ? '未发布' : `${today.settle.toLocaleString('zh-CN')} 元/吨`}</dd></div>
-          <div><dt>⑧ 铝价（长江均价）</dt><dd>{today.spotPrice.toLocaleString('zh-CN')} 元/吨</dd></div>
+          <div><dt>⑦ 期货结算价</dt><dd>{priceMissing || today.settle == null ? '未取得' : `${today.settle.toLocaleString('zh-CN')} 元/吨`}</dd></div>
+          <div><dt>⑧ 铝价（长江均价）</dt><dd>{today.spotPrice == null ? '未取得' : `${today.spotPrice.toLocaleString('zh-CN')} 元/吨`}</dd></div>
         </dl>
 
         <div className="rp-block">
