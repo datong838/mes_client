@@ -6,9 +6,9 @@ export const identities = {
 };
 export function initialObservation() {
   return {
-    resource: 'EQ-2026-01', resourceVersion: '4', stateVersion: '7', epoch: 3,
+    resource: '（设备未取得）', resourceVersion: '4', stateVersion: '7', epoch: 3,
     state: 'occupied', observedAt: '2026-10-26T09:00:00+08:00',
-    holds: [{ id: 'HOLD-2026-01', version: '2', state: 'active', startedAt: '2026-10-26T08:00:00+08:00', purpose: 'production', attribution: '原执行 EXEC-2026-01' }],
+    holds: [{ id: '（占用未取得）', version: '2', state: 'active', startedAt: '2026-10-26T08:00:00+08:00', purpose: 'production', attribution: '原执行（未取得）' }],
     observations: [], resolutions: [], receipts: [],
     bookingState: 'active', qualification: 'pending', inventory: '500',
   };

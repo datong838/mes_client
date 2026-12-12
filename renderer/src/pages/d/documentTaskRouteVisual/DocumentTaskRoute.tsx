@@ -4,11 +4,7 @@ import {useTnetSummary} from '../../../components/visualShared/useTnetSummary';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import './documentTaskRoute.css';
 
-const routeTodos = [
-  {id:'doc008',no:'DOC-2026-008',name:'挤压作业指导书 · 第 2 版',note:'待审阅 1 项修订意见',amount:'1 份文件',amountNote:'待审阅',owner:'文件审阅 周敏',status:'待审阅',tone:'warn'},
-  {id:'kb021',no:'KB-2026-021',name:'挤压前设备点检指引',note:'来源文件已更新，待核对',amount:'2 处引用',amountNote:'待更新',owner:'岗位知识 吴敏',status:'待更新',tone:'info'},
-  {id:'lot0718',no:'LOT-2026-0718',name:'生产日报 · 一车间',note:'模板已选，等待输出核对',amount:'100 支',amountNote:'对照数量',owner:'受控输出 郑昊',status:'待输出',tone:'info'},
-];
+const routeTodos=[];
 
 const steps = [
   {id:'document-review', number:'01', label:'文件审阅', title:'审阅文件修订', description:'选择文件，核对修订、审阅和发布情况。', action:'进入文件审阅工作区'},
@@ -28,7 +24,9 @@ export default function DocumentTaskRoute({onOpen,onBack}) {
   const [ready,setReady] = useWorkspaceState('document-route-preparation',{});
   const [active,setActive] = useState('doc008');
   const count = checks.filter(([id])=>ready[id]).length;
-  const row = routeTodos.find(entry=>entry.id===active)||routeTodos[0];
+  const row = routeTodos.find(entry=>entry.id===active)||routeTodos[0]||null;
+  if (!row) { return <main className="dtr-page"><section className="surface" style={{padding:18}}><h2>暂无文档任务</h2><p role="status">真库无文档任务待办；本页保留任务路由骨架。</p></section></main>; }
+
   return <main className="document-route" aria-labelledby="document-route-title">
     <p className="document-route-note" role="note">{sum.loading?'正在读取单据任务…':sum.error?`读取失败：${sum.error}`:sum.text}</p>
     <header className="document-route-header"><div><p className="document-route-eyebrow">文控工作台 / 文件、知识、助理与输出</p><h1 id="document-route-title">文件审阅、岗位知识与受控输出</h1><p>选择当前要办理的事项，也可向 MES 助理提问。</p></div>{onBack&&<button type="button" className="document-route-back" onClick={onBack}>返回我的工作</button>}</header>
