@@ -7,7 +7,7 @@ const examples={standard:{title:'标准定尺',stock:'6,000 mm',piece:'1,200 mm'
 // 输入原料长度、成品长度、锯缝、头尾余量、米重；输出可用件数、消耗长度、余料、折重。
 // 只做算术与公式展示，不下发切割指令、不生成生产记录。
 function CuttingCalc(){
- const [raw,setRaw]=useState(6000),[piece,setPiece]=useState(1200),[kerf,setKerf]=useState(6),[headTail,setHeadTail]=useState(120),[kgm,setKgm]=useState(1.28);
+ const [raw,setRaw]=useState(6000),[piece,setPiece]=useState(1200),[kerf,setKerf]=useState(6),[headTail,setHeadTail]=useState(120),[kgm,setKgm]=useState('');
  const num=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?n:null};
  const r=num(raw),p=num(piece),k=num(kerf),h=num(headTail),g=num(kgm);
  const ready=[r,p,k,h].every(v=>v!==null)&&p+k>0;

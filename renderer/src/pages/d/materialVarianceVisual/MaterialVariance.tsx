@@ -12,28 +12,7 @@ import SendToStats from '../../../components/visualShared/SendToStats';
 //   价格差异 =（实际单价 − 标准单价）× 实际用量   → 采购/行情
 //   用量差异 =（实际用量 − 标准用量）× 标准单价   → 车间/工艺
 // 两者相加才等于总差异；页面自己验算，明细合计与汇总合计不相等就报错。
-const DATA = {
-  '2026-11': [
-    {id: 'M1', item: '6063 铝棒 φ120', unit: 'kg', sp: 21.25, ap: 21.85, sq: 101857, aq: 101857},
-    {id: 'M2', item: '6061 铝棒 φ100', unit: 'kg', sp: 21.75, ap: 22.1, sq: 65714, aq: 65714},
-    {id: 'M9', item: '6005 铝棒 φ90', unit: 'kg', sp: 21.4, ap: 21.4, sq: 49286, aq: 49286},
-    {id: 'MA', item: '6060 铝棒 φ80', unit: 'kg', sp: 21, ap: 21, sq: 23000, aq: 23000},
-    {id: 'MB', item: '7005 铝棒 φ70', unit: 'kg', sp: 23.4, ap: 23.4, sq: 13143, aq: 13143},
-    {id: 'M3', item: '6063 型材坯 6m', unit: '托', sp: 12600, ap: 12600, sq: 230, aq: 241},
-    {id: 'M4', item: '包装膜 / 护角', unit: '托', sp: 820, ap: 860, sq: 33, aq: 33},
-    {id: 'M5', item: '氧化槽液添加剂', unit: 'kg', sp: 46, ap: 48.5, sq: 1752, aq: 1949},
-    {id: 'M6', item: '喷涂粉末（银白）', unit: 'kg', sp: 38, ap: 37.2, sq: 2245, aq: 2201},
-    {id: 'M7', item: '紧固件 / 标签', unit: '托', sp: 460, ap: 470, sq: 16, aq: 16},
-    {id: 'M8', item: '时效框具耗材', unit: '套', sp: 220, ap: 220, sq: 66, aq: 82},
-  ],
-  '2026-10': [
-    {id: 'N1', item: '6063 铝棒 φ120', unit: 'kg', sp: 20.65, ap: 21.25, sq: 17400, aq: 17520},
-    {id: 'N2', item: '6061 铝棒 φ100', unit: 'kg', sp: 21.4, ap: 21.75, sq: 8600, aq: 8610},
-    {id: 'N3', item: '氧化槽液添加剂', unit: 'kg', sp: 45.5, ap: 46, sq: 300, aq: 342},
-    {id: 'N4', item: '喷涂粉末（香槟）', unit: 'kg', sp: 39, ap: 39.6, sq: 260, aq: 255},
-    {id: 'N5', item: '包装膜 / 护角', unit: '托', sp: 800, ap: 820, sq: 5, aq: 5},
-  ],
-};
+const DATA = {};
 
 const money = v => `¥ ${Math.round(v).toLocaleString('zh-CN')}`;
 const PAGE = 12;   // 11 项一屏放完：客户要能当场把主料用量加一遍，翻页会断
@@ -54,13 +33,16 @@ export default function MaterialVariance() {
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
   const pageNo = Math.min(page, pages);
   const visible = filtered.slice((pageNo - 1) * PAGE, pageNo * PAGE);
-  const current = filtered.find(r => r.id === selected) || filtered[0] || rows[0];
+  const current = filtered.find(r => r.id === selected) || filtered[0] || rows[0] || null;
 
   const sum = rows.reduce((acc, r) => ({price: acc.price + r.price, qty: acc.qty + r.qty, total: acc.total + r.total}), {price: 0, qty: 0, total: 0});
   const over = rows.filter(r => r.total > 0);
   // 自校验：明细逐行相加 必须等于 汇总卡的数字（差一分都算错）
   const balanced = Math.abs((sum.price + sum.qty) - sum.total) < 0.01;
 
+  if (!current) {
+    return <div className="rp"><header className="rp-head"><div><p className="eyebrow">CO-02 · 成本差异</p><h1>材料差异分类明细</h1></div></header><section className="surface" style={{padding: 18}}><h2>暂无材料差异数据</h2><p role="status">真库无材料差异明细（标准/实际成本对比数据未迁移）；本页保留价格/用量两段差异的核对骨架。</p></section></div>;
+  }
   return <div className="rp">
 
     <header className="rp-head">
@@ -177,3 +159,4 @@ export default function MaterialVariance() {
     </div>
   </div>;
 }
+

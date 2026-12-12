@@ -65,7 +65,7 @@ export default function LaborQuota() {
         <div><span>定额条目</span><strong>{QUOTAS.length}</strong><small>职务 8 · 个人 3 · 上限 1</small></div>
         <div><span>覆盖人数</span><strong>{QUOTAS.filter(q => q.type !== '最高').reduce((s, q) => s + q.holders, 0)} 人</strong><small>按现行定额</small></div>
         <div><span>个人定额</span><strong>{cover} 项</strong><small>{asOf} 生效</small></div>
-        <div><span>当前试产目标</span><strong>0.6 吨/班</strong><small>3 台 × 22 天 ≈ 39.6 吨/月</small></div>
+        <div><span>当前试产目标</span><strong>未取得</strong><small>（真库无劳动定额数据）</small></div>
       </div>
     </header>
 

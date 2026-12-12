@@ -60,19 +60,19 @@ function source(node,status='clear',note='已读到指定原件，仍按各责�
 }
 const clone=o=>JSON.parse(JSON.stringify(o));
 function makeSnapshot(id){
- const s={id,company:'主体（未接入）',site:'一厂',customer:'江城门窗',order:'主体（未接入）销售单2026-1026-06',line:'隔热型材 / 第1行',lineId:uid(1),readViewId:uid(900),asOf:AS_OF,knowledgeCut:AS_OF,complete:true,permissionGeneration:'6'.repeat(64),executionAuthorized:false,actionHints:[],note:CASES.find(x=>x.id===id).note,
+ const s={id,company:'主体（未接入）',site:'一厂',customer:'客户（未取得）',order:'销售单（未取得）',line:'隔热型材 / 第1行',lineId:uid(1),readViewId:uid(900),asOf:AS_OF,knowledgeCut:AS_OF,complete:true,permissionGeneration:'6'.repeat(64),executionAuthorized:false,actionHints:[],note:CASES.find(x=>x.id===id).note,
  batches:[batch('甲',100,45,0,0,20,5),batch('乙',80,10,0,0,0,0)],
  retired:[{id:'旧乙',q:60,unit:'kg',status:'retired',note:'原60 kg批次已退役，保原应用和历史，不计当前承诺。'}],
  ordinaryReturn:10,
  sources:NODES.map(n=>source(n.id)),
  records:[record('余量关闭原件','sales_order_line',['close',uid(301)]),record('余量重开原件','sales_order_line',['reopen',uid(302)]),record('物理案件原件','physical_occurrence_case',[undefined,undefined,'confirmed','materialized']),record('实际效果原件','physical_occurrence_case',[undefined,undefined,undefined,undefined,'delivery','stock_debit'])],
- events:[{at:'2026-10-24T10:00:00+08:00',title:'原承诺采用',detail:'甲100 kg、乙80 kg；各自独立当前批次。'},{at:'2026-10-25T14:00:00+08:00',title:'已实际履约',detail:'甲45 kg、乙10 kg。'},{at:'2026-10-25T16:00:00+08:00',title:'关闭后有据重开',detail:'甲关闭20 kg、受准重开5 kg；净关闭15 kg。'},{at:'2026-10-26T08:00:00+08:00',title:'普通退回报告',detail:'退回10 kg尚无受准退回重开，不恢复旧承诺，不减已履约。'}],
+ events:[{at:'2026-10-24T10:00:00+08:00',title:'原承诺采用',detail:'按原承诺数量核对；各自独立当前批次。'},{at:'2026-10-25T14:00:00+08:00',title:'已实际履约',detail:'按实际履约数量核对。'},{at:'2026-10-25T16:00:00+08:00',title:'关闭后有据重开',detail:'按原关闭与受准重开数量核对。'},{at:'2026-10-26T08:00:00+08:00',title:'普通退回报告',detail:'退回数量尚无受准退回重开，不恢复旧承诺，不减已履约。'}],
  physical:{shipped:55,posted:55,recognized:45,billable:40,unit:'kg',classification:'stock_debit',inventoryPointer:uid(400),custodySources:[],version:'current122'},
  unavailableReason:null,unknownAttempt:null};
  s.sources.find(x=>x.node==='handoff').note='仓储差异责任已由孙萍接受；尚未收到完成凭据。消息已读不等完成。';
  if(id==='zero'){
   s.batches[0].shipment=85;s.batches[1].shipment=80;Object.assign(s.physical,{shipped:165,posted:165,recognized:165,billable:165});
-  s.events.push({at:'2026-10-26T09:15:00+08:00',title:'追加真实履约原件到齐',detail:'甲另40 kg、乙另70 kg；净履约165 kg、净关闭15 kg，当前待履约0 kg。结清款项仍须财务另核。'});
+  s.events.push({at:'2026-10-26T09:15:00+08:00',title:'追加真实履约原件到齐',detail:'追加履约原件到齐，净履约与净关闭按原件核对，当前待履约以原件为准。结清款项仍须财务另核。'});
  }
  if(id==='quality'){
   Object.assign(s.sources.find(x=>x.node==='quality'),{status:'blocked',note:'甲批有隔离品20 kg；原判定保留，未获交付用途放行。',record:'主体（未接入）-隔离用途-06'});
@@ -82,7 +82,7 @@ function makeSnapshot(id){
  if(id==='occurred'){
   s.records[2].cells[3]= {field:FIELD_DEFS[3].id,...vis('partial',200)};
   Object.assign(s.physical,{shipped:70,posted:55,recognized:45,billable:40});
-  Object.assign(s.sources.find(x=>x.node==='delivery'),{status:'blocked',note:'另15 kg已核实实际发出，尚未全部形成原生效果；沿原案件核账，不再次出货。',record:'主体（未接入）-已发生发运-06'});
+  Object.assign(s.sources.find(x=>x.node==='delivery'),{status:'blocked',note:'已核实实际发出部分，尚未全部形成原生效果；沿原案件核账，不再次出货。',record:'主体（未接入）-已发生发运-06'});
   s.events.push({at:'2026-10-26T09:00:00+08:00',title:'已发生待入账',detail:'实际发出另15 kg，事实确信与入账状态分开。'});
  }
  if(id==='custody'){

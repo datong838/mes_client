@@ -2,9 +2,9 @@
 import React, {useState} from 'react';
 import './ruleUsage.css';
 
-const views={author:{label:'作者草稿',version:'第 2 版草稿',threshold:'3,000 元及以上',status:'草稿 · 未发布',detail:'拟调整采购申请的金额审核门槛，仍需相关岗位查看。',note:'作者可在实际规则工作区继续整理；本对照不保存或提交。'},business:{label:'业务查看',version:'第 1 版对照',threshold:'5,000 元及以上',status:'对照内容',detail:'业务岗位查看对照中的现行版本和适用范围。',note:'实际办理时应在规则工作区核对适用版本和条件。'}};
+const views={author:{label:'作者草稿',version:'第 2 版草稿',threshold:'（草稿门槛未填写）',status:'草稿 · 未发布',detail:'拟调整采购申请的金额审核门槛，仍需相关岗位查看。',note:'作者可在实际规则工作区继续整理；本对照不保存或提交。'},business:{label:'业务查看',version:'第 1 版对照',threshold:'（现行门槛以正式规则为准）',status:'对照内容',detail:'业务岗位查看对照中的现行版本和适用范围。',note:'实际办理时应在规则工作区核对适用版本和条件。'}};
 export default function RuleUsage({onBack}){
- const [selected,setSelected]=useState('author');const [threshold,setThreshold]=useState('3000');const [checkNote,setCheckNote]=useState('核对一厂采购申请的审核门槛');const current=views[selected];
+ const [selected,setSelected]=useState('author');const [threshold,setThreshold]=useState('');const [checkNote,setCheckNote]=useState('核对一厂采购申请的审核门槛');const current=views[selected];
  const [amount,setAmount]=useState('4200');
  const validAmount=amount.trim()!=='' && Number.isFinite(Number(amount)) && Number(amount)>=0;
  const validThreshold=threshold!=='' && Number.isFinite(Number(threshold)) && Number(threshold)>0;
