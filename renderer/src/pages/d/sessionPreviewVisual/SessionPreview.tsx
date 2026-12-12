@@ -35,7 +35,7 @@ export default function SessionPreview(){
    }).catch(()=>{});
    return subscribeRoster(()=>forceRoster(v=>v+1));
  },[]);
- const [factory,setFactory]=useState(saved?.factory||'一号工厂');
+ const [factory,setFactory]=useState(saved?.factory||'旭德铝制品');
  const [role,setRole]=useState(saved?.role||'');
  // 组织目录（部门 46 / 岗位 80 / 岗位→角色族），现场取，失败则岗位下拉给「读取失败」。
  const [org,setOrg]=useStateRoster(null);
@@ -87,7 +87,7 @@ export default function SessionPreview(){
       <h2>选择工作范围</h2>
       <p>确认企业与岗位后，进入工作台。</p>
       <label>企业<input value={ENTERPRISE} readOnly/></label>
-      <label>工厂<select aria-label="工厂" value={factory} onChange={e=>setFactory(e.target.value)}><option>一号工厂</option><option>二号工厂</option><option>三号工厂</option></select></label>
+      <label>工厂<select aria-label="工厂" value={factory} onChange={e=>setFactory(e.target.value)}>{(org?.sites||[]).map(s=><option key={s.code} value={s.name}>{s.name}</option>)}{!(org?.sites||[]).length&&<option value={factory}>{factory}</option>}</select></label>
       <label>岗位<select aria-label="岗位" value={positionCode} onChange={e=>pickPosition(e.target.value)}>
         {org===null?<option value="">{rosterStatus()==='ready'?'正在读取岗位目录…':'正在读取…'}</option>:null}
         {org&&!positionCode?<option value="">请选择岗位（{orgPositions.length} 个真实岗位 / {(org.departments||[]).length} 个部门）</option>:null}

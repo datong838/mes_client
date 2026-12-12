@@ -94,7 +94,7 @@ export async function loadRoster(keyword = ''): Promise<StaffEntry[]> {
 export interface LoginState { person: string; factory: string; role: string; roleName: string }
 
 // 未选人员时 person 为空串：顶栏显示「未选择人员」，不再默认成某个编造姓名。
-export const DEFAULT_LOGIN: LoginState = { person: '', factory: '一号工厂', role: '', roleName: '' };
+export const DEFAULT_LOGIN: LoginState = { person: '', factory: '旭德铝制品', role: '', roleName: '' }; // F26/P3：真库 site 唯一行（写死的工厂名已清除）
 
 export function staffOf(name: string): StaffEntry | null {
   if (!name) return null;

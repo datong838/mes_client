@@ -46,7 +46,10 @@ export default function LaborEntry() {
   // 人员名单要**全量**：端点单页上限 200，1,026 人只取第一页会有 826 人不在下拉里，
   // 选不到就等于强迫用户挑错人。逐页取到 total 为止（6 次请求，一次性）。
   const fetchAllPeople = async () => {
-    const names = [];
+    // F26/P1：选人下拉不再按姓名去重（老库 57 组真重名会被并成一个人），改按工号唯一；
+    // option 显示「工号 · 姓名 · 部门」区分同名者；离职中心（部门名含「离职」）默认不列。
+    const people = [];
+    const seen = new Set();
     let page = 1;
     let total = 0;
     for (; page <= 50; page += 1) {
@@ -54,11 +57,16 @@ export default function LaborEntry() {
       if (!r.ok) break;
       const d = await r.json();
       total = Number(d?.total || 0);
-      const got = (d?.items || []).map((x) => x.employeeName).filter(Boolean);
-      names.push(...got);
-      if (!got.length || names.length >= total) break;
+      const got = (d?.items || []).filter((x) => x.id && x.employeeName);
+      for (const x of got) {
+        if (seen.has(x.id)) continue;
+        seen.add(x.id);
+        if (String(x.department || '').includes('离职')) continue; // P1：离职中心默认不列
+        people.push(`${x.id} · ${x.employeeName} · ${x.department}`);
+      }
+      if (!got.length || seen.size >= total) break;
     }
-    return { names: [...new Set(names)], total };
+    return { names: people, total };
   };
 
   useEffect(() => {
