@@ -3,17 +3,16 @@ import React, {useState} from 'react';
 import '../improvementJourneyVisual/improvementSurface.css';
 import './mobileImprovementProgress.css';
 
-const progressTodos=[
- {id:'gj018',no:'GJ-2026-018',name:'来料标识核对',note:'检查步骤已整理，待班组核对',amount:'措施 1 项',amountNote:'计划 11-20',owner:'仓储 周敏',status:'处理中',tone:'info'},
- {id:'gj021',no:'GJ-2026-021',name:'排产与配车协调',note:'等待运输安排确认',amount:'待协调 1 项',amountNote:'计划 11-22',owner:'物流 吴敏',status:'待协调',tone:'warn'},
- {id:'gj024',no:'GJ-2026-024',name:'缺料周核对机制',note:'本轮措施已执行，效果待独立验证',amount:'已执行 1 项',amountNote:'未验证',owner:'计划 陈工',status:'措施已执行',tone:'done'},
-];
+const progressTodos = [];
 
 export default function MobileImprovementProgress({onBack}){
  const [description,setDescription]=useState(''),[preview,setPreview]=useState(false),[type,setType]=useState('处理中'),[date,setDate]=useState('');
- const [active,setActive]=useState('gj018');const row=progressTodos.find(item=>item.id===active)||progressTodos[0];
+ const [active,setActive]=useState('');const row=progressTodos.find(item=>item.id===active)||progressTodos[0]||null;
  const pick=id=>{setActive(id);setDescription('');setPreview(false);};
- return <main className="mobile-improvement-progress-demo"><header className="mi-head"><div><p>经营改进 / 措施进展</p><h1>填写措施进展草稿</h1><span>记录处理说明并先查看草稿。</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#improvement-journey')}>返回经营改进跟进</button></header>
+  if (!row) {
+    return <main className="mobile-improvement-progress-demo"><section className="surface" style={{padding: 18}}><h2>暂无待办</h2><p role="status">真库无对应业务数据；本页保留办理骨架，不预置演示待办。</p></section></main>;
+  }
+  return <main className="mobile-improvement-progress-demo"><header className="mi-head"><div><p>经营改进 / 措施进展</p><h1>填写措施进展草稿</h1><span>记录处理说明并先查看草稿。</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#improvement-journey')}>返回经营改进跟进</button></header>
  <p className="mi-note">本次填写只形成进展草稿；不提交措施进展、不改变事项状态，也不构成独立验证结论。</p>
  <section className="ms-card ms-queue"><header className="ms-card-head"><div><h2>我的措施待办</h2><p>措施执行与效果验证各自独立判定。</p></div><span className="ms-count">{progressTodos.length} 条</span></header><div className="ms-table"><div className="ms-tr ms-th"><span>事项编号</span><span>名称与说明</span><span>数量 / 计划日期</span><span>责任岗</span><span>状态</span></div>{progressTodos.map(item=><button type="button" key={item.id} className={`ms-tr${active===item.id?' is-active':''}`} aria-pressed={active===item.id} onClick={()=>pick(item.id)}><span className="ms-no">{item.no}</span><span className="ms-name"><strong>{item.name}</strong><small>{item.note}</small></span><span className="ms-amount">{item.amount}<small>{item.amountNote}</small></span><span className="ms-owner">{item.owner}</span><span className={`ms-state is-${item.tone}`}>{item.status}</span></button>)}</div></section>
  <section className="mi-panel"><div className="mi-title"><div><p className="mi-kicker">{row.no}</p><h2>{row.name}</h2></div><span>{row.status}</span></div><div className="mi-measure"><strong>对照措施</strong><p>完善来料标识检查并向仓储人员说明。</p></div><label className="mi-field">进展类型<select value={type} onChange={event=>{setType(event.target.value);setPreview(false);}}><option>处理中</option><option>待协调</option><option>措施已执行</option></select></label><label className="mi-field">计划完成日期<input type="date" value={date} onChange={event=>{setDate(event.target.value);setPreview(false);}} /></label><label className="mi-field">处理说明<textarea id="improvement-progress-description" value={description} onChange={event=>{setDescription(event.target.value);setPreview(false);}} placeholder="例如：已整理检查步骤，待班组核对" rows={4}/></label><p role="status">{(()=>{const missing=[!date&&'计划完成日期',!description.trim()&&'处理说明'].filter(Boolean);return missing.length?`尚未填写：${missing.join('、')}`:'日期与说明已填写，请预览核对。';})()}</p>{description.trim()&&<button type="button" onClick={()=>{setDescription('');setPreview(false);}}>清除处理说明</button>}<button className="mi-primary" type="button" onClick={()=>setPreview(true)}>预览措施进展</button>{preview&&!description.trim()&&<div className="mi-warning" role="alert">请先填写处理说明。</div>}</section>

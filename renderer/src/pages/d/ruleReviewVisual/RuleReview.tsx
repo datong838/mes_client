@@ -8,14 +8,13 @@ const views=[
  {id:'simulate',label:'对照试算',status:'用于预览',title:'查看试算结果',description:'对照计划 100 支、实际 94 支，差异 6%；按草稿条件展示提醒。',facts:[['计划数量','100 支'],['实际数量','94 支'],['对照差异','6%'],['预览结果','显示数量差异提醒']],next:'审阅人员结合更多业务例子核对提醒是否合适。'},
  {id:'review',label:'审阅与发布',status:'待审阅',title:'查看发布前事项',description:'规则草稿尚未批准或发布，试算结果不改变现场办理。',facts:[['编制状态','草稿'],['独立审阅','待进行'],['正式发布','尚未发布']],next:'完成独立审阅后，再按实际流程决定是否发布。'},
 ];
-const ruleTodos=[
- {id:'rule031',no:'RULE-2026-031',name:'生产数量差异提醒 · 草稿 V0.2',note:'适用范围挤压工序，独立审阅待进行',amount:'待审阅 1 条',amountNote:'草稿',owner:'规则编制 何工',status:'待审阅',tone:'warn'},
- {id:'rule028',no:'RULE-2026-028',name:'到货批次超期提醒 · 草稿 V0.4',note:'列映射正确，待确认后提交',amount:'待提交 1 条',amountNote:'草稿',owner:'规则编制 何工',status:'待提交',tone:'info'},
- {id:'rule019',no:'RULE-2026-019',name:'检验结果必填提醒 · 第 2 版',note:'11-02 已审阅并发布',amount:'已发布 1 条',amountNote:'现行版',owner:'规则编制 何工',status:'已发布',tone:'done'},
-];
+const ruleTodos = [];
 export default function RuleReview(){
- const [selected,setSelected]=useState('draft'),[active,setActive]=useState('rule031');const item=views.find(view=>view.id===selected);const row=ruleTodos.find(entry=>entry.id===active)||ruleTodos[0];
- return <main className="rrv-page"><header className="rrv-header"><div><p>平台管理 / 规则编制</p><h1>数量提醒规则对照</h1><span>查看规则草稿、试算结果和审阅事项。</span></div><a href="#document-journey">返回文件与知识跟进</a></header>
+ const [selected,setSelected]=useState('draft'),[active,setActive]=useState('rule031');const item=views.find(view=>view.id===selected);const row=ruleTodos.find(entry=>entry.id===active)||ruleTodos[0]||null;
+  if (!row) {
+    return <main className="rrv-page"><section className="surface" style={{padding: 18}}><h2>暂无待办</h2><p role="status">真库无对应业务数据；本页保留办理骨架，不预置演示待办。</p></section></main>;
+  }
+  return <main className="rrv-page"><header className="rrv-header"><div><p>平台管理 / 规则编制</p><h1>数量提醒规则对照</h1><span>查看规则草稿、试算结果和审阅事项。</span></div><a href="#document-journey">返回文件与知识跟进</a></header>
  <section className="rrv-summary rrv-summary-wide"><div><span>规则编号</span><strong>{row.no}</strong><small>{row.name}</small></div><div><span>当前状态</span><strong>{row.status}</strong><small>{row.amount} · {row.amountNote}</small></div><div><span>责任岗</span><strong>{row.owner}</strong><small>规则编制 何工</small></div><div><span>待办</span><strong>{ruleTodos.length} 条</strong><small>1 条待审阅 / 1 条待提交</small></div></section>
  <div className="rrv-todo"><div className="rrv-todo-head"><h2>我的规则待办</h2><span>共 {ruleTodos.length} 条 · 1 条待审阅 / 1 条待提交</span></div><div className="rrv-todo-table"><table><thead><tr><th>规则编号</th><th>规则名称</th><th>待办量</th><th>责任岗</th><th>状态</th><th>操作</th></tr></thead><tbody>{ruleTodos.map(entry=><tr key={entry.id} className={active===entry.id?'is-active':''}><td><span className="ds-no">{entry.no}</span></td><td><strong>{entry.name}</strong><small>{entry.note}</small></td><td>{entry.amount}<small>{entry.amountNote}</small></td><td>{entry.owner}</td><td><span className={`ds-state${entry.tone?` is-${entry.tone}`:''}`}>{entry.status}</span></td><td><button type="button" className="link" aria-pressed={active===entry.id} onClick={()=>setActive(entry.id)}>查看对照</button></td></tr>)}</tbody></table></div></div>
  <div className="rrv-notice">本次切换视角只查看草稿与试算；不修改规则、不批准、不发布，试算结果不改变现场办理。</div><div className="rrv-layout"><section className="rrv-card"><h2>选择查看内容</h2><p>按环节查看对照资料。</p><div className="rrv-list">{views.map(view=><button type="button" key={view.id} aria-pressed={selected===view.id} onClick={()=>setSelected(view.id)}><strong>{view.label}</strong><span>{view.status}</span></button>)}</div></section>

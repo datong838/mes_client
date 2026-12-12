@@ -6,10 +6,7 @@ import {TodoTable} from '../endpointOverviewVisual/EndpointOverview';
 
 const crews = ['甲班 张师傅', '乙班 李师傅'];
 
-const tasks = [
-  [{no:'HR-2026-014',item:'甲班交班草稿',state:'待交接',tone:'warning',owner:crews[0],stage:'交班准备',detail:'核对本班末件测量与工位清点记录。'}],
-  [{no:'HR-2026-015',item:'乙班接班核对',state:'待核对',tone:'info',owner:crews[1],stage:'接班准备',detail:'接班后核对工位设备与本班排产。'}],
-];
+const tasks = [];
 
 export default function SharedTerminal() {
   const [crew,setCrew]=useWorkspaceState('shared-terminal-review-crew',0);

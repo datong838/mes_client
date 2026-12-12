@@ -11,7 +11,7 @@ const PREVIEW_TODO=[{id:'stock',no:'报表预览',name:'库存组成（批次明
 const PREVIEW_EXCEPTIONS=[{title:'预览 ≠ 生成或发布报表',text:'本页只展示核对栏目与数据；实际报表须在工作区选择期间和资料后另行生成，预览不会生成、发布或发送报表。',tone:'info'},{title:'报表数据不等于业务事实',text:'对照数据用于说明栏目结构；库存、产量、质量与欠交数量不因出现在报表预览里就成为已确认的正式事实。',tone:'warn'},{title:'统计口径不跨范围相加',text:'各报表的期间、范围与单位各自固定；实物数量与金额不能互相换算，也不与其他期间的数据混用。',tone:'warn'},{title:'欠交数量不等于可发货数量',text:'订单欠交来自原订单与交付事实；可用库存、可用产能与欠交量分别核对，不以报表一栏推定可交付。',tone:'info'},{title:'汇总不越权',text:'报表可见范围按当前岗位与用途确定；预览不越权显示其他工厂、其他期间或工资、账户类栏目。',tone:'danger'}];
 import {extraReportsA} from './extraReportsA';
 import {extraReportsB} from './extraReportsB';
-// 2026-12-10 Q71：原来 stock/production 两张内联表是假数据（SH-2026-016 / FG-2026-031 / SC-2026-026 / 7,600 千克 / 60 支），
+// 2026-12-10 Q71：原来 stock/production 两张内联表是假数据（（审查记录未取得） / FG-2026-031 / SC-2026-026 / 7,600 千克 / 60 支），
 // 三个 extraReports 也全是合成行（已清空）。现在两张表都由真端点现算：
 //   production ← page/outputHistory?groupBy=report（报工归并 1,462 张日报）
 //   stock      ← page/inventory-lots（material_lot 6,413 批）

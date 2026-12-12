@@ -3,16 +3,10 @@ import React, { useState } from "react";
 import { WorkSurface, Split, Queue, Panel, Fields, PreviewBlock, Notices, Facts, Actions } from "../maintenanceJourneyVisual/equipmentSurface";
 import "./equipmentMaintenancePlan.css";
 
-const plans = [
-  { id: "ex01", no: "BY-2026-021", name: "挤压机 EX-01 · 500 h 例行保养", note: "11-27 计划窗口", amount: "9:00–11:00", amountNote: "2 h 停机", owner: "设备主管 王秉坤", status: "待现场确认", tone: "warn" },
-  { id: "ex02", no: "BY-2026-022", name: "挤压机 EX-02 · 1000 h 保养", note: "11-29 计划窗口", amount: "9:00–12:00", amountNote: "3 h 停机", owner: "设备主管 王秉坤", status: "待排产确认", tone: "info" },
-  { id: "rl03", no: "BY-2026-023", name: "时效炉 RL-03 · 月度检查", note: "11-20 计划窗口", amount: "14:00–16:00", amountNote: "2 h 停机", owner: "设备主管 王秉坤", status: "已确认", tone: "done" },
-  { id: "ex05", no: "BY-2026-024", name: "挤压机 EX-05 · 保养待件", note: "42CrMo 密封组件未到", amount: "缺件 1 项", amountNote: "预计 11-16 到货", owner: "仓库 冯磊", status: "备件未到", tone: "danger" },
-  { id: "cnc07", no: "BY-2026-025", name: "加工中心 CNC-07 · 季度保养", note: "12-03 计划窗口", amount: "13:00–17:00", amountNote: "4 h 停机", owner: "设备主管 王秉坤", status: "待确认", tone: "info" },
-];
+const plans = [];
 
 const slots = [
-  ["08:00–09:00", "生产安排 MO-2026-1187", "已排产"],
+  ["08:00–09:00", "（真实排产以计划为准）", "—"],
   ["09:00–11:00", "保养预约（本次）", "与生产重叠"],
   ["11:00–13:00", "换模与首件", "已排产"],
   ["13:00–17:00", "生产安排 MO-2026-1192", "已排产"],
@@ -20,16 +14,27 @@ const slots = [
 
 export default function EquipmentMaintenancePlan({ onBack }) {
   const [active, setActive] = useState("ex01");
-  const [form, setForm] = useState({ date: "2026-11-27", from: "09:00", to: "11:00", scope: "液压管路、润滑系统、蓄能器压力", crew: "维修班组 2 人", impact: "需停机 2 h" });
+  const [form, setForm] = useState({ date: "", from: "", to: "", scope: "", crew: "", impact: "" });
   const [preview, setPreview] = useState(false);
   const set = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
     setPreview(false);
   };
-  const current = plans.find((item) => item.id === active) || plans[0];
+  const current = plans.find((item) => item.id === active) || plans[0] || null;
   const conflict = form.date === "2026-11-27" && form.from < "11:00";
 
-  return (
+    if (!current) {
+    return (
+      <main className="emp-page">
+        <header className="emp-head"><div><p className="emp-eyebrow">设备工作 / EQU-03</p><h1>保养计划编制</h1></div></header>
+        <section className="surface" style={{ padding: 18 }}>
+          <h2>暂无保养计划</h2>
+          <p role="status">真库无设备保养计划数据（equipment_maintenance 相关域 0 行）；本页保留计划编制骨架，不预置演示保养单。</p>
+        </section>
+      </main>
+    );
+  }
+return (
     <WorkSurface
       eyebrow="设备工作区 / EQ-01 预防维护"
       title="设备保养计划与占用"
