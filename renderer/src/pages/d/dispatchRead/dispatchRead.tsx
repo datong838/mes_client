@@ -10,6 +10,8 @@ export interface DispatchAssignment {
   plannedEnd: string;
   status: 'planned' | 'in_progress' | 'done' | 'handover';
   handoverNote?: string;
+  /** F32：该操作员本工序近 90 天出勤天数与累计分钟（statWorkerDaily；无记录/多人拼接为 null） */
+  skill90d?: { days: number; totalMinutes: number } | null;
 }
 
 export interface DispatchReadApi {
@@ -155,7 +157,12 @@ export function DispatchReadPage({ api }: DispatchReadPageProps): JSX.Element {
                 <tr key={it.id} data-testid={`dispatch-row-${it.id}`}>
                   <td>{it.orderNo}</td>
                   <td>{it.workCenter}</td>
-                  <td>{it.operator}</td>
+                  <td>{it.operator}{it.skill90d ? (
+                    <span
+                      style={{ marginLeft: 6, fontSize: 11, color: '#16835b', cursor: 'default' }}
+                      title={`本工序近90天：出勤 ${it.skill90d.days} 天，累计 ${Math.round(it.skill90d.totalMinutes / 60)} 小时（statWorkerDaily 真实口径）`}
+                    >★{it.skill90d.days}天</span>
+                  ) : null}</td>
                   <td>{it.shift}</td>
                   <td>{it.plannedStart}</td>
                   <td>{it.plannedEnd}</td>

@@ -66,13 +66,13 @@ export default function DispatchRead() {
         <h2>选择工序任务</h2>
         <p>每条 = 一个（工序 × 操作人 × 日期）组合。</p>
         <div className="drd-options" aria-label="工序任务">{items.map((x) => <button key={x.id} type="button" aria-pressed={selected === x.id} onClick={() => { setSelected(x.id); setHandoffView('equipment'); }}>
-          <span>工序 {dash(x.workCenter)} · {dash(x.operator)}</span>
+          <span>工序 {dash(x.workCenter)} · {dash(x.operator)}{x.skill90d ? <i className="drd-skill" title={`本工序近90天：出勤 ${x.skill90d.days} 天，累计 ${Math.round(x.skill90d.totalMinutes / 60)} 小时（statWorkerDaily 真实口径）`}>★{x.skill90d.days}天</i> : null}</span>
           <small>{dash(x.plannedStart)}　/　产出 {num(x.outputKg, 1)} kg</small>
         </button>)}</div>
       </section>
 
       {cur && <section className="drd-card drd-detail" aria-live="polite">
-        <div className="drd-detail-head"><div><p className="drd-kicker">工序 {dash(cur.workCenter)} / {dash(cur.plannedStart)}</p><h2>{dash(cur.operator)} 的完工记录</h2></div><span className="drd-status">已完成</span></div>
+        <div className="drd-detail-head"><div><p className="drd-kicker">工序 {dash(cur.workCenter)} / {dash(cur.plannedStart)}</p><h2>{dash(cur.operator)} 的完工记录{cur.skill90d ? <i className="drd-skill" title={`本工序近90天：出勤 ${cur.skill90d.days} 天，累计 ${Math.round(cur.skill90d.totalMinutes / 60)} 小时`}>★{cur.skill90d.days}天</i> : null}</h2></div><span className="drd-status">已完成</span></div>
         <h3>完工聚合</h3>
         <dl className="drd-facts">
           <div><dt>完工日期</dt><dd>{dash(cur.plannedStart)}</dd></div>

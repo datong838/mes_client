@@ -8,3 +8,13 @@
 @media(max-width:1024px){.drd-card,.drd-summary>div{min-width:0;padding:18px}.drd-summary strong,.drd-facts dd{white-space:nowrap}.drd-handoff-detail{min-width:0}}
 @media(max-width:768px){.drd-layout{grid-template-columns:minmax(0,1fr)}.drd-header{flex-direction:column;align-items:flex-start}.drd-card,.drd-summary>div{min-width:0;padding:16px}.drd-card>p,.drd-next small,.drd-checklist small{overflow-wrap:anywhere}.drd-summary strong,.drd-facts dd{white-space:nowrap}.drd-facts dd{overflow-wrap:anywhere}}
 @media(max-width:480px){.drd-summary,.drd-facts{grid-template-columns:minmax(0,1fr)}.drd-card,.drd-summary>div{padding:14px}.drd-options button{min-width:0}.drd-handoff-tabs button{min-width:0}.drd-next small,.drd-checklist small{line-height:1.5;overflow-wrap:anywhere}.drd-facts dd{white-space:normal;overflow-wrap:anywhere}}
+
+/* F32：操作员本工序熟练度徽标（不喧宾夺主：11px 绿色，hover 看明细） */
+.drd-skill {
+  font-style: normal;
+  font-size: 11px;
+  color: #16835b;
+  margin-left: 6px;
+  cursor: default;
+  white-space: nowrap;
+}
