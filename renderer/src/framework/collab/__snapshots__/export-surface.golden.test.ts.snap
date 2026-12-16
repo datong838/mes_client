@@ -1,0 +1,36 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renderer collab 导出符号冻结 > ./group-store.ts 导出符号不漂移 1`] = `
+[
+  "GroupStore",
+  "GroupStoreError",
+  "createGroupStore",
+]
+`;
+
+exports[`renderer collab 导出符号冻结 > ./http-im-bridge.ts 导出符号不漂移 1`] = `
+[
+  "HttpImBridge",
+  "createHttpImBridge",
+]
+`;
+
+exports[`renderer collab 导出符号冻结 > ./im-client.ts 导出符号不漂移 1`] = `
+[
+  "ImClient",
+  "ImError",
+  "createImClient",
+]
+`;
+
+exports[`renderer collab 导出符号冻结 > ./index.ts 导出符号不漂移 1`] = `
+[
+  "CollabError",
+  "CollabErrorCode",
+  "CollabHandler",
+  "CollabService",
+  "InMemoryCollabRepo",
+  "createCollabHandler",
+  "default",
+]
+`;
