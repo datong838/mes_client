@@ -321,7 +321,7 @@ export function ShopFloorPage(props: ShopFloorPageProps): JSX.Element {
         title="本班工序卡 · 生产任务"
         hint={
           <>
-            按产线与班次看这一班要做哪些工序卡、做到哪了。<strong>计划数老库全为 0</strong>，所以空着不写 0——
+            按产线与班次看这一班要做哪些工序卡、做到哪了。<strong>计划数现有数据全为 0</strong>，所以空着不写 0——
             写 0 会让人以为这一班不用做。
           </>
         }
@@ -346,7 +346,7 @@ export function ShopFloorPage(props: ShopFloorPageProps): JSX.Element {
                 { label: '班次', value: result.shift === 'DAY' ? '白班' : '夜班' },
                 {
                   label: '计划总数',
-                  value: result.totalPlanQty > 0 ? `${result.totalPlanQty}` : '老库无此项',
+                  value: result.totalPlanQty > 0 ? `${result.totalPlanQty}` : '现有数据没有此项',
                 },
                 {
                   label: '完成总数',
@@ -402,7 +402,7 @@ export function ShopFloorPage(props: ShopFloorPageProps): JSX.Element {
         <ProtoSection
           title="本班任务"
           meta={result ? `${result.tasks.length} 张工序卡` : '待查询'}
-          lead="完成数是这一班实打实做出来的量。计划列空着是因为老库没有计划量，不是「计划为零」——别据此判断产能。"
+          lead="完成数是这一班实打实做出来的量。计划列空着是因为现有数据没有计划量，不是「计划为零」——别据此判断产能。"
         >
           <div className="table-scroll">
         <table data-testid="summary">
@@ -445,9 +445,9 @@ export function ShopFloorPage(props: ShopFloorPageProps): JSX.Element {
           </div>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
-            <strong>没有计划量不等于不需要做。</strong> 老库工序卡不带计划量，空着是「没有这个数据」，不是「计划为 0」。拿它算达成率会算出无穷大。
+            <strong>没有计划量不等于不需要做。</strong> 现有数据工序卡不带计划量，空着是「没有这个数据」，不是「计划为 0」。拿它算达成率会算出无穷大。
           </p>
           <p>
             <strong>完成数按实报。</strong> 这一班的完成量以报工为准，不能按剩余量倒推。倒推会让最后的差异无处可查。

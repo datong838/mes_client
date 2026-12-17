@@ -73,7 +73,7 @@ export default function CustomerReconciliation() {
         </header>
         <section className="surface" style={{padding: 18}}>
           <h2>暂无对账数据</h2>
-          <p role="status">真库无客户对账单实体（老库 xsjsdml 仅 2 行结算单头）；本页保留映射与核对骨架，未上传真实对账文件前不预置演示对账行。</p>
+          <p role="status">现有数据没有客户对账单实体（现有结算单 仅 2 行结算单头）；本页保留映射与核对骨架，未上传真实对账文件前不预置演示对账行。</p>
         </section>
       </main>
     );

@@ -270,7 +270,7 @@ export const ReviewPortal: React.FC<ReviewPortalProps> = ({ client, pageSize }) 
       <ProtoSection
         title="待审清单"
         meta={state.kind === 'ready' ? `共 ${state.data.total} 条` : '加载中'}
-        lead="提交人一列为空说明老库没记审核流水的发起人，显示「来源缺失」；提交时间来自需求/单据本身的日期，不是审核动作时间。"
+        lead="提交人一列为空说明现有数据没记审核流水的发起人，显示「来源缺失」；提交时间来自需求/单据本身的日期，不是审核动作时间。"
       >
       <div className="toolbar">
         <button

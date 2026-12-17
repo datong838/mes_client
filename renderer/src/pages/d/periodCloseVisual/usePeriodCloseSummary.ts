@@ -66,7 +66,7 @@ export function describePeriodClose(s: PeriodCloseSummary): string {
   const month = s.currentMonth
     ? `${s.currentMonth}（${s.currentStartsOn} 至 ${s.currentEndsOn}）`
     : '当前业务月未取到';
-  return `真库：老系统会计期间 ${s.legacyPeriods} 个（${s.legacyFirstMonth}–${s.legacyLastMonth}），`
+  return `现有数据：现有系统会计期间 ${s.legacyPeriods} 个（${s.legacyFirstMonth}–${s.legacyLastMonth}），`
     + `已结账 ${s.legacyClosed} 个；新库会计期间 ${s.contractPeriods} 条（open ${s.contractOpenPeriods}），`
     + `关账记录 ${s.closeRuns}、范围状态 ${s.scopeStates}、预检 ${s.precheckRuns}、有限重开 ${s.reopenGrants}；`
     + `当前业务月 ${month}。`;

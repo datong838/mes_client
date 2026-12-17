@@ -436,7 +436,7 @@ export function SubcontractDirectPage(props: SubcontractDirectPageProps): JSX.El
       </footer>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>直交不等于不用管。</strong> 货没进我们厂，但责任在我们账上：材料成本、加工费、交期都在我们这边承担。所以结算和追责都要靠这张单。
           </p>

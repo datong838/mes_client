@@ -410,7 +410,7 @@ export function FreightHandoffPage(props: FreightHandoffPageProps): React.ReactE
           </div>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>交接即锁定。</strong> 交接时提交的运费金额与币种，就是后续结算的那一版。要改得走调整，不能覆盖原交接记录。
           </p>

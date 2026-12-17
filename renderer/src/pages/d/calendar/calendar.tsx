@@ -257,8 +257,8 @@ export function CalendarPage(props: CalendarPageProps): JSX.Element {
         title="材质与色质日历"
         hint={
           <>
-            按月份看材质/色质相关的排程事件。事件是自建新台账（calendarEvent），不回写老库——
-            老库本来就没有日历/排程概念，这是新能力，不是老数据的翻版。
+            按月份看材质/色质相关的排程事件。事件是自建新台账（calendarEvent），不回写现有数据——
+            现有数据本来就没有日历/排程概念，这是新能力，不是老数据的翻版。
           </>
         }
         tabs={[
@@ -280,7 +280,7 @@ export function CalendarPage(props: CalendarPageProps): JSX.Element {
             items={[
               { label: '月份', value: month || '—' },
               { label: '事件', value: `${events.length} 条` },
-              { label: '口径', value: '自建台账 · 不回写老库' },
+              { label: '口径', value: '自建台账 · 不回写现有数据' },
             ]}
           />
         }

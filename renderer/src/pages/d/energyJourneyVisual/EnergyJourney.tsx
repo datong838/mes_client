@@ -5,7 +5,7 @@ import "../orderJourneyVisual/orderJourney.css";
 import {useEnergySummary, describeEnergy, ENERGY_EMPTY_TEXT} from "./useEnergySummary";
 
 // 编造的 5 个计量点（含假表号、假读数、假人名）已按用户要求删除：
-// 真库只有 1 条 LEGACY 占位表、0 条绑定、0 条抄表读数。
+// 真库仅有迁移占位表、0 条绑定、0 条抄表读数。
 const meters = [];
 
 const stages = [
@@ -105,7 +105,7 @@ export default function EnergyJourney({ onOpen }) {
               </div>
               <Facts
                 rows={[
-                  ["当前计量点", current ? `${current.no} · ${current.name}` : "未选择（真库没有计量点）"],
+                  ["当前计量点", current ? `${current.no} · ${current.name}` : "未选择（现有数据没有计量点）"],
                   ["环节责任岗", stageInfo.owner],
                   ["本步说明", stageInfo.lead],
                   ["本步可做", stageInfo.can.join("；")],

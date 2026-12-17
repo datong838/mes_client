@@ -363,7 +363,7 @@ export function PurchaseDemandAllocation(props: PurchaseDemandAllocationProps): 
           </button>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>每吨料都要有出处。</strong> 一笔采购可以补多个需求，但反过来一条需求必须落到具体供应商报价上。不分配，到货后就成了「谁都能领」的公共料，齐套永远差一口。
           </p>

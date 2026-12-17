@@ -15,6 +15,18 @@ const ListChecks=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 
 import { useWorkspaceReducer, useWorkspaceState } from '../customerDemand/WorkspaceSession';
 import { caseDefinitions, roles, route, initialToolingState, toolingReducer, currentCase, basis, taskStatus, issue } from "./toolingModel";
 import "./tooling.css";
+import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import MoldLedgerReview from './MoldLedgerReview';
+// N20 · MOLD-01 模具定义与技术验收：四节点定位条（模具定义 → 试模验收 → 适配 → 保管）。
+// 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
+export const MOLD_NODE_STEPS: NodeStepperStep[] = [
+  { no: 1, label: '模具定义', hint: '本页：模具台账 6,212 副、身份 6,212 副（状态映射缺失）', state: 'current' },
+  { no: 2, label: '试模验收', hint: '技术验收、保证版本与寿命事件；新库失败验收 0', state: 'todo' },
+  { no: 3, label: '适配', hint: '适配与复用许可；新库适配 0', state: 'todo' },
+  { no: 4, label: '保管', hint: '领用保管控制与保养；新库保管控制 0', state: 'todo' },
+];
+export const MOLD_STEPPER_GOAL = '模具定义 → 试模验收 → 适配 → 保管';
+export const MOLD_STEPPER_HINT = '本页真口径：模具主数据 10,924 副、模具身份 6,212 副、老库使用记录 6,805 条是真的；技术验收/适配/保证版本/寿命事件/保管控制全 0，本页只做只读核对。';
 import {useToolingLifecycleSummary,describeToolingLifecycle} from '../shared/useTodaySummaries';
 function TwRealSummary(){const real=useToolingLifecycleSummary();return <section className="ui-hint" role="status"><strong>{describeToolingLifecycle(real)}</strong><br/><span>本页台账与寿命记录为本地对照。</span></section>;}
 let closeToolingTip = null;
@@ -123,7 +135,7 @@ export default function ToolingWorkspace() {
   const locked = Boolean(c.publication), acceptLocked = Boolean(c.acceptance || c.unknown);
   const open = (name, label, text) => <Hint text={text}><button type="button" className="link" onClick={() => setPanel(name)}>{label}<ArrowRight size={15} /></button></Hint>;
   const button = (type, label, primary = false) => <Hint text={issue(c, type) || `只本次${label}，不自动派工、接收或付款。`}><button type="button" className={`button ${primary ? "primary" : ""}`} disabled={Boolean(issue(c, type))} onClick={() => commit(type)}>{label}</button></Hint>;
-  return <div className="tooling-workspace"><div className="tooling-main">
+  return <><NodeStepper steps={MOLD_NODE_STEPS} goal={MOLD_STEPPER_GOAL} currentHint={MOLD_STEPPER_HINT} /><MoldLedgerReview /><div className="tooling-workspace"><div className="tooling-main">
  <header className="tooling-heading"><div><small>模具工作区 / MOLD-01</small><h1>模具身份、试模验收与适配</h1></div><DesignTool title="模具业务资料边界"><span className="tooling-demo">业务工作区 · 业务资料</span></DesignTool></header><TwRealSummary/>
   <p className="ui-hint">它是谁、技术上能否用、实际在哪，以及能否投入现场，各有自己的依据。</p>
  <section className="tooling-review" aria-label="模具任务明细"><div className="tooling-review-head"><div><small>本次案例</small><h2>模具任务明细</h2><p>选择任务查看模具资料与当前状态。</p></div></div><div className="tooling-review-scroll"><table><thead><tr><th>编号</th><th>任务</th><th>状态</th><th>操作</th></tr></thead><tbody>{caseDefinitions.map(item=><tr key={item.id} className={item.id===c.id?"tooling-review-current":""}><td>{item.code}</td><td>{item.title}</td><td>{taskStatus(state.cases[item.id])}</td><td><button type="button" aria-pressed={item.id===c.id} onClick={()=>{dispatch({type:'select',id:item.id});setTab(item.id==='new'?'identity':'acceptance');requestAnimationFrame(()=>document.querySelector('.tooling-object')?.scrollIntoView({behavior:'smooth',block:'start'}));}}>{item.id===c.id?"当前任务":"查看任务"}</button></td></tr>)}</tbody></table></div><p>各任务使用独立资料；查看不会办理验收或更改资格。</p></section>
@@ -162,5 +174,5 @@ export default function ToolingWorkspace() {
  {panel === "legs" && <><h3>每一腿都是真实责任</h3><ol><li>prepareCustodyTransfer只筹备prepared，不产生实物接收。</li><li>dispatchCustodyTransfer形成原transfer的实际发出及在途，不当目标已收。</li><li>receiveCustodyTransfer必须同transfer/originalDispatchEventId，由真实接收本人完成。</li></ol><p>receive当前logical仅interactive_desktop；不把Web/触摸/移动当该渠道别名，不以authorized_assistant或管理员身份替本人接收。</p><p>归还要有新的准确方向、原任务和真实发出/接收两腿。记录纠正不重演运输，unknown只原key。此处为交接说明，未实现MOLD-02任何写动作。</p></>}
  {panel === "coverage" && <><p>以memory10现行516/517及actualActions交集确认MOLD-01仅4身份：mold.accept及master.mold create/revise/publish三受权子任务。原B/R在mold489，主数据叶沿准确ref回mold488；所选协议在mold493new，不能用历史mold493猜新版。</p><p>本包代表链为新定义到首次资格、缺源负结论、维修复验与UNKNOWN。未实现reactivation、technical_observation、既有主数据definition_only修订、多Scope/全试模治理、MOLD02交接及MOLD03恢复/寿命/维护/费用。逐项覆盖与准确指针见交付文档。</p><p>本4动作enum中的interactive_desktop/authorized_assistant不自动授六端许可；createDraft另有approved_import_adapter也不是任意导入授权。无网络、真实批准、实物或MES后端。</p></>}
  {panel !== "step" && <button type="button" className="button wide" onClick={close}><ArrowLeft size={16} />保留原记录，返回任务</button>}
- </Detail>}</div>;
+ </Detail>}</div></>;
 }

@@ -10,7 +10,7 @@ export default function MobileImprovementProgress({onBack}){
  const [active,setActive]=useState('');const row=progressTodos.find(item=>item.id===active)||progressTodos[0]||null;
  const pick=id=>{setActive(id);setDescription('');setPreview(false);};
   if (!row) {
-    return <main className="mobile-improvement-progress-demo"><section className="surface" style={{padding: 18}}><h2>暂无待办</h2><p role="status">真库无对应业务数据；本页保留办理骨架，不预置演示待办。</p></section></main>;
+    return <main className="mobile-improvement-progress-demo"><section className="surface" style={{padding: 18}}><h2>暂无待办</h2><p role="status">现有数据没有对应业务数据；本页保留办理骨架，不预置演示待办。</p></section></main>;
   }
   return <main className="mobile-improvement-progress-demo"><header className="mi-head"><div><p>经营改进 / 措施进展</p><h1>填写措施进展草稿</h1><span>记录处理说明并先查看草稿。</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#improvement-journey')}>返回经营改进跟进</button></header>
  <p className="mi-note">本次填写只形成进展草稿；不提交措施进展、不改变事项状态，也不构成独立验证结论。</p>

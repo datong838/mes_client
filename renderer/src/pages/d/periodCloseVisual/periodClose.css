@@ -39,3 +39,16 @@
 /* 窄屏按事项整行选择，避免三个任务被挤成逐字竖排。 */
 @media(max-width:650px){.period-task-list{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible;max-height:none;gap:10px}.period-task-list .period-task{min-width:0;width:100%;flex-shrink:0}.period-task>span:first-child{display:block;min-width:0}.period-mode,.period-mode label{width:100%;min-width:0}.period-mode label{flex-direction:column;align-items:stretch;gap:8px}.period-mode select{width:100%;min-width:0;max-width:100%}.period-task-head .button{white-space:normal}.period-context{overflow-wrap:anywhere}}
 .pcl-ai{margin:12px 0;padding:4px 16px 12px;border:1px solid color-mix(in srgb,var(--blue) 32%,#fff);border-radius:12px;background:color-mix(in srgb,var(--muted) 8%,#fff);color:color-mix(in srgb,var(--blue) 40%,var(--ink))}.pcl-ai summary{font-weight:700;color:color-mix(in srgb,var(--blue) 60%,var(--ink));min-height:44px;display:flex;align-items:center;cursor:pointer}.pcl-ai ol{display:grid;gap:8px;margin:12px 0;padding-left:22px}.pcl-ai-sample{margin:12px 0;padding:0 12px 10px;background:var(--white);border:1px solid color-mix(in srgb,var(--blue) 24%,#fff);border-radius:8px}.pcl-ai-sample dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.pcl-ai-sample dl>div{min-width:0;padding:10px;background:color-mix(in srgb,var(--ink) 4%,#fff);border-radius:6px}.pcl-ai-choice [role=group]{display:flex;flex-wrap:wrap;gap:8px}.pcl-ai-choice button{min-height:44px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--blue) 60%,#fff);background:var(--white);color:color-mix(in srgb,var(--blue) 50%,var(--ink))}.pcl-ai-choice button[aria-pressed=true]{background:color-mix(in srgb,var(--blue) 78%,var(--ink));color:var(--white)}@media(max-width:360px){.pcl-ai{padding:4px 12px 12px}.pcl-ai-sample dl{grid-template-columns:1fr}}
+
+/* N42 · FIN-06 真会计期间核对区（增量，蓝系紧凑；不改原有维度） */
+.pc-period-review{margin:12px 0;padding:14px 16px;border:1px solid var(--blue-line,#cfdcf2);border-radius:10px;background:#fff}
+.pc-period-review .ui-panel-head{margin:0 0 8px}
+.pc-period-review .ui-panel-head>h3{margin:0;font-size:13px;line-height:1.4;font-weight:650;color:var(--blue,#27489c)}
+.pc-period-note{margin:8px 0;font-size:12px;line-height:1.6;color:var(--ink)}
+.pc-period-empty{margin:8px 0;padding:10px;border-radius:6px;background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.6;color:var(--ink)}
+.pc-period-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.pc-period-table th,.pc-period-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:auto!important}
+.pc-period-table th{color:var(--blue,#27489c);font-weight:650;background:var(--blue-soft,#e8eefb)}
+.pc-period-table tbody td{height:auto!important}
+.pc-period-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:480px){.pc-period-review{padding:12px}.pc-period-table th,.pc-period-table td{padding:6px;font-size:11px}}

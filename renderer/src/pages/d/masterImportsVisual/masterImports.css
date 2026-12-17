@@ -21,3 +21,17 @@
 .ui-panel-head span{color:var(--muted);font-size:12px}
 .ui-hint{margin:10px 0 0;padding:8px 11px;border-left:3px solid var(--warning);background:var(--blue-soft);color:var(--ink);font-size:12px;line-height:1.6}
 @media(max-width:480px){.ui-panel{padding:12px}}
+
+/* N58 · ADM-02 主资料与受控导入真口径核对区（增量，蓝系紧凑；不改原有维度） */
+.mi-reality-review{margin:12px 0;padding:14px 16px;border:1px solid var(--blue-line,#cfdcf2);border-radius:10px;background:#fff}
+.mi-reality-review .ui-panel-head{margin:0 0 8px}
+.mi-reality-review .ui-panel-head>h3{margin:0;font-size:13px;line-height:1.4;font-weight:650;color:var(--blue,#27489c)}
+.mi-reality-note{margin:8px 0;font-size:12px;line-height:1.6;color:var(--ink)}
+.mi-reality-empty{margin:8px 0;padding:10px;border-radius:6px;background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.6;color:var(--ink)}
+.mi-reality-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.mi-reality-cell{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--blue-soft,#e8eefb);min-width:0}
+.mi-reality-cell small{display:block;color:var(--blue,#27489c);font-size:11px;font-weight:650}
+.mi-reality-cell strong{display:block;margin-top:2px;font-size:15px;line-height:1.4;color:var(--ink)}
+.mi-reality-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:900px){.mi-reality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.mi-reality-review{padding:12px}}

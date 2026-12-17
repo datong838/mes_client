@@ -3,7 +3,7 @@ import React,{useEffect,useState} from 'react';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import './scopeDraft.css';
 // 2026-12-10 Q68：原来这里是 3 家编造供应商（SUP-2026-01 华源材料…）与 3 个编造物料（MAT-2026-01 6063 铝棒…）。
-// 改为真库：供应商取 business_partner（supplier_enabled 187 家），物料取 item 真物料（6,496 个）。
+// 改为真库：供应商取 business_partner（supplier_enabled 187 家），物料取 item 真物料（数量见页内汇总）。
 export default function ScopeDraft(){
  const [suppliers,setSuppliers]=useState([]),[materials,setMaterials]=useState([]);
  useEffect(()=>{let alive=true;fetch('/api/tnet/page/quality-scope-reality',{headers:{Accept:'application/json'}})

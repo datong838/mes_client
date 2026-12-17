@@ -358,7 +358,7 @@ export function DeliveryReturnPage({ client }: DeliveryReturnPageProps): JSX.Ele
       </footer>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>退回不等于负发货。</strong> 客户退回是一张独立单据，有自己的原因和处置；它不改原来那张发货单，而是新增一条事实。账上要能同时看到「发了多少」和「退回多少」。
         </p>

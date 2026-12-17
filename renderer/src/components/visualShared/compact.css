@@ -1,0 +1,246 @@
+/* 全站紧凑基线（B08 · 2026-12-17）
+   依据：00-全站页面紧凑度与链路节点整改清单-20261216.md §一 / §四 / §七 / §八 / §九
+   口径：12px 基准字号 · gap 8 · padding 12 · 行高 1.45（范围 1.4–1.5）· 密集表行高 28–32px（默认 30）
+        动作条吸底 · 说明/规则/历史/原文收进右侧抽屉；状态色只用蓝系（#27489c / #e8eefb / #cfdcf2），不用绿色系。
+   说明：只新增 compact-* 命名空间，不覆盖既有页面类名与 prototype.css 规则。 */
+
+:root {
+  --compact-font: 12px;
+  --compact-font-sm: 11px;
+  --compact-font-lg: 13px;
+  --compact-gap: 8px;
+  --compact-pad: 12px;
+  --compact-line: 1.45;
+  --compact-row-min: 28px;
+  --compact-row-max: 32px;
+  --compact-row: 30px;
+  --compact-radius: 8px;
+  --compact-ink: #14213d;
+  --compact-muted: #5f7192;
+  --compact-line-color: #dce4f0;
+  --compact-bg: #ffffff;
+  --compact-soft: #f5f8fd;
+  --compact-accent: #27489c;
+  --compact-accent-bg: #e8eefb;
+  --compact-accent-line: #cfdcf2;
+}
+
+/* 单块面板：12px 字号、12px 内边距、1.45 行高 */
+.compact-surface {
+  min-width: 0;
+  padding: var(--compact-pad);
+  border: 1px solid var(--compact-line-color);
+  border-radius: var(--compact-radius);
+  background: var(--compact-bg);
+  color: var(--compact-ink);
+  font-size: var(--compact-font);
+  line-height: var(--compact-line);
+}
+
+/* 纵向堆叠：统一 gap 8 */
+.compact-stack {
+  display: grid;
+  gap: var(--compact-gap);
+  min-width: 0;
+}
+
+/* 一行内并排：统一 gap 8，窄屏换行 */
+.compact-row {
+  display: flex;
+  align-items: center;
+  gap: var(--compact-gap);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* 顶行：标题 + 摘要数字（右侧） */
+.compact-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--compact-gap);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.compact-head h1,
+.compact-head h2,
+.compact-head h3 {
+  margin: 0;
+  font-size: var(--compact-font-lg);
+  line-height: var(--compact-line);
+  font-weight: 600;
+  color: var(--compact-ink);
+}
+.compact-muted {
+  color: var(--compact-muted);
+  font-size: var(--compact-font-sm);
+  line-height: var(--compact-line);
+}
+.compact-count {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--compact-accent-bg);
+  color: var(--compact-accent);
+  font-size: var(--compact-font-sm);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* 密集表格：行高 28–32px（默认 30），表头吸顶；用 !important 盖过全局 tbody td{height:1px!important}。
+   双类选择器（.compact-dense.compact-dense）盖过 pages.css 的
+   :where(html[data-page-kind]) .app-content table td/th（0,1,2）与全局 tbody td，不修改全局规则。 */
+.compact-dense.compact-dense {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--compact-font);
+  line-height: 1.4;
+}
+.compact-dense.compact-dense th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: auto;
+  padding: 4px 8px;
+  background: #f3f6fb;
+  color: #4c5f80;
+  font-size: var(--compact-font-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px 0 var(--compact-line-color);
+}
+.compact-dense.compact-dense td {
+  padding: 5px 8px;
+  border-bottom: 1px solid #edf1f7;
+  vertical-align: middle;
+  font-size: var(--compact-font);
+  line-height: 1.4;
+}
+.compact-dense.compact-dense tbody tr {
+  height: var(--compact-row);
+}
+.compact-dense.compact-dense tbody td {
+  height: auto !important;
+}
+.compact-dense.compact-dense tbody tr:hover {
+  background: var(--compact-soft);
+}
+
+/* 三段式页签条：① 定义/来源 → ② 清单/办理 → ③ 执行/现场 */
+.compact-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--compact-line-color);
+}
+.compact-tabs > button,
+.compact-tabs > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--compact-row-min);
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--compact-muted);
+  font-size: var(--compact-font);
+  line-height: 1.4;
+  text-decoration: none;
+}
+.compact-tabs > button[aria-selected="true"],
+.compact-tabs > a[aria-current="page"],
+.compact-tabs > a[aria-selected="true"] {
+  border-color: var(--compact-accent-line);
+  background: var(--compact-accent-bg);
+  color: var(--compact-accent);
+  font-weight: 600;
+}
+
+/* 吸底动作条：保存草稿 / 送审 / 通过 / 退回 / 发布 常驻页底 */
+.compact-action-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--compact-gap);
+  flex-wrap: wrap;
+  margin-top: var(--compact-gap);
+  padding: 8px var(--compact-pad);
+  border: 1px solid var(--compact-line-color);
+  border-radius: var(--compact-radius);
+  background: var(--compact-bg);
+  box-shadow: 0 -4px 12px rgba(20, 33, 61, 0.06);
+  font-size: var(--compact-font);
+  line-height: var(--compact-line);
+}
+.compact-action-bar > small,
+.compact-action-bar > .compact-muted,
+.compact-action-bar > .compact-action-note {
+  margin-right: auto;
+  min-width: 0;
+}
+
+/* 右侧抽屉：规则/来源/历史/技术原文收进来（默认隐藏，去掉 hidden 即展开） */
+.compact-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: min(420px, 92vw);
+  padding: var(--compact-pad);
+  overflow: auto;
+  border-left: 1px solid var(--compact-line-color);
+  background: var(--compact-bg);
+  color: var(--compact-ink);
+  font-size: var(--compact-font);
+  line-height: var(--compact-line);
+  box-shadow: -10px 0 24px rgba(20, 33, 61, 0.12);
+}
+.compact-drawer[hidden] {
+  display: none;
+}
+.compact-drawer > header,
+.compact-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--compact-gap);
+  margin-bottom: var(--compact-gap);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--compact-line-color);
+}
+.compact-drawer > header strong,
+.compact-drawer-head strong {
+  font-size: var(--compact-font-lg);
+  line-height: var(--compact-line);
+}
+.compact-drawer details {
+  margin-top: 6px;
+}
+.compact-drawer summary {
+  cursor: pointer;
+  font-size: var(--compact-font);
+  line-height: var(--compact-line);
+  color: var(--compact-accent);
+}
+
+@media (max-width: 600px) {
+  .compact-action-bar {
+    padding: 8px 10px;
+  }
+  .compact-action-bar > .button,
+  .compact-action-bar > button {
+    flex: 1 1 auto;
+  }
+  .compact-drawer {
+    width: 100vw;
+  }
+}

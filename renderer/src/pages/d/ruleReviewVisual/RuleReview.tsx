@@ -12,7 +12,7 @@ const ruleTodos = [];
 export default function RuleReview(){
  const [selected,setSelected]=useState('draft'),[active,setActive]=useState('rule031');const item=views.find(view=>view.id===selected);const row=ruleTodos.find(entry=>entry.id===active)||ruleTodos[0]||null;
   if (!row) {
-    return <main className="rrv-page"><section className="surface" style={{padding: 18}}><h2>暂无待办</h2><p role="status">真库无对应业务数据；本页保留办理骨架，不预置演示待办。</p></section></main>;
+    return <main className="rrv-page"><section className="surface" style={{padding: 18}}><h2>暂无待办</h2><p role="status">现有数据没有对应业务数据；本页保留办理骨架，不预置演示待办。</p></section></main>;
   }
   return <main className="rrv-page"><header className="rrv-header"><div><p>平台管理 / 规则编制</p><h1>数量提醒规则对照</h1><span>查看规则草稿、试算结果和审阅事项。</span></div><a href="#document-journey">返回文件与知识跟进</a></header>
  <section className="rrv-summary rrv-summary-wide"><div><span>规则编号</span><strong>{row.no}</strong><small>{row.name}</small></div><div><span>当前状态</span><strong>{row.status}</strong><small>{row.amount} · {row.amountNote}</small></div><div><span>责任岗</span><strong>{row.owner}</strong><small>规则编制 何工</small></div><div><span>待办</span><strong>{ruleTodos.length} 条</strong><small>1 条待审阅 / 1 条待提交</small></div></section>

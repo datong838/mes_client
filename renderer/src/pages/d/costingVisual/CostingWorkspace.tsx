@@ -1,106 +1,185 @@
-// @ts-nocheck — 视觉稿移植（九十三节）
-import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
-import ContextHint from '../../../components/visualShared/ContextHint';
-import React,{useLayoutEffect,useRef,useState} from 'react';
-import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
-import {initial,scenarios,sources,decimal,fmt,applyPurpose,identities,headSummary,headText,sameHead,publicationFor,externalHeadFixture} from './costModel';
-import './costing.css';
-import {AiWorkspaceReview} from '../../../components/chainNav/AiReviewLink';
-function CstaAiHint(){
- return <details className="csta-ai ai-block"><summary>AI 辅助核对 · 成本核算</summary><p className="ai-review-why"><strong>为什么要核</strong>五源已齐才能冻结一版成本；先核分母与期初，避免算出看起来完整但口径错的数。</p><ol><li><strong>确认资料范围：</strong>核对本次工单、期间和核算原因。</li><li><strong>查看候选与依据：</strong>对照原文和建议；来源不足时不把对照写成已经冻结。</li><li><strong>人工决定：</strong>由成本岗选择是否冻结完整草算；发布和材料用途分别办理。</li></ol>
-<AiWorkspaceReview ws="costing" group="finance" role="结算会计"/><p>来源变化或读取权限变化时，需重新核对。建议随原文实时更新，采纳前不写入业务记录。</p></details>;
-}
-function Hint({text,children}){return <ContextHint className="cost-hint" text={text}>{children}</ContextHint>;}
-const displayMessage=m=>m.replaceAll('createsCalculation=false；没有计算ID、context或完整总额。','未创建成本核算记录，也没有完整总额。').replaceAll('externalLedgerPostingEffect=none','不向总账过账').replaceAll('previousPublication=','上次发布记录=').replaceAll('publication=','发布记录=').replaceAll('scope版','成本范围版').replaceAll('当前head','当前发布记录').replaceAll('head','发布记录').replaceAll('NULL（已知完整空槽）','无前次发布（已核完整资料）');
-const Field=({label,children})=><label className="cost-field"><span>{label}</span>{children}</label>;
-function sourceDescription(index, scenario) {
- if (index === 2 && scenario === 'energy') return '已确认用量，等待同一工单的能源估值与费用归属';
- if (index === 2 && scenario === 'watermark') return '能源来源水位待核，保留上次可读金额';
- if (index === 4 && (scenario === 'energy' || scenario === 'watermark')) return '直接剩余与模具净归属，按原费用分量核对';
- return ['按材料实际耗用和库存估值核对，避免重复计算。','按实际劳动和计价依据核对，与工资应付分开。','按确认用量、估值及工单归属核对。','按实际接收和当前委外费用归属核对。','按制造费用及模具费用归属核对，避免重复计算。'][index];
-}
-export default function CostingWorkspace(){
- const[s,set]=useWorkspaceState('fin05-costing-v2',initial);const trigger=useRef(null),detailRef=useRef(null),stable=useRef(null);const[poll,setPoll]=useState(0);const[costFilter,setCostFilter]=useState('全部');
- useLayoutEffect(()=>{set(x=>({...x,read:false,review:false,purpose:{...x.purpose,read:false}}));},[]);
- useLayoutEffect(()=>{if(!s.detail)return;detailRef.current?.focus();detailRef.current?.scrollIntoView({block:'nearest'});return()=>{const t=trigger.current; if(t?.isConnected&&!t.disabled)t.focus();else if(stable.current?.isConnected)stable.current.focus();};},[s.detail]);
- const update=patch=>set(x=>({...x,...patch,read:false,review:false,purpose:{...x.purpose,read:false},message:''}));
- const purpose=patch=>set(x=>({...x,purpose:{...x.purpose,...patch,read:false},message:''}));
- const open=(e,name)=>{trigger.current=e.currentTarget;set(x=>({...x,detail:name}));};
- const selected=s.versions.find(v=>v.id===s.selected);const unavailable=['energy','opening','watermark','masked','denominator'].includes(s.scenario);const blocked=s.scenario==='closed';
- const result=(x,op)=>{
-  if(op.type==='calculate'){
-   if(['energy','opening','watermark','masked','denominator'].includes(op.scenario))return {...x,previews:[...(x.previews||[]),{id:`PREVIEW-2026-${x.sequence+1}`,scenario:op.scenario}],message:`不完整预览：${scenarios[op.scenario]}。createsCalculation=false；没有计算ID、context或完整总额。已知小计另列。`,sequence:x.sequence+1};
-   const n=x.versions.length+1;const v={id:`CALC-2026-${String(n).padStart(3,'0')}`,version:String(n),revision:n,scenario:op.scenario,reason:op.reason,sourceEpoch:op.sourceEpoch,approvalHead:headSummary(x.headRecord),previous:op.previous||null,contextId:`CONTEXT-ROW-2026-${n}`,context:`CONTEXT-DOC-2026-${n}`,input:`INPUT-DOC-2026-${n}`,result:`RESULT-DOC-2026-${n}`,digest:`冻结结果摘要案例-${n}`,asOf:'2026-10-25 18:00 +08:00',zero:op.scenario==='zero'};
-   return {...x,versions:[...x.versions,v],selected:v.id,expectedHead:headSummary(x.headRecord),sequence:x.sequence+1,message:`完整草算 ${v.id} 已冻结：context、输入与结果各自独立；尚未发布、不占正式预算。`};
-  }
-  if(op.type==='publish'){
-   if(!x.headKnown||!sameHead(headSummary(x.headRecord),op.expectedHead))return {...x,message:'当前head缺原件或完整身份已变化：本次未发布。保留原冻结版本，独立读回当前publication/计算/结果再核批准。'};
-   const version=x.versions.find(v=>v.id===op.selected);const created=publicationFor(x,version);if(created.error)return {...x,message:created.error};const p=created.record;
-   return {...x,headRecord:p,expectedHead:headSummary(p),pubs:[...x.pubs,p],sequence:x.sequence+1,message:`已发布原冻结版 ${op.selected}；当前publication=${p.id}，scope版=${p.scopeVersion}；previousPublication=${p.previous||'NULL（已知完整空槽）'}。externalLedgerPostingEffect=none。此为代表摘要，不是完整真实R/DocRef。`};
-  }
-  const a=applyPurpose(x.purpose,op.intent);if(a.error)return {...x,message:a.error};
-  return {...x,purpose:a.purpose,purposeEpoch:x.purposeEpoch+1,sequence:x.sequence+1,message:`${a.event.id} ${a.event.kind}：${a.event.from} → ${a.event.to} ${a.event.quantity} kg；已追加用途事实，金额待独立估值，未生成新成本版本。`};
- };
- const dispatch=(op,unknown=false)=>{if(s.pending)return;op={...op,...identities[op.type==='purpose'?op.intent.mode==='reverse'?'reverse':'reassign':op.type]};setPoll(0);set(x=>{if(unknown)return {...x,pending:{...op,key:`cost-demo-original-${x.sequence+1}`,query:0},read:false,review:false,purpose:{...x.purpose,read:false},message:'回执未知：本次没有成功结果。只查原尝试，不换键、不重做。'};const next=result(x,op);return {...next,read:false,review:false,purpose:{...next.purpose,read:false}};});};
- const calc=(e,unknown)=>{e.preventDefault();if(!s.reason.trim())return set(x=>({...x,message:'请填写核算原因。'}));if(!s.headKnown)return set(x=>({...x,message:'当前head原件未读齐，先独立读回publication/计算/结果；不能当空槽新算并发布。'}));if(blocked)return set(x=>({...x,message:'成本scope已关闭。现行有限重开白名单不含成本草算/发布或两用途动作，不能在此解锁。'}));if(!s.read)return set(x=>({...x,message:'请先查阅当前来源与政策；查阅不代批准或来源证明。'}));dispatch({type:'calculate',scenario:s.scenario,reason:s.reason,sourceEpoch:s.purposeEpoch,previous:s.previous||null},unknown);};
- const publish=(unknown=false)=>{
-  let error='';if(!selected)error='请选择真实已冻结的完整版本。';else if(blocked)error='成本scope已关闭，有限重开不授本命令。';else if(unavailable)error='当前来源不完整，不能以旧token绕过当前准入。';else if(selected.sourceEpoch!==s.purposeEpoch||selected.scenario!==s.scenario)error='原冻结版与今天经济来源不相同。需新计算；不会覆盖原档或自动发布重算。';else if(s.headKnown&&s.headRecord?.calculation===selected.id)error='本版本已是当前head；请查看原发布历史，不创建第二笔。';else if(!s.headKnown)error='当前head原件未读齐，不能只重读版本号解锁。';else if(!sameHead(selected.approvalHead,headSummary(s.headRecord)))error='原独立批准绑定的head已变化，重读不会自动扩展批准；需本版重新获准，当前案例可新算一版后核其独立批准资料。';else if(!s.review)error='请查阅已存在的独立批准案例与当前head。勾选只表查阅。';else if(s.versions.indexOf(selected)>=3)error='当前业务数据仅前三版有已存在的独立批准资料；本版不补造批准。';;
-  if(error)return set(x=>({...x,message:error}));dispatch({type:'publish',selected:selected.id,expectedHead:s.expectedHead},unknown);
- };
- const submitPurpose=(e,unknown=false)=>{e.preventDefault();if(!s.headKnown||blocked||s.scenario==='watermark')return set(x=>({...x,message:'当前期间或来源不准用途提交；补齐原源并按原范围重新准备。'}));if(!s.purpose.read)return set(x=>({...x,message:'请查阅完整用途预算、原量与当前报工记录控制。'}));const intent={...s.purpose};const a=applyPurpose(s.purpose,intent);if(a.error)return set(x=>({...x,message:a.error}));dispatch({type:'purpose',intent},unknown);};
- const query=()=>{setPoll(n=>n+1);set(x=>{if(x.pending.query===0)return {...x,pending:{...x.pending,query:1},message:'原请求号查询仍未知；没有成功ID，不开放另一笔尝试。'};const p=x.pending;return {...result(x,p),pending:null,read:false,review:false};});};
- const viewSource=i=>s.scenario==='changed'&&i===0?'6,000.0000':s.scenario==='energy'&&i===2?'物量已确认／金额未估值':s.scenario==='masked'&&i===1?'无当前读取权':(sources[i][1]??'未取得');
- const sourceAmounts=sources.map((_,i)=>viewSource(i).replaceAll(',',''));const sourceSubtotal=sourceAmounts.every(value=>/^\d+(?:\.\d+)?$/.test(value))?sourceAmounts.reduce((sum,value)=>sum+Number(value),0):null;
- const original=s.purpose.events.find(e=>e.id===s.purpose.original);const reverseUsed=original?s.purpose.events.filter(e=>e.original===original.id).reduce((a,e)=>a+decimal(e.quantity),0n):0n;
- return <section className="cost-workspace" aria-label="成本分配与来源纠正">
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  fetchCostAllocationReality,
+  fetchCostComparisonReality,
+  fetchCostHistory,
+  fetchCostHistoryPeriods,
+  fetchCostMonthly,
+  fetchFinanceCostSummary,
+  fetchMoldTrialSummary,
+  fetchSubcontractCost,
+  type CostAllocationRealityResponse,
+  type CostComparisonRealityResponse,
+  type CostHistoryPeriodsResponse,
+  type CostHistoryResponse,
+  type CostMonthlyResponse,
+  type FinanceCostSummaryResponse,
+  type MoldTrialSummaryResponse,
+  type SubcontractCostResponse,
+} from './costingApi';
+import CostingWorkspaceView, { type CostingTab } from './CostingWorkspaceView';
+import './costingWorkspace.css';
 
-  <header className="cost-heading"><div><p className="cost-eyebrow">FIN-05 · 成本会计协作</p><h1>{s.tab==='purpose'?'材料用途链':'成本核算与发布'}</h1></div><div className="cost-head-links"><a className="cost-link" href="#cost-monthly">月度汇总（只读）<span>按月合计，不改工单成本</span></a><DesignTool title="成本稿交付边界"><span className="cost-badge">业务数据 · 无正式写入</span></DesignTool></div></header>
-  <p className="ui-hint">先核实际来源，再看冻结版本。成本用途调整与实际物量、库存和付款分责。</p>
-  {s.tab==='cost'&&<section className="cost-review" aria-label="成本来源明细"><div className="cost-review-head"><div><small>财务 / 成本核算</small><h2>工单（未取得）· 成本来源</h2><p>当前可查资料 · 法人 A · 2026 年 10 月</p></div><span>{unavailable?'来源待核':blocked?'期间待核':'来源核对中'}</span></div><div className="cost-review-grid"><div className="cost-review-scroll"><table><thead><tr><th>成本来源</th><th>金额（元）</th><th>责任岗位</th><th>明细</th></tr></thead><tbody>{sources.map(([name,,,owner],i)=><tr key={name}><td>{name}</td><td>{viewSource(i)}</td><td>{owner}</td><td><button type="button" onClick={e=>open(e,`source:${i}`)}>查看来源</button></td></tr>)}</tbody></table></div><aside><small>核算状态</small><strong>{unavailable?'来源不完整':blocked?'期间待核':'待核对'}</strong><p>{unavailable?'缺项保留待核，不按零计入完整总额。':'核对来源后，再办理草算与发布。'}</p><button type="button" onClick={()=>{setCostFilter('全部');document.querySelector('.cost-table-wrap')?.scrollIntoView({behavior:'smooth',block:'start'});}}>查看全部来源明细</button></aside></div><div className="cost-review-total"><span>本期来源金额小计（不含期初在制）</span><strong>{sourceSubtotal===null?'资料未齐，待核对':`${sourceSubtotal.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})} 元`}</strong></div><p className="cost-review-note">以上为参考对照，用于核对；查看不会冻结或发布成本。</p></section>}
- <CstaAiHint/>
-  <section className="ui-panel"><p className="ui-state">办理全程与岗位职责：先看完整路线与每步责任，再逐环节办理；草算与发布、用途与付款分别核对。</p><nav className="cost-route" aria-label="办理前完整路线">{[['1','核工单与政策','核法人、期间、成本币、真实分母和WIP规则'],['2','五源与期初','缺资料交原责任岗补证；不补零'],['3','冻结一版','完整草算保存输入/算法/结果；不完整只有预览'],['4','独立复核后发布','核真实批准、当前head、经济预算和期间'],['5','交报表与期间岗','获权报表读同一冻结版；结账另行办理']].map(([n,t,d])=><Hint key={n} text={d}><button className="cost-route-step" onClick={e=>open(e,`route:${n}`)}><b>{n}</b><span>{t}<small>{d}</small></span><i aria-hidden>›</i></button></Hint>)}</nav></section>
-  <div className="cost-toolbar"><div role="tablist" aria-label="成本任务"><Hint text="检查五源、生成完整冻结版并核当前条件发布"><button role="tab" aria-selected={s.tab==='cost'} disabled={!!s.pending} className={s.tab==='cost'?'cost-active':''} onClick={()=>update({tab:'cost'})}>成本核算与发布</button></Hint><Hint text="在同一规范正耗用下调整报工记录用途；不改物量与金额"><button role="tab" aria-selected={s.tab==='purpose'} disabled={!!s.pending} className={s.tab==='purpose'?'cost-active':''} onClick={()=>update({tab:'purpose'})}>材料用途链</button></Hint></div><DesignTool title="成本来源验证"><Field label="受控案例资料（不是权限开关）"><select disabled={!!s.pending} value={s.scenario} onChange={e=>update({scenario:e.target.value})}>{Object.entries(scenarios).map(([k,v])=><option key={k} value={k}>{v.replace('成本scope','成本范围')}</option>)}</select></Field></DesignTool></div>
-  <DesignTool title="成本稿交付边界"><details className="inline-note"><summary>对照办理与岗位权限说明</summary><p>专业工作区代表稿。岗位与六端授权仍由可信会话和云端逐动作核验；组织视图、能看见页面或查阅勾选均不授命令权限。</p></details></DesignTool>
-  <div className="cost-layout"><main>
-  {s.tab==='cost'?<>
-   <section className="surface cost-section"><div className="cost-section-head"><div><small>成本核算记录</small><h2>工单（未取得）· 法人 A</h2></div><Hint text="查看真实分母规则ID与文档ID、范围原件、业务日、原币和目标币的不同职责"><button className="button" onClick={e=>open(e,'basis')}>计算方式与范围 ⓘ</button></Hint></div><dl className="facts cost-facts"><div><dt>成本币／原币</dt><dd>CNY / CNY（本案例无汇兑）</dd></div><div><dt>政策／WIP规则</dt><dd>COST-P3 / WIP-P2 · 已发布案例</dd></div><div><dt>分母定义</dt><dd>有效产出 · 计量kg · 真实规则版本RULE-D7</dd></div><div><dt>来源截止／读取</dt><dd>10-25 18:00 / 10-26 09:00 +08:00</dd></div></dl></section>
-   <section className="surface cost-section"><div className="cost-section-head"><h2>五源与期初检查</h2><span className={'cost-status '+(unavailable?'cost-warn':'')}>{unavailable?'不完整，不形成完整总额':blocked?'期间阻断':'来源已读齐'}</span></div><p className="cost-current-source">当前成本资料：{scenarios[s.scenario].replace('成本scope','成本范围')}</p><details className="cost-opening"><summary>查看成本来源构成摘要</summary><p>工单（未取得）；金额单位 CNY。按当前来源逐项查看，不以缺项补零。</p><dl className="facts cost-facts">{sources.map(([name,,,owner],i)=><div key={name}><dt>{name}</dt><dd>{viewSource(i)} · {owner}</dd></div>)}</dl><p>{unavailable?'来源尚不完整，完整总额待核。':'来源金额为业务核对资料，核算和发布需分别办理。'}</p></details><div className="cost-filter" role="group" aria-label="筛选成本构成">{['全部',...sources.map(source=>source[0])].map(name=><button type="button" key={name} aria-pressed={costFilter===name} onClick={()=>setCostFilter(name)}>{name}</button>)}</div><div className="cost-table-wrap"><table><thead><tr><th>来源</th><th>本期来源金额 CNY</th><th>取数依据与当前责任</th><th>来源明细</th></tr></thead><tbody>{sources.map(([name,,,owner],i)=>(costFilter==='全部'||costFilter===name)&&<tr key={name}><th>{name}</th><td>{viewSource(i)}</td><td>{owner}<small>{sourceDescription(i,s.scenario)}</small></td><td><Hint text={`${name}：${sourceDescription(i,s.scenario)}；查看原粒度、安全来源摘要与补证责任`}><button className="link" onClick={e=>open(e,`source:${i}`)}>查看{name}来源 ⓘ</button></Hint></td></tr>)}</tbody></table></div><div className="cost-opening"><b>期初在制 · {s.scenario==='opening'?'原closing/context缺失，未读不是0':'未取得（真库 cost_calculation 0 行）'}</b><span>沿原context → closing → component继承原经济atom；本期承接不新生额度。</span><Hint text="检查期初原档与本期head是否重复覆盖同一个经济分量"><button className="link" onClick={e=>open(e,'atoms')}>连续贡献与去重 ⓘ</button></Hint></div>{unavailable&&<p className="cost-alert">{scenarios[s.scenario]}。{s.scenario==='energy'?'已知分项未取得（真库无成本计算记录）':'仅呈已获权分项；完整总额尚不成立。'} 水位缺失、masked、NULL、不适用和真实0分开。</p>}</section>
-   <form className="surface cost-section" onSubmit={e=>calc(e,false)}><div className="cost-section-head"><h2>冻结一版计算</h2><span>不改原耗用，不付款</span></div><Field label="本次核算原因（业务意图，最多2000字符）"><textarea required maxLength={2000} disabled={!!s.pending} value={s.reason} onChange={e=>update({reason:e.target.value})}/></Field><Field label="上次计算原档（可空，不猜最新版本）"><select disabled={!!s.pending} value={s.previous||''} onChange={e=>update({previous:e.target.value})}><option value="">首次核算或不复用旧版</option>{s.versions.map(v=><option key={v.id} value={v.id}>{v.id} / {v.context} / {v.result}</option>)}</select></Field><p>冻结完整草算不自动发布；发布须核对本版独立批准。</p><details><summary>查看本例批准要求与业务日期</summary><p>草算政策案例明确允许无需命令批准；发布仍始终要求独立批准。业务日期2026-10-25，期间与来源日期分别保留。</p></details><details className="cost-calculation-preview"><summary>预览本次成本核对</summary><p>来源金额单位 CNY；未取得或受限资料保留原状态。</p><dl><div><dt>工单 / 期间</dt><dd>PO-2026-26 · 2026年10月</dd></div><div><dt>来源状态</dt><dd>{unavailable?'来源不完整，完整总额待核':blocked?'期间阻断，待核对':'来源已读齐，仍需按本次任务核对'}</dd></div>{sources.map(([name],i)=><div key={name}><dt>{name}</dt><dd>{viewSource(i)}</dd></div>)}<div><dt>上次计算原档</dt><dd>{s.previous||'首次核算或不复用旧版'}</dd></div><div><dt>本次原因</dt><dd>{s.reason?.trim()||'未填写'}</dd></div></dl><p>当前内容供核对；预览不会冻结或发布成本。</p></details><label className="cost-check"><input type="checkbox" disabled={!!s.pending} checked={s.read} onChange={e=>set(x=>({...x,read:e.target.checked}))}/>我已查阅工单、政策与当前来源；这不代替真实来源判定或必要批准。</label><div className="cost-actions"><button className="button primary" disabled={!!s.pending} type="submit">{unavailable?'生成缺项预览':'冻结完整草算'}</button><DesignTool title="成本草算未知验证"><Hint text="原请求发出后回执未知；不先生成成功结果，只能查询同一原尝试"><button type="button" className="button" disabled={!!s.pending} onClick={e=>calc(e,true)}>回执未知 ⓘ</button></Hint></DesignTool></div></form>
-   <section className="surface cost-section"><h2>核算版本与当前发布</h2>{(s.previews||[]).length>0&&<div className="cost-preview-list"><h3>缺项预览（独立预览文档，无计算ID）</h3>{s.previews.map(p=><Hint key={p.id} text={scenarios[p.scenario]+'；保存原缺项，不随今天资料覆盖'}><button className="link" onClick={e=>open(e,`preview:${p.id}`)}>{p.id} · {scenarios[p.scenario]} ⓘ</button></Hint>)}</div>}{s.versions.length===0?<p>还没有完整计算版。缺项预览不会出现在完整版本列表。</p>:<div className="cost-table-wrap cost-version-table"><table><thead><tr><th>选择原冻结版</th><th>原来源与结果记录</th><th>状态</th></tr></thead><tbody>{s.versions.map(v=><tr key={v.id}><td><label><input type="radio" name="cost-version" disabled={!!s.pending} checked={s.selected===v.id} onChange={()=>update({selected:v.id,expectedHead:headSummary(s.headRecord)})}/> {v.id}<small>第{v.revision}次核算 · 记录版{v.version}</small></label></td><td>{scenarios[v.scenario]}<details><summary>查看原输入、结果记录编号</summary><small>{v.context} / {v.input} / {v.result}</small></details></td><td><span className="cost-version-state">{s.headKnown&&s.headRecord?.calculation===v.id?'当前已发布版本':s.pubs.some(p=>p.calculation===v.id)?'历史发布版':'未发布草算'}</span><Hint text="同一冻结context读取原输入、五源、算法和结果，今天的新来源单独比较"><button className="link" onClick={e=>{update({selected:v.id,expectedHead:headSummary(s.headRecord)});open(e,'frozen');}}>核算输入与结果 ⓘ</button></Hint></td></tr>)}</tbody></table></div>}
-    {selected&&<><div className="cost-values"><div><small>冻结完整总额</small><b>{'未取得'} CNY</b></div><div><small>本版完工 / 期末在制</small><b>{'未取得 / 未取得'}</b></div><div><small>有效产出 / 完工单位成本</small><b>{'未取得 kg / 未定义'}</b></div></div>{selected.zero&&<p className="cost-alert">已知分母为0：undefined_zero_denominator，单位成本值为NULL；完整总额仍已知。不是缺分母，也不是单位成本0。</p>}<p>本案例受准分配：期初与本期分项均未取得（真库 cost_calculation 0 行）；该公式不固定为全部企业政策。</p>
-    <div className="cost-compare"><div><b>原冻结</b><p>{selected.asOf} · 用途来源修订 {selected.sourceEpoch}</p><small>{selected.digest}；原计算者不变</small></div><span aria-hidden>⇄</span><div><b>今天准入</b><p>{scenarios[s.scenario]} · 用途修订 {s.purposeEpoch}</p><small>{!s.headKnown?'当前发布原件未读齐，继续办理前须补齐':s.headRecord?`当前发布 ${s.headRecord.id} · 范围版${s.headRecord.scopeVersion}`:'当前没有发布记录（已知完整空槽）'}</small><Hint text="查看本次预期与真实当前发布的全部身份、版本和结果摘要；重读版本号不能补齐原件。"><button className="link" onClick={e=>open(e,'head')}>核对当前发布依据 ⓘ</button></Hint></div></div>
-    <Hint text="预算只计每个scope当前head；替代先减本scope旧贡献再加新贡献，不把历史版本全部相加"><button className="link" onClick={e=>open(e,'budget')}>查看当前发布占用的成本预算 ⓘ</button></Hint><div className="cost-approval"><div><small>发布日 / 生效时点</small><strong>2026-10-26 / 09:30（UTC+08）</strong><span>本次本页固定时间</span></div><div><small>独立批准资料</small><strong>{s.versions.indexOf(selected)<3?`APR-2026-${selected.revision}`:'尚无本版批准资料'}</strong><span>只查已有资料，当前页面不签发批准</span></div><Hint text="批准绑定所选冻结版、原结果、法人、期间、币种、用途与原发布头；今天变化不自动扩大批准范围。"><button className="link" onClick={e=>open(e,'approval')}>查看批准绑定的范围 ⓘ</button></Hint></div><label className="cost-check"><input type="checkbox" disabled={!!s.pending} checked={s.review} onChange={e=>set(x=>({...x,review:e.target.checked}))}/>我已查阅本版独立批准、当前来源、当前发布与预算；查阅不授批准效力。</label><div className="cost-actions"><button className="button primary" disabled={!!s.pending} onClick={()=>publish()}>发布所选原冻结结果</button><DesignTool title="成本发布未知验证"><button className="button" disabled={!!s.pending} onClick={()=>publish(true)}>发布回执未知</button></DesignTool><DesignTool title="成本发布竞争验证"><Hint text="发现并发变化但当前publication原件未读齐；不猜空槽、不能只重读版本号解锁"><button className="button" disabled={!!s.pending||!s.headKnown} onClick={()=>set(x=>({...x,headKnown:false,externalGeneration:x.externalGeneration+1,review:false,read:false,message:'并发变化：当前head原件未读齐。原本地发布只能作历史；新草算/发布均阻断，不能以NULL前驱发布。'}))}>发布竞争冲突 ⓘ</button></Hint></DesignTool><button className="button" disabled={!!s.pending} onClick={()=>s.headKnown?update({expectedHead:headSummary(s.headRecord)}):set(x=>({...x,message:'只重读版本号不足：当前publication/计算/结果原件未读齐，继续阻断。'}))}>重读当前发布信息</button>{!s.headKnown&&<Hint text="加载指定外部完整head的合成读取案例；保publication/计算/结果指针与scope版本，再另核新计算及独立批准"><button className="button" disabled={!!s.pending} onClick={()=>set(x=>{const r=externalHeadFixture(x.externalGeneration,x.headRecord);return {...x,headKnown:true,headRecord:r,expectedHead:headSummary(r),externalHeads:[...x.externalHeads,r],read:false,review:false,message:`独立读回${r.id} / ${r.calculation} / ${r.result} / scope版${r.scopeVersion}。原批准不扩范围；需新算一版并核独立批准，后续发布previous必须指向${r.id}。`};})}>读回当前发布原件 ⓘ</button></Hint>}</div></>}
-    {s.externalHeads.length>0&&<p>已独立读回的外部head：{s.externalHeads.map(h=>`${h.id} ← ${h.calculation} / ${h.result} / scope版${h.scopeVersion}`).join('；')}。这些是读取到的外部案例，不是本地新增发布。</p>}{s.pubs.length>0&&<details><summary>查看发布记录与前后承接</summary><ol className="cost-history">{s.pubs.map(p=><li key={p.id}>{p.id} ← {p.calculation} · previous={p.previous||'NULL'} · scope版{p.scopeVersion} · 原结果不变</li>)}</ol><details><summary>核对本地发布记录字段</summary><p>仅本地代表摘要，不是正式发布R或完整DocRef。</p><pre className="cost-local-original">{JSON.stringify(s.pubs,null,2)}</pre></details></details>}
-   </section>
-  </>:<section className="surface cost-section"><div className="cost-section-head"><div><small>嵌入人工子任务 · 同一规范正源</small><h2>用途链 USE-NATIVE-2026 · 100.000000 kg</h2></div><Hint text="规范正源只计一次，直接耗用/旧classified桥不再多领一份；反向use不能作新正源"><button className="button" onClick={e=>open(e,'useSource')}>原耗用与效力 ⓘ</button></Hint></div><p>只调整报工记录的成本用途份额；实际耗用仍为100千克，库存和质量保持原样，金额须另行估值。</p><details><summary>查看报工用途与实际耗用的区别</summary><p>原出生报工记录A；本案例A/B/C同工单、同法人、同单位、报工记录与工序匹配且有承接资格；只改变报工记录级用途，当前工单合计不变。能源缺价/期初缺档/人工遮蔽是成本计算案例，不反推材料用途命令需要这些无关资料。实际物量100 kg、库存、质量和原责任始终保持。</p></details><div className="cost-balances">{Object.entries(s.purpose.balances).map(([r,q])=><div key={r}><small>报工记录 {r} 当前用途份额</small><b>{fmt(decimal(q))} kg</b></div>)}</div>
-   <form onSubmit={e=>submitPurpose(e)}><div className="cost-form-grid"><Field label="办理动作"><select disabled={!!s.pending} value={s.purpose.mode} onChange={e=>purpose({mode:e.target.value})}><option value="reassign">追加用途重归</option><option value="reverse">撤回原用途调整份额</option></select></Field>{s.purpose.mode==='reassign'?<><Field label="当前持有报工记录"><select disabled={!!s.pending} value={s.purpose.from} onChange={e=>purpose({from:e.target.value})}>{['A','B','C'].map(r=><option key={r}>{r}</option>)}</select></Field><Field label="有承接资格的目标报工记录"><select disabled={!!s.pending} value={s.purpose.to} onChange={e=>purpose({to:e.target.value})}>{['A','B','C'].map(r=><option key={r}>{r}</option>)}</select></Field></>:<Field label="原用途调整记录（按原方向反向）"><select disabled={!!s.pending} value={s.purpose.original} onChange={e=>purpose({original:e.target.value})}><option value="">请选择原正事件</option>{s.purpose.events.filter(e=>e.kind==='reassign').map(e=><option key={e.id} value={e.id}>{e.id} {e.from}→{e.to} {e.quantity}kg</option>)}</select></Field>}<Field label="用途数量 kg · 最多6位小数"><input inputMode="decimal" required disabled={!!s.pending} value={s.purpose.quantity} onChange={e=>purpose({quantity:e.target.value})}/></Field><Field label="固定估值政策（后续估值方式）"><input readOnly value="VALUATION-P2 · 已存在案例"/></Field><Field label="原因码 · 最多64字符"><input required maxLength={64} disabled={!!s.pending} value={s.purpose.reasonCode} onChange={e=>purpose({reasonCode:e.target.value})}/></Field></div><Field label="业务日期2026-10-25 · 原因说明"><textarea required maxLength={2000} disabled={!!s.pending} value={s.purpose.reason} onChange={e=>purpose({reason:e.target.value})}/></Field>{s.purpose.mode==='reverse'&&original&&<div className="cost-alert">原事件尚可反向 {fmt(decimal(original.quantity)-reverseUsed)} kg；当前原目标{original.to}持有 {fmt(decimal(s.purpose.balances[original.to]))} kg。办理前须同时满足两门；反向方向 {original.to}→{original.from}。</div>}<label className="cost-check"><input type="checkbox" disabled={!!s.pending} checked={s.purpose.read} onChange={e=>set(x=>({...x,purpose:{...x.purpose,read:e.target.checked}}))}/>我已查阅全用途链、规范原源、双上界和当前控制；本合成链已有受准独立批准资料，查阅不代替批准。</label><div className="cost-actions"><button className="button primary" disabled={!!s.pending} type="submit">{s.purpose.mode==='reverse'?'撤回原用途调整份额':'追加用途重归'}</button><DesignTool title="材料用途未知验证"><button className="button" disabled={!!s.pending} type="button" onClick={e=>submitPurpose(e,true)}>回执未知</button></DesignTool><Hint text="A100→B60、B→C40后B只有20；反原A→B30需先有权真实回转，不能直接扣负"><button type="button" className="link" onClick={e=>open(e,'chain')}>怎样判断能否反向 ⓘ</button></Hint></div></form>
-   <h3>原件与追加历史</h3>{s.purpose.events.length?<div className="cost-table-wrap"><table><thead><tr><th>用途调整记录</th><th>实际方向/数量</th><th>原事件/后继</th></tr></thead><tbody>{s.purpose.events.map(e=><tr key={e.id}><th>{e.id}<small>{e.kind}</small></th><td>{e.from} → {e.to} · {e.quantity} kg</td><td>{e.original||'NULL（正重归）'}<small>金额待独立估值；不改原已发布成本</small></td></tr>)}</tbody></table></div>:<p>尚未追加用途事件。各报工记录份额总和100.000000 kg，不是100元。</p>}<details><summary>核对本地用途事实与当前份额</summary><p>原用途事件逐笔保留；这里只列本地事实与当前份额，不是完整请求或正式R，也不代表已估值。</p><pre className="cost-local-original">{JSON.stringify({events:s.purpose.events,balances:s.purpose.balances},null,2)}</pre></details></section>}
-  <section className="surface cost-section cost-result" aria-live="polite"><h2 tabIndex={-1} ref={stable}>结果与下一责任</h2><p>{s.message?displayMessage(s.message):s.tab==='purpose'?'先核规范原耗用、完整用途链及当前持有人份额，再办理用途调整。金额待独立估值。':'核对当前来源后冻结新版本；已保存的原版本和发布记录继续保留，选版核对后独立办理发布。'}</p>{s.message&&<details><summary>查看完整本地结果说明</summary><p>{s.message}</p></details>}{s.pending&&<div className="cost-alert"><b>原尝试 {s.pending.key} · {s.pending.command}</b><p>准确身份：{s.pending.av} / {s.pending.unit}</p><p>已查询 {poll} 次（本次进入页面）；原命令身份和冻结意图保留，未获成功R不展示未来成功ID。</p><button className="button" onClick={query}>只查原尝试回执</button></div>}<div className="cost-next"><b>{s.tab==='purpose'?'下一责任：成本会计独立估值，再形成新计算/发布':'下一责任：独立复核/发布岗 → 获权报表读者 → 期间负责人'}</b><p>草算与发布分别办理；发布不自动过总账或结账。用途调整后须独立估值，不自动改变原耗用、工资、现金或税票。</p><details><summary>查看结果原件与效力边界</summary><p>当前结果、ID与DocRef均为合成代表摘要，不是已满足全部字段的真实R。</p></details></div></section>
-  </main><aside className="surface cost-guide"><p className="cost-eyebrow">办理指南</p><h2>{s.tab==='purpose'?'用途调整指南':'核算与发布指南'}</h2><details><summary>查看办理步骤、异常处理与AI协作</summary>{s.tab==='purpose'?<><ol><li>核对同一规范正耗用和全部报工用途份额。</li><li>重归核当前持有人余额和目标承接资格。</li><li>反向同时核原事件净余与原目标当前持有量，方向由原事件确定。</li><li>保留原用途事件，金额交成本会计独立估值。</li></ol><p>用途调整不改变实际耗用、库存或质量，也不回写原已发布成本。</p></>:<><ol><li>核工单、法人、期间与原币/成本币。</li><li>逐项查材料、人工、能源、委外、制造费用与期初原档。</li><li>缺源交原责任岗；有据排除、已知0、无权和未读分开。</li><li>完整才冻结版本；发布另核真实批准、当前head和预算。</li><li>结果交报表与期间岗；原档始终可追溯。</li></ol><h3>遇到阻断</h3><p>缺估值找来源岗，缺期初找原closing负责人；来源变化重新准备新计算；head竞争重新读当前结果。关闭的成本scope不能靠有限重开白名单绕过。</p><h3>AI可以协助什么</h3><p>解释获权缺项与来源，准备政策或重算建议。不能猜单价、人工率、重量、归属或批准。</p></>}</details><DesignTool title="成本稿覆盖边界"><Hint text="查看本页代表覆盖、未制作范围与六端许可边界"><button className="link" onClick={e=>open(e,'coverage')}>本工作区覆盖范围 ⓘ</button></Hint></DesignTool></aside></div>
-  {s.detail&&<section ref={detailRef} className="surface cost-detail" tabIndex={-1} aria-label="成本下钻详情" onKeyDown={e=>{if(e.key==='Escape')set(x=>({...x,detail:''}));}}><div className="cost-section-head"><h2>{s.detail.startsWith('source:')?`${sources[Number(s.detail.split(':')[1])][0]}来源详情`:'计算方式、路线与原档详情'}</h2><button className="button" onClick={()=>set(x=>({...x,detail:''}))}>返回原节点</button></div><Detail kind={s.detail} selected={selected} s={s}/></section>}
- </section>;
-}
-function Detail({kind,selected,s}){
- if(kind==='source:2'){
-  const missingValue=s.scenario==='energy', staleRead=s.scenario==='watermark';
-  return <>
-   <p>{sourceDescription(2,s.scenario)}</p>
-   <dl className="facts cost-facts">
-    <div><dt>本次能源来源金额</dt><dd>{missingValue ? '用量已确认，金额待估值' : staleRead ? `上次可读 ${sources[2][1]} CNY，当前来源待核` : `${sources[2][1]} CNY · 本工单核算来源`}</dd></div>
-    <div><dt>工单与费用原件</dt><dd>沿同一工单、计量区间及来源截止核对净归属。原费用与其派生的能源分量按同一费用来源去重。</dd></div>
-    <div><dt>当前成本发布</dt><dd>{!s.headKnown ? '发布原件待核' : s.headRecord ? `${s.headRecord.id} · 冻结版 ${s.headRecord.calculation}` : '当前无已发布版本'}</dd></div>
-   </dl>
-   <p>{missingValue ? '能源岗补同一费用来源的估值与归属原件。补齐后由成本岗重新核算。' : staleRead ? '成本岗先重读当前来源水位，再核本工单的能源分量。' : '成本岗核完五源与期初后另行冻结。已发布金额以该冻结版的原结果为准。'}</p>
-   <p className="inline-note">当前原型的能源分摊和成本使用原件。同一费用来源的接收状态待核。</p>
-  </>;
- }
- if(kind.startsWith('source:')){const i=Number(kind.split(':')[1]);const value=s.scenario==='masked'&&i===1?'当前无读取权限':s.scenario==='energy'&&i===2?'用量已确认，金额待估值':s.scenario==='changed'&&i===0?'6,000.0000 CNY':`${sources[i][1]} CNY`;return <><p>{sourceDescription(i,s.scenario)}</p><dl className="facts cost-facts"><div><dt>当前金额</dt><dd>{value}</dd></div><div><dt>核对范围</dt><dd>按同一工单和来源截止时间核对，避免重复计算。</dd></div></dl><p>下一责任：{sources[i][3]}。如资料缺失，请补齐后重新核对。</p></>}
- if(kind.startsWith('preview:')){const p=(s.previews||[]).find(v=>v.id===kind.slice(8));return <><p>{p?.id} · 原缺项：{p?scenarios[p.scenario]:'无法读取原预览，不猜内容'}。</p><p>仅typed preview文档；createsCalculation=false，无calculation/context/未来发布ID。预览原件不会因今天补源变成一份完整结果；需重新准备独立草算。</p></>;}
- if(kind==='head'||kind==='approval')return <><h3>{kind==='approval'?'原独立批准绑定':'本次发布前的完整核对'}</h3><dl className="facts cost-facts"><div><dt>所选冻结版</dt><dd>{selected?.id||'未选择'}</dd></div><div><dt>原批准绑定</dt><dd>{selected?headText(selected.approvalHead):'未读取'}</dd></div><div><dt>真实当前发布</dt><dd>{s.headKnown?headText(headSummary(s.headRecord)):'原件未读齐，不能按空槽解释'}</dd></div><div><dt>本次预期</dt><dd>{headText(s.expectedHead)}</dd></div></dl><p>发布日2026-10-26，生效2026-10-26T09:30:00+08:00；批准还须绑定原结果、法人、期间、币种、用途。这里是指定合成摘要，未提供可调用的完整DocRef、摘要字节或运行批准。</p></>;
- if(kind==='frozen')return selected?<><p>{selected.id} · context行ID别名：{selected.contextId}；元数据DocRef.id别名：{selected.context}；输入DocRef.id别名：{selected.input}；结果DocRef.id别名：{selected.result}</p><p>previousCalculation={selected.previous||'NULL'}。原计算日期与asOf：{selected.asOf}；原原因：{selected.reason}；原政策COST-P3/WIP-P2/RULE-D7。原输入、算法、结果与计算者冻结；当前发布者不会替换原计算者。</p><p>以上是分开的代表摘要身份，不是完整真实R：DocRef所需正文、Schema版本、contentDigest等没有在本原型生产或验证，别名不可直接作真实请求。context行ID与元数据DocRef.id不可互换。</p><p>根金额numeric(20,4)；本页金额固定四位、用途数量六位，未实现复杂换汇或分母转换算法。历史Schema不能解释时阻断复用，不贴新版本标签猜结果。</p><details><summary>核对本地核算版本字段</summary><p>原型中保存的非秘密版本字段；不补造完整请求、算法原件或正式R。</p><pre className="cost-local-original">{JSON.stringify(selected,null,2)}</pre></details></>:<p>没有可读完整原档；预览没有未来计算ID。</p>;
- if(kind==='budget'||kind==='atoms')return <><p>费用去重案例 E100：同一原费用 100.0000 CNY 由能源分量 40.0000 和模具分量 60.0000 组成。核算按两条分量各计一次。</p><p>E100 展示费用拆分规则。本工单当前能源金额见「查看能源来源」。下表是另一个独立材料原子 E200 的预算替代案例。</p><table><thead><tr><th>另一个原子E200预算</th><th>金额（元）</th><th>处理</th></tr></thead><tbody><tr><td>其他scope当前head</td><td>40.0000</td><td>保留</td></tr><tr><td>本scope旧head</td><td>{!s.headKnown?'当前原件未读齐':s.headRecord?'60.0000':'0.0000（已知空槽）'}</td><td>替代时先扣</td></tr><tr><td>对照待发布贡献</td><td>60.0000</td><td>加入一次</td></tr><tr><td>对照发布后净占用</td><td>100.0000</td><td>不超过E200原atom100</td></tr></tbody></table><p>期初沿原previous_context/closing/component承接原atom；换版本、分区或componentKey都不新生额度。此为单atom固定例，不声称完整预算引擎已经实现。</p></>;
- if(kind==='chain'||kind==='useSource')return <><p>规范正native use100 kg；原reverse_use=0。Q=100，各report份额总和保持100且不负。旧classified只有确证无native桥时才是独立旧来源；本页没有开放这类历史来源写入。</p><p>A→B60，B→C40后A40/B20/C40；反原A→B30因B仅20而阻断。先真实C→B20，再反30，则A70/B10/C20。已反部分要累计扣原60上界，不凭同额猜来源。</p><p>amountEffect=requires_separate_valuation，newCostCalculationCreated=false；stockEffect/physicalUseEffect/qualityEffect=none。实际耗用冲销需要另一受准处置链，本页无此命令。</p></>;
- if(kind==='basis')return <><p>本页为工单PO-2026-26、法人A、2026-10月成本scope。policyRevision/WIP规则与业务日匹配；分母RULE-D7是真实业务规则版本，分母说明文档DOC-D7与其不是同一UUID。</p><p>分母案例取实际计量有效产出1,000kg；零分母案例真实为0。缺分母/缺价不按0处理。完整范围依据与来源水位由受控服务取得，不是客户端可自授证明。</p><p>本案例原币及目标币均CNY；多币预算与汇率/舍入需独立原币经济守恒后换算。本页没有实现跨币估值，不把不同币种加总。</p></>;
- if(kind==='coverage')return <><p>4准确身份的有限代表流程：cost.calculateDraft、cost.publishApproved、material.reassignUseCost、material.reverseUseCostReallocation；2主任务＋2人工嵌入子任务。</p><p>未覆盖：真实算法/权限/DocRef正文/锁事务、全政策/多币/联副分摊、全部来源修复、旧无桥来源提交、实际耗用冲销、六端运行许可。FIN06期间和FIN07费用另属工作区；本稿不表示全部财务端面完成。</p></>;
- return <><p>{['','开始前核范围与政策，分清真实工单和成本目标，不从计划产量猜实际。','五源、期初原档、经济分量和水位要同读视图；缺项交原责任岗。','完整草算冻结原输入与结果；缺源只产生预览，不占正式成本预算。','发布始终核真实独立批准和当前head；不重新算原版、不自动过总账。','RPT-017/RPT-020等获权读者按同冻结版读取；期间关闭另由负责人办理。'][Number(kind.split(':')[1])]}</p><p>每一步保留原对象、阻断原因和后继责任，不能靠跨岗勾选冒充已完成业务。</p></>;
+const DEFAULT_ERROR = '暂时无法读取成本数据，请稍后重试；若持续失败，请联系管理员检查成本核算服务。';
+
+export default function CostingWorkspace() {
+  const [tab, setTab] = useState<CostingTab>('calc');
+  const [allocation, setAllocation] = useState<CostAllocationRealityResponse | null>(null);
+  const [comparison, setComparison] = useState<CostComparisonRealityResponse | null>(null);
+  const [monthlyAll, setMonthlyAll] = useState<CostMonthlyResponse | null>(null);
+  const [monthly, setMonthly] = useState<CostMonthlyResponse | null>(null);
+  const [monthlyPeriod, setMonthlyPeriod] = useState('');
+  const [monthlyLoading, setMonthlyLoading] = useState(true);
+  const [historyPeriods, setHistoryPeriods] = useState<CostHistoryPeriodsResponse | null>(null);
+  const [historyPeriod, setHistoryPeriod] = useState('');
+  const [history, setHistory] = useState<CostHistoryResponse | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [financeReality, setFinanceReality] = useState<FinanceCostSummaryResponse | null>(null);
+  const [subcontract, setSubcontract] = useState<SubcontractCostResponse | null>(null);
+  const [mold, setMold] = useState<MoldTrialSummaryResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const baseSeq = useRef(0);
+  const monthlySeq = useRef(0);
+  const historySeq = useRef(0);
+
+  const loadBase = useCallback(async () => {
+    const seq = ++baseSeq.current;
+    setLoading(true);
+    try {
+      const [allocationRes, comparisonRes, monthlyAllRes, periodsRes, financeRes, subcontractRes, moldRes] =
+        await Promise.all([
+          fetchCostAllocationReality(),
+          fetchCostComparisonReality(),
+          fetchCostMonthly(),
+          fetchCostHistoryPeriods(),
+          fetchFinanceCostSummary(),
+          fetchSubcontractCost(),
+          fetchMoldTrialSummary(),
+        ]);
+      if (seq !== baseSeq.current) return;
+      setAllocation(allocationRes);
+      setComparison(comparisonRes);
+      setMonthlyAll(monthlyAllRes);
+      setMonthly((cur) => cur ?? monthlyAllRes);
+      setHistoryPeriods(periodsRes);
+      setFinanceReality(financeRes);
+      setSubcontract(subcontractRes);
+      setMold(moldRes);
+      setError(null);
+
+      // 首屏历史期间取最近一期（periods 已按期间倒序）；月度默认全期间
+      const latest = periodsRes.periods[0]?.period ?? '';
+      if (latest) {
+        const hSeq = ++historySeq.current;
+        setHistoryLoading(true);
+        try {
+          const hRes = await fetchCostHistory(latest);
+          if (seq === baseSeq.current && hSeq === historySeq.current) {
+            setHistory(hRes);
+            setHistoryPeriod(hRes.period.period ?? latest);
+          }
+        } catch {
+          // 历史期间读取失败不阻断其余底数，页面保留空态并在切期间时重试
+        } finally {
+          if (hSeq === historySeq.current) setHistoryLoading(false);
+        }
+      } else {
+        setHistoryLoading(false);
+      }
+    } catch (err) {
+      if (seq !== baseSeq.current) return;
+      setError((err as Error)?.message || DEFAULT_ERROR);
+    } finally {
+      if (seq === baseSeq.current) setLoading(false);
+    }
+  }, []);
+
+  const loadHistory = useCallback(async (period: string) => {
+    const seq = ++historySeq.current;
+    setHistoryLoading(true);
+    try {
+      const res = await fetchCostHistory(period || undefined);
+      if (seq !== historySeq.current) return;
+      setHistory(res);
+      setHistoryPeriod(res.period.period ?? period);
+      setError(null);
+    } catch (err) {
+      if (seq !== historySeq.current) return;
+      setError((err as Error)?.message || DEFAULT_ERROR);
+    } finally {
+      if (seq === historySeq.current) setHistoryLoading(false);
+    }
+  }, []);
+
+  const loadMonthly = useCallback(async (period: string) => {
+    const seq = ++monthlySeq.current;
+    setMonthlyLoading(true);
+    try {
+      const res = await fetchCostMonthly(period || undefined);
+      if (seq !== monthlySeq.current) return;
+      setMonthly(res);
+      setError(null);
+    } catch (err) {
+      if (seq !== monthlySeq.current) return;
+      setError((err as Error)?.message || DEFAULT_ERROR);
+    } finally {
+      if (seq === monthlySeq.current) setMonthlyLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadBase();
+  }, [loadBase]);
+
+  const handleMonthlyPeriodChange = useCallback(
+    (period: string) => {
+      setMonthlyPeriod(period);
+      void loadMonthly(period);
+    },
+    [loadMonthly],
+  );
+
+  const handleHistoryPeriodChange = useCallback(
+    (period: string) => {
+      setHistoryPeriod(period);
+      void loadHistory(period);
+    },
+    [loadHistory],
+  );
+
+  const reloadAll = useCallback(() => {
+    void loadBase();
+    void loadMonthly(monthlyPeriod);
+    void loadHistory(historyPeriod);
+  }, [loadBase, loadMonthly, loadHistory, monthlyPeriod, historyPeriod]);
+
+  return (
+    <CostingWorkspaceView
+      tab={tab}
+      onTabChange={setTab}
+      loading={loading}
+      error={error}
+      onReload={reloadAll}
+      allocation={allocation}
+      comparison={comparison}
+      monthlyAll={monthlyAll}
+      monthly={monthly}
+      monthlyPeriod={monthlyPeriod}
+      onMonthlyPeriodChange={handleMonthlyPeriodChange}
+      monthlyLoading={monthlyLoading}
+      historyPeriods={historyPeriods}
+      historyPeriod={historyPeriod}
+      onHistoryPeriodChange={handleHistoryPeriodChange}
+      history={history}
+      historyLoading={historyLoading}
+      financeReality={financeReality}
+      subcontract={subcontract}
+      mold={mold}
+      drawerOpen={drawerOpen}
+      onDrawerOpenChange={setDrawerOpen}
+    />
+  );
 }

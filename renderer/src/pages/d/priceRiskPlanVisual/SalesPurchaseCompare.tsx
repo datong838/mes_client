@@ -45,7 +45,7 @@ export default function SalesPurchaseCompare() {
           </select>
         </label>
         <button type="button" className="spc-chip" aria-pressed={onlyBad} onClick={() => setOnlyBad(!onlyBad)}>只看异常（{badCount}）</button>
-        <button type="button" className="spc-link" onClick={() => setMsg('已导出采销对比（5 行，含采购均价来源与订单号）；导出不改单据、不改价。')}>导出</button>
+        <button type="button" className="spc-link" onClick={() => setMsg('已导出采销对比（含采购均价来源与订单号）；导出不改单据、不改价。')}>导出</button>
       </div>
     </header>
 
@@ -105,7 +105,7 @@ export default function SalesPurchaseCompare() {
         </div>
 
         <p className="spc-foot">只读分析：不改订单价、不改成本、不自动调价。阈值改在政策 {POLICY.code}（{POLICY.from} 起），页面只回显。</p>
-      </aside>:<aside className="spc-side"><p className="spc-empty">真库没有该期间的采销对比原件（客户、买价、卖价、吨位均无真源），本页不预置 C1–C5 假报价。</p></aside>}
+      </aside>:<aside className="spc-side"><p className="spc-empty">现有数据没有该期间的采销对比原件（客户、买价、卖价、吨位均无真源），本页不预置 C1–C5 假报价。</p></aside>}
     </div>
   </section>;
 }

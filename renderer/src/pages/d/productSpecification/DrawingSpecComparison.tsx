@@ -8,6 +8,6 @@ export default function DrawingSpecComparison() {
   return <details className="drawing-spec-comparison">
     <summary>图纸与规格对照 · 暂无图纸原件可对照</summary>
     <p>对照需要客户图纸原件（图号、版本、张数与技术要求）。本页还没有接图纸查询端点，所以不摆任何「图纸值 vs 规格值」的对照行。</p>
-    <p className="dsc-note" role="status">真库里有产品规格与规格版本记录，缺的是「按规格取图纸修订」的端点。该端点落地前，对照只能人工拿原件核。</p>
+    <p className="dsc-note" role="status">现有数据里有产品规格与规格版本记录，缺的是「按规格取图纸修订」的端点。该端点落地前，对照只能人工拿原件核。</p>
   </details>;
 }

@@ -252,7 +252,7 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
                 <tr>
                   <td>期初</td>
                   <td className="number">{data.summary.totalOpening.toFixed(2)}</td>
-                  <td>由「期末 − 入库 + 出库」反推，老库没有期初快照</td>
+                  <td>由「期末 − 入库 + 出库」反推，现有数据没有期初快照</td>
                 </tr>
                 <tr>
                   <td>入库</td>
@@ -290,7 +290,7 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
           <ProtoSection
             title={`月度收发（${data.months.length} 个月）`}
             meta={tend ? `净增 ${tend.up} · 净耗 ${tend.down} · 持平 ${tend.flat}` : ''}
-            lead={<>入库按单头 <code>rksj</code>、出库按 <code>lysj</code>，都是老库真实业务日期；月份之间可比较净增净耗。</>}
+            lead={<>入库按单头 <code>入库时间</code>、出库按 <code>领用时间</code>，都是现有数据真实业务日期；月份之间可比较净增净耗。</>}
             aside={
               <>
                 <small>下一步</small>
@@ -303,7 +303,7 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
             {tend && (
               <p className="subtle">
                 净增 {tend.up} 个月 · 净耗 {tend.down} 个月 · 持平 {tend.flat} 个月。
-                入库按单头 rksj、出库按 lysj，都是老库真实业务日期。
+                入库按单头 rksj、出库按 lysj，都是现有数据真实业务日期。
               </p>
             )}
             <div className="table-scroll">
@@ -354,7 +354,7 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
                 <tr>
                   <td>没有「按物料」的平衡表</td>
                   <td>
-                    入库/出库用材料代码 `cldm`（3,225 / 3,347 个），结存用型材型号 `wlxh`（585 个）；
+                    入库/出库用材料代码 `cldm`（个数），结存用型材型号 `wlxh`（数量见页内汇总）；
                     `pubclxx` 只有 cldm、`wlmz` 只有 wlxh，两表没有桥接键。强行 join 只能猜，
                     所以只给全库与月度。
                   </td>
@@ -362,7 +362,7 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
                 <tr>
                   <td>期初是反推的</td>
                   <td>
-                    老库没有期初快照，期初 = 期末 − 入库 + 出库。这样算出来的平衡必然成立，
+                    现有数据没有期初快照，期初 = 期末 − 入库 + 出库。这样算出来的平衡必然成立，
                     它能验证的是「三个口径确实同单位同尺度」，不能证明历史账实相符。
                   </td>
                 </tr>

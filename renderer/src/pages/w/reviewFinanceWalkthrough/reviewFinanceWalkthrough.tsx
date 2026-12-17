@@ -21,6 +21,8 @@ export interface FinanceWalkthroughSummary {
 export interface FinanceWalkthroughResponse {
   items: FinanceWalkthroughItem[];
   summary: FinanceWalkthroughSummary;
+  /** P10/F33：库内流水总数（原文案写死 1,601）；拿不到为 null，页面显示「—」 */
+  total?: number | null;
 }
 
 export interface ReviewFinanceWalkthroughApi {
@@ -98,6 +100,7 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
     return createHttpReviewFinanceWalkthroughApi({ baseUrl: props.baseUrl ?? '' });
   }, [props.api, props.baseUrl]);
   const [items, setItems] = useState<FinanceWalkthroughItem[]>([]);
+  const [total, setTotal] = useState<number | null>(null);
   const [summaryState, setSummaryState] = useState<FinanceWalkthroughSummary | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -109,6 +112,7 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
     try {
       const response = await api.fetchWalkthrough();
       setItems(response.items);
+      setTotal(typeof response.total === 'number' ? response.total : null);
       // 服务端给全量口径 summary（不随分页收窄）就用它；否则按当前 items 计算
       setSummaryState(response.summary ?? null);
     } catch (err) {
@@ -166,9 +170,9 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
         title="资金流水审批（财务走查）"
         hint={
           <>
-            数据口径：<code>hkhl</code> 资金流水 1,601 条真实数据（列表取最近 200 条，汇总为全量口径）；
-            老库 <code>auditState</code> 全 '00' 且无字典，审批通过 / 驳回是<strong>新能力</strong>，记录在新台账
-            （<code>financeWalkthroughDecision</code>），不回写老库快照；摘要实测仅 34% 有值，空则显示「（无摘要）」。
+            数据口径：<code>资金流水</code> 资金流水 {total !== null ? total.toLocaleString('zh-CN') : '—'} 条真实数据（列表取最近 {items.length || '—'} 条，汇总为全量口径）；
+            现有数据 <code>审核状态</code> 全 '00' 且无字典，审批通过 / 驳回是<strong>新能力</strong>，记录在新台账
+            （<code>financeWalkthroughDecision</code>），不回写现有数据快照；摘要实测仅 34% 有值，空则显示「（无摘要）」。
           </>
         }
         tabs={[
@@ -207,7 +211,7 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
       ) : (
         <ProtoSection
           title="资金流水清单"
-          meta="最近 200 条 · 审批只写新台账"
+          meta={`最近 ${items.length || '—'} 条 · 审批只写新台账`}
           lead={
             <>
               三个余额<strong>分开算，不是互相减出来的</strong>；先核余额，再准备核销单——反了就是先写结论再找证据。
@@ -218,7 +222,7 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
             <>
               <small>下一步</small>
               <strong>把核销连到票</strong>
-              <p>审批只留痕，不回写老库快照；核销要能回答「这笔钱到了，够核几张发票」。</p>
+              <p>审批只留痕，不回写现有数据快照；核销要能回答「这笔钱到了，够核几张发票」。</p>
               <a className="button" href="#/finance/task-route">看资金任务</a>
             </>
           }
@@ -328,7 +332,7 @@ export function createHttpReviewFinanceWalkthroughApi(
   return {
     async fetchWalkthrough(): Promise<FinanceWalkthroughResponse> {
       const raw = await call('/api/tnet/page/financeWalkthrough?page=1&pageSize=200');
-      const o = (raw ?? {}) as { items?: unknown[]; summary?: Record<string, unknown> };
+      const o = (raw ?? {}) as { items?: unknown[]; summary?: Record<string, unknown>; total?: number | null };
       const items = Array.isArray(o.items) ? o.items.map(toItem) : [];
       const s = o.summary;
       const summary: FinanceWalkthroughSummary | undefined = s
@@ -339,7 +343,7 @@ export function createHttpReviewFinanceWalkthroughApi(
             rejectedCount: Number(s.rejectedCount ?? 0),
           }
         : undefined;
-      return { items, summary: summary ?? computeSummary(items) };
+      return { items, summary: summary ?? computeSummary(items), total: typeof o.total === 'number' ? o.total : null };
     },
     approve: (id: string) => decide(id, 'approved'),
     reject: (id: string) => decide(id, 'rejected'),

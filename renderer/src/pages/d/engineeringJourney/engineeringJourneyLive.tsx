@@ -165,7 +165,7 @@ export function EngineeringJourneyLive(): React.ReactElement {
           ))}
         </select>
         <span style={{ fontSize: 12, color: '#888' }}>
-          老库 905 个型材（wlmz），此处列前 50；旅程按型材号查询（后端参数 wlxh）
+          现有数据 型材型材，此处列前 50；旅程按型材号查询（后端参数 wlxh）
         </span>
       </div>
 

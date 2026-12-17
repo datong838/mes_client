@@ -556,7 +556,7 @@ export function AuxMaterialPage(props: AuxMaterialPageProps): React.ReactElement
         </table>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>辅料也要核。</strong> 主料有重量差异会查，辅料常被当成「消耗品不用核」——这正是最容易漏账的地方。月底辅料突然不够，往往就是这里少了记录。
           </p>

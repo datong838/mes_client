@@ -81,3 +81,17 @@
 .improve-todo-tr small{font-size:10.5px;line-height:1.4;margin-top:2px}
 .improve-todo-th{padding:7px 14px;font-size:11.5px}
 .improve-todo-head p{font-size:12px}
+
+/* N63 · MGT-02 跨部门决策与改进闭环真口径核对区（增量，蓝系紧凑；不改原有维度） */
+.ic-reality-review{margin:12px 0;padding:14px 16px;border:1px solid var(--blue-line,#cfdcf2);border-radius:10px;background:#fff}
+.ic-reality-review .ui-panel-head{margin:0 0 8px}
+.ic-reality-review .ui-panel-head>h3{margin:0;font-size:13px;line-height:1.4;font-weight:650;color:var(--blue,#27489c)}
+.ic-reality-note{margin:8px 0;font-size:12px;line-height:1.6;color:var(--ink)}
+.ic-reality-empty{margin:8px 0;padding:10px;border-radius:6px;background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.6;color:var(--ink)}
+.ic-reality-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.ic-reality-cell{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--blue-soft,#e8eefb);min-width:0}
+.ic-reality-cell small{display:block;color:var(--blue,#27489c);font-size:11px;font-weight:650}
+.ic-reality-cell strong{display:block;margin-top:2px;font-size:15px;line-height:1.4;color:var(--ink)}
+.ic-reality-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:900px){.ic-reality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.ic-reality-review{padding:12px}}

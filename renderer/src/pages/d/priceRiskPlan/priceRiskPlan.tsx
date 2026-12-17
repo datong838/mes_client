@@ -327,7 +327,7 @@ export function PriceRiskPlanPage(props: PriceRiskPlanPageProps): JSX.Element {
         title="价格敞口与资金计划"
         hint={
           <>
-            敞口 = （市价 − 均价）× 数量。老库<strong>没有持仓量</strong>，所以数量恒 0、
+            敞口 = （市价 − 均价）× 数量。现有数据<strong>没有持仓量</strong>，所以数量恒 0、
             敞口只能看当日价差方向；资金计划是另一个人工录入的清单，用来和敞口比覆盖率。
           </>
         }
@@ -360,7 +360,7 @@ export function PriceRiskPlanPage(props: PriceRiskPlanPageProps): JSX.Element {
       <ProtoSection
         title="价格敞口"
         meta={`${data?.exposures.length ?? 0} 行`}
-        lead="每行是一个交易日的品种价差。数量恒 0 是老库事实，不是没查到——所以「敞口」在这里表达方向，不表达金额规模；也因此覆盖率不可比，页面上如实标注。"
+        lead="每行是一个交易日的品种价差。数量恒 0 是现有数据事实，不是没查到——所以「敞口」在这里表达方向，不表达金额规模；也因此覆盖率不可比，页面上如实标注。"
       >
       {loading && <div className="page-loading">加载中…</div>}
       {error && (

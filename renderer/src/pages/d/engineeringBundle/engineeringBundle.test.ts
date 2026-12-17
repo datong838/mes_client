@@ -82,6 +82,16 @@ describe('engineeringBundle 正常路径', () => {
     expect(vm.totalRoutingSteps).toBe(2);
     expect(vm.totalStandardMinutes).toBe(40);
   });
+
+  it('标准工时为空时不补 0：合计返回 null（页面显示待业务提供）', () => {
+    const base = makeRevision();
+    const revision = makeRevision({
+      routings: base.routings.map((r) => ({ ...r, standardMinutes: null })),
+    });
+    const vm = buildViewModel(revision);
+    expect(vm.totalRoutingSteps).toBe(2);
+    expect(vm.totalStandardMinutes).toBeNull();
+  });
 });
 
 // ---------------------------------------------------------------------------

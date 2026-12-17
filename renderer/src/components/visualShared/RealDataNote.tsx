@@ -15,7 +15,7 @@ export function RealDataNote({url, pick, prefix = '', className = 'ui-hint'}: Re
   const s = useTnetSummary(url, pick);
   return (
     <p className={className} role="note">
-      {s.loading ? '正在读取老库…' : s.error ? `${prefix}读取失败：${s.error}` : `${prefix}${s.text}`}
+      {s.loading ? '正在读取现有数据…' : s.error ? `${prefix}读取失败：${s.error}` : `${prefix}${s.text}`}
     </p>
   );
 }

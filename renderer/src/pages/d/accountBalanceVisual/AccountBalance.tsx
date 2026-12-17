@@ -15,6 +15,7 @@
  *   · 本页只读，不产生任何核销、冲账或对账动作
  */
 import React, {useCallback, useEffect, useState} from 'react';
+import {useWorkbenchFacts} from '../shared/useWorkbenchFacts';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import '../../../components/visualShared/reportPage.css';
 
@@ -30,6 +31,11 @@ const DIRECTIONS = ['', '贷', '借', '平'];
 const DIR_LABEL = {'': '全部方向', 贷: '贷方', 借: '借方', 平: '已平衡'};
 
 export default function AccountBalance() {
+  // P10/F33：业务数字一律现算（workbench-facts），取不到显示「—」。
+  const wfFacts = useWorkbenchFacts();
+  const F = (k: string): string => { const v = wfFacts.facts?.[k]; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+  const L = (k: string): string => { const lk = wfFacts.facts?.legacyKinds; const v = lk && typeof lk === 'object' ? lk[k] : undefined; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+
   const [view, setView] = useWorkspaceState('ab.view.v1', 'summary'); // summary | detail
   const [kw, setKw] = useState('');
   const [kwApplied, setKwApplied] = useWorkspaceState('ab.kw.v1', '');
@@ -81,7 +87,7 @@ export default function AccountBalance() {
         <p className="eyebrow">FI-07 · 往来余额</p>
         <h1>客户往来余额台账</h1>
         <p className="rp-sub">
-          老库 <b>temp_yfkqc</b> 844 行往来记录、136 个客户，余额合计 <b>{wan(summary?.balanceTotal)} 万元</b>。
+          现有 <b>应付余额</b> {L('temp_yfkqc')} 行往来记录、{L('yfkqcye')} 个客户，余额合计 <b>{wan(summary?.balanceTotal)} 万元</b>。
           台账期间 <b>2024-12-23 ~ 2025-09-09</b>，<b>不是实时余额</b>——系统里没有更晚的余额源，
           所以本页按台账口径展示，不做「当前欠款」的推断。
         </p>
@@ -224,7 +230,7 @@ export default function AccountBalance() {
           <div className="rp-block">
             <p className="rp-block-head">这笔记录能证明什么</p>
             <p className="rp-muted">
-              这是老库往来台账上的一笔原始记录（发生日 / 方向 / 三个金额）。它<b>不是</b>核销单、也不是收付款凭证，
+              这是现有往来台账上的一笔原始记录（发生日 / 方向 / 三个金额）。它<b>不是</b>核销单、也不是收付款凭证，
               本页不据此写任何核销或冲账动作。
             </p>
           </div>

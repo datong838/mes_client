@@ -52,7 +52,7 @@ export function describeCorrectionRecovery(s: CorrectionRecoverySummary): string
     + s.correctionPayloads + s.correctionBindings + s.engineeringPlans + s.engineeringTargets
     + s.stockAdjustments + s.payrollAdjustments + s.laborCorrections + s.physicalCorrections
     + s.laborCostEvents + s.allocationReversals;
-  return `真库：更正计划 ${fmt(s.correctionPlans)}、更正应用 ${fmt(s.correctionApplications)}、`
+  return `现有数据：更正计划 ${fmt(s.correctionPlans)}、更正应用 ${fmt(s.correctionApplications)}、`
     + `更正范围 ${fmt(s.correctionScopes)}、领域绑定 ${fmt(s.correctionBindings)}、`
     + `工程变更计划 ${fmt(s.engineeringPlans)}、盘点差异调整 ${fmt(s.stockAdjustments)}、`
     + `工资调整 ${fmt(s.payrollAdjustments)}、报工更正 ${fmt(s.laborCorrections)}、`

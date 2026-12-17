@@ -199,7 +199,10 @@ export interface NavItem {
  *  映射原则：视觉稿 id → 业务路由表现有页面；4 个无路由项按视觉稿口径挂最近页面。 */
 export const NAV_ITEMS: readonly NavItem[] = [
   // ── 我的 ──
-  { path: '/', short: '首页', label: '我的工作', group: '我的' },
+  // 2026-12-17：全站总览（业务链路地图，/overview）入口置顶；「我的工作」固定到 /workbench，
+  // 这样经营/管理角色（ROLE-25）的根路径默认首页可以被改写成总览，同时仍能一键回到岗位工作台。
+  { path: '/overview', short: '总览', label: '全站总览', group: '我的' },
+  { path: '/workbench', short: '首页', label: '我的工作', group: '我的' },
   { path: '/page/messages', short: '消息', label: '任务消息', group: '我的' },
   { path: '/page/collaboration', short: '协同', label: '跨岗协同', group: '我的' },
 
@@ -312,7 +315,9 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
       window.removeEventListener('mes-login-changed', sync);
     };
   }, []);
-  const active = NAV_ITEMS.find((n) => n.path === path);
+  // 根路径 `/` 的落地判断（经营/管理角色默认落到总览）：非总览路径仍按原口径高亮「我的工作」。
+  const active = NAV_ITEMS.find((n) => n.path === path)
+    ?? (path === '/' ? NAV_ITEMS.find((n) => n.path === '/workbench') : undefined);
   const groups = GROUP_ORDER.map((g) => [g, NAV_ITEMS.filter((n) => n.group === g)] as const).filter(
     ([, items]) => items.length > 0,
   );
@@ -328,7 +333,8 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
   // 用 :where() 是为了保持原 specificity(0,1,0) 不变，旧页内部层叠关系不受影响。
   // 用 useLayoutEffect 在首次 paint 前写入，避免视觉稿页闪一帧旧样式。
   React.useLayoutEffect(() => {
-    document.documentElement.dataset.pageKind = VISUAL_ROUTES.has(pageRouteOf(path)) ? 'prefixed-style' : 'common-style';
+    const r = pageRouteOf(path);
+    document.documentElement.dataset.pageKind = VISUAL_ROUTES.has(r) || r === 'overview' ? 'prefixed-style' : 'common-style';
   }, [path]);
   // 视觉稿口径（App.jsx 顶栏）：面包屑 = 本页所属「导航域」的显示名（如「计划与排程」「质量与处置」），
   // 不是页名也不是分组名。域名从侧栏 NAV_ITEMS 反查（域首页条目优先）。
@@ -356,7 +362,7 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
           : [];
 
   return (
-    <div className={`app-shell ${expanded ? 'nav-expanded' : 'nav-collapsed'}`} data-testid="app-shell">
+    <div className={`app-shell ${expanded ? 'nav-expanded' : 'nav-collapsed'}${path === '/overview' ? ' app-shell--overview' : ''}`} data-testid="app-shell">
       {/* 结构照视觉稿 App.jsx：brand → nav-toggle → nav(nav-group-label + nav-item) → sidebar-bottom */}
       <aside className="sidebar" aria-label="主导航">
         <a className="brand" href="#/workbench" aria-label="旭德铝制品 MES 我的工作">
@@ -391,12 +397,12 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
                 <a
                   key={item.path}
                   href={`#${item.path}`}
-                  className={`nav-item${item.path === path ? ' active' : ''}`}
+                  className={`nav-item${item.path === active?.path ? ' active' : ''}`}
                   title={item.label}
                   aria-label={item.label}
-                  aria-current={item.path === path ? 'page' : undefined}
+                  aria-current={item.path === active?.path ? 'page' : undefined}
                 >
-                  <VisualIcon name={VISUAL_ICON_BY_LABEL[item.label]} active={item.path === path} size={23} />
+                  <VisualIcon name={VISUAL_ICON_BY_LABEL[item.label]} active={item.path === active?.path} size={23} />
                   <span>{expanded ? item.label : short(item)}</span>
                 </a>
               ))}
@@ -464,7 +470,7 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
             本侧业务路径 → 视觉稿 route：/page/<name> 取 <name>；/quality/x → quality 域页签名另查；
             工程域 4 页签已挂 /page/engineering-bundle|parameters|change，与 flowData route 同名。
             登录页（session-preview）不渲染（视觉稿 779 行 !isLoginPage 口径）。 */}
-        {!isLoginPage && (
+        {!isLoginPage && path !== '/overview' && (
           <BusinessChainNavigation
             route={pageRouteOf(path)}
             parentRoute={visualDomainOf(path)}

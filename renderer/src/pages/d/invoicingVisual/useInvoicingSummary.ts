@@ -30,7 +30,7 @@ export function describeInvoicing(s: InvoicingSummary): string {
   if (s.loading) return '正在核对库里税票与期间记录…';
   if (s.error) return `税票与期间记录读取失败：${s.error}`;
   const inv = s.invoiceLines + s.officialLines + s.coverageControls + s.coverageRevisions;
-  return `真库：税票明细 ${fmt(s.invoiceLines)} 行、正式发票行 ${fmt(s.officialLines)} 行、`
+  return `现有数据：税票明细 ${fmt(s.invoiceLines)} 行、正式发票行 ${fmt(s.officialLines)} 行、`
     + `覆盖控制 ${fmt(s.coverageControls)} 条、覆盖修订 ${fmt(s.coverageRevisions)} 条 —— 合计 ${fmt(inv)} 条税票记录；`
     + `期间 ${fmt(s.periods)} 条、关账 ${fmt(s.closeRuns)} 次、重开许可 ${fmt(s.reopenGrants)} 条；`
     + `可开票依据（销售账单明细）${fmt(s.billLines)} 行。`;

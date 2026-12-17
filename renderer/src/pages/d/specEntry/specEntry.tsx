@@ -363,7 +363,7 @@ export function SpecEntryPage(props: SpecEntryPageProps): JSX.Element {
           <input
             value={tolerance}
             onChange={(e) => setTolerance(e.target.value)}
-            placeholder="老库 lenErrScope 原值，可空"
+            placeholder="现有数据 lenErrScope 原值，可空"
           />
         </label>
         <button type="submit" disabled={submitting} data-testid="submit-spec">
@@ -474,7 +474,7 @@ export function SpecEntryPage(props: SpecEntryPageProps): JSX.Element {
         </footer>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>重量为 0 拦在录入。</strong> 单支重量是报价、切割、装箱的计基。为 0 会让下游全部算成 0 元——所以保存时就拦，不等发现问题再补。
         </p>

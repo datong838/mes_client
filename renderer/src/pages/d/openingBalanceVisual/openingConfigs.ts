@@ -87,7 +87,14 @@ export const CONFIGS = {
     validate: rows => {
       const issues = [];
       rows.forEach(r => {
-        if (!/^XS-2026-\d{3}$/.test(r.order)) issues.push({row: r.id, level: 'block', msg: `订单号 ${r.order} 格式不对，应形如 XS-年份-序号`});
+        // 2026-12-14（P16 §32）：原来按 `^XS-2026-\d{3}$` 校验，那是照视觉稿假单号写的规则。
+        // 实测 sales_order.order_no 真实形态：纯数字 11,170（如 2024082303）、
+        // 字母/连接符 20,560（如 XS-230131、KYC-CGDD2412295）、LEGACY_DEFAULT 占位 4。
+        // 按旧规则会把 31,730 条真实订单判成格式错，等于用假格式卡真数据。
+        if (!/^\d{6,}$/.test(r.order) && !/^[A-Za-z][A-Za-z0-9/_-]{2,}$/.test(r.order)) {
+          issues.push({row: r.id, level: 'block', msg: `订单号 ${r.order} 格式不对，应形如 2024082303（老系统单号）或客户单号 XS-230131`});
+        }
+        if (/^LEGACY_DEFAULT/.test(String(r.order))) issues.push({row: r.id, level: 'block', msg: `订单号 ${r.order} 是迁移占位锚点，不是真实订单，不能导入期初`});
         if (!(r.qty > 0)) issues.push({row: r.id, level: 'block', msg: '数量必须大于 0'});
         if (r.date >= '2026-11-01') issues.push({row: r.id, level: 'block', msg: `发生日期 ${r.date} 不早于启用日 2026-11-01，应计入当期而非期初`});
         if (r.kind === '产量' && r.amount === 0) issues.push({row: r.id, level: 'warn', msg: '产量行金额为 0：仅当未定价时允许，须说明'});

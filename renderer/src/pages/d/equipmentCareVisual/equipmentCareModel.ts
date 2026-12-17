@@ -49,7 +49,7 @@ export const token = (c, a) => JSON.stringify({ action: a, equipment: c.equipmen
 export const timeValid = isOffsetDateTime;
 export function issue(c, a) {
   // 2026-12-11 Q91：真库没有资源化/容量/日历/资格/投用原记录时，任何准备动作都不成立。
-  if (!c.id) return "真库没有设备准备记录（production_resource 0、容量/日历版 0、资格与投用 0），本页不办理任何准备动作。";
+  if (!c.id) return "现有数据没有设备准备记录（production_resource 0、容量/日历版 0、资格与投用 0），本页不办理任何准备动作。";
   if (a === "query") return c.unknown ? "" : "当前无原日历未知。";
   if (c.unknown) return "原日历发布效力未知，保原输入/window/resource/key，只查原回执。";
   if (!actions[a]) return "未登记动作。";

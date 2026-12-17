@@ -181,7 +181,7 @@ export function SalesRiskOverview({ client }: SalesRiskOverviewProps): JSX.Eleme
         hint={
           <>
             三条口径：未交付量（订单需求 − 实际发货）、退货单占比（退货标记发货单 / 全部发货单）、订单数。
-            老库没有逐单风险评分表，本页只做指标概览；要追具体订单走订单主线穿透。
+            现有数据没有逐单风险评分表，本页只做指标概览；要追具体订单走订单主线穿透。
           </>
         }
         tabs={[
@@ -263,9 +263,9 @@ export function SalesRiskOverview({ client }: SalesRiskOverviewProps): JSX.Eleme
             取数来源：{state.data.source.length > 0 ? state.data.source.join(' + ') : '—'}
           </p>
 
-          <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
             <p>
-              <strong>指标是概览，不是逐单评分。</strong> 老库没有逐单风险评分表，这里只给未交付量、退货占比、订单数三条整体指标。要判断某一单，去交付风险池按逾期天数排队。
+              <strong>指标是概览，不是逐单评分。</strong> 现有数据没有逐单风险评分表，这里只给未交付量、退货占比、订单数三条整体指标。要判断某一单，去交付风险池按逾期天数排队。
             </p>
             <p>
               <strong>退货占比要看分母。</strong> 退货单占比 = 退货标记发货单 / 全部发货单。分母是发货单不是订单——同一单多次发货会重复计入。

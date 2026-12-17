@@ -24,7 +24,7 @@ export const AXES = {
   },
   material: {
     key: 'material', route: 'material-calendar', title: '材质与色质日历', eyebrow: 'PL-05 · 材质 / 色质',
-    sub: '按材质、按表面色质看当日排产吨位：真库只有部分工单有计划重量与材质牌号，色质字段全空。',
+    sub: '按材质、按表面色质看当日排产吨位：现有只有部分工单有计划重量与材质牌号，色质字段全空。',
     unit: '排产',
   },
 };

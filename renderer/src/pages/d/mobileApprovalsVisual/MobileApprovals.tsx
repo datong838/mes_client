@@ -3,4 +3,4 @@ import React from 'react';
 import '../mobileTasksVisual/mobileTasks.css';
 import './mobileApprovals.css';
 import {TodoTable} from '../endpointOverviewVisual/EndpointOverview';
-export default function MobileApprovals({onOpen}){return <TodoTable title="待我审阅 · 待办" kicker="移动作业 / 待我审阅" rows={[]} doc={[['终端','移动作业 · 窄屏变体'],['审阅岗位','报价主管 / 仓储主管'],['关联单号','（未取得）'],['待办','2 条']]} hint="已读 ≠ 办完；移动审阅不代替独立审批岗位提交。"/>;}
+export default function MobileApprovals({onOpen}){return <TodoTable title="待我审阅 · 待办" kicker="移动作业 / 待我审阅" rows={[]} doc={[['终端','移动作业 · 窄屏变体'],['审阅岗位','报价主管 / 仓储主管'],['关联单号','（未取得）'],['待办','—']]} hint="已读 ≠ 办完；移动审阅不代替独立审批岗位提交。"/>;}

@@ -31,7 +31,7 @@ export default function EnergySharing({ onBack }) {
       eyebrow="能源工作 / ENE-02 分摊"
       title="能源分摊比例与成本"
       lead="分摊先确定比例与依据，再由成本岗按单价计算金额。比例、用量与金额三列分开确认，本页试算不发布分摊、不生成成本凭证。"
-      meta={["分摊分享记录：0 条（energy-sharing/shares 实测）", "分摊运行：0 次（energy_allocation_run）", "表计台账：1 条 LEGACY 占位"]}
+      meta={["分摊分享记录：无记录（energy-sharing/shares 实测）", "分摊运行：尚无记录（energy_allocation_run）", "表计台账：迁移占位"]}
       back={{ href: "#energy-journey", label: "返回能源跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
@@ -82,7 +82,7 @@ export default function EnergySharing({ onBack }) {
           { title: "发布需批准", text: "分摊发布由能源主管批准；批准后修改需留版本，不覆盖已发布口径。", tone: "info" },
         ]}
       />
-      <Facts rows={[["分摊单", "无（库里没有分摊记录）"], ["上期口径", "无历史分摊版本"], ["成本期间", "无分摊可进成本"], ["关联计量点", "0 个在用表"]]} />
+      <Facts rows={[["分摊单", "无（库里没有分摊记录）"], ["上期口径", "无历史分摊版本"], ["成本期间", "无分摊可进成本"], ["关联计量点", "在用表"]]} />
     </WorkSurface>
   );
 }

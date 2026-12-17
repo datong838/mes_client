@@ -469,7 +469,7 @@ export function ReviewFactoryWalkthrough(props: ReviewFactoryWalkthroughProps): 
           </div>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>阻塞与不通过要分开。</strong> 阻塞是「没条件做」，要补资源（人、料、设备）；不通过是「做了不达标」，要改做法。处置错方向就白忙。
           </p>

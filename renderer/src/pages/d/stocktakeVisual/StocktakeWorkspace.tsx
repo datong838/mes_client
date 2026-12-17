@@ -1,64 +1,255 @@
-// @ts-nocheck — 视觉稿移植（八十七节）
-import ContextHint from '../../../components/visualShared/ContextHint';
-import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
-import React,{useCallback,useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
-// phosphor-icons 内联替换（视觉稿移植）
-const ArrowRight=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>;
-const CaretRight=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>;
-const CheckCircle=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M5.2 8.2l2 2 3.8-4"/></svg>;
-const Info=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.5v3.6M8 5.2v.1"/></svg>;
-const Path=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="3.5" cy="8" r="1.5"/><circle cx="12.5" cy="3.5" r="1.5"/><circle cx="12.5" cy="12.5" r="1.5"/><path d="M4.8 7.3l6-3M4.8 8.7l6 3"/></svg>;
-const Warning=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 2L14.5 13.5H1.5L8 2zM8 6.5v3.2M8 11.6v.1"/></svg>;
-const X=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>;;
-import {useWorkspaceReducer} from '../customerDemand/WorkspaceSession';
-import actionList from './actions.json';
-import {initial,reducer,labels,codes,validate,compare,text,units} from './stocktakeModel';
-import './stocktake.css';
-import './stocktakePresentation.css';
-const countActionNames={create:'编制盘点单草稿',revise:'修订盘点范围',open:'开始盘点并固定账面截点',observe:'登记初盘数量',discover:'登记盘点新发现的存货',recount:'追加复盘记录',approve:'独立批准实盘结果',post:'整批过账盘点差额'};
-const countActionName=id=>countActionNames[id] || labels[id];
-const route=[['准备完整范围','盘点筹备岗','仓库/库位、计划时刻、真实团队与count政策；保存有身份草稿。','范围修订完整替代；不碰库存。'],['开盘固定基线','有权开盘岗','采用原草稿版/摘要与完整baseline捕获，不接客户端新cutoff。','真实count/revision/cutoff及完整维度范围固定，未调账。'],['实盘、发现与复盘','实际测量员工 / 代录岗分开','逐行测量数/单位/员工/时点/原证与measurementContext；复盘指原previous。','追加不可变观察；未决可留证，空白不当0，发现不等盘盈。'],['折回三基准','查看解释，无新增写命令','C0=Cm−M0m；D=C0−B0；今天拟after=current+D。','真实移动去重，预约不是移动；未知测量基准不能比较。'],['独立批准整份选择','有权独立审核岗','必要每行恰一最终母观察/完整子集；原证和规则适用。','review不调库存；后来新观察不能套旧review。'],['当前重核再整批过账','有权过账岗','同cutoff/review/观察，当前targets/hold/质量/期间与全部移动重核。','实际差额才调整；no_change不造库存分录；估值/质量另办。']];
-function Tip({text,children}){return <ContextHint className="stocktake-tip" text={text} pointerThrough>{children}</ContextHint>;}
-function Sheet({title,close,children}){const id=useId(),ref=useRef(null);useEffect(()=>{const from=document.activeElement,old=document.body.style.overflow;document.body.style.overflow='hidden';ref.current?.querySelector('button')?.focus();const key=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const n=[...ref.current.querySelectorAll('button,a,input,select,textarea')].filter(x=>!x.disabled);if(e.shiftKey&&document.activeElement===n[0]){e.preventDefault();n.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===n.at(-1)){e.preventDefault();n[0]?.focus();}}};document.addEventListener('keydown',key);return()=>{document.body.style.overflow=old;document.removeEventListener('keydown',key);if(from?.isConnected)from.focus();};},[title,close]);return <div className="stocktake-layer"><button className="stocktake-scrim" aria-label="关闭盘点详情" onClick={close}/><aside className="stocktake-sheet" ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}><header><div><small>WH-03 · 业务数据</small><h2 id={id}>{title}</h2></div><button className="stocktake-icon" aria-label="关闭详情" onClick={close}><X size={22}/></button></header><div className="stocktake-sheet-content">{children}</div></aside></div>;}
-const human={draftId:'有身份草稿',draftVersion:'草稿版',state:'草稿状态',stockCountId:'盘点单',countRevisionId:'固定盘点修订',cutoffSnapshotId:'固定截点快照',movementWatermark:'真实向量线索',measurementBasisPending:'测量基准待核',observationIds:'实际观察',dimensionObservationIds:'群组观察',reviewId:'独立复核',approvedObservationIds:'批准采用观察',lines:'实际调整行'};
-function CountResultFields({value}){return <div className="stocktake-result-list">{Object.entries(value).map(([key,v])=><section key={key}><small>{human[key]||key}</small>{key==='lines'?v.map(line=><strong key={line.clientLineKey}>{line.clientLineKey} / {line.dimensionEffectKind==='no_change'?'零差审查（无实物调整）':'原生量差额调整（本例不调整piece）'} / 盘差审查{line.stockCountAdjustmentId}<br/>实物流{line.inventoryTxn?.id||'NULL（无库存分录）'} / 实物分配{line.actualAllocationIds.length?line.actualAllocationIds.join(' / '):'[]'}<br/><small>原合同dimensionEffectKind={line.dimensionEffectKind}；群组调整{line.groupAdjustmentIds.length?line.groupAdjustmentIds.join(' / '):'[]（未调整piece）'}</small></strong>):<strong>{Array.isArray(v)?v.length?v.join(' / '):'本次无群组观察':typeof v==='boolean'?v?'是，留待核':'否':String(v)}</strong>}</section>)}</div>;}
-function CountLocations({state,observation,calc,open}){const [selected,setSelected]=useState('A');return <section className="surface stocktake-locations"><h2>盘点库位</h2><p>仓库 （仓库未取得） · 查看计划范围与盘点记录</p><div className="stocktake-location-list" role="group" aria-label="查看盘点库位">{['A','B'].map(location=><button type="button" key={location} aria-pressed={selected===location} onClick={()=>setSelected(location)}><strong>{location}位</strong><span>{state.scope.locations.includes(location)?'已选入计划范围':'未选入计划范围'}</span></button>)}</div><div className="stocktake-location-detail" role="status"><strong>{selected}位 · {state.scope.locations.includes(selected)?'已选入计划范围':'未选入计划范围'}</strong>{selected==='A'?<span>截点账面：{state.opened?'8 kg':'尚未开盘'} · 实盘：{observation?`${observation.measured} kg`:'尚未登记或选定'}</span>:<span>完整盘点基线尚未取得，数量待核。</span>}<span>选择库位仅用于查看，不修改盘点范围。</span></div>{selected==='A'&&<details className="stocktake-location-detail"><summary>查看盘点数量与后续核对</summary><p>截点账面：{state.opened?'8 kg':'尚未开盘'}；实际盘点：{observation?`${observation.measured} kg`:'尚未登记或选定'}；盘点差额：{calc?`${text(calc.delta)} kg`:'待核定'}。</p><p>{calc?'盘差按截点与期间净移动核对；独立复核和过账各自办理。':'先固定账面截点并登记实盘，再核对期间移动；未登记不按零处理。'}</p><button type="button" className="link" onClick={()=>open('history')}>查看盘点与复核记录</button></details>}</section>;}
-function StocktakeReview(){
- const [active,setActive]=useState('A-01'); const [counts,setCounts]=useState({'A-01':'','B-02':''});
- const rows=[{id:'A-01',material:'6063 铝棒',batch:'（盘点批次未取得）',book:'800',unit:'千克'}, {id:'B-02',material:'6063 型材',batch:'（批次未取得）',book:'100',unit:'支'}]; const selected=rows.find(row=>row.id===active); const difference=row=>{const raw=counts[row.id];if(raw==='')return '待填写';if(!Number.isFinite(Number(raw))||Number(raw)<0)return '请填写非负数量';const n=Number(raw)-Number(row.book);return `${n>0?'+':''}${Number(n.toFixed(6))} ${row.unit}`;};
- return <section className="st-review" aria-label="盘点单明细"><div className="st-review-head"><div><small>仓储 / 盘点单</small><h2>盘点单 （盘点单未取得）</h2><p>一厂仓库 · 盘点日期 2026-11-12 · 2 个库位</p></div><span>待盘点</span></div><p className="st-review-note">填写仅用于当前页面核对；下方盘点任务使用独立资料。</p><div className="st-review-grid"><div className="st-review-scroll"><table><thead><tr><th>库位</th><th>物料</th><th>批次</th><th>账面数量</th><th>实盘数量</th><th>参考差额</th><th>状态</th></tr></thead><tbody>{rows.map(row=><tr key={row.id} className={active===row.id?'is-selected':''}><td><button type="button" aria-pressed={active===row.id} onClick={()=>setActive(row.id)}>{row.id}</button></td><td>{row.material}</td><td>{row.batch}</td><td>{row.book} {row.unit}</td><td><label className="st-review-input"><input type="number" min="0" step="any" aria-label={row.id+' 实盘数量'} placeholder="待填写" value={counts[row.id]} onChange={e=>setCounts({...counts,[row.id]:e.target.value})}/><span>{row.unit}</span></label></td><td>{difference(row)}</td><td>{counts[row.id]===''?'待盘点':!Number.isFinite(Number(counts[row.id]))||Number(counts[row.id])<0?'数量有误':'待核对'}</td></tr>)}</tbody></table></div><aside className="st-review-detail"><small>所选库位</small><h3>{selected.id} · {selected.material}</h3><dl><div><dt>批次</dt><dd>{selected.batch}</dd></div><div><dt>账面数量</dt><dd>{selected.book} {selected.unit}</dd></div><div><dt>填写数量</dt><dd>{counts[selected.id]!==''?counts[selected.id]+' '+selected.unit:'尚未填写'}</dd></div><div><dt>参考差额</dt><dd>{difference(selected)}</dd></div><div><dt>下一步</dt><dd>核对实盘记录</dd></div></dl><label className="st-detail-input">填写实盘数量（{selected.unit}）<input type="number" min="0" step="any" value={counts[selected.id]} onChange={e=>setCounts(previous=>({...previous,[selected.id]:e.target.value}))} placeholder="待填写"/></label><p>参考差额为填写数量减账面数量，未计盘点期间移动；填写不会调整库存或提交盘点。</p></aside></div></section>;
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  fetchOpeningStocktake,
+  fetchStocktakeDetail,
+  fetchStocktakeVariance,
+  fetchStocktakes,
+  statusQueryOf,
+  type OpeningStocktakeResponse,
+  type OpeningStocktakeSummary,
+  type StocktakeDetail,
+  type StocktakeListResponse,
+  type StocktakeStatusFilter,
+  type StocktakeVarianceListResponse,
+} from './stocktakeApi';
+import StocktakeWorkspaceView, {
+  OPENING_PAGE_SIZE,
+  STOCKTAKE_PAGE_SIZE,
+  STOCKTAKE_VARIANCE_PAGE_SIZE,
+  type StocktakeTab,
+} from './StocktakeWorkspaceView';
+import './stocktakeWorkspace.css';
+
+const DEFAULT_ERROR = '暂时无法读取盘点数据，请稍后重试；若持续失败，请联系管理员检查盘点服务。';
+
+interface OverviewState {
+  stocktakeTotal: number | null;
+  pendingRecount: number | null;
+  varianceTotal: number | null;
+  openingTotal: number | null;
+  openingSummary: OpeningStocktakeSummary | null;
 }
-export default function StocktakeWorkspace(){const[s,dispatch]=useWorkspaceReducer('stocktake.session.v1',reducer,initial);useLayoutEffect(()=>{dispatch({type:'RESET_TRANSIENT'});},[dispatch]);const close=useCallback(()=>dispatch({type:'FIELD',key:'panel',value:null}),[dispatch]);const field=(key,value)=>dispatch({type:'FIELD',key,value});const edit=(key,value)=>dispatch({type:'FORM',key,value});const open=p=>field('panel',p);const normal=s.mode==='normal',f=s.form,obs=s.observations.find(o=>o.id===s.selectedId),calc=compare(s,obs),result=s.results[s.action],identity=actionList.find(a=>a.code===codes[s.action]);const disabled=!normal||!!s.posted;const comparison=[['截点账面数量',s.opened?'8 kg':'尚未开盘'],['实际盘点数量',obs?`${obs.measured} kg`:'尚未登记或选定实盘记录'],['截点至实盘期间的合法净移动',calc?`${text(calc.movement)} kg`:'实盘基准待核'],['折算至截点的实盘量',calc?`${text(calc.c0)} kg`:'待核定'],['本次盘点差额',calc?`${text(calc.delta)} kg`:'待核定'],[s.posted?'调整前 / 实际调整后':'当前账面 / 拟调整后',s.posted?`${s.posted.before} / ${s.posted.after} kg`:calc?`${s.current} / ${text(calc.after)} kg`:`${s.current} / 待核定 kg`]];
- const submit=e=>{e.preventDefault();const errors=validate(s);if(errors.length){field('error',errors.join(' '));return;}if(!s.ack){field('error','请先核对本次盘点单和办理内容；勾选不代表实际测量或独立批准。');return;}dispatch({type:'COMMIT'});};const title={route:'办理前完整盘点路线',step:route[s.step]?.[0],source:'原测量、移动及固定来源',result:`${countActionName(s.action)} · 原结果`,history:'初盘、复盘及独立批准记录',unknown:'查询原盘点提交的回执',missing:'缺源与测量基准待核',handoff:'后继岗位与不能越过的责任',scope:'8准确身份与有限范围'}[s.panel];
- return <div className="stocktake-workspace"><div className="stocktake-heading"><div><small className="stocktake-eyebrow">WH-03 / 盘点与真实差额</small><h1>盘点与差额处理</h1><p className="ui-state">当前：盘点单 （盘点单未取得） · 计数提交与差额待过账</p><div className="ui-panel-head"><span className="ui-badge" data-tone="warning">待过账</span><span>共 7 条 · 按单号分别打开</span></div></div><DesignTool title="盘点独立来源条件"><label className="stocktake-case">办理情境<select value={s.mode} onChange={e=>{field('mode',e.target.value);field('panel',null);field('ack',false);field('queried',false);}}><option value="normal">正常任务与有据晚测</option><option value="missing">当前来源不完整</option><option value="unknown">提交结果未知</option></select><small>不代表撤销/重置/重试原业务</small></label></DesignTool></div>
- <StocktakeReview/>
- <section className="ui-panel"><div className="ui-panel-head"><h2>办理全程</h2><span>共 6 步 · 按环节分别打开</span></div><section className="surface stocktake-route"><div className="stocktake-section-head"><h3><Path size={22}/>先看整批从头到尾怎么走</h3><button className="button" onClick={()=>open('route')}>完整路线 <ArrowRight size={16}/></button></div><div className="stocktake-stages">{route.map((r,i)=><React.Fragment key={r[0]}><Tip text={`${r[0]}：${r[2]} 完成边界：${r[3]}`}><button className="stocktake-stage" onClick={()=>{field('step',i);open('step');}}><small>0{i+1}</small><strong>{r[0]}</strong><span>{r[1]}</span></button></Tip>{i<5&&<CaretRight className="stocktake-arrow" size={16}/>}</React.Fragment>)}</div></section></section>
- <div className="stocktake-comparison">{comparison.map(([a,b])=><Tip key={a} text={`${a}：${normal?b:'当前案例待核'}。查看真实测量基准与移动依据，不能用今天余额倒推截点。`}><button onClick={()=>open('source')}><span>{a}</span><strong>{normal?b:'原结果待核，正常案例待预览'}</strong></button></Tip>)}</div>
- {normal&&<CountLocations state={s} observation={obs} calc={calc} open={open}/>}
- {normal&&calc&&<section className="surface stocktake-explain" aria-label="盘差怎样算"><div><small>先把测量拉回同一截点</small><strong>实测 {text(calc.measured)} − 净移动（{text(calc.movement)}） = {text(calc.c0)} kg</strong><p>晚测期间已发生的移动，要按原证据扣回。</p></div><span aria-hidden="true">→</span><div><small>再与开盘账面比较</small><strong>截点实测 {text(calc.c0)} − 账面 8 = {text(calc.delta)} kg</strong><p>这里得到盘差，尚不是一次库存移动。</p></div><span aria-hidden="true">→</span><div><small>{s.posted?'最后看已保存的实际结果':'最后重核今天的库存'}</small><strong>{s.posted?s.posted.before:s.current} + 差额（{text(calc.delta)}） = {s.posted?s.posted.after:text(calc.after)} kg</strong><p>{s.posted?'实际结果已保存，不再重复套盘差。':'只有独立复核与实际过账后才调整；此刻仍是拟值。'}</p></div></section>}
- <div className="stocktake-grid"><aside className="surface stocktake-menu"><h2>按本岗实际步骤办理</h2>{Object.entries(labels).map(([id,name])=><Tip key={id} text={`${countActionName(id)}：${['create','revise'].includes(id)?'只保存有身份的范围草稿，不开盘不调账。':id==='post'?'当前整批重核后才调整，不能凭计数提交直接调库存。':'保原cutoff/原观察及准确效力，点击准备本次任务。'}`}><button className={s.action===id?'stocktake-task stocktake-active':'stocktake-task'} onClick={()=>dispatch({type:'ACTION',action:id})}><strong>{countActionName(id)}</strong><small>{{create:'保存范围 · 不开盘',revise:'完整修订 · 保原版本',open:'固定截点 · 不调库存',observe:'实际测量 · 追加原观察',discover:'保真实发现 · 不自动盘盈',recount:'引用前序 · 不覆盖初盘',approve:'独立复核 · 不调库存',post:'重核原批准 · 整批调整'}[id]}</small><CaretRight size={16}/></button></Tip>)}<button className="link" onClick={()=>open('history')}>查看原观察与复核历史</button><p className="stocktake-muted">计量、代录、审核与过账分别有责任和权限，选择任务不授予其它岗位权限。</p></aside>
- <section className="surface stocktake-main"><div className="stocktake-section-head"><div><small className="stocktake-eyebrow">当前盘点任务</small><h2>{countActionName(s.action)}</h2></div><button className="link" onClick={()=>open('source')}>本次来源 <Info size={16}/></button></div>{!normal&&<div className="inline-note stocktake-warning"><Warning size={21}/><span>当前只补源/查原尝试。下面正常案例的数据不是未知原件，不能填0继续。</span><button className="link" onClick={()=>open(s.mode==='unknown'?'unknown':'missing')}>处理路径</button></div>}
- {result&&normal&&<div className="stocktake-retained-result" role="status"><strong>本动作已有原结果</strong><p>当前输入、已保存观察与原办理结果分别保留；原记录不会随表单改写。</p></div>}
- {normal&&s.saved&&['create','revise','open'].includes(s.action)&&<section className="stocktake-saved-scope" aria-label="已保存盘点范围"><header><strong>已保存范围 · 版本 {s.saved.version}</strong><span>{JSON.stringify(s.scope)!==JSON.stringify(s.saved.scope)?'当前范围有未保存修改':s.opened?'已采用此范围开盘':'当前范围与保存版一致'}</span></header><dl><dt>计划时间</dt><dd>{s.saved.scope.planned}</dd><dt>完整库位范围</dt><dd>{s.saved.scope.locations.join(' / ')}位</dd><dt>盘点策略</dt><dd>{s.saved.scope.policy==='snapshot'?'快照策略':'冻结策略'}</dd><dt>原保存原因</dt><dd>{s.saved.reason}</dd></dl></section>}
- {normal&&obs&&['observe','recount','approve','post'].includes(s.action)&&<section className="stocktake-original-observation" aria-label="当前采用的原观察"><header><div><small>当前采用的原观察</small><strong>{obs.id}</strong></div><strong>{obs.measured} kg</strong></header><p>{obs.employee} · {obs.countedAt} · {obs.basis==='unresolved'?'测量基准待核，不能批准或过账':obs.basis==='cutoff_consistent'?'截点实盘，原证证明期间净移动为0':'晚测实盘，按原移动折回截点'}</p><small>表单是当前输入；已登记测量按原观察编号核对，不用新输入覆盖。</small></section>}
- <form className="stocktake-form" onSubmit={submit}>
- {['create','revise'].includes(s.action)?<><div className="stocktake-context"><strong>仓库 （仓库未取得） / 观察版3 · 一厂</strong><span>countPolicy COUNT-POL-2026-v4 / draftPolicy-v2 / 实际团队（盘点组未取得）</span><small>完整范围保存后形成有身份草稿；改范围需完整修订，不直接覆盖开盘事实。</small></div><div className="stocktake-form-row"><label>计划盘点时间（实际账面截点另行固定）<input disabled={disabled||!!s.opened} type="datetime-local" value={s.scope.planned} onChange={e=>dispatch({type:'SCOPE',key:'planned',value:e.target.value})}/></label><label>盘点策略<select disabled={disabled||!!s.opened} value={s.scope.policy} onChange={e=>dispatch({type:'SCOPE',key:'policy',value:e.target.value})}><option value="snapshot">快照策略 / 逐行追完整合法移动</option><option value="freeze">冻结策略（本例未接全部writer围栏）</option></select></label></div><fieldset className="stocktake-range"><legend>本次完整库位范围</legend>{['A','B'].map(location=><label key={location}><input disabled={disabled||!!s.opened} type="checkbox" checked={s.scope.locations.includes(location)} onChange={()=>dispatch({type:'SCOPE',key:'locations',value:s.scope.locations.includes(location)?s.scope.locations.filter(x=>x!==location):[...s.scope.locations,location]})}/>{location}位 {location==='B'?'（未取得完整baseline，开盘将阻断）':'（本例完整来源）'}</label>)}</fieldset></>:
- s.action==='open'?<><div className="stocktake-context"><strong>原草稿 {s.saved?`COUNT-DRAFT-2026-01 / v${s.saved.version}`:'尚未保存'}</strong><span>dimensionalScopeMode及捕获/审计版本沿count441原合同；本例native_only_unclassified有明确政策</span><small>服务固定cutoff=2026-10-26 09:00 / 完整基线8kg；不是允许客户端自填新cutoff。</small></div><div className="inline-note"><Info size={20}/>开盘固定scope/基线/捕获，实际当前库存仍6kg，不因开盘改量。快照后真实领2由有据移动解释。</div></>:
- ['observe','recount'].includes(s.action)?<><div className="stocktake-context"><strong>{s.opened?.id||'尚未开盘'} / {s.opened?.revision||'未形成'} / LINE-A</strong><span>实际初盘/复盘追加原观察，不覆盖原件；measuredWeightKg在本例独立未测NULL，不以主量机械复制</span></div>{s.action==='recount'&&<label>previousObservationId<select disabled={disabled} value={f.previous} onChange={e=>edit('previous',e.target.value)}><option value="">选择真实前一观察</option>{s.observations.map(o=><option key={o.id} value={o.id}>{o.id} / {o.measured}kg / {o.basis}</option>)}</select></label>}<div className="stocktake-form-row"><label>实际测量主量kg（0是实测，空白是未数）<input disabled={disabled} value={f.measured} onChange={e=>edit('measured',e.target.value)} inputMode="decimal"/></label><label>实际测量员工（非当前代录人）<select disabled={disabled} value={f.employee} onChange={e=>edit('employee',e.target.value)}><option value="EMP-A">EMP-A / 计量员张</option><option value="EMP-B">EMP-B / 复盘员李</option></select></label></div><label>实盘时点与账面折算依据<select disabled={disabled} value={f.basis} onChange={e=>edit('basis',e.target.value)}><option value="observed_vector">11:00实盘，原证证明截点后已净领2kg</option><option value="cutoff_consistent">09:00截点实盘，受控原件证明期间净移动为0</option><option value="unresolved">实盘数量已记录，时点与折算基准仍待核</option></select></label>{f.basis==='unresolved'?<label>缺证原因<input disabled={disabled} value={f.missingReason} onChange={e=>edit('missingReason',e.target.value)}/></label>:<div className="stocktake-context"><span>MEASUREMENT-2026-{f.basis} / 原内容Schema/摘要及员工资格已在本例设定</span><small>选择依据不代替原件核验；实际测量记录和期间移动仍须核对。代录人和实际盘点人分别记录。</small></div>}</>:
- s.action==='discover'?<><div className="stocktake-context"><strong>稳定发现键 FOUND-UNIT-2026-01</strong><span>新观察 / 实际item-lot-位置 / self货权及employee原件为既有记录</span><small>未取得完整absence/合法归组和用途认可，因此measurementBasisPending保true，不把新group账面0当盘盈。</small></div><label>真实发现测量量kg（非库存入账量）<input disabled={disabled} value={f.discoveryQuantity} onChange={e=>edit('discoveryQuantity',e.target.value)} inputMode="decimal"/></label><div className="inline-note"><Warning size={20}/>可保真实发现观察。新增这条待证必要行后，本批不能略过它批准/过账；不提供删掉缺项强行完成的按钮。</div></>:
- s.action==='approve'?<><div className="stocktake-context"><strong>有权独立审核岗 / REVIEW-EVIDENCE-2026-v1</strong><span>必要LINE-A恰一最终母观察；本例无已知群组变更，native_only_unclassified政策必须真实适用</span><small>此处为合成独立岗位范围，当前登录人可见不代表获实际审批权；批准仅review，不调账。</small></div><div className="stocktake-observation-options">{s.observations.map(o=><label key={o.id}><input type="radio" name="stocktake-final-observation" disabled={disabled} checked={s.selectedId===o.id} onChange={()=>field('selectedId',o.id)}/><span><strong>{o.id} / {o.measured} kg</strong><small>{o.employee} / {o.basis} / 前序{o.previous||'无（初盘）'}</small></span></label>)}</div>{!s.observations.length&&<div className="stocktake-empty">尚无真实保存观察，不能拿输入框中的数批准。</div>}{s.discoveries.length>0&&<div className="inline-note"><Warning size={20}/>发现行仍待完整认可，本批选择不完整；不可忽略此行。</div>}</>:
- <><div className="stocktake-context"><strong>原独立批准记录 {s.review?.id||'尚未独立批准'}</strong><span>采用原观察 {s.review?.observationId||'未形成'} / 固定D={s.review?.delta||'unknown'} kg</span><small>保cutoff/review捕获，当前post-precheck同实际调整事务；当前hold={s.hold}kg。不得暗释放预约、裁free0或补库存。</small></div><div className="stocktake-post-summary"><span>{s.posted?'过账前库存':'当前库存'} <strong>{s.posted?.before||s.current}kg</strong></span><CaretRight size={20}/><span>{s.posted?'实际调整后':'拟after'} <strong>{s.posted?`${s.posted.after}kg`:calc?`${text(calc.after)}kg`:'unknown'}</strong></span><small>只有本步成功才记真实盘差；D=0不造实物分录</small></div><div className="inline-note"><Info size={20}/>登记初盘、追加复盘或独立批准均不直接改变库存。数量调整不完成财务估值或质量放行。</div></>}
- <label>{s.posted&&result?'原办理原因':'本次原因'}<textarea disabled={disabled} rows={2} value={s.posted&&result?(s.history.filter(h=>h.key===s.action).at(-1)?.reason??f.reason):f.reason} onChange={e=>edit('reason',e.target.value)}/></label>{normal&&['create','revise'].includes(s.action)&&<details className="stocktake-scope-preview"><summary>预览本次盘点范围</summary><dl><div><dt>仓库</dt><dd>（仓库未取得） · 一厂</dd></div><div><dt>计划盘点时间</dt><dd>{s.scope.planned?.replace('T',' ')||'未填写'}</dd></div><div><dt>盘点策略</dt><dd>{s.scope.policy==='snapshot'?'快照策略':'冻结策略'}</dd></div><div><dt>库位范围</dt><dd>{s.scope.locations.length?s.scope.locations.map(location=>`${location}位`).join('、'):'尚未选择'}</dd></div><div><dt>本次原因</dt><dd>{f.reason?.trim()||'未填写'}</dd></div></dl><p>当前填写供核对，预览不会开盘或调整库存。</p></details>}<label className="stocktake-check"><input type="checkbox" disabled={disabled} checked={s.ack} onChange={e=>field('ack',e.target.checked)}/><span>已核对本次盘点单和完整范围（查阅不代替实盘测量、独立批准或过账授权）</span></label>{s.error&&<div role="alert" className="stocktake-error">{s.error}</div>}<div className="stocktake-actions"><small>业务资料 / 以实际库存为准</small>{result&&normal&&<button className="button" type="button" onClick={()=>open('result')}>查本动作原结果</button>}<button type="submit" className="button primary" disabled={disabled}>{countActionName(s.action)}<ArrowRight size={17}/></button></div></form><div className="stocktake-footer"><button className="link" onClick={()=>open('handoff')}>后续责任与原纠正</button><DesignTool title="盘点身份与覆盖边界"><button className="link" onClick={()=>open('scope')}>8身份覆盖与保留边界</button></DesignTool></div></section></div>
- {s.panel&&<Sheet title={title} close={close}>
- {s.panel==='route'&&<>{route.map((r,i)=><button className="stocktake-route-item" key={r[0]} onClick={()=>{field('step',i);open('step');}}><span>0{i+1}</span><strong>{r[0]}<small>{r[1]}</small></strong><CaretRight size={16}/></button>)}<p>这是事前导航；不能把发现/待证行跳过当作已完成。</p></>}
- {s.panel==='step'&&<><dl className="facts"><dt>责任岗</dt><dd>{route[s.step][1]}</dd><dt>开始前</dt><dd>{route[s.step][2]}</dd><dt>完成边界</dt><dd>{route[s.step][3]}</dd></dl><button className="button stocktake-wide" onClick={()=>open('route')}>返回完整路线</button></>}
- {s.panel==='source'&&<><dl className="facts"><dt>固定范围</dt><dd>{s.opened?`${s.opened.id} / ${s.opened.revision} / ${s.opened.cutoff}`:'尚未开盘；准备表单不是baseline'}</dd><dt>原基线 B0</dt><dd>{s.opened?'8kg / 09:00真实cutoff捕获':'未形成'}</dd><dt>本例合法移动</dt><dd>原库存实物领用-2kg已被11:00测量向量包含；预约/核实不计物量移动</dd><dt>逐行测量基准</dt><dd>{obs?`${obs.id} / ${obs.employee} / ${obs.countedAt} / ${obs.basis}`:'尚未保存/选定真实观察'}</dd><dt>折回</dt><dd>{calc?`${text(calc.measured)} − (${text(calc.movement)}) = ${text(calc.c0)}kg；D=${text(calc.delta)}kg`:'未知基准不能试填0'}</dd><dt>当前再核</dt><dd>{s.current}kg / 留存hold{s.hold}kg；真实当前向量不要求等于旧review，但所有变化影响须核</dd><dt>piece与weight</dt><dd>本例native_only_unclassified不变已知群组；piece/weight未知不按kg比例补0</dd></dl></>}
- {s.panel==='result'&&result&&<><h3 className="stocktake-success"><CheckCircle size={24}/>本动作结果已保存</h3><CountResultFields value={result}/><div className="inline-note"><Info size={20}/>{s.action==='post'?`原实际库存${s.posted?.before}→${s.posted?.after}kg；D=${s.posted?.delta}。质量与估值另办。`:s.action==='approve'?'已存review；当前库存仍原量，不因批准预调账。':'保存的是草稿/截点或观察；没有实际盘差库存效力。'}</div><button className="button primary stocktake-wide" onClick={()=>open('handoff')}>看下一责任</button><button className="button stocktake-wide" onClick={close}>返回原任务</button></>}
- {s.panel==='history'&&<>{s.draftHistory.map(h=><section className="stocktake-history stocktake-history-card" key={h.version}><header><small>已保存的完整范围</small><h3>草稿版本 {h.version}</h3></header><dl className="stocktake-record-facts"><dt>计划时间</dt><dd>{h.scope.planned}</dd><dt>完整库位范围</dt><dd>{h.scope.locations.join(' / ')}位</dd><dt>盘点策略</dt><dd>{h.scope.policy==='snapshot'?'快照策略':'冻结策略'}</dd><dt>原保存原因</dt><dd>{h.reason}</dd></dl></section>)}{s.observations.map(o=><section className="stocktake-history stocktake-history-card" key={o.id}><header><small>{o.previous?'追加复盘原观察':'初盘原观察'}</small><h3>{o.id}</h3><strong>{o.measured} kg</strong></header><dl className="stocktake-record-facts"><dt>实际测量员工</dt><dd>{o.employee}</dd><dt>实际测量时点</dt><dd>{o.countedAt}</dd><dt>测量基准</dt><dd>{o.basis==='unresolved'?'尚未核定':o.basis==='cutoff_consistent'?'截点实盘，期间净移动为0':'晚测实盘，按原证折回截点'}</dd><dt>前序观察</dt><dd>{o.previous||'无（初盘）'}</dd><dt>{o.evidence?'测量原件':'缺证原因'}</dt><dd>{o.evidence||o.missingReason}</dd></dl></section>)}{s.discoveries.map(o=><section className="stocktake-history" key={o.id}><strong>{o.id} / 稳定发现{o.key}</strong><small>{o.quantity}kg / 原认可与基准待核；不盘盈</small></section>)}{s.history.map(h=><section className="stocktake-history stocktake-history-card" key={`event${h.n}`}><header><small>第 {h.n} 次办理记录</small><h3>{countActionName(h.key)}</h3></header><p>{h.reason}</p><details className="stocktake-record-result"><summary>核对本次原办理结果</summary><CountResultFields value={h.result}/></details></section>)}{!s.history.length&&<p>尚无保存记录；未提交表单不叫有效实盘。</p>}</>}
- {s.panel==='unknown'&&<><div className="inline-note"><Warning size={21}/>原结果未知不重做盘盈或差额调整。</div><dl className="facts"><dt>原命令</dt><dd>{codes[s.action]}</dd><dt>准确AV</dt><dd className="stocktake-mono">{identity?.av}</dd><dt>原尝试 / 输入</dt><dd>STOCKTAKE-2026-{s.action}-UNKNOWN-01 / INPUT-2026-{s.action}</dd><dt>原保存解释</dt><dd>原命令修订/Schema及原key核，按今天读取权看不可变结果</dd></dl><button className="button primary stocktake-wide" onClick={()=>field('queried',true)}>查原回执</button>{s.queried&&<div className="stocktake-query" role="status">原盘点提交仍未确认。请保留原提交编号和内容，未查到也不能再次调整库存。</div>}</>}
- {s.panel==='missing'&&<><dl className="facts"><dt>缺项</dt><dd>范围/完整baseline、逐行原测量依据、合法移动或发现认可；分别找原责任岗</dd><dt>测量unresolved</dt><dd>允许留真实观察，但不能批准/过账；补证用追加复盘，不改旧事实</dd><dt>当前动作</dt><dd>保原版本/表单/观察/原key，不补0或套最新版继续</dd></dl></>}
- {s.panel==='handoff'&&<>{[['实盘/复盘员','分别签真实测量员工、时点、原件及基准；代录不冒实测人。'],['独立审核岗','核必要每行唯一最终观察和完整原集合；新增观测影响旧review需重批。'],['过账岗','当前targets/hold/期间/质量/完整移动再核；计数和review不替实际库存调整。'],['质量与财务','盘点数量不完成质量放行/会计估值；实际差额与后续各自产生真实事实。']].map(([a,b])=><section className="stocktake-history" key={a}><strong>{a}</strong><p>{b}</p></section>)}</>}
- {s.panel==='scope'&&<>{actionList.map(a=><section className="stocktake-history" key={a.av}><strong>{a.code}</strong><small className="stocktake-mono">{a.av}</small><span>{a.nativeResultInstancePointer}</span></section>)}<p>本例只做单必要native未分类线、快照追有据移动；发现行可登记但未认可，阻后续；recognized_groups/piece_only/全部birth、多行与真实审批/ACL未实现，不宣称盘点全能力或六端完成。</p></>}
- </Sheet>}
- </div>;
+
+const EMPTY_OVERVIEW: OverviewState = {
+  stocktakeTotal: null,
+  pendingRecount: null,
+  varianceTotal: null,
+  openingTotal: null,
+  openingSummary: null,
+};
+
+export default function StocktakeWorkspace() {
+  const [tab, setTab] = useState<StocktakeTab>('ledger');
+  const [overview, setOverview] = useState<OverviewState>(EMPTY_OVERVIEW);
+  const [stocktakes, setStocktakes] = useState<StocktakeListResponse | null>(null);
+  const [statusFilter, setStatusFilter] = useState<StocktakeStatusFilter>('all');
+  const [ledgerPage, setLedgerPage] = useState(1);
+  const [selectedNo, setSelectedNo] = useState<string | null>(null);
+  const [detail, setDetail] = useState<StocktakeDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [variance, setVariance] = useState<StocktakeVarianceListResponse | null>(null);
+  const [variancePage, setVariancePage] = useState(1);
+  const [opening, setOpening] = useState<OpeningStocktakeResponse | null>(null);
+  const [openingPage, setOpeningPage] = useState(1);
+  const [openingWarehouse, setOpeningWarehouse] = useState('');
+  const [openingKeyword, setOpeningKeyword] = useState('');
+  const [openingLoading, setOpeningLoading] = useState(true);
+  const [ledgerLoading, setLedgerLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const ledgerSeq = useRef(0);
+  const varianceSeq = useRef(0);
+  const openingSeq = useRef(0);
+  const detailSeq = useRef(0);
+
+  const loadOverview = useCallback(async () => {
+    try {
+      const [allRes, countedRes, varianceRes, openingRes] = await Promise.all([
+        fetchStocktakes({ page: 1, pageSize: 1 }),
+        fetchStocktakes({ page: 1, pageSize: 1, status: 'counted' }),
+        fetchStocktakeVariance({ page: 1, pageSize: 1 }),
+        fetchOpeningStocktake({ page: 1, pageSize: 1 }),
+      ]);
+      setOverview({
+        stocktakeTotal: allRes.total,
+        pendingRecount: countedRes.total,
+        varianceTotal: varianceRes.total,
+        openingTotal: openingRes.total,
+        openingSummary: openingRes.summary,
+      });
+    } catch (err) {
+      setError((err as Error)?.message || DEFAULT_ERROR);
+    }
+  }, []);
+
+  const loadLedger = useCallback(async (page: number, filter: StocktakeStatusFilter) => {
+    const seq = ++ledgerSeq.current;
+    setLedgerLoading(true);
+    try {
+      const res = await fetchStocktakes({
+        page,
+        pageSize: STOCKTAKE_PAGE_SIZE,
+        status: statusQueryOf(filter),
+      });
+      if (seq !== ledgerSeq.current) return;
+      setStocktakes(res);
+      setError(null);
+      setSelectedNo((prev) => {
+        if (prev && res.items.some((it) => it.stocktakeNo === prev)) return prev;
+        return res.items[0]?.stocktakeNo ?? null;
+      });
+    } catch (err) {
+      if (seq !== ledgerSeq.current) return;
+      setError((err as Error)?.message || DEFAULT_ERROR);
+    } finally {
+      if (seq === ledgerSeq.current) setLedgerLoading(false);
+    }
+  }, []);
+
+  const loadVariance = useCallback(async (page: number) => {
+    const seq = ++varianceSeq.current;
+    try {
+      const res = await fetchStocktakeVariance({ page, pageSize: STOCKTAKE_VARIANCE_PAGE_SIZE });
+      if (seq !== varianceSeq.current) return;
+      setVariance(res);
+      setError(null);
+    } catch (err) {
+      if (seq !== varianceSeq.current) return;
+      setError((err as Error)?.message || DEFAULT_ERROR);
+    }
+  }, []);
+
+  const loadOpening = useCallback(async (page: number, warehouse: string, keyword: string) => {
+    const seq = ++openingSeq.current;
+    setOpeningLoading(true);
+    try {
+      const res = await fetchOpeningStocktake({
+        page,
+        pageSize: OPENING_PAGE_SIZE,
+        warehouse: warehouse || undefined,
+        keyword: keyword || undefined,
+      });
+      if (seq !== openingSeq.current) return;
+      setOpening(res);
+      setError(null);
+    } catch (err) {
+      if (seq !== openingSeq.current) return;
+      setError((err as Error)?.message || DEFAULT_ERROR);
+    } finally {
+      if (seq === openingSeq.current) setOpeningLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadOverview();
+  }, [loadOverview]);
+
+  useEffect(() => {
+    void loadLedger(ledgerPage, statusFilter);
+  }, [ledgerPage, statusFilter, loadLedger]);
+
+  useEffect(() => {
+    void loadVariance(variancePage);
+  }, [variancePage, loadVariance]);
+
+  useEffect(() => {
+    void loadOpening(openingPage, openingWarehouse, openingKeyword);
+  }, [openingPage, openingWarehouse, openingKeyword, loadOpening]);
+
+  useEffect(() => {
+    if (!selectedNo) {
+      detailSeq.current += 1;
+      setDetail(null);
+      setDetailLoading(false);
+      return;
+    }
+    const seq = ++detailSeq.current;
+    setDetailLoading(true);
+    fetchStocktakeDetail(selectedNo)
+      .then((res) => {
+        if (seq !== detailSeq.current) return;
+        setDetail(res.item);
+      })
+      .catch(() => {
+        if (seq !== detailSeq.current) return;
+        setDetail(null);
+      })
+      .finally(() => {
+        if (seq === detailSeq.current) setDetailLoading(false);
+      });
+  }, [selectedNo]);
+
+  const handleReload = useCallback(() => {
+    setError(null);
+    void loadOverview();
+    void loadLedger(ledgerPage, statusFilter);
+    void loadVariance(variancePage);
+    void loadOpening(openingPage, openingWarehouse, openingKeyword);
+  }, [
+    ledgerPage,
+    statusFilter,
+    variancePage,
+    openingPage,
+    openingWarehouse,
+    openingKeyword,
+    loadOverview,
+    loadLedger,
+    loadVariance,
+    loadOpening,
+  ]);
+
+  const handleStatusFilterChange = useCallback((filter: StocktakeStatusFilter) => {
+    setStatusFilter(filter);
+    setLedgerPage(1);
+  }, []);
+
+  const handleOpeningWarehouseChange = useCallback((warehouse: string) => {
+    setOpeningWarehouse(warehouse);
+    setOpeningPage(1);
+  }, []);
+
+  const handleOpeningKeywordChange = useCallback((keyword: string) => {
+    setOpeningKeyword(keyword);
+    setOpeningPage(1);
+  }, []);
+
+  const loading = !error && (ledgerLoading || !stocktakes || !variance || !opening);
+
+  return (
+    <StocktakeWorkspaceView
+      tab={tab}
+      onTabChange={setTab}
+      loading={loading}
+      error={error}
+      onReload={handleReload}
+      stocktakeTotal={overview.stocktakeTotal}
+      pendingRecount={overview.pendingRecount}
+      varianceTotal={overview.varianceTotal}
+      openingSummary={overview.openingSummary}
+      openingTotal={overview.openingTotal}
+      stocktakes={stocktakes}
+      statusFilter={statusFilter}
+      onStatusFilterChange={handleStatusFilterChange}
+      ledgerPage={ledgerPage}
+      onLedgerPageChange={setLedgerPage}
+      selectedNo={selectedNo}
+      onSelectStocktake={setSelectedNo}
+      detail={detail}
+      detailLoading={detailLoading}
+      variance={variance}
+      variancePage={variancePage}
+      onVariancePageChange={setVariancePage}
+      opening={opening}
+      openingPage={openingPage}
+      onOpeningPageChange={setOpeningPage}
+      openingWarehouse={openingWarehouse}
+      onOpeningWarehouseChange={handleOpeningWarehouseChange}
+      openingKeyword={openingKeyword}
+      onOpeningKeywordChange={handleOpeningKeywordChange}
+      openingLoading={openingLoading}
+      drawerOpen={drawerOpen}
+      onDrawerOpenChange={setDrawerOpen}
+    />
+  );
 }

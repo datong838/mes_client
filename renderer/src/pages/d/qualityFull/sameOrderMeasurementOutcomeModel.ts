@@ -4,7 +4,7 @@
 // 读取入口在 ctx 无本会话待检任务时即返回「先取得本单任务与原报告」，不会读到这里；
 // 这里只留最小空壳，避免任何路径再把合成值当原件。
 const fixture: any = { actor: {}, outputItemPolicy: {}, productionOrderId: "", scheduledAt: "", workOperationId: "" };
-export const sameOrderFixtureUnavailable = "真库没有本单的采样/测量/检验原件（对应表 0 行）；本页不套合成案例。";
+export const sameOrderFixtureUnavailable = "现有数据没有本单的采样/测量/检验原件（对应表 0 行）；本页不套合成案例。";
 
 import {readMeasurementStartedFacts} from './sameOrderMeasurementStartModel';
 import {lifecycleDigest as digest,lifecycleCanonical as canonical} from '../productionSourcesVisual/executionLifecycleState';

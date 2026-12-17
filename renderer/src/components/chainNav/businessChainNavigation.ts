@@ -4,6 +4,22 @@
 import { chainLocator } from './businessChainMap.js';
 import { navigation, domainPaths } from './workspaceFlowData.js';
 import { workspaceDutyBriefs } from './workspaceDutyBriefs.js';
+
+/**
+ * 职责说明里可能混入接口编码（如 `mold.accept`、`demand.importPreview 等`）。
+ * 这类串对业务人员无意义，且会暴露内部实现——渲染前统一剔除，只留业务描述段。
+ * 剔除后若为空，由调用方回退到 brief.boundary / 链条描述。
+ */
+function cleanDutyDetail(raw?: string): string {
+  if (!raw) return '';
+  const isCode = (x: string): boolean => {
+    const t = x.trim().replace(/等$/, '').trim();
+    if (!t || /[\u4e00-\u9fa5]/.test(t)) return false;
+    return /[a-zA-Z]\.[a-zA-Z]/.test(t);
+  };
+  return raw.split(/[；;]/).map((x) => x.trim())
+    .filter((x) => x && !isCode(x)).join('；').trim();
+}
 import { aliasTabFor, pageIdFor } from './workspacePageMap.js';
 
 const domainOf = id => navigation.find(item => item.id === id) || navigation[0];
@@ -24,7 +40,7 @@ export function buildChainNavigation(route, parentRoute) {
   const fromTabs = !!pathDef && pathDef.steps.length >= 2;
 
   const aliasTab = aliasTabFor(domainId, route);
-  const steps = fromTabs
+  const tabSteps = fromTabs
     ? pathDef.steps.map((step, index) => ({
         position: index + 1,
         route: step.route,
@@ -37,7 +53,8 @@ export function buildChainNavigation(route, parentRoute) {
         handoff: step.handoff || '',
         layer: pathDef.label
       }))
-    : locator.nodes.map((node, index) => {
+    : null;
+  const chainSteps = locator.nodes.map((node, index) => {
         // 每个链节点用该工作区自己已登记的页面结构/准确动作/交接边界，避免整条链重复同一句说明。
         const brief = workspaceDutyBriefs[node.pageId] || {};
         return {
@@ -46,17 +63,27 @@ export function buildChainNavigation(route, parentRoute) {
           route: node.href.slice(1),
           href: node.href,
           title: brief.name || node.title,
-          detail: brief.detail || locator.chain.desc,
+          detail: cleanDutyDetail(brief.detail) || brief.boundary || locator.chain.desc,
           boundary: brief.boundary || node.handoff,
           handoff: node.handoff,
           layer: brief.role || locator.chain.name
         };
       });
+  // 本域页签与业务链工作区段是同一组页面（如销售、模具、仓储、人事）：
+  // 两套 6 节点会重复且页签顺序/标题与业务链不一致，统一收敛为一条主链路（业务链顺序与名称），
+  // 不再并列渲染 A/B 两张卡；上一步/下一步、三段式沿用同一条链，不再出现「同名不同义」。
+  const stepsMatchChain = !!tabSteps
+    && tabSteps.length === chainSteps.length
+    && tabSteps.length > 0
+    && tabSteps.every(step => step.pageId && new Set(tabSteps.map(s => s.pageId)).size === tabSteps.length)
+    && tabSteps.every(step => chainSteps.some(node => node.pageId === step.pageId));
+  const steps = stepsMatchChain ? chainSteps : (tabSteps || chainSteps);
 
   // 三类页面共用一条规则：只有本域页签（含域首页别名）才渲染页级流程；
   // 域内专项页与独立办理页没有页签序列，绝不把某个页签伪装成「本页办理」。
+  const tabExactIndex = tabSteps ? tabSteps.findIndex(step => step.route === route || (aliasTab && step.route === aliasTab)) : -1;
+  const pageKind = tabExactIndex >= 0 ? 'tab' : (fromTabs ? 'domain-special' : 'standalone');
   const exactIndex = steps.findIndex(step => step.route === route || (aliasTab && step.route === aliasTab));
-  const pageKind = exactIndex >= 0 ? 'tab' : (fromTabs ? 'domain-special' : 'standalone');
   const entryHref = pageKind === 'domain-special'
     ? (locator.nodes.find(node => node.pageId === locator.anchor)?.href || `#${domainId}`)
     : '#workbench';
@@ -68,9 +95,10 @@ export function buildChainNavigation(route, parentRoute) {
   const chainIndex = Math.max(0, locator.nodes.indexOf(anchorNode));
   // 只有页签页有「本页办理」；专项办理页没有当前步，数据层也不制造假高亮。
   const currentIndex = pageKind !== 'tab' ? -1
-    : exactIndex >= 0 ? exactIndex
-      : anchorStep >= 0 ? anchorStep
-        : Math.min(chainIndex, steps.length - 1);
+    : stepsMatchChain ? (anchorStep >= 0 ? anchorStep : Math.min(chainIndex, steps.length - 1))
+      : exactIndex >= 0 ? exactIndex
+        : anchorStep >= 0 ? anchorStep
+          : Math.min(chainIndex, steps.length - 1);
   const current = currentIndex >= 0 ? steps[currentIndex] : null;
   const before = currentIndex > 0 ? steps[currentIndex - 1] : null;
   const after = currentIndex >= 0 && currentIndex < steps.length - 1 ? steps[currentIndex + 1] : null;
@@ -109,6 +137,7 @@ export function buildChainNavigation(route, parentRoute) {
     entryHref,
     exactIndex,
     fromTabs,
+    stepsMatchChain,
     sourceLabel: fromTabs ? pathDef.label : locator.chain.name,
     steps: stepsWithState,
     currentIndex,

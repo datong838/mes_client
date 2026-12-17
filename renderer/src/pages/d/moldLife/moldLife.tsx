@@ -283,7 +283,7 @@ export function MoldLifePage({ api }: MoldLifePageProps): React.ReactElement {
           </div>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>身份永久，资格当下。</strong> 一套模的「身份」是永久的（谁、图纸哪一版），「资格」是当下的（现在能不能用）。资料齐不等于资格在，排产前看资格，不看资料。
           </p>

@@ -373,7 +373,7 @@ export function ResourceLoadPage(props: ResourceLoadPageProps): React.ReactEleme
         </ProtoSection>
       ) : null}
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>负荷超 100% 就是排重。</strong> 同一资源同一时段被排了两份活，冻结前必须解决。带着排重去冻结，执行时必然有一单要等。
         </p>

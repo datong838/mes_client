@@ -6,9 +6,9 @@ import './qualityDispositionSplit.css';
 // 实测 quality_disposition_decision / scope / evidence 全 0 行 —— 一次不合格处置都没登记过，
 // 所以三个分量的数量一律为 0，只保留「返工 / 让步待核 / 隔离余量」的分岗规则。
 const portions=[
- {id:'rework',name:'返工',quantity:0,status:'无返工记录',owner:'生产班组（未分配）/ 质量负责人（未分配）',detail:'返工方案由生产班组拟定，返工后须重新测量，原不合格记录保留。当前处置记录 0 条，没有可返工的分量。',next:'生产班组安排返工并报验，质量岗位对返工件重新检验；检验与放行分岗办理。'},
- {id:'concession',name:'让步待核',quantity:0,status:'无让步记录',owner:'质量负责人（未分配）/ 客户跟单（未分配）',detail:'让步须客户跟单确认客户要求、质量负责人核对适用标准；未获准前不代表可放行或使用。当前 0 条。',next:'质量与客户跟单分别核对要求与资料，让步结论另行审批，审批前保持隔离。'},
- {id:'isolation',name:'隔离余量',quantity:0,status:'无隔离记录',owner:'仓储岗（未分配）/ 质量岗（未分配）',detail:'待检区隔离期间不办理入库或放行。quality_disposition_scope 0 行，没有在册的隔离分量。',next:'仓管保持隔离标识与数量，质量岗位出具处置意见后再更新用途。'},
+ {id:'rework',name:'返工',quantity:0,status:'无返工记录',owner:'生产班组（未分配）/ 质量负责人（未分配）',detail:'返工方案由生产班组拟定，返工后须重新测量，原不合格记录保留。当前处置记录 无记录，没有可返工的分量。',next:'生产班组安排返工并报验，质量岗位对返工件重新检验；检验与放行分岗办理。'},
+ {id:'concession',name:'让步待核',quantity:0,status:'无让步记录',owner:'质量负责人（未分配）/ 客户跟单（未分配）',detail:'让步须客户跟单确认客户要求、质量负责人核对适用标准；未获准前不代表可放行或使用。当前 无记录。',next:'质量与客户跟单分别核对要求与资料，让步结论另行审批，审批前保持隔离。'},
+ {id:'isolation',name:'隔离余量',quantity:0,status:'无隔离记录',owner:'仓储岗（未分配）/ 质量岗（未分配）',detail:'待检区隔离期间不办理入库或放行。quality_disposition_scope 无记录，没有在册的隔离分量。',next:'仓管保持隔离标识与数量，质量岗位出具处置意见后再更新用途。'},
 ];
 export default function QualityDispositionSplit({onBack}){
  const [selected,setSelected]=useState('rework');const [rework,setRework]=useState(''),[isolation,setIsolation]=useState(''),[preview,setPreview]=useState(null);const valid=rework!==''&&isolation!==''&&Number.isInteger(Number(rework))&&Number.isInteger(Number(isolation))&&Number(rework)>=0&&Number(isolation)>=0&&Number(rework)+Number(isolation)<=100;const current=portions.find(item=>item.id===selected);

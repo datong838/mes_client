@@ -21,6 +21,19 @@ import { actions, roles, route as orderRoute, boundaries } from "./orderModel";
 import { useOrderBookSummary } from "../orderJourneyVisual/useOrderBookSummary";
 import "./salesOrders.css";
 import SendToStats from '../../../components/visualShared/SendToStats';
+import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+// N04 · SAL-03 订单与分批交付：顶部常驻链路节点条（B08 共享件）。
+// 口径：「需求 → 报价 → 订单确认 → 分批 → 发货」五段；本页高亮第 3 段「订单确认」，
+// 前置节点为只读跳转，后置只做定位不办理。
+export const SALES_ORDERS_NODE_STEPS: NodeStepperStep[] = [
+  { no: 1, label: '承接客户需求', hint: 'SAL-01 · N02', state: 'done', route: '/page/customer-demand' },
+  { no: 2, label: '核报价与审价', hint: 'SAL-02 · N03', state: 'done', route: '/page/quotation' },
+  { no: 3, label: '订单确认', hint: 'SAL-03 · 本页：草稿 → 独立确认 → 分批', state: 'current' },
+  { no: 4, label: '分批交付', hint: 'SAL-03 · 按交期与客户批次分别确认', state: 'todo' },
+  { no: 5, label: '发货', hint: 'WH-04 · N31', state: 'todo', route: '/page/shipping' },
+];
+export const SALES_ORDERS_STEPPER_GOAL = '需求 → 报价 → 订单确认 → 分批 → 发货';
+export const SALES_ORDERS_STEPPER_HINT = '本页只办 SAL-03 订单确认与分批：在制清单与底数是现有客户订单行的真实读数（全部 draft 迁移快照），不冒充已确认订单。';
 let closeOrderTip = null;
 function Hint({ text: text2, children, className = "" }) {
   const [open, setOpen] = useState(false);
@@ -128,7 +141,7 @@ function OrderRegister(){
  const sortMark=key=>sort.key===key?(sort.dir==='asc'?'▲':'▼'):'';
  const resetFilters=()=>{setKeyword('');setPage(1);};
  return <section className="surface sorder-register" aria-label="在制订单清单">
-  <header className="sorder-register-head"><div><h2>在制订单清单</h2><p>{real.loading?'正在读取未交订单…':real.error?('未交订单读取失败：'+real.error):('全库 '+total.toLocaleString('zh-CN')+' 单未交（订货量 − 已发量 > 0），来自老库客户订单行按订单号聚合。')}</p></div><span>{real.loading?'…':('共 '+total.toLocaleString('zh-CN')+' 单 · 本页 '+rows.length+' 单')}</span></header>
+  <header className="sorder-register-head"><div><h2>在制订单清单</h2><p>{real.loading?'正在读取未交订单…':real.error?('未交订单读取失败：'+real.error):('全库 '+total.toLocaleString('zh-CN')+' 单未交（订货量 − 已发量 > 0），来自现有客户订单行按订单号聚合。')}</p></div><span>{real.loading?'…':('共 '+total.toLocaleString('zh-CN')+' 单 · 本页 '+rows.length+' 单')}</span></header>
   <div className="sorder-register-filters"><label className="sorder-register-field">状态<select value="全部" disabled onChange={()=>{}}><option value="全部">全部状态（本清单=未交）</option></select></label>
    <label className="sorder-register-field">查找<input value={keyword} onChange={event=>{setKeyword(event.target.value);setPage(1);}} placeholder="按订单号"/></label>
    {keyword.trim()&&<button type="button" className="sorder-register-reset" onClick={resetFilters}>清除筛选</button>}
@@ -141,36 +154,48 @@ function OrderRegister(){
 function RealBoundary(){
   const book = useOrderBookSummary();
   const num = (v) => (v === undefined || v === null ? '…' : Number(v).toLocaleString('zh-CN'));
-  return <section className="surface sorder-object" aria-label="真库订单口径">
-    <div className="sorder-title"><div><small>真库口径（不是示例）</small><h2>订单与交付的真实底数</h2></div></div>
-    <p>{book === null ? '正在读取真库订单口径……'
-      : book.error ? '真库订单口径读取失败，本页不展示任何示例订单。'
-      : `销售订单 ${num(book.orders)} 张、明细 ${num(book.lines)} 行、客户 ${num(book.customers)} 个（下单区间 ${book.from} ~ ${book.to}）；老库发货侧：发货通知 ${num(book.notices)} 条、实发 ${num(book.execLines)} 行、发货单 ${num(book.noticeHeaders)} 张。`}</p>
-    <p className="ui-hint">新实体订单全部是 draft（迁移快照）、明细全部 open —— 库里没有「已确认订单」「已交付批次」这种口径。分批交付这件事在新库还没有承接：没有批次表、没有确认记录、没有交付序列。</p>
+  return <section className="surface sorder-object" aria-label="现有订单口径">
+    <div className="sorder-title"><div><small>现有数据口径（真实读数）</small><h2>订单与交付的真实底数</h2></div></div>
+    <p>{book === null ? '正在读取现有订单口径……'
+      : book.error ? '现有订单口径读取失败，本页不展示订单行。'
+      : `销售订单 ${num(book.orders)} 张、明细 ${num(book.lines)} 行、客户 ${num(book.customers)} 个（下单区间 ${book.from} ~ ${book.to}）；现有数据发货侧：发货通知 ${num(book.notices)} 条、实发 ${num(book.execLines)} 行、发货单 ${num(book.noticeHeaders)} 张。`}</p>
+    <p className="ui-hint">本系统订单全部是 draft（迁移快照）、明细全部 open —— 库里没有「已确认订单」「已交付批次」这种口径。分批交付这件事在新库还没有承接：没有批次表、没有确认记录、没有交付序列。</p>
     <p className="ui-hint">批准也没有：审批实例 2 行全是迁移占位，业务审批 0 条。所以「形成订单 / 确认批次 / 发布条款」三个需要批准的动作在本系统都办不了，只能保存草稿。</p>
   </section>;
 }
 
-function RulesBlock(){
-  return <details className="surface sorder-other" open>
-    <summary>这页能做什么、不能做什么（{boundaries.length} 条边界）</summary>
-    <p>下面每条都是硬边界，不靠界面上的按钮暗示。</p>
-    <ol className="sorder-rules">{boundaries.map((b,i)=><li key={i}>{b}</li>)}</ol>
-    <div className="sorder-other-grid">
+export function SalesOrdersDrawer({ onClose }: { onClose: () => void }) {
+  return <aside className="sorder-drawer" data-testid="sales-orders-drawer" role="dialog" aria-label="口径与来源">
+    <header><strong>口径与来源</strong><button type="button" className="button secondary" onClick={onClose}>关闭</button></header>
+    <section>
+      <h3>在制订单清单与底数（真实端点）</h3>
+      <ul className="sorder-drawer-list">
+        <li>在制清单：<code>GET /api/tnet/page/orderSecondDelivery/list</code>（服务端分页 / 查找 / 排序；未交 = 订货量 − 已发量 &gt; 0）</li>
+        <li>真实底数：<code>GET /api/tnet/page/order-lifecycle-summary</code>（订单、明细行、客户、发货侧计数）</li>
+        <li>口径：<code>sales_order</code> 全部为迁移快照 draft、<code>sales_order_line</code> 全部 open；不把 draft 当已确认订单，不编批次或交付序列。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>这页能做什么、不能做什么（{boundaries.length} 条边界）</h3>
+      <ol className="sorder-rules">{boundaries.map((b, i) => <li key={i}>{b}</li>)}</ol>
+    </section>
+    <section>
+      <h3>办理路线与岗位</h3>
       {orderRoute.map(([title, what, guard]) => <article key={title}>
-        <h2>{title}</h2>
-        <p>{what}</p>
-        <p className="ui-hint">{guard}</p>
+        <h4>{title}</h4><p>{what}</p><p className="ui-hint">{guard}</p>
       </article>)}
-    </div>
-    <div className="sorder-other-grid">
+    </section>
+    <section>
+      <h3>动作与命令</h3>
       {Object.entries(actions).map(([key, [label, command, role, note]]) => <article key={key}>
-        <h2>{label}</h2>
-        <p>{note}</p>
-        <p className="ui-hint">办理岗位：{role} · 命令 {command}</p>
+        <h4>{label}</h4><p>{note}</p><p className="ui-hint">办理岗位：{role} · 命令 {command}</p>
       </article>)}
-    </div>
-  </details>;
+    </section>
+    <section>
+      <h3>时限与数据边界</h3>
+      <p>页面不设默认时限或 SLA；无真源一律留空待业务。查阅不代替独立批准。</p>
+    </section>
+  </aside>;
 }
 
 export default function SalesOrdersWorkspace() {
@@ -179,16 +204,18 @@ export default function SalesOrdersWorkspace() {
   const [confirmationPreparationOpen, setConfirmationPreparationOpen] = useWorkspaceState("sales.order.confirmation.open.v1", false);
   const [materializationSourceOpen, setMaterializationSourceOpen] = useWorkspaceState("sales.order.materialization.open.v1", false);
   const [completeOrderDraftOpen, setCompleteOrderDraftOpen] = useWorkspaceState("sales.order.completeDraft.open.v1", false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   if (localOrderLifecycleOpen) return <LocalOrderLifecycleWorkspace onBack={() => setLocalOrderLifecycleOpen(false)} onOpenDraft={() => { setDraftReturnToLifecycle(true); setLocalOrderLifecycleOpen(false); setCompleteOrderDraftOpen(true); }} />;
   if (confirmationPreparationOpen) return <OrderConfirmationPreparationWorkspace onBack={() => { setConfirmationPreparationOpen(false); setMaterializationSourceOpen(true); }} />;
   if (materializationSourceOpen) return <><button className="button secondary" onClick={() => { setMaterializationSourceOpen(false); setCompleteOrderDraftOpen(false); }}>返回原订单任务工作区</button><button className="button secondary" onClick={() => setConfirmationPreparationOpen(true)}>准备订单确认与分批候选</button><OrderMaterializationWorkspace onOpenDraft={() => { setDraftReturnToLifecycle(false); setMaterializationSourceOpen(false); setCompleteOrderDraftOpen(true); }} /></>;
   if (completeOrderDraftOpen) return <><a className="button secondary" href="#workbench">返回岗位工作台</a><button className="button secondary" onClick={() => { setCompleteOrderDraftOpen(false); if (draftReturnToLifecycle) setLocalOrderLifecycleOpen(true); setDraftReturnToLifecycle(false); }}>{draftReturnToLifecycle ? "返回订单与分批办理" : "返回原订单任务工作区"}</button><button className="button secondary" onClick={() => { setDraftReturnToLifecycle(false); setMaterializationSourceOpen(true); }}>查看同稿订单物化来源</button><OrderDraftWorkspace /></>;
-  return <div className="sorder-workspace"><div className="sorder-main">
-    <header className="sorder-heading"><div><small>销售工作台 · 订单与批次交付</small><h1>订单与分批交付</h1><p className="ui-hint">订单稿件、商业条款和交付批次分别核对。确认交付承诺不代表已经完成生产或发货。</p><div style={{marginLeft:'auto'}}><SendToStats className="link" page="订单与分批交付" source="客户订单" label="全部未交订单 · 按客户" /></div></div></header>
+  return <div className="sorder-workspace sorder-compact"><div className="sorder-main">
+    <NodeStepper steps={SALES_ORDERS_NODE_STEPS} goal={SALES_ORDERS_STEPPER_GOAL} currentHint={SALES_ORDERS_STEPPER_HINT} />
+    <header className="sorder-heading"><div><small>销售工作台 · 订单与批次交付</small><h1>订单与分批交付</h1><p className="ui-hint">订单稿件、商业条款和交付批次分别核对。确认交付承诺不代表已经完成生产或发货。</p><div style={{marginLeft:'auto'}}><SendToStats className="link" page="订单与分批交付" source="客户订单" label="全部未交订单 · 按客户" /><button type="button" className="button secondary sorder-drawer-btn" onClick={() => setDrawerOpen(true)}>口径与来源</button></div></div></header>
     <RealBoundary />
     <OrderRegister />
-    <RulesBlock />
     <details className="surface sorder-other"><summary>其他订单办理入口</summary><p>分别核对所选资料与办理条件，再进入对应步骤。</p><div className="sorder-other-grid"><article><h2>从草稿到分批确认</h2><p>沿已收草稿核对、独立审核、形成订单并确认交付批次。</p><button className="button secondary" onClick={() => setLocalOrderLifecycleOpen(true)}>办理订单与分批</button></article><article><h2>核对形成订单的资料</h2><p>查看已收草稿的订单行、引用和需补齐的资料。</p><button className="button secondary" onClick={() => setMaterializationSourceOpen(true)}>核对订单资料</button></article><article><h2>编制或修改订单草稿</h2><p>根据客户原件填写完整订单行，保存后交后续办理。</p><button className="button secondary" onClick={() => { setDraftReturnToLifecycle(false); setCompleteOrderDraftOpen(true); }}>进入订单草稿</button></article></div></details>
     <div className="sorder-toolbar"><p>本页岗位：{roles.map(([id, label]) => label).join(' / ')}</p><p>查阅不代替独立批准。</p></div>
+    {drawerOpen ? <SalesOrdersDrawer onClose={() => setDrawerOpen(false)} /> : null}
   </div></div>;
 }

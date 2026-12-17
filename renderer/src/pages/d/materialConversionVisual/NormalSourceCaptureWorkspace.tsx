@@ -12,7 +12,7 @@ export default function NormalSourceCaptureWorkspace({qualityOwner,business}){
   const history=s.history?.length?s.history:s.capture?[s.capture]:[],viewingHistory=history.length>0&&s.capture?.capture.id!==history[history.length-1].capture.id;
   const current=!viewingHistory&&(validation?.status==='current_reference_source'||validation?.status==='current_incomplete_diagnostic'),selected=s.selected?readNormalSourceDocument(s.book,s.selected.ref,s.selected.role):null;
   const update=patch=>setState(old=>({...old,...patch,revision:old.revision+1}));
-  const capture=()=>{const r=captureNormalSourceBook(s.book,business);update({capture:r.capture?r:s.capture,history:r.capture?[...history,r]:history,selected:null,notice:r.status==='captured_reference_source'?'72项参考来源查询已封存，尚未取得普通质量资格。':r.status==='captured_diagnostic'?'实际普通根索引存在，完整检验/放行原始记录尚未交付；已保存欠证诊断。':`本次未封存：${r.reason||r.status}。原引用保留。`});};
+  const capture=()=>{const r=captureNormalSourceBook(s.book,business);update({capture:r.capture?r:s.capture,history:r.capture?[...history,r]:history,selected:null,notice:r.status==='captured_reference_source'?'参考来源查询已封存，尚未取得普通质量资格。':r.status==='captured_diagnostic'?'实际普通根索引存在，完整检验/放行原始记录尚未交付；已保存欠证诊断。':`本次未封存：${r.reason||r.status}。原引用保留。`});};
   return <section className="conversion-batch-quality" aria-label="普通来源查询与欠证">
     <h4>普通来源：查完整原链，不把空页当无根</h4>
     <p>没有普通根且普通份额为0时，只封存参考分支。有根时还需质量方的检验、放行、限制及原回执完整链；未交付的量和集合保留待核。</p>

@@ -41,7 +41,7 @@ export default function MaterialVariance() {
   const balanced = Math.abs((sum.price + sum.qty) - sum.total) < 0.01;
 
   if (!current) {
-    return <div className="rp"><header className="rp-head"><div><p className="eyebrow">CO-02 · 成本差异</p><h1>材料差异分类明细</h1></div></header><section className="surface" style={{padding: 18}}><h2>暂无材料差异数据</h2><p role="status">真库无材料差异明细（标准/实际成本对比数据未迁移）；本页保留价格/用量两段差异的核对骨架。</p></section></div>;
+    return <div className="rp"><header className="rp-head"><div><p className="eyebrow">CO-02 · 成本差异</p><h1>材料差异分类明细</h1></div></header><section className="surface" style={{padding: 18}}><h2>暂无材料差异数据</h2><p role="status">现有数据没有材料差异明细（标准/实际成本对比数据未迁移）；本页保留价格/用量两段差异的核对骨架。</p></section></div>;
   }
   return <div className="rp">
 

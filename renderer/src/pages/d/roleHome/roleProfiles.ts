@@ -299,12 +299,11 @@ export const roleProfiles = {
     tone: 'finance',
     badge: '营',
     tagline: '风险 → 来源与责任',
-    // ROLE-25口径：值由 role.tasks 实时算，同一维度内互斥；note 写在数字下面说明怎么算。
-    metricDefs: [
-      {label: '本岗待验证改进', dimension: 'kind', match: '改进', note: '按业务对象：两项改进'},
-      {label: '待对口径', dimension: 'stage', match: '待对口径', note: '按当前环节：与财务口径不一致'},
-      {label: '当前待办', dimension: 'total', note: '按待办动作：手上要办的件数'},
-    ],
-    entryNote: '可见子集不冒全企指标，不直接编辑事实。',
+    // 2026-12-13 用户令：「企业管理」= 最高权限管理岗（总经理/董事长级）。
+    // 指标卡不再用 role.tasks 维度（tasks 全空 → 三张卡恒「—」、且「两项改进」是写死口径），
+    // 改由 `page/role-workbench-summary` 的 metrics 供真数（未交无排产 / 采购未收满 / 全厂近90天报工），
+    // 与 `ai/role-facts.ts` 的 ROLE-25 分支同源同口径。
+    metricDefs: [],
+    entryNote: '看全厂经营面卡点：交付欠量、采购欠料、现场报工三域，逐单可核到来源与责任。',
   },
 };

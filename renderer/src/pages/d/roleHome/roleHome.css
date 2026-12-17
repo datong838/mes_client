@@ -1,0 +1,50 @@
+
+/* P11：他人岗位只读浏览（2026-12-13 用户定）——水印 + 顶部提示条；禁用采纳由组件层保证 */
+.role-home.is-readonly { position: relative; }
+.role-home-readonly-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 0 0 10px; padding: 8px 12px; border-radius: 8px;
+  background: #fff7e6; border: 1px solid #ffd591; color: #874d00; font-size: 12px;
+}
+.role-home-readonly-bar button {
+  margin-left: auto; padding: 2px 10px; border-radius: 6px;
+  border: 1px solid #d48806; background: #fff; color: #874d00; cursor: pointer; font-size: 12px;
+}
+.role-home-readonly-mark {
+  position: fixed; right: 40px; bottom: 64px; z-index: 40;
+  transform: rotate(-18deg); pointer-events: none;
+  font-size: 28px; font-weight: 700; letter-spacing: 4px;
+  color: rgba(212, 136, 6, 0.18); border: 3px solid rgba(212, 136, 6, 0.18);
+  border-radius: 12px; padding: 10px 22px; background: rgba(255, 255, 255, 0.35);
+}
+
+/* P11：跨岗位只读浏览（功能保留、入口默认关闭，开关见 roleHome.tsx ALLOW_OTHER_ROLE_BROWSE） */
+.role-home.is-readonly { position: relative; }
+.role-home-readonly-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 0 0 10px; padding: 8px 12px; border-radius: 8px;
+  background: #fff7e6; border: 1px solid #ffd591; color: #874d00; font-size: 12px;
+}
+.role-home-readonly-bar button {
+  margin-left: auto; padding: 2px 10px; border-radius: 6px;
+  border: 1px solid #d48806; background: #fff; color: #874d00; cursor: pointer; font-size: 12px;
+}
+.role-home-readonly-mark {
+  position: fixed; right: 40px; bottom: 64px; z-index: 40;
+  transform: rotate(-18deg); pointer-events: none;
+  font-size: 28px; font-weight: 700; letter-spacing: 4px;
+  color: rgba(212, 136, 6, 0.18); border: 3px solid rgba(212, 136, 6, 0.18);
+  border-radius: 12px; padding: 10px 22px; background: rgba(255, 255, 255, 0.35);
+}
+
+/* B03：协同待办（我的待办=协同任务本体派生视图）—— 紧凑表 + 空态来源计数 + 去来源页 */
+.role-home .role-home-collab-todos table{min-width:680px}
+.role-home .role-home-collab-todos th{padding:8px 10px}
+.role-home .role-home-collab-todos td{padding:8px 10px;font-size:12px}
+.role-home .role-home-collab-todos td:last-child,.role-home .role-home-collab-todos th:last-child{width:auto;text-align:left}
+.role-home .role-home-collab-todos td a{color:var(--blue);font-weight:650;text-decoration:none}
+.role-home .role-home-collab-todos .role-home-boundary a{color:var(--blue);font-weight:650}
+@media(max-width:820px){
+  .role-home .role-home-collab-todos .role-home-table-scroll table{min-width:0}
+  .role-home .role-home-collab-todos td:last-child{width:auto;text-align:left}
+}

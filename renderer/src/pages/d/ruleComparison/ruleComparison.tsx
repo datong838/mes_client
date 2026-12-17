@@ -337,7 +337,7 @@ export function RuleComparisonPage({ client }: RuleComparisonPageProps): React.R
         </button>
       </footer>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>调整前必须留。</strong> 每条对照都要有调整前与调整后两个值。只留新值，事后没人说得清原来怎么算的，也没法回滚。
         </p>

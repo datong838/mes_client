@@ -334,8 +334,8 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
         title="规则与验证能力管理"
         hint={
           <>
-            上半部分是老库主数据质量的真实违规统计（每条都能用 SQL 复核）；下半部分是新建的治理规则表
-            （老库没有规则表，规则需自建，当前服务端只提供查询与新建）。
+            上半部分是现有数据主数据质量的真实违规统计（每条都能用 SQL 复核）；下半部分是新建的治理规则表
+            （现有数据没有规则表，规则需自建，当前服务端只提供查询与新建）。
           </>
         }
         tabs={[
@@ -504,7 +504,7 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
       <ProtoSection
         title="治理规则表"
         meta={`共 ${total} 条`}
-        lead={`新建的治理规则（老库本来没有这张表，规则需自建）。当前服务端只提供查询与新建${items.length === 0 && loadState === 'ready' ? '，还没有登记规则' : ''}。`}
+        lead={`新建的治理规则（现有本来没有这张表，规则需自建）。当前服务端只提供查询与新建${items.length === 0 && loadState === 'ready' ? '，还没有登记规则' : ''}。`}
       >
       <div className="tnet-governance__summary" data-testid="governance-summary">
         共 {total} 条治理规则
@@ -562,12 +562,12 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
       </div>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>违规数可以 SQL 复核。</strong> 检查项的违规行数是按当前库实时统计的，每条都有明确的判定规则。它不是评分，是能拉出来对账的事实。
         </p>
         <p>
-          <strong>规则表是新建的，不是老库的。</strong> 老库没有「治理规则」这张表，这里的规则是自建实体。当前只有查询与新建，没有更复杂的写通道——不摆做不到的按钮。
+          <strong>规则表是新建的，不是现有的。</strong> 现有数据没有「治理规则」这张表，这里的规则是自建实体。当前只有查询与新建，没有更复杂的写通道——不摆做不到的按钮。
         </p>
       </ProtoSection>
       </ProtoPage>

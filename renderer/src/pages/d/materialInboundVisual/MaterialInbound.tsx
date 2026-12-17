@@ -29,6 +29,15 @@ export default function MaterialInbound() {
   const [page, setPage] = useState(1);
   const [items, setItems] = useState([]);
   const [meta, setMeta] = useState({total: 0, amountTotal: null, returnCount: null, from: '', to: ''});
+  // P10/F33：明细行数现算（原誊写死 9,808；receiving-summary 与本页同源 clrkdnr）
+  const [detailLines, setDetailLines] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/tnet/page/receiving-summary', {headers: {Accept: 'application/json'}})
+      .then(r => (r.ok ? r.json() : null)).catch(() => null)
+      .then(d => { if (alive) setDetailLines(d?.summary?.receiptLines ?? null); });
+    return () => { alive = false; };
+  }, []);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
   const [selected, setSelected] = useState('');
@@ -83,12 +92,12 @@ export default function MaterialInbound() {
         <p className="eyebrow">WH-02 · 材料入库</p>
         <h1>材料入库单</h1>
         <p className="rp-sub">
-          老库 <b>clrkdml</b> 4,610 张入库单（明细 <b>clrkdnr</b> 9,808 行），一行一单。
+          现有数据 <b>clrkdml</b> {(meta.total || 0).toLocaleString('zh-CN')} 张入库单（明细 <b>clrkdnr</b> {detailLines === null ? '—' : detailLines.toLocaleString('zh-CN')} 行），一行一单。
           单据类型码与字典值域不一致，本页只显示原码，不猜中文名。
         </p>
       </div>
       <div className="rp-sum" role="group" aria-label="入库总览">
-        <div><span>入库单数</span><strong>{(meta.total || 0).toLocaleString('zh-CN')}</strong><small>一行一单 / 明细 9,808 行</small></div>
+        <div><span>入库单数</span><strong>{(meta.total || 0).toLocaleString('zh-CN')}</strong><small>一行一单 / 明细 {detailLines === null ? '—' : detailLines.toLocaleString('zh-CN')} 行</small></div>
         <div><span>金额合计</span><strong>{wan(meta.amountTotal)} 万</strong><small>元，含税原值</small></div>
         <div><span>时间跨度</span><strong>{meta.from || '—'} ~ {meta.to || '—'}</strong><small>按收货日期</small></div>
         <div><span>退货单</span><strong>{meta.returnCount === null ? '—' : meta.returnCount}</strong><small>returnFlag ≠ 0</small></div>
@@ -101,7 +110,7 @@ export default function MaterialInbound() {
         <button type="button" className="rp-chip" aria-pressed={!onlyReturn} onClick={() => setOnlyReturn(false)}>全部</button>
       </div>
       <span className="rp-muted">
-        第 {page} / {pages} 页，每页 {PAGE_SIZE} 条；点单号看明细行。老库状态字段是单一常量（从未流转），故所有单同一状态。
+        第 {page} / {pages} 页，每页 {PAGE_SIZE} 条；点单号看明细行。现有状态字段是单一常量（从未流转），故所有单同一状态。
       </span>
     </div>
 
@@ -175,8 +184,8 @@ export default function MaterialInbound() {
             <div className="rp-block">
               <p className="rp-block-head">口径说明</p>
               <p className="rp-muted">
-                老库的状态字段（类型/记账/入库方式/物料类型）实测全是单一常量、从未流转，
-                所以所有单据显示同一状态，这是老库事实而非接口问题。djlx 实测取值 0/1，
+                现有的状态字段（类型/记账/入库方式/物料类型）实测全是单一常量、从未流转，
+                所以所有单据显示同一状态，这是现有数据事实而非接口问题。djlx 实测取值 0/1，
                 而字典 RKDXLX 编码为 01/02，值域对不上，因此只显示原码，不推断 0 = 外购外协。
               </p>
             </div>

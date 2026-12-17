@@ -38,7 +38,7 @@ export default function ReportAmend() {
 
     <div className="rad-notice">{err
       ? `报工更正口径读取失败（${err}），本页不摆任何编造的生产单与报工数量。`
-      : `真库口径：报工记录 ${real ? fmtN(real.productionReports) : '…'} 行是真的；但更正申请 ${real ? fmtN(real.correctionApplications) : '…'} 条、更正载荷 ${real ? fmtN(real.payloadRevisions) : '…'} 条、更正范围 ${real ? fmtN(real.correctionScopes) : '…'} 条、完工反冲 ${real ? fmtN(real.completionReversals) : '…'} 条 —— 一次更正都没发生过。本页不提交报工、不执行交班；原记录原样保留，预览不会修改原记录或调整库存。`}</div>
+      : `现有数据口径：报工记录 ${real ? fmtN(real.productionReports) : '…'} 行是真的；但更正申请 ${real ? fmtN(real.correctionApplications) : '…'} 条、更正载荷 ${real ? fmtN(real.payloadRevisions) : '…'} 条、更正范围 ${real ? fmtN(real.correctionScopes) : '…'} 条、完工反冲 ${real ? fmtN(real.completionReversals) : '…'} 条 —— 一次更正都没发生过。本页不提交报工、不执行交班；原记录原样保留，预览不会修改原记录或调整库存。`}</div>
 
     <section className="rad-summary">
       <div><span>报工记录</span><strong>{real ? fmtN(real.productionReports) : '…'} 行</strong><small>production_report 实测</small></div>

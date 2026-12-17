@@ -403,7 +403,7 @@ export function JobSystemPage({ client }: JobSystemPageProps): JSX.Element {
           </div>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>编码一旦使用就别改。</strong> 历史任职、审批链、薪档都挂着职务编码。改编码等于把历史记录指向一个新东西，追溯就断了。
           </p>

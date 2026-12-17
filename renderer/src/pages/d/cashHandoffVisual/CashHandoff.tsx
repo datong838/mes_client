@@ -14,7 +14,7 @@ const fmtN = (v) => Number(v || 0).toLocaleString('zh-CN');
 const emptyBasis = (side) => [
   ['交接单号', '无（库里没有现金交接单）'],
   ['交出清点记录', side === 'out' ? '无（没有金库与保存事件）' : '无'],
-  ['现金来源', '无（cash_account_opening 0 行）'],
+  ['现金来源', '无（cash_account_opening 无记录）'],
   ['交接说明', '未发生'],
   ['确认状态', '待确认（无单可确认）'],
   ['当前期间', '未指定'],
@@ -59,7 +59,7 @@ export default function CashHandoff({onBack}){
    <div className="rv-stat"><span>现金流水</span><strong>{real?fmtN(real.cashMovements):'…'} 条</strong><small>cash_account_movement 实测</small></div>
   </div>
 
-   <p className="rv-note">{err?`现金口径读取失败（${err}），本页不摆任何编造的交接单与金额。`:'真库口径：金库 0 个、保管交接事件 0 条、现金期初 0 条、现金流水 0 条 —— 没有现金交接单。本页只做双方清点的本地试算，不产生现金收支、不上账、不生成凭据。'}</p>
+   <p className="rv-note">{err?`现金口径读取失败（${err}），本页不摆任何编造的交接单与金额。`:'现有数据口径：金库尚未建账、保管交接事件 无记录、现金期初 无记录、现金流水 无记录 —— 没有现金交接单。本页只做双方清点的本地试算，不产生现金收支、不上账、不生成凭据。'}</p>
 
   <div className="rv-cols">
    <section className="rv-card">

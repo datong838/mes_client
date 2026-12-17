@@ -9,6 +9,7 @@
 // 所以本页保留「选范围 → 选呈现方式 → 看预览」的结构，但数据源换成真实日报与真实明细行，
 // 输出状态一律写「未生成」，不再编模板与待办。
 import React, {useEffect, useMemo, useState} from 'react';
+import {useWorkbenchFacts} from '../shared/useWorkbenchFacts';
 import {useWorkspaceState, useWorkspaceNavigationState} from '../customerDemand/WorkspaceSession';
 import '../documentJourneyVisual/documentSurface.css';
 import './reportOutputReview.css';
@@ -20,6 +21,11 @@ const fmtN = (v: number) => Number(v || 0).toLocaleString('zh-CN');
 const fmt3 = (v: number) => Number(v || 0).toFixed(3);
 
 export default function ReportOutputReview() {
+  // P10/F33：业务数字一律现算（workbench-facts），取不到显示「—」，禁止写死快照。
+  const wfFacts = useWorkbenchFacts();
+  const F = (k: string): string => { const v = wfFacts.facts?.[k]; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+  const L = (k: string): string => { const lk = wfFacts.facts?.legacyKinds; const v = lk && typeof lk === 'object' ? lk[k] : undefined; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+
   const [mode, setMode] = useWorkspaceState('report-output-template', '明细行');
   const [active, setActive] = useWorkspaceState('report-output-selected', '');
   const setNavigationState = useWorkspaceNavigationState();
@@ -85,20 +91,20 @@ export default function ReportOutputReview() {
   return <main className="ror-page">
     <header className="ror-header"><div><p>文件与输出 / 报表预览</p><h1>查看报表数据与输出状态</h1><span>选一张真实日报，看它的报工明细行；受控报表与输出状态在本系统还没有承接表。</span></div><a href="#document-journey">返回文件知识跟进</a></header>
 
-    <div className="ror-notice">真库口径：报表定义 {defs ? fmtN(defs.definitions) : '…'} 条、受控输出状态 {defs ? fmtN(defs.controlStates) : '…'} 条、执行绑定 {defs ? fmtN(defs.executions) : '…'} 条 —— 一张受控报表都没生成过，所以本页所有输出状态一律是「未生成」，不存在完成态。可以看的是老库报工完工明细：{totalReports === null ? '…' : fmtN(totalReports)} 张日报、307,199 条明细行。本页不生成、不下载、不打印任何文件。</div>
+    <div className="ror-notice">现有数据口径：报表定义 {defs ? fmtN(defs.definitions) : '…'} 条、受控输出状态 {defs ? fmtN(defs.controlStates) : '…'} 条、执行绑定 {defs ? fmtN(defs.executions) : '…'} 条 —— 一张受控报表都没生成过，所以本页所有输出状态一律是「未生成」，不存在完成态。可以看的是现有报工完工明细：{totalReports === null ? '…' : fmtN(totalReports)} 张日报、307,199 条明细行。本页不生成、不下载、不打印任何文件。</div>
 
     <section className="ror-summary ror-summary-wide">
       <div><span>报表定义</span><strong>{defs ? fmtN(defs.definitions) : '…'} 条</strong><small>report_definition_revision 实测</small></div>
       <div><span>受控输出状态</span><strong>{defs ? fmtN(defs.controlStates) : '…'} 条</strong><small>report_control_state 实测</small></div>
-      <div><span>老库日报</span><strong>{totalReports === null ? '…' : fmtN(totalReports)} 张</strong><small>按日报号归并报工明细</small></div>
-      <div><span>报工明细</span><strong>307,199 行</strong><small>produceFinishDetails 实测</small></div>
+      <div><span>现有数据日报</span><strong>{totalReports === null ? '…' : fmtN(totalReports)} 张</strong><small>按日报号归并报工明细</small></div>
+      <div><span>报工明细</span><strong>{F('productionReports')} 行</strong><small>produceFinishDetails 实测</small></div>
     </section>
 
     <section className="ror-todo">
       <div className="ror-todo-head"><h2>可查看的日报（按完工日期倒序）</h2><span>{listErr ? '列表读取失败' : reports === null ? '读取中…' : `本页 ${reports.length} 张 / 共 ${fmtN(totalReports || 0)} 张`}</span></div>
       <div className="ror-todo-list">
         {listErr && <p className="ror-note" role="status">日报列表读取失败（{listErr}），本页不摆任何编造的日报号。</p>}
-        {reports !== null && reports.length === 0 && !listErr && <p className="ror-note" role="status">没有日报：老库报工完工明细里没有带日报号的行。</p>}
+        {reports !== null && reports.length === 0 && !listErr && <p className="ror-note" role="status">没有日报：现有报工完工明细里没有带日报号的行。</p>}
         {(reports || []).map((entry) => <button type="button" key={entry.reportNo} aria-pressed={row?.reportNo === entry.reportNo} onClick={() => pick(entry.reportNo)}>
           <span className="ds-no">{entry.reportNo}</span>
           <span className="ds-name"><strong>{entry.reportDate || '日期未记录'} 生产日报</strong><small>明细 {fmtN(entry.lines)} 行 · 待检行 {fmtN(entry.pendingLines)} · qaState=2 行 {fmtN(entry.failedLines)}</small></span>
@@ -125,7 +131,7 @@ export default function ReportOutputReview() {
           : <a href="#output-history-demo" onClick={() => setNavigationState('output-history-source', row)}>查看输出历史</a>}
         <div className="ror-note">
           <strong>输出尚未生成</strong>
-          <p>库里没有报表定义（report_definition_revision 0 条），所以「明细行 / 汇总」只是本页对同一批真实数据的两种看法，不是受控模板，也不产生文件。</p>
+          <p>库里没有报表定义（report_definition_revision 无记录），所以「明细行 / 汇总」只是本页对同一批真实数据的两种看法，不是受控模板，也不产生文件。</p>
         </div>
       </section>
 
@@ -159,7 +165,7 @@ export default function ReportOutputReview() {
                       <div><dt>qaState=0 / 1 / 2</dt><dd>{fmtN(detail.filter((x) => x.qaState === '0').length)} / {fmtN(detail.filter((x) => x.qaState === '1').length)} / {fmtN(detail.filter((x) => x.qaState === '2').length)}</dd></div>
                     </dl>}
                 </div>
-                <p className="ror-hint">qaState 是原值：老库没有这个字段的字典，本页不翻译成「合格 / 不合格」，也不当作已检验。</p>
+                <p className="ror-hint">qaState 是原值：现有数据没有这个字段的字典，本页不翻译成「合格 / 不合格」，也不当作已检验。</p>
               </>)
           : <div className="ror-empty"><strong>选择后查看预览</strong><p>{row ? '选好呈现方式，点击“查看对照预览”。' : '本页没有可预览的日报。'}</p></div>}
         <a href="#controlled-output">查看报表与输出工作区 →</a>
@@ -169,7 +175,7 @@ export default function ReportOutputReview() {
 
     <section className="ds-card ror-exceptions"><header className="ds-card-head"><div><h2>例外与结果</h2><p>以下情形各自独立判定，不能用前一步的结果替代。</p></div></header><ul className="ds-notices">
       <li className="ds-notice is-danger"><strong>预览 ≠ 输出</strong><p>本页只是把真实明细行摆出来看。库里没有报表定义与输出状态，点过预览也不会产生任何输出记录。</p></li>
-      <li className="ds-notice is-warn"><strong>日报 ≠ 车间汇总</strong><p>老库报工明细只有产线编号，没有车间字段。本页按日报号归并，不按车间重新分组，避免把产线说成车间。</p></li>
+      <li className="ds-notice is-warn"><strong>日报 ≠ 车间汇总</strong><p>现有报工明细只有产线编号，没有车间字段。本页按日报号归并，不按车间重新分组，避免把产线说成车间。</p></li>
       <li className="ds-notice is-info"><strong>qaState 原值不翻译</strong><p>这个字段只有 0 / 1 / 2 三个取值且没有字典，本页只给计数，不当成合格判定。</p><button className="ui-assist-hint" type="button" onClick={() => { window.dispatchEvent(new CustomEvent('mes-chat-open', {detail: {theme: 'clean-not-publish'}})); }}>？助手提示</button></li>
       <li className="ds-notice is-warn"><strong>呈现方式不是模板</strong><p>「明细行 / 汇总」是本页对同一批数据的两种看法；受控模板要等 report_definition_revision 有真实行。</p></li>
     </ul></section>

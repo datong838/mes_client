@@ -5,7 +5,7 @@ import {planningPhysicalIssues} from './planningPhysicalSource';
 const fixture: any = { actor: {}, employee: {}, events: [], occurredAt: "", productionOrderId: "",
   businessDate: "", workOperationId: "", outputItemPolicy: {}, scheduledAt: "", capturedAt: "",
   measurement: {}, policy: {} };
-export const sameOrderFixtureUnavailable = "真库没有本单原件（对应表 0 行）；本页不套合成案例。";
+export const sameOrderFixtureUnavailable = "现有数据没有本单原件（对应表 0 行）；本页不套合成案例。";
 import {canonicalInput} from './productionPlanningInputs';
 import {approvalValidity,reviewScope} from './productionCandidateReviewModel';
 import {readProductionPlanIntake} from './productionPlanIntake';

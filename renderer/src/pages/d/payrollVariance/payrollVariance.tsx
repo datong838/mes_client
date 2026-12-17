@@ -296,7 +296,7 @@ export function PayrollVariancePage(props: PayrollVariancePageProps): JSX.Elemen
         title={hasSummary ? '工资批次汇总' : '草算差异明细'}
         meta={hasSummary ? `${summaryRows.length} 个批次` : `${rows.length} 条`}
         lead={hasSummary
-          ? '老库没有逐人时薪与考勤台账，做不了逐人偏差；这一版是按工资批次核对单内一致性：应发 − 扣款 = 实发。'
+          ? '现有数据没有逐人时薪与考勤台账，做不了逐人偏差；这一版是按工资批次核对单内一致性：应发 − 扣款 = 实发。'
           : '草算金额与调整后金额的差就是差异。每条差异都要有原因——没有原因的就是还没核清，不能直接发。'}
       >
       <div className="toolbar">
@@ -428,7 +428,7 @@ export function PayrollVariancePage(props: PayrollVariancePageProps): JSX.Elemen
       )}
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>差异必须有原因。</strong> 草算与调整后不一致，每条都要写清为什么（补贴、扣款、补发…）。没有原因的差异不能直接发薪。
         </p>

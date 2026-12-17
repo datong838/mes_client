@@ -55,7 +55,7 @@ export default function ShippingPick({onBack}){
       <div><span>所属仓库</span><strong>{current ? current.warehouseName : '…'}</strong><small>按物料 × 部门仓聚合</small></div>
       <div><span>需发 / 现存</span><strong>{current ? `${num(need)} / ${num(stock)} ${unit}` : '…'}</strong><small>{current && stock <= 0 ? '成品结存不足，需先确认来源' : '需发量 = 订单未发量'}</small></div>
     </section>
-    <p className="sp-note">真库口径：待发批次来自成品库存与订单未发量的差（status=PARTIAL_DELIVERED）。拟拣只是拣配计划，不提交发货、不扣减库存，也不代表已出库。</p>
+    <p className="sp-note">现有数据口径：待发批次来自成品库存与订单未发量的差（status=PARTIAL_DELIVERED）。拟拣只是拣配计划，不提交发货、不扣减库存，也不代表已出库。</p>
 
     {error && <p role="alert" className="sp-note">待发批次读取失败：{error}。本页不展示任何示例发货单。</p>}
     {!error && rows && list.length === 0 && <p role="status" className="sp-note">当前没有带未发量的成品批次。</p>}

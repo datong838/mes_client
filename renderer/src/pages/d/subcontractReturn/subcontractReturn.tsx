@@ -322,7 +322,7 @@ export function SubcontractReturnPage({ http }: SubcontractReturnPageProps): JSX
             <th>回收单号</th>
             <th>发料单号</th>
             <th>回收数量</th>
-            <th>回收日期（老库无）</th>
+            <th>回收日期（现有数据没有）</th>
             <th>状态</th>
             <th>备注</th>
           </tr>
@@ -396,7 +396,7 @@ export function SubcontractReturnPage({ http }: SubcontractReturnPageProps): JSX
           ) : null}
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>回收数量按实际称重或点数记。</strong> 不按发料单的应回量倒填——倒填等于把损耗藏起来，差异页就再也查不出来。
           </p>

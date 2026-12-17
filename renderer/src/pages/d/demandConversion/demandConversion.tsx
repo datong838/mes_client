@@ -434,7 +434,7 @@ export function DemandConversionPage({ http }: DemandConversionPageProps): React
       </footer>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>预测不是承诺。</strong> 预测只说明「客户可能会买」；只有转成订单才产生承诺量。未履约量、交期都从承诺算起，不从预测算。
         </p>

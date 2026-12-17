@@ -329,7 +329,7 @@ export function DesignOverviewPage({ http }: DesignOverviewPageProps): JSX.Eleme
       </form>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>总览只管「在办什么」。</strong> 这页登记设计任务与摘要，不发布正式技术版。正式版的冻结、审阅、版本号在排模号版本页做。
         </p>

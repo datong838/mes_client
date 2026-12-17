@@ -17,7 +17,7 @@ import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
  *     补上 8,282/9,209。
  *
  * 写通道：`POST delivery/supplier-followup/{id}/followup`（id 形如 采购单号#行号），
- * 记「承诺交期 + 跟进备注」，带 history（最多留 50 条）。这是真实写通道，不是摆设。
+ * 记「承诺交期 + 跟进备注」，带 history（按上限留存）。这是真实写通道，不是摆设。
  */
 
 export interface FollowupItem {
@@ -93,12 +93,30 @@ export const ErrorCodes = {
   NETWORK: 'E_NETWORK',
 } as const;
 
-export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
-  { id: '', label: '全部未收满', note: '688 条采购行收不满（shsl < cgsl），按需求日升序' },
-  { id: 'overdue', label: '已逾期', note: '需求日已过且供应商还没给承诺交期' },
-  { id: 'promised', label: '已承诺', note: '已登记供应商承诺交期，等下一次跟进' },
-  { id: 'pending', label: '未到期', note: '需求日还没到' },
+// P10/F33：note 数字改为 viewNote(stats) 现算（原誊 688 快照）。
+export const VIEWS: ReadonlyArray<{ id: string; label: string }> = [
+  { id: '', label: '全部未收满' },
+  { id: 'overdue', label: '已逾期' },
+  { id: 'promised', label: '已承诺' },
+  { id: 'pending', label: '未到期' },
 ];
+
+export function viewNote(id: string, stats: FollowupStats | null): string {
+  const n = (v: number | undefined | null): string =>
+    typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('zh-CN') : '—';
+  switch (id) {
+    case '':
+      return `${n(stats?.totalLines)} 条采购行收不满（shsl < cgsl），按需求日升序`;
+    case 'overdue':
+      return '需求日已过且供应商还没给承诺交期';
+    case 'promised':
+      return '已登记供应商承诺交期，等下一次跟进';
+    case 'pending':
+      return '需求日还没到';
+    default:
+      return '';
+  }
+}
 
 /** 逾期分档语义：超过 90 天基本不是"在途"，要判断是否漏关单。 */
 export function delayLevel(days: number): 'ok' | 'warn' | 'danger' | 'stale' {
@@ -441,7 +459,7 @@ export function SupplierDeliveryFollowupWorkspace(
 
       <ProtoSection
         title={`未收满清单 · ${activeView.label}`}
-        lead={<>{activeView.note}</>}
+        lead={<>{viewNote(activeView.id, stats)}</>}
         meta={`${stats?.totalLines ?? 0} 条未收满`}
         aside={
           <>
@@ -452,7 +470,7 @@ export function SupplierDeliveryFollowupWorkspace(
           </>
         }
       >
-        <p className="subtle">{activeView.note}</p>
+        <p className="subtle">{viewNote(activeView.id, stats)}</p>
 
         <div className="table-scroll">
           <table data-testid="followup-table">
@@ -625,12 +643,12 @@ export function SupplierDeliveryFollowupWorkspace(
           </p>
         )}
         <p className="subtle">
-          跟进记录写新实体（带 history，最多留 50 条），不改老库采购单。
+          跟进记录写本系统记录（带 history，按上限留存），不改现有采购单。
           登记后该行的状态会从「已逾期」变成「已承诺」。
         </p>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <dl className="kv">
           <dt>只列未收满行</dt>
           <dd>
@@ -639,26 +657,26 @@ export function SupplierDeliveryFollowupWorkspace(
           </dd>
           <dt>供应商代码取 khdm</dt>
           <dd>
-            <code>cljhcgdnr.khdm</code> 在字典里标的是"客户代码"（通用写法），
-            但实测 9,097 行全是 <code>khlb=02</code>（纯供应商）、74 行是 <code>03</code>（兼有），
+            <code>采购到货明细</code> 在字典里标的是"客户代码"（通用写法），
+            但实测绝大多数行是 <code>khlb=02</code>（纯供应商）、少部分是 <code>03</code>（兼有），
             没有一行是纯客户 —— 所以它在采购明细上装的就是供应商。
-            <code>gydm</code>（工序）在采购行上实测全空，不能用。
+            <code>工序代码</code>（工序）在采购行上实测全空，不能用。
           </dd>
-          <dt>有 18 行没填供应商</dt>
+          <dt>有若干行没填供应商</dt>
           <dd>
-            688 条未收满行里有 18 条 <code>khdm</code> 为空 —— 不是名字查不到，是采购行本身没填供应商。
-            客户主数据 <code>pubkhxx</code> 的简称/全称覆盖是 572/572，所以只要有代码就一定查得到名字。
-            这 18 行显示「未填供应商」，需要回老系统补录。
+            未收满行里有少量 <code>客户编码</code> 为空 —— 不是名字查不到，是采购行本身没填供应商。
+            客户主数据 <code>客户档案</code> 的简称/全称覆盖完整，所以只要有代码就一定查得到名字。
+            这些行显示「未填供应商」，需要回现有系统补录。
           </dd>
           <dt>材料名是补出来的</dt>
           <dd>
-            采购明细只有规格 <code>wlgg</code>（如 125mm、R2*4*8*50 2F），没有材料名称。
-            名称按 <code>cldm</code> 从 <code>pubclxx.clmc</code> 补，命中 8,282/9,209。
+            采购明细只有规格 <code>物料规格</code>（如 125mm、R2*4*8*50 2F），没有材料名称。
+            名称按 <code>物料代码</code> 从 <code>物料档案</code> 补，命中 8,282/9,209。
             补不到的显示物料代码，不猜。
           </dd>
-          <dt>为什么 78% 逾期超 90 天</dt>
+          <dt>为什么逾期超 90 天的占比高</dt>
           <dd>
-            688 条里 537 条逾期超过 90 天，最长 717 天。这说明这批不是"在途货物"，
+            未收满行里有相当一部分逾期超过 90 天。这说明这批不是"在途货物"，
             而是历史采购行从未关闭或从未到货。先判断是漏关单（应关单）还是真缺货（应继续催），
             不要一上来就逐条打电话。
           </dd>

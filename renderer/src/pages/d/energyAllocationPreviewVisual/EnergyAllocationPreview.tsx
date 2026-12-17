@@ -5,7 +5,7 @@ import "../orderJourneyVisual/orderJourney.css";
 
 // 2026-12-10（Q68）：原来写死总表 12,000 kWh、参考单价 0.68 元/kWh、三行分摊（FT-2026-011/012/013、
 // 62.5%/29.2%/8.3%、能源管理员何静 / 主管罗成）与两条待办（SD-2026-0114、上期 60/38/2%）。
-// 库里 energy_allocation_run 0 行、energy_allocation_line 0 行，表计也只有 1 条 LEGACY 占位 ——
+// 库里 energy_allocation_run 0 行、energy_allocation_line 0 行，表计也仅有迁移占位 ——
 // 没有任何真实总表读数、分表读数与已发布分摊，所以本页只留「怎么摊」的规则与空态。
 const total = null;
 const unit = null;
@@ -49,7 +49,7 @@ export default function EnergyAllocationPreview({ onOpen, onBack }) {
       eyebrow="能源工作台 / 用量分摊"
       title="能源分摊结果预览"
       lead="同一期间、同一总表用量下，切换口径查看比例、用量与金额的前后差异。预览不发布分摊，也不生成成本凭证。"
-      meta={["分摊运行记录：0 次（energy_allocation_run）", "分摊行：0 条（energy_allocation_line）", "表计台账：1 条 LEGACY 占位"]}
+      meta={["分摊运行记录：尚无（energy_allocation_run）", "分摊行：尚无记录（energy_allocation_line）", "表计台账：迁移占位"]}
       back={{ href: "#energy-journey", label: "返回能源跟进" }}
       actions={
         <>
@@ -60,7 +60,7 @@ export default function EnergyAllocationPreview({ onOpen, onBack }) {
       summary={[
         { label: "总表用量", value: "无记录", note: "没有真实总表读数" },
         { label: "参考单价", value: "无记录", note: "结算单价需成本岗给" },
-        { label: "分摊对象", value: "0 项", note: "没有在用计量点" },
+        { label: "分摊对象", value: "暂无", note: "没有在用计量点" },
         { label: "发布状态", value: "无可发布", note: "一次分摊都没跑过", tone: "warn" },
       ]}
     >
@@ -70,7 +70,7 @@ export default function EnergyAllocationPreview({ onOpen, onBack }) {
             <Queue
               title="当前待办能源分摊"
               note="本页填写与切换只改本预览，不改设备状态、不改读数、不发布文件、不下发指标。"
-              count="5 项"
+              count="—"
               rows={todoRows}
               value={picked}
               onChange={pickTodo}
@@ -133,7 +133,7 @@ export default function EnergyAllocationPreview({ onOpen, onBack }) {
               <Facts
                 rows={[
                   ["期间", "未指定（没有分摊运行）"],
-                  ["计量点", "0 个在用表（台账仅 LEGACY 占位）"],
+                  ["计量点", "在用表（台账仅 LEGACY 占位）"],
                   ["缺口", "缺真实总表与分表读数"],
                   ["成本期间", "无分摊可进成本"],
                   ["上期已发布", "无历史分摊版本"],

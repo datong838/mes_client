@@ -192,8 +192,8 @@ export function SpotBalancePage(props: SpotBalancePageProps): React.ReactElement
         title="在制结存与现货估值"
         hint={
           <>
-            按物料汇总车间在制结存（老库 wlGyStore，单位 kg），并按最新铝价折算成占用资金。
-            冻结字段老库不存在恒为 0；<strong>老库没有历史快照，只能看当前时点</strong>，不能按日期回溯。
+            按物料汇总车间在制结存（现有库存结存，单位 kg），并按最新铝价折算成占用资金。
+            冻结字段现有数据不存在恒为 0；<strong>现有数据没有历史快照，只能看当前时点</strong>，不能按日期回溯。
           </>
         }
         tabs={[
@@ -261,7 +261,7 @@ export function SpotBalancePage(props: SpotBalancePageProps): React.ReactElement
             <th>物料编码</th>
             <th>币种</th>
             <th className="number">结存(kg)</th>
-            <th className="number">冻结(kg)（老库无）</th>
+            <th className="number">冻结(kg)（现有数据没有）</th>
             <th className="number">估值(元)</th>
             <th>取价日期</th>
           </tr>
@@ -290,12 +290,12 @@ export function SpotBalancePage(props: SpotBalancePageProps): React.ReactElement
           </div>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>估值用的是最新铝价，不是成本价。</strong> 这一列回答「现在这批料值多少钱」，不是「当初花了多少钱」。要算成本看领用金额，别混。
           </p>
           <p>
-            <strong>不能按日期回溯。</strong> 老库没有历史快照，这页只有当前时点。想做月末对比，得自己按月落快照，否则永远只能看「现在」。
+            <strong>不能按日期回溯。</strong> 现有数据没有历史快照，这页只有当前时点。想做月末对比，得自己按月落快照，否则永远只能看「现在」。
           </p>
         </ProtoSection>
       </ProtoPage>

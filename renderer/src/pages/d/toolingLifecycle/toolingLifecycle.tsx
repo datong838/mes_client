@@ -619,7 +619,7 @@ export function ToolingLifecyclePage(props: ToolingLifecyclePageProps): React.Re
             key: 'caliber',
             title: '这页的口径',
             bleed: false,
-            meta: '2 条',
+            meta: '—',
             children: [
               React.createElement(
                 'p',

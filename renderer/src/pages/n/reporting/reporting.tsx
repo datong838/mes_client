@@ -482,7 +482,7 @@ export function ReportingPage({ apiClient }: ReportingPageProps): React.ReactEle
           </div>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>产出批次是汇总结果，不是原始报工。</strong> 它按日期聚合计件与重量。要查某一笔报工，得回班组报工明细，不能在这里改数。
           </p>

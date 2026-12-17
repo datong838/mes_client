@@ -162,7 +162,7 @@ export function FactorySelectorReview(props: FactorySelectorReviewProps): React.
       <header className="factory-selector-review__header">
         <h1>选择部门（厂区归属）</h1>
         <p className="factory-selector-review__subtitle">
-          老库没有「厂区」表，厂区归属用部门层级（pubbmxx 26 行）表达；选中即提交一条归属审核记录。
+          现有数据没有「厂区」表，厂区归属用部门层级（pubbmxx 部门表）表达；选中即提交一条归属审核记录。
         </p>
       </header>
 

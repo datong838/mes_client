@@ -3,6 +3,7 @@
 // 有源列：作业令 / 产品（khddnr.cpdm→khcpmc，90%）/ 完成量（kg）/ 支数 / 车间（部门码）/ 质检（码）
 // 无源列：订单 / 客户 / 交期（报工行 wfddbh、ddhc 全空）、欠料（无欠料表）、状态（无状态字段）
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import {useWorkbenchFacts} from '../shared/useWorkbenchFacts';
 // phosphor-icons 内联替换（视觉稿移植）
 const CheckCircle=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M5.2 8.2l2 2 3.8-4"/></svg>;
 const Warning=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 2L14.5 13.5H1.5L8 2zM8 6.5v3.2M8 11.6v.1"/></svg>;;
@@ -45,6 +46,11 @@ function toRows(body) {
 }
 
 export default function WorkOrderSummary() {
+  // P10/F33：业务数字一律现算（workbench-facts），取不到显示「—」。
+  const wfFacts = useWorkbenchFacts();
+  const F = (k: string): string => { const v = wfFacts.facts?.[k]; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+  const L = (k: string): string => { const lk = wfFacts.facts?.legacyKinds; const v = lk && typeof lk === 'object' ? lk[k] : undefined; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -97,7 +103,7 @@ export default function WorkOrderSummary() {
     pending: rows.filter(r => r.qc === '待检').length,
   };
 
-  const printCard = () => setToast(`${current?.mo || ''}：工序明细老库无逐工序计划量，流转卡暂不可生成；打印走原系统受控输出`);
+  const printCard = () => setToast(`${current?.mo || ''}：工序明细现有数据没有逐工序计划量，流转卡暂不可生成；打印走原系统受控输出`);
 
   if (loading && !rows.length) {
     return <div className="wo" style={{padding: 24}}><p role="status">正在读取作业令汇总…</p></div>;
@@ -112,18 +118,18 @@ export default function WorkOrderSummary() {
   return <div className="wo">
     <p className="wo-note" style={{margin:"0 0 12px",padding:"10px 12px",border:"1px solid #d9b44a",borderRadius:8,background:"#fff8e1",fontSize:13,lineHeight:1.6}} role="note">
       数据来自报工明细（共 {meta?.total ?? rows.length} 张作业令{(meta?.total ?? 0) === rows.length ? '，已全部加载' : `，本页显示前 ${rows.length} 张`}）：作业令、产品、完成量、支数、车间（中文名）、质检码为真值。
-      <b>订单、客户、交期、欠料、状态五列老库没有来源</b>（报工行订单号两列 307,199 行全为空），显示「{MUTED}」，不作为业务依据。
+      <b>订单、客户、交期、欠料、状态五列现有数据没有来源</b>（报工行订单号两列 {F('productionReports')} 行全为空），显示「{MUTED}」，不作为业务依据。
     </p>
     <header className="wo-head">
       <div>
         <p className="eyebrow">PR-02 · 生产执行</p>
         <h1>作业令汇总</h1>
-        <p className="wo-sub">一屏看全厂作业令：批号、订单、交期、车间、工序进度与完成量。老系统按批号汇总再用 QuickReport 打流转卡，这里把「看」和「打」分开：看在本页，打印走受控输出。</p>
+        <p className="wo-sub">一屏看全厂作业令：批号、订单、交期、车间、工序进度与完成量。现有系统按批号汇总再用 QuickReport 打流转卡，这里把「看」和「打」分开：看在本页，打印走受控输出。</p>
       </div>
       <div className="wo-sum" role="group" aria-label="作业令概况">
         <div><span>作业令</span><strong>{sum.total}</strong><small>本页显示数（全库 {meta?.total ?? '—'}）</small></div>
-        <div><span>在制</span><strong>{MUTED}</strong><small>老库无状态字段</small></div>
-        <div><span>已完工</span><strong>{MUTED}</strong><small>老库无状态字段</small></div>
+        <div><span>在制</span><strong>{MUTED}</strong><small>现有数据没有状态字段</small></div>
+        <div><span>已完工</span><strong>{MUTED}</strong><small>现有数据没有状态字段</small></div>
         <div><span>欠料 / 待检</span><strong>{MUTED}</strong><small>无欠料表；质检只有码</small></div>
       </div>
     </header>
@@ -185,15 +191,15 @@ export default function WorkOrderSummary() {
           <p className="wo-block-head"><strong>工序流转</strong><small>按工序看设备与完成量</small></p>
           {current?.procNames
             ? <p className="wo-muted">本张作业令经 {current.opCount} 道工序：<b>{current.procNames}</b>
-                {current.procMissing ? `（其中 ${current.procMissing} 个工序码老库无中文名，显示为码）` : ''}。
-                老库报工行没有逐工序计划量，无法画进度条。</p>
-            : <p className="wo-muted">老库报工行只有工序码与重量，没有逐工序计划量，无法画进度条；本张作业令共 {current?.opCount ?? MUTED} 道工序（按工序码去重）。</p>}
+                {current.procMissing ? `（其中 ${current.procMissing} 个工序码现有数据没有中文名，显示为码）` : ''}。
+                现有报工行没有逐工序计划量，无法画进度条。</p>
+            : <p className="wo-muted">现有报工行只有工序码与重量，没有逐工序计划量，无法画进度条；本张作业令共 {current?.opCount ?? MUTED} 道工序（按工序码去重）。</p>}
         </div>
 
         <div className="wo-block">
           <p className="wo-block-head"><strong>欠料与质检</strong><small>开得了 / 交得了</small></p>
           <ul className="wo-facts" style={{border: 0, padding: 0}}>
-            <div><dt>欠料</dt><dd className="wo-muted">{MUTED}（老库无欠料台账）</dd></div>
+            <div><dt>欠料</dt><dd className="wo-muted">{MUTED}（现有数据没有欠料台账）</dd></div>
             <div><dt>质检状态</dt><dd>{current?.qc || MUTED}</dd></div>
             <div><dt>报工次数</dt><dd>{current?.recordCount ?? MUTED}</dd></div>
             <div><dt>质检记录</dt><dd><a className="rp-link" href="#inspection">去检验任务看结果</a></dd></div>
@@ -205,13 +211,13 @@ export default function WorkOrderSummary() {
           <button type="button" className="button wo-btn" onClick={printCard}>打印流转卡</button>
           <button type="button" className="button wo-btn" onClick={() => setToast(`已导出 ${filtered.length} 张作业令汇总（当前筛选口径）`)}>导出汇总</button>
         </div>
-        <p className="wo-warn"><Warning size={15} />「逾期风险」需要交期，老库报工行没有交期字段，本页不判定逾期。</p>
+        <p className="wo-warn"><Warning size={15} />「逾期风险」需要交期，现有报工行没有交期字段，本页不判定逾期。</p>
 
         <details className="wo-fold">
           <summary>数据从哪来</summary>
           <ul>
-            <li><strong>作业令</strong><span>报工明细按 <code>sourceDjbh</code> 汇总，共 {meta?.total ?? '—'} 张。</span></li>
-            <li><strong>产品</strong><span>取报工行物料码，经客户订单明细 <code>khddnr.cpdm → khcpmc</code> 换中文名（实测 625 个型材码里 563 个有位名）。</span></li>
+            <li><strong>作业令</strong><span>报工明细按 <code>来源单据号</code> 汇总，共 {meta?.total ?? '—'} 张。</span></li>
+            <li><strong>产品</strong><span>取报工行物料码，经客户订单明细 <code>khddnr.cpdm → khcpmc</code> 换中文名（实测型材码里有位名）。</span></li>
             <li><strong>完成量 / 支数</strong><span>报工重量与 quantity 合计；未报工不按 0 计，显示为「来源缺失」。</span></li>
             <li><strong>打印</strong><span>流转卡走原系统受控输出；本页缺逐工序计划量，暂不生成。</span></li>
           </ul>

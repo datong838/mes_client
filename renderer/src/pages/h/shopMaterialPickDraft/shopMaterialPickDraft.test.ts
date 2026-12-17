@@ -149,7 +149,7 @@ describe('shopMaterialPickDraft - 重复提交幂等', () => {
 });
 
 describe('台账口径', () => {
-  it('老库出库单是既成事实，一律已出库；不看 status 字段', () => {
+  it('现有出库单是既成事实，一律已出库；不看 status 字段', () => {
     expect(ledgerStatusLabel('legacy', 'closed')).toBe('已出库');
     expect(ledgerStatusLabel('legacy', '')).toBe('已出库');
   });
@@ -162,7 +162,7 @@ describe('台账口径', () => {
   });
 
   it('来源标签区分两段', () => {
-    expect(ledgerSourceLabel('legacy')).toBe('老库出库单');
+    expect(ledgerSourceLabel('legacy')).toBe('现有出库单');
     expect(ledgerSourceLabel('ours')).toBe('本系统草稿');
   });
 

@@ -375,7 +375,7 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
         <ProtoSection
           title="委外回收差异清单"
           meta={`共 ${total} 条`}
-          lead="差异率只在两侧同口径时成立。老库有「发出 0.18kg / 回厂 1249kg」这类失真行（一侧填单支重、另一侧填总重），口径列已标出——这种行只能追查，不能当对账结论。"
+          lead="差异率只在两侧同口径时成立。现有数据有「发出单支重 / 回厂总重」这类失真行（一侧填单支重、另一侧填总重），口径列已标出——这种行只能追查，不能当对账结论。"
         >
       {loading ? (
         <div data-testid="loading">加载中…</div>
@@ -435,7 +435,7 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
       </footer>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>总量可信，单号要当心。</strong> 全库发出与回厂合计的差就是真实损耗+在外量，这个数能用于管理；单号级差异率受填报口径影响，先看「口径」列再下结论。
           </p>

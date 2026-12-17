@@ -44,7 +44,7 @@ function OjTable({onOpen}){
   const showPreview=action=>setPreviews(previous=>({...previous,[cur.id]:action}));
   return <main className="qj-page order-batch-page">
     <header className="qj-page-head">
-      <div><p>销售订单 / 交付跟进</p><h1>订单交付跟进 · 批次明细</h1><span className="qj-badge" data-tone="info">真库没有分批交付异常记录</span></div>
+      <div><p>销售订单 / 交付跟进</p><h1>订单交付跟进 · 批次明细</h1><span className="qj-badge" data-tone="info">现有数据没有分批交付异常记录</span></div>
       <a className="qj-btn" href="#workbench">返回我的工作</a>
     </header>
     <dl className="qj-fieldgrid qj-docmeta">
@@ -53,7 +53,7 @@ function OjTable({onOpen}){
       <div><dt>客户数</dt><dd>{real&&!real.error?`${nfmt(real.customers)} 个`:'读取中…'}</dd></div>
       <div><dt>下单区间</dt><dd>{real&&!real.error&&real.dateRange?`${real.dateRange.from} ~ ${real.dateRange.to}`:'读取中…'}</dd></div>
     </dl>
-    <p className="qj-hint" role="status">新实体里 {real&&!real.error?nfmt(real.orders):'—'} 张订单全部是 draft 状态（迁移快照，没走确认流程），明细全部 open；老库发货侧有通知 {real&&!real.error?nfmt(real.dispatch?.notices):'—'} 条、实发 {real&&!real.error?nfmt(real.dispatch?.execLines):'—'} 行、发货单 {real&&!real.error?nfmt(real.dispatch?.noticeHeaders):'—'} 张，但没有按批次登记少交 / 延期 / 差异 / 取消。</p>
+    <p className="qj-hint" role="status">本系统里 {real&&!real.error?nfmt(real.orders):'—'} 张订单全部是 draft 状态（迁移快照，没走确认流程），明细全部 open；现有数据发货侧有通知 {real&&!real.error?nfmt(real.dispatch?.notices):'—'} 条、实发 {real&&!real.error?nfmt(real.dispatch?.execLines):'—'} 行、发货单 {real&&!real.error?nfmt(real.dispatch?.noticeHeaders):'—'} 张，但没有按批次登记少交 / 延期 / 差异 / 取消。</p>
     <nav className="qj-actions" aria-label="订单交付与结算资料">
       <a className="qj-btn" href="#order-handoff-demo">查看分批交付接力</a>
       <a className="qj-btn" href="#order-settlement-demo">查看分批结算</a>

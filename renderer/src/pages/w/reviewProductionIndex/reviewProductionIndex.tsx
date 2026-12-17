@@ -462,7 +462,7 @@ export function ReviewProductionIndex(props: ReviewProductionIndexProps): JSX.El
       </footer>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>进度不是状态。</strong> 进度 = 完成量 / 计划量，是数量口径；状态是流程口径。数量到 100% 但没终检、没报完工，状态仍是「生产中」。
           </p>

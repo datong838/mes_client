@@ -43,12 +43,12 @@ export function useOrderBookSummary(): OrderBookSummary | null {
 export const fmtNum = (v: number) => (typeof v === 'number' ? v.toLocaleString('zh-CN') : '—');
 
 export function describeOrderBook(s: OrderBookSummary | null): string {
-  if (!s) return '正在读取真库订单口径……';
-  if (s.error) return '真库订单口径读取失败：请稍后重试，页面不展示任何示例订单。';
-  return `真库：销售订单 ${fmtNum(s.orders)} 张、明细 ${fmtNum(s.lines)} 行、客户 ${fmtNum(s.customers)} 个`
-    + `（下单区间 ${s.from} ~ ${s.to}）；老库发货侧：发货通知 ${fmtNum(s.notices)} 条、实发 ${fmtNum(s.execLines)} 行、发货单 ${fmtNum(s.noticeHeaders)} 张。`
-    + '新实体订单全部是 draft（迁移快照），明细全部 open —— 没有「已确认订单」「已交付批次」这种口径，'
+  if (!s) return '正在读取现有订单口径……';
+  if (s.error) return '现有订单口径读取失败：请稍后重试，页面不展示订单行。';
+  return `现有数据：销售订单 ${fmtNum(s.orders)} 张、明细 ${fmtNum(s.lines)} 行、客户 ${fmtNum(s.customers)} 个`
+    + `（下单区间 ${s.from} ~ ${s.to}）；现有数据发货侧：发货通知 ${fmtNum(s.notices)} 条、实发 ${fmtNum(s.execLines)} 行、发货单 ${fmtNum(s.noticeHeaders)} 张。`
+    + '本系统订单全部是 draft（迁移快照），明细全部 open —— 没有「已确认订单」「已交付批次」这种口径，'
     + '也没有按批次登记少交 / 延期 / 差异 / 取消的表，所以本页不展示任何具体订单与批次。';
 }
 
-export const ORDER_EMPTY_TEXT = '当前没有可展示的订单批次：真库没有分批交付与异常登记记录。';
+export const ORDER_EMPTY_TEXT = '当前没有可展示的订单批次：现有数据没有分批交付与异常登记记录。';

@@ -244,7 +244,7 @@ export function DesignVersions(props: DesignVersionsProps): React.ReactElement {
       <ProtoPage
         eyebrow="ENG-02 / 排模号与规格"
         title="排模号版本"
-        hint={<>型材对应的排模号清单。每个型材都有一条 <code>normalPmno</code> 默认记录，其余是具体排模号；定尺与最优投产长度直接决定后面怎么切。</>}
+        hint={<>型材对应的排模号清单。每个型材都有一条 <code>正常排模号</code> 默认记录，其余是具体排模号；定尺与最优投产长度直接决定后面怎么切。</>}
         tabs={[
           { label: '客户产品工程档案', path: '/engineering/customer-products' },
           { label: '排模号版本（本步骤）', path: '/engineering/design-versions', current: true },
@@ -435,22 +435,22 @@ export function DesignVersions(props: DesignVersionsProps): React.ReactElement {
           </thead>
           <tbody>
             <tr>
-              <td>1,430 不等于 1,430 个版本</td>
+              <td>行数不等于版本数</td>
               <td>
-                wlPmNo 1,430 行只覆盖 905 个型材：每个型材都有一条 `pmNO='normalPmno'` 的默认记录（905 条），
-                其余 525 条才是具体排模号，且只有 51 个不同写法（0101/0102/A/B…）。
+                wlPmNo 只覆盖部分型材：每个型材都有一条 `pmNO='normalPmno'` 的默认记录，
+                其余行才是具体排模号，且有多种不同写法（0101/0102/A/B…）。
               </td>
             </tr>
             <tr>
               <td>附件全空，如实标注</td>
               <td>
-                `pmFileName`（型材文件）与 `pmChangeFileName`（设计变更文件）实测 0 条。
-                不拿客户工程档案（wlmz）里的 PDF/图片顶替——那是产品附件，不是排模号附件。
+                `pmFileName`（型材文件）与 `pmChangeFileName`（设计变更文件）实测 无记录。
+                不拿客户工程档案型材里的 PDF/图片顶替——那是产品附件，不是排模号附件。
               </td>
             </tr>
             <tr>
               <td>状态只有「正常 / 已停用」</td>
-              <td>老库唯一可判断失效的字段是 `pmStopFlag=1`（143 条），没有生效/作废/草稿这类状态机。</td>
+              <td>现有数据唯一可判断失效的字段是 `pmStopFlag=1`，没有生效/作废/草稿这类状态机。</td>
             </tr>
             <tr>
               <td>型号前导冒号</td>

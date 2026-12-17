@@ -230,7 +230,7 @@ export function PeopleQualificationsPage(props: PeopleQualificationsPageProps): 
         title="人员任职与资格"
         hint={
           <>
-            派工准入依据：部门 / 岗位 / 学历。老库没有资格证表（无证书编号与有效期），
+            派工准入依据：部门 / 岗位 / 学历。现有数据没有资格证表（无证书编号与有效期），
             学历为空的人标「未登记」——需要补录后才能作为工序准入凭证。
           </>
         }
@@ -346,12 +346,12 @@ export function PeopleQualificationsPage(props: PeopleQualificationsPageProps): 
       </footer>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>未登记不等于不合格。</strong> 学历为空的人标「未登记」，意思是「还没录」，不是「不合格」。要补录后再判定，不能直接拒。
         </p>
         <p>
-          <strong>老库没有资格证表。</strong> 这里只有学历与专业，没有证书编号与有效期。要做严格的证书准入，得先补这张表——不编「已持证」的假象。
+          <strong>现有数据没有资格证表。</strong> 这里只有学历与专业，没有证书编号与有效期。要做严格的证书准入，得先补这张表——不编「已持证」的假象。
         </p>
       </ProtoSection>
       </ProtoPage>

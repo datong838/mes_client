@@ -70,7 +70,7 @@ tabs={[
       },
       { key: 'reason', title: '停用原因', render: (r) => dash(r.reason) },
     ]}
-    note="状态为老系统原始码（statusRaw）；可用性由服务端按停用标志判定，页面不再二次推断。"
+    note="状态为现有系统原始码（statusRaw）；可用性由服务端按停用标志判定，页面不再二次推断。"
   />
 );
 
@@ -126,7 +126,7 @@ tabs={[
       { key: 'at', title: '交接时间', render: (r) => dateOnly(r.handoverAt) },
       { key: 'reason', title: '事由', render: (r) => dash(r.reason) },
     ]}
-    note="来源为老系统模具出入库记录（legacy.full.modelInOut）；方向原始码 directionRaw 已由服务端映射为 OUT/IN，页面按映射展示。"
+    note="来源为现有的模具出入库记录；出入方向已统一成「出库 / 入库」两类，页面按此展示。"
   />
 );
 
@@ -191,7 +191,7 @@ tabs={[
         render: (r) => (r.reEvaluationRequired ? <span className="badge danger">是</span> : '—'),
       },
     ]}
-    note="老库没有模具寿命上限（designLife 全 0），因此本页只给「使用次数 + 累计模次 + 是否需重评」，不编造剩余寿命。"
+    note="现有数据没有模具寿命上限（designLife 全 0），因此本页只给「使用次数 + 累计模次 + 是否需重评」，不编造剩余寿命。"
   />
 );
 
@@ -244,7 +244,7 @@ tabs={[
       { key: 'res', title: '结果', render: (r) => (r.result === 'UNKNOWN' ? '—' : dash(r.result)) },
       { key: 'remark', title: '备注', render: (r) => dash(r.remark) },
     ]}
-    note="结果为 UNKNOWN 表示老库该单未填判定结论，按「—」显示，不默认判合格。"
+    note="结果为 UNKNOWN 表示现有该单未填判定结论，按「—」显示，不默认判合格。"
   />
 );
 
@@ -303,7 +303,7 @@ export const ToolingLifecycleLivePage: React.FC = () => (
       { key: 'st', title: '寿命状态', render: (r) => <span className="badge">{LIFE_LABEL[r.status] ?? dash(r.status)}</span> },
       { key: 'last', title: '最近使用', render: (r) => dateOnly(r.lastUsedAt) },
     ]}
-    note="老库绝大多数工装未维护设计寿命（designLife=0），这类显示「未设置」，剩余寿命与使用率留空，不用 0 冒充。"
+    note="现有数据绝大多数工装未维护设计寿命（designLife=0），这类显示「未设置」，剩余寿命与使用率留空，不用 0 冒充。"
   />
 );
 
@@ -400,7 +400,7 @@ export const ToolingOverviewLivePage: React.FC = () => {
         <ProtoSection
           title="模具清单"
           meta={`共 ${total.toLocaleString('zh-CN')} 副`}
-          lead="「状态原码」是老系统码值，没有字典就不翻译。使用次数接近设计寿命的模具，要提前排维护，别等它坏在产线上。"
+          lead="「状态原码」是现有系统码值，没有字典就不翻译。使用次数接近设计寿命的模具，要提前排维护，别等它坏在产线上。"
         >
           <div className="table-scroll">
       <table>
@@ -449,7 +449,7 @@ export const ToolingOverviewLivePage: React.FC = () => {
       </div>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>模具台账是身份，不是资格。</strong> 台账里有这付模具，只说明它存在；能不能上机，看试模验收与当前状态。有图纸不等于能用。
           </p>

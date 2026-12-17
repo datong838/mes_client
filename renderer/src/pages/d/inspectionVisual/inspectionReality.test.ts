@@ -12,7 +12,7 @@ const base: InspectionReality = {
 
 describe('F15 检验真数口径', () => {
   it('loading 时只说核对中，不把 0 当结论', () => {
-    expect(describeInspectionReality({...base, loading: true})).toBe('正在核对真库检验记录…');
+    expect(describeInspectionReality({...base, loading: true})).toBe('正在核对现有检验记录…');
   });
 
   it('读取失败如实报失败，不静默兜底 0', () => {

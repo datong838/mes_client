@@ -400,7 +400,7 @@ export function ProductionRemainderPageView(props: ProductionRemainderProps): JS
       </div>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>两个数不能混。</strong> 「原关闭了多少」和「这次想关多少」是两个数。混成一句「把剩下的关掉」，就会出现重复关或关不干净。
         </p>

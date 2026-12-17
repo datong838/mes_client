@@ -6,6 +6,7 @@ import {
   daysOut,
   isLongOverdue,
   localToday,
+  viewNote,
   type MoldOutRow,
 } from './moldCustody.js';
 
@@ -89,8 +90,10 @@ describe('接口与视图', () => {
   });
 
   it('视图说明里不再出现「交接」这类做不出来的说法', () => {
-    const joined = VIEWS.map((v) => v.note).join(' ');
+    // P10/F33：note 数字改为 viewNote(summary) 现算；null summary 不回落写死数字
+    const joined = VIEWS.map((v) => viewNote(v.id, null)).join(' ');
     expect(joined).not.toContain('交接');
+    expect(joined).not.toMatch(/[0-9][0-9,，]*\s*(条|付|家|元)/);
   });
 });
 

@@ -97,7 +97,7 @@ export function buildHandoffs(f: HandoffFacts): HandoffDoc[] {
       id: 'CO-104', title: '核对客户报价', from: '销售需求', to: '报价负责人',
       category: '待核对',
       document: '无报价单（customer_quote 0 张）',
-      content: '客户报价单真库为 0 张：价格表不是客户报价，不能替代；本项没有可核对的报价内容。',
+      content: '客户报价单现有数据为 0 张：价格表不是客户报价，不能替代；本项没有可核对的报价内容。',
       next: '由销售建立报价单后再核对产品、数量与价格。', href: '#quotation', action: '进入报价工作区',
       due: '未登记交期',
     },

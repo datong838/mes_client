@@ -405,7 +405,7 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
       ) : null}
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>退役 ≠ 报废。</strong> 退役是「不再用于原用途」；能不能降级或改作他用，要再评估给结论。一刀切报废会浪费还能用的模。
         </p>

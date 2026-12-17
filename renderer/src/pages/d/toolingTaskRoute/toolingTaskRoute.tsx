@@ -410,7 +410,7 @@ export function ToolingTaskRoutePage(props: ToolingTaskRouteProps): React.ReactE
             <tr>
               <th>模具编码</th>
               <th>名称</th>
-              <th>库位（老库无）</th>
+              <th>库位（现有数据没有）</th>
               <th>状态</th>
             </tr>
           </thead>
@@ -509,7 +509,7 @@ export function ToolingTaskRoutePage(props: ToolingTaskRouteProps): React.ReactE
         </form>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>借出 ≠ 归还。</strong> 借出只是模具离开了仓库；归还要记清回到哪个库位、状态有没有变。借出未归还的是未结清占用。
         </p>

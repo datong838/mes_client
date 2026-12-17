@@ -376,7 +376,7 @@ export function SalesFeeSettlementPage(props: SalesFeeSettlementPageProps): JSX.
       </footer>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>结算是挂账，不是收款。</strong> 结算后客户欠我们这笔钱，钱还没到。把它当收入已实现，会让现金流判断失真。
           </p>

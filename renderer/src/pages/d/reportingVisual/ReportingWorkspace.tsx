@@ -1,5 +1,6 @@
 // @ts-nocheck — 视觉稿移植（八十八节）
 import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
+import {useWorkbenchFacts} from '../shared/useWorkbenchFacts';
 import SameOrderOutputPlan from './SameOrderOutputPlan';
 import React,{useLayoutEffect,useState,useRef} from 'react';
 import {useWorkspaceReducer,useWorkspaceState,useWorkspaceSnapshot} from '../customerDemand/WorkspaceSession';
@@ -9,14 +10,18 @@ import '../../../components/visualShared/BusinessWorkAreas.css';
 import {useReportingSummary,describeReporting} from '../shared/useTodaySummaries';
 function RpRealSummary(){
  const real=useReportingSummary();
- return <section className="surface" role="status" aria-label="真库报表与输出口径">
-  <h2>真库报表与输出口径</h2>
-  <p>报工产出记录 307,199 行（page/outputHistory 实测），是本页唯一真实的报工数据；待报工清单 0 条 —— 库里没有派工任务表，所以没有「计划数 / 已报数」这种待办。</p>
+ const wfFacts=useWorkbenchFacts();
+ const F=(k)=>{const v=wfFacts.facts?.[k];return typeof v==='number'?v.toLocaleString('zh-CN'):'—';};
+ return <section className="surface" role="status" aria-label="现有报表与输出口径">
+  <h2>现有报表与输出口径</h2>
+  <p>报工产出记录 {F('productionReports')} 行（page/outputHistory 实测），是本页唯一真实的报工数据；待报工清单 0 条 —— 库里没有派工任务表，所以没有「计划数 / 已报数」这种待办。</p>
   <p>{describeReporting(real)}</p>
-  <p>报表域一条记录都没有；本页的报表编制、更正与发布在真库均为 0 条，本页不展示此类条目。</p>
+  <p>报表域一条记录都没有；本页的报表编制、更正与发布在现有数据均无记录，本页不展示此类条目。</p>
  </section>;
 }
 import './reporting.css';
+import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import ReportingWorklist from './ReportingWorklist';
 import DraftPanel from './DraftPanel';
 import CorrectionPanel from './CorrectionPanel';
 import{PlatformTodo,PlatformExceptions}from '../documentJourneyVisual/platformSurface';
@@ -25,6 +30,17 @@ import{PlatformTodo,PlatformExceptions}from '../documentJourneyVisual/platformSu
 // 库里没有报工任务表（schedule_assignment 0），但报工产出记录是真的：page/outputHistory 共 307,199 行。
 // 所以待办列表清空，真数走下方 RpRealSummary。
 const REPORT_TODO=[];
+
+// N18 · SHOP-02 报工与纠正：四节点定位条（实际执行 → 报工 → 更正 → 报表/工资承接）。
+// 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
+export const REPORTING_NODE_STEPS: NodeStepperStep[] = [
+  { no: 1, label: '实际执行', hint: 'SHOP-01 现场执行：工序作业与完工任务真对象', state: 'done', route: '/page/production' },
+  { no: 2, label: '报工登记', hint: '本页：按真实产出、耗料与劳动办理报工，人工自动同一事件只登记一次', state: 'current' },
+  { no: 3, label: '原报告更正', hint: '本页「原报告更正」页签：全量反向/局部调整/仅劳动三模式', state: 'todo' },
+  { no: 4, label: '报表与工资承接', hint: '报表域六张承接表当前全 0，报表编制与工资单尚无承接表', state: 'todo' },
+];
+export const REPORTING_STEPPER_GOAL = '实际执行 → 报工登记 → 原报告更正 → 报表与工资承接';
+export const REPORTING_STEPPER_HINT = '本页核对真报工对象：老库报工明细 307,199 行（按工序聚合）、产出批次 801 张；报表编制/更正/发布与工资单承接表全 0，本页不展示此类结果。';
 
 const REPORT_EXCEPTIONS=[{title:'本页填写不提交报工',text:'本页只填本次产出与耗用，不改设备状态、不改读数、不发布文件、不下发任何业务指标；报工登记按各区原按钮办理。',tone:'info'},{title:'完成量 ≠ 质量放行',text:'报工登记的是实际发生；产出分类为待检，不因已报数量就成为合格可用库存，质量检验另行办理。',tone:'warn'},{title:'人工与自动按同一事件登记一次',text:'同设备事件不能人工、自动各记一遍；切换查看入口不改写原人员、工时或产生第二份效力。',tone:'danger'},{title:'已受领 ≠ 已耗用',text:'本次从原保管份额耗用时，来源仓库不再次扣减；已受领材料不重复加到余量上。',tone:'warn'},{title:'更正 ≠ 退库或退款',text:'原报告更正按全量反向替换、局部调整、仅劳动三模式分开办理；返库要另记真实入库。',tone:'warn'},{title:'原回执未知 ≠ 可重新报工',text:'提交后结果未知时只查同一原回执，不换命令、不改输入重做，也不把未知当成未执行。',tone:'danger'}];
 function Hint({text,children}){return <ContextHint text={text} className="report-hint" tabIndex={children.props.disabled?0:undefined}>{children}</ContextHint>;}
@@ -55,13 +71,20 @@ function IndependentReportingWorkspace(){const[s,dispatch]=useWorkspaceReducer('
 
 function ReportTaskReview(){
  const [amount,setAmount]=useState('');
+ const wfFacts=useWorkbenchFacts();
+ const F=(k)=>{const v=wfFacts.facts?.[k];return typeof v==='number'?v.toLocaleString('zh-CN'):'—';};
  const invalid=amount!==''&&(!Number.isInteger(Number(amount))||Number(amount)<0);
- return <section className="report-task-review" aria-label="生产任务报工"><div className="report-task-head"><div><small>车间 / 生产任务</small><h2>本页不指定生产单</h2><p>库里没有派工任务表，报工记录 307,199 行按单号查在产出历史里</p></div><span>无待报工</span></div><p className="report-task-note">本栏填写与下方生产单办理资料独立，不会提交报工。</p><div className="report-task-grid"><div className="report-task-scroll"><table><thead><tr><th>工序</th><th>计划数量</th><th>已报数量</th><th>本次产出</th><th>状态</th></tr></thead><tbody><tr><td>挤压</td><td>100 支</td><td>60 支</td><td><label><input type="number" min="0" step="1" aria-label="本次产出数量" placeholder="待填写" value={amount} onChange={e=>setAmount(e.target.value)}/><span>支</span></label></td><td>{amount===''?'待填写':invalid?'数量有误':'待核对'}</td></tr></tbody></table></div><aside><small>本次填写</small><strong>{amount!==''?amount+' 支':'尚未填写'}</strong><p>{amount===''?'填写本次产出后查看数量。':invalid?'请填写非负整数。':'请核对实际产出、工序和班次。'}</p><span>未提交 · 质量检验另行办理</span></aside></div></section>;
+ return <section className="report-task-review" aria-label="生产任务报工"><div className="report-task-head"><div><small>车间 / 生产任务</small><h2>本页不指定生产单</h2><p>库里没有派工任务表，报工记录 {F('productionReports')} 行按单号查在产出历史里</p></div><span>无待报工</span></div><p className="report-task-note">本栏填写与下方生产单办理资料独立，不会提交报工。</p><div className="report-task-grid"><div className="report-task-scroll"><table><thead><tr><th>工序</th><th>计划数量</th><th>已报数量</th><th>本次产出</th><th>状态</th></tr></thead><tbody><tr><td>挤压</td><td>100 支</td><td>60 支</td><td><label><input type="number" min="0" step="1" aria-label="本次产出数量" placeholder="待填写" value={amount} onChange={e=>setAmount(e.target.value)}/><span>支</span></label></td><td>{amount===''?'待填写':invalid?'数量有误':'待核对'}</td></tr></tbody></table></div><aside><small>本次填写</small><strong>{amount!==''?amount+' 支':'尚未填写'}</strong><p>{amount===''?'填写本次产出后查看数量。':invalid?'请填写非负整数。':'请核对实际产出、工序和班次。'}</p><span>未提交 · 质量检验另行办理</span></aside></div></section>;
 }
 export default function ReportingWorkspace(){
+  // P10/F33：业务数字一律现算（workbench-facts），取不到显示「—」，禁止写死快照。
+  const wfFacts = useWorkbenchFacts();
+  const F = (k: string): string => { const v = wfFacts.facts?.[k]; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+  const L = (k: string): string => { const lk = wfFacts.facts?.legacyKinds; const v = lk && typeof lk === 'object' ? lk[k] : undefined; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+
  const [mode,setMode]=useWorkspaceState('shop02-source-mode.v1','sameOrder');
  const [touch,setTouch]=useWorkspaceState('shop02-touch-view.v1',false);
  const showIndependent=new URLSearchParams(window.location.search).get('designReview')==='1'&&mode==='independent';
  const activeMode=['sameOrder','draft','correction'].includes(mode)?mode:showIndependent?'independent':'sameOrder';
- return <div className="report-display" data-touch={touch?'true':'false'}><PlatformTodo dense title="当前待办与报工事项" note="本页填写只改本页页面输入，不改设备状态、不改读数、不发布文件、不下发任何业务指标。" rows={REPORT_TODO}/><ReportTaskReview/><RpRealSummary/><div className="report-display-control"><span>报工界面</span><button type="button" aria-pressed={touch} onClick={()=>setTouch(value=>!value)}>{touch?'切换标准显示':'切换车间触摸显示'}</button></div><nav className="business-work-areas" aria-label="报工工作区">{[['sameOrder','生产单实际报工'],['draft','编制报工草稿'],['correction','原报告更正']].map(([id,name])=><button type="button" key={id} aria-pressed={activeMode===id} onClick={()=>setMode(id)}>{name}</button>)}</nav><DesignTool title="独立报工案例来源"><button className="button" onClick={()=>setMode('independent')}>查看独立报工案例</button><p>独立案例不借本单执行、产出要求或材料份额；正常业务草稿及原报告更正保留独立入口。</p></DesignTool>{activeMode==='draft'?<main className="report-workspace"><h1>生产报工草稿</h1><DraftPanel/></main>:activeMode==='correction'?<main className="report-workspace"><h1>原报工更正</h1><CorrectionPanel/></main>:showIndependent?<IndependentReportingWorkspace/>:<SameOrderOutputPlan/>}<PlatformExceptions title="例外与结果" note="以下情形各自独立判定，不能用前一步的结果替代。" items={REPORT_EXCEPTIONS}/></div>;
+ return <><NodeStepper steps={REPORTING_NODE_STEPS} goal={REPORTING_STEPPER_GOAL} currentHint={REPORTING_STEPPER_HINT} /><ReportingWorklist/><div className="report-display" data-touch={touch?'true':'false'}><PlatformTodo dense title="当前待办与报工事项" note="本页填写只改本页页面输入，不改设备状态、不改读数、不发布文件、不下发任何业务指标。" rows={REPORT_TODO}/><ReportTaskReview/><RpRealSummary/><div className="report-display-control"><span>报工界面</span><button type="button" aria-pressed={touch} onClick={()=>setTouch(value=>!value)}>{touch?'切换标准显示':'切换车间触摸显示'}</button></div><nav className="business-work-areas" aria-label="报工工作区">{[['sameOrder','生产单实际报工'],['draft','编制报工草稿'],['correction','原报告更正']].map(([id,name])=><button type="button" key={id} aria-pressed={activeMode===id} onClick={()=>setMode(id)}>{name}</button>)}</nav><DesignTool title="独立报工案例来源"><button className="button" onClick={()=>setMode('independent')}>查看独立报工案例</button><p>独立案例不借本单执行、产出要求或材料份额；正常业务草稿及原报告更正保留独立入口。</p></DesignTool>{activeMode==='draft'?<main className="report-workspace"><h1>生产报工草稿</h1><DraftPanel/></main>:activeMode==='correction'?<main className="report-workspace"><h1>原报工更正</h1><CorrectionPanel/></main>:showIndependent?<IndependentReportingWorkspace/>:<SameOrderOutputPlan/>}<PlatformExceptions title="例外与结果" note="以下情形各自独立判定，不能用前一步的结果替代。" items={REPORT_EXCEPTIONS}/></div></>;
 }

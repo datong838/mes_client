@@ -78,7 +78,7 @@ export function describeOrderCount(r: ProductionSourceReality): string {
   if (r.loading) return '正在核对库里生产工单…';
   if (r.error) return `生产工单读取失败：${r.error}`;
   const x = r.summary || {};
-  return `真库生产工单 ${fmt(x.productionOrders)} 张（draft ${fmt(x.draftOrders)}、有计划量 ${fmt(x.qtyGt0)}、计划量 0 共 ${fmt(x.qtyZero)}）；`
+  return `现有生产工单 ${fmt(x.productionOrders)} 张（draft ${fmt(x.draftOrders)}、有计划量 ${fmt(x.qtyGt0)}、计划量 0 共 ${fmt(x.qtyZero)}）；`
     + `来源追溯 ${fmt(x.sourceOrigins)} 条、有来源的工单 ${fmt(x.ordersWithOrigin)} 张；`
     + `用料版本缺失 ${fmt(x.bomMissing)} 张。`;
 }

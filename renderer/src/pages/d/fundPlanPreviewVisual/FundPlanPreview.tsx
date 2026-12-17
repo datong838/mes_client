@@ -1,7 +1,7 @@
 // @ts-nocheck — 视觉稿移植（九十五节）
 // 2026-12-10 Q68：原来写死两期计划 JZ-2026-11（收 300,000 / 付 240,000 / 已收 240,000 / 已付 150,000 / 陈启）
 // 与 JZ-2026-12（260,000 / 290,000），加 PL-2026-1101～1205 五条明细和瑞和铝业 / 南山铝业 / 精工外协 / 顺达物流。
-// 实测 fund_plan 0 行、fund_plan_allocation 0 行、payment 0 行 → 一份资金计划都没编制过。
+// 实测 fund_plan 尚无行、fund_plan_allocation 0 行、payment 0 行 → 一份资金计划都没编制过。
 // 可核对真资料：老库客户往来余额 temp_yfkqc 844 行 / 136 个客户 / 合计 6,373.18 万元。
 import React, {useEffect, useState} from 'react';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
@@ -33,7 +33,7 @@ export default function FundPlanPreview(){
   <div className="rv-stats" style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:10}}>
    <div className="rv-stat"><span>资金计划</span><strong>{loadErr?'读取失败':`${fmtN(summary.plans)} 份`}</strong><small>{loadErr?loadErr:`分摊 ${fmtN(summary.allocations)} 行 · 收款 ${fmtN(summary.payments)} 笔`}</small></div>
    <div className="rv-stat"><span>预计收款 / 付款</span><strong>{anyPlan?'见计划':'未编制'}</strong><small>计划金额须由计划单产生，不在页面臆造</small></div>
-   <div className="rv-stat"><span>客户往来余额</span><strong>¥ {money(summary.ledgerTotal)}</strong><small>{fmtN(summary.ledgerRows)} 行 · {fmtN(summary.ledgerCustomers)} 个客户（老库 temp_yfkqc）</small></div>
+   <div className="rv-stat"><span>客户往来余额</span><strong>¥ {money(summary.ledgerTotal)}</strong><small>{fmtN(summary.ledgerRows)} 行 · {fmtN(summary.ledgerCustomers)} 个客户（现有应付余额）</small></div>
    <div className="rv-stat"><span>计划差额</span><strong>{anyPlan?`${gap>=0?'+':'-'} ¥ ${money(Math.abs(gap))}`:'—'}</strong><small>当前期间 {item.name} · {item.status}</small></div>
   </div>
 
@@ -54,7 +54,7 @@ export default function FundPlanPreview(){
 
    <section className="rv-card" aria-live="polite">
     <h2>{item.name} · 计划与实际</h2>
-    <p>{item.hasPlan?`${item.name}共 ${item.items.length} 项收付计划，实际结果以银行回单与单据为准。`:`${item.name}没有编制资金计划：fund_plan 0 份，收付明细 0 条。`}</p>
+    <p>{item.hasPlan?`${item.name}共 ${item.items.length} 项收付计划，实际结果以银行回单与单据为准。`:`${item.name}没有编制资金计划：fund_plan 尚无份，收付明细 无记录。`}</p>
     {item.items.length?<div className="rv-scroll"><table className="rv-table"><thead><tr><th>类别</th><th>计划编号</th><th>对象与金额</th><th>实际</th></tr></thead><tbody>
      {item.items.map(([kind,code,detail,actual])=><tr key={code}><td>{kind}</td><td>{code}</td><td>{detail}</td><td>{actual}</td></tr>)}
     </tbody></table></div>:<p className="rv-note" role="status">没有计划明细可列；客户往来余额 {fmtN(summary.ledgerRows)} 行（合计 ¥ {money(summary.ledgerTotal)}）可作为编制参考，但它不是资金计划。</p>}

@@ -539,7 +539,7 @@ export function ShopObservationPage(props: ShopObservationPageProps): React.Reac
         </form>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>观察事项不是工单。</strong> 它记的是「看到了什么」，不改生产计划、不改库存。要停产整改，还得走对应的停工单。
           </p>

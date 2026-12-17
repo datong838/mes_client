@@ -122,8 +122,8 @@ export default function LaborEntry() {
     <header className="led-header"><div><p>生产现场 / 劳动记录</p><h1>登记作业工时</h1><span>分别登记作业人员和代录人员，填写工时后保存为草稿。</span></div><a href="#production-journey">返回生产跟进</a></header>
     <div className="led-notice">本页只保存工时草稿（落 labor_entry_draft）：不生成报工记录、不计算工资、不写入 labor_entry 生产表；正式工时需确认真实报工单与员工后另行办理。</div>
     <section className="led-summary">
-      <div><span>生产单</span><strong>{loading ? "…" : orderNo || "—"}</strong><small>{orderNo ? "老库待备产单" : "未取到待备产单"}</small></div>
-      <div><span>作业 / 代录</span><strong>{loading ? "…" : `${worker || "—"} / ${recorder || "—"}`}</strong><small>名单取老库岗位记录 {peopleTotal || people.length} 人（已全量载入 {people.length} 人）</small></div>
+      <div><span>生产单</span><strong>{loading ? "…" : orderNo || "—"}</strong><small>{orderNo ? "现有待备产单" : "未取到待备产单"}</small></div>
+      <div><span>作业 / 代录</span><strong>{loading ? "…" : `${worker || "—"} / ${recorder || "—"}`}</strong><small>名单取现有岗位记录 {peopleTotal || people.length} 人（已全量载入 {people.length} 人）</small></div>
       <div><span>已存草稿</span><strong>{loading ? "…" : `${draftTotal} 条`}</strong><small>labor_entry_draft</small></div>
     </section>
     <div className="led-layout"><section className="led-card"><h2>填写劳动记录</h2><p>选择作业与代录人员，并填写本次工时。</p>

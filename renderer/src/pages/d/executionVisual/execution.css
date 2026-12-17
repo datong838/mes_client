@@ -19,3 +19,20 @@
 @media(max-width:768px){.ui-panel{margin:12px 0}.ui-panel-head{gap:8px}.ui-hint,.ui-state{padding:8px 10px}.ui-panel ol{padding-left:18px}}
 @media(max-width:480px){.ui-panel{padding:12px;border-radius:8px}.ui-actions button{flex:1 1 45%}}
 .ui-panel>.execution-route{padding:0;margin-bottom:0}
+
+/* N17 · SHOP-01 真作业核对区（增量，蓝系紧凑；不改原有维度） */
+.execution-worklist{margin:12px 0;padding:14px 16px;border:1px solid var(--blue-line,#cfdcf2);border-radius:10px;background:#fff}
+.execution-worklist-head h2{margin:4px 0 0;font-size:15px;line-height:1.4;color:var(--ink)}
+.execution-worklist-head small{color:var(--blue,#27489c);font-size:12px;font-weight:650}
+.execution-worklist-summary{margin:10px 0 12px;padding:8px 11px;border-left:3px solid var(--blue,#27489c);background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.6;color:var(--ink)}
+.execution-worklist-cols{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
+.execution-worklist-main,.execution-worklist-side{padding:12px;border:1px solid var(--line);border-radius:8px;min-width:0}
+.execution-worklist .ui-panel-head>h3{margin:0;font-size:13px;line-height:1.4;font-weight:650}
+.execution-worklist-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.execution-worklist-table th,.execution-worklist-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:auto!important}
+.execution-worklist-table th{color:var(--blue,#27489c);font-weight:650;background:var(--blue-soft,#e8eefb)}
+.execution-worklist-table tbody td{height:auto!important}
+.execution-worklist-empty{margin:8px 0;padding:10px;border-radius:6px;background:var(--blue-soft,#e8eefb);color:var(--ink);font-size:12px;line-height:1.6}
+.execution-worklist-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:900px){.execution-worklist-cols{grid-template-columns:1fr}}
+@media(max-width:480px){.execution-worklist{padding:12px}.execution-worklist-table th,.execution-worklist-table td{padding:6px;font-size:11px}}

@@ -655,7 +655,7 @@ export function PeopleReviewWalkthrough(props: PeopleReviewWalkthroughProps): JS
           <>
             <small>下一步</small>
             <strong>缺项先补，再进草算</strong>
-            <p>老库无考勤/时薪台账，这里只比单内基数；要问「为什么这个月多了 800」，到薪资计算页看来源。</p>
+            <p>现有数据没有考勤/时薪台账，这里只比单内基数；要问「为什么这个月多了 800」，到薪资计算页看来源。</p>
             <a className="button" href="#/finance/payroll-calculation">看薪资计算</a>
           </>
         }
@@ -741,7 +741,7 @@ export function PeopleReviewWalkthrough(props: PeopleReviewWalkthroughProps): JS
         </div>
         <p className="subtle">
           口径：工资单基数取 payrollRun 行上的 baseWages，人事基数取 pubygxx.baseWages；
-          差额 = 工资单 − 人事。老库无考勤/时薪台账，这里只做单内一致性，不做应发重算。
+          差额 = 工资单 − 人事。现有数据没有考勤/时薪台账，这里只做单内一致性，不做应发重算。
         </p>
       </ProtoSection>
       </ProtoPage>

@@ -454,7 +454,7 @@ export function ToolingPage({ api, initialMoldNo = '' }: ToolingPageProps): JSX.
         </div>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>定义 vs 资格，两个时间点。</strong> 身份是永久的（谁、图纸哪一版），资格是当下的（现在能不能用）。有图纸不等于能用——这里所有误用都出在这儿。
         </p>

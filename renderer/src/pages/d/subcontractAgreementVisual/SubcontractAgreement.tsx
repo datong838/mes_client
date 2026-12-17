@@ -10,11 +10,17 @@
 // 所以「协议」这件事本库没有记录：有委外单，但没有协议版本可看、没有派工、几乎没有收货。
 // 「协议内容 / 审核视角 / 草稿填写」三块结构保留（分工是对的），内容一律空态 + 真数。
 import React, {useEffect, useState} from 'react';
+import {useWorkbenchFacts} from '../shared/useWorkbenchFacts';
 import './subcontractAgreement.css';
 
 const fmtN = (v) => Number(v || 0).toLocaleString('zh-CN');
 
 export default function SubcontractAgreement({onBack}) {
+  // P10/F33：业务数字一律现算（workbench-facts），取不到显示「—」。
+  const wfFacts = useWorkbenchFacts();
+  const F = (k: string): string => { const v = wfFacts.facts?.[k]; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+  const L = (k: string): string => { const lk = wfFacts.facts?.legacyKinds; const v = lk && typeof lk === 'object' ? lk[k] : undefined; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+
   const [selected, setSelected] = useState('agreement');
   const [draft, setDraft] = useState({quantity: '', date: ''});
   const [preview, setPreview] = useState(false);
@@ -36,7 +42,7 @@ export default function SubcontractAgreement({onBack}) {
       detail: `加工协议在本库对应「商务版本」：subcontract_commercial_revision 实测 ${real ? fmtN(real.commercialRevisions) : '…'} 条，一条都没有。所以没有加工方、工序、数量与交期的约定可看。`,
       facts: [
         ['关联委外单', real ? `任选其一（全库 ${fmtN(real.orders)} 张，全部 draft），本页不指定` : '…'],
-        ['加工方', '不可得（委外单 supplier_id 多为占位，商务版本 0 条）'],
+        ['加工方', '不可得（委外单 supplier_id 多为占位，商务版本 无记录）'],
         ['加工物料', '无（没有协议行）'],
         ['加工工序', '无（job_kind 未落库到协议）'],
         ['要求交期', '无（协议未形成）'],
@@ -46,7 +52,7 @@ export default function SubcontractAgreement({onBack}) {
     },
     review: {
       label: '审核视角', title: '协议待核事项', status: '无可审对象',
-      detail: '审核前需分别核对加工范围、交期和费用资料；这三样都挂在协议版本上，而协议版本 0 条。',
+      detail: '审核前需分别核对加工范围、交期和费用资料；这三样都挂在协议版本上，而协议版本 无记录。',
       facts: [
         ['加工方', '待核对（无协议）'],
         ['工序与数量', `派工 ${real ? fmtN(real.dispatches) : '…'} 条 / 明细 ${real ? fmtN(real.dispatchLines) : '…'} 条`],
@@ -64,14 +70,14 @@ export default function SubcontractAgreement({onBack}) {
     <header className="sa-head"><div><p>采购与委外 / 加工协议</p><h1>委外加工协议草稿</h1><span>查看协议内容和待审核事项。</span></div><button type="button" onClick={() => (onBack ? onBack() : (window.location.hash = '#subcontract-journey'))}>返回委外跟进</button></header>
 
     <section className="sa-summary">
-      <div><span>加工协议</span><strong>无（协议版本 0 条）</strong><small>subcontract_commercial_revision 实测</small></div>
+      <div><span>加工协议</span><strong>无（协议版本 无记录）</strong><small>subcontract_commercial_revision 实测</small></div>
       <div><span>委外单</span><strong>{real ? `${fmtN(real.orders)} 张` : '…'}</strong><small>{real ? `全部 draft · 收货 ${fmtN(real.receipts)} 条 · 派工 ${fmtN(real.dispatches)} 条` : 'subcontract_order 实测'}</small></div>
       <div><span>当前状态</span><strong>无协议可签发</strong><small>审核与签发另行办理</small></div>
     </section>
 
     <p className="sa-note">{err
       ? `委外口径读取失败（${err}），本页不摆任何编造的协议号、加工方与加工费。`
-      : '真库口径：委外单 2,030 张是真的，但商务版本（协议）0 条、派工 0 条、收货 1 条、直接交接 0 条。草稿不代表协议已签发，查看也不会执行真实委外。'}</p>
+      : `现有数据口径：委外单 ${F('subcontractOrders')} 张是真的，但商务版本（协议）0 条、派工 0 条、收货 1 条、直接交接 0 条。草稿不代表协议已签发，查看也不会执行真实委外。`}</p>
 
     <div className="sa-grid">
       <section className="sa-panel">

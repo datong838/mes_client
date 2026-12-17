@@ -365,7 +365,7 @@ export function PlanningReadinessPage({ client, initialLine }: PlanningReadiness
           </div>
           </ProtoSection>
 
-          <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+          <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
             <p>
               <strong>六项没齐不冻结。</strong> 准备看板是冻结的前置：料、模、人、机、图、检六项齐了才能冻结占资源。缺项去冻结，等于空占机台。
             </p>

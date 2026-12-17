@@ -74,7 +74,7 @@ tabs={[
         },
       },
     ]}
-    note="额度为老系统信用档案原值；账期按原始码值展示（老库无账期天数换算表）。"
+    note="额度为现有系统信用档案原值；账期按原始码值展示（现有数据没有账期天数换算表）。"
   />
 );
 
@@ -122,7 +122,7 @@ tabs={[
       { key: 'net', title: '实发合计', align: 'right', render: (r) => num(r.totalNet, 2) },
       { key: 'avg', title: '人均实发', align: 'right', render: (r) => num(r.avgNet, 2) },
     ]}
-    note="口径：老库 worker 时薪与考勤无台账，无法做逐人偏差比对；此页只做工资单内部一致性汇总（应发 − 扣款 = 实发）。"
+    note="口径：现有数据 worker 时薪与考勤无台账，无法做逐人偏差比对；此页只做工资单内部一致性汇总（应发 − 扣款 = 实发）。"
   />
 );
 
@@ -165,6 +165,6 @@ tabs={[
       { key: 'qty', title: '数量', align: 'right', render: (r) => num(r.quantity, 2) },
       { key: 'amount', title: '金额', align: 'right', render: (r) => num(r.amount, 2) },
     ]}
-    note="来源关系来自销售结算明细；老库结算单量远小于发货单量，未结算的发货单不在本表。"
+    note="来源关系来自销售结算明细；现有结算单量远小于发货单量，未结算的发货单不在本表。"
   />
 );

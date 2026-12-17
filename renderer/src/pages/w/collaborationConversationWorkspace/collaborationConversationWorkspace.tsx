@@ -313,7 +313,7 @@ export function CollaborationConversationWorkspace(
       </main>
       </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>对话不改变单据状态。</strong> 聊天里说「这批可以先发」，不等于发货单已改。要改单还得在发货页改，否则仓库按原单备货，最后还是错。
           </p>

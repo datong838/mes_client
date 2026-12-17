@@ -50,7 +50,7 @@ export default function DispatchRead() {
 
   return <main className="drd-page">
     <header className="drd-header"><div><p>计划与排程 / 派工交接</p><h1>查看派工安排与现场交接</h1><span>按工序、操作人和完工日期查看完工聚合；这是事后视图，不是派工单。</span></div><a href="#planning-journey">返回计划跟进</a></header>
-    <div className="drd-notice">老库没有派工单表：本页由完工明细按（工序、人、日期）聚合反推，状态一律为「已完成」。设备、材料、班组、班次老库未提供，显示「来源缺失」。</div>
+    <div className="drd-notice">现有数据没有派工单表：本页由完工明细按（工序、人、日期）聚合反推，状态一律为「已完成」。设备、材料、班组、班次现有数据未提供，显示「来源缺失」。</div>
 
     <section className="drd-summary">
       <div><span>聚合条数</span><strong>{items.length}</strong><small>按完工日期倒序取最近记录</small></div>
@@ -84,12 +84,12 @@ export default function DispatchRead() {
           <div><dt>计划设备</dt><dd>来源缺失</dd></div>
           <div><dt>计划材料</dt><dd>来源缺失</dd></div>
         </dl>
-        <div className="drd-actual"><span>视图性质</span><strong>完工反推</strong><p>数据来自报工完工明细，只能说明「已经做过什么」，不能说明「当时计划派给谁」；事前派工安排老库没有记录。</p></div>
+        <div className="drd-actual"><span>视图性质</span><strong>完工反推</strong><p>数据来自报工完工明细，只能说明「已经做过什么」，不能说明「当时计划派给谁」；事前派工安排现有数据没有记录。</p></div>
         <div className="drd-next">
           <h3>交接核对</h3>
-          <p>设备、人员、材料三项在老库均无对应字段，勾选只记录本页已查看，不改变任何业务状态。</p>
+          <p>设备、人员、材料三项在现有数据均无对应字段，勾选只记录本页已查看，不改变任何业务状态。</p>
           <nav className="drd-handoff-tabs" aria-label="交接核对视角">{([['equipment', '设备'], ['person', '人员'], ['material', '材料']]).map(([id, label]) => <button key={id} type="button" aria-pressed={handoffView === id} onClick={() => setHandoffView(id)}>{label}</button>)}</nav>
-          <div className="drd-handoff-detail" aria-live="polite"><strong>{handoffView === 'equipment' ? '计划设备' : handoffView === 'person' ? '计划班组' : '计划材料'}</strong><p>来源缺失</p><small>该字段老库未提供；如需核对，请到设备与材料工作区按实际单据查。</small></div>
+          <div className="drd-handoff-detail" aria-live="polite"><strong>{handoffView === 'equipment' ? '计划设备' : handoffView === 'person' ? '计划班组' : '计划材料'}</strong><p>来源缺失</p><small>该字段现有数据未提供；如需核对，请到设备与材料工作区按实际单据查。</small></div>
           <div className="drd-checklist"><strong>交接核对记录</strong><p>针对工序 {dash(cur.workCenter)} / {dash(cur.operator)} 勾选已查看的内容：{marked.length} / 3</p>
             {([['equipment', '设备与现场状态'], ['person', '班组与到岗人员'], ['material', '材料数量与可用状态']]).map(([id, label]) => <label key={id}><input type="checkbox" checked={marked.includes(id)} onChange={() => toggleCheck(id)} />{label}</label>)}
             <small>勾选用于当前页面核对，不代表现场确认或派工下达。</small>

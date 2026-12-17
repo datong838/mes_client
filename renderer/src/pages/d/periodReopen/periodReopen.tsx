@@ -82,7 +82,7 @@ export const ErrorCodes = {
 } as const;
 
 export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
-  { id: 'all', label: '全部期间', note: '84 个会计期间，2021-01 至 2027-12，按期间倒序' },
+  { id: 'all', label: '全部期间', note: '会计期间按倒序排列（期间数与范围见上方汇总）' },
   { id: 'with-count', label: '有盘点', note: '该月有材料盘点单明细' },
   { id: 'with-receipt', label: '有入库', note: '该月有材料入库单' },
   { id: 'empty', label: '无业务', note: '既无盘点也无入库：多为建账头尾的空白期间' },
@@ -415,36 +415,37 @@ export function PeriodReopenPage(props: PeriodReopenPageProps): React.ReactEleme
 
       <ProtoSection title="这页为什么没有「结账 / 反结账」按钮" bleed={false} meta="口径说明">
         <dl className="kv">
-          <dt>老库从未结账</dt>
+          <dt>现有数据从未结账</dt>
           <dd>
-            会计期间主数据 <code>kjqj</code> 有 84 期（2021-01 至 2027-12），
-            <code>jz</code>（结账标志）<strong>84 行全是 0</strong>。
+            会计期间主数据 <code>会计期间</code> 有 84 期（2021-01 至 2027-12），
+            <code>结账标志</code>（结账标志）<strong>结账标志全部为未结账</strong>。
             没有已结账期间，所以「反结账」没有对象 —— 原来那张"待重开期间"的列表是空的。
           </dd>
           <dt>原页面的数据源是错的</dt>
           <dd>
-            原接口拿 <code>clpdbnr</code> 按 <code>kjqj</code> 分月，把每月行数当"已结账期间"，
-            还硬编码 <code>closed: true</code>。但 <code>clpdbnr</code> 是
+            原接口拿 <code>盘点明细</code> 按 <code>会计期间</code> 分月，把每月行数当"已结账期间"，
+            还硬编码 <code>closed: true</code>。但 <code>盘点明细</code> 是
             <strong>材料盘点单明细</strong>（批号 / 材料 / 核算数量 / 实际库存 / 本月购入耗用额），
             跟结账没有关系。现在用它算「该期盘点行数」，这才是它的本义。
           </dd>
           <dt>为什么不自建结账写通道</dt>
           <dd>
             结账意味着"这个月定稿了、不许再改数"，反结账意味着重新打开。谁有权结、谁能批重开、
-            留什么审计痕迹 —— 这是会计控制流程的设计决策，老库里没有任何可参照的实现。
+            留什么审计痕迹 —— 这是会计控制流程的设计决策，现有数据里没有任何可参照的实现。
             页面擅自造一套等于把假流程当真流程用，所以这里只陈列事实，不摆假按钮。
           </dd>
           <dt>盘点覆盖的真相</dt>
           <dd>
-            盘点明细只覆盖 <strong>202407 / 202408 两个月</strong>（3,194 行）；
-            入库单从 <strong>202409 才开始</strong>，一直到 2026-11，共 27 个月 4,610 单。
-            两段区间<strong>完全不相交</strong> —— 有入库的 27 个月里，一个月都没有盘点。
-            这意味着这 27 个月的盘盈盘亏无从核对。
+            盘点明细只覆盖 <strong>202407 / 202408 两个月</strong>（{summary?.countLines?.toLocaleString('zh-CN') ?? '—'} 行）；
+            入库单从 <strong>202409 才开始</strong>，一直到 2026-11，共 {summary?.receiptPeriods ?? '—'} 个月 {summary?.receiptOrders?.toLocaleString('zh-CN') ?? '—'} 单。
+            两段区间<strong>完全不相交</strong> —— 有入库的月份里，一个月都没有盘点。
+            这意味着这 {summary?.receiptWithoutCount ?? '—'} 个月的盘盈盘亏无从核对。
           </dd>
-          <dt>202408 的盘点数量为什么只有 318 kg</dt>
+          <dt>202408 的盘点数量为什么只有一点点</dt>
           <dd>
-            该期 2,121 行里有 2,068 行（97.5%）数量为 0，所以合计只剩 318 kg。
-            「有盘点」在这里只是"有记录"，不等于"盘过"。
+            该期 {(rows.find(r => r.period === '202408')?.countLines ?? 0).toLocaleString('zh-CN')} 行里有 {(rows.find(r => r.period === '202408')?.countZeroQtyLines ?? 0).toLocaleString('zh-CN')} 行数量为 0
+            （{(() => { const r202408 = rows.find(r => r.period === '202408'); return r202408 && r202408.countLines > 0 ? `${Math.round((r202408.countZeroQtyLines / r202408.countLines) * 1000) / 10}%` : '—'; })()}），
+            所以合计只剩零头。「有盘点」在这里只是"有记录"，不等于"盘过"。
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}

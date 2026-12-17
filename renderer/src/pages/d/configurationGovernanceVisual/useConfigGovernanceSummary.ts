@@ -32,7 +32,7 @@ const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 export function describeConfigGovernance(s: ConfigGovernanceSummary): string {
   if (s.loading) return '正在核对库里规则与配置记录…';
   if (s.error) return `规则与配置记录读取失败：${s.error}`;
-  return `真库：业务规则定义 ${fmt(s.ruleDefinitions)} 条、规则版本 ${fmt(s.ruleRevisions)} 个、`
+  return `现有数据：业务规则定义 ${fmt(s.ruleDefinitions)} 条、规则版本 ${fmt(s.ruleRevisions)} 个、`
     + `规则绑定 ${fmt(s.ruleBindings)} 条、标签模板版本 ${fmt(s.labelRevisions)} 个；`
     + `访问策略 ${fmt(s.accessPolicies)}、信用策略 ${fmt(s.creditPolicies)}、切割策略 ${fmt(s.cuttingPolicies)}、`
     + `提成策略 ${fmt(s.commissionPolicies)}、工程参数 ${fmt(s.engineeringParams)}、`

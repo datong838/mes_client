@@ -29,7 +29,7 @@ export default function EquipmentMaintenancePlan({ onBack }) {
         <header className="emp-head"><div><p className="emp-eyebrow">设备工作 / EQU-03</p><h1>保养计划编制</h1></div></header>
         <section className="surface" style={{ padding: 18 }}>
           <h2>暂无保养计划</h2>
-          <p role="status">真库无设备保养计划数据（equipment_maintenance 相关域 0 行）；本页保留计划编制骨架，不预置演示保养单。</p>
+          <p role="status">现有数据没有设备保养计划数据（equipment_maintenance 相关域 0 行）；本页保留计划编制骨架，不预置演示保养单。</p>
         </section>
       </main>
     );
@@ -39,14 +39,14 @@ return (
       eyebrow="设备工作区 / EQ-01 预防维护"
       title="设备保养计划与占用"
       lead="保养计划、设备日历与实际占用分别记录。计划时段只表示安排的窗口，不代表设备已经停机或保养已经完成。"
-      meta={["责任岗：设备主管 王秉坤", "范围：一厂挤压车间 5 台设备", "周期：2026-11-20 至 2026-12-03"]}
+      meta={["责任岗：设备主管 王秉坤", "范围：一厂挤压车间 多台设备", "周期：2026-11-20 至 2026-12-03"]}
       back={{ href: "#maintenance-journey", label: "返回设备维修跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
-        { label: "本期保养计划", value: "5 项", note: "2 项待现场确认" },
+        { label: "本期保养计划", value: "—", note: "待现场确认项另计" },
         { label: "计划停机合计", value: "11 h", note: "11-20 至 12-03" },
-        { label: "与生产重叠", value: "1 项", note: "EX-01 · 11-27 上午", tone: "warn" },
-        { label: "备件未到", value: "1 项", note: "EX-05 等件中", tone: "danger" },
+        { label: "与生产重叠", value: "—", note: "按设备与时段核对", tone: "warn" },
+        { label: "备件未到", value: "—", note: "按备件领用记录核对", tone: "danger" },
       ]}
     >
       <Split

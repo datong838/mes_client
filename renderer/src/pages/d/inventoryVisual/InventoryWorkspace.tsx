@@ -20,13 +20,25 @@ import {useWorkspaceReducer} from '../customerDemand/WorkspaceSession';
 import actionList from './actions.json';
 import {labels,codes,initial,reducer,candidates,totals,kg,validate} from './inventoryModel';
 import './inventory.css';
+import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import InventoryLotReview from './InventoryLotReview';
+// N29 · WH-02 库存作业与领退：四节点定位条（库存批次 → 移位 → 领退 → 库存账）。
+// 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
+export const INV_NODE_STEPS: NodeStepperStep[] = [
+  { no: 1, label: '库存批次', hint: '本页：材料批次 6,413 个、老库出库 8,482 张（明细 31,814 行）', state: 'current' },
+  { no: 2, label: '移位', hint: '库位移位与移位单；新库未发生', state: 'todo' },
+  { no: 3, label: '领退', hint: '领用、退库与余料退库；新库未发生', state: 'todo' },
+  { no: 4, label: '库存账', hint: '余额/维度/预约：inventory_balance 1 行 LEGACY 占位、维度 0、预约 0', state: 'todo' },
+];
+export const INV_STEPPER_GOAL = '库存批次 → 移位 → 领退 → 库存账';
+export const INV_STEPPER_HINT = '本页真口径：库存实物在、库存账没建——材料批次 6,413 个、老库出库 8,482 张是真的；库存余额 1 行 LEGACY 占位、维度余额 0、预约 0，本页只做只读核对。';
 import './inventoryTaskPresentation.css';
 import './inventoryDefinitionPresentation.css';
 import {WAREHOUSES, LOCATIONS, whName, zoneName} from '../../../components/visualShared/locationData';
 function InventoryAiExample({action,name,mode,master}){
  const focus=mode==='unknown'?'独立案例的原结果待核；保留原尝试并查询，不重复办理。':mode!=='normal'?'独立案例的来源未齐，保留输入并核对缺项。':master?'核对定义草稿、适用范围和批准；维护定义不等于实际移位。':({move:'核对原库位、目标库位、物料和数量；移位保留原质量状态。',reserve:'核对原库存、可用量与预约范围；预约不等于领料。',release:'核对原预约和剩余分量；释放预约不等于实际退库。',reconcile:'核对完整库存与预约来源，未知不补零。',issue:'核对原预约、实际成员和受领人；实际受领不等于生产耗用。',return:'沿原受领记录核对退料分量，退库隔离与质量处置分别办理。',transfer:'核对原受领人、接收人和本次转交物料。',reverse:'核对原交接及尚未发生后续办理的分量，不重复恢复。'})[action];
  const [step,setStep]=React.useState('source');const [choice,setChoice]=React.useState(null);
- return <details className="inventory-ai ai-block"><summary><span className="inventory-ai-icon" aria-hidden="true">✦</span><span><strong>AI 库存助手</strong><small>梳理来源，辅助判断下一步</small></span><span className="inventory-ai-badge">交互对照</span></summary><div className="inventory-ai-body"><p className="ai-review-why"><strong>为什么要核</strong>库存可用量直接决定能不能承诺发货；先核来源批次、预约与占用，避免拿已被占用的量再接单。</p><div className="inventory-ai-content" role="status"><small>当前任务：{name}</small><strong>先核对本次办理依据</strong><p>{focus}</p></div><div className="inventory-ai-intro"><strong>先核实，再办理</strong><p>以一条独立对照展示如何梳理库存线索；实际任务请以当前记录为准。</p></div><div className="inventory-ai-steps" role="group" aria-label="库存对照步骤">{[['source','1 查看资料'],['compare','2 核对建议'],['review','3 人工选择']].map(([id,label])=><button type="button" className={step===id?'inventory-ai-step is-active':'inventory-ai-step'} key={id} aria-pressed={step===id} onClick={()=>setStep(id)}>{label}</button>)}</div>{step==='source'?<div className="inventory-ai-content"><small>对照资料</small><strong>可用量尚待核实</strong><p>某批物料的库存与预约记录尚未核齐，先确认来源完整性。</p></div>:step==='compare'?<div className="inventory-ai-content"><small>建议关注</small><strong>先核原库存与预约</strong><p>保持可用量待核，不填零；释放预约不等于实际退库。</p><div className="inventory-ai-source">依据：对照中的库存和预约线索</div></div>:<div className="inventory-ai-content"><small>由你决定</small><strong>如何处理这条提示？</strong><p>选择仅影响本次对照，不改变库存或预约。</p><div className="inventory-ai-choices" role="group" aria-label="库存对照选择"><button type="button" className={choice==='reference'?'button primary':'button'} aria-pressed={choice==='reference'} onClick={()=>setChoice('reference')}>仅作参考</button><button type="button" className={choice==='verify'?'button primary':'button'} aria-pressed={choice==='verify'} onClick={()=>setChoice('verify')}>待仓储岗核实</button></div><p className="inventory-ai-status" role="status">{choice==='reference'?'已选择：仅作参考':choice==='verify'?'已选择：待仓储岗核实':'尚未选择'}</p></div>}</div></details>;
+ return <details className="inventory-ai ai-block"><summary><span className="inventory-ai-icon" aria-hidden="true">✦</span><span><strong>AI 库存助手</strong><small>梳理来源，辅助判断下一步</small></span><span className="inventory-ai-badge">交互对照</span></summary><div className="inventory-ai-body"><p className="ai-review-why"><strong>为什么要核</strong>库存可用量直接决定能不能承诺发货；先核来源批次、预约与占用，避免拿已被占用的量再接单。</p><div className="inventory-ai-content" role="status"><small>当前任务：{name}</small><strong>先核对本次办理依据</strong><p>{focus}</p></div><div className="inventory-ai-intro"><strong>先核实，再办理</strong><p>以一条独立对照展示如何梳理库存线索；实际任务请以当前记录为准。</p></div><div className="inventory-ai-steps" role="group" aria-label="库存对照步骤">{[['source','1 查看资料'],['compare','2 核对建议'],['review','人工选择']].map(([id,label])=><button type="button" className={step===id?'inventory-ai-step is-active':'inventory-ai-step'} key={id} aria-pressed={step===id} onClick={()=>setStep(id)}>{label}</button>)}</div>{step==='source'?<div className="inventory-ai-content"><small>对照资料</small><strong>可用量尚待核实</strong><p>某批物料的库存与预约记录尚未核齐，先确认来源完整性。</p></div>:step==='compare'?<div className="inventory-ai-content"><small>建议关注</small><strong>先核原库存与预约</strong><p>保持可用量待核，不填零；释放预约不等于实际退库。</p><div className="inventory-ai-source">依据：对照中的库存和预约线索</div></div>:<div className="inventory-ai-content"><small>由你决定</small><strong>如何处理这条提示？</strong><p>选择仅影响本次对照，不改变库存或预约。</p><div className="inventory-ai-choices" role="group" aria-label="库存对照选择"><button type="button" className={choice==='reference'?'button primary':'button'} aria-pressed={choice==='reference'} onClick={()=>setChoice('reference')}>仅作参考</button><button type="button" className={choice==='verify'?'button primary':'button'} aria-pressed={choice==='verify'} onClick={()=>setChoice('verify')}>待仓储岗核实</button></div><p className="inventory-ai-status" role="status">{choice==='reference'?'已选择：仅作参考':choice==='verify'?'已选择：待仓储岗核实':'尚未选择'}</p></div>}</div></details>;
 }
 const warehouseCategoryNames={raw:'原料仓',wip:'在制品仓',finished:'成品仓',subcontract:'委外仓',scrap:'废料仓'};
 const inventoryActionNames={move:'登记库位移位',reserve:'预约指定物料与数量',release:'释放原物料预约',reconcile:'核对并更新物料可用记录',issue:'按预约办理领料',return:'按原领料记录退料',transfer:'交接物料保管责任',reverse:'撤回原保管交接'};
@@ -128,7 +140,7 @@ function InventoryReview(){
  const pageCount=Math.max(1,Math.ceil(data.matched/LOT_PAGE_SIZE));
  const gap=data.gap;
  return <section className="inventory-review" aria-label="库存批次明细">
-  <div className="inventory-review-head"><div><small>仓储 / 库存</small><h1>库存批次档案</h1><p>批次档案 {data.total.toLocaleString('zh-CN')} 批 · {data.items.toLocaleString('zh-CN')} 个物料（真库 material_lot）</p></div><span>只读查询</span></div>
+  <div className="inventory-review-head"><div><small>仓储 / 库存</small><h1>库存批次档案</h1><p>批次档案 {data.total.toLocaleString('zh-CN')} 批 · {data.items.toLocaleString('zh-CN')} 个物料（现有物料批次）</p></div><span>只读查询</span></div>
   <p className="inventory-review-note">库位与账面数量未承接：库存余额表 {gap.balanceRows} 行（非零 {gap.balanceNonZero} 行）、出入库流水 {gap.txnRows.toLocaleString('zh-CN')} 笔仅表头、流水明细 {gap.txnLineRows} 行。本页只列已承接的批次档案，不给数量填值。</p>
   <div className="inventory-review-search" role="search">
     <label>检索<input type="search" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}} placeholder="输入批次 / 物料编码 / 物料名称，如 20240708B、XD-01-0225" /></label>
@@ -157,7 +169,7 @@ function InventoryReview(){
      <dl><div><dt>批次</dt><dd>{row.lotNo}</dd></div><div><dt>物料编码</dt><dd>{row.itemCode||'未关联'}</dd></div><div><dt>质量状态</dt><dd>{qaText(row.qualityStatus)}</dd></div><div><dt>热号</dt><dd>{row.heatNo||'未记录'}</dd></div><div><dt>库位 / 账面数量</dt><dd>未承接</dd></div></dl>
      <label>拟核对数量<input type="number" min="0" step="any" placeholder="待填写" value={amount} onChange={e=>setAmounts(previous=>({...previous,[key(row)]:e.target.value}))}/></label>
      <p role="status">{amount===''?'填写数量后只作留存；各批次数量分别保留。':!validAmount?'请输入有效的非负数量。':`已留存拟核对 ${amount}；账面数量未承接，暂不能算差额，也不据此结案。`}</p>
-     <p className="inventory-review-tip">批次档案只有批次与物料归属：入库单明细（老库 clrkdnr 9,808 行）能给出数量与批号，但要先补齐库存余额承接才能对账；查不到就说明这批不在册或编码记错了，不要用「最近一条」代替。</p></>:'—'}
+     <p className="inventory-review-tip">批次档案只有批次与物料归属：入库单明细（现有入库明细 9,808 行）能给出数量与批号，但要先补齐库存余额承接才能对账；查不到就说明这批不在册或编码记错了，不要用「最近一条」代替。</p></>:'—'}
    </aside>
   </div>
  </section>;
@@ -165,5 +177,5 @@ function InventoryReview(){
 export default function InventoryWorkspace(){
  const production=useWorkspaceSnapshot('pln01-production-sources-v1'),intake=readProductionPlanIntake(production),order=intake.productionOrderId||'unavailable';
  const[mode,setMode]=useWorkspaceState('inventory.source.mode.v1','same-order');
- return <><InventoryReview/><IvRealSummary/><nav className="business-work-areas inventory-business-areas" aria-label="库存办理区"><button type="button" aria-pressed={mode==='same-order'} onClick={()=>setMode('same-order')}>生产单余料退库</button><button type="button" aria-pressed={mode==='independent'} onClick={()=>setMode('independent')}>库存移位、领退与定义</button></nav>{mode==='same-order'?<SameOrderMaterialReturn key={order} order={order}/>:<IndependentInventoryWorkspace/>}</>;
+ return <><NodeStepper steps={INV_NODE_STEPS} goal={INV_STEPPER_GOAL} currentHint={INV_STEPPER_HINT} /><InventoryLotReview /><InventoryReview/><IvRealSummary/><nav className="business-work-areas inventory-business-areas" aria-label="库存办理区"><button type="button" aria-pressed={mode==='same-order'} onClick={()=>setMode('same-order')}>生产单余料退库</button><button type="button" aria-pressed={mode==='independent'} onClick={()=>setMode('independent')}>库存移位、领退与定义</button></nav>{mode==='same-order'?<SameOrderMaterialReturn key={order} order={order}/>:<IndependentInventoryWorkspace/>}</>;
 }

@@ -560,7 +560,7 @@ export const ShiftHandoffLivePage: React.FC = () => {
           </div>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>设备占用交班前必须说清。</strong> 这台机还挂着上一单，不说，下一班以为机器是空的——排程的假设和现场的事实就对不上。
           </p>
@@ -568,7 +568,7 @@ export const ShiftHandoffLivePage: React.FC = () => {
             <strong>事实与判断分开记。</strong> 几点、什么现象、影响哪张单是事实；「轴承坏了」是判断，可以写，但要和观察分开。看不清的记「未知」，不猜。
           </p>
           <p>
-            <strong>交班的产出是下一班能接着干。</strong> 每一条交班事项都要有责任人和下一步，不是记完就算。逐条明细老库没有对应表，标「来源缺失」，不填 0。
+            <strong>交班的产出是下一班能接着干。</strong> 每一条交班事项都要有责任人和下一步，不是记完就算。逐条明细现有数据没有对应表，标「来源缺失」，不填 0。
           </p>
         </ProtoSection>
       </ProtoPage>

@@ -42,6 +42,23 @@ export default function RecoveryPlanningWorkspace() {
     </section>)}
 
     <section className="surface task-source">
+      <h2>恢复安排明细</h2>
+      <p className="ui-hint">列头按设计保留；恢复意图、候选、独立审核与采纳都还没有记录，所以表里没有数据行（空态是事实，不是占位）。</p>
+      <div style={{overflowX: 'auto'}}>
+        <table>
+          <thead><tr>
+            <th>生产任务</th><th>计划数量</th><th>计划时段</th><th>状态</th>
+            <th>候选分量</th><th>主量</th><th>次日时段</th><th>材料需求</th>
+            <th>来源</th><th>本次实际新安排</th><th>未来预约</th><th>现场</th>
+          </tr></thead>
+          <tbody>
+            <tr><td colSpan={12}>现有数据没有恢复安排记录（0 条）。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section className="surface task-source">
       <h2>这一步要落地得先有什么</h2>
       <ul>
         <li>恢复意图与原始关闭谱系的承接表（现在没有）。</li>

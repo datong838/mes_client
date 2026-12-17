@@ -35,3 +35,120 @@
 .ui-panel-head span{color:var(--muted);font-size:12px}
 .ui-hint{margin:10px 0 0;padding:8px 11px;border-left:3px solid var(--warning);background:var(--blue-soft);color:var(--ink);font-size:12px;line-height:1.6}
 @media(max-width:480px){.ui-panel{padding:12px}}
+
+/* ── N09 · ENG-02 路线与用料编制：紧凑基线（B08 共享件，2026-12-17）────────────────────────
+   范围：只作用于 .eb-compact（本页根容器，主工作区与子工作区共用），不覆盖其它页面。
+   口径：12px 基准字号 / 行高 1.45 / padding 12 / 密集表 28–32px / 说明收进右侧抽屉
+        状态色仅蓝系 #27489c / #e8eefb / #cfdcf2，不使用绿色系。 */
+.eb-compact{display:grid;gap:10px;font-size:12px;line-height:1.45;color:#14213d}
+.eb-compact .node-stepper{margin:0}
+.eb-compact p{line-height:1.45;margin:3px 0}
+.eb-compact .eb-heading{align-items:center;gap:10px;flex-wrap:wrap}
+.eb-compact .eb-heading h1{font-size:18px;line-height:1.3;margin:2px 0}
+.eb-compact .eb-heading p{margin:2px 0;font-size:11.5px;color:#5f7192}
+.eb-compact .eb-heading small{font-size:11px;color:#5f7192}
+.eb-compact .eb-head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.eb-compact .eb-head-actions .badge{font-size:11px;padding:2px 8px;border:1px solid #cfdcf2;border-radius:999px;background:#e8eefb;color:#27489c;white-space:nowrap}
+.eb-compact .eb-head-actions .button{font-size:12px;min-height:28px;padding:4px 10px}
+.eb-compact .eb-subbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.eb-compact .eb-subbar .button{font-size:12px;min-height:28px;padding:4px 10px}
+.eb-compact .ui-panel{padding:10px 12px;margin:0;border:1px solid #dce4f0;border-radius:8px}
+.eb-compact .ui-panel-head{margin-bottom:4px}
+.eb-compact .ui-panel-head h2{font-size:13px}
+.eb-compact .ui-hint{margin:4px 0;padding:4px 8px;font-size:11.5px;line-height:1.45}
+.eb-compact button{font-size:12px;min-height:28px;padding:4px 10px;border-radius:6px;border-color:#cfdcf2;color:#27489c}
+.eb-compact button:hover:not(:disabled){background:#e8eefb}
+.eb-compact .eb-route-ai{margin:0;padding:2px 10px 8px;border:1px solid #cfdcf2;border-radius:8px;background:#f8fafd;font-size:11.5px}
+.eb-compact .eb-route-ai summary{min-height:28px;font-size:11.5px;line-height:1.45}
+.eb-compact .eb-route-ai p,.eb-compact .eb-route-ai li{font-size:11.5px;line-height:1.45}
+.eb-compact .eb-route-ai ol{gap:2px;margin:4px 0;padding-left:18px}
+.eb-compact .eb-business-context{padding:8px 10px;gap:8px;margin:0;border:1px solid #dce4f0;border-radius:8px;background:#f8fafd}
+.eb-compact .eb-business-context dt,.eb-compact .eb-package-status dt{font-size:11px;color:#5f7192}
+.eb-compact .eb-business-context dd,.eb-compact .eb-package-status dd{font-size:11.5px;line-height:1.45;margin:2px 0 0}
+.eb-compact details.eb-business-context>summary{font-size:11.5px;font-weight:600;color:#27489c;cursor:pointer}
+.eb-compact details.eb-business-context small{font-size:11px;color:#5f7192}
+.eb-compact .eb-tabs{gap:4px;margin:0;border-bottom:1px solid #dce4f0;padding-bottom:4px}
+.eb-compact .eb-tabs button{font-size:12px;padding:5px 10px;min-height:28px;border-radius:6px 6px 0 0}
+.eb-compact .eb-tabs button[aria-selected=true]{background:#e8eefb;color:#27489c;border-color:#cfdcf2;font-weight:600}
+.eb-compact .eb-card{padding:12px;border:1px solid #dce4f0;border-radius:8px;background:#fff}
+.eb-compact .eb-card h2{font-size:14px;line-height:1.3;margin:0 0 6px}
+.eb-compact .eb-card h3{font-size:12.5px;line-height:1.3;margin:0 0 4px}
+.eb-compact .eb-card pre{font-size:11px;padding:8px;background:#f5f8fd}
+.eb-compact .eb-form,.eb-compact .eb-context{gap:8px}
+.eb-compact .eb-field{gap:3px}
+.eb-compact .eb-field>span{font-size:11.5px;font-weight:600}
+.eb-compact .eb-field input,.eb-compact .eb-field select,.eb-compact .eb-field textarea{padding:4px 7px;font-size:12px;min-height:28px;border-radius:6px;border-color:#cfdcf2}
+.eb-compact .eb-field textarea{min-height:64px}
+.eb-compact .eb-review{padding:12px;margin:0;border:1px solid #cfdcf2;border-radius:8px;box-shadow:none}
+.eb-compact .eb-review-head{gap:8px}
+.eb-compact .eb-review h2{font-size:14px;line-height:1.3;margin:2px 0}
+.eb-compact .eb-review p{font-size:11.5px;line-height:1.45;margin:3px 0;color:#5f7192}
+.eb-compact .eb-review-head small{font-size:11px;color:#27489c}
+.eb-compact .eb-review-scroll{margin-top:6px;max-width:100%;overflow-x:auto;border:1px solid #dce4f0;border-radius:8px}
+.eb-compact .eb-review table{min-width:520px;font-size:11.5px;border-collapse:collapse;width:100%}
+.eb-compact .eb-review th,.eb-compact .eb-review td{padding:5px 7px;font-size:11.5px;line-height:1.45;border-bottom:1px solid #e7eef6;text-align:left;vertical-align:middle}
+.eb-compact .eb-review th{background:#f5f8fd;color:#5f7192;font-size:11px;white-space:nowrap;border-bottom:1px solid #dce4f0}
+.eb-compact .eb-review tbody tr:last-child td{border-bottom:0}
+.eb-compact .eb-review tbody tr:hover{background:#f8fafd}
+.eb-compact .eb-review button{font-size:11.5px;min-height:24px;padding:2px 7px;border:1px solid #cfdcf2;border-radius:5px;background:#fff;color:#27489c;white-space:nowrap}
+.eb-compact .eb-graph{gap:8px;margin:8px 0}
+.eb-compact .eb-graph>div{padding:8px 10px;border-left-width:3px;border-left-color:#27489c;background:#f8fafd;min-width:140px;gap:4px}
+.eb-compact .eb-graph small{font-size:11px;color:#5f7192}
+.eb-compact .eb-graph-select{margin:0;padding:2px 6px;font-size:12px;color:#27489c}
+.eb-compact .eb-operation-focus{padding:10px;border:1px solid #cfdcf2;border-radius:8px;background:#f8fafd}
+.eb-compact .eb-operation-focus small,.eb-compact .eb-operation-focus dt{font-size:11px}
+.eb-compact .eb-operation-focus h3{font-size:12.5px;margin:2px 0 6px;color:#27489c}
+.eb-compact .eb-operation-focus dl{gap:6px}
+.eb-compact .eb-operation-focus p{font-size:11.5px;color:#46597a}
+.eb-compact .eb-step{padding:10px;margin:8px 0;border:1px solid #dce4f0;border-radius:8px}
+.eb-compact .eb-step header{align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+.eb-compact .eb-step header h3{font-size:12.5px}
+.eb-compact .eb-step fieldset{margin:6px 0;padding:6px 8px;border-color:#dce4f0;border-radius:6px}
+.eb-compact .eb-step fieldset label,.eb-compact .eb-checks label{font-size:11.5px;gap:4px;margin-right:8px;line-height:1.45}
+.eb-compact .eb-checks{gap:8px}
+.eb-compact .eb-ack{font-size:11.5px;line-height:1.45;margin:8px 0;gap:6px}
+.eb-compact .eb-actions{gap:6px;margin:6px 0}
+.eb-compact .eb-error,.eb-compact .eb-result{padding:8px 10px;font-size:11.5px;line-height:1.45;border-radius:8px}
+.eb-compact .eb-version-list{gap:6px}
+.eb-compact .eb-version-list li{padding:6px 8px;border:1px solid #dce4f0;border-radius:6px;gap:2px}
+.eb-compact .eb-version-list span{font-size:11px}
+.eb-compact .eb-package-status{gap:8px;margin:8px 0}
+.eb-compact .eb-package-status>div{padding:8px 10px;border:1px solid #dce4f0;border-radius:6px}
+.eb-compact .eb-next-step{padding:8px 10px;border-radius:6px;background:#f8fafd}
+.eb-compact .eb-next-step h3{font-size:12.5px}
+.eb-compact .eb-full-route{gap:10px}
+.eb-compact .eb-session-steps{gap:4px;padding-left:18px}
+.eb-compact .eb-session-steps li{padding:3px 6px;margin-right:12px;font-size:11.5px}
+.eb-compact .eb-session-steps [aria-current=step]{background:#e8eefb;color:#27489c}
+.eb-compact .eb-source-list{gap:8px;padding-left:18px;font-size:11.5px}
+.eb-compact .eb-source-list code{font-size:11px}
+.eb-compact .eb-pending{border-color:#cfdcf2;background:#f8fafd}
+.eb-compact .eb-result-grid{gap:8px}
+.eb-compact .eb-result-grid dt{font-size:11px}
+.eb-compact .eb-result-grid dd{font-size:11.5px;margin:2px 0;line-height:1.45}
+.eb-compact table tbody td{height:auto!important}
+/* 右侧「口径与来源」抽屉 */
+.eb-drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);z-index:60;background:#fff;border-left:1px solid #cfdcf2;box-shadow:-8px 0 24px rgba(20,33,61,.12);overflow:auto;padding:12px 14px 24px;font-size:12px;line-height:1.45;color:#14213d}
+.eb-drawer>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid #dce4f0;margin-bottom:8px}
+.eb-drawer>header strong{font-size:13px;color:#27489c}
+.eb-drawer>header .button{font-size:12px;padding:3px 10px;min-height:28px}
+.eb-drawer>section{margin-bottom:12px}
+.eb-drawer h3{font-size:12px;line-height:1.3;margin:0 0 4px;color:#14213d}
+.eb-drawer p{font-size:11.5px;line-height:1.5;margin:2px 0;color:#46597a}
+.eb-drawer code{font-size:10.5px;background:#e8eefb;color:#27489c;padding:1px 5px;border-radius:4px}
+.eb-drawer-list{margin:0;padding-left:16px;font-size:11.5px;line-height:1.5;color:#46597a}
+.eb-drawer-list li{margin:3px 0}
+.eb-drawer-route{margin:0;padding-left:18px;font-size:11.5px;line-height:1.45;color:#46597a}
+.eb-drawer-route li{margin:0 0 6px}
+.eb-drawer-route strong{display:block;color:#27489c;font-size:11.5px}
+.eb-drawer-route p{margin:1px 0 0}
+@media(max-width:820px){
+  .eb-compact{gap:8px}
+  .eb-compact .eb-heading{gap:6px}
+  .eb-compact .eb-head-actions{width:100%;justify-content:space-between}
+  .eb-compact .eb-route{grid-template-columns:minmax(0,1fr)}
+  .eb-compact .eb-form,.eb-compact .eb-context{grid-template-columns:minmax(0,1fr)}
+  .eb-compact .eb-business-context{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* 全局 tbody td{height:1px!important} 在窄屏会把单元格压扁，本页显式还原高度 */
+  .eb-compact table tbody td{height:auto!important}
+}

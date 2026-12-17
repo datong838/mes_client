@@ -459,7 +459,7 @@ export function ProductSpecificationPage(props: ProductSpecificationPageProps): 
       <ProtoSection
         title="已有规格"
         meta={`${items.length} 条`}
-        lead="后端真实返回的是型材规格（wlmz）：物料号、名称、合金、长/宽/高、单重、每箱数量、长度公差。这是「这个型材的规格是什么」，工单用哪一版仍由释放时冻结决定。"
+        lead="后端真实返回的是型材规格型材：物料号、名称、合金、长/宽/高、单重、每箱数量、长度公差。这是「这个型材的规格是什么」，工单用哪一版仍由释放时冻结决定。"
       >
         {loading ? <p>加载中…</p> : null}
         {items.length === 0 && !loading ? <p>暂无规格数据</p> : null}
@@ -499,7 +499,7 @@ export function ProductSpecificationPage(props: ProductSpecificationPageProps): 
         ) : null}
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>参数定义不是参数值。</strong> 这里编的是「这个参数叫什么、用什么单位、值应该是多少的标准」。某批实际做到多少，在报工与检验记录里，不在这页。
         </p>

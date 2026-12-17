@@ -1,0 +1,450 @@
+/* 客诉调查与效果验证（N37 / QLT-04）页面样式 · 紧凑基线 + 三页签 + 左选右办
+   仅作用在 .qcs-page 命名空间下；状态色统一蓝系，不用绿色系。 */
+
+.qcs-page {
+  min-width: 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-bottom: 8px;
+  color: var(--ink, #14213d);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.qcs-page .compact-stack > * {
+  min-width: 0;
+}
+.qcs-page .compact-head {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.qcs-page .compact-count {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.qcs-page .button {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--compact-accent-line, #cfdcf2);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--compact-accent, #27489c);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.qcs-page .button:hover:not(:disabled) {
+  background: var(--compact-soft, #f5f8fd);
+}
+.qcs-page .button.primary {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent, #27489c);
+  color: #fff;
+}
+.qcs-page .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.qcs-kicker {
+  margin: 0;
+  color: var(--compact-muted, #5f7192);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.qcs-title h1 {
+  margin: 2px 0 0;
+  color: #14213d;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.qcs-head-actions {
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.qcs-link {
+  color: var(--compact-accent, #27489c);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 3px 6px;
+  border-radius: 5px;
+}
+.qcs-link:hover {
+  background: var(--compact-accent-bg, #e8eefb);
+  text-decoration: underline;
+}
+
+/* 四项统计 */
+.qcs-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.qcs-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #e3eaf6;
+  border-radius: 8px;
+  background: #fafcff;
+}
+.qcs-stat small {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.qcs-stat strong {
+  color: #14213d;
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.qcs-stat span {
+  color: #7a8aa3;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* 身份条 */
+.qcs-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.qcs-role-label,
+.qcs-filter-label {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.qcs-role {
+  padding: 2px 7px;
+  border: 1px solid #e3eaf6;
+  border-radius: 999px;
+  background: #fafcff;
+  color: #3b4d6b;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* 页签 */
+.qcs-tabs {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* 布局 */
+.qcs-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  min-width: 0;
+}
+.qcs-left-col,
+.qcs-table-scroll {
+  min-width: 0;
+}
+.qcs-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e3eaf6;
+  border-radius: 6px;
+}
+.qcs-spacer {
+  flex: 1 1 auto;
+}
+
+/* 筛选与 chip */
+.qcs-filters {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.qcs-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid #dbe4f3;
+  border-radius: 999px;
+  background: #fff;
+  color: #3b4d6b;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.qcs-chip:hover {
+  background: var(--compact-soft, #f5f8fd);
+}
+.qcs-chip.is-active,
+.qcs-chip[aria-pressed='true'] {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+  font-weight: 600;
+}
+
+/* 密集表：紧凑基线由 compact.css 提供，这里补业务单元格 */
+.qcs-page .qcs-table-scroll table {
+  min-width: 560px;
+}
+.qcs-page .qcs-table-scroll table.qcs-ledger-table {
+  min-width: 640px;
+}
+.qcs-page .qcs-table-scroll table.qcs-measure-table {
+  min-width: 720px;
+}
+.qcs-page .qcs-table-scroll table.qcs-check-table {
+  min-width: 0;
+}
+.qcs-page .qcs-table-scroll table.qcs-check-table td:last-child {
+  width: 96px;
+}
+/* 复验页签底部计数条 */
+.qcs-summary-row {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.qcs-sum-chip {
+  padding: 2px 7px;
+  border: 1px solid #e3eaf6;
+  border-radius: 6px;
+  background: #fafcff;
+  color: #3b4d6b;
+  font-size: 11px;
+  line-height: 1.4;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.qcs-page .qcs-empty-cell {
+  padding: 12px 8px !important;
+  color: #5f7192;
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: center;
+  white-space: normal;
+}
+.qcs-page tbody tr[data-selected='true'] {
+  background: var(--compact-accent-bg, #e8eefb);
+}
+.qcs-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--compact-accent-line, #cfdcf2);
+  border-radius: 999px;
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+  font-size: 11px;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+/* 盘点单头表单 */
+.qcs-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+.qcs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.qcs-field-wide {
+  grid-column: 1 / -1;
+}
+.qcs-field span {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.qcs-field input,
+.qcs-field select {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 26px;
+  padding: 2px 6px;
+  border: 1px solid #dbe4f3;
+  border-radius: 5px;
+  background: #f7f9fd;
+  color: #3b4d6b;
+  font: inherit;
+  font-size: 12px;
+}
+.qcs-field input::placeholder {
+  color: #8a99b3;
+}
+.qcs-field input:disabled,
+.qcs-field select:disabled {
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+.qcs-form-actions {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+
+/* 六步路线条 */
+.qcs-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid #e3eaf6;
+  border-radius: 6px;
+  background: #fafcff;
+}
+.qcs-flow-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #3b4d6b;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.qcs-flow-step i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+  font-size: 10px;
+  font-style: normal;
+}
+.qcs-flow-arrow {
+  color: #9aa8c0;
+  font-size: 12px;
+}
+.qcs-rules {
+  margin: 0;
+  padding: 5px 8px;
+  border-left: 2px solid var(--compact-accent, #27489c);
+  border-radius: 4px;
+  background: #f3f6fb;
+  color: #3b4d6b;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+/* 说明事实表 */
+.qcs-facts {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.qcs-facts dt {
+  color: #3b4d6b;
+  font-weight: 600;
+}
+.qcs-facts dd {
+  margin: 0;
+  color: #5f7192;
+  overflow-wrap: anywhere;
+}
+.qcs-handoff {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.qcs-handoff-item {
+  padding-top: 4px;
+  border-top: 1px dashed #e3eaf6;
+}
+.qcs-handoff-item strong {
+  display: block;
+  color: #3b4d6b;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.qcs-handoff-item span {
+  color: #6b7b96;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+
+/* 抽屉 */
+.qcs-drawer h4 {
+  margin: 0 0 4px;
+  color: #14213d;
+  font-size: 12px;
+  font-weight: 650;
+}
+.qcs-list {
+  margin: 0;
+  padding-left: 16px;
+  color: #3b4d6b;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+/* 错误态 */
+.qcs-error {
+  border-left: 3px solid #b42318;
+  color: #7a1f16;
+}
+.qcs-error strong {
+  display: block;
+  margin-bottom: 2px;
+}
+.qcs-error p {
+  margin: 0 0 8px;
+  color: #7a1f16;
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .qcs-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .qcs-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qcs-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qcs-field-wide {
+    grid-column: auto;
+  }
+  .qcs-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .qcs-facts dd {
+    margin-bottom: 4px;
+  }
+  }

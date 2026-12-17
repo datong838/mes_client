@@ -3,8 +3,8 @@ import React, {useState} from 'react';
 import './subcontractCostHandoff.css';
 
 const batches = [
-  {id:'first',label:'第一批回收',quantity:'',price:'',amount:'',state:'费用待财务核对',facts:[['回收记录','待按真实回收单核对'],['加工方','真库无对应加工方/协议行'],['供应商费用单','待财务核对']],next:'委外协调核对第一批回收记录后，交财务核对费用依据。'},
-  {id:'later',label:'第二批回收',quantity:'',price:'',amount:'',state:'待回收后核对',facts:[['回收记录','待按真实回收单核对'],['加工方','真库无对应加工方/协议行'],['供应商费用单','待回收后核对']],next:'先核对第二批实际回收，再由委外协调和财务分别查看费用资料。'},
+  {id:'first',label:'第一批回收',quantity:'',price:'',amount:'',state:'费用待财务核对',facts:[['回收记录','待按真实回收单核对'],['加工方','现有数据没有对应加工方/协议行'],['供应商费用单','待财务核对']],next:'委外协调核对第一批回收记录后，交财务核对费用依据。'},
+  {id:'later',label:'第二批回收',quantity:'',price:'',amount:'',state:'待回收后核对',facts:[['回收记录','待按真实回收单核对'],['加工方','现有数据没有对应加工方/协议行'],['供应商费用单','待回收后核对']],next:'先核对第二批实际回收，再由委外协调和财务分别查看费用资料。'},
 ];
 
 export default function SubcontractCostHandoff() {

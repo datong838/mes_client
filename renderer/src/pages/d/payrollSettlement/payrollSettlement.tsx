@@ -286,7 +286,7 @@ export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.
           {rows.length === 0 && !loading ? (
             <tr>
               <td colSpan={10} data-testid="empty-row">
-                暂无工资单（工资单由「工资计算」生成，老库无历史工资单）
+                暂无工资单（工资单由「工资计算」生成，现有数据没有历史工资单）
               </td>
             </tr>
           ) : null}

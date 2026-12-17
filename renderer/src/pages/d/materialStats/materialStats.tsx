@@ -289,7 +289,7 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
           <div className="notice">
             <span>
               <strong>不提供合计数量。</strong>
-              3,584 个物料的计量单位有 {summary?.unitCount ?? 0} 种（kg / 个 / 支 / 只 / 件 / 套…），
+              物料主数据的计量单位有 {summary?.unitCount ?? 0} 种（kg / 个 / 支 / 只 / 件 / 套…），
               把 kg 和「个」加在一起没有意义。跨物料只比金额，数量只在同一物料内看。
             </span>
           </div>
@@ -378,7 +378,7 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
       <ProtoSection
         title="按类别归集"
         meta={`${categoryStats.length} 个类别`}
-        lead={<>数量跨单位不可加，所以类别层只比金额。类别名取自物料类别表 <code>pubcllb</code>（65 条三级类别）。</>}
+        lead={<>数量跨单位不可加，所以类别层只比金额。类别名取自物料类别表 <code>物料类别</code>（三级类别）。</>}
       >
         <div className="table-scroll">
           <table data-testid="category-table" data-no-pager>
@@ -419,7 +419,7 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
       <ProtoSection
         title="单价离散 · 均价不可信的物料"
         meta={`${spread.length} 个`}
-        lead={<>同一物料码下，逐行单价（单行除税金额 ÷ 单行数量）最大与最小相差 3 倍以上。典型例子：某个标签 3,000 张共 24.35 元（0.008 元/张），另一张入库单 2 张 25.6 元（12.8 元/张）—— 这种码的「均价」会被个别行带跑。成因可能是编码复用、按次计价或录入错，页内不判定对错。</>}
+        lead={<>同一物料码下，逐行单价（单行除税金额 ÷ 单行数量）最大与最小相差 3 倍以上。典型例子：同码标签按张计价与按批计价并存，单价会差出数量级，另一张入库单按张计价（12.8 元/张）—— 这种码的「均价」会被个别行带跑。成因可能是编码复用、按次计价或录入错，页内不判定对错。</>}
       >
         <div className="table-scroll">
           <table data-testid="spread-table" data-no-pager>
@@ -538,43 +538,43 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
         </div>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="6 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <dl className="kv">
           <dt>单位从哪来</dt>
           <dd>
-            入出库明细表 <code>clrkdnr</code> / <code>clckdnr</code> 的 <code>jldw</code> 字段
-            <strong>9,808 + 31,814 行全空</strong>。单位只能取物料主数据 <code>pubclxx.jldw</code>：
-            3,584 个物料 <strong>3,584 个都能查到单位</strong>（kg 97 / 个 1,596 / 件 890 / 支 413 …共 44 种）。
+            入出库明细表 <code>入库明细</code> / <code>出库明细</code> 的 <code>计量单位</code> 字段
+            <strong>入库/出库明细的单位列全空</strong>。单位只能取物料主数据 <code>物料档案</code>：
+            物料主数据<strong>全部能查到单位</strong>（kg / 个 / 件 / 支 … 多种）。
             主数据缺失的物料会显示「未知」，本页当前为 {summary?.noUnit ?? 0} 个。
           </dd>
           <dt>金额为什么用除税</dt>
           <dd>
             入库行 <code>csj / je</code> 实测恒为 <strong>88.5%</strong>（= 1/1.13，13% 税率），
-            即 <code>csj</code> 是除税金额、<code>je</code> 是含税金额；
-            出库行<strong>没有 je 字段</strong>，只有 <code>csj</code>。
+            即 除税金额、含税金额；
+            出库行<strong>没有 je 字段</strong>，只有 <code>产生时间</code>。
             只有拿除税对除税，两侧才可比，否则凭空多出 13% 差额。
           </dd>
           <dt>期间为什么按单号</dt>
           <dd>
-            入库明细没有业务日期字段（只有 <code>rkdh</code> 单号，形如 2024090001）；
-            出库有 <code>lysj</code> 领用时间，但入库侧没有对应字段。
+            入库明细没有业务日期字段（只有 <code>入库单号</code> 单号，形如 2024090001）；
+            出库有 <code>领用时间</code> 领用时间，但入库侧没有对应字段。
             为了让两侧同口径，期间统一取单号前 6 位。实测覆盖 {periodLabel(summary?.periodFrom ?? '')} ~
             {periodLabel(summary?.periodTo ?? '')}。
           </dd>
           <dt>单据数为什么不是加总</dt>
           <dd>
-            一张入库单含多个物料，逐物料把「单据数」相加会把 4,610 单放大成 9,489。
+            一张入库单含多个物料，逐物料把「单据数」相加会把单数重复放大。
             汇总里的单数是全库去重值，明细行里的单数是「涉及该物料的单数」。
           </dd>
           <dt>净额不等于库存</dt>
           <dd>
             净额 = 入库 − 出库，只覆盖这两张明细表的期间发生额，不含期初结存、也不含盘点调整。
-            铝棒类出现「出库略大于入库」（如 120*6000 铝棒 净 −14,847 kg），
+            铝棒类出现「出库略大于入库」（如 120*6000 铝棒出现负净量），
             说明期初结存或口径差异存在，不能当库存余额用。
           </dd>
           <dt>金额缺失 {summary?.noAmount ?? 0} 个</dt>
           <dd>
-            这些物料有数量没有金额（<code>csj</code> 为空或 0），金额列显示「—」，不计入合计，
+            这些物料有数量没有金额（<code>产生时间</code> 为空或 0），金额列显示「—」，不计入合计，
             也不当作 0 元。
           </dd>
         </dl>

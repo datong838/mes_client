@@ -292,7 +292,7 @@ export function WarehouseJourney({ client, initialQuery }: WarehouseJourneyProps
             <th>待交付</th>
             <th>已交付</th>
             <th>状态</th>
-            <th>更新时间（老库无）</th>
+            <th>更新时间（现有数据没有）</th>
           </tr>
         </thead>
         <tbody>
@@ -336,7 +336,7 @@ export function WarehouseJourney({ client, initialQuery }: WarehouseJourneyProps
       </footer>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>库存与待交付是两个方向。</strong> 库存是「有」，待交付是「欠」。有货没发是物流问题，欠得多是产能问题，看错方向就会用错办法。
           </p>

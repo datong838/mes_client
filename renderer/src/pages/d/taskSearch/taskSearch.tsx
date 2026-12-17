@@ -333,7 +333,7 @@ export function TaskSearchPage(props: TaskSearchPageProps): React.ReactElement {
         hint={
           <>
             一个输入框同时查<strong>订单号 / 客户单号、采购单号、物料编码 / 名称</strong>三类来源。
-            后端固定每类各取前 10 条、不支持分页，所以这里只做「找到并跳转」，不做清单统计。
+            后端固定按类限额、不支持分页，所以这里只做「找到并跳转」，不做清单统计。
           </>
         }
         status={
@@ -352,7 +352,7 @@ export function TaskSearchPage(props: TaskSearchPageProps): React.ReactElement {
         <ProtoSection
           title="搜索结果"
           meta={result ? `共 ${total} 条` : '尚未搜索'}
-          lead="范围只过滤本页结果——后端对三类来源各取前 10 条，不会因为选了「订单」就把采购单的额度让给订单。更新时间老库多数没有，显示「来源缺失」而不是编一个时间。"
+          lead="范围只过滤本页结果——后端对三类来源各按限额取，不会因为选了「订单」就把采购单的额度让给订单。更新时间现有数据多数没有，显示「来源缺失」而不是编一个时间。"
         >
           <form
             className="toolbar task-search-form"

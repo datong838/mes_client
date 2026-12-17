@@ -18,16 +18,16 @@ const buildItems=(data)=>{
   {id:'material',name:'材料费用',prior:null,current:material,
    source:latest?`盘点明细 ${latest.period} · ${fmtN(latest.lines)} 行`:'无盘点明细',
    owner:'成本会计（未分配）',doc:latest?`盘点明细 ${latest.period}`:'无来源',status:latest?'旧口径':'来源缺失',tone:'wait',
-   reason:latest?'老库盘点明细按 price×hssl 汇总，是当前唯一有金额的成本材料；新库成本草算 0 版，尚无本期草算与参考方案。':'没有盘点明细，材料费用也无从计算。'},
+   reason:latest?'现有盘点明细按 price×hssl 汇总，是当前唯一有金额的成本材料；新库成本草算 0 版，尚无本期草算与参考方案。':'没有盘点明细，材料费用也无从计算。'},
   {id:'labor',name:'人工费用',prior:null,current:null,
-   source:'工时记录（老库只有工时、无单价）',owner:'成本会计（未分配）',doc:'无来源',status:'来源缺失',tone:'stop',
+   source:'工时记录（现有数据只有工时、无单价）',owner:'成本会计（未分配）',doc:'无来源',status:'来源缺失',tone:'stop',
    reason:'produceWorkers 只有工时没有单价，折算需业务提供工价，因此不计入金额，也不按 0 计。'},
   {id:'energy',name:'能源费用',prior:null,current:null,
    source:'能源分摊（无单价表）',owner:'能源岗（未分配）',doc:'无来源',status:'来源缺失',tone:'stop',
-   reason:'老库没有能源单价表，分摊明细也无法建立，故不计入金额。'},
+   reason:'现有数据没有能源单价表，分摊明细也无法建立，故不计入金额。'},
   {id:'overhead',name:'制造费用',prior:null,current:null,
-   source:'费用归属（fund_plan / cost_source_allocation 0 行）',owner:'成本主管（未分配）',doc:'无来源',status:'来源缺失',tone:'stop',
-   reason:'制造费用需要费用归属与分摊来源，当前两张表都是 0 行，不计入金额。'},
+   source:'费用归属（fund_plan / cost_source_allocation 无记录）',owner:'成本主管（未分配）',doc:'无来源',status:'来源缺失',tone:'stop',
+   reason:'制造费用需要费用归属与分摊来源，当前两张表都无记录 行，不计入金额。'},
  ];
 };
 export default function CostComparison(){

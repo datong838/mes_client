@@ -11,16 +11,16 @@ const fmt = (v) => Number(v || 0).toLocaleString('zh-CN');
 
 const sections=[
  {id:'trial',name:'试模过程',status:'无试模记录',
-  detail:'试模是在指定设备上取样品并记录现场情况；本库 mold_use 0 行，说明一次试模都没登记过。',
-  facts:[['试模记录','0 条'],['试模设备','无记录'],['试模人','无记录'],['累计使用次数','无记录（mold_life_event 0 行）']],
+  detail:'试模是在指定设备上取样品并记录现场情况；本库 mold_use 无记录，说明一次试模都没登记过。',
+  facts:[['试模记录','无记录'],['试模设备','无记录'],['试模人','无记录'],['累计使用次数','无记录（mold_life_event 无记录）']],
   next:'有了试模记录，才有样品可交质量岗位核对。'},
  {id:'quality',name:'质量确认',status:'无质量结论',
   detail:'质量确认要独立核对样品尺寸与外观；试模过程记录只说明做过什么，不构成质量结论。',
-  facts:[['样品数量','无'],['检查内容','尺寸与外观（按标准；标准 0 条）'],['核对岗位','质量岗'],['质量结论','未产生']],
+  facts:[['样品数量','无'],['检查内容','尺寸与外观（按标准；标准 无记录）'],['核对岗位','质量岗'],['质量结论','未产生']],
   next:'质量结论需要样品实测值与检验标准，两者现在都没有。'},
  {id:'qualification',name:'适用资格',status:'全部未确认',
   detail:'试模完成不等于资格确认。库里 10,924 副模具的状态全部是 pending_qualification。',
-  facts:[['适用产品','未登记'],['资格状态','pending_qualification（全部）'],['办理岗位','模具管理岗'],['资格确认记录','0 条（mold_acceptance 0 行）']],
+  facts:[['适用产品','未登记'],['资格状态','pending_qualification（全部）'],['办理岗位','模具管理岗'],['资格确认记录','无记录（mold_acceptance 无记录）']],
   next:'资格要按质量结论与适用范围单独办理，本页不代替办理。'},
 ];
 
@@ -44,7 +44,7 @@ export default function MoldTrial({onBack}){
   <div><span>试模记录</span><strong>{real?fmt(real.uses):'…'} 条</strong><small>mold_use 实测行数</small></div>
   <div><span>资格确认</span><strong>{real?fmt(real.acceptances):'…'} 条</strong><small>mold_acceptance 实测行数</small></div>
  </section>
- <p className="mt-note">{real===false?'模具口径读取失败：本页不展示任何示例模具。':'真库口径：模具主档 10,924 副是真的，但状态全部待资格确认；试模、验收、寿命事件、保养四张表都是 0 行，所以本页没有模具号、试模日期、样品数与操作人可列。'}</p>
+ <p className="mt-note">{real===false?'模具口径读取失败：本页不展示任何示例模具。':'现有数据口径：模具主档 10,924 副是真的，但状态全部待资格确认；试模、验收、寿命事件、保养四张表都无记录 行，所以本页没有模具号、试模日期、样品数与操作人可列。'}</p>
  <div className="mt-grid">
   <section className="mt-panel"><h2>选择查看内容</h2><p>按环节查看记录和待核事项。</p>
    <div className="mt-options" role="group" aria-label="选择试模与资格内容">{sections.map(item=><button type="button" key={item.id} aria-pressed={selected===item.id} onClick={()=>setSelected(item.id)}><span><strong>{item.name}</strong><small>{item.status}</small></span><em>查看</em></button>)}</div>

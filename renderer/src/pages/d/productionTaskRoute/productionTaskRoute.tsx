@@ -472,7 +472,7 @@ export function ProductionTaskRoute(props: ProductionTaskRouteProps): JSX.Elemen
         </ProtoSection>
       ) : null}
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>报工记实际发生，不记计划。</strong> 计划数只作对照；报工写的是「真做了多少」。两者差多少，就是余量页要处理的。
         </p>

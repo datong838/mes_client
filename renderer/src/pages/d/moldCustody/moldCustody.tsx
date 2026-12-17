@@ -51,6 +51,8 @@ export interface MoldOutSummary {
   qualityCount: number;
   qualityAmount: number;
   openCount: number;
+  /** 费用缺值行数（P10/F33：口径说明现算用） */
+  noAmount: number;
   /** 能归集到客户的记录数（型材↔客户 100% 可回查） */
   attributed: number;
   unattributed: number;
@@ -109,12 +111,30 @@ export const ErrorCodes = {
   NETWORK: 'E_NETWORK',
 } as const;
 
-export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
-  { id: 'all', label: '全部外发', note: '169 条模具外发记录，按发出日期倒序' },
-  { id: 'customer', label: '客户设变', note: '原因含「客户」：设变、改模、截面变更、开口加大等' },
-  { id: 'quality', label: '质量返修', note: '原因含 不良/断裂/磨损/维修/返修' },
-  { id: 'open', label: '未回厂', note: '没有完成日期的模具：发出去还没回来' },
+// P10/F33：note 数字改为 viewNote(summary) 现算（原誊 2026-12-04 快照 169）。
+export const VIEWS: ReadonlyArray<{ id: string; label: string }> = [
+  { id: 'all', label: '全部外发' },
+  { id: 'customer', label: '客户设变' },
+  { id: 'quality', label: '质量返修' },
+  { id: 'open', label: '未回厂' },
 ];
+
+export function viewNote(id: string, summary: MoldOutSummary | null): string {
+  const n = (v: number | undefined | null): string =>
+    typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('zh-CN') : '—';
+  switch (id) {
+    case 'all':
+      return `${n(summary?.total)} 条模具外发记录，按发出日期倒序`;
+    case 'customer':
+      return '原因含「客户」：设变、改模、截面变更、开口加大等';
+    case 'quality':
+      return '原因含 不良/断裂/磨损/维修/返修';
+    case 'open':
+      return `没有完成日期的模具：发出去还没回来（当前 ${n(summary?.openCount)} 条）`;
+    default:
+      return '';
+  }
+}
 
 export const CATEGORY_LABEL: Record<MoldOutRow['category'], string> = {
   customer: '客户设变',
@@ -464,8 +484,8 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
         bleed={false}
         lead={
           <>
-            模具号关联到型材（<code>mjdm</code> → <code>wlmz.wlxh</code>，169 条全部命中），
-            型材带客户（<code>wlmz.khdm</code>）——所以每笔外发费用都能算到客户头上。
+            模具号关联到型材（<code>模具代码</code> → <code>型材</code>，{summary?.attributed ?? '—'}/{summary?.total ?? '—'} 条全部命中），
+            型材带客户（<code>型材</code>）——所以每笔外发费用都能算到客户头上。
             「客户设变」两列是真正该找客户谈的钱。
           </>
         }
@@ -525,7 +545,7 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
         meta={`共 ${total} 条`}
         lead={
           <>
-            {activeView.note}
+            {viewNote(activeView.id, summary)}
             {longOpen > 0 && (
               <>
                 {' '}本页有 <strong>{longOpen} 付</strong>模具发出超过 90 天仍未回厂，见「未回厂」视图。
@@ -615,43 +635,45 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
         </div>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="6 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <dl className="kv">
           <dt>原来为什么叫「保管交接」</dt>
           <dd>
-            原设计按"谁交给谁"建模，但老库 <code>modelInOut</code> <strong>没有交接人字段</strong>，
-            只有 <code>khdm</code>（外协单位）和 <code>jsr</code>（接收人代码）。所以"交接双方"做不出来，
+            原设计按"谁交给谁"建模，但现有数据 <code>模具出入库</code> <strong>没有交接人字段</strong>，
+            只有 <code>客户编码</code>（外协单位）和 <code>结算人</code>（接收人代码）。所以"交接双方"做不出来，
             真实语义是"发出外协加工"。
           </dd>
           <dt>不判「出/入」</dt>
           <dd>
-            <code>inorout</code> 169 行全是 1，老库没有值域字典。原实现据此把全部记录标成 OUT，
-            等于没有信息。现在改用 <code>finishDate</code>（完成日期）是否有值来判断是否回厂 ——
-            167/169 有完成日期，2 付仍在外。
+            <code>出入库标志</code> 全部行同为 1，现有数据没有值域字典。原实现据此把全部记录标成 OUT，
+            等于没有信息。现在改用 <code>完工日期</code>（完成日期）是否有值来判断是否回厂 ——
+            当前未回厂 {summary?.openCount ?? '—'} 付（见「未回厂」视图）。
           </dd>
           <dt>原因分类是按文本归的</dt>
           <dd>
             含「客户」→ 客户设变；含 不良/断裂/磨损/维修/返修 → 质量返修；其余 → 其他变更。
             这是文本规则不是字典结论，明细里保留了原始原因文字，可自行复核。
           </dd>
-          <dt>客户设变占 57% 费用</dt>
+          <dt>客户设变费用占比（现算）</dt>
           <dd>
-            80 条客户设变、32,450 元，占全部外发费用（56,880）的 57%。这笔钱的起因在客户侧，
-            成本应能按客户归集。归集路径已经打通：<code>modelInOut.mjdm</code> 就是型材代码，
-            169 行的 57 个型材号<strong>全部命中</strong> <code>wlmz.wlxh</code>，
-            型材行上带 <code>khdm</code>（客户），所以 169 条 100% 落到 8 家客户头上 ——
+            客户设变 {summary?.customerCount ?? '—'} 条、{summary?.customerAmount?.toFixed(0) ?? '—'} 元，
+            占全部外发费用（{summary?.amountTotal?.toFixed(0) ?? '—'}）的
+            {summary && summary.amountTotal > 0 ? `${Math.round((summary.customerAmount / summary.amountTotal) * 100)}%` : '—'}。
+            这笔钱的起因在客户侧，成本应能按客户归集。归集路径已经打通：
+            <code>模具出入库</code> 就是型材代码，去重型材号<strong>全部命中</strong> <code>型材</code>，
+            型材行上带 <code>客户编码</code>（客户），所以外发记录 100% 落到 {summary?.linkedCustomers ?? '—'} 家客户头上 ——
             见「按客户归集」。是否向客户收费、怎么计价是商务决策，但账要能拉得出来。
           </dd>
           <dt>「模具」和「型材」不是一回事</dt>
           <dd>
-            老库 <code>modelInOut</code> 有 <code>mjbh</code>（车间模具号，138 个）和
-            <code>mjdm</code>（型材代码，57 个）两个字段。一付型材可能配多套模具，
-            所以「付数」按 <code>mjbh</code> 数、「归客户」按 <code>mjdm</code> 走。
-            <code>mjdm</code> 名字像"模具代码"，实际值形如 <code>XD-01-0365</code>，是型材编号。
+            现有数据 <code>模具出入库</code> 有 <code>模具编号</code>（车间模具号，数量见汇总）和
+            <code>模具代码</code>（型材代码，数量见汇总）两个字段。一付型材可能配多套模具，
+            所以「付数」按 <code>模具编号</code> 数、「归客户」按 <code>模具代码</code> 走。
+            <code>模具代码</code> 名字像"模具代码"，实际值形如 <code>XD-01-0365</code>，是型材编号。
           </dd>
-          <dt>费用 137/169 有值</dt>
+          <dt>费用缺值行（现算）</dt>
           <dd>
-            32 条外发没有填费用（多为客户设变里"不收钱"或内部调机）。这些显示「—」，
+            外发记录中有 {summary?.noAmount ?? '—'} 条没有填费用（多为客户设变里"不收钱"或内部调机）。这些显示「—」，
             不计入合计，也不当作 0 元成本。
           </dd>
         </dl>

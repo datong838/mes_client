@@ -1,0 +1,403 @@
+/* 企业服务与模型额度（N68 / ADM-01）页面样式 · 紧凑基线 + 三页签 + 左选右办
+   仅作用在 .csw-page 命名空间下；状态色统一蓝系，不用绿色系。 */
+
+.csw-page {
+  min-width: 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-bottom: 8px;
+  color: var(--ink, #14213d);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.csw-page .compact-stack > * {
+  min-width: 0;
+}
+.csw-page .compact-head {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.csw-page .compact-count {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.csw-page .button {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--compact-accent-line, #cfdcf2);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--compact-accent, #27489c);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.csw-page .button:hover:not(:disabled) {
+  background: var(--compact-soft, #f5f8fd);
+}
+.csw-page .button.primary {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent, #27489c);
+  color: #fff;
+}
+.csw-page .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.csw-kicker {
+  margin: 0;
+  color: var(--compact-muted, #5f7192);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.csw-title h1 {
+  margin: 2px 0 0;
+  color: #14213d;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.csw-head-actions {
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.csw-link {
+  color: var(--compact-accent, #27489c);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 3px 6px;
+  border-radius: 5px;
+}
+.csw-link:hover {
+  background: var(--compact-accent-bg, #e8eefb);
+  text-decoration: underline;
+}
+
+/* 四项统计 */
+.csw-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.csw-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #e3eaf6;
+  border-radius: 8px;
+  background: #fafcff;
+}
+.csw-stat small {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.csw-stat strong {
+  color: #14213d;
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.csw-stat span {
+  color: #7a8aa3;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* 身份条 */
+.csw-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.csw-role-label,
+.csw-filter-label {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.csw-role {
+  padding: 2px 7px;
+  border: 1px solid #e3eaf6;
+  border-radius: 999px;
+  background: #fafcff;
+  color: #3b4d6b;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* 页签 */
+.csw-tabs {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* 布局 */
+.csw-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  min-width: 0;
+}
+.csw-left-col,
+.csw-right-col,
+.csw-table-scroll {
+  min-width: 0;
+}
+.csw-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e3eaf6;
+  border-radius: 6px;
+}
+.csw-spacer {
+  flex: 1 1 auto;
+}
+
+/* 筛选与 chip */
+.csw-filters {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.csw-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid #dbe4f3;
+  border-radius: 999px;
+  background: #fff;
+  color: #3b4d6b;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.csw-chip:hover {
+  background: var(--compact-soft, #f5f8fd);
+}
+.csw-chip.is-active,
+.csw-chip[aria-pressed='true'],
+.csw-chip[aria-selected='true'] {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+  font-weight: 600;
+}
+
+/* 密集表：紧凑基线由 compact.css 提供，这里补业务单元格 */
+.csw-page .csw-table-scroll table {
+  min-width: 480px;
+}
+.csw-page .csw-table-scroll table.csw-contract-table {
+  min-width: 640px;
+}
+.csw-page .csw-table-scroll table.csw-module-table {
+  min-width: 520px;
+}
+.csw-page .csw-table-scroll table.csw-fee-table {
+  min-width: 600px;
+}
+.csw-page .csw-table-scroll table.csw-overview-table {
+  min-width: 560px;
+}
+.csw-page .csw-table-scroll table.csw-demand-table {
+  min-width: 660px;
+}
+.csw-page .csw-table-scroll table.csw-account-table {
+  min-width: 520px;
+}
+.csw-page .csw-table-scroll table.csw-usage-table {
+  min-width: 520px;
+}
+.csw-page .csw-empty-cell {
+  padding: 12px 8px !important;
+  color: #5f7192;
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: center;
+  white-space: normal;
+}
+.csw-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.csw-strong {
+  font-weight: 650;
+  color: var(--compact-accent, #27489c);
+  white-space: nowrap;
+}
+
+/* 表单 */
+.csw-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+.csw-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.csw-field span {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.csw-field input,
+.csw-field select,
+.csw-page .csw-field-inline select,
+.csw-page .csw-field-inline input {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 26px;
+  padding: 2px 6px;
+  border: 1px solid #dbe4f3;
+  border-radius: 5px;
+  background: #f7f9fd;
+  color: #3b4d6b;
+  font: inherit;
+  font-size: 12px;
+}
+.csw-field input::placeholder {
+  color: #8a99b3;
+}
+.csw-field input:disabled,
+.csw-field select:disabled {
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+.csw-form-actions {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* 规则与事实表 */
+.csw-facts {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.csw-facts dt {
+  color: #3b4d6b;
+  font-weight: 600;
+}
+.csw-facts dd {
+  margin: 0;
+  color: #5f7192;
+  overflow-wrap: anywhere;
+}
+
+/* 额度进度条（蓝系） */
+.csw-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #e8eefb;
+  overflow: hidden;
+}
+.csw-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--compact-accent, #27489c);
+}
+
+/* 筛选 */
+.csw-field-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.csw-field-inline span {
+  white-space: nowrap;
+}
+.csw-kw input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  background: #fff;
+  color: #14213d;
+}
+
+/* 抽屉 */
+.csw-drawer h4 {
+  margin: 0 0 4px;
+  color: #14213d;
+  font-size: 12px;
+  font-weight: 650;
+}
+.csw-list {
+  margin: 0;
+  padding-left: 16px;
+  color: #3b4d6b;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+/* 错误态 */
+.csw-error {
+  border-left: 3px solid #b42318;
+  color: #7a1f16;
+}
+.csw-error strong {
+  display: block;
+  margin-bottom: 2px;
+}
+.csw-error p {
+  margin: 0 0 8px;
+  color: #7a1f16;
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .csw-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .csw-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .csw-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .csw-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .csw-facts dd {
+    margin-bottom: 4px;
+  }
+  .csw-kw {
+    flex: 1 1 100%;
+  }
+}

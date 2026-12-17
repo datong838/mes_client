@@ -44,7 +44,7 @@ export default function ComplaintVerificationWorkspace({onBack}) {
     <p className="cvw-note" role="status" style={{margin: '10px 0 14px', color: '#687a91', lineHeight: 1.7}}>
       {err
         ? `客诉口径读取失败（${err}），本页不摆任何编造的客诉单与措施。`
-        : '真库口径：quality_case（客诉案件）、quality_case_measure（案件措施）、quality_case_response_fact（响应事实）三张表都是 0 行 —— 客诉一次都没登记过，所以没有措施可验证。措施执行与独立验证分别确认，草稿不会关闭客诉。'}
+        : '现有数据口径：quality_case（客诉案件）、quality_case_measure（案件措施）、quality_case_response_fact（响应事实）三张表都无记录 行 —— 客诉一次都没登记过，所以没有措施可验证。措施执行与独立验证分别确认，草稿不会关闭客诉。'}
     </p>
 
     <div className="cvw-grid">
@@ -55,7 +55,7 @@ export default function ComplaintVerificationWorkspace({onBack}) {
             <span><strong>{item.name}</strong><small>{item.owner}</small></span><em>{item.status}</em>
           </button>)}
           {measures.length === 0 && <p className="cvw-hint" role="status" style={{margin: 0}}>
-            没有措施可选：客诉案件 0 件，措施 0 条。要出措施，先有登记的客诉案件（含问题描述与责任判定），再做措施与验证。
+            没有措施可选：客诉案件 无，措施 无记录。要出措施，先有登记的客诉案件（含问题描述与责任判定），再做措施与验证。
           </p>}
         </div>
       </section>
@@ -79,7 +79,7 @@ export default function ComplaintVerificationWorkspace({onBack}) {
           </div>}
         </> : <>
           <div className="cvw-title"><h2>没有措施可核对</h2><span>无记录</span></div>
-          <p>验证效果要先有措施：客诉案件、措施、响应事实三张表都是 0 行，所以这里没有责任岗位、没有观察对象，也没有可关闭的客诉。</p>
+          <p>验证效果要先有措施：客诉案件、措施、响应事实三张表都无记录 行，所以这里没有责任岗位、没有观察对象，也没有可关闭的客诉。</p>
           <dl>
             <div><dt>措施责任岗位</dt><dd>无</dd></div>
             <div><dt>验证情况</dt><dd>无</dd></div>

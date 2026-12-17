@@ -194,7 +194,7 @@ export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactEle
       <ProtoPage
         eyebrow="DOC-01 / 文档任务派发"
         title="文档任务路由"
-        hint={<>基于真实文档（<code>docFileDetails</code>）派发审阅 / 修订 / 发布任务；文档标题由服务端带出。<strong>上传与检疫最容易被跳过，也最容易出事</strong>：带宏的表格、带外链的图纸，一进厂就是风险。</>}
+        hint={<>基于真实文档（<code>文档文件明细</code>）派发审阅 / 修订 / 发布任务；文档标题由服务端带出。<strong>上传与检疫最容易被跳过，也最容易出事</strong>：带宏的表格、带外链的图纸，一进厂就是风险。</>}
         tabs={[
           { label: '文档任务派发（本步骤）', path: '/documents/task-route', current: true },
           { label: '文档旅程', path: '/documents/journey' },

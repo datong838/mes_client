@@ -386,7 +386,7 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
         <ProtoSection
           title={`${VIEWS.find((v) => v.key === applied.view)?.label ?? '采购单'}${applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}`}
           meta={`共 ${data?.total ?? 0} 张`}
-          lead={<>评审只做核对，不产生审批动作：老库没有采购评审单实体，服务端也没有这条写通道。</>}
+          lead={<>评审只做核对，不产生审批动作：现有数据没有采购评审单实体，服务端也没有这条写通道。</>}
           aside={
             <>
               <small>下一步</small>
@@ -552,7 +552,7 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
         </ProtoSection>
       )}
 
-      <ProtoSection title="口径说明" bleed={false} meta="4 条">
+      <ProtoSection title="口径说明" bleed={false} meta="口径说明">
         <table className="wrap-cells">
           <thead>
             <tr>
@@ -564,7 +564,7 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
             <tr>
               <td>金额只认单头</td>
               <td>
-                单头 cgzje 有值的 678 张合计 1,399.99 万，且与行「数量×单价」汇总在已填单上完全一致
+                单头 cgzje 有值的单在已填单上合计与行「数量×单价」汇总完全一致
                 （抽样 98,000=98,000 / 980=980 / 98=98），说明只是没汇总，不是口径差异。
               </td>
             </tr>
@@ -581,7 +581,7 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
             </tr>
             <tr>
               <td>不做提交评审</td>
-              <td>老库没有采购评审单实体，服务端也没有这条写通道；本页只做核对，不产生审批动作。</td>
+              <td>现有数据没有采购评审单实体，服务端也没有这条写通道；本页只做核对，不产生审批动作。</td>
             </tr>
           </tbody>
         </table>

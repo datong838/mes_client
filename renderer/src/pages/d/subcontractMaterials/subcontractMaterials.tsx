@@ -382,7 +382,7 @@ export function SubcontractMaterialsPage(props: SubcontractMaterialsPageProps): 
           </footer>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>在外保管 ≠ 可用库存。</strong> 这些料在我们账上，但不在仓库里领不出来。算可用库存必须扣掉，否则会重复采购。
           </p>

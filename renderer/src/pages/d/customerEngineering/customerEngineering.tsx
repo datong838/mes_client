@@ -399,7 +399,7 @@ export function CustomerEngineeringPage(props: CustomerEngineeringPageProps): Re
         <ProtoSection
           title={`${VIEWS.find((v) => v.key === applied.view)?.label ?? '全部产品'}${applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}`}
           meta={`${sm?.products ?? 0} 个产品`}
-          lead={<>参数定义是「定义」不是「值」；老系统里这些散在五六个界面，现在归到一个工作区。</>}
+          lead={<>参数定义是「定义」不是「值」；现有系统里这些散在五六个界面，现在归到一个工作区。</>}
           aside={
             <>
               <small>下一步</small>
@@ -418,7 +418,7 @@ export function CustomerEngineeringPage(props: CustomerEngineeringPageProps): Re
                   <th>客户</th>
                   <th>客户产品</th>
                   <th>客户模具编号</th>
-                  <th>模具尺寸（老库几乎无）</th>
+                  <th>模具尺寸（现有数据几乎无）</th>
                   <th>材质</th>
                   <th>颜色</th>
                   <th className="number">膜厚</th>
@@ -511,8 +511,8 @@ export function CustomerEngineeringPage(props: CustomerEngineeringPageProps): Re
             <tr>
               <td>客户名取主数据</td>
               <td>
-                wlmz 自带的 `khmc` 只有 64.4% 有值；而 905 条记录的 `khdm` 在 `pubkhxx` 里
-                0 条悬空，所以客户名一律按代码去主数据取（简称优先，其次全称）。
+                wlmz 自带的 `khmc` 只有部分行有值；而型材记录的 `khdm` 在 `pubkhxx` 里
+                无记录悬空，所以客户名一律按代码去主数据取（简称优先，其次全称）。
               </td>
             </tr>
             <tr>
@@ -532,7 +532,7 @@ export function CustomerEngineeringPage(props: CustomerEngineeringPageProps): Re
             <tr>
               <td>没有「客户料号」列</td>
               <td>
-                wlmz.khcpbm 实测 0/905 全空；客户料号在 wlPmNo 表上（76% 有值），
+                「客户料号」这一项 905 行全空；客户料号实际记在排模号上（76% 有值），
                 要看它请去「排模号版本」页，这里不拿空字段占一列。
               </td>
             </tr>

@@ -41,6 +41,22 @@ export default function FuturesBook() {
   const [msg, setMsg] = useState('');
   const [real, setReal] = useState(null);
   const [raw, setRaw] = useState([]);
+  // 铝价日序列：page/futures-book 实测 2,931 天（date/topPrice/downPrice）。
+  const [prices, setPrices] = useState([]);
+  const [priceTotal, setPriceTotal] = useState(0);
+  const [priceErr, setPriceErr] = useState('');
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/tnet/page/futures-book?pageSize=30', {headers: {Accept: 'application/json'}})
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(d => {
+        if (!alive) return;
+        setPrices(Array.isArray(d?.prices) ? d.prices : []);
+        setPriceTotal(Number(d?.total || 0));
+      })
+      .catch(e => { if (alive) setPriceErr(String((e && e.message) || e)); });
+    return () => { alive = false; };
+  }, []);
   useEffect(() => {
     let alive = true;
     fetch(REALITY_API, {headers: {Accept: 'application/json'}})
@@ -122,14 +138,38 @@ export default function FuturesBook() {
         <p className="rp-sub">套保是真实成交，所以要记账、要独立审核、要算两段盈亏。<b>已实现</b>是平仓腿对着开仓腿算出来的，<b>浮动</b>是未平仓按结算价估的——两段相加是账面结果，但都不是银行到账。</p>
       </div>
       <div className="rp-sum" role="group" aria-label="持仓概况">
-        <div><span>净持仓</span><strong>{trades.length ? `${totalLots} 手` : '未取得'}</strong><small>{trades.length ? `${book.length} 个合约 · 每手 ${LOT_TON} 吨` : '真库无有效成交'}</small></div>
+        <div><span>净持仓</span><strong>{trades.length ? `${totalLots} 手` : '未取得'}</strong><small>{trades.length ? `${book.length} 个合约 · 每手 ${LOT_TON} 吨` : '现有数据没有有效成交'}</small></div>
         <div><span>浮动盈亏</span><strong>{trades.length ? signed(totalFloat) : '未取得'}</strong><small>{trades.length ? '按最近成交结算价' : '无结算价来源'}</small></div>
         <div><span>已实现盈亏</span><strong>{trades.length ? signed(totalReal) : '未取得'}</strong><small>已扣手续费</small></div>
         <div><span>保证金占用</span><strong>{trades.length ? yuan(totalMargin) : '未取得'}</strong><small>按 8% 估算 · 非交易所实收</small></div>
       </div>
     </header>
 
-    <p className="rp-warn" role="note">{real?.error ? `期货成交读取失败（${real.error}）；本页不展示任何本地流水。` : (real?.available ? '数据来自真库 commodity_trade。' : '真库没有有效期货成交（commodity_trade 仅 1 条 LEGACY_DEFAULT 占位、trade_settlement 0、settlement_allocation 0），本页不展示任何本地流水。')}</p>
+    <p className="rp-warn" role="note">{real?.error ? `期货成交读取失败（${real.error}）；本页不展示任何本地流水。` : (real?.available ? '数据来自现有期货成交记录。' : '现有数据没有有效期货成交（commodity_trade 仅有 LEGACY_DEFAULT 占位、trade_settlement 0、settlement_allocation 0），本页不展示任何本地流水。')}</p>
+
+    {/* 铝价日序列：现有数据 2,931 天（cjAlPrice），原来只在提示条里报一句总数，没有明细（2026-12-14 补齐端面）。 */}
+    <section className="rp-list" aria-label="铝价日序列">
+      <div className="rp-detail-head">
+        <small>现有数据 · 铝价日序列</small>
+        <strong>{priceTotal ? `${priceTotal} 天` : (priceErr ? '读取失败' : '读取中…')}</strong>
+      </div>
+      <div className="rp-scroll">
+        <table className="rp-table">
+          <thead><tr><th>日期</th><th>最高价</th><th>最低价</th><th>价差</th></tr></thead>
+          <tbody>
+            {prices.length > 0 ? prices.map((p: any) => <tr key={String(p.date)}>
+              <td>{p.date || '—'}</td>
+              <td>{p.topPrice == null ? '—' : Number(p.topPrice).toLocaleString('zh-CN')}</td>
+              <td>{p.downPrice == null ? '—' : Number(p.downPrice).toLocaleString('zh-CN')}</td>
+              <td>{p.topPrice == null || p.downPrice == null ? '—' : (Number(p.topPrice) - Number(p.downPrice)).toLocaleString('zh-CN')}</td>
+            </tr>) : <tr><td colSpan={4}>{priceErr ? `铝价读取失败：${priceErr}` : (priceTotal === 0 ? '暂无铝价记录。' : '读取中…')}</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <p className="rp-muted">
+        显示最近 {prices.length} 天（共 {priceTotal} 天）。价格是现有数据里的铝价日序列，不是交易所结算价；期货成交与持仓无源，上方台账为空态。
+      </p>
+    </section>
 
     <div className="rp-bar">
       <div className="rp-chips" role="group" aria-label="视图切换">
@@ -156,7 +196,7 @@ export default function FuturesBook() {
               <td className={`is-num ${b.realized >= 0 ? 'is-pos' : 'is-neg'}`}>{signed(b.realized)}</td>
               <td className="is-num">{yuan(b.margin)}</td>
               <td>{b.pending ? <span className="rp-tag is-wait">{b.pending} 笔待审</span> : <span className="rp-tag is-ok">已审核</span>}</td>
-            </tr>) : <tr><td colSpan={8}>真库没有期货成交记录</td></tr>}</tbody>
+            </tr>) : <tr><td colSpan={8}>现有数据没有期货成交记录</td></tr>}</tbody>
           </table> : <table className="rp-table">
             <colgroup><col style={{width: '11%'}} /><col style={{width: '10%'}} /><col style={{width: '7%'}} /><col style={{width: '12%'}} /><col style={{width: '6%'}} /><col style={{width: '11%'}} /><col style={{width: '11%'}} /><col style={{width: '8%'}} /><col style={{width: '13%'}} /><col style={{width: '11%'}} /></colgroup>
             <thead><tr><th>日期</th><th>合约</th><th>买卖</th><th>开平</th><th>手数</th><th>成交价</th><th>结算价</th><th>手续费</th><th>已实现</th><th>状态</th></tr></thead>
@@ -175,7 +215,7 @@ export default function FuturesBook() {
                 <td className={`is-num ${real === null ? '' : real >= 0 ? 'is-pos' : 'is-neg'}`}>{real === null ? '—' : signed(real)}</td>
                 <td>{t.state === '待审核' ? <span className="rp-tag is-wait">待审核</span> : <span className="rp-tag is-ok">已审核</span>}</td>
               </tr>;
-            }) : <tr><td colSpan={10}>真库没有期货成交记录</td></tr>}</tbody>
+            }) : <tr><td colSpan={10}>现有数据没有期货成交记录</td></tr>}</tbody>
           </table>}
         </div>
         {trades.length > 10 && <Pager page={Math.min(page, pages)} pages={pages} total={trades.length} size={10} onChange={setPage} />}
@@ -207,8 +247,8 @@ export default function FuturesBook() {
         <div className="rp-block">
           <p className="rp-block-head"><strong>两段盈亏怎么来的</strong><small>口径写死</small></p>
           <p className="rp-formula">
-            浮动 =（开仓均价 − 结算价）× 净持仓 × {LOT_TON} 吨{ trades.length ? ` = ${yuan(current.sellAvg)}、${yuan(current.settle)}、${current.netLots} 手 → ${signed(current.float)}` : '（真库无成交与结算价，不代入数字）' }<br />
-            已实现 = Σ（原腿价 − 平仓价）× 平手数 × {LOT_TON} − 手续费{ trades.length ? ` = ${signed(current.realized)}` : '（真库无平仓原腿，不代入数字）' }
+            浮动 =（开仓均价 − 结算价）× 净持仓 × {LOT_TON} 吨{ trades.length ? ` = ${yuan(current.sellAvg)}、${yuan(current.settle)}、${current.netLots} 手 → ${signed(current.float)}` : '（现有数据没有成交与结算价，不代入数字）' }<br />
+            已实现 = Σ（原腿价 − 平仓价）× 平手数 × {LOT_TON} − 手续费{ trades.length ? ` = ${signed(current.realized)}` : '（现有数据没有平仓原腿，不代入数字）' }
           </p>
         </div>
 
@@ -221,7 +261,7 @@ export default function FuturesBook() {
 
         <div className="rp-block">
           <p className="rp-block-head"><strong>与现货敞口的关系</strong><small>只对比例，不自动调仓</small></p>
-          <p className="rp-formula">全口径期货 {totalLots} 手 = {totalLots * LOT_TON} 吨；11 月 20 日现货敞口 260 吨，覆盖率 <b>{((totalLots * LOT_TON) / 260 * 100).toFixed(1)}%</b>。比例在 <a className="rp-link" href="#hedge-closing">当日收盘</a> 留快照，这里只对账不调仓。</p>
+          <p className="rp-formula">全口径期货 {totalLots} 手 = {totalLots * LOT_TON} 吨；现货敞口按当期快照，覆盖率 <b>{((totalLots * LOT_TON) / 260 * 100).toFixed(1)}%</b>。比例在 <a className="rp-link" href="#hedge-closing">当日收盘</a> 留快照，这里只对账不调仓。</p>
         </div>
 
         <div className="rp-block">

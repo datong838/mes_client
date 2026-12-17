@@ -1,8 +1,7 @@
-// @ts-nocheck — 视觉稿移植（八十五节）
-import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
+// @ts-nocheck — 视觉稿移植（八十五节）；N15（PLN-03 派工分解与资源材料承诺）原地重构：节点条 / 口径与来源抽屉 / 解包设计工具 / 紧凑基线
+import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
 import {useWorkspaceSnapshot} from '../customerDemand/WorkspaceSession';
-import {loadScheduleDrafts, updatePlan, mergeSeedPlans, PLAN_STATUS, planEvent, EVENT_LABEL, makeTaskId} from '../../../components/visualShared/scheduleStore';
-import {readLogin, staffLabel} from '../../../lib/loginSession.js';
+import {loadScheduleDrafts, mergeSeedPlans, PLAN_STATUS, EVENT_LABEL} from '../../../components/visualShared/scheduleStore';
 import ProductionReleasedHandoff from '../productionSourcesVisual/ProductionReleasedHandoff';
 import {useDispatchBacklog} from './useDispatchBacklog';
 import React,{useCallback,useEffect,useLayoutEffect,useRef,useState}from'react';import{useWorkspaceReducer}from '../customerDemand/WorkspaceSession';import{cases}from'./dispatchFixtures';
@@ -10,14 +9,64 @@ import{useDispatchReality}from'./useDispatchReality';import{initial,reducer,read
 const labels={equipment:'设备',mold:'实体模具',person:'实际人员',team:'班组',pool:'容量池'},tabs=[['overview','任务分解'],['resources','资源预约与占用'],['materials','材料预留与领用'],['conditions','开工待核条件'],['handoffs','跨岗责任交接'],['sources','来源完整性']];
 const at=x=>x?x.replace('2026-','').replace('T',' ').replace(':00+08:00','（东八区）'):'未取得时点';
 const formatAt=x=>{const d=new Date(x||Date.now());if(Number.isNaN(d.getTime()))return '—';const pad=v=>String(v).padStart(2,'0');return `${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+// ── N15 · PLN-03 派工分解与资源材料承诺：节点条 / 口径与来源抽屉（B08 共享件，2026-12-17）──
+export const DISPATCH_COMMITMENTS_NODE_STEPS: NodeStepperStep[] = [
+  { no: 1, label: '排程接收', hint: 'PLN-02 冻结仿真与排程：排程草案 SC-DRAFT-20261215-01 已发布为正式排期（派工单 PG-20261127/28/29-001 · 4,802 条派工项 · 4,766 条任务）', state: 'done', route: '/page/planning' },
+  { no: 2, label: '派工分解', hint: '本页：已发布派工单与派工项、资源预约与占用、材料预留与领用、开工待核条件、跨岗责任交接、来源完整性', state: 'current' },
+  { no: 3, label: '资源/材料承诺', hint: '本页页签对照：任务资源分量 0 行、材料预留 0 行；资源预约 4,766 条已随发布生成', state: 'todo', route: '/page/dispatch-commitments' },
+  { no: 4, label: '现场执行', hint: '后置：班组接单、现场开工与占用；本页不重复派工、不领料、不登记开工', state: 'todo', route: '/page/production' },
+];
+export const DISPATCH_STEPPER_GOAL = '排程接收 → 派工分解 → 资源/材料承诺 → 现场执行';
+export const DISPATCH_STEPPER_HINT = '本页只办 PLN-03 派工分解与资源材料承诺：已发布草案 SC-DRAFT-20261215-01 派工单 3 张（PG-20261127/28/29-001）/ 派工项 4,802 条 / 任务 4,766 条 / 派工事件 4,802 条；资源分量与材料预留 0 行、人员资格 0、现场观察 0；老库派工承诺基线 71 条（按工序聚合完工量）。';
+export const DISPATCH_ROUTE = routeSteps;
+
+/** 三个动作的边界（本页可做的与不能做的）。 */
+export const DISPATCH_ACTIONS: Array<{ name: string; summary: string }> = [
+  { name: '核对已发布派工（只读）', summary: '读真实派工任务、派工单与承诺底数；本页不重复派工、不发领料、不写库。' },
+  { name: '核资源预约与材料承诺', summary: '按原任务资源分量与材料预留行看预约、占用、已耗用与缺口；分量表为 0 行时如实空态，不从主机导航或班组人数补出集合。' },
+  { name: '排程草案状态流转与发布', summary: '走真实 schedule-drafts 端点：提交评审 → 评审通过 → 发布（approved → dispatched 同事务生成派工单/派工项/事件/资源预约并锁定草案）；操作人取服务端会话。' },
+];
+
+/** 右侧「口径与来源」抽屉：真实端点与真表、6 步路线、三个动作边界、时限与数据边界。 */
+export function DispatchCommitmentsDrawer({ onClose }: { onClose: () => void }) {
+  return <aside className="sources-drawer dispatch-drawer" data-testid="dispatch-commitments-drawer" role="dialog" aria-label="口径与来源">
+    <header><strong>口径与来源</strong><button type="button" className="button" onClick={onClose}>关闭</button></header>
+    <section>
+      <h3>数据来源（真实端点与真表）</h3>
+      <ul className="sources-drawer-list">
+        <li><code>GET /api/tnet/dispatch-commitments</code>：老库派工承诺基线 71 条（按工序聚合完工量；现有数据没有派工承诺表，最大一条 DC-1 · 工序 1 · 1,939,642.76 kg）</li>
+        <li><code>GET /api/tnet/page/dispatch-commitment-reality</code>：dispatchAvailable true；工单 39,037 / 设备 102 / 模具 10,924 / 员工 4,030；task 4,766、assignmentResources 0、assignmentMaterials 0、candidates 0、actionAssignments 0、changes 0、closures 0、reservations 0、qualifications 0、observations 0</li>
+        <li><code>GET /api/tnet/page/schedule-drafts</code>：1 条 SC-DRAFT-20261215-01（dispatched，排期 2026-11-27 至 11-29；发布回执 90bee8eb-…；刘海峰 2026-12-17 12:01；skippedWorkOps 36）</li>
+        <li><code>POST /api/tnet/page/schedule-drafts/&lt;id&gt;/status</code> · <code>/publish</code>：提交评审 / 评审通过 / 退回 / 发布；发布 approved→dispatched 同事务写派工单、派工项、事件、资源预约并写正式排期快照</li>
+        <li>真表：dispatch_order 3、dispatch_item 4,802、dispatch_event 4,802、schedule_assignment 4,766、labor_entry 455,534、production_order 39,037、records_data(kind=scheduleDraft) 1、production_source_origin 4</li>
+        <li>本页不写库：排程草案状态流转走服务端单步状态机（CAS 版本冲突 409）；本页不重复派工、不领料、不登记开工。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>办理前完整路线（6 步）</h3>
+      <ol className="sources-drawer-route">{DISPATCH_ROUTE.map(([name, text], i) => <li key={name}><strong>{i + 1} · {name}</strong><p>{text}</p></li>)}</ol>
+    </section>
+    <section>
+      <h3>三个动作的边界</h3>
+      <dl className="sources-drawer-hints">{DISPATCH_ACTIONS.map(a => <div key={a.name}><dt>{a.name}</dt><dd>{a.summary}</dd></div>)}</dl>
+    </section>
+    <section>
+      <h3>时限与数据边界</h3>
+      <p>时限 / SLA 与岗位时限无真源，不设默认值；派工接单、领料、开工的岗位与时限待业务定。</p>
+      <p>数据边界：老库派工承诺基线 71 条（按工序聚合完工量）与新系统已发布派工单不是同一单，两者不混为一单；派工单/派工项/资源预约已由 12-17 发布写入，任务资源分量与材料预留表仍 0 行，资源预约与材料承诺分量暂无真实记录，本页不补零冒充已承诺。</p>
+      <p>操作人取服务端登录会话（发布记录 operatorSource=dev-session）；状态流转只允许单步前进或退回 draft，发布后锁定禁退回/删除/重复发布。</p>
+    </section>
+  </aside>;
+}
+
 function Tip({text}){return <ContextHint text={text} className="dispatch-tip" tabIndex={0}><span aria-hidden="true">ⓘ</span></ContextHint>;}
 
 function Original({value,label='展开原记录与技术标识'}){return <details className="dispatch-original"><summary>{label}</summary><p>以下保留只读原字段与合成标识，用于核对来源；不是业务命令或真实服务回执。</p><pre>{JSON.stringify(value,null,2)}</pre></details>;}
 function Panel({title,close,children}){const ref=useRef(null),restore=useRef(null);useLayoutEffect(()=>{restore.current=document.activeElement;return()=>restore.current?.isConnected&&restore.current?.focus?.();},[]);useLayoutEffect(()=>{ref.current?.focus();},[title,close]);return <div className="dispatch-overlay" onMouseDown={e=>e.target===e.currentTarget&&close()}><section className="dispatch-panel" tabIndex="-1" ref={ref} role="dialog" aria-modal="true" aria-label={title} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();close();}if(e.key==='Tab'){const a=[...ref.current.querySelectorAll('button,a[href],input,select,summary,[tabindex="0"]')].filter(x=>!x.disabled&&x.getClientRects().length),first=a[0],last=a.at(-1);if(!first){e.preventDefault();return;}if(e.shiftKey&&(document.activeElement===first||document.activeElement===ref.current)){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||document.activeElement===ref.current)){e.preventDefault();first.focus();}}}}><header><h2>{title}</h2><button className="button" onClick={close}>关闭并返回</button></header>{children}</section></div>;}
 function SourceStamp({source}){return <p className="dispatch-source-stamp"><strong>{collectionState(source)}</strong><span>读取时点：{at(source?.asOf)}</span>{source?.cursor&&<span>后续页尚待读取，本页不推断全量</span>}</p>;}
 function IndependentDispatchCommitmentsWorkspace(){const[s,dispatch]=useWorkspaceReducer('pln03-dispatch-commitments-v1',reducer,initial);useLayoutEffect(()=>{dispatch({type:'RESET_TRANSIENT'});},[]);const close=useCallback(()=>dispatch({type:'PANEL',value:null}),[]),c=readCase(s),tasks=visibleTasks(s,c),selected=tasks?.find(a=>a.id===s.selected)||tasks?.[0]||null;const select=(id,tab)=>{dispatch({type:'SELECT',id});if(tab)dispatch({type:'FILTER',key:'tab',value:tab});};
-return <main className="dispatch-workspace"><header className="dispatch-heading"><div><p className="dispatch-eyebrow">计划与班组岗位 · 派工分解与资源材料承诺</p><h1>派工与资源承诺</h1><p className="ui-state">当前：已发布派工查询 · 核资源预约与未完条件</p><div className="ui-filter"><label>单号／对象<input placeholder="输入单号或对象"/></label><label>状态<select><option>全部状态</option><option>待办理</option><option>已办结</option></select></label><button type="button">重置</button></div><div className="ui-panel-head"><span className="ui-badge" data-tone="warning">待核对</span><span>共 3 条 · 按单号分别打开</span></div><div className="ui-actions"><button type="button">保存草稿</button><button type="button">提交</button><button type="button">退回</button><button type="button" className="ui-primary">预览</button></div></div><DesignTool title="独立派工读取范围"><p>固定条件案例，与本会话实际生产单及释放原件隔离；不连接正式MES。</p></DesignTool></header>
-<div className="dispatch-toolbar"><button className="button" onClick={()=>dispatch({type:'PANEL',value:'route'})}>查看派工全程 <Tip text="从原释放范围、工序分解到资源/材料/现场与责任交接；本页不再次派工。"/></button><DesignTool title="独立派工来源及隐私反例"><details className="dispatch-demo-settings"><summary>办理条件：{cases[s.caseId].label} · {s.privacy==='denied'?'无权读取':s.privacy==='full'?'含个人资格原件':'个人原件受限'}</summary><div><label>办理情境<select value={s.caseId} onChange={e=>dispatch({type:'CASE',value:e.target.value})}>{Object.entries(cases).map(([id,x])=><option key={id} value={id}>{x.label}</option>)}</select></label><label>读取权限<select value={s.privacy} onChange={e=>dispatch({type:'PRIVACY',value:e.target.value})}><option value="limited">岗位范围：个人原件受限</option><option value="full">有权查看：含个人资格原件</option><option value="denied">无权读取任务依据</option></select></label></div></details></DesignTool></div>
+return <section className="dispatch-workspace"><header className="dispatch-heading"><div><p className="dispatch-eyebrow">计划与班组岗位 · 派工分解与资源材料承诺</p><h1>派工与资源承诺</h1><p className="ui-state">当前：已发布派工查询 · 核资源预约与未完条件</p><div className="ui-filter"><label>单号／对象<input placeholder="输入单号或对象"/></label><label>状态<select><option>全部状态</option><option>待办理</option><option>已办结</option></select></label><button type="button">重置</button></div><div className="ui-panel-head"><span className="ui-badge" data-tone="warning">待核对</span><span>共 3 条 · 按单号分别打开</span></div><div className="ui-actions"><button type="button">保存草稿</button><button type="button">提交</button><button type="button">退回</button><button type="button" className="ui-primary">预览</button></div></div><div className="dispatch-design-block" role="group" aria-label="独立派工读取范围"><p>固定条件案例，与本会话实际生产单及释放原件隔离；不连接正式MES。</p></div></header>
+<div className="dispatch-toolbar"><button className="button" onClick={()=>dispatch({type:'PANEL',value:'route'})}>查看派工全程 <Tip text="从原释放范围、工序分解到资源/材料/现场与责任交接；本页不再次派工。"/></button><div className="dispatch-design-block" role="group" aria-label="独立派工来源及隐私口径"><details className="dispatch-demo-settings"><summary>办理条件：{cases[s.caseId].label} · {s.privacy==='denied'?'无权读取':s.privacy==='full'?'含个人资格原件':'个人原件受限'}</summary><div><label>办理情境<select value={s.caseId} onChange={e=>dispatch({type:'CASE',value:e.target.value})}>{Object.entries(cases).map(([id,x])=><option key={id} value={id}>{x.label}</option>)}</select></label><label>读取权限<select value={s.privacy} onChange={e=>dispatch({type:'PRIVACY',value:e.target.value})}><option value="limited">岗位范围：个人原件受限</option><option value="full">有权查看：含个人资格原件</option><option value="denied">无权读取任务依据</option></select></label></div></details></div></div>
 <p className="ui-hint">本页查询已发布派工，核对资源预约、材料预留和未完条件；不在此重复派工、领料或登记开工。</p>
 {!c?<section className="surface dispatch-denied"><h2>当前无权读取任务依据</h2><p>任务数量、资源、材料与个人原件均不展示；不能把不可见当作没有任务。请联系权限管理员核准本岗位读取范围。</p></section>:<>
 <section className="surface dispatch-scope"><div><h2>当前派工范围 <Tip text="这是独立原释放的阅读结果，完整性只限所列范围，不能授予现场开工权。"/></h2><p>{c.receipt?c.receipt.scope:'本读取范围已确认没有已发布任务'}</p><p className="dispatch-muted">读取 {at(c.asOf)} · {c.complete?'本案例任务范围完整':'存在未读全或不可用的相关来源'} · 业务执行权未授予</p></div><button className="button" onClick={()=>dispatch({type:'PANEL',value:'scope'})}>核对派工范围与读取时点</button></section>
@@ -38,7 +87,7 @@ return <main className="dispatch-workspace"><header className="dispatch-heading"
 {s.panel==='successors'&&<><div className="ui-panel-head"><h2>关联工作区</h2><span>共 {successors.length} 条 · 按单号分别打开</span></div><div className="ui-table-wrap"><table className="ui-table"><thead><tr><th>单据号</th><th>类型</th><th>对象</th><th>状态</th><th>责任岗位</th><th>操作</th></tr></thead><tbody>{successors.map(x=><tr key={x.page}><td data-label="单据号"><strong>{x.page}</strong></td><td data-label="类型">工作区入口</td><td data-label="对象">{x.name}<small>{x.reason}</small><Original value={{pageId:x.page,existingRoute:x.href}} label="核入口标识"/></td><td data-label="状态"><span className="ui-badge">待办理</span></td><td data-label="责任岗位">{x.owner}</td><td data-label="操作"><a className="ui-link" href={x.href} onClick={close}>打开 → <Tip text="打开已有工作区。那里的业务数据独立，真实跨页接力仍需协调者统一实现。"/></a></td></tr>)}</tbody></table></div><p className="ui-hint">以下为当前应用已存在入口，只提供导航；跳转不携带本例办理授权或消费另一页成功状态。相关输出建议：有权查看“排程负荷”报表。本页不生成报表，不把输出完成当业务完成。</p></>}
 </>}
 </Panel>}
-</main>;
+</section>;
 function tabTip(k){return{overview:'核工序计划量、原来源、精确先后关系与后继责任；不把工序量直接相加。',resources:'按真实任务资源片连接原预约、资源及当前占用。独占无共享数量，同源预约和占用不重复加量。',materials:'分开看原预留、实际领用与预留消费；部分集合不汇总成全量。',conditions:'前序、材料、人员、模具到位和实际占用是并行前提；预计兑现不算实际完成。',handoffs:'计划发出、对方受领、实际解决各有原事实。消息已读不代交接。',sources:'逐源看读取时点、范围、完整性、已知空集和权限；技术原记录可展开。'}[k];}
 function overview(a){return <><dl className="facts dispatch-facts"><div><dt>计划开始 / 结束</dt><dd>{at(a.starts_at)}<br/>{at(a.ends_at)}</dd></div><div><dt>本工序计划主量</dt><dd>{a.planned_qty}{a.uom}</dd><small>不是已完成或材料重量</small></div><div><dt>主设备导航</dt><dd>{a.equipment_id?'有指定设备，资源片另核':'无主设备；人工/容量池另看资源片'}</dd></div><div><dt>当前责任</dt><dd>{a.responsible}</dd></div></dl><h3>这道工序怎样接上前后环节</h3>{a.predecessors.length?<ul>{a.predecessors.map(p=><li key={p.assignmentId}><strong>{rowsOf(c.assignments).find(x=>x.id===p.assignmentId)?.operation||'原前序工序'}</strong> → {a.operation}：{p.requirement}；{p.status==='fulfilled'?'已有指定原件':'尚待原事实兑现'}</li>)}</ul>:<p>本读取拓扑已确认没有前序工序依赖；资源、材料、资格和当前现场仍分别核。</p>}<div className="dispatch-next-box"><strong>本工序完成后</strong><p>{c.topology.edges.filter(e=>e.from===a.id).map(e=>rowsOf(c.assignments).find(x=>x.id===e.to)?.operation).join('、')||'本读取拓扑无后续工序'}。计划日期到达或本页已读都不改变实际交接。</p>{c.topology.edges.filter(e=>e.from===a.id).map(e=>{const next=rowsOf(c.assignments).find(x=>x.id===e.to);return next&&<button type="button" className="button" key={next.id} onClick={()=>{dispatch({type:"CLEAR_FILTERS"});select(next.id,"overview");}}>查看下一工序：{next.operation}</button>;})}</div><h3>并行前置：分别取得依据后才可继续</h3><div className="dispatch-prerequisites">{[['resources','资源与资格'],['materials','材料与实物'],['conditions','前序与现场'],['handoffs','实际受领']].map(([tab,t])=><button className="button" key={tab} onClick={()=>dispatch({type:'FILTER',key:'tab',value:tab})}>{t}<Tip text={tabTip(tab)}/></button>)}</div><p className="dispatch-and">以上条件并列汇合 → {a.operation}实际办理（本页不执行）</p>{concernsList(a)}<Original value={{assignment:a,release:c.receipt,topology:c.topology}}/></>;}
 function concernsList(a){const es=concerns(c,a);return <div className="dispatch-concerns"><h3>当前待核及责任</h3>{es.length?<ul>{es.map((x,i)=><li key={i}><strong>{x.text}</strong><small>交给：{x.owner}</small></li>)}</ul>:<p>本读取范围未列出待核项；这不是开工许可，实际办理仍由后继命令重核完整条件。</p>}</div>;}
@@ -52,43 +101,96 @@ function sources(a){const keys=['assignments','assignmentResources','resources',
 }
 
 function DispatchHandoffExample(){
- const sample=cases.normal;
- // 真端点决定有没有已发布任务；没有就只给规则与真底数。
+ // 真端点决定有没有已发布任务；没有就只给规则与真底数（2026-12-17：已发布派工任务与资源预约计数存在，资源/材料分量表仍 0 行）。
  const reality=useDispatchReality();
- const [poolChoice,setPoolChoice]=useState(''),[poolDraft,setPoolDraft]=useState('');
- return <section className="dispatch-workspace">{/* 2026-12-11 Q75：读案例已改为空集（真库派工/预约/预留/观察 全 0 行）→ 页面先给真底数，不摆合成任务。 */}<p className="dispatch-reality" role="status">{reality.loading?'正在核对库里有没有已发布派工任务…':reality.error?`派工底数读取失败：${reality.error}，不显示替代任务。`:reality.reason}</p><details open className="surface dispatch-filter"><summary>派工任务明细</summary><p>与本次生产单和排程释放无关联；查看不产生派工或领料。</p><div className="dispatch-table-scroll"><table><thead><tr><th>生产单</th><th>工序</th><th>计划数量</th><th>车间</th><th>计划开始</th><th>操作</th></tr></thead><tbody>{sample.assignments.rows.map((task,index)=><tr key={task.id}><td>{task.order}</td><td>{task.operation}</td><td>{task.planned_qty} {task.uom}</td><td>{task.workshop}</td><td>{at(task.starts_at)}</td><td><button type="button" className="button" onClick={()=>{const detail=document.getElementById(`dispatch-sample-${index}`);if(detail){detail.open=true;detail.scrollIntoView({behavior:'smooth',block:'start'});}}}>查看任务</button></td></tr>)}</tbody></table></div>{sample.assignments.rows.map((task,index)=>{const resourceRows=sample.assignmentResources.rows.filter(row=>row.assignment_id===task.id);const materials=sample.materials.rows.filter(row=>row.assignment_id===task.id);return <details key={task.id} id={`dispatch-sample-${index}`} className="dispatch-resource-card"><summary>{task.operation}工序详情</summary><dl className="dispatch-facts"><div><dt>生产任务</dt><dd>{task.order} · {task.product}</dd></div><div><dt>责任交接</dt><dd>{task.responsible}</dd></div><div><dt>计划时段</dt><dd>{at(task.starts_at)} — {at(task.ends_at)}</dd></div></dl><p><strong>资源预约：</strong>{resourceRows.map(row=>sample.resources.rows.find(resource=>resource.id===row.resource_id)?.name||'资源待核').join('、')||'未列资源'}</p><p><strong>材料预留：</strong>{materials.length?materials.map(row=>`${row.name} ${row.reserved_qty} ${row.uom}`).join('、'):'本单未列材料预留'}</p><p>预约或预留不表示现场已到位；实际开工条件需另行核对。</p></details>})}<section className="dispatch-resource-card" aria-label="资源池选择"><h3>为包装任务选择资源池</h3><p>选择资源池后可回填到下方安排；不会修改任务或预约。</p><label>可选资源池 <select value={poolChoice} onChange={e=>setPoolChoice(e.target.value)}><option value="">请选择资源池</option>{sample.resources.rows.filter(r=>r.kind==='pool').map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label><button type="button" className="button" disabled={!poolChoice} onClick={()=>setPoolDraft(poolChoice)}>回填安排</button><p role="status">安排资源池：{sample.resources.rows.find(r=>r.id===poolDraft)?.name||'尚未选择'}</p><small>仅本页记录，资源资格、实际可用量和现场占用仍需另行核对。</small></section></details></section>;
+ const r:any=reality.summary||{};
+ const rows:[string,string][]=[
+  ['工单 / 设备 / 模具 / 员工',`${r.productionOrders??'未取得'} / ${r.equipments??'未取得'} / ${r.molds??'未取得'} / ${r.employees??'未取得'}`],
+  ['已发布任务（schedule_assignment）',`${r.assignments??'未取得'} 行`],
+  ['任务资源分量 / 材料分量',`${r.assignmentResources??'未取得'} / ${r.assignmentMaterials??'未取得'} 行`],
+  ['候选 / 动作分量',`${r.candidates??'未取得'} / ${r.actionAssignments??'未取得'} 行`],
+  ['变更 / 关闭',`${r.changes??'未取得'} / ${r.closures??'未取得'} 行`],
+  ['库存预留 / 人员资格 / 现场观察',`${r.reservations??'未取得'} / ${r.qualifications??'未取得'} / ${r.observations??'未取得'} 行`],
+ ];
+ return <section className="surface dispatch-reality-block" aria-label="派工任务与承诺真底数">
+  <div className="dispatch-section-heading"><h2>派工任务与承诺真底数</h2><span className="dispatch-state">{reality.loading?'正在读取':reality.error?'读取失败':reality.available?'已发布派工任务存在':'尚无已发布派工任务'}</span></div>
+  <p className="dispatch-reality" role="status">{reality.loading?'正在核对库里有没有已发布派工任务…':reality.error?`派工底数读取失败：${reality.error}，不显示替代任务。`:reality.reason}</p>
+  {!reality.loading&&!reality.error&&<dl className="facts sources-facts">{rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+  {!reality.loading&&!reality.error&&<p className="inline-note">资源预约与材料预留分量表（schedule_assignment_resource / schedule_assignment_material）当前为 {r.assignmentResources??'未知'} / {r.assignmentMaterials??'未知'} 行：任务分解与派工单已可按上方「排程方案 → 派工任务」核对，资源预约与材料预留分量仍待写入；本页不展示空集样张任务，也不把未知补成 0 冒充已承诺。</p>}
+ </section>;
 }
 export default function DispatchCommitmentsWorkspace(){
  const realBacklog=useDispatchBacklog();
  const productionSource=useWorkspaceSnapshot('pln01-production-sources-v1'),order=productionSource?.released?.result?.productionOrderId,releaseLedger=useWorkspaceSnapshot(`pln02-release:${order}`);
  const [sourceMode,setSourceMode]=useState('actual');
+ const [drawerOpen,setDrawerOpen]=useState(false);
  // 排程草案 → 派工 的衔接点：排程台采纳后写的是草案（不是派工任务），这里把最近一条显示出来，
  // 说明「草案不等于开工依据」，避免客户以为采纳就自动下派工。
  // 方案状态链：草案 → 评审中 → 已通过 → 已派工。只有「已通过」能生成派工任务。
  const [plans,setPlans]=useState([]);
- const operatorName=staffLabel(readLogin()?.person)||'计划员';
  useEffect(()=>{let alive=true;loadScheduleDrafts().then(payload=>{if(alive)setPlans(mergeSeedPlans(payload.list||[]))}).catch(()=>{});return()=>{alive=false}},[]);
- const movePlan=(plan,patch)=>setPlans(current=>updatePlan(current,plan.id,patch));
- const submitPlan=plan=>movePlan(plan,{status:'reviewing',events:[...(plan.events||[]),planEvent('submitted',operatorName,'提交生产主管评审')]});
- const approvePlan=plan=>movePlan(plan,{status:'approved',events:[...(plan.events||[]),planEvent('approved',operatorName,'同意，按此派工')]});
- const returnPlan=plan=>movePlan(plan,{status:'draft',events:[...(plan.events||[]),planEvent('returned',operatorName,'退回补充资源与交期说明')]});
- const dispatchPlan=plan=>{
-   const existing=(plans||[]).flatMap(item=>item.tasks||[]);
-   const tasks=['挤压 · 1# 线 · 白班 · 4 单','矫直 · 2# 线 · 中班 · 跟随完工','时效 · 时效炉 · 白班 · 满 8 小时'].map((text,index)=>{
-     const [op,line,shift,scope]=text.split(' · ');
-     return {id:makeTaskId(existing,index),op,line,shift,scope,status:'pending'};
-   });
-   movePlan(plan,{status:'dispatched',tasks,events:[...(plan.events||[]),planEvent('dispatched',operatorName,'生成 '+tasks.length+' 条派工任务，待班组长接单')]});
+ // 2026-12-14（P16 §39）：三个动作都改成调服务端单步状态机
+ //   POST page/schedule-drafts/{id}/status
+ // 原来走 updatePlan() 整表保存，没有单步校验、事件也由前端自己拼。
+ // 服务端会做：只允许一步前进、退回（→draft）单独记 returned、派工必须带真实 tasks、CAS 版本冲突 409。
+ const [actingMsg,setActingMsg]=useState('');
+ const reloadPlans=()=>loadScheduleDrafts().then(payload=>setPlans(mergeSeedPlans(payload.list||[]))).catch(()=>{});
+ const movePlan=async(plan,status,note)=>{
+   setActingMsg('');
+   try{
+     const res=await fetch(`/api/tnet/page/schedule-drafts/${encodeURIComponent(plan.id)}/status`,{
+       method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+       body:JSON.stringify({status,note})
+     });
+     const data=await res.json().catch(()=>({}));
+     if(!res.ok)throw new Error(String(data?.message||('HTTP '+res.status)));
+     await reloadPlans();
+   }catch(e){setActingMsg(`${plan.id}：办理失败（${String(e?.message||e)}），未写入。`);}
  };
- const showIndependent=new URLSearchParams(window.location.search).get('designReview')==='1'&&sourceMode==='independent';
- return <><p className="ui-hint" id="dispatch-real-backlog">{realBacklog.loading?'正在读取老库派工承诺…':realBacklog.error?`老库派工读取失败：${realBacklog.error}`:`老库现有 ${realBacklog.total} 条派工承诺${realBacklog.topNo?`，最大一条 ${realBacklog.topNo} · ${realBacklog.topResource} ${realBacklog.topQty ?? '—'} ${realBacklog.unit}`:''}${realBacklog.note?`（${realBacklog.note}）`:''}；本页下方为设计工作区案例，两者不混为一单。`}</p><DesignTool title="派工来源设计验证"><div className="dispatch-toolbar released-source-tabs" role="group" aria-label="派工来源"><button className="button" aria-pressed={sourceMode==='actual'} onClick={()=>setSourceMode('actual')}>本会话原生产单</button><button className="button" aria-pressed={sourceMode==='independent'} onClick={()=>setSourceMode('independent')}>查看独立条件案例</button></div></DesignTool>{!showIndependent?<>{<section className="dispatch-plan-panel" aria-label="排程方案到派工任务">
+ const submitPlan=plan=>movePlan(plan,'reviewing','提交生产主管评审');
+ const approvePlan=plan=>movePlan(plan,'approved','同意，按此派工');
+ const returnPlan=plan=>movePlan(plan,'draft','退回补充资源与交期说明');
+ // B05：approved 草案发布为正式排期。服务端在同一个事务里生成派工单、派工任务、派工事件与资源预约，
+ // 写入正式排期快照并记排程修订状态事件；操作人取服务端会话（不再由前端传 by）。
+ const publishPlan=async(plan)=>{
+   setActingMsg('');
+   try{
+     const res=await fetch(`/api/tnet/page/schedule-drafts/${encodeURIComponent(plan.id)}/publish`,{
+       method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+       body:JSON.stringify({note:''})
+     });
+     const data=await res.json().catch(()=>({}));
+     if(!res.ok)throw new Error(String(data?.message||('HTTP '+res.status)));
+     await reloadPlans();
+     setActingMsg(`${plan.id} 已发布为正式排期（派工单 ${(data.dispatchOrders||[]).map(x=>x.dispatchNo).join('、')||'—'}；派工任务 ${data.dispatchItemCount??'—'} 条；资源预约 ${data.assignmentCount??'—'} 条；操作人 ${data.publishedBy||'—'}${data.publishedByCode?` · ${data.publishedByCode}`:''}）`);
+   }catch(e){setActingMsg(`${plan.id}：发布失败（${String(e?.message||e)}），未写入。`);}
+ };
+
+ const showIndependent=sourceMode==='independent';
+ return <main className="dispatch-workspace dispatch-compact">
+   <NodeStepper steps={DISPATCH_COMMITMENTS_NODE_STEPS} goal={DISPATCH_STEPPER_GOAL} currentHint={DISPATCH_STEPPER_HINT} />
+   <header className="dispatch-heading">
+     <div>
+       <p className="dispatch-eyebrow">计划与班组岗位 · 派工分解与资源材料承诺</p>
+       <h1>派工与资源承诺</h1>
+       <p className="ui-state">当前：已发布派工查询 · 核资源预约与未完条件</p>
+     </div>
+     <div className="dispatch-head-actions">
+       <p className="dispatch-scope-note" role="note">本页查询已发布派工，核对资源预约、材料预留和未完条件；不在此重复派工、领料或登记开工。</p>
+       <button type="button" className="button dispatch-drawer-btn" onClick={()=>setDrawerOpen(true)}>口径与来源</button>
+     </div>
+   </header>
+   <p className="dispatch-backlog" id="dispatch-real-backlog">{realBacklog.loading?'正在读取现有数据派工承诺…':realBacklog.error?`现有数据派工读取失败：${realBacklog.error}`:`现有数据现有 ${realBacklog.total} 条派工承诺${realBacklog.topNo?`，最大一条 ${realBacklog.topNo} · ${realBacklog.topResource} ${realBacklog.topQty ?? '—'} ${realBacklog.unit}`:''}${realBacklog.note?`（${realBacklog.note}）`:''}；老库承诺基线与新系统派工单不混为一单。`}</p>
+   <div className="dispatch-design-block dispatch-source-switch" role="group" aria-label="派工来源"><button className="button" aria-pressed={sourceMode==='actual'} onClick={()=>setSourceMode('actual')}>本会话已发布派工</button><button className="button" aria-pressed={sourceMode==='independent'} onClick={()=>setSourceMode('independent')}>查看独立条件案例</button></div>
+   {!showIndependent?<>{<section className="dispatch-plan-panel" aria-label="排程方案到派工任务">
       <div className="dispatch-plan-head">
         <div>
           <h2>排程方案 → 派工任务</h2>
-          <p className="dispatch-muted">同一条链路的不同阶段：草案要先评审通过成为正式方案，才能生成派工任务。方案是计划口径，任务是现场执行依据。</p>
+          <p className="dispatch-muted">同一条链路的不同阶段：草案评审通过成为正式方案后才能发布为正式排期；发布时由服务端在同一个事务里生成派工单、派工任务与资源预约并锁定草案。</p>
         </div>
         <a className="button" href="#planning">去排程台出方案</a>
       </div>
+      {actingMsg&&<p className="dispatch-muted" role="status">{actingMsg}</p>}
       {plans.length===0
         ? <p className="dispatch-muted">还没有排程方案。到排程台选一个场景执行并采纳后，草案会出现在这里。</p>
         : <ul className="dispatch-plan-list">{(function(){const ordered=[...plans].sort((a,b)=>(a.status==='dispatched'?1:0)-(b.status==='dispatched'?1:0));return ordered.slice(0,4);})().map(plan=>{
@@ -113,14 +215,25 @@ export default function DispatchCommitmentsWorkspace(){
                 <button type="button" className="button primary" onClick={()=>approvePlan(plan)}>评审通过</button>
                 <button type="button" className="button" onClick={()=>returnPlan(plan)}>退回草案</button>
               </>}
-              {plan.status==='approved'&&<button type="button" className="button primary" onClick={()=>dispatchPlan(plan)}>生成派工任务</button>}
-              {plan.status==='dispatched'&&<span className="dispatch-plan-done">已生成 {tasks.length} 条派工任务 · 等班组长接单</span>}
+              {plan.status==='approved'&&<>
+                <button type="button" className="button primary" onClick={()=>publishPlan(plan)} title="发布为正式排期：服务端同事务生成派工单、派工任务、派工事件与资源预约，写正式排期快照并锁定草案；操作人取服务端会话。发布后不可退回、删除或重复发布">发布为正式排期（生成派工与资源预约）</button>
+                <button type="button" className="button" onClick={()=>returnPlan(plan)}>退回补充</button>
+              </>}
+              {plan.status==='dispatched'&&<span className="dispatch-plan-done">已生成 {plan.published?.dispatchItemCount??tasks.length} 条派工任务{(plan.published?.dispatchOrders||[]).length>0?` · 派工单 ${plan.published.dispatchOrders.map(o=>o.dispatchNo).join('、')}`:''}{plan.published?.assignmentCount!=null?` · 资源预约 ${plan.published.assignmentCount} 条`:''} · 等班组长接单</span>}
             </div>
             {tasks.length>0&&<div className="dispatch-plan-tasks">
               <table>
                 <thead><tr><th>派工任务</th><th>工序</th><th>产线</th><th>班次</th><th>范围</th><th>状态</th></tr></thead>
                 <tbody>{tasks.map(task=><tr key={task.id}>
                   <td>{task.id}</td><td>{task.op}</td><td>{task.line}</td><td>{task.shift}</td><td>{task.scope}</td><td>待接单</td>
+                </tr>)}</tbody>
+              </table>
+            </div>}
+            {(plan.published?.dispatchOrders||[]).length>0&&<div className="dispatch-plan-tasks">
+              <table>
+                <thead><tr><th>派工单</th><th>排程日期</th><th>派工任务</th><th>资源预约</th><th>未匹配工序跳过</th></tr></thead>
+                <tbody>{plan.published.dispatchOrders.map(o=><tr key={o.dispatchNo}>
+                  <td>{o.dispatchNo}</td><td>{o.date}</td><td>{o.itemCount} 条</td><td>{o.assignmentCount} 条</td><td>{o.skippedWorkOperation ?? 0} 条</td>
                 </tr>)}</tbody>
               </table>
             </div>}
@@ -135,6 +248,8 @@ export default function DispatchCommitmentsWorkspace(){
             </details>}
           </li>;
         })}</ul>}
-      {plans.filter(plan=>plan.status==='dispatched').length>0&&<p className="dispatch-plan-more">已派工的方案 {plans.filter(plan=>plan.status==='dispatched').length} 条已派工，不再重复生成派工任务</p>}
-    </section>}<ProductionReleasedHandoff productionSource={productionSource} releaseLedger={releaseLedger} order={order}/><DispatchHandoffExample/></>:<IndependentDispatchCommitmentsWorkspace/>}</>;
+      {plans.filter(plan=>plan.status==='dispatched').length>0&&<p className="dispatch-plan-more">已派工的方案 {plans.filter(plan=>plan.status==='dispatched').length} 条已锁定，不再重复发布派工任务</p>}
+    </section>}<ProductionReleasedHandoff productionSource={productionSource} releaseLedger={releaseLedger} order={order}/><DispatchHandoffExample/></>:<IndependentDispatchCommitmentsWorkspace/>}
+   {drawerOpen ? <DispatchCommitmentsDrawer onClose={() => setDrawerOpen(false)} /> : null}
+ </main>;
 }

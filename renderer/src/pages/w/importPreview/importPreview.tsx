@@ -374,7 +374,7 @@ export function ImportPreviewPage(props: ImportPreviewPageProps): React.ReactEle
         title="物料导入暂存区"
         hint={
           <>
-            这里显示的是<strong>老系统暂存表</strong>里的待导入数据（订单 / 模具 / 物料 / 设备四类来源），
+            这里显示的是<strong>现有系统暂存表</strong>里的待导入数据（订单 / 模具 / 物料 / 设备四类来源），
             不是「上传文件后解析出来的预览」——所以没有「校验通过/失败」这类结论，只有「已暂存待确认」。
           </>
         }

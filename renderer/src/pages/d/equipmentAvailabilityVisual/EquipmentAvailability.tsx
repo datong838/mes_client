@@ -66,15 +66,15 @@ export default function EquipmentAvailability({ onBack }) {
     <WorkSurface
       eyebrow="设备工作区 / EQ-01 设备与日历"
       title="设备计划与现场状态"
-      lead="计划占用、设备资格与现场实际状态分别核对；日历上的空档不等于设备可以排产。老库没有排产日历与复验台账，本页只给台账事实。"
-      meta={["责任岗：来源缺失（老库设备台账无责任人）", `范围：老库 ${rows.length} 条设备记录`, "日期：以台账为准"]}
+      lead="计划占用、设备资格与现场实际状态分别核对；日历上的空档不等于设备可以排产。现有数据没有排产日历与复验台账，本页只给台账事实。"
+      meta={["责任岗：来源缺失（现有设备台账无责任人）", `范围：现有数据 ${rows.length} 条设备记录`, "日期：以台账为准"]}
       back={{ href: "#maintenance-journey", label: "返回设备维修跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
         { label: "设备记录", value: loading ? "…" : `${rows.length} 条`, note: "pubsbxx 全量", tone: "done" },
         { label: "保养异常", value: loading ? "…" : `${abnormal} 条`, note: "careStatus=abnormal", tone: abnormal ? "warn" : "done" },
         { label: "外协厂", value: loading ? "…" : `${vendors} 家`, note: "isVendor=true", tone: "info" },
-        { label: "当日可用时段", value: "来源缺失", note: "老库无设备排产日历", tone: "danger" },
+        { label: "当日可用时段", value: "来源缺失", note: "现有数据没有设备排产日历", tone: "danger" },
       ]}
     >
       <Split
@@ -82,12 +82,12 @@ export default function EquipmentAvailability({ onBack }) {
           <>
             <Queue
               title="设备台账与保养状态"
-              note={loading ? "正在读取老库设备台账…" : error ? `读取失败：${error}` : "点选设备查看现场核对；可用时段与责任岗老库没有来源。"}
+              note={loading ? "正在读取现有设备台账…" : error ? `读取失败：${error}` : "点选设备查看现场核对；可用时段与责任岗现有数据没有来源。"}
               rows={rows}
               value={active}
               onChange={setActive}
               columns={["设备编号", "设备与位置", "可用 / 排产", "责任岗", "状态"]}
-              footer="「可用 / 排产」一列不填数字：老库没有排产日历，填任何时长都是编的。"
+              footer="「可用 / 排产」一列不填数字：现有数据没有排产日历，填任何时长都是编的。"
             />
             <Panel title="现场状态核对" note="本次填写只登记现场观察，不改变设备主数据、不修改排产、也不解除维修或复验状态。" aside={<span className="pw-owner">{current?.no || "—"}</span>}>
               <Fields
@@ -107,13 +107,13 @@ export default function EquipmentAvailability({ onBack }) {
                 title="核对结果预览"
                 tone={preview ? "warn" : undefined}
                 empty="填写现场状态后生成预览。"
-                note="现场核对结果只作为排产参考；是否可排产还要看设备资格与复验结论（老库无复验台账，需现场确认）。"
+                note="现场核对结果只作为排产参考；是否可排产还要看设备资格与复验结论（现有数据没有复验台账，需现场确认）。"
                 rows={preview ? [
                   ["设备", `${current?.no || "—"} · ${current?.name || "—"}`],
                   ["现场状态（填写）", form.state],
                   ["核对时间 / 核对人", `${form.at || "未填"} / ${form.by || "未填"}`],
                   ["台账保养状态", current ? `${current.status}（${current.amountNote}）` : "—"],
-                  ["结论", "现场状态与台账分别记录；老库没有复验结论，不能据此判可排产"],
+                  ["结论", "现场状态与台账分别记录；现有数据没有复验结论，不能据此判可排产"],
                 ] : []}
               />
             </Panel>
@@ -121,15 +121,15 @@ export default function EquipmentAvailability({ onBack }) {
         }
         side={
           <>
-            <Panel title="当日时段" note={`${current?.name || ""} · 老库无排产日历`}>
+            <Panel title="当日时段" note={`${current?.name || ""} · 现有数据没有排产日历`}>
               <div className="pw-slot">
-                <div><span>—</span><strong>—</strong><small>来源缺失：老库没有设备排产日历表，不编可用时段</small></div>
+                <div><span>—</span><strong>—</strong><small>来源缺失：现有数据没有设备排产日历表，不编可用时段</small></div>
               </div>
             </Panel>
             <Notices
               items={[
-                { title: "计划空档 ≠ 可用", text: "老库没有排产日历，看不到任何空档；不能把「没记录」当成「空闲可排」。", tone: "warn" },
-                { title: "维修 / 复验无台账", text: "老库没有维修与复验记录，本页无法判断某台设备是否完修待复验。", tone: "danger" },
+                { title: "计划空档 ≠ 可用", text: "现有数据没有排产日历，看不到任何空档；不能把「没记录」当成「空闲可排」。", tone: "warn" },
+                { title: "维修 / 复验无台账", text: "现有数据没有维修与复验记录，本页无法判断某台设备是否完修待复验。", tone: "danger" },
                 { title: "保养周期未设的要补", text: `台账里 ${unset} 条是「保养周期未设」（careDays ≥ 36500），需设备岗补。`, tone: "info" },
                 { title: "外协厂无部门", text: `${vendors} 家外协厂在台账里没有部门归属，排产时不能当自有产能。`, tone: "warn" },
               ]}

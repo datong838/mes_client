@@ -41,7 +41,7 @@ export function describeAccountAccess(s: AccountAccessSummary): string {
   if (s.error) return `账号与权限记录读取失败：${s.error}`;
   const actions = s.roleRevisions + s.roleRules + s.roleAssignments + s.scopeRevisions
     + s.scopeSelectors + s.delegations + s.emergencyGrants + s.ownershipReviews;
-  return `真库：账号 ${fmt(s.accounts)} 个（正常 ${fmt(s.activeAccounts)} / 停用 ${fmt(s.disabledAccounts)}）、`
+  return `现有数据：账号 ${fmt(s.accounts)} 个（正常 ${fmt(s.activeAccounts)} / 停用 ${fmt(s.disabledAccounts)}）、`
     + `角色绑定 ${fmt(s.roleBindings)}、权限点 ${fmt(s.permissions)}、员工 ${fmt(s.employees)}；`
     + `而角色修订 ${fmt(s.roleRevisions)}、角色规则 ${fmt(s.roleRules)}、派任 ${fmt(s.roleAssignments)}、`
     + `范围修订 ${fmt(s.scopeRevisions)}、范围选择器 ${fmt(s.scopeSelectors)}、委托 ${fmt(s.delegations)}、`

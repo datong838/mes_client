@@ -40,9 +40,9 @@ export default function ExpenseReview() {
     purpose: `费用单据要落 expense_document，实测 ${real ? fmtN(real.expenseDocs) : '…'} 行；费用流转记录 ${real ? fmtN(real.expenseEvents) : '…'} 行；运输费用申请 ${real ? fmtN(real.freightApps) : '…'} 行。这三张表都是空的，所以没有用途、部门与金额可核。`,
     basis: '凭证依据要挂在费用单上；没有费用单就没有票据张数与合计。',
     review: '无审核记录',
-    reviewDetail: `expense_lifecycle_event 0 行 —— 没有部门负责人核对、也没有财务复核这类记录。`,
+    reviewDetail: `expense_lifecycle_event 无记录 —— 没有部门负责人核对、也没有财务复核这类记录。`,
     payment: '无付款记录',
-    paymentDetail: `payment 表 0 笔；复核与付款是本系统都没有承接的动作。`,
+    paymentDetail: `payment 表 无；复核与付款是本系统都没有承接的动作。`,
   };
 
   return <main className="erd-page">
@@ -50,7 +50,7 @@ export default function ExpenseReview() {
 
     <div className="erd-notice">{err
       ? `费用口径读取失败（${err}），本页不摆任何编造的费用单与金额。`
-      : `真库口径：费用单 ${real ? fmtN(real.expenseDocs) : '…'} 张、费用流转 ${real ? fmtN(real.expenseEvents) : '…'} 条、运输费用申请 ${real ? fmtN(real.freightApps) : '…'} 张 —— 一张费用单都没有。本页不开票、不审核、不付款；核对完成也不等于已付款。`}</div>
+      : `现有数据口径：费用单 ${real ? fmtN(real.expenseDocs) : '…'} 张、费用流转 ${real ? fmtN(real.expenseEvents) : '…'} 条、运输费用申请 ${real ? fmtN(real.freightApps) : '…'} 张 —— 一张费用单都没有。本页不开票、不审核、不付款；核对完成也不等于已付款。`}</div>
 
     <div className="erd-layout">
       <section className="erd-card">

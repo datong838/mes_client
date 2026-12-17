@@ -34,7 +34,7 @@ export function useToolingLifecycleSummary() {
   }), TL_EMPTY);
 }
 export function describeToolingLifecycle(s: ToolingLifecycleSummary): string {
-  return `真库：模具 ${fmtNum(s.molds)} 副（老库模具信息 ${fmtNum(s.legacyMoldInfo)} 条、使用记录 ${fmtNum(s.legacyUsage)} 条）；`
+  return `现有数据：模具 ${fmtNum(s.molds)} 副（现有数据模具信息 ${fmtNum(s.legacyMoldInfo)} 条、使用记录 ${fmtNum(s.legacyUsage)} 条）；`
     + `而模具验收 ${fmtNum(s.acceptances)} 条、保管控制 ${fmtNum(s.custodyControls)} 条 —— 模具在册，验收与领用保管没有记录。`;
 }
 
@@ -52,7 +52,7 @@ export function useReportingSummary() {
 }
 export function describeReporting(s: ReportingSummary): string {
   const total = s.definitions + s.datasets + s.snapshots + s.controlStates + s.executions + s.payrollStatements;
-  return `真库：报表定义 ${fmtNum(s.definitions)} 个、数据集版本 ${fmtNum(s.datasets)} 个、`
+  return `现有数据：报表定义 ${fmtNum(s.definitions)} 个、数据集版本 ${fmtNum(s.datasets)} 个、`
     + `数据快照 ${fmtNum(s.snapshots)} 份、控制状态 ${fmtNum(s.controlStates)} 条、执行绑定 ${fmtNum(s.executions)} 条、`
     + `工资单 ${fmtNum(s.payrollStatements)} 份 —— 合计 ${fmtNum(total)} 条报表记录。`;
 }
@@ -76,9 +76,9 @@ export function useCustomerServiceSummary() {
 }
 export function describeCustomerService(s: CustomerServiceSummary): string {
   const total = s.returnAuthorizations + s.returnAuthorizationLines + s.returnDispositions;
-  return `真库：退回授权 ${fmtNum(s.returnAuthorizations)} 张、授权明细 ${fmtNum(s.returnAuthorizationLines)} 行、`
+  return `现有数据：退回授权 ${fmtNum(s.returnAuthorizations)} 张、授权明细 ${fmtNum(s.returnAuthorizationLines)} 行、`
     + `退回处置 ${fmtNum(s.returnDispositions)} 条 —— 合计 ${fmtNum(total)} 条售后记录；`
-    + `老库退货记录只有 ${fmtNum(s.legacyReturnProbe)}/${fmtNum(s.legacyReturnLineProbe)} 行探针（未迁移）；`
+    + `现有退货记录只有 ${fmtNum(s.legacyReturnProbe)}/${fmtNum(s.legacyReturnLineProbe)} 行探针（未迁移）；`
     + `可售后订单 ${fmtNum(s.salesOrders)} 张。`;
 }
 
@@ -92,7 +92,7 @@ export function useReceivingSummary() {
   }), RC_EMPTY);
 }
 export function describeReceiving(s: ReceivingSummary): string {
-  return `真库：收货单 ${fmtNum(s.receipts)} 张、明细 ${fmtNum(s.receiptLines)} 行、到货批次 ${fmtNum(s.lots)} 个、`
+  return `现有数据：收货单 ${fmtNum(s.receipts)} 张、明细 ${fmtNum(s.receiptLines)} 行、到货批次 ${fmtNum(s.lots)} 个、`
     + `采购订单 ${fmtNum(s.purchaseOrders)} 张（收货与采购都是真实数据）。`;
 }
 
@@ -109,8 +109,8 @@ export function useInventorySummary() {
   }), IV_EMPTY);
 }
 export function describeInventory(s: InventorySummary): string {
-  return `真库：库存余额 ${fmtNum(s.balances)} 行（LEGACY 占位）、维度余额 ${fmtNum(s.dimensionBalances)} 行；`
-    + `库存实物是真的：材料批次 ${fmtNum(s.lots)} 个、老库材料出库单 ${fmtNum(s.legacyOutboundOrders)} 张`
+  return `现有数据：库存余额 ${fmtNum(s.balances)} 行（LEGACY 占位）、维度余额 ${fmtNum(s.dimensionBalances)} 行；`
+    + `库存实物是真的：材料批次 ${fmtNum(s.lots)} 个、现有材料出库单 ${fmtNum(s.legacyOutboundOrders)} 张`
     + `（明细 ${fmtNum(s.legacyOutboundLines)} 行）—— 实物在、库存账未建。`;
 }
 
@@ -127,7 +127,7 @@ export function usePayrollSummary() {
   }), PR_EMPTY);
 }
 export function describePayroll(s: PayrollSummary): string {
-  return `真库：工资批次 ${fmtNum(s.runs)} 个（LEGACY 占位）、工资行 ${fmtNum(s.lines)} 行、`
+  return `现有数据：工资批次 ${fmtNum(s.runs)} 个（LEGACY 占位）、工资行 ${fmtNum(s.lines)} 行、`
     + `调整 ${fmtNum(s.adjustments)} 条、工资单 ${fmtNum(s.statements)} 份；`
     + `而在册员工 ${fmtNum(s.employees)} 人、日工时 ${fmtNum(s.laborDays)} 行 —— 工时海量，工资没算过。`;
 }
@@ -142,7 +142,7 @@ export function useObservationSummary() {
   }), OB_EMPTY);
 }
 export function describeObservation(s: ObservationSummary): string {
-  return `真库：质量观察 ${fmtNum(s.observations)} 条、质量特性 ${fmtNum(s.characteristics)} 条、`
+  return `现有数据：质量观察 ${fmtNum(s.observations)} 条、质量特性 ${fmtNum(s.characteristics)} 条、`
     + `检验单 ${fmtNum(s.inspections)} 张、不合格 ${fmtNum(s.nonconformances)} 条 —— 现场观察没有记录。`;
 }
 
@@ -156,7 +156,7 @@ export function usePeopleSummary() {
   }), PE_EMPTY);
 }
 export function describePeople(s: PeopleSummary): string {
-  return `真库：在册员工 ${fmtNum(s.employees)} 人、登录账号 ${fmtNum(s.accounts)} 个（正常 ${fmtNum(s.activeAccounts)}）、`
+  return `现有数据：在册员工 ${fmtNum(s.employees)} 人、登录账号 ${fmtNum(s.accounts)} 个（正常 ${fmtNum(s.activeAccounts)}）、`
     + `角色绑定 ${fmtNum(s.roleBindings)} 条。`;
 }
 
@@ -169,7 +169,7 @@ export function usePriceMasterSummary() {
   }), PM_EMPTY);
 }
 export function describePriceMaster(s: PriceMasterSummary): string {
-  return `真库价格主数据：产品价 ${fmtNum(s.productPrice)} 条、审核通过价 ${fmtNum(s.approvedPrice)} 条、销售价 ${fmtNum(s.salePrice)} 条。`;
+  return `现有数据价格主数据：产品价 ${fmtNum(s.productPrice)} 条、审核通过价 ${fmtNum(s.approvedPrice)} 条、销售价 ${fmtNum(s.salePrice)} 条。`;
 }
 
 // ── 工程变更 / 规格与路线（订单家族与工程旅程页共用）───────────────
@@ -184,6 +184,6 @@ export function useEngineeringChangeSummary() {
   }), EC_EMPTY);
 }
 export function describeEngineeringChange(s: EngineeringChangeSummary): string {
-  return `真库：产品规格 ${fmtNum(s.specs)} 行、工艺路线版本 ${fmtNum(s.routeRevisions)} 个、工序 ${fmtNum(s.routeSteps)} 条；`
+  return `现有数据：产品规格 ${fmtNum(s.specs)} 行、工艺路线版本 ${fmtNum(s.routeRevisions)} 个、工序 ${fmtNum(s.routeSteps)} 条；`
     + `工程变更计划 ${fmtNum(s.changePlans)} 条（一次变更都没发起过）。`;
 }

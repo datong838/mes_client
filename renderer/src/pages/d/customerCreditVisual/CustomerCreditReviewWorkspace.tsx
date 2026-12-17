@@ -49,10 +49,10 @@ export default function CustomerCreditReviewWorkspace(){
   </section>
 
   <div className="credit-cards">
-   <article><small>信用额度</small><strong>未编制</strong><span>credit_policy_revision 0 行</span></article>
+   <article><small>信用额度</small><strong>未编制</strong><span>credit_policy_revision 无记录</span></article>
    <article><small>已占用</small><strong>未编制</strong><span>没有未收款与在途金额来源</span></article>
    <article><small>可用额度</small><strong>无法计算</strong><span>额度 − 占用 两项都缺</span></article>
-   <article><small>最长逾期</small><strong>无记录</strong><span>receivable_interest_run 0 次</span></article>
+   <article><small>最长逾期</small><strong>无记录</strong><span>receivable_interest_run 尚无记录</span></article>
   </div>
 
   <div className="credit-grid">
@@ -63,7 +63,7 @@ export default function CustomerCreditReviewWorkspace(){
    </section>
    <section className="surface"><h2>占用构成</h2>
     <table><thead><tr><th>来源</th><th>数量</th><th>金额</th></tr></thead>
-     <tbody><tr><td colSpan={3}>没有在途订单占用可列：新实体订单全部是 draft 迁移快照，没有「在途」口径。</td></tr></tbody></table>
+     <tbody><tr><td colSpan={3}>没有在途订单占用可列：本系统订单全部是 draft 迁移快照，没有「在途」口径。</td></tr></tbody></table>
     <p className="credit-note">在途占用按订单金额计，发货后转未收款；两者不重复计。</p>
    </section>
   </div>

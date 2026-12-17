@@ -3,7 +3,7 @@
  *
  * 2026-12-10（Q58）：**删掉写死的 28 人示例名册**。那份名单在 employee 表里 0 命中，
  * 却决定了登录人、协作群成员与三向交接收件人。现在名册只来自真库：
- *   GET /api/tnet/page/employee-roster  ← employee（4,030：active 3,460 / left 570）+ department
+ *   GET /api/tnet/page/employee-roster  ← employee（4,030：active 456 / left 3,574，F31 治理后口径）+ department
  *
  * 岗位（ROLE-01..25）仍作为「岗位」概念存在，但**与员工没有映射**：
  * user_account 466 行的 employee_id 全部为空、user_role 只有 5 行 ——
@@ -11,6 +11,17 @@
  * 登录人只能从真实名册里选；未选之前 person 为空串，顶栏显示「未选择人员」。
  */
 export const ENTERPRISE = '张家港旭德铝制品有限公司'; // F28/P3 附注收口：tenant.name 真名（与 whoami/顶栏一致）
+
+export interface StaffPosition {
+  id: string;
+  code: string;
+  name: string;
+  department: string;
+  /** employment_assignment.assignment_kind（primary / secondary …） */
+  kind: string;
+  /** 该岗位映射到的 25 角色族；NONE = 无对应视图（不得兜底成别人的视图） */
+  roleId?: string;
+}
 
 export interface StaffEntry {
   name: string;
@@ -21,6 +32,8 @@ export interface StaffEntry {
   short: string;
   dept?: string;
   code?: string;
+  /** P11：本人有效任职（employment_assignment）——登录页岗位下拉的唯一可选集合 */
+  positions?: StaffPosition[];
 }
 
 /* ── 名册（真库） ───────────────────────────────────────────── */
@@ -37,7 +50,7 @@ export function rosterStatus(): string { return rosterState; }
 /** 同数组引用：调用方可以一直持有它，加载完成后内容是真实员工 */
 export const staff: StaffEntry[] = roster;
 
-interface RosterRow { code?: string; name?: string; department?: string; status?: string }
+interface RosterRow { code?: string; name?: string; department?: string; status?: string; positions?: StaffPosition[] }
 
 export async function loadRoster(keyword = ''): Promise<StaffEntry[]> {
   if (rosterState === 'loading' && !keyword) return roster;
@@ -50,8 +63,9 @@ export async function loadRoster(keyword = ''): Promise<StaffEntry[]> {
     const PAGE = 1000;
     const fetchPage = async (offset: number): Promise<{ rows: RosterRow[]; active: number }> => {
       const usp = new URLSearchParams({ limit: String(PAGE), offset: String(offset) });
+      // P11：无论是否搜索，只取在岗（离职人员不得出现在登录名册）
+      usp.set('status', 'active');
       if (keyword) usp.set('q', keyword);
-      else usp.set('status', 'active');
       const res = await fetch(`/api/tnet/page/employee-roster?${usp.toString()}`, {headers: {Accept: 'application/json'}});
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const body = await res.json();
@@ -74,13 +88,14 @@ export async function loadRoster(keyword = ''): Promise<StaffEntry[]> {
       }
     }
 
-    const next: StaffEntry[] = rows.map((r) => ({
+    const next: StaffEntry[] = rows.filter((r) => String(r.status ?? 'active') !== 'left').map((r) => ({
       name: String(r.name ?? ''),
       role: '',
       roleName: '',
       short: String(r.department ?? ''),
       dept: String(r.department ?? ''),
       code: String(r.code ?? ''),
+      positions: Array.isArray(r.positions) ? r.positions : [],
     })).filter((x) => x.name);
     if (!keyword) { roster.length = 0; roster.push(...next); rosterState = 'ready'; }
     emit();
@@ -91,10 +106,17 @@ export async function loadRoster(keyword = ''): Promise<StaffEntry[]> {
   }
 }
 
-export interface LoginState { person: string; factory: string; role: string; roleName: string }
+export interface LoginState {
+  person: string;
+  factory: string;
+  role: string;
+  roleName: string;
+  /** P11：员工工号（my-work 精确定位用；同名员工不能靠姓名匹配） */
+  employeeCode?: string;
+}
 
 // 未选人员时 person 为空串：顶栏显示「未选择人员」，不再默认成某个编造姓名。
-export const DEFAULT_LOGIN: LoginState = { person: '', factory: '旭德铝制品', role: '', roleName: '' }; // F26/P3：真库 site 唯一行（写死的工厂名已清除）
+export const DEFAULT_LOGIN: LoginState = { person: '', factory: '旭德铝制品', role: '', roleName: '', employeeCode: '' }; // F26/P3：现有数据 site 唯一行（写死的工厂名已清除）
 
 export function staffOf(name: string): StaffEntry | null {
   if (!name) return null;
@@ -171,7 +193,7 @@ export async function loadOrgContext(): Promise<OrgContext> {
     }
   } catch { /* 读不到就当没缓存 */ }
   try {
-    // 只取 whoami：在册人数由它在服务端按 employee.status='active' 算好（3,460），
+    // 只取 whoami：在册人数由它在服务端按 employee.status='active' 算好（现 456，F31 治理后），
     // 不再借 peopleJourney（那是老库 pubygxx 的 1,026 条岗位记录，口径差 3 倍）。
     const who = await fetch('/api/auth/whoami').then((r) => (r.ok ? r.json() : null)).catch(() => null);
     if (who && who.tenantName) { out.tenantName = String(who.tenantName); out.ok = true; }

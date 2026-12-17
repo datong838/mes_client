@@ -36,3 +36,122 @@
 
 /* 进入原规格工作区按钮：靠右，不与标题抢位 */
 .spec-complete-bar{display:flex;justify-content:flex-end;margin:-8px 0 10px}
+
+/* ── N08 · ENG-01 产品规格与参数编制：紧凑基线（B08 共享件，2026-12-17）────────────────────────
+   范围：只作用于 .spec-compact（本页根容器，入口态与编制工作区共用），不覆盖其它页面。
+   口径：12px 基准字号 / 行高 1.45 / padding 12 / 密集表 28–32px / 说明收进右侧抽屉 /
+        状态色仅蓝系 #27489c / #e8eefb / #cfdcf2，不使用绿色系。 */
+.spec-compact{font-size:12px;line-height:1.45}
+.spec-compact .node-stepper{margin:8px 0 6px}
+.spec-compact .spec-stage-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:5px 10px;border:1px solid #dce4f0;border-radius:8px;background:#f8fafd;font-size:11.5px;color:#5f7192}
+.spec-compact .spec-stage-title{font-weight:600;color:#27489c}
+.spec-compact .spec-stage-strip ol{display:flex;list-style:none;margin:0;padding:0;gap:4px;flex-wrap:wrap}
+.spec-compact .spec-stage-strip li{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border:1px solid #dce4f0;border-radius:999px;background:#fff;font-size:11px;color:#5f7192}
+.spec-compact .spec-stage-strip li .spec-stage-no{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#e8eefb;color:#27489c;font-size:10px}
+.spec-compact .spec-stage-strip li.is-done{background:#e8eefb;border-color:#cfdcf2;color:#27489c}
+.spec-compact .spec-stage-strip li.is-on{background:#27489c;border-color:#27489c;color:#fff;font-weight:600}
+.spec-compact .spec-stage-strip li.is-on .spec-stage-no{background:#fff;color:#27489c}
+.spec-compact .spec-stage-note{margin-left:auto;font-size:10.5px;color:#5f7192}
+.spec-compact .specification-page-heading{display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 0 6px}
+.spec-compact .specification-page-heading h1{font-size:18px;line-height:1.3;margin:2px 0 0;letter-spacing:0}
+.spec-compact .specification-page-heading .eyebrow{font-size:10.5px;margin:0;letter-spacing:1px}
+.spec-compact .specification-page-heading .spec-drawer-btn{font-size:12px;padding:4px 10px;min-height:28px;flex-shrink:0}
+.spec-compact > .ui-hint{margin:0 0 6px;padding:4px 8px;font-size:11.5px;line-height:1.45}
+.spec-compact .spec-complete-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:8px 10px;border:1px solid #dce4f0;border-radius:8px;background:#f8fafd;font-size:11.5px}
+.spec-compact .spec-complete-bar .button{font-size:12px;min-height:28px;padding:4px 10px}
+.spec-compact .spec-complete-bar small{font-size:11px;color:#5f7192}
+.spec-compact .specification-top-actions{gap:6px;margin-bottom:8px}
+.spec-compact .specification-top-actions .button{font-size:12px;min-height:28px;padding:4px 10px}
+.spec-compact .specification-summary{margin:0 0 8px;padding:10px 12px;font-size:11.5px;line-height:1.45}
+.spec-compact .specification-summary h2,.spec-compact .specification-summary h3{font-size:13px;line-height:1.3;margin:0 0 4px}
+.spec-compact .specification-summary strong{font-size:13px}
+.spec-compact .specification-summary small{font-size:10.5px}
+.spec-compact .specification-ai{margin:4px 0 6px;padding:4px 10px;font-size:11.5px;line-height:1.45}
+.spec-compact .specification-ai summary{font-size:11.5px}
+.spec-compact .specification-ai ol{margin:4px 0;padding-left:18px}
+.spec-compact .specification-layout{grid-template-columns:210px minmax(0,1fr);gap:10px}
+.spec-compact .specification-task-list{padding:10px;font-size:11.5px;max-height:none}
+.spec-compact .specification-list-heading{font-size:11.5px;margin-bottom:4px}
+.spec-compact .specification-task-group{padding:6px 0;gap:4px;margin-bottom:8px}
+.spec-compact .specification-task-group summary{font-size:12px;gap:6px}
+.spec-compact .specification-task-group summary span{font-size:10.5px}
+.spec-compact .specification-task-group>p{font-size:11px;line-height:1.45;margin:4px 0 6px}
+.spec-compact .specification-task-group .specification-task{padding:6px 8px;gap:3px;font-size:11.5px}
+.spec-compact .specification-detail{padding:12px}
+.spec-compact .specification-task-head{gap:10px;margin-bottom:8px}
+.spec-compact .specification-task-head h2{font-size:15px;line-height:1.3;margin:2px 0 4px}
+.spec-compact .specification-task-head small,.spec-compact .specification-task-head p{font-size:11px;line-height:1.45}
+.spec-compact .specification-context{padding:6px 8px;font-size:11.5px;line-height:1.45;margin-bottom:6px;gap:4px}
+.spec-compact .specification-context strong{font-size:12px}
+.spec-compact .specification-context small{font-size:10.5px}
+.spec-compact .specification-form{gap:8px}
+.spec-compact .specification-form label{font-size:11.5px;line-height:1.45;gap:3px}
+.spec-compact .specification-form input,.spec-compact .specification-form select,.spec-compact .specification-form textarea{padding:4px 7px;font-size:12px;min-height:28px;line-height:1.35;border-radius:6px}
+.spec-compact .specification-form textarea{min-height:64px}
+.spec-compact .specification-form-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start}
+.spec-compact .specification-form-row label{display:inline-flex;flex-direction:row;align-items:center;gap:5px;min-width:0;flex:1 1 220px}
+.spec-compact .specification-form-row label input,.spec-compact .specification-form-row label select,.spec-compact .specification-form-row label textarea{flex:1 1 110px;min-width:0}
+.spec-compact .specification-drawing{padding:8px;margin:4px 0 6px;border-radius:8px}
+.spec-compact .specification-drawing svg{max-height:120px;width:100%}
+.spec-compact .specification-route{gap:6px}
+.spec-compact .specification-route button{padding:6px 8px;font-size:11.5px;border-radius:7px}
+.spec-compact .specification-identity-table{gap:6px;font-size:11px}
+.spec-compact .specification-identity-table section{padding:6px 8px}
+.spec-compact .specification-success{font-size:12px}
+.spec-compact .specification-recovery{padding:8px;font-size:11.5px}
+.spec-compact .inline-note{padding:6px 8px;font-size:11.5px;line-height:1.45;margin:4px 0}
+.spec-compact .button{font-size:12px;min-height:28px;padding:4px 10px}
+.spec-compact .link{font-size:12px}
+.spec-compact table{font-size:11.5px}
+.spec-compact table th,.spec-compact table td{padding:5px 7px;font-size:11.5px;line-height:1.45;height:auto}
+/* 抽屉内表格与正文：显式还原换行（全局 table 带 nowrap 与 th 56px） */
+.spec-compact .specification-detail table{white-space:normal}
+.spec-compact .specification-detail td{word-break:break-word}
+/* 规格草稿工作区（SpecDraftSession）紧凑基线 */
+.spec-compact .spec-full{margin:0 0 8px}
+.spec-compact .spec-full-card{padding:12px;margin:0 0 8px}
+.spec-compact .spec-full-card>h2,.spec-compact .spec-full-card>h3{font-size:14px;line-height:1.3;margin:0 0 6px}
+.spec-compact .spec-full-card>p{font-size:11.5px;line-height:1.45;margin:0 0 6px}
+.spec-compact .spec-full-grid{gap:8px 10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.spec-compact .spec-full-field>span{font-size:11.5px}
+.spec-compact .spec-full-field input,.spec-compact .spec-full-field select,.spec-compact .spec-full-field textarea{padding:4px 7px;font-size:12px;min-height:28px;border-radius:6px}
+.spec-compact .spec-full-field textarea{min-height:60px}
+.spec-compact .spec-full-actions{gap:6px}
+.spec-compact .spec-full-actions .button{min-height:28px;font-size:12px;padding:4px 10px}
+.spec-compact .spec-tabs{gap:4px;font-size:11.5px}
+.spec-compact .spec-tabs button{padding:4px 9px;font-size:11.5px}
+.spec-compact .spec-full-ai{padding:4px 10px;margin:6px 0;font-size:11.5px}
+.spec-compact .spec-full-basis-table th,.spec-compact .spec-full-basis-table td{padding:4px 6px;font-size:11px}
+/* 右侧「口径与来源」抽屉 */
+.spec-drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);z-index:60;background:#fff;border-left:1px solid #cfdcf2;box-shadow:-8px 0 24px rgba(20,33,61,.12);overflow:auto;padding:12px 14px 24px;font-size:12px;line-height:1.45;color:#14213d}
+.spec-drawer>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid #dce4f0;margin-bottom:8px}
+.spec-drawer>header strong{font-size:13px;color:#27489c}
+.spec-drawer>header .button{font-size:12px;padding:3px 10px;min-height:28px}
+.spec-drawer>section{margin-bottom:12px}
+.spec-drawer h3{font-size:12px;line-height:1.3;margin:0 0 4px;color:#14213d}
+.spec-drawer p{font-size:11.5px;line-height:1.5;margin:2px 0;color:#46597a}
+.spec-drawer code{font-size:10.5px;background:#e8eefb;color:#27489c;padding:1px 5px;border-radius:4px}
+.spec-drawer-list{margin:0;padding-left:16px;font-size:11.5px;line-height:1.5;color:#46597a}
+.spec-drawer-list li{margin:2px 0}
+.spec-drawer-families{margin:0}
+.spec-drawer-families>div{padding:4px 0;border-bottom:1px solid #e7eef6}
+.spec-drawer-families dt{font-size:11.5px;font-weight:600;color:#27489c}
+.spec-drawer-families dd{margin:1px 0 0;font-size:11px;line-height:1.5;color:#46597a}
+.spec-drawer-table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;white-space:normal}
+.spec-drawer-table th,.spec-drawer-table td{white-space:normal;height:auto!important;vertical-align:top;overflow-wrap:anywhere;word-break:break-word;padding:4px 6px;line-height:1.45;border-right:0;border-bottom:1px solid #e7eef6;text-align:left;background:none;color:#46597a}
+.spec-drawer-table thead th{background:#f5f8fd;color:#5f7192;font-size:11px;border-bottom:1px solid #dce4f0;width:44%}
+.spec-drawer-table thead th:last-child{width:56%}
+.spec-drawer-table td:first-child{word-break:break-all;font-size:10.5px}
+.spec-drawer-table td strong{color:#27489c;font-weight:600}
+@media(max-width:820px){
+  .spec-compact .specification-page-heading{flex-direction:row;gap:8px}
+  .spec-compact .specification-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+  .spec-compact .specification-task-list{display:block;overflow:visible;max-height:none;padding:10px}
+  .spec-compact .specification-task-group{min-width:0;margin-bottom:6px}
+  .spec-compact .specification-detail{padding:10px}
+  .spec-compact .spec-full-card{padding:10px}
+  .spec-compact .specification-form-row label{flex:1 1 100%}
+  .spec-compact .spec-stage-note{margin-left:0}
+  /* 全局 tbody td{height:1px!important} 在窄屏会把单元格压扁，本页显式还原高度 */
+  .spec-compact table tbody td{height:auto!important}
+}

@@ -25,7 +25,7 @@ export async function createNestedBomMaterialCase(bomState,routeState,{scenario=
  const tenant=before.tenantId,actor=readRouteMaterial(o.route).current.input.pureBusiness.actorId;
  const schemaId=uid(),schemaDigest=await contentHash(catalog.schemas.formalNested),stamp=new Date().toISOString().replace(/\.([0-9]{3})Z$/,'.$1000Z');
  const ids={A:uid(),B:uid(),C:uid(),D:uid()},items={A:base.pack.id,B:uid(),C:uid(),D:uid(),leaf:uid()},specIds={A:uid(),B:uid(),C:uid(),D:uid()};
- const policies={quantity:{id:uid(),algorithm:'extra_on_net',origin:'本新案例完整指定数量政策样张，非企业批准'},terminal:{id:uid(),allowedMaterialIds:[items.leaf],origin:'本新案例叶材料样张'},selection:{id:uid(),purpose:'synthetic_nested_material_selection',origin:'本新案例选择范围样张'},conversion:{id:uid(),fromUomId:base.piece.id,toUomId:base.piece.id,numerator:'1',denominator:'1',origin:'本新案例同单位精确换算样张'}};
+ const policies={quantity:{id:uid(),algorithm:'extra_on_net',origin:'本新案例指定的数量政策参数（非企业批准）'},terminal:{id:uid(),allowedMaterialIds:[items.leaf],origin:'本新案例叶材料选择参数'},selection:{id:uid(),purpose:'synthetic_nested_material_selection',origin:'本新案例选择范围参数'},conversion:{id:uid(),fromUomId:base.piece.id,toUomId:base.piece.id,numerator:'1',denominator:'1',origin:'本新案例同单位换算参数'}};
  const materialSpecs=Object.fromEntries(Object.keys(ids).map(k=>[k,{id:specIds[k],materialItemId:items[k],tenantId:tenant,customerId:before.cohort.customerId,purpose:'synthetic_packaging_material',effectiveFrom:'2026-10-27',effectiveTo:null,requirements:{requireExactMaterialSpec:true},origin:'独立新建的材料规格原件；非客户实际接受、已发布规格或正式治理'}]));
  const nodes={},rawSources={bom_revision:[],bom_line:[],bom_component_resolution:[]};
  const audit={created_at:stamp,updated_at:stamp,row_version:'9007199254740993'};

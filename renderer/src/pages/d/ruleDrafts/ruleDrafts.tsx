@@ -428,7 +428,7 @@ export function RuleDraftsPage(props: RuleDraftsPageProps): React.ReactElement {
         </button>
       </footer>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>草稿不生效。</strong> 保存草稿只是留底，不影响任何计算。要生效必须走对照与审核，别把「存了」当成「改了」。
         </p>

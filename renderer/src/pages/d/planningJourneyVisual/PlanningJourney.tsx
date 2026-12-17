@@ -44,7 +44,7 @@ export default function PlanningJourney({onOpen, onBack}) {
 
   const steps = [
     {id: 'material', number: '01', name: '物料准备', owner: '计划员', state: '待核对', title: '查看生产需求与物料准备',
-      detail: `当前最大生产需求：${topName}，计划 ${topQty}，关联 ${top?.demandOrders ?? '—'} 张订单。物料齐套量老库按材料码登记、未挂到需求上，需进工作区按料核对。`,
+      detail: `当前最大生产需求：${topName}，计划 ${topQty}，关联 ${top?.demandOrders ?? '—'} 张订单。物料齐套量现有数据按材料码登记、未挂到需求上，需进工作区按料核对。`,
       facts: [['生产需求', topName], ['材料需求', '铝棒齐套量无需求级登记'], ['责任岗位', '计划员']],
       href: '#production-sources', action: '进入生产来源'},
     {id: 'schedule', number: '02', name: '排程安排', owner: '排程员', state: '待查看', title: '查看生产单与排程安排',

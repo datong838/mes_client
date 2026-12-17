@@ -10,7 +10,7 @@ export const journeyStuck = {
     chain: '订单交付链',
     role: '销售跟单',
     scope: '销售订单 31,734 张 / 明细 29,701 行（全部 draft · open）',
-    stuck: {name: '分批交付登记', state: '无记录', owner: '销售跟单', blocker: '真库没有分批交付与异常登记表，无法定位卡在哪一批', missing: '分批交付与异常登记（先有记录才谈卡点）'},
+    stuck: {name: '分批交付登记', state: '无记录', owner: '销售跟单', blocker: '现有数据没有分批交付与异常登记表，无法定位卡在哪一批', missing: '分批交付与异常登记（先有记录才谈卡点）'},
     next: {name: '补交与结算', owner: '销售跟单 · 财务'},
   },
   'engineering-journey': {
@@ -38,7 +38,7 @@ export const journeyStuck = {
     chain: '来料质量链',
     role: '检验员',
     scope: '检验单 1 张 / 检验结果 0 行',
-    stuck: {name: '检验记录', state: '无记录', owner: '检验员', blocker: '老系统把检验结论记在完工明细 qaState 上，新库 inspection_result 还没承接', missing: '检验结果承接（qaState → inspection_result）'},
+    stuck: {name: '检验记录', state: '无记录', owner: '检验员', blocker: '现有系统把检验结论记在完工明细 qaState 上，新库 inspection_result 还没承接', missing: '检验结果承接（qaState → inspection_result）'},
     next: {name: '处置与放行', owner: '质量负责人'},
   },
   'quality-exception-journey': {
@@ -59,7 +59,7 @@ export const journeyStuck = {
     chain: '销售结算与收款链',
     role: '结算会计',
     scope: '结算单 0 张 / 分摊 0 条',
-    stuck: {name: '销售结算', state: '无记录', owner: '结算会计', blocker: '结算单与分摊都是 0 条；老系统靠账单明细直接开票，几乎不建结算单', missing: '结算单（trade_settlement）落地'},
+    stuck: {name: '销售结算', state: '无记录', owner: '结算会计', blocker: '结算单与分摊都是 0 条；现有系统靠账单明细直接开票，几乎不建结算单', missing: '结算单（trade_settlement）落地'},
     next: {name: '发票与收款核销', owner: '出纳'},
   },
   'purchase-journey': {
@@ -72,7 +72,7 @@ export const journeyStuck = {
   'subcontract-journey': {
     chain: '委外加工链',
     role: '委外协调',
-    scope: '老库加工单 1,296 张 / 新实体委外单 2,029 张',
+    scope: '现有加工单 1,296 张 / 本系统委外单 2,029 张',
     stuck: {name: '回收核对', state: '待核对', owner: '委外协调', blocker: '发出与回收有台账，但回收过磅与余料核对没有独立记录', missing: '回收过磅与余料核对单'},
     next: {name: '回收核对与结算', owner: '委外协调'},
   },
@@ -135,7 +135,7 @@ export const journeyStuck = {
   'people-journey': {
     chain: '人员与薪资链',
     role: '人事专员',
-    scope: '员工 4,030 人（在岗 3,460）/ 工资批次 1 个（LEGACY 占位）',
+    scope: '员工 4,030 人（在岗 456，F31 数据治理后口径）/ 工资批次 1 个（LEGACY 占位）',
     stuck: {name: '工资草算', state: '无记录', owner: '人事专员', blocker: '在册人员是真的，但没有一次工资计算；账号与员工也未关联（0/466）', missing: '工资计算批次与账号—员工映射'},
     next: {name: '工资草算', owner: '人事专员'},
   },

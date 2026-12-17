@@ -93,7 +93,7 @@ export default function MaterialOutbound() {
         <p className="eyebrow">WH-01 · 材料出库</p>
         <h1>材料出库单</h1>
         <p className="rp-sub">
-          老库 <b>clckdml</b> 8,482 张出库单，一行一单。出库按<b>部门领用</b>记账——
+          现有数据 <b>clckdml</b> {(meta.total || 0).toLocaleString('zh-CN')} 张出库单，一行一单。出库按<b>部门领用</b>记账——
           单据<b>不带工单号</b>、也不与结算单挂钩，所以本页只做部门口径，不做「按工单核算材料成本」。
         </p>
       </div>
@@ -206,7 +206,7 @@ export default function MaterialOutbound() {
             <div className="rp-block">
               <p className="rp-block-head">口径说明</p>
               <p className="rp-muted">
-                出库单不含工单号、不含结算单号（老库字段实测为空），因此无法按工单核算材料成本，
+                出库单不含工单号、不含结算单号（现有字段实测为空），因此无法按工单核算材料成本，
                 也不做「出库 → 结算」核对。金额为单据原值，未按税率拆分。
               </p>
             </div>

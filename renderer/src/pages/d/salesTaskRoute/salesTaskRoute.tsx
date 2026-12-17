@@ -262,7 +262,7 @@ export function SalesTaskRoutePage({ client }: SalesTaskRoutePageProps): React.R
       </footer>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>进度是发货进度，不是时间进度。</strong> 交付进度 = 已发 ÷ 订货。交期过了一半但一发没发，进度还是 0——不能用「时间过半」安慰自己。
         </p>

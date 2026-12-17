@@ -341,7 +341,7 @@ export function QuotationPage(props: QuotationPageProps): React.ReactElement {
         </div>
       )}
 
-      <ProtoSection title="报价单列表" meta={`共 ${total} 张`} lead="一行 = 一条明细，不是一张单。单头字段（客户/报价时间/状态/审核人）在每行重复——原实现把 74 行报成 74 张单，真实只有 13 张。">
+      <ProtoSection title="报价单列表" meta={`共 ${total} 张`} lead={`一行 = 一条明细，不是一张单。单头字段（客户/报价时间/状态/审核人）在每行重复——原实现把 ${summary?.lines ?? '—'} 行报成 ${summary?.lines ?? '—'} 张单，真实只有 ${summary?.orders ?? '—'} 张。`}>
         <div className="table-scroll">
           <table data-testid="quotation-table">
             <thead>
@@ -487,37 +487,37 @@ export function QuotationPage(props: QuotationPageProps): React.ReactElement {
         )}
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="6 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <dl className="kv">
           <dt>一行 = 一条明细，不是一张单</dt>
           <dd>
-            <code>sailprice</code> 一行就是一条报价明细，单头字段（客户/报价时间/状态/审核人）
-            在每一行上重复。原实现把每行当成一张单，于是 74 行被报成 74 张单 —— 真实只有 13 张。
+            <code>结算价</code> 一行就是一条报价明细，单头字段（客户/报价时间/状态/审核人）
+            在每一行上重复。原实现把每行当成一张单，于是 {summary?.lines ?? '—'} 行被报成 {summary?.lines ?? '—'} 张单 —— 真实只有 {summary?.orders ?? '—'} 张。
           </dd>
           <dt>加工价取 totalFee</dt>
           <dd>
-            明细里的价格是 <code>totalFee</code>（总费用→加工价）。
-            <code>bjcz</code> 是表面材质（实测全是 6063）、<code>mz</code> 是膜厚，
+            明细里的价格是 <code>总费用</code>（总费用→加工价）。
+            表面材质（实测全是 6063）、膜厚，
             这两个原实现分别被当成了数量和名称。
           </dd>
           <dt>不换算税额</dt>
           <dd>
-            老库没有税率表，只有含税/不含税两态标记（<code>taxFlag</code>），
+            现有数据没有税率表，只有含税/不含税两态标记（<code>含税标记</code>），
             硬算税额等于编数。要看含税/不含税混标的影响，去「报价价税核对」页。
           </dd>
           <dt>行金额不跨单加总</dt>
           <dd>
             不同物料的单价计量单位不一致，跨单相加会得出没有意义的数。
-            这里只给单内合计，状态栏那个合计是全部 74 行的总和，仅作量级参考。
+            这里只给单内合计，状态栏那个合计是全部明细行的总和，仅作量级参考。
           </dd>
           <dt>价期全部是占位</dt>
           <dd>
-            <code>prStartDate</code> / <code>prEndDate</code> 74 行全是 2000-01-01，
+            <code>计划开始日</code> / <code>计划完成日</code> 全部行都是 2000-01-01，
             等于没设有效期。同一物料有多条报价时，无法判断哪条当前生效。
           </dd>
           <dt>工艺路线与备注覆盖率</dt>
           <dd>
-            <code>gyDetails</code>（工艺路线）27/74 有值、<code>bz</code>（议价备注）51/74 有值。
+            <code>工艺明细</code>（工艺路线）27/74 有值、<code>备注</code>（议价备注）51/74 有值。
             缺的显示「未填」，不做推测。
           </dd>
         </dl>

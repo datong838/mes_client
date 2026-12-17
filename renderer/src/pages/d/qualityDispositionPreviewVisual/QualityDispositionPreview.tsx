@@ -40,15 +40,15 @@ export default function QualityDispositionPreview({onOpen}) {
     <header><div><p>质量工作台 / 不合格处理</p><h1>查看质量处置建议</h1><span>填写本次处理建议并预览交接内容。</span></div><a href="#quality-journey">返回质量跟进</a></header>
 
     <section className="oc-order">
-      <div><span>检验批次</span><strong>无（检验结果 0 行）</strong><small>inspection_result 实测</small></div>
-      <div><span>待处理数量</span><strong>未产生</strong><small>不合格 0 条 · 隔离转移 0 条</small></div>
-      <div><span>当前状态</span><strong>无批次待处理</strong><small>处置决定 0 条</small></div>
+      <div><span>检验批次</span><strong>无（检验结果 无记录）</strong><small>inspection_result 实测</small></div>
+      <div><span>待处理数量</span><strong>未产生</strong><small>不合格 无记录 · 隔离转移 无记录</small></div>
+      <div><span>当前状态</span><strong>无批次待处理</strong><small>处置决定 无记录</small></div>
     </section>
 
     <p role="status" style={{margin: '10px 0', color: '#687a91', lineHeight: 1.7}}>
       {err
         ? `质量口径读取失败（${err}），本页不摆任何编造的检验批次与待处理数量。`
-        : `真库口径：检验单 ${real ? fmtN(real.inspections) : '…'} 行（探针）、检验结果 ${real ? fmtN(real.inspectionResults) : '…'} 行；不合格 ${real ? fmtN(real.cases ? real.cases.cases : 0) : '…'} 件、处置决定与隔离转移都是 0 —— 没有批次需要处置。本页的处置建议只在本页预览，不提交、不改变任何批次状态。`}
+        : `现有数据口径：检验单 ${real ? fmtN(real.inspections) : '…'} 行（探针）、检验结果 ${real ? fmtN(real.inspectionResults) : '…'} 行；不合格 ${real ? fmtN(real.cases ? real.cases.cases : 0) : '…'} 件、处置决定与隔离转移都是 0 —— 没有批次需要处置。本页的处置建议只在本页预览，不提交、不改变任何批次状态。`}
     </p>
 
     <div className="oc-columns">

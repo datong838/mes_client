@@ -246,8 +246,8 @@ export function EmployeeQualificationPage({ client }: EmployeeQualificationPageP
             <th>岗位</th>
             <th>资格名称</th>
             <th>等级</th>
-            <th>颁发日期（老库无）</th>
-            <th>到期日期（老库无）</th>
+            <th>颁发日期（现有数据没有）</th>
+            <th>到期日期（现有数据没有）</th>
             <th>状态</th>
           </tr>
         </thead>
@@ -292,7 +292,7 @@ export function EmployeeQualificationPage({ client }: EmployeeQualificationPageP
       </footer>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>到期未续等于没有。</strong> 资格证书有有效期，过了到期日就不能再上对应岗位。排班看的是「资格是否在有效期内」，不是「有没有这条记录」。
         </p>

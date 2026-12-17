@@ -31,6 +31,6 @@ export default function EngineeringPublicationDetails({owner,taskView}){
    <p className="eb-publication-read-time">本次查阅：{new Date(view.summary.readAt).toLocaleString('zh-CN')}。后续使用仍须核对各岗位当前权限与适用条件。</p>
   </>}
   <EngineeringPublishedBasisDispatch owner={owner}/>
-  <section className="ui-panel" aria-label="发布后交给哪些岗位"><div className="ui-panel-head"><h2>发布后交给哪些岗位</h2><span>2 条</span></div><p className="ui-hint">计划岗位核对本次工程版本、生产来源及客户条件；质量岗位核对本版检验方案与实际检验任务。</p><p className="ui-hint">发布 ≠ 已生效：查阅或前往工作区不代表对方已接收，也不生成生产、检验或现场任务。</p></section>
+  <section className="ui-panel" aria-label="发布后交给哪些岗位"><div className="ui-panel-head"><h2>发布后交给哪些岗位</h2><span>—</span></div><p className="ui-hint">计划岗位核对本次工程版本、生产来源及客户条件；质量岗位核对本版检验方案与实际检验任务。</p><p className="ui-hint">发布 ≠ 已生效：查阅或前往工作区不代表对方已接收，也不生成生产、检验或现场任务。</p></section>
  </section>;
 }

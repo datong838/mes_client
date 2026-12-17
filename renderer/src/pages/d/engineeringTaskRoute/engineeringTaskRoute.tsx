@@ -241,10 +241,10 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
         title="客户工程 / 产品规格 / 工艺用料"
         hint={
           <>
-            数据口径：19,959 条订单行（<code>khddnr</code>）真实数据；路线缺 <code>gyPath</code>（仅 30%）时按产品代码 +
-            模号从工艺路线表（<code>produceRoadMap</code>）重建工序链；状态为老库 <code>zt</code> 原值（02/04/05/06，无字典不猜义）；
-            「mz」为老库数值原值（疑似单重，无字典）；
-            <strong>老库没有「更新时间」字段</strong>（lastUpdateDate 0/19,959 有值），所以这一列改看
+            数据口径：现有订单行（<code>客户订单行</code>）真实数据（条数见页内现算）；路线缺 <code>工艺路线</code>（仅 30%）时按产品代码 +
+            模号从工艺路线表（<code>生产路线图</code>）重建工序链；状态为现有数据 <code>状态</code> 原值（02/04/05/06，无字典不猜义）；
+            「mz」为现有数据数值原值（疑似单重，无字典）；
+            <strong>现有数据没有「更新时间」字段</strong>（lastUpdateDate 0/19,959 有值），所以这一列改看
             <strong>计划交期 jhsj</strong>（19,959/19,959 有值）——空着不如给一个真有的时间。
           </>
         }
@@ -331,7 +331,7 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
               <th>mz（原值）</th>
               <th>路线</th>
               <th>状态</th>
-              <th>计划交期（老库 jhsj）</th>
+              <th>计划交期（现有数据 jhsj）</th>
             </tr>
           </thead>
           <tbody>

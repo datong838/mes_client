@@ -46,7 +46,7 @@ export default function PayableImport() {
         <p className="rp-sub">供应商账单与财务系统导出的明细走这里进系统。</p>
       </div></header>
       <section className="rp-empty" role="status">
-        <p>当前没有待导入的应付款明细：真库里没有可校验的外部导入行，也没有导入批次记录。</p>
+        <p>当前没有待导入的应付款明细：现有数据里没有可校验的外部导入行，也没有导入批次记录。</p>
       </section>
     </div>;
   }
@@ -69,7 +69,7 @@ export default function PayableImport() {
 
     <div className="rp-bar">
       <div className="rp-chips" role="group" aria-label="导入步骤">
-        <span className={`rp-chip${loaded ? '' : ''}`} aria-pressed>① 选择文件<strong>1 个</strong></span>
+        <span className={`rp-chip${loaded ? '' : ''}`} aria-pressed>① 选择文件<strong>—</strong></span>
         <span className="rp-chip" aria-pressed={checked}>② 校验<strong>{checked ? bad.length + ' 处' : '未跑'}</strong></span>
         <span className="rp-chip" aria-pressed={checked && !blocked}>③ 预览入库<strong>{ok} 行</strong></span>
       </div>

@@ -200,7 +200,7 @@ export function OperationLogPageView(props: OperationLogPageProps): JSX.Element 
             <>
               按时间倒序看「最近谁动过什么」。追问题时从最新一条往前倒推，比按操作人查更快。
               <br />
-              <strong>IP 一列恒为空</strong>：老系统 czrz 表没有 IP 列，不是漏抓——要看来源只能靠操作人账号。
+              <strong>IP 一列恒为空</strong>：现有系统 czrz 表没有 IP 列，不是漏抓——要看来源只能靠操作人账号。
             </>
           }
         >
@@ -213,7 +213,7 @@ export function OperationLogPageView(props: OperationLogPageProps): JSX.Element 
             <th>操作</th>
             <th>目标</th>
             <th>详情</th>
-            <th>IP（老系统无）</th>
+            <th>IP（现有系统无）</th>
           </tr>
         </thead>
         <tbody>
@@ -255,7 +255,7 @@ export function OperationLogPageView(props: OperationLogPageProps): JSX.Element 
       </footer>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>日志不能当唯一证据。</strong> 它记的是「系统里发生了什么」，不是「事实是什么」。有人线下改过纸单，日志里不会有。
           </p>

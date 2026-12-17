@@ -1,7 +1,7 @@
 /**
  * MasterImportsWorkspace —— /page/master-imports（平台治理 · 主资料与受控导入）
  *
- * F7：本页原来是视觉稿移植，整页跑本地 `fixtures.json`（943 行 / 202 处演练编号 /
+ * F7：本页原来是视觉稿移植，整页跑本地样张数据（原 fixtures 文件，943 行 / 202 处演练编号 /
  * `synthetic: true`，明细见 F7 执行记录），在内存里造法人草稿、导入批次、期初批次、退役执行与回执。
  * 现在改成只读真库：
  *   · 主资料口径、法人 / 场地真行、四类暂存真行数、已存导入草稿、退役申请 —— 全部来自
@@ -13,6 +13,18 @@
  */
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {PlatformTodo, PlatformExceptions} from '../documentJourneyVisual/platformSurface';
+import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import MasterImportsRealityReview from './MasterImportsRealityReview';
+// N58 · ADM-02 主资料与受控导入：四节点定位条（主资料 → 受控导入 → 期初批次 → 退役）。
+// 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
+export const MI_NODE_STEPS: NodeStepperStep[] = [
+  { no: 1, label: '主资料', hint: '本页：法人 1、场地 1、标签模板 53；主资料口径来自 master-imports-board', state: 'current' },
+  { no: 2, label: '受控导入', hint: '受控导入模板 0、导入草稿 0（五动作无写入服务）', state: 'todo' },
+  { no: 3, label: '期初批次', hint: '期初批次 0；新库无写入端点', state: 'todo' },
+  { no: 4, label: '退役', hint: '退役申请 0；draft/retirement 写端点空体校验 400', state: 'todo' },
+];
+export const MI_STEPPER_GOAL = '主资料 → 受控导入 → 期初批次 → 退役';
+export const MI_STEPPER_HINT = '本页真口径：法人 1、场地 1、标签模板 53 是真台账；受控导入模板 0、导入草稿 0、期初批次 0、退役申请 0（五动作无写入服务），本页只做只读核对。';
 import {AiWorkspaceReview} from '../../../components/chainNav/AiReviewLink';
 import './masterImports.css';
 
@@ -193,6 +205,9 @@ export default function MasterImportsWorkspace() {
   const current = GROUPS.find((g) => g[0] === group) ?? GROUPS[0];
 
   return (
+    <>
+    <NodeStepper steps={MI_NODE_STEPS} goal={MI_STEPPER_GOAL} currentHint={MI_STEPPER_HINT} />
+    <MasterImportsRealityReview />
     <main className="imports-workspace">
       <p className="imports-note" role="note">
         {error ? `主资料口径读取失败：${error}` : board ? board.evidence : '正在读取真库主资料口径…'}
@@ -462,5 +477,6 @@ export default function MasterImportsWorkspace() {
         </Panel>
       )}
     </main>
+    </>
   );
 }

@@ -4,14 +4,14 @@ import { WorkSurface, Split, Queue, Panel, Fields, PreviewBlock, Notices, Facts,
 import "./equipmentRepair.css";
 
 // 2026-12-11 Q93：原来这里是 3 条编造工单（编号、挤压机编号、停机时长、
-// 复验员与维修员姓名、已领加热管数量）。真库 maintenance_order 仅 1 行 LEGACY 占位，
+// 复验员与维修员姓名、已领加热管数量）。真库 maintenance_order 仅 迁移占位，
 // 没有真实工单 —— 列表改为读 page/equipment-maintenance-reality，空则空态。
 const REALITY_API = "/api/tnet/page/equipment-maintenance-reality";
-const EMPTY_JOB = { id: "", no: "未取得", name: "真库没有待复验工单 · 未取得", note: "真库 0 条", amount: "未取得", amountNote: "未取得", owner: "未指定责任岗", status: "未取得", tone: "info" };
+const EMPTY_JOB = { id: "", no: "未取得", name: "现有数据没有待复验工单 · 未取得", note: "现有数据 无记录", amount: "未取得", amountNote: "未取得", owner: "未指定责任岗", status: "未取得", tone: "info" };
 
 const verifyItems = [
-  { key: "heatUp", label: "空载升温至 480℃ 用时", unit: "min × 10", placeholder: "按实测填写", hint: "真库没有该项检验标准，本页不判定合格" },
-  { key: "deltaT", label: "三区最大温差", unit: "℃", placeholder: "按实测填写", hint: "真库没有该项检验标准，本页不判定合格" },
+  { key: "heatUp", label: "空载升温至 480℃ 用时", unit: "min × 10", placeholder: "按实测填写", hint: "现有数据没有该项检验标准，本页不判定合格" },
+  { key: "deltaT", label: "三区最大温差", unit: "℃", placeholder: "按实测填写", hint: "现有数据没有该项检验标准，本页不判定合格" },
   { key: "leak", label: "液压与气路泄漏", type: "select", options: ["未见泄漏", "轻微渗漏", "明显泄漏"] },
   { key: "guard", label: "防护罩与门锁", type: "select", options: ["已复位并闭锁", "已复位未闭锁", "未复位"] },
   { key: "result", label: "复验结论", type: "select", options: ["合格，可进入复机确认", "不合格，退回维修", "需继续观察", "尚不能判定"] },
@@ -56,14 +56,14 @@ export default function EquipmentRepair({ onBack }) {
   const leakOk = form.leak === "未见泄漏";
   const guardOk = form.guard === "已复位并闭锁";
   const unmet = [
-    ...(standardKnown ? (numericOk ? [] : ["实测值超出标准"]) : ["检验标准未取得：真库没有该项标准，不能判合格"]),
+    ...(standardKnown ? (numericOk ? [] : ["实测值超出标准"]) : ["检验标准未取得：现有数据没有该项标准，不能判合格"]),
     ...(leakOk ? [] : [`泄漏：${form.leak}`]),
     ...(guardOk ? [] : [`防护罩与门锁：${form.guard}`]),
   ];
   const wantsPass = form.result === "合格，可进入复机确认";
   const pass = wantsPass && unmet.length === 0;
   const conclusion = !hasOrder
-    ? "无法判定 · 真库没有待复验工单"
+    ? "无法判定 · 现有数据没有待复验工单"
     : pass
     ? "复验合格 · 待复机确认"
     : wantsPass
@@ -77,13 +77,13 @@ export default function EquipmentRepair({ onBack }) {
       eyebrow="设备工作区 / EQ-03 复验复机"
       title="设备维修与独立复验"
       lead="维修记录、独立复验与复机确认分别办理：完修只是维修工作结束，复验合格也不等于已复机。"
-      meta={["责任岗：未指定（真库没有复验责任指派）", `设备：${equipments[0]?.code || "未取得"}（真库设备台账）`, `工单：${hasOrder ? current.no : "未取得"}`]}
+      meta={["责任岗：未指定（现有数据没有复验责任指派）", `设备：${equipments[0]?.code || "未取得"}（现有设备台账）`, `工单：${hasOrder ? current.no : "未取得"}`]}
       back={{ href: "#maintenance-journey", label: "返回设备维修跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
-        { label: "维修状态", value: hasOrder ? "按原工单核对" : "未取得", note: hasOrder ? "完工时刻按原记录" : "真库 0 条维修工单", tone: "done" },
-        { label: "停机时长", value: "未取得", note: "真库无停机记录（equipment_downtime 0）" },
-        { label: "复验状态", value: "未取得", note: "真库无复验记录", tone: "info" },
+        { label: "维修状态", value: hasOrder ? "按原工单核对" : "未取得", note: hasOrder ? "完工时刻按原记录" : "现有数据 无记录维修工单", tone: "done" },
+        { label: "停机时长", value: "未取得", note: "现有数据没有停机记录（equipment_downtime 0）" },
+        { label: "复验状态", value: "未取得", note: "现有数据没有复验记录", tone: "info" },
         { label: "复机状态", value: "未取得", note: "需复验合格后确认", tone: "warn" },
       ]}
     >
@@ -96,8 +96,8 @@ export default function EquipmentRepair({ onBack }) {
                 rows={[
                   ["设备与位置", hasOrder ? `${current.name.split(" · ")[0]}（位置未取得）` : "未取得"],
                   ["故障与处理", hasOrder ? current.name.split(" · ")[1] || "未取得" : "未取得"],
-                  ["维修人 / 复验人", "未取得（真库无维修与复验指派）"],
-                  ["备件领用", "未取得（真库无备件使用记录）"],
+                  ["维修人 / 复验人", "未取得（现有数据没有维修与复验指派）"],
+                  ["备件领用", "未取得（现有数据没有备件使用记录）"],
                 ]}
               />
               <Fields items={verifyItems} values={form} onChange={set} />
@@ -128,9 +128,9 @@ export default function EquipmentRepair({ onBack }) {
               <Facts
                 rows={[
                   ["独立复验", !hasOrder ? "无法判定（无工单）" : pass ? "合格（本次填写）" : "未合格"],
-                  ["设备资格", "未取得（equipment_qualification_control 0 行）"],
+                  ["设备资格", "未取得（equipment_qualification_control 无记录）"],
                   ["现场首件", "未取得（无复机记录）"],
-                  ["当前占用", "未取得（resource_actual_state 0 行）"],
+                  ["当前占用", "未取得（resource_actual_state 无记录）"],
                 ]}
               />
             </Panel>

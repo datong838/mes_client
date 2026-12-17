@@ -35,11 +35,11 @@ export default function CorrectionJourney({onOpen, onBack}) {
   const top = items[0] || null;
   const steps = [
     {id: 'difference', number: '01', name: '发现差异', owner: '现场班组', state: loading ? '读取中' : `${total} 单`, title: '查看报工数量差异',
-      detail: '对照计划量与实报量，差异 = 计划 − 实报；老库没有差异原因，需现场核实。',
+      detail: '对照计划量与实报量，差异 = 计划 − 实报；现有数据没有差异原因，需现场核实。',
       facts: [['生产单', top?.productionOrderNo ?? '—'], ['差异', top ? `${num(top.diffQty)}（计划 ${num(top.plannedQty)} / 实报 ${num(top.actualQty)}）` : '—']],
       href: '#reporting', action: '查看报工工作区'},
     {id: 'original', number: '02', name: '原报工记录', owner: '生产主管', state: '待查看', title: '查看原报工记录',
-      detail: '按生产单 + 工序查看原报工的数量与记录时间；老库工序级明细在生产报工页。',
+      detail: '按生产单 + 工序查看原报工的数量与记录时间；现有工序级明细在生产报工页。',
       facts: [['生产单', top?.productionOrderNo ?? '—'], ['实报数量', num(top?.actualQty)], ['产品', top?.productName ?? '—']],
       href: '#reporting', action: '进入报工工作区'},
     {id: 'quality', number: '03', name: '质量核对', owner: '质量人员', state: '待查看', title: '查看质量资料',

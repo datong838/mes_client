@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
+import {useWorkbenchFacts} from '../shared/useWorkbenchFacts';
 
 /**
  * 客户结算与授信（customer-credit）
@@ -99,8 +100,8 @@ export const ErrorCodes = {
 } as const;
 
 export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
-  { id: 'all', label: '全部客户', note: '51 家真实客户（khlb=01 纯客户 + khlb=03 兼供应商）' },
-  { id: 'cash', label: '现款', note: '账期 0 天：出货即结，不给账期' },
+  { id: 'all', label: '全部客户', note: '真实客户（khlb=01 纯客户 + khlb=03 兼供应商）' },
+  { id: 'cash', label: '现款', note: '账期为 0 天：出货即结，不给账期' },
   { id: 'term', label: '有账期', note: '账期大于 0 天：月结客户，先货后款' },
   { id: 'mixed', label: '兼供应商', note: '既是客户又是供应商，往来要两头对账' },
 ];
@@ -170,6 +171,11 @@ export interface CustomerCreditPageProps {
 }
 
 export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactElement {
+  // P10/F33：业务数字一律现算（workbench-facts），取不到显示「—」。
+  const wfFacts = useWorkbenchFacts();
+  const F = (k: string): string => { const v = wfFacts.facts?.[k]; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+  const L = (k: string): string => { const lk = wfFacts.facts?.legacyKinds; const v = lk && typeof lk === 'object' ? lk[k] : undefined; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+
   const http = useMemo<HttpClient>(() => props.http ?? createDefaultHttp(''), [props.http]);
 
   const [rows, setRows] = useState<CustomerCreditRow[]>([]);
@@ -262,7 +268,7 @@ export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactE
             接单和发货前先看这张表：这家客户是现款还是月结、账期几天、超期多久停止发货、能欠多少。
             {summary && (
               <>
-                {' '}注意 <code>pubkhxx</code> 是客户/供应商合表，全表 {summary.partners.total} 家里纯供应商就有{' '}
+                {' '}注意 <code>客户档案</code> 是客户/供应商合表，全表 {summary.partners.total} 家里纯供应商就有{' '}
                 {summary.partners.pureSuppliers} 家，真实客户只有 <strong>{summary.customers}</strong> 家，本页只列客户。
               </>
             )}
@@ -369,7 +375,7 @@ export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactE
           <>
             <small>下一步</small>
             <strong>先问能不能赊</strong>
-            <p>信用审核管「这家能不能赊」。老库没有应收账款账本，本页不给「客户欠款」数字——靠推测的数字不能进系统。</p>
+            <p>信用审核管「这家能不能赊」。现有数据没有应收账款账本，本页不给「客户欠款」数字——靠推测的数字不能进系统。</p>
             <a className="button" href="#/order/outcome">看订单交付</a>
           </>
         }
@@ -386,7 +392,7 @@ export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactE
                 <th>结算方式</th>
                 <th className="number">账期天数</th>
                 <th className="number">超期停货</th>
-                <th className="number">老库额度</th>
+                <th className="number">现有数据额度</th>
                 <th className="number">已评审额度（评审后才有）</th>
                 <th>税号</th>
                 <th>销售员</th>
@@ -443,8 +449,8 @@ export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactE
       <ProtoSection title="补登授信额度" bleed={false} meta="写新台账">
         {creditGap > 0 ? (
           <p className="subtle">
-            老库 <code>xyed</code>（信用额度）在 {summary?.customers} 家客户上全部是 0 —— 也就是说接单时没有额度可卡。
-            这里可以给客户补登一条授信额度（写新实体 <code>customerCreditReview</code>，带版本号，不改老库）。
+            现有数据 <code>信用额度</code>（信用额度）在 {summary?.customers} 家客户上全部是 0 —— 也就是说接单时没有额度可卡。
+            这里可以给客户补登一条授信额度（写本系统记录 <code>信用审核</code>，带版本号，不改现有数据）。
           </p>
         ) : (
           <p className="subtle">所有客户都已登记授信额度。</p>
@@ -516,22 +522,22 @@ export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactE
         <p className="subtle">客户下拉只含当前页的 {rows.length} 家；要找别的客户请先在上面搜索或翻页。</p>
       </ProtoSection>
 
-      <ProtoSection title="这页看不了什么" bleed={false} meta="3 条口径">
+      <ProtoSection title="这页看不了什么" bleed={false} meta="口径">
         <dl className="kv">
           <dt>客户欠我们多少钱</dt>
           <dd>
-            看不了。老库只有应付款（<code>temp_yfkqc</code> 844 行 / <code>yfkqcye</code> 90 家），
+            看不了。现有数据只有应付款（<code>应付余额</code> / <code>应付余额</code> 两张表），
             那是我们欠供应商；没有应收账款账本。任何「客户欠款」数字都只能靠推测，本页不做。
           </dd>
           <dt>结算方式为什么只写「现款 / 账期」</dt>
           <dd>
-            <code>jsfs</code> 码值 01/03 在老库没有码值字典，且同一个码值下条款差异很大（码值 03 对应「当月结」
-            「月结 60 天」「先付款再提货」等十几种写法）。能站得住脚的只有账期天数：码值 01 的 45 家客户账期全部为 0 天，
-            码值 03 的 6 家里 3 家有 60 天账期。所以标「现款 / 账期」，不给具体条款名。
+            <code>结算方式</code> 码值 01/03 在现有数据没有码值字典，且同一个码值下条款差异很大（码值 03 对应「当月结」
+            「月结」「先付款再提货」等十几种写法）。能站得住脚的只有账期天数：码值 01 的客户账期全部为 0 天（出货即结），
+            码值 03 的部分客户有账期。所以标「现款 / 账期」，不给具体条款名。
           </dd>
           <dt>超期停货为什么全是 60</dt>
           <dd>
-            <code>maxstopday</code> 51 家客户全填 60，没有按客户分级。这是老库唯一的信用管控阈值，目前等于统一值，不具备区分度。
+            <code>最长停机天数</code> 客户全填 60，没有按客户分级。这是现有数据唯一的信用管控阈值，目前等于统一值，不具备区分度。
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}

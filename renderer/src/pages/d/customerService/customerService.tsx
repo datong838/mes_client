@@ -395,7 +395,7 @@ export function CustomerServicePage(props: CustomerServicePageProps): React.Reac
       >
       {overview !== null && overview.total > 0 && overview.avgResponseMinutes === 0 && overview.avgSatisfaction === 0 && (
         <p className="source-missing-note" data-testid="customer-service-metrics-source-missing">
-          来源缺失：老库没有客服工单表，「平均响应」与「平均满意度」后端恒返回 0（不是真的 0 分钟/0 分）。
+          来源缺失：现有数据没有客服工单表，「平均响应」与「平均满意度」后端恒返回 0（不是真的 0 分钟/0 分）。
           服务总数与在线数来自真实客户主数据。
         </p>
       )}
@@ -455,7 +455,7 @@ export function CustomerServicePage(props: CustomerServicePageProps): React.Reac
       </div>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>满意度是客户给的，不是内部填的。</strong> 平均满意度反映客户评分；响应分钟数是客观时效。两者要分开看，不能用一个数字盖住另一个。
         </p>

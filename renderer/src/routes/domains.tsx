@@ -918,7 +918,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     title: '规则参数编制',
     render: () => <><RealDataNote
       url="/api/tnet/page/ruleDrafts?pageSize=1"
-      pick={(d: any) => `老库规则草稿 ${d.total ?? 0} 条（ruleDraft 表为空时页面按空态展示）`}
+      pick={(d: any) => `现有数据规则草稿 ${d.total ?? 0} 条（ruleDraft 表为空时页面按空态展示）`}
     /><RuleDraftsWorkspace /></>,
   },
   {
@@ -941,7 +941,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     title: '校验审批与能力治理',
     render: () => <><RealDataNote
       url="/api/tnet/page/configurationGovernance?pageSize=1"
-      pick={(d: any) => `老库校验项 ${(d.derivedChecks || []).length} 个，违规合计 ${(d.derivedChecks || []).reduce((a: number, c: any) => a + Number(c.violations || 0), 0).toLocaleString('zh-CN')} 处（口径见每项 rule）；`}
+      pick={(d: any) => `现有数据校验项 ${(d.derivedChecks || []).length} 个，违规合计 ${(d.derivedChecks || []).reduce((a: number, c: any) => a + Number(c.violations || 0), 0).toLocaleString('zh-CN')} 处（口径见每项 rule）；`}
     /><ConfigurationGovernanceWorkspace /></>,
   },
   {
@@ -1201,7 +1201,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     title: '期货账本',
     render: () => <><RealDataNote
       url="/api/tnet/page/futures-book?pageSize=1"
-      pick={(d: any) => `老库铝价 ${d.total ?? 0} 天${(d.prices || [])[0] ? `，最近 ${(d.prices || [])[0].date}：${(d.prices || [])[0].topPrice ?? '—'} / ${(d.prices || [])[0].downPrice ?? '—'}` : ''}；期货成交与持仓无源，显示 —；`}
+      pick={(d: any) => `现有数据铝价 ${d.total ?? 0} 天${(d.prices || [])[0] ? `，最近 ${(d.prices || [])[0].date}：${(d.prices || [])[0].topPrice ?? '—'} / ${(d.prices || [])[0].downPrice ?? '—'}` : ''}；期货成交与持仓无源，显示 —；`}
     /><FuturesBook /></>,
   },
   {
@@ -1300,7 +1300,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     title: 'subcontract-journey',
     render: () => <><RealDataNote
       url="/api/tnet/page/subcontract-journey?pageSize=1"
-      pick={(d: any) => `委外单 ${d.total ?? 0} 张（迁移占位行已排除）${Number(d.totalQty || 0) > 0 ? `，合计数量 ${Number(d.totalQty).toLocaleString('zh-CN')}` : '，数量列老库全为 0/空，按 — 显示'}；`}
+      pick={(d: any) => `委外单 ${d.total ?? 0} 张（迁移占位行已排除）${Number(d.totalQty || 0) > 0 ? `，合计数量 ${Number(d.totalQty).toLocaleString('zh-CN')}` : '，数量列现有数据全为 0/空，按 — 显示'}；`}
     /><SubcontractJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} /></>,
   },
   {
@@ -1347,7 +1347,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
     title: '库位主数据',
     render: () => <><RealDataNote
       url="/api/tnet/page/location-master?pageSize=1"
-      pick={(d: any) => `老库库位 ${d.total ?? 0} 个，分布在 ${(d.stores || []).length} 个库房（${(d.stores || []).map((x: any) => x.storeName).join('、')}）；`}
+      pick={(d: any) => `现有数据库位 ${d.total ?? 0} 个，分布在 ${(d.stores || []).length} 个库房（${(d.stores || []).map((x: any) => x.storeName).join('、')}）；`}
     /><LocationMasterWorkspace /></>,
   },
   // account-access：视觉稿版账号、角色与权限（本侧原来只有旧业务版 /system/role-browse）。

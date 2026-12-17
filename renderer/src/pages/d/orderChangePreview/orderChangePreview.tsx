@@ -244,7 +244,7 @@ export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): Reac
         hint={
           <>
             改单之前先看这张单走到哪儿了：有没有下推生产、发了多少、结算没有。
-            老库没有订单变更单实体，所以这里不列历史变更记录，只算改单会牵连什么。
+            现有数据没有订单变更单实体，所以这里不列历史变更记录，只算改单会牵连什么。
           </>
         }
         tabs={[
@@ -368,7 +368,7 @@ export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): Reac
               <>
                 <small>下一步</small>
                 <strong>让影响落到下一责任</strong>
-                <p>本页只做影响判断，不提供提交变更：老库没有变更单实体，服务端也没有写通道。</p>
+                <p>本页只做影响判断，不提供提交变更：现有数据没有变更单实体，服务端也没有写通道。</p>
                 <a className="button" href="#/order/link-audit">查看订单链路</a>
               </>
             }
@@ -431,7 +431,7 @@ export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): Reac
                   <td>结算</td>
                   <td>
                     {n(trace.settlement.count)} 笔
-                    {n(trace.settlement.count) === 0 && '（老系统结算未承接）'}
+                    {n(trace.settlement.count) === 0 && '（现有系统结算未承接）'}
                   </td>
                 </tr>
               </tbody>
@@ -446,7 +446,7 @@ export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): Reac
           </ProtoSection>
 
           <p className="subtle">
-            本页只做影响判断，不提供“提交变更”——老库没有变更单实体，服务端也没有对应写通道。
+            本页只做影响判断，不提供“提交变更”——现有数据没有变更单实体，服务端也没有对应写通道。
           </p>
         </>
       )}

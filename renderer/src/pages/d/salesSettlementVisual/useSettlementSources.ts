@@ -139,12 +139,12 @@ export function useSettlementSourceRows(kind: string, limit = 20): KindRows {
 
 /** 页面顶部一句话口径（真数，不写死）。 */
 export function describeSettlementSources(l: KindList): string {
-  if (l.loading) return '正在核对真库结算来源…';
+  if (l.loading) return '正在核对现有数据结算来源…';
   if (l.error) return `结算来源读取失败：${l.error}`;
   const on = l.kinds.filter((k) => k.ready);
   const off = l.kinds.filter((k) => !k.ready);
   const e = l.evidence;
-  return `真库 8 类来源：${on.length} 类有真行（${on.map((k) => `${k.label} ${fmt(k.total)}`).join('、')}），`
+  return `现有数据 8 类来源：${on.length} 类有真行（${on.map((k) => `${k.label} ${fmt(k.total)}`).join('、')}），`
     + `${off.length} 类无承载单据（${off.map((k) => k.label).join('、')}）；`
     + (e ? `采购承接 ${fmt(e.goodsReceipts)}/${fmt(e.goodsReceiptLines)} 行但单价可用 ${fmt(e.goodsReceiptLinesPriced)} 行，`
       + `发货承接 ${fmt(e.deliveries)}/${fmt(e.deliveryLines)} 行、单价可用 ${fmt(e.deliveryLinesPriced)} 行，`

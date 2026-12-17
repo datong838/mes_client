@@ -337,7 +337,7 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
               账号做了脱敏展示。收付用途决定这个账户能收还是能付——「收款」账户不能用来付款，混用会让流水对不上。
               <br />
               <strong>收付用途与开户支行是「能拆就拆、不能拆就空」</strong>：老表只有账户全称与简称，
-              没有单独的支行列；收付用途字段（note）10 行全为 null，所以这两列大多显示「来源缺失」。
+              没有单独的支行列；收付用途字段（note）全为 null，所以这两列大多显示「来源缺失」。
             </>
           }
         >
@@ -367,7 +367,7 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
                 <td>{item.bankName}</td>
                 <td>{item.branchName || '来源缺失'}</td>
                 <td>{PAY_USE_LABEL[item.payUse] ?? (item.payUse ? String(item.payUse) : '—')}</td>
-                {/* 服务端回的是老系统状态原值（active 等），不在新枚举里就按原值显示，不吞成空白 */}
+                {/* 服务端回的是现有系统状态原值（active 等），不在新枚举里就按原值显示，不吞成空白 */}
                 <td>
                   {STATUS_LABEL[item.status as BankAccountStatus]
                     ?? RAW_STATUS_LABEL[String(item.status)]?.replace('启用', '启用')
@@ -477,7 +477,7 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
         </form>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>新账户要激活才算可用。</strong> 登记只是录入，激活验证（打款试卡或银行回执）之后才能用于收付。未激活的账户不参与自动匹配。
           </p>

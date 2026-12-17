@@ -1,0 +1,415 @@
+/* 资金与债务核销（N46 / FIN-03）页面样式 · 紧凑基线 + 三页签 + 左选右办
+   仅作用在 .fvw-page 命名空间下；状态色统一蓝系，不用绿色系。 */
+
+.fvw-page {
+  min-width: 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-bottom: 8px;
+  color: var(--ink, #14213d);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.fvw-page .compact-stack > * {
+  min-width: 0;
+}
+.fvw-page .compact-head {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.fvw-page .compact-count {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.fvw-page .button {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--compact-accent-line, #cfdcf2);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--compact-accent, #27489c);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fvw-page .button:hover:not(:disabled) {
+  background: var(--compact-soft, #f5f8fd);
+}
+.fvw-page .button.primary {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent, #27489c);
+  color: #fff;
+}
+.fvw-page .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.fvw-kicker {
+  margin: 0;
+  color: var(--compact-muted, #5f7192);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.fvw-title h1 {
+  margin: 2px 0 0;
+  color: #14213d;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.fvw-head-actions {
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.fvw-link {
+  color: var(--compact-accent, #27489c);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 3px 6px;
+  border-radius: 5px;
+}
+.fvw-link:hover {
+  background: var(--compact-accent-bg, #e8eefb);
+  text-decoration: underline;
+}
+
+/* 四项统计 */
+.fvw-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.fvw-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #e3eaf6;
+  border-radius: 8px;
+  background: #fafcff;
+}
+.fvw-stat small {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.fvw-stat strong {
+  color: #14213d;
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.fvw-stat span {
+  color: #7a8aa3;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* 身份条 */
+.fvw-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.fvw-role-label,
+.fvw-filter-label {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fvw-role {
+  padding: 2px 7px;
+  border: 1px solid #e3eaf6;
+  border-radius: 999px;
+  background: #fafcff;
+  color: #3b4d6b;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* 页签 */
+.fvw-tabs {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* 布局 */
+.fvw-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  min-width: 0;
+}
+.fvw-left-col,
+.fvw-right-col,
+.fvw-table-scroll {
+  min-width: 0;
+}
+.fvw-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e3eaf6;
+  border-radius: 6px;
+}
+.fvw-spacer {
+  flex: 1 1 auto;
+}
+
+/* 筛选与 chip */
+.fvw-filters {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.fvw-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid #dbe4f3;
+  border-radius: 999px;
+  background: #fff;
+  color: #3b4d6b;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fvw-chip:hover {
+  background: var(--compact-soft, #f5f8fd);
+}
+.fvw-chip.is-active,
+.fvw-chip[aria-pressed='true'],
+.fvw-chip[aria-selected='true'] {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+  font-weight: 600;
+}
+.fvw-cat-row {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* 密集表：紧凑基线由 compact.css 提供，这里补业务单元格 */
+.fvw-page .fvw-table-scroll table {
+  min-width: 480px;
+}
+.fvw-page .fvw-table-scroll table.fvw-source-table {
+  min-width: 640px;
+}
+.fvw-page .fvw-table-scroll table.fvw-debt-table {
+  min-width: 520px;
+}
+.fvw-page .fvw-table-scroll table.fvw-settle-table {
+  min-width: 480px;
+}
+.fvw-page .fvw-table-scroll table.fvw-alloc-table {
+  min-width: 760px;
+}
+.fvw-page .fvw-table-scroll table.fvw-fx-table {
+  min-width: 560px;
+}
+.fvw-page .fvw-table-scroll table.fvw-rx-table {
+  min-width: 420px;
+}
+.fvw-page .fvw-table-scroll table.fvw-cand-table {
+  min-width: 420px;
+}
+.fvw-summary-row {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.fvw-page .fvw-empty-cell {
+  padding: 12px 8px !important;
+  color: #5f7192;
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: center;
+  white-space: normal;
+}
+.fvw-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 表单 */
+.fvw-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+.fvw-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fvw-field span {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.fvw-field input,
+.fvw-field select,
+.fvw-page .fvw-field-inline select,
+.fvw-page .fvw-field-inline input {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 26px;
+  padding: 2px 6px;
+  border: 1px solid #dbe4f3;
+  border-radius: 5px;
+  background: #f7f9fd;
+  color: #3b4d6b;
+  font: inherit;
+  font-size: 12px;
+}
+.fvw-field input::placeholder {
+  color: #8a99b3;
+}
+.fvw-field input:disabled,
+.fvw-field select:disabled {
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+.fvw-form-actions {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* 规则与事实表 */
+.fvw-rules {
+  margin: 0;
+  padding: 5px 8px;
+  border-left: 2px solid var(--compact-accent, #27489c);
+  border-radius: 4px;
+  background: #f3f6fb;
+  color: #3b4d6b;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.fvw-facts {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.fvw-facts dt {
+  color: #3b4d6b;
+  font-weight: 600;
+}
+.fvw-facts dd {
+  margin: 0;
+  color: #5f7192;
+  overflow-wrap: anywhere;
+}
+
+/* 筛选与汇总 */
+.fvw-field-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.fvw-field-inline span {
+  white-space: nowrap;
+}
+.fvw-kw input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  background: #fff;
+  color: #14213d;
+}
+.fvw-sum-chip {
+  padding: 2px 7px;
+  border: 1px solid #e3eaf6;
+  border-radius: 6px;
+  background: #fafcff;
+  color: #3b4d6b;
+  font-size: 11px;
+  line-height: 1.4;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* 抽屉 */
+.fvw-drawer h4 {
+  margin: 0 0 4px;
+  color: #14213d;
+  font-size: 12px;
+  font-weight: 650;
+}
+.fvw-list {
+  margin: 0;
+  padding-left: 16px;
+  color: #3b4d6b;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+/* 错误态 */
+.fvw-error {
+  border-left: 3px solid #b42318;
+  color: #7a1f16;
+}
+.fvw-error strong {
+  display: block;
+  margin-bottom: 2px;
+}
+.fvw-error p {
+  margin: 0 0 8px;
+  color: #7a1f16;
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .fvw-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .fvw-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fvw-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fvw-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .fvw-facts dd {
+    margin-bottom: 4px;
+  }
+  .fvw-kw {
+    flex: 1 1 100%;
+  }
+}

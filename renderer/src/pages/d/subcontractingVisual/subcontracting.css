@@ -62,3 +62,20 @@
 /* 台账 details 展开后，内部动作按钮要压在折叠容器之上，避免被相邻分组遮住（窄屏实测 1 处） */
 .subcontract-case-ledgers .subcontract-top-actions{position:relative;z-index:1}
 .subcontract-task-group{overflow:visible}
+
+/* N40 · BUY-03 委外协议与交接真数据核对区（增量，蓝系紧凑；不改原有维度） */
+.sub-ledger-review{margin:12px 0;padding:14px 16px;border:1px solid var(--blue-line,#cfdcf2);border-radius:10px;background:#fff}
+.sub-ledger-review .ui-panel-head{margin:0 0 8px}
+.sub-ledger-review .ui-panel-head>h3{margin:0;font-size:13px;line-height:1.4;font-weight:650;color:var(--blue,#27489c)}
+.sub-ledger-note{margin:8px 0;font-size:12px;line-height:1.6;color:var(--ink)}
+.sub-ledger-empty{margin:8px 0;padding:10px;border-radius:6px;background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.6;color:var(--ink)}
+.sub-ledger-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.sub-ledger-cell{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--blue-soft,#e8eefb);min-width:0}
+.sub-ledger-cell small{display:block;color:var(--blue,#27489c);font-size:11px;font-weight:650}
+.sub-ledger-cell strong{display:block;margin-top:2px;font-size:15px;line-height:1.4;color:var(--ink)}
+.sub-ledger-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.sub-ledger-table th,.sub-ledger-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:auto!important}
+.sub-ledger-table th{color:var(--blue,#27489c);font-weight:650;background:var(--blue-soft,#e8eefb)}
+.sub-ledger-table tbody td{height:auto!important}
+@media(max-width:900px){.sub-ledger-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.sub-ledger-review{padding:12px}.sub-ledger-table th,.sub-ledger-table td{padding:6px;font-size:11px}}

@@ -351,7 +351,7 @@ export function OrderJourneyPage(props: OrderJourneyPageProps): React.ReactEleme
         </div>
       ) : null}
 
-      <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>看清接力，比看清金额更重要。</strong> 订单不是一张纸，是一串接力：报价定的量、订单定的承诺、排产定的批次、生产出的货、交付签的收。断在哪一棒，决定这单还能不能救。
         </p>

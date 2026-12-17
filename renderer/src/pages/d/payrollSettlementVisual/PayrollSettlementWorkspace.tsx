@@ -1,44 +1,198 @@
-// @ts-nocheck — 视觉稿移植（九十节）
-import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
-import React,{useLayoutEffect,useRef,useState} from 'react';
-import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
-import {initial,packets,draftPlans,paymentPlans,selected,worker,money,fmt,available,signature,prepare,start,query} from './settlementModel';
-import {Hint,Field,Button,Receipt} from './SettlementUI';
-import './settlement.css';
-import '../peopleTaskRoute/peopleShell.css';
-const routes=[['先核目的与原义务','员工≠账号≠partner；同员工同月可有真实不同薪酬流。先核当前worker或本人/有限代办白名单。'],['读原版、草算及批准','完整run/贡献/原任职/规则/水位；个案批准不代整run结果批准。缺源不补0。'],['分草稿与正式责任','adjust只登记完整目标或差额草稿；独立publish才切换当前basis，已付保持原事实。'],['核真实款项与清偿','银行成功员工分量或现金签收、款项共享预算及原估值齐；匹配/反向/新incoming退款各有边界。'],['签收、申诉与后继','原请求号查原结果；工资成功不自动关联案件/结案，资金域保原款，受准本人看已发布白名单。']];
-export default function PayrollSettlementWorkspace(){
- const[s,set]=useWorkspaceState('hr03-settlement-v1',initial),trigger=useRef(null),detail=useRef(null),stable=useRef(null),last=useRef(s.message),[showEmployeeDetail,setShowEmployeeDetail]=useState(false);
- useLayoutEffect(()=>{set(x=>({...x,read:{}}));},[]);
- useLayoutEffect(()=>{if(s.message&&s.message!==last.current)stable.current?.focus();last.current=s.message;},[s.message]);
- useLayoutEffect(()=>{if(!s.detail)return;detail.current?.focus();detail.current?.scrollIntoView({block:'nearest'});return()=>{if(trigger.current?.isConnected&&!trigger.current.disabled)trigger.current.focus();else stable.current?.focus();};},[s.detail]);
- const update=patch=>set(x=>({...x,...patch,read:{},message:'',detail:''}));const open=(e,key)=>{trigger.current=e.currentTarget;set(x=>({...x,detail:key}));};
- const allowed=worker(s),p=selected(s),root=s.roots[s.task==='payment'?'P':p.root],frozen=!!s.pending,ready=s.prepared===signature(s),safe=s.detail.startsWith('route:')||['coverage','handoff'].includes(s.detail),record=s.results.find(r=>s.detail===`result:${r.key}`);
- const actionName=s.task==='publication'?'登记独立批准发布结果':s.task==='adjustment'?'登记受准调整草稿':'登记已发生款项的清偿';
- return <section className="paysettle-workspace" aria-label="工资发布支付核实与申诉"><header className="paysettle-heading"><div><p className="paysettle-eyebrow">HR-03 · 正式工资责任与实付核实</p> <h1>工资发布与清偿</h1><p>工资金额与支付状态分别核对</p><p className="ui-state">当前：暂无工资单（payroll_run 仅 1 行占位）· 无待独立批准对象 · 共 0 项待办</p><div className="ui-panel-head"><span className="ui-badge" data-tone="warning">待独立批准</span><span>共 3 条 · 按单号分别打开</span></div></div><DesignTool title="工资发布清偿覆盖范围"><span className="paysettle-badge">5准确身份 · 有限代表任务</span></DesignTool></header>
- {allowed&&<section className="paysettle-todo" aria-label="当前待办"><div className="paysettle-todo-head"><h2>当前待办</h2><span>0 项 · 无工资期间</span></div><div className="pq-todo"><button type="button" className="pq-todo-item" aria-pressed={s.task==='publication'} onClick={()=>update({task:'publication'})}><span className="pq-todo-line"><strong>无工资单</strong><em>待独立批准</em></span><span>正式责任发布 · 2026 年 9 月工资</span><span className="pq-todo-meta"><span>金额/数量 <b>当前责任 CNY 80.00</b></span><span>期间 <b>2026 年 9 月</b></span><span>责任岗 <b>薪资经办 · 复核 独立复核岗</b></span></span></button><button type="button" className="pq-todo-item" aria-pressed={s.task==='adjustment'} onClick={()=>update({task:'adjustment'})}><span className="pq-todo-line"><strong>（工资单未取得）</strong><em>草稿未发布</em></span><span>正常与申诉调整草稿 · 2026 年 9 月工资</span><span className="pq-todo-meta"><span>金额/数量 <b>差额 CNY 5.00</b></span><span>期间 <b>2026 年 9 月</b></span><span>责任岗 <b>薪资经办 · 审批 独立复核岗</b></span></span></button><button type="button" className="pq-todo-item" aria-pressed={s.task==='payment'} onClick={()=>update({task:'payment'})}><span className="pq-todo-line"><strong>（付款单未取得）</strong><em>清偿待核实</em></span><span>真实清偿核实 · 2026 年 10 月款项</span><span className="pq-todo-meta"><span>金额/数量 <b>净核销 CNY 30.00</b></span><span>期间 <b>2026 年 10 月</b></span><span>责任岗 <b>资金岗 · 核实 何静</b></span></span></button></div></section>}
- {allowed&&<section className="paysettle-review" aria-label="当前工资责任"><div className="paysettle-review-head"><div><small>无工资单 · 期间未确定</small><h2>当前工资责任</h2><p>工资责任与已付款项分别核对。</p></div><button type="button" className="button primary" onClick={()=>document.querySelector('.paysettle-columns .paysettle-section')?.scrollIntoView({behavior:'smooth',block:'start'})}>查看工资明细</button></div><dl><div><dt>工资单编号</dt><dd>无（payroll_run 仅 1 行占位）</dd></div><div><dt>员工</dt><dd>{root?.employee||'待核'}</dd></div><div><dt>工资期间</dt><dd>2026 年 9 月</dd></div><div><dt>当前责任</dt><dd>{root?`${fmt(root.amount)} CNY`:'尚未形成'}</dd></div><div><dt>净已付</dt><dd>{root?`${fmt(root.paid)} CNY`:'无原义务清偿'}</dd></div><div><dt>尚欠</dt><dd>{root?`${fmt(money(root.amount)-money(root.paid))} CNY`:'待核'}</dd></div><div><dt>责任岗</dt><dd>薪资经办 · 复核 独立复核岗</dd></div></dl></section>}
- <section className="ui-panel"><div className="ui-panel-head"><h2>办理全程</h2><span>共 5 步 · 按环节分别打开</span></div><nav className="paysettle-route" aria-label="办理前完整路线">{routes.map(([title,text],i)=><Hint key={title} text={text}><button onClick={e=>open(e,`route:${i}`)}><b>{i+1}</b><span>{title}<small>{text}</small></span><i aria-hidden>›</i></button></Hint>)}</nav></section>
- <DesignTool title="工资读取目的与授权情境"><div className="paysettle-toolbar"><Field label="当前会话目的案例（不授权限）"><select value={s.actor} onChange={e=>update({actor:e.target.value})}><option value="worker">指定薪资worker目的</option><option value="self">本人 · 会话员工甲</option><option value="represented">有限代办 · 仅员工甲</option><option value="hr">人事组织目的 · 不授薪资读取</option></select></Field><Field label="当前目的/授权案例"><select value={s.access} onChange={e=>update({access:e.target.value})}><option value="allowed">当前有效范围</option><option value="denied">已撤权 / 时窗过期</option></select></Field><p>切换会话只呈现展示隔离，不是用户自行配置权限。撤权后旧结果/数量/pending/源档也隐藏。</p></div></DesignTool><p className="paysettle-context">当前查阅用途：{s.actor==='worker'?'薪资经办':s.actor==='self'?'本人已发布明细':s.actor==='represented'?'获准员工有限代办':'人事组织资料'}；当前读取情境：{s.access==='allowed'?'本情境有效范围':'已撤权或时窗过期'}。具体对象和资料仍按原读取范围核对。</p>
- {!allowed?<section className="surface paysettle-section"><h2>{s.access==='denied'?'当前无读取权':s.actor==='hr'?'人事组织入口不授工资或银行详情':'仅本人已发布白名单'}</h2>{s.access==='allowed'&&['self','represented'].includes(s.actor)?<><p>会话范围固定为员工甲，不接受任意employeeId。有限代办仍需独立员工、用途与时窗白名单，结果不升级为worker原签收。</p><table><thead><tr><th>本人已发布责任流</th><th>本人工资币</th><th>当前责任</th><th>本人净清偿</th><th>尚欠（保带符号）</th></tr></thead><tbody>{Object.entries(s.roots).filter(([key])=>['A','BONUS'].includes(key)).map(([key,r])=><tr key={key}><td>{key==='A'?'2026年9月固定薪酬':'独立获准奖金'}</td><td>{r.currency}</td><td>{fmt(r.amount)}</td><td>{fmt(r.paid)}</td><td>{fmt(money(r.amount)-money(r.paid))}</td></tr>)}</tbody></table><p>本人申诉安全进度：已接收本人提交；受准处理进行中。工资动作不自动发布案件结果或结案；内部调查、他人、run人数、源档及银行行均不返回。</p></>:<p>不显示工资金额、人数、责任ID、worker原回执/草稿/原尝试。历史asOf、旧链接和消息快照也不能绕当前目的权。</p>}<Button text="查看各岗位分责；不读取受限工资事实" onClick={e=>open(e,'handoff')}>查看安全接力说明 ⓘ</Button></section>:<>
- <div className="paysettle-tabs" role="tablist" aria-label="工资处理任务">{[['publication','正式责任发布','两种publish准确身份、完整替代/差额/吸收/独立原义务'],['adjustment','正常与申诉调整草稿','两种adjust准确身份，草稿不改basis/已付，不动态批准'],['payment','真实清偿核实','同一准确reconcile身份的allocate/reverse/refund分支']].map(([id,label,text])=><Hint key={id} text={text}><button role="tab" aria-selected={s.task===id} disabled={frozen} className={s.task===id?'paysettle-active':''} onClick={()=>update({task:id})}>{label}</button></Hint>)}</div>
- <div className="paysettle-columns"><main><section className="surface paysettle-section"><div className="paysettle-section-head"><h2>{s.task==='publication'?'工资审核明细':s.task==='adjustment'?'真实更正源与草稿意图':'真实款项与清偿计划'}</h2><Button text="展开所选准确B、源档及批准效力；这里只读代表摘要" onClick={e=>open(e,'source')}>原输入与批准 ⓘ</Button></div>
- <Field label="独立指定资料 / 原批准计划"><select disabled={frozen} value={s.task==='publication'?s.packet:s.task==='adjustment'?s.draftPlan:s.paymentPlan} onChange={e=>update(s.task==='publication'?{packet:e.target.value}:s.task==='adjustment'?{draftPlan:e.target.value}:{paymentPlan:e.target.value,amount:'5'})}>{Object.entries(s.task==='publication'?packets:s.task==='adjustment'?draftPlans:paymentPlans).map(([id,c])=><option key={id} value={id}>{c.title}</option>)}</select></Field>
- <table><thead><tr><th>当前原义务 / 原期间</th><th>当前工资依据／版本</th><th>当前责任</th><th>净已付</th><th>尚欠</th></tr></thead><tbody><tr><td>{root?.employee||'员工甲 · 新奖金流'} / 2026-09<small>LEGAL-DEMO / CNY</small></td><td>{root?`${root.basis} / ${root.version}`:'自然业务身份不存在 · 无假control/CAS0'}</td><td>{root?fmt(root.amount):'尚未形成正式责任'}</td><td>{root?fmt(root.paid):'无原义务清偿'}</td><td>{root?fmt(money(root.amount)-money(root.paid)):'不预填0'}</td></tr></tbody></table>
- <div className="paysettle-employee-detail"><button type="button" className="button" aria-expanded={showEmployeeDetail} onClick={()=>setShowEmployeeDetail(!showEmployeeDetail)}>{showEmployeeDetail?'收起员工工资明细':'查看员工工资明细'}</button>{showEmployeeDetail&&<section aria-label="员工工资明细"><h3>{root?.employee||'员工甲 · 新奖金流'} · 2026年9月</h3><dl><div><dt>工资依据</dt><dd>{root?`${root.basis} / 版本 ${root.version}`:'尚无正式工资依据'}</dd></div><div><dt>当前工资责任</dt><dd>{root?`${fmt(root.amount)} CNY`:'尚未形成正式责任'}</dd></div><div><dt>已付金额</dt><dd>{root?`${fmt(root.paid)} CNY`:'无原义务清偿'}</dd></div><div><dt>尚欠金额</dt><dd>{root?`${fmt(money(root.amount)-money(root.paid))} CNY`:'待核'}</dd></div></dl><p>当前资料为业务资料；查看明细不会发布工资或发起付款。</p></section>}</div>
- {s.task==='publication'?<><div className="paysettle-equation"><b>{p.mode==='adjustment'?'保留原主statement80 ＋ 本次独立差额5':p.mode==='original'?'真实独立奖金流10':p.absorbed.length?'完整新主statement90，吸收旧独立差额5':'完整新目标85，替代原主statement80'}</b><span>本次待发布完整目标 {fmt(p.amount)} CNY</span></div><p>原计算{p.run}@{p.runVersion}；原全量来源{p.source}；原整次草算批准标识{p.approval}（本次可用性须按当前条件核对）。这里的已批准原版独立存在，不由调整区新增草稿自动变成批准版。</p>{p.caseId&&<p className="inline-note">申诉变体：CASE-A / SUB-A-2 / REVIEW-A-3 / BASIS-A80，原case批准与整run独立结果批准分别核。工资成功仍appealMutated=false。</p>}</>:s.task==='adjustment'?<><dl className="facts"><div><dt>方式 / 原target</dt><dd>{p.mode} / {p.target}{p.line?`：${p.line}@${p.lineVersion}`:'：实际成功时才分配line ID'}</dd></div><div><dt>完整目标或差额</dt><dd>{fmt(p.amount)} CNY · {p.mode==='replacement'?'完整目标，原80→85，实际差量5':'独立delta＋5'}</dd></div><div><dt>真实经济更正 / origin类型</dt><dd>{p.origin} / {p.originKind}</dd></div><div><dt>实际已有调整run</dt><dd>{p.run}@{p.runVersion}</dd></div></dl><Field label="来源操作键（不是经济事实唯一身份）"><input maxLength={128} disabled={frozen} value={s.sourceActionKey} onChange={e=>update({sourceActionKey:e.target.value})}/></Field><p>新line由成功结果分配；替换已有draft line核实际版本。登记后仍不改变当前80、已付70和欠10。</p></>:<><div className="paysettle-budget"><div><b>原支出100</b><span>－净核销30－direct30－工资{fmt(s.budget.payroll)}</span><strong>当前可用 {fmt(available(s))}</strong></div><div><b>该成功员工分量40</b><span>已认领 {fmt(s.budget.recipientUsed)}</span><strong>分量可用 {fmt(money(s.budget.recipientAmount)-money(s.budget.recipientUsed))}</strong></div></div><p>settlement_mirror仅读同源解释，不再次扣款。员工原已付70中，原本款allocation20＋其它已确认款50；不从payment.partner猜员工。</p><Field label="本有限原计划金额 CNY（固定获准5）"><input inputMode="decimal" value={s.amount} disabled={frozen} onChange={e=>update({amount:e.target.value})}/></Field><Field label="实际来源证据案例"><select value={s.evidenceState} disabled={frozen} onChange={e=>update({evidenceState:e.target.value})}><option value="success">真实成功员工分量 / 原现金签收</option><option value="unknown">银行观察未知</option><option value="failed">失败观察</option><option value="wrongBeneficiary">受益人不匹配</option><option value="companyReturn">公司账户回流（非员工退款）</option></select></Field><Button text="核原allocation剩余、原两币转换与退款incoming；不给银行秘密证明" onClick={e=>open(e,'payment')}>原分配、原估值与两层预算 ⓘ</Button><p className="inline-note">reverse：按原分配同款及原两币/转换/尾差剩余恢复；refund：真实另一incoming，自身承担退款消费，不释放原outgoing可用。此页不发送付款、退款或银行请求。</p></>}
- </section>
- <section className="surface paysettle-section"><h2>本次办理条件与输入</h2><p className="paysettle-conditions">本次来源情境：{s.sourceState==='complete'?'完整指定原件':s.sourceState==='incomplete'?'贡献、水位或原源缺项':'当前源不可读取'}；原批准情境：{s.approvalState==='whole'?'本指定计划的完整独立批准':s.approvalState==='caseOnly'?'只有个案批准，缺整次草算批准':'无当前有效批准'}。是否可办仍须读回本次来源和条件核对。</p><div className="paysettle-form"><DesignTool title="工资来源完整性情境"><Field label="源集状态"><select disabled={frozen} value={s.sourceState} onChange={e=>update({sourceState:e.target.value})}><option value="complete">完整指定原件</option><option value="incomplete">缺贡献 / 水位 / 原源</option><option value="unavailable">当前源不可读</option></select></Field></DesignTool><DesignTool title="工资独立批准情境"><Field label="独立批准案例"><select disabled={frozen} value={s.approvalState} onChange={e=>update({approvalState:e.target.value})}><option value="whole">本指定计划所需完整独立批准</option><option value="caseOnly">仅个案批准 / 无整run批准</option><option value="missing">无当前有效批准</option></select></Field></DesignTool><Field label="业务日"><input type="date" value={s.businessDate} disabled={frozen} onChange={e=>update({businessDate:e.target.value})}/></Field><Field label="办理原因"><textarea aria-label="工资发布办理原因" value={s.reason} disabled={frozen} onChange={e=>update({reason:e.target.value})}/></Field></div><Button text="重读当前真实合成责任/款项和固定原计划；不能重绑批准或恢复旧CAS" disabled={frozen} onClick={()=>set(prepare)}>读回当前原源与条件</Button><p className={ready?'paysettle-ready':'paysettle-warning'}>{ready?'已读本版来源，可继续逐项核对':'先读当前版；修改源/计划/金额或责任变化后需重新读。'}</p><label className="paysettle-check"><input type="checkbox" disabled={frozen||!ready} checked={!!s.read.intent} onChange={e=>set(x=>({...x,read:{intent:e.target.checked}}))}/>我已查阅当前任务/来源与后继。仅本经办查阅，不代独立批准或其它责任岗签字。</label><div className="paysettle-actions"><Button text="仅登记本准确身份的有限合成效力；不发工资、不改真实系统" disabled={frozen||!ready} onClick={()=>set(x=>start(x))}>{actionName}</Button><DesignTool title="工资办理回执未知注入"><Button text="冻结原请求号和准确身份，回执未知；不得换键补发" disabled={frozen||!ready} onClick={()=>set(x=>start(x,true))}>回执未知</Button></DesignTool></div></section>
- </main><aside className="surface paysettle-guide"><details><summary>查看办理步骤</summary><ol>{(s.task==='publication'?['选独立已有完整草算及整run批准原版','核原工资应付义务、当前计算依据及版本；独立奖金另列应付，不重复建立同笔工资义务','核original/replacement/adjustment及吸收集合，不叠历史statement','读取本版并确认查阅，登记准确正常/申诉发布身份','交本人安全查询/资金核实；申诉另由案件责任岗关联']:s.task==='adjustment'?['选真实更正原事实、既有adjustmentRun与planSource','核原line、控制根、当前basis/原期/币及原独立批准','分别核完整替代与delta、new_line与draft lineCAS','只登记草稿；原正式责任和已付不动','交完整草算、独立结果复核再另行发布']:['核原payment/CAS、原估值及成功受益分量/现金签收','核完整净settlement、direct、工资和受益分量双预算','核本有限计划金额、原allocation及reverse/refund剩余','只登记真实已发生清偿；未知保原请求号不补发','查看写后余额，资金域保原款，员工查询用已发布白名单']).map(x=><li key={x}>{x}</li>)}</ol></details><p>当前匹配：{ready?'已读本版':'未读当前版'}；临时查阅{ s.read.intent?'已勾选':'尚未勾选'}。没有勾选能代替真实批准/受益证明。</p><Button text="区分工资/资金/申诉/本人后继，未实现的责任不放假按钮" onClick={e=>open(e,'handoff')}>后继岗位与权限 ⓘ</Button><Button text="核5身份/4核心显示字段与完整B/R、全币种/全端剩余" onClick={e=>open(e,'coverage')}>覆盖与剩余 ⓘ</Button></aside></div>
- <section className="surface paysettle-section"><h2>原草稿与不可变结果历史</h2><p>不同历史statement不相加；当前basis另列。历史查阅不重新执行，已登记经济更正不能换操作键重复。</p>{s.drafts.length>0&&<table><thead><tr><th>原调整草稿</th><th>方式/目标</th><th>真实经济更正</th><th>效力</th></tr></thead><tbody>{s.drafts.map(d=><tr key={d.id}><td>{d.id}</td><td>{d.mode} / {fmt(d.targetAmount)}</td><td>{d.origin}</td><td>未发布，不改basis或实付</td></tr>)}</tbody></table>}<div className="paysettle-history">{s.results.map(r=><Button key={r.key} text="打开该原请求号冻结结果摘要；不拿今天责任/来源重拼，不重放业务" onClick={e=>open(e,`result:${r.key}`)}>{r.result.kind} · {r.key} ⓘ</Button>)}</div>{!s.results.length&&<p>尚无本次成功结果；已发布历史基准来自独立指定fixture。</p>}</section>
- </>}
- <section className="surface paysettle-section paysettle-result" aria-live="polite"><h2 ref={stable} tabIndex={-1}>原结果与下一责任</h2><p>{allowed?s.message||'先读路线和当前原源；本页未发送工资、付款、扣薪或案件请求。':'当前只显示安全说明，不泄worker结果/消息/原尝试。'}</p><div className="pq-exception"><article className="stop"><strong>已支付历史与工资纠正分开</strong><p>已付款项按原记录保留，不被调整草稿覆盖；草稿只登记差额或完整目标，当前责任与已付事实保持原值，须交独立复核后另行发布。</p></article><article className="warn"><strong>发布不等于已付款</strong><p>工资责任发布只切换当前应付依据；款项是否到位由资金岗按真实支付凭证核实，清偿核实不发送付款。</p></article><article className=""><strong>本人、代办与审批分离</strong><p>本人只见已发布白名单的本人明细；受准代办另核对象、目的与时窗；独立批准由复核岗单独执行，经办勾选不能代替批准。</p></article><article className="ok"><strong>草稿、发布、清偿三段分开</strong><p>本页只登记当前准确身份的有限结果；草稿不改依据、发布不付款、清偿不改工资责任，各段各自留据。</p></article></div>{allowed&&s.pending&&<div className="paysettle-alert"><b>{s.pending.command} / {s.pending.key}</b><p>{s.pending.av} / {s.pending.unit} · 查询{s.pending.query}次。冻结原输入，未分配未来结果ID。</p><Button text="第一次仍未知，下一次仅恢复原尝试结果，不重新执行或更换key" onClick={()=>set(query)}>只查原尝试回执</Button></div>}</section>
- {s.detail&&(allowed||safe)&&<section className="surface paysettle-detail" tabIndex={-1} ref={detail} aria-label="原节点办理详情" onKeyDown={e=>{if(e.key==='Escape')set(x=>({...x,detail:''}));}}><div className="paysettle-section-head"><h2>原节点详情与效力</h2><Button text="回到原父节点，触发点已卸载时回到稳定结果标题" onClick={()=>set(x=>({...x,detail:''}))}>返回原节点</Button></div>{allowed&&record?<Receipt record={record}/>:<Detail kind={s.detail} s={s}/>}</section>}
- </section>;
-}
-function Detail({kind,s}){const p=selected(s);if(kind.startsWith('route:'))return <p>{routes[Number(kind.split(':')[1])]?.[1]}</p>;
- if(kind==='handoff')return <><p>薪资经办核完整原run/原劳动/组件/政策/水位；独立复核岗只在真实批准职责内批准整run，不由经办勾选替代。HR组织入口不授全薪资/银行权。</p><p>资金岗保真实payment、估值、银行/现金成功证据及共享消费；本页仅匹配/反向/退款登记。案件岗执行独立关联/公开结果/复核/结案；关联失败只补关联，不重复工资动作。本页未实现12申诉动作/10读取。</p><p>本人从会话员工限定已发布白名单；有限代办另核对象/目的/时窗。AI只能在该交集解释，不能代签/发薪/扣薪/读取他人或将个案放通用知识库。</p></>;
- if(kind==='coverage')return <><p>HR03五身份代表实现：正常与申诉publish、正常与申诉adjust、reconcile的同币银行/现金allocate、原reverse及新incoming refund。四核心显示字段不能代表完整B/R。</p><p>未实现：真实IAM/producer/全量分块原档与完整DocRef/字节签收、全部企业规则、跨币转换及五金额尾差引擎、真实银行现金、12申诉动作/10读取、真实并发事务、全端许可。正常fixture独立已有，并非通过缺源空壳代替正常路径。</p></>;
- if(kind==='payment')return <><h3>原allocation与成功员工分量</h3><dl className="facts"><div><dt>原分配 / 原两币</dt><dd>{s.original.id} / CNY20 ↔ CNY20</dd></div><div><dt>原固定转换</dt><dd>{s.original.originalConversion} · 原比例1:1，非今天汇率</dd></div><div><dt>已反向 / 已退款 / 原剩余</dt><dd>{fmt(s.original.reversed)} / {fmt(s.original.refunded)} / {fmt(money(s.original.amount)-money(s.original.reversed)-money(s.original.refunded))}</dd></div><div><dt>新incoming已消费</dt><dd>{fmt(s.budget.incomingUsed)} CNY；不释放旧outgoing</dd></div><div><dt>独立现金原签收10 / 已用</dt><dd>{fmt(s.budget.cashUsed)} CNY · 没有银行事件</dd></div></dl><p>所有银行/现金原件只给当前目的安全别名及核验结论；不露号码、密文、指纹或内部证明。缺责任本位估值不报正式汇差；不同币真实路径尚未制作。</p></>;
- return <><p>所选固定原源{p.source}；独立批准{p.approval}。当前案例需要的原责任CAS：{p.expected===null?'真实不存在证明，不提交假0':p.expected} / basis {p.basis||'真实新义务，暂无basis'}。重读当前不改这份批准的绑定。</p>{s.task==='publication'?<p>准确B含businessDate/reason/subjectId、run/CAS、legalEntity/postingPeriod/policy、publicationSource三件DocRef及calculation/resultApproval/sourceWatermark三个摘要；申诉版另有完整appealContexts。完整source含计算/目标inline＋chunks与各自数量、原调整收据、水位、完整性、整run批准。界面别名是摘要，不是完整typed B。</p>:s.task==='adjustment'?<p>准确B含既有adjustmentRun/CAS、原statement、control/CAS/currentBasis/root/employee/legal/原期间/币、mode、correction_receipt或approved_manual_basis、sourceActionKey、planSource和policy；申诉版另保完整appealContext。replacement完整目标与delta、new_line和replace_draft_line分别核，R保liabilityBasisChanged=false/requiresIndependentPublish=true。</p>:<p>准确B在native137内含payment/CAS、legalEntity、paymentValuationSnapshot、reconciliationSource/sourceWatermark/policy及业务日原因；source内匹配对象保存当前control/basis、原allocation及原digest、固定转换和bank_statement/cash_receipt证据。不能按其它财务响应统一扁平化；本页只R代表摘要。</p>}<p>所有别名来自独立指定合成档案。UUID、摘要、真实批准/分岗/事务和完整currentSourceUsed不由前端捏造；完整B/R工程对接仍待后续冻结与实现。</p></>;
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  fetchAppeals,
+  fetchPayrollAdjustments,
+  fetchPayrollChecks,
+  fetchPayrollDrafts,
+  fetchPayrollSettlement,
+  fetchPayrollSummary,
+  fetchPayrollVariance,
+  fetchPayslips,
+  fetchPeople,
+  type PayrollAdjustmentsResponse,
+  type PayrollAppealsResponse,
+  type PayrollChecksResponse,
+  type PayrollDraftsResponse,
+  type PayrollSettlementResponse,
+  type PayrollSummaryResponse,
+  type PayrollVarianceResponse,
+  type PayslipsResponse,
+  type PeopleResponse,
+} from './payrollSettlementApi';
+import PayrollSettlementView, {
+  PEOPLE_PAGE_SIZE,
+  type DutyStatusFilter,
+  type PayrollTab,
+} from './PayrollSettlementView';
+import './payrollSettlementWorkspace.css';
+
+const DEFAULT_ERROR = '暂时无法读取工资数据，请稍后重试；若持续失败，请联系管理员检查人事薪资服务。';
+
+export default function PayrollSettlementWorkspace() {
+  const [tab, setTab] = useState<PayrollTab>('duty');
+  const [statusFilter, setStatusFilter] = useState<DutyStatusFilter>('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [summary, setSummary] = useState<PayrollSummaryResponse | null>(null);
+  const [settlement, setSettlement] = useState<PayrollSettlementResponse | null>(null);
+  const [payslips, setPayslips] = useState<PayslipsResponse | null>(null);
+  const [appeals, setAppeals] = useState<PayrollAppealsResponse | null>(null);
+  const [drafts, setDrafts] = useState<PayrollDraftsResponse | null>(null);
+  const [adjustments, setAdjustments] = useState<PayrollAdjustmentsResponse | null>(null);
+  const [checks, setChecks] = useState<PayrollChecksResponse | null>(null);
+  const [variance, setVariance] = useState<PayrollVarianceResponse | null>(null);
+  const [people, setPeople] = useState<PeopleResponse | null>(null);
+  const [peopleTotalAll, setPeopleTotalAll] = useState<number | null>(null);
+  const [peoplePage, setPeoplePage] = useState(1);
+  const [peopleKeyword, setPeopleKeyword] = useState('');
+  const [peopleLoading, setPeopleLoading] = useState(true);
+  const [selectedPersonId, setSelectedPersonId] = useState('');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const baseSeq = useRef(0);
+  const dutySeq = useRef(0);
+  const peopleSeq = useRef(0);
+
+  const loadBase = useCallback(async () => {
+    const seq = ++baseSeq.current;
+    setLoading(true);
+    try {
+      const [summaryRes, payslipsRes, appealsRes, draftsRes, adjustmentsRes, checksRes, varianceRes] = await Promise.all([
+        fetchPayrollSummary(),
+        fetchPayslips({ page: 1, pageSize: 20 }),
+        fetchAppeals({ page: 1, pageSize: 20 }),
+        fetchPayrollDrafts({ page: 1, pageSize: 20 }),
+        fetchPayrollAdjustments({ page: 1, pageSize: 20 }),
+        fetchPayrollChecks({ page: 1, pageSize: 20 }),
+        fetchPayrollVariance(),
+      ]);
+      if (seq !== baseSeq.current) return;
+      setSummary(summaryRes);
+      setPayslips(payslipsRes);
+      setAppeals(appealsRes);
+      setDrafts(draftsRes);
+      setAdjustments(adjustmentsRes);
+      setChecks(checksRes);
+      setVariance(varianceRes);
+      setError(null);
+    } catch (err) {
+      if (seq !== baseSeq.current) return;
+      setError((err as Error)?.message || DEFAULT_ERROR);
+    } finally {
+      if (seq === baseSeq.current) setLoading(false);
+    }
+  }, []);
+
+  const loadDuty = useCallback(async (status: DutyStatusFilter) => {
+    const seq = ++dutySeq.current;
+    try {
+      const res = await fetchPayrollSettlement({
+        page: 1,
+        pageSize: 20,
+        status: status || undefined,
+      });
+      if (seq !== dutySeq.current) return;
+      setSettlement(res);
+      setError(null);
+    } catch (err) {
+      if (seq !== dutySeq.current) return;
+      setError((err as Error)?.message || DEFAULT_ERROR);
+    }
+  }, []);
+
+  const loadPeople = useCallback(async (page: number, keyword: string) => {
+    const seq = ++peopleSeq.current;
+    setPeopleLoading(true);
+    try {
+      const res = await fetchPeople({
+        page,
+        pageSize: PEOPLE_PAGE_SIZE,
+        keyword: keyword || undefined,
+      });
+      if (seq !== peopleSeq.current) return;
+      setPeople(res);
+      if (!keyword && page === 1) setPeopleTotalAll(res.total);
+      setError(null);
+    } catch (err) {
+      if (seq !== peopleSeq.current) return;
+      setError((err as Error)?.message || DEFAULT_ERROR);
+    } finally {
+      if (seq === peopleSeq.current) setPeopleLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadBase();
+    void loadDuty('');
+    void loadPeople(1, '');
+  }, [loadBase, loadDuty, loadPeople]);
+
+  const reloadAll = useCallback(() => {
+    void loadBase();
+    void loadDuty(statusFilter);
+    void loadPeople(peoplePage, peopleKeyword);
+  }, [loadBase, loadDuty, loadPeople, statusFilter, peoplePage, peopleKeyword]);
+
+  const handleStatusFilterChange = useCallback(
+    (value: DutyStatusFilter) => {
+      setStatusFilter(value);
+      void loadDuty(value);
+    },
+    [loadDuty],
+  );
+
+  const handlePeoplePageChange = useCallback(
+    (page: number) => {
+      setPeoplePage(page);
+      void loadPeople(page, peopleKeyword);
+    },
+    [loadPeople, peopleKeyword],
+  );
+
+  const handlePeopleKeywordChange = useCallback(
+    (keyword: string) => {
+      setPeopleKeyword(keyword);
+      setPeoplePage(1);
+      void loadPeople(1, keyword);
+    },
+    [loadPeople],
+  );
+
+  const handlePeopleClear = useCallback(() => {
+    setPeopleKeyword('');
+    setPeoplePage(1);
+    void loadPeople(1, '');
+  }, [loadPeople]);
+
+  return (
+    <PayrollSettlementView
+      tab={tab}
+      onTabChange={setTab}
+      loading={loading}
+      error={error}
+      onReload={reloadAll}
+      summary={summary}
+      settlement={settlement}
+      statusFilter={statusFilter}
+      onStatusFilterChange={handleStatusFilterChange}
+      payslips={payslips}
+      appeals={appeals}
+      drafts={drafts}
+      adjustments={adjustments}
+      checks={checks}
+      variance={variance}
+      people={people}
+      peopleTotalAll={peopleTotalAll}
+      peoplePage={peoplePage}
+      onPeoplePageChange={handlePeoplePageChange}
+      peopleKeyword={peopleKeyword}
+      onPeopleKeywordChange={handlePeopleKeywordChange}
+      onPeopleClear={handlePeopleClear}
+      peopleLoading={peopleLoading}
+      selectedPersonId={selectedPersonId}
+      onSelectPerson={setSelectedPersonId}
+      drawerOpen={drawerOpen}
+      onDrawerOpenChange={setDrawerOpen}
+    />
+  );
 }

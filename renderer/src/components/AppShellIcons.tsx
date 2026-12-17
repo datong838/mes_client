@@ -93,6 +93,7 @@ const ICON_DEFS: Record<string, Record<IconWeight, React.ReactNode>> = {
 /** 视觉稿导航项显示名 → 图标名（46 项逐一对应，按 App.jsx navigation 数组生成）。 */
 export const VISUAL_ICON_BY_LABEL: Record<string, string> = {
   "我的工作": "House",
+  "全站总览": "ShareNetwork",
   "任务消息": "Tray",
   "跨岗协同": "ShareNetwork",
   "客户与需求": "FileText",

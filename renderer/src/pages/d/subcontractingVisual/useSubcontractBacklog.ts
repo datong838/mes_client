@@ -17,7 +17,7 @@ export interface SubcontractBacklog {
   costGroups: number;    // 成本口径组合数
   feeTotal: number;      // 费用合计（元）
   productCount: number;  // 涉及产品数
-  orders: number;        // 新实体委外单
+  orders: number;        // 本系统委外单
   note: string;
 }
 

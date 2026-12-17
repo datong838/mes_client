@@ -55,6 +55,11 @@ export interface OrderLinkSummary {
   notStarted: number;
   inProduction: number;
   shipped: number;
+  /** P10/F33：口径说明现算用（原誊写死 31,734/20,584/11,150/11,149） */
+  soTotal: number;
+  soEmpty: number;
+  soWithLines: number;
+  legacyOrders: number;
 }
 
 export interface OrderLinkPage {
@@ -153,6 +158,10 @@ export function createHttpOrderLinkApi(baseUrl = ''): OrderLinkApi {
           notStarted: n(sum.notStarted),
           inProduction: n(sum.inProduction),
           shipped: n(sum.shipped),
+          soTotal: n(sum.soTotal),
+          soEmpty: n(sum.soEmpty),
+          soWithLines: n(sum.soWithLines),
+          legacyOrders: n(sum.legacyOrders),
         },
         total: n(raw.total),
         page: n(raw.page) || params.page,
@@ -435,7 +444,7 @@ export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): Reac
         </ProtoSection>
       )}
 
-      <ProtoSection title="口径说明" bleed={false} meta="4 条">
+      <ProtoSection title="口径说明" bleed={false} meta="口径说明">
         {/* 这张表是长说明文字，必须允许换行：全局 table 是 nowrap，不换行会把页面撑到 1682px */}
         <table className="wrap-cells">
           <thead>
@@ -448,29 +457,30 @@ export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): Reac
             <tr>
               <td>只算有订单行的订单</td>
               <td>
-                规范化表 sales_order 有 31,734 张，其中 20,584 张是空单（没有任何订单行）；
-                全算进来「未启动」会变成 23,536 张、占比 74%，是假象。有行的是 11,150 张。
+                销售订单有 {s ? s.soTotal.toLocaleString('zh-CN') : '—'} 张，其中 {s ? s.soEmpty.toLocaleString('zh-CN') : '—'} 张是空单（没有任何订单行）；
+                全算进来「未启动」占比会是假象。有行的是 {s ? s.soWithLines.toLocaleString('zh-CN') : '—'} 张。
               </td>
             </tr>
             <tr>
               <td>「无工单」不等于断点</td>
               <td>
-                有 2,664 张单没有同号生产工单却已经发货——库存直接发货、委外直发都走这条路
-                （发货按 delivery_line.sales_order_line_id 回指订单行，工单只按 order_no 同号）。
-                真断点只算「既无工单也无发货」，290 张。
+                有不少单没有同号生产工单却已经发货（库存直接发货、委外直发都走这条路，
+                覆盖 {s ? s.shipped.toLocaleString('zh-CN') : '—'} 张已发货单）
+                （发货明细回指订单行，工单只按工单号对应）。
+                真断点只算「既无工单也无发货」，{s ? s.notStarted.toLocaleString('zh-CN') : '—'} 张。
               </td>
             </tr>
             <tr>
-              <td>交期取老库</td>
+              <td>交期取客户订单</td>
               <td>
-                sales_order.due_on 迁移时被整批写成迁移日（11,148/11,150 同一天），排序会全乱；
-                老库 khddml.jhsj 11,149 单全部有合理值，本页用它。
+                销售订单上的到期日在导入时被整批写成同一天，排序会全乱；
+                这里改用客户订单的交期，{s ? s.legacyOrders.toLocaleString('zh-CN') : '—'} 单全部有合理值。
               </td>
             </tr>
             <tr>
               <td>不给订单状态</td>
               <td>
-                sales_order.status 迁移后全是 draft（老库 zt 未映射），显示“草稿”等于误导；
+                销售订单的状态在导入后全部是「草稿」（原状态没有对应过来），显示它等于误导；
                 本页只按事实链路分段，不引用状态字段。
               </td>
             </tr>

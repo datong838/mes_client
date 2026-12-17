@@ -304,7 +304,7 @@ export function ProductionShortageReview(props: ProductionShortageReviewProps): 
         hint={
           <>
             已批未买的物料需求与可用量的差额：需求取物料需求明细（<code>iState=05</code> 且未采购），可用 = 入库 − 出库。
-            缺口为正的行需要有人确认备料方案后才能开工；确认记录写新台账，不回写老库。
+            缺口为正的行需要有人确认备料方案后才能开工；确认记录写新台账，不回写现有数据。
           </>
         }
         tabs={[
@@ -371,7 +371,7 @@ export function ProductionShortageReview(props: ProductionShortageReviewProps): 
       <ProtoSection
         title="备料缺口明细"
         meta={`共 ${data?.total ?? 0} 个物料`}
-        lead={<>缺口为正的行要有人确认备料方案后才能开工；确认记录写新台账，<strong>不回写老库</strong>。</>}
+        lead={<>缺口为正的行要有人确认备料方案后才能开工；确认记录写新台账，<strong>不回写现有数据</strong>。</>}
         aside={
           <>
             <small>下一步</small>

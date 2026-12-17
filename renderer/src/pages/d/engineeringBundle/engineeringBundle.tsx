@@ -31,7 +31,7 @@ export interface RoutingStep {
   operationCode: string;
   operationName: string;
   workCenter: string;
-  standardMinutes: number;
+  standardMinutes: number | null;
 }
 
 export interface BomRevision {
@@ -190,14 +190,15 @@ export interface EngineeringBundleViewModel {
   revision: BomRevision;
   totalMaterialLines: number;
   totalRoutingSteps: number;
-  totalStandardMinutes: number;
+  totalStandardMinutes: number | null;
 }
 
 export function buildViewModel(revision: BomRevision): EngineeringBundleViewModel {
-  const totalStandardMinutes = revision.routings.reduce(
-    (sum, step) => sum + (Number.isFinite(step.standardMinutes) ? step.standardMinutes : 0),
-    0,
-  );
+  // 标准工时无真源时 route_step.standard_minutes 全空：不把缺失当 0 求和，整版合计给 null（页面显示「待业务提供」）
+  const known = revision.routings
+    .map((step) => step.standardMinutes)
+    .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+  const totalStandardMinutes = known.length === 0 ? null : known.reduce((sum, v) => sum + v, 0);
   return {
     revision,
     totalMaterialLines: revision.lines.length,
@@ -290,7 +291,7 @@ export function EngineeringBundlePage(props: EngineeringBundlePageProps): React.
               <dt>工序数</dt>
               <dd>{state.data.totalRoutingSteps}</dd>
               <dt>标准工时合计</dt>
-              <dd>{state.data.totalStandardMinutes}</dd>
+              <dd>{state.data.totalStandardMinutes === null ? '待业务提供' : state.data.totalStandardMinutes}</dd>
             </dl>
           </section>
 
@@ -339,7 +340,7 @@ export function EngineeringBundlePage(props: EngineeringBundlePageProps): React.
                     <td>{step.operationCode}</td>
                     <td>{step.operationName}</td>
                     <td>{step.workCenter}</td>
-                    <td>{step.standardMinutes}</td>
+                    <td>{step.standardMinutes === null || step.standardMinutes === undefined || !Number.isFinite(step.standardMinutes) ? '待业务提供' : step.standardMinutes}</td>
                   </tr>
                 ))}
               </tbody>

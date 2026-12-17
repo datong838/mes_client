@@ -43,16 +43,16 @@ export default function SameOrderStart({productionSource,order,releaseLedger}){
  const EMPTY_ASSIGN={id:'—',order:'—',operation:'—',product:'—',workshop:'—',uom:'kg',planned_qty:'—',starts_at:'',ends_at:'',predecessors:[],requiredMaterial:null,equipment_id:null};
  const plan0=plan[0]||EMPTY_ASSIGN,hm=x=>at(x||'').slice(-5),live=source?.assignment,me=readLogin()?.person||'按登录账号';
  const [scanValue,setScanValue]=useState(plan0?.order||''),[scanStatus,setScanStatus]=useState(null),[endpoint,setEndpoint]=useState('workshop');
- const checkScan=()=>{const value=scanValue.trim();if(!plan[0]){setScanStatus({ok:false,text:'真库没有已发布派工任务（schedule_assignment 0 行），先完成排程发布与资源预约后再核对。'});return;}if(!value){setScanStatus({ok:false,text:'请扫描或输入生产单号；空值不能当作已核对。'});return;}const ok=value===plan0.order||value===plan0.product||value.includes(plan0.order);setScanStatus({ok,text:ok?`已核对 ${plan0.order} · ${plan0.operation} · 本单首道，任务来源与派工资源片一致。`:'扫描对象与本单不符；请核对派工单或重新扫描，不能用别的单号开工。'});};
+ const checkScan=()=>{const value=scanValue.trim();if(!plan[0]){setScanStatus({ok:false,text:'现有数据没有已发布派工任务（schedule_assignment 无记录），先完成排程发布与资源预约后再核对。'});return;}if(!value){setScanStatus({ok:false,text:'请扫描或输入生产单号；空值不能当作已核对。'});return;}const ok=value===plan0.order||value===plan0.product||value.includes(plan0.order);setScanStatus({ok,text:ok?`已核对 ${plan0.order} · ${plan0.operation} · 本单首道，任务来源与派工资源片一致。`:'扫描对象与本单不符；请核对派工单或重新扫描，不能用别的单号开工。'});};
  // 2026-12-11 Q75：原来这里写死三台设备/模具名称；真库没有派工预约 → 按实际派工资源显示。
- const gear=plan.map(()=>'按实际派工资源（真库无预约）');
+ const gear=plan.map(()=>'按实际派工资源（现有数据没有预约）');
  const liveQty=live?.quantity?.value!=null?`${live.quantity.value} ${plan0.uom}`:`${plan0.planned_qty} ${plan0.uom}`;
  const liveSpan=live?`${hm(live.start)} — ${hm(live.end)}`:`${hm(plan0.starts_at)} — ${hm(plan0.ends_at)}`;
  const checked=!!source||!!receipt,heldCount=source?.resources?.length??receipt?.holds?.length;
  const prep=[
   {k:'设备',ok:checked,v:source?`${heldCount||0} 项现场占用已核`:`一号挤压机 · ${receipt?`${heldCount||0} 项实际占用`: '待核当前占用'}`},
   {k:'模具',ok:source?source.mold?.state==='ready':!!receipt,v:source?(source.mold?.state==='ready'?'已到位受领':'未到位'):(receipt?'受领与装模已核':'6063实体模具 · 待核受领与装模')},
-  {k:'人员',ok:checked,v:source?`${source.employee?.displayName||''} · 挤压资格已核`:(receipt?'陈工 · 资格与班次已核':'陈工 · 挤压资格待核')},
+  {k:'人员',ok:checked,v:source?`${source.employee?.displayName||''} · 挤压资格已核`:(receipt?'资格与班次已核':'挤压资格待核')},
   {k:'材料',ok:checked,v:source?`在手 ${source.custodyQuantity} 千克`:(receipt?`开工时在手 ${receipt.sourceBefore?.custodyQuantity??'—'} 千克`:'6063铝棒 320 千克 · 待核现场到位')},
   {k:'客户用途',ok:checked,v:source?(source.customerEligibility?.customerState==='eligible'?'生产开工可用':'受限'):(receipt?'开工时已核可用':'生产开工 · 待核')},
   {k:'业务期间',ok:checked,v:source?(source.period?.state==='open'?'当期开启':'当期关闭'):(receipt?'开工时当期开启':'2026-11 · 待核')}];
@@ -62,7 +62,7 @@ export default function SameOrderStart({productionSource,order,releaseLedger}){
   {name:'开工核对',role:'现场记录岗',done:'班次资格、模具受领、材料到位与用途、完整占用与开工证据全部核齐。'},
   {name:'登记实际开工',role:'有权现场记录岗',done:'生成原执行、准备阶段与完整实际占用；未知只查原编号。'},
   {name:'阶段与结束',role:'现场记录岗',done:'阶段变更、作业结束、逐项占用清空各自留原证据；结束不自动清占用。'}];
- return <main className="sources-workspace same-order-start"><header className="sources-heading"><div><p className="sources-eyebrow">本会话原安排 · 现场执行</p><h1>{receipt?'本单现场执行':'本单现场开工'}</h1><div className="ui-panel"><div className="ui-panel-head"><h2>现场能改什么、不能改什么</h2><span>2 条</span></div><div className="start-scope"><div><p className="start-scope-head">本页能改</p><ul><li>实际开工时刻与登记说明</li><li>作业阶段（准备 / 生产 / 停留）</li><li>作业结束与逐项占用清空</li></ul></div><div><p className="start-scope-head is-no">本页不能改</p><ul><li>计划数量、计划时段与资源预约</li><li>仓储实际领料量</li><li>产量、物料耗用与工资（由报工另办）</li></ul></div></div><DesignTool title="现场业务时点"><p>业务资料业务时点为11月2日，不代表真实未来作业或真实服务已发生。</p></DesignTool></div></div><DesignTool title="本单现场来源范围"><p>业务资料实际安排、领料与现场条件，不连接正式MES或设备。</p></DesignTool></header>
+ return <main className="sources-workspace same-order-start"><header className="sources-heading"><div><p className="sources-eyebrow">本会话原安排 · 现场执行</p><h1>{receipt?'本单现场执行':'本单现场开工'}</h1><div className="ui-panel"><div className="ui-panel-head"><h2>现场能改什么、不能改什么</h2><span>—</span></div><div className="start-scope"><div><p className="start-scope-head">本页能改</p><ul><li>实际开工时刻与登记说明</li><li>作业阶段（准备 / 生产 / 停留）</li><li>作业结束与逐项占用清空</li></ul></div><div><p className="start-scope-head is-no">本页不能改</p><ul><li>计划数量、计划时段与资源预约</li><li>仓储实际领料量</li><li>产量、物料耗用与工资（由报工另办）</li></ul></div></div><DesignTool title="现场业务时点"><p>业务资料业务时点为11月2日，不代表真实未来作业或真实服务已发生。</p></DesignTool></div></div><DesignTool title="本单现场来源范围"><p>业务资料实际安排、领料与现场条件，不连接正式MES或设备。</p></DesignTool></header>
   <nav className="stage-tabs" role="tablist" aria-label="现场执行两段">{[
     {id:'start',name:'开工与登记',sub:'现场安排、六项准备、首次开工',meta:`${prep.filter(x=>x.ok).length}/6 项已核对`},
     {id:'work',name:'本段作业',sub:'阶段、资源占用、实际结束',meta:'第 2—4 步'},
@@ -79,7 +79,7 @@ export default function SameOrderStart({productionSource,order,releaseLedger}){
   <div><dt>计划数量</dt><dd>{liveQty}</dd></div>
   <div><dt>计划时段</dt><dd>{liveSpan}</dd></div>
   <div><dt>记录人</dt><dd>{me} · 现场记录岗</dd></div>
-  <div><dt>实际作业人</dt><dd>{source?.employee?.displayName||'陈工 · 挤压'}</dd></div>
+  <div><dt>实际作业人</dt><dd>{source?.employee?.displayName||'作业人未取得'}</dd></div>
   <div><dt>开工状态</dt><dd>{receipt?`已登记 · ${at(receipt.business?.payload?.startedAt||s.startedAt)}`:'未登记'}</dd></div>
  </dl>
  <div className="start-basis" aria-label="本页任务来源与执行依据"><span><small>任务来源</small><strong>本单派工 · 班组已接单</strong></span><span><small>扫码对象</small><strong>{plan0.order} / {plan0.operation}</strong></span><span><small>工艺依据</small><strong>{plan0.product} · 规格第7版</strong></span></div>

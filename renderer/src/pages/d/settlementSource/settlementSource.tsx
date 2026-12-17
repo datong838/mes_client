@@ -285,7 +285,7 @@ export function SettlementSourcePageView(props: SettlementSourcePageProps): Reac
                 <th>来源引用</th>
                 <th>金额</th>
                 <th>币种</th>
-                <th>结算时间（老库无）</th>
+                <th>结算时间（现有数据没有）</th>
                 <th>状态</th>
               </tr>
             </thead>
@@ -332,7 +332,7 @@ export function SettlementSourcePageView(props: SettlementSourcePageProps): Reac
         </>
       )}
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>来源引用必须可追。</strong> 每笔结算都要指回一张单据。指向不明时先别结算，查清再挂——挂了就进了财务账，改要冲销。
           </p>

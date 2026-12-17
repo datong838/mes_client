@@ -13,14 +13,14 @@ export default function OrderSettlement() {
   const current = batches.find(item=>item.id===selected);
   if(!batches.length){
     return <main className="osd-page">
-      <header className="osd-header"><div><p>销售订单 / 分批结算</p><h1>查看订单交付与结算</h1><span>真库没有分批交付与分批结算记录，本页不展示任何具体订单与金额。</span></div><a href="#order-journey">返回订单跟进</a></header>
+      <header className="osd-header"><div><p>销售订单 / 分批结算</p><h1>查看订单交付与结算</h1><span>现有数据没有分批交付与分批结算记录，本页不展示任何具体订单与金额。</span></div><a href="#order-journey">返回订单跟进</a></header>
       <div className="osd-notice" role="status">本系统还没有接入分批结算数据：没有任何批次金额或收款状态可展示，这里不预置示例数字。</div>
-      <p className="osd-empty" role="status">当前没有可结算的交付批次：新库没有分批交付与结算表，老库只有发货通知、实发与发货单，没有按批次结算。</p>
+      <p className="osd-empty" role="status">当前没有可结算的交付批次：新库没有分批交付与结算表，现有数据只有发货通知、实发与发货单，没有按批次结算。</p>
       <a href="#order-journey">返回订单跟进 →</a>
     </main>;
   }
   return <main className="osd-page">
-    <header className="osd-header"><div><p>销售订单 / 分批结算</p><h1>查看订单交付与结算</h1><span>真库没有分批交付与分批结算记录，本页不展示任何具体订单与金额。</span></div><a href="#order-journey">返回订单跟进</a></header>
+    <header className="osd-header"><div><p>销售订单 / 分批结算</p><h1>查看订单交付与结算</h1><span>现有数据没有分批交付与分批结算记录，本页不展示任何具体订单与金额。</span></div><a href="#order-journey">返回订单跟进</a></header>
     <div className="osd-notice" role="status">本系统还没有接入分批结算数据：没有任何批次金额或收款状态可展示，这里不预置示例数字。</div>
     <section className="osd-order"><div><span>销售订单</span><strong>未选择</strong><small>请先到订单页选定真实订单</small></div><div><span>订单数量</span><strong>—</strong><small>按选定订单读取</small></div><div><span>交付进展</span><strong>—</strong><small>无分批交付记录</small></div></section>
     <div className="osd-layout"><section className="osd-card"><h2>选择交付批次</h2><p>分别查看两批交付的数量、金额与结算进展。</p><div className="osd-options" aria-label="交付批次">{batches.map(item=><button key={item.id} type="button" aria-pressed={selected===item.id} onClick={()=>{setSelected(item.id);if(window.matchMedia("(max-width: 700px)").matches)requestAnimationFrame(()=>document.getElementById("settlement-batch-detail")?.scrollIntoView({behavior:"smooth",block:"start"}));}}><span>{item.label} · {item.quantity}</span><small>{item.delivery}　/　{item.settlement} · {item.id==='first'?'本批金额':'计划金额'} {item.amount}</small></button>)}</div></section>

@@ -4,7 +4,7 @@
 .intake-order td small{display:block;margin-top:5px;color:var(--text-muted,#68798c)}
 .intake-next table{min-width:720px}
 .intake-next h2{margin-bottom:18px}
-.intake-next [role=status]{padding:14px 16px;border-left:3px solid #c59441;background:#fff8ec;color:#705323}
+.intake-next [role=status]{padding:8px 10px;border-left:3px solid #27489c;border-radius:6px;background:#eef3fb;color:#33496a;font-size:11.5px}
 .intake-workspace .sources-original pre{max-height:360px;overflow:auto;white-space:pre-wrap}
 @media(max-width:760px){.intake-workspace .sources-actions>*{max-width:100%;white-space:normal}.intake-order .sources-section-heading{align-items:flex-start;flex-direction:column}.intake-workspace h1{font-size:24px}}
 /* Keep the actual order and its quantities in view; avoid inherited three-level fact borders. */
@@ -71,3 +71,62 @@
 /* 2026-12-07：视觉稿里 .sources-workspace h3{margin:20px 0 10px} 后加载，压过 .sb-section-head h3{margin:0}；
    本侧加载顺序相反导致每处 h3 少 30px（planning 页 -96px）。用双类提权重现视觉稿的最终值。 */
 .planning-mode h3{margin:20px 0 10px}
+
+/* ── N13 · PLN-02 生产单排程接收 紧凑化 + 节点条/抽屉（B08 共享件，2026-12-17） ── */
+.intake-workspace.sources-compact{padding:10px 14px 24px}
+.intake-workspace.sources-compact .surface{margin-bottom:10px;padding:10px 12px;border-radius:8px}
+.intake-workspace.sources-compact h2{font-size:13px;margin:0 0 4px}
+.intake-workspace.sources-compact h3{font-size:12.5px;margin:10px 0 6px}
+.intake-workspace.sources-compact h4{font-size:12px;margin:0 0 6px}
+.intake-workspace.sources-compact .intake-server-source{margin:0 0 8px}
+.intake-workspace.sources-compact .sources-facts{gap:4px 12px;margin:8px 0 10px}
+.intake-workspace.sources-compact .sources-facts>div{grid-template-columns:84px minmax(0,1fr);padding:4px 0;gap:6px}
+.intake-workspace.sources-compact .sources-facts dt,.intake-workspace.sources-compact .sources-facts dd{font-size:11.5px;line-height:1.5}
+.intake-workspace.sources-compact .intake-empty-facts{grid-template-columns:minmax(0,1fr)}
+.intake-workspace.sources-compact .intake-source-list{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.intake-workspace.sources-compact .intake-source-list button{padding:8px 10px;border-radius:8px;border-color:#cfdcf2}
+.intake-workspace.sources-compact .intake-source-list button[aria-pressed="true"]{border-color:#27489c;background:#e8eefb;box-shadow:0 0 0 1px #27489c}
+.intake-workspace.sources-compact .intake-source-list b{color:#27489c}
+.intake-workspace.sources-compact .intake-row-detail,.intake-workspace.sources-compact .intake-operation-detail{padding:10px;border-radius:8px;margin:8px 0;border-color:#cfdcf2;background:#f7faff}
+.intake-workspace.sources-compact .intake-row-detail dl,.intake-workspace.sources-compact .intake-operation-detail dl{gap:8px}
+.intake-workspace.sources-compact .intake-row-detail dt,.intake-workspace.sources-compact .intake-operation-detail dt,.intake-workspace.sources-compact .intake-operation-detail small{font-size:11px;color:#607d92}
+.intake-workspace.sources-compact .intake-operation-detail h3{color:#27489c;margin:2px 0 6px}
+.intake-workspace.sources-compact .intake-operation-button{padding:2px 6px;font-weight:650;color:#27489c}
+.intake-workspace.sources-compact .intake-operation-button[aria-pressed="true"]{background:#e8eefb;color:#27489c}
+.intake-workspace.sources-compact .intake-row-hint{margin:4px 0 6px;font-size:11px;color:#607d92}
+.intake-workspace.sources-compact .inline-note{font-size:11px}
+.intake-drafts .intake-draft-state{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid #cfdcf2;background:#e8eefb;color:#27489c;font-size:11px;font-weight:600;white-space:nowrap}
+.intake-draft-list{display:grid;gap:0;border:1px solid #e3eaf4;border-radius:8px;overflow:hidden;background:#fff}
+.intake-draft-row{display:grid;grid-template-columns:1.05fr .72fr 1fr 1.55fr 1.15fr;gap:8px;padding:6px 8px;border-bottom:1px solid #edf1f6;font-size:11.5px;line-height:1.45;background:#fff}
+.intake-draft-row:last-child{border-bottom:0}
+.intake-draft-row.is-head{background:#f7f9fc;color:#607d92;font-size:11px;font-weight:600;padding:5px 8px}
+.intake-draft-row>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .intake-workspace.sources-compact{padding:8px 10px 20px}
+  .intake-workspace.sources-compact .surface{padding:8px 10px}
+  .intake-workspace.sources-compact .sources-facts>div{grid-template-columns:72px minmax(0,1fr)}
+  .intake-workspace.sources-compact .intake-empty-facts{grid-template-columns:minmax(0,1fr)}
+  .intake-draft-row{grid-template-columns:minmax(0,1fr);gap:2px;padding:8px 10px}
+  .intake-draft-row.is-head{display:none}
+  .intake-draft-row>span[data-k]::before{content:attr(data-k) '：';color:#607d92;font-size:11px}
+}
+
+/* ── N14 · PLN-02 冻结仿真与排程（#/page/planning）：解包设计工具 / 排期规则入抽屉 / 紧凑基线（2026-12-17） ── */
+.sources-design-block{display:grid;gap:6px;padding:8px 10px;border:1px solid #cfdcf2;border-radius:8px;background:#f7faff;margin:6px 0}
+.sources-design-block>p{margin:0;font-size:11px;line-height:1.5;color:#607d92}
+.sources-design-block .ui-panel{border:0;margin:0;padding:0;background:transparent}
+.sources-design-block .ui-panel-head{padding:0 0 4px}
+.sources-design-block .ui-panel-head h2{font-size:12.5px;margin:0}
+.sources-design-block label{font-size:11.5px;color:#33496a}
+.sb-rules-link{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border:1px dashed #cfdcf2;border-radius:8px;background:#f7faff;font-size:11px;line-height:1.45;color:#607d92}
+.sb-link-btn{border:1px solid #27489c;border-radius:6px;background:#e8eefb;color:#27489c;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap}
+.planning-drawer h4{font-size:12px;margin:10px 0 4px;color:#27489c}
+.planning-drawer p{margin:0 0 6px;font-size:11.5px;line-height:1.5}
+.planning-drawer code{overflow-wrap:anywhere;font-size:11px;color:#27489c}
+.planning-drawer-rules{margin:4px 0 0;padding-left:18px;display:grid;gap:4px;font-size:11.5px;line-height:1.5;color:#33496a}
+.planning-drawer-rules li strong{color:#27489c}
+@media(max-width:760px){
+  .sources-design-block{padding:6px 8px}
+  .sb-rules-link{font-size:10.5px}
+  .planning-drawer-rules{padding-left:16px}
+}

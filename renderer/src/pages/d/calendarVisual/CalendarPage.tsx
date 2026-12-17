@@ -41,8 +41,8 @@ export function CalendarPage({axis}) {
         <p className="cal-sub">{cfg.sub}</p>
       </div>
       <div className="cal-sum" role="group" aria-label="本月概况">
-        <div><span>本月{cfg.unit}</span><strong>{total} {unit}</strong><small>30 天合计</small></div>
-        <div><span>有量天数</span><strong>{loadDays} 天</strong><small>{capKnown ? '日产能 ' + cap + ' ' + unit : '真库无日产能标准'}</small></div>
+        <div><span>本月{cfg.unit}</span><strong>{total} {unit}</strong><small>按本月天数合计</small></div>
+        <div><span>有量天数</span><strong>{loadDays} 天</strong><small>{capKnown ? '日产能 ' + cap + ' ' + unit : '现有数据没有日产能标准'}</small></div>
         <div><span>{axis === 'material' ? '切换次数' : '峰值日'}</span><strong>{axis === 'material' ? switches + ' 次' : (data.summary?.peak ?? 0) + ' ' + unit}</strong><small>{axis === 'material' ? '按当日材质种类数推算' : '本月单日最高'}</small></div>
       </div>
     </header>
@@ -73,7 +73,7 @@ export function CalendarPage({axis}) {
         </div>
         <p className="cal-legend">
           <i className="is-ok" />有量 <i className="is-idle" />空
-          <span>格子里的数字是当日{cfg.unit}量；真库没有日产能标准，本页不判定超产能；点格子看清单。</span>
+          <span>格子里的数字是当日{cfg.unit}量；现有数据没有日产能标准，本页不判定超产能；点格子看清单。</span>
         </p>
       </section>
 

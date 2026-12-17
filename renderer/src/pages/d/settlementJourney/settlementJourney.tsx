@@ -360,7 +360,7 @@ export function SettlementJourney({ http, initialQuery }: SettlementJourneyProps
         title="销售结算与收款跟进"
         hint={
           <>
-            结算单来自销售结算主表：<strong>已开票 / 未开票</strong>是老库真实字段，
+            结算单来自销售结算主表：<strong>已开票 / 未开票</strong>是现有真实字段，
             没有「已收款」这一列——所以这里跟的是<strong>开票与回款承诺</strong>，不是银行流水。
             跟进只记「谁承诺了什么」，不会改动结算金额。
           </>

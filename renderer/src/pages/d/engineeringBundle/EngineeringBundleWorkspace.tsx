@@ -9,10 +9,61 @@ import './engineeringBundle.css';
 import RouteDraftSession from './RouteDraftSession';
 import OperationTypeDraftSession from './OperationTypeDraftSession';
 import {AiWorkspaceReview} from '../../../components/chainNav/AiReviewLink';
+import NodeStepper,{type NodeStepperStep} from '../../../components/visualShared/NodeStepper';
 function Field({name,children}){return <label className="eb-field"><span>{name}</span>{children}</label>}
 function RouteAiHint(){
  return <details className="eb-route-ai ai-block"><summary>AI 辅助核对 · 工程包与路线</summary><p className="ai-review-why"><strong>为什么要核</strong>规格已保存，路线与用料都要绑同一份规格；先核工序先后与用料来源，避免整包带错版本。</p><ol><li><strong>确认资料范围：</strong>核对本次路线编码、规格依据、工序先后和用料基准。</li><li><strong>查看候选与依据：</strong>对照原文和建议；来源不足时不把对照写成当前工序。</li><li><strong>人工决定：</strong>由编制岗选择是否修改草稿；保存、组包和发布分别办理。</li></ol>
 <AiWorkspaceReview ws="bundleRoute" group="engineering" role="产品工程师"/><p>来源变化或读取权限变化时，需重新核对。建议随原文实时更新，采纳前不写入业务记录。</p></details>;
+}
+
+// ── N09 · ENG-02 路线与用料编制：顶部节点条 / 5 环节对照 / 口径与来源抽屉（B08 共享件，2026-12-17）──
+export const ENGINEERING_BUNDLE_NODE_STEPS: NodeStepperStep[] = [
+  {no:1,label:'承接规格与参数',hint:'ENG-01 · N08 · 规格主档与参数原版',state:'done',route:'/page/product-specification'},
+  {no:2,label:'路线与用料草稿',hint:'ENG-02 · 本页：工序类型 / 工艺路线 / 用料清单',state:'current'},
+  {no:3,label:'整包组包',hint:'ENG-02 · 规格 / 路线 / 用料 / 质量四份原稿固定同一包',state:'todo'},
+  {no:4,label:'审核发布',hint:'ENG-02 · 检查通过不等审核通过，独立审核后发布',state:'todo'},
+];
+export const ENGINEERING_BUNDLE_STEPPER_GOAL = '承接规格与参数 → 路线/用料草稿 → 整包组包 → 审核发布';
+export const ENGINEERING_BUNDLE_STEPPER_HINT = '本页只办 ENG-02：真实工序类型 91 条与路线 XD-01-0436#0104A 的 24 道工序是库内读数；标准工时全空显示「待业务提供」，参数定义 0 行；草稿只存本机，不落库、不发布。';
+/** 原页面「办理全程与岗位职责」5 环节：逐字保留，收进右侧抽屉。 */
+export const ENGINEERING_BUNDLE_ROUTE_STAGES: Array<[string, string]> = [
+  ['核规格与基础定义', '核图纸、规格、工序类型及参数原版，当前权限和适用范围分别确认。'],
+  ['编路线与用料', '工序先后、参数、用料基准及对应工序分别编制，修改保留原版。'],
+  ['组合固定工程包', '规格、路线、用料、质量四份原稿固定为同一个包；改内容须新包。'],
+  ['整包检查与独立审核', '检查通过不等审核通过；按实际受派步骤独立办理。'],
+  ['发布与交给后岗', '正式发布仍需核当前客户条件及全部依据，之后才交计划等岗位使用。'],
+];
+/** 右侧「口径与来源」抽屉：真实端点 / 真表读数 / 5 环节 / 本页边界与时限。 */
+export function EngineeringBundleDrawer({onClose}:{onClose:()=>void}){
+  return <aside className="eb-drawer" data-testid="engineering-bundle-drawer" role="dialog" aria-label="口径与来源">
+    <header><strong>口径与来源</strong><button type="button" className="button secondary" onClick={onClose}>关闭</button></header>
+    <section>
+      <h3>数据来源（真实端点）</h3>
+      <ul className="eb-drawer-list">
+        <li><code>GET /api/tnet/page/engineering-route-source</code>：工序类型 91 条、路线样本 50 条、当前路线 XD-01-0436#0104A 的 24 道工序</li>
+        <li><code>GET /api/tnet/engineering/bomRevision/get</code>：页面声明的路径，当前返回 400，尚未接通，不作为数据来源</li>
+        <li>真表读数：route_revision 1,460 / route_step 16,493；bom_revision 1 / bom_line 1；engineering_bundle_revision/member/active_member/validation_report 全 0；engineering_parameter_definition / engineering_parameter_value / route_step_parameter_value / route_parameter_profile_revision 全 0</li>
+      </ul>
+    </section>
+    <section>
+      <h3>办理全程与岗位职责（5 个环节）</h3>
+      <ol className="eb-drawer-route">{ENGINEERING_BUNDLE_ROUTE_STAGES.map(([title, text], i) => <li key={title}><strong>{i + 1} · {title}</strong><p>{text}</p></li>)}</ol>
+    </section>
+    <section>
+      <h3>本页能办什么与边界</h3>
+      <ul className="eb-drawer-list">
+        <li>路线、用料、规格和质量要求各自有原版，整包审核通过后才能另行发布。</li>
+        <li>发布 ≠ 已生效：正式发布仍需核当前客户条件及全部依据，之后才交计划等岗位使用。</li>
+        <li>修订 ≠ 原单作废：修改保留原版记录，改内容须新组包；原单不因修订而作废。</li>
+        <li>标准工时本库全空，显示「待业务提供」，不预填默认值；良率 100 / 1.0 是老路线默认占位，页面标注「默认值（未维护）」「锚点 1.0（默认脏值，待清理）」。</li>
+        <li>路线与用料草稿只存本机，未落库；参数定义与工序参数清单实体 0 行，路线参数配置空态如实显示。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>时限与数据边界</h3>
+      <p>时限 / SLA 无真源，不设默认值；此处草稿不代表四份资料已组包、审阅或发布。</p>
+    </section>
+  </aside>;
 }
 export default function EngineeringBundleWorkspace(){
  const [s,set]=useWorkspaceState('engineering.bundle.drafts.v1',initialDrafts),[technical,setTechnical]=useState(false);
@@ -25,19 +76,22 @@ export default function EngineeringBundleWorkspace(){
    set(x=>applyRealRoute(x,routeSrc));
  }, [routeSrc.state, routeSrc.route?routeSrc.route.code:'']);
  const [selectedStep,setSelectedStep]=useState(null);
+ const [drawerOpen,setDrawerOpen]=useState(false);
  const materialRefs=useRef({}), materialSummaryRef=useRef(null), stepRefs=useRef({}), stepPreviewRef=useRef(null);
  useEffect(()=>{set(x=>({...x,read:false,busy:false}));},[]);
  const edit=patch=>set(x=>({...x,...patch,read:false,error:'',message:''})),changeStep=(i,p)=>edit({steps:s.steps.map((x,j)=>j===i?{...x,...p}:x)}),changeLine=(i,p)=>edit({lines:s.lines.map((x,j)=>j===i?{...x,...p}:x)});
- if(s.tab==='route-complete')return <section className="eb-workspace">
-<button onClick={()=>edit({tab:'route'})}>返回路线与用料工作区</button><RouteDraftSession/></section>;
- if(s.tab==='operation-type')return <section className="eb-workspace"><button onClick={()=>edit({tab:'route'})}>返回路线与用料工作区</button><OperationTypeDraftSession/></section>;
+ if(s.tab==='route-complete')return <section className="eb-workspace eb-compact">
+<NodeStepper steps={ENGINEERING_BUNDLE_NODE_STEPS} goal={ENGINEERING_BUNDLE_STEPPER_GOAL} currentHint={ENGINEERING_BUNDLE_STEPPER_HINT}/>
+<div className="eb-subbar"><button type="button" onClick={()=>edit({tab:'route'})}>返回路线与用料工作区</button><button type="button" className="button secondary" onClick={()=>setDrawerOpen(true)}>口径与来源</button></div><RouteDraftSession/>{drawerOpen?<EngineeringBundleDrawer onClose={()=>setDrawerOpen(false)}/>:null}</section>;
+ if(s.tab==='operation-type')return <section className="eb-workspace eb-compact">
+<NodeStepper steps={ENGINEERING_BUNDLE_NODE_STEPS} goal={ENGINEERING_BUNDLE_STEPPER_GOAL} currentHint={ENGINEERING_BUNDLE_STEPPER_HINT}/>
+<div className="eb-subbar"><button type="button" onClick={()=>edit({tab:'route'})}>返回路线与用料工作区</button><button type="button" className="button secondary" onClick={()=>setDrawerOpen(true)}>口径与来源</button></div><OperationTypeDraftSession/>{drawerOpen?<EngineeringBundleDrawer onClose={()=>setDrawerOpen(false)}/>:null}</section>;
  const locked=s.busy||s.access!=='allowed',kind=s.tab==='bom'?'bom':'route';
  const save=async revise=>{if(s.busy)return;set(x=>({...x,busy:true}));try{const next=await saveDraft(s,kind,revise);set({...next,busy:false});}catch{set(x=>({...x,busy:false,error:'本次保存尚未完成，请保留输入并检查页面计算结果。没有产生正式工程版本。'}));}};
- return <section className="eb-workspace" aria-label="工程路线与用料编制"><header className="eb-heading"><div><small>产品与工程 · 路线与用料编制</small><h1>工艺路线与用料</h1><p>规格、工序与用料编制资料</p></div><span className="badge">{s.access!=='allowed'?'当前无读取权':s[kind]?(kind==='route'?'最近保存路线草稿第':'最近保存用料草稿第')+s[kind].version+'版':'尚未保存草稿'}</span></header><section className="ui-panel" aria-label="工程包这一步能办什么"><div className="ui-panel-head"><h2>这一步能办什么</h2><span>3 条</span></div><p className="ui-hint">路线、用料、规格和质量要求各自有原版，整包审核通过后才能另行发布。</p><p className="ui-hint">发布 ≠ 已生效：正式发布仍需核当前客户条件及全部依据，之后才交计划等岗位使用。</p><p className="ui-hint">修订 ≠ 原单作废：修改保留原版记录，改内容须新组包；原单不因修订而作废。</p></section>
+ return <section className="eb-workspace eb-compact" aria-label="工程路线与用料编制"><NodeStepper steps={ENGINEERING_BUNDLE_NODE_STEPS} goal={ENGINEERING_BUNDLE_STEPPER_GOAL} currentHint={ENGINEERING_BUNDLE_STEPPER_HINT}/><header className="eb-heading"><div><small>产品与工程 · 路线与用料编制</small><h1>工艺路线与用料</h1><p>规格、工序与用料编制资料</p></div><div className="eb-head-actions"><span className="badge">{s.access!=='allowed'?'当前无读取权':s[kind]?(kind==='route'?'最近保存路线草稿第':'最近保存用料草稿第')+s[kind].version+'版':'尚未保存草稿'}</span><button type="button" className="button secondary" onClick={()=>setDrawerOpen(true)}>口径与来源</button></div></header><section className="ui-panel" aria-label="工程包这一步能办什么"><div className="ui-panel-head"><h2>这一步能办什么</h2><span>—</span></div><p className="ui-hint">路线、用料、规格和质量要求各自有原版，整包审核通过后才能另行发布。</p><p className="ui-hint">发布 ≠ 已生效：正式发布仍需核当前客户条件及全部依据，之后才交计划等岗位使用。</p><p className="ui-hint">修订 ≠ 原单作废：修改保留原版记录，改内容须新组包；原单不因修订而作废。</p></section>
  <RouteAiHint/>
- {s.access==='allowed'&&s.tab==='route'&&<section className="eb-review" aria-label="当前工艺路线"><div className="eb-review-head"><div><small>当前资料</small><h2>当前工艺路线</h2><p>{s.routeCode||'路线编码待填写'} · 工序资料待核对</p></div></div><div className="eb-review-scroll"><table><thead><tr><th>工序</th><th>名称</th><th>标准工时</th><th>预计良率</th><th>操作</th></tr></thead><tbody>{s.steps.map(step=><tr key={step.key}><td>{step.key}</td><td>{operations[step.op]?.name||'待核对'}</td><td>{step.minutes===''||step.minutes==null?'待填写':`${step.minutes} 分钟`}</td><td>{step.yield===''||step.yield==null?'待填写':Number.isFinite(Number(step.yield))&&Number(step.yield)>=0&&Number(step.yield)<=1?`${Number((Number(step.yield)*100).toFixed(4))}%`:`待核对（${step.yield}）`}</td><td><button type="button" onClick={()=>{setSelectedStep(step.key);requestAnimationFrame(()=>stepPreviewRef.current?.scrollIntoView({behavior:'smooth',block:'start'}));}}>查看工序</button></td></tr>)}</tbody></table></div><p>当前为编制资料，查看不保存或发布路线。</p></section>}
- {s.access==='allowed'&&s.tab==='bom'&&<section className="eb-review" aria-label="当前用料明细"><div className="eb-review-head"><div><small>当前资料 · 当前填写</small><h2>当前用料明细</h2><p>基准产量 {s.basis||'待填写'} 支 · 查看不保存或发布。</p></div></div><div className="eb-review-scroll"><table><thead><tr><th>物料</th><th>对应工序</th><th>用量</th><th>操作</th></tr></thead><tbody>{s.lines.map(line=><tr key={line.key}><td>{line.material==='billet'?'铝棒':'包装组件'}</td><td>{line.step} · {operations[s.steps.find(step=>step.key===line.step)?.op]?.name||'待核对'}</td><td>{line.kind==='fixed'?`${line.quantity||'待填写'} ${line.material==='billet'?'千克':'支'}`:'公式用量待核'}</td><td><button type="button" disabled={locked} onClick={()=>{materialRefs.current[line.key]?.scrollIntoView({behavior:'smooth',block:'center'});materialRefs.current[line.key]?.querySelector('input')?.focus();}}>查看用料</button></td></tr>)}</tbody></table>{!s.lines.length&&<p>当前尚无用料。</p>}</div></section>}<section className="ui-panel" aria-label="办理全程与岗位职责"><div className="ui-panel-head"><h2>办理全程与岗位职责</h2><span>5 个环节 · 悬停查看本步职责</span></div><p className="ui-hint">检查通过不等审核通过；正式发布仍需核当前客户条件及全部依据，之后才交计划等岗位使用。</p><nav className="eb-route" aria-label="工程办理路线">{[['核规格与基础定义','核图纸、规格、工序类型及参数原版，当前权限和适用范围分别确认。'],['编路线与用料','工序先后、参数、用料基准及对应工序分别编制，修改保留原版。'],['组合固定工程包','规格、路线、用料、质量四份原稿固定为同一个包；改内容须新包。'],['整包检查与独立审核','检查通过不等审核通过；按实际受派步骤独立办理。'],['发布与交给后岗','正式发布仍需核当前客户条件及全部依据，之后才交计划等岗位使用。']].map(([title,text],i)=><Hint key={title} text={text}><button onClick={()=>edit({message:text})}><b>{i+1}</b>{title}</button></Hint>)}</nav></section>
- <DesignTool title="工程编制权限与资料验证"><div className="eb-context"><Field name="编制权限场景"><select value={s.access} disabled={s.busy} onChange={e=>edit({access:e.target.value})}><option value="allowed">当前岗位可编制</option><option value="denied">当前权限已撤销</option></select></Field><Field name="引用资料场景"><select value={s.source} disabled={s.busy} onChange={e=>edit({source:e.target.value})}><option value="current">原版及当前记录一致</option><option value="changed">记录已变化，须重新核对</option></select></Field><p>场景切换仅用于核对，不授真实权限。当前草稿不会修改正式规格第7版。</p></div><p>此验证环境使用业务资料；不连接正式MES或修改正式工程。</p></DesignTool>
+ {s.access==='allowed'&&s.tab==='route'&&<section className="eb-review" aria-label="当前工艺路线"><div className="eb-review-head"><div><small>当前资料</small><h2>当前工艺路线</h2><p>{s.routeCode||'路线编码待填写'} · 工序资料待核对</p></div></div><div className="eb-review-scroll"><table><thead><tr><th>工序</th><th>名称</th><th>标准工时</th><th>预计良率</th><th>操作</th></tr></thead><tbody>{s.steps.map(step=><tr key={step.key}><td>{step.key}</td><td>{operations[step.op]?.name||'待核对'}</td><td>{step.minutes===''||step.minutes==null?'待业务提供':`${step.minutes} 分钟`}</td><td>{step.yield===''||step.yield==null?'待业务提供':Number(step.yield)===100?'默认值 100（未维护）':Number(step.yield)===1?'锚点 1.0（默认脏值，待清理）':Number.isFinite(Number(step.yield))&&Number(step.yield)>=0&&Number(step.yield)<=1?`${Number((Number(step.yield)*100).toFixed(4))}%`:`待核对（${step.yield}）`}</td><td><button type="button" onClick={()=>{setSelectedStep(step.key);requestAnimationFrame(()=>stepPreviewRef.current?.scrollIntoView({behavior:'smooth',block:'start'}));}}>查看工序</button></td></tr>)}</tbody></table></div><p>当前为编制资料，查看不保存或发布路线。</p></section>}
+ {s.access==='allowed'&&s.tab==='bom'&&<section className="eb-review" aria-label="当前用料明细"><div className="eb-review-head"><div><small>当前资料 · 当前填写</small><h2>当前用料明细</h2><p>基准产量 {s.basis||'待填写'} 支 · 查看不保存或发布。</p></div></div><div className="eb-review-scroll"><table><thead><tr><th>物料</th><th>对应工序</th><th>用量</th><th>操作</th></tr></thead><tbody>{s.lines.map(line=><tr key={line.key}><td>{line.material==='billet'?'铝棒':'包装组件'}</td><td>{line.step} · {operations[s.steps.find(step=>step.key===line.step)?.op]?.name||'待核对'}</td><td>{line.kind==='fixed'?`${line.quantity||'待填写'} ${line.material==='billet'?'千克':'支'}`:'公式用量待核'}</td><td><button type="button" disabled={locked} onClick={()=>{materialRefs.current[line.key]?.scrollIntoView({behavior:'smooth',block:'center'});materialRefs.current[line.key]?.querySelector('input')?.focus();}}>查看用料</button></td></tr>)}</tbody></table>{!s.lines.length&&<p>当前尚无用料。</p>}</div></section>}<DesignTool title="工程编制权限与资料验证"><div className="eb-context"><Field name="编制权限场景"><select value={s.access} disabled={s.busy} onChange={e=>edit({access:e.target.value})}><option value="allowed">当前岗位可编制</option><option value="denied">当前权限已撤销</option></select></Field><Field name="引用资料场景"><select value={s.source} disabled={s.busy} onChange={e=>edit({source:e.target.value})}><option value="current">原版及当前记录一致</option><option value="changed">记录已变化，须重新核对</option></select></Field><p>场景切换仅用于核对，不授真实权限。当前草稿不会修改正式规格第7版。</p></div><p>此验证环境使用业务资料；不连接正式MES或修改正式工程。</p></DesignTool>
  {s.access==='allowed'&&<dl className="eb-business-context"><div><dt>当前填写路线编码</dt><dd>{s.routeCode||'路线编码待填写'}</dd></div><div><dt>当前选择规格</dt><dd>{s.specKind==='formal'?'已发布规格第7版':'规格草稿第2版'}</dd></div><div><dt>最近保存路线草稿</dt><dd>{s.route?'第'+s.route.version+'版已保存':'尚未保存'}</dd></div><div><dt>最近保存用料草稿</dt><dd>{s.bom?'第'+s.bom.version+'版已保存':'尚未保存'}</dd></div></dl>}
  {s.access==='allowed'&&<details className="surface eb-business-context"><summary>查看工程资料版本与状态</summary><p>此处仅汇总当前页面资料，独立审阅与发布仍需另行办理。</p><dl><div><dt>规格依据</dt><dd>{s.specKind==='formal'?'已发布规格第7版':'规格草稿第2版'}</dd></div><div><dt>工艺路线</dt><dd>{s.route?'已保存草稿第'+s.route.version+'版':'尚未保存路线草稿'}</dd></div><div><dt>用料清单</dt><dd>{s.bom?'已保存草稿第'+s.bom.version+'版':'尚未保存用料草稿'}</dd></div><div><dt>检验标准</dt><dd>请在工程包资料中选择并核对</dd></div></dl><small>本地结果仅代表当前页面资料，不代表四份资料已组包、审阅或发布。</small></details>}
  <div className="eb-tabs" role="tablist" aria-label="工程编制分区">{[['route-complete','路线草稿与保存记录'],['operation-type','工序类型编制'],['route','工艺路线'],['bom','用料清单'],['package','工程包资料']].map(([id,name])=><Hint key={id} text={id==='operation-type'?'核类别和政策，编完整工序类型草稿，再补独立发布材料。':id==='route'?'编制工序先后关系、工时和参数。':id==='bom'?'承接已保存的路线，逐行核用料和固定公式。':id==='route-complete'?'核路线草稿版本、来源及原保存结果。':'核对本次规格、路线、用料和检验标准的资料状态及下一步。'}><button role="tab" aria-selected={s.tab===id} disabled={s.busy} onClick={()=>edit({tab:id})}>{name}</button></Hint>)}</div>
@@ -49,5 +103,6 @@ export default function EngineeringBundleWorkspace(){
  {s.tab==='package'?<section className="surface eb-card"><h2>本次工程包资料</h2><p>组包前须固定同一产品的规格、路线、用料和检验标准四份原稿。</p><dl className="eb-package-status"><div><dt>产品规格</dt><dd>{s.specKind==='formal'?'已选规格第7版，尚未绑定本次工程包':'已选规格草稿第2版，尚未绑定本次工程包'}</dd></div><div><dt>工艺路线</dt><dd>{s.route?'草稿第'+s.route.version+'版已保存':'待编制并保存路线草稿'}</dd></div><div><dt>用料清单</dt><dd>{s.bom?'草稿第'+s.bom.version+'版已保存':'待按路线编制并保存用料草稿'}</dd></div><div><dt>检验标准</dt><dd>尚未关联同一产品与工序的检验标准原稿</dd></div></dl><div className="eb-next-step"><h3>当前下一步</h3><p>{!s.route?'先编制并保存工艺路线。':!s.bom?'按已保存路线逐道核用料，并保存用料草稿。':'核对本次规格和检验标准原稿。当前尚不能组合并送审本次工程包。'}</p><div className="eb-actions"><button onClick={()=>edit({tab:!s.route?'route':'bom'})}>{!s.route?'编制工艺路线':'核对用料清单'}</button><a href="#inspection-standards">打开检验标准编制</a></div></div><DesignTool title="工程包接合范围与规范"><p>此旧编制工作区尚未连接实际LOCAL组包、检查、送审和批准生命周期。当前可保存路线与用料草稿，不能把独立来源批准或其他任务的结果套用到本包。</p><p>继承内容规范engineering.bundle.content.5与完整工程包engineering.bundle.content.formula.1分开；实际转换还须补工序参数配置成员等真实来源。不得通过改名、补UUID或置通过标志发布。</p></DesignTool></section>:<section className="surface eb-card"><h2>保存前核对</h2>{s[kind]&&<p className="inline-note">当前填写内容与最近保存版本分别保留；继续编辑后需另行保存修订。</p>}<div className="eb-form"><Field name="业务日期"><input type="date" disabled={locked} value={s.businessDate} onChange={e=>edit({businessDate:e.target.value})}/></Field><Field name="本次编制原因"><textarea disabled={locked} value={s.reason} onChange={e=>edit({reason:e.target.value})}/></Field></div><label className="eb-ack"><input type="checkbox" disabled={locked} checked={s.read} onChange={e=>set(x=>({...x,read:e.target.checked}))}/>已核对当前规格、各工序类型和参数原版，以及本次完整内容；此确认不代替独立审核。</label><div className="eb-actions"><Hint text="只保存可编辑草稿；不会发布工程、发料或下达现场指令。"><button disabled={locked} onClick={()=>save(false)}>新建{kind==='route'?'路线':'用料'}草稿</button></Hint><Hint text="完整保存当前修改，推进草稿版本并保留原记录。"><button disabled={locked} onClick={()=>save(true)}>保存{kind==='route'?'路线':'用料'}修订</button></Hint><span>{s[kind]?'最近保存：第'+s[kind].version+'版':kind==='route'?'尚无路线草稿':'尚无用料草稿'}</span></div></section>}
  {s.error&&<div className="eb-error" role="alert"><strong>本次没有保存</strong><p>{s.error}</p><p>输入已保留，处理上述问题后重新核对。</p></div>}{s.message&&<div className="eb-result" role="status">{s.message}</div>}
  <section className="surface eb-card"><h2>草稿版本记录</h2>{s.routeHistory.length+s.bomHistory.length===0?<p>尚未保存路线或用料草稿。首次保存后，这里保留版本、业务日期和编制原因。</p>:<ul className="eb-version-list">{[['路线',s.routeHistory],['用料',s.bomHistory]].flatMap(([name,rows])=>rows.map(row=><li key={name+row.result.draftRevisionId}><strong>{name}草稿 · 第{row.result.draftVersion}版</strong><span>业务日期：{row.business.businessDate}</span><p>{row.business.reason}</p></li>))}</ul>}<DesignTool title="工程草稿原始记录"><button aria-expanded={technical} onClick={()=>setTechnical(x=>!x)}>{technical?'收起':'查看'}原始请求与返回</button>{technical&&<><p>完整原请求与返回用于设计验证。编号为本地别名，不能作为正式来源资格。</p><pre>{JSON.stringify({route:s.routeHistory,bom:s.bomHistory},null,2)}</pre></>}</DesignTool></section></>}
+ {drawerOpen?<EngineeringBundleDrawer onClose={()=>setDrawerOpen(false)}/>:null}
  </section>;
 }

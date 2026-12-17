@@ -253,7 +253,7 @@ export const AluminiumExposurePage: React.FC<AluminiumExposurePageProps> = ({ ht
           <>
             每行是一个交易日的铝价：<strong>基差 = 期货价 − 现货价</strong>。
             基差大意味着期货比现货贵得多，是锁价与采购时点的参考——但它<strong>不等于盈亏</strong>，
-            真正的盈亏要乘持仓吨数，而老库没有持仓数据（见下方口径条）。
+            真正的盈亏要乘持仓吨数，而现有数据没有持仓数据（见下方口径条）。
           </>
         }
         tabs={[
@@ -269,7 +269,7 @@ export const AluminiumExposurePage: React.FC<AluminiumExposurePageProps> = ({ ht
               { label: '本页高基差', value: `${summary?.high ?? 0} 天`, tone: 'amber' },
               {
                 label: '持仓数据',
-                value: summary?.positionMissing === false ? '有' : '缺失（老库无期货持仓表）',
+                value: summary?.positionMissing === false ? '有' : '缺失（现有数据没有期货持仓表）',
               },
             ]}
           />
@@ -278,7 +278,7 @@ export const AluminiumExposurePage: React.FC<AluminiumExposurePageProps> = ({ ht
         <ProtoSection
           title="每日基差"
           meta={summary ? `共 ${summary.total} 天` : '加载中'}
-          lead="按交易日倒序。现货取当日下旬价、期货取上旬价（老库字段 downPrice/topPrice），基差由二者相减算出；持仓列显示「缺失」是缺数据，不是没持仓。"
+          lead="按交易日倒序。现货取当日下旬价、期货取上旬价（现有字段 downPrice/topPrice），基差由二者相减算出；持仓列显示「缺失」是缺数据，不是没持仓。"
         >
           <div className="toolbar">
             <button type="button" onClick={() => void run(query)} disabled={loading} data-testid="btn-query">

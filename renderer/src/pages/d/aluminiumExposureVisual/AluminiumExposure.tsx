@@ -45,8 +45,8 @@ export default function AluminiumExposure() {
       quantity: loading ? '…' : error ? '—' : `${fmt((data?.aluminiumKg || 0) / 1000)} 吨（kg 口径）`,
       status: loading ? '读取中' : error ? '读取失败' : `${fmt(data?.needLines)} 行需求`,
       detail: top
-        ? `老库需求明细 ${fmt(data?.needLines)} 行。铝材按 kg 口径合计 **${fmt((data?.aluminiumKg || 0) / 1000)} 吨**（kg + 吨折算，680 行 kg 物料）；其余 ${(data?.byUnit || []).length - 2} 种单位（个/只/片/支…）不能与 kg 相加，单独分组。最大一项：${top.name || top.materialCode} ${fmt(top.needQty)} ${top.unit || ''}。`.replace(/\*\*/g, '')
-        : (loading ? '正在读取老库物料需求…' : error ? `读取失败：${error}` : '老库没有需求明细。'),
+        ? `现有需求明细 ${fmt(data?.needLines)} 行。铝材按 kg 口径合计 **${fmt((data?.aluminiumKg || 0) / 1000)} 吨**（kg + 吨折算，680 行 kg 物料）；其余 ${(data?.byUnit || []).length - 2} 种单位（个/只/片/支…）不能与 kg 相加，单独分组。最大一项：${top.name || top.materialCode} ${fmt(top.needQty)} ${top.unit || ''}。`.replace(/\*\*/g, '')
+        : (loading ? '正在读取现有数据物料需求…' : error ? `读取失败：${error}` : '现有数据没有需求明细。'),
       facts: [
         ['需求行数', loading ? '…' : `${fmt(data?.needLines)} 行`],
         ['铝材 kg 口径', loading ? '…' : `${fmt((data?.aluminiumKg || 0) / 1000)} 吨`],
@@ -60,18 +60,18 @@ export default function AluminiumExposure() {
       facts: [['已到数量', `${fmt(data?.arrivedQtyTotal)}（字段全空）`], ['铝锭库存', MISSING], ['在途', MISSING]] },
     { id:'hedge', label:'套保台账', title:'查看套保登记',
       quantity: MISSING, status: MISSING,
-      detail: '老库没有套保台账表；cjAlPrice 是铝价序列（2,931 天），不是持仓或成交记录。',
-      facts: [['套保记录', MISSING], ['持仓', MISSING], ['价格参考', '有（cjAlPrice 2,931 天）']] },
+      detail: '现有数据没有套保台账表；cjAlPrice 是铝价序列（天数见页内现算），不是持仓或成交记录。',
+      facts: [['套保记录', MISSING], ['持仓', MISSING], ['价格参考', '有（cjAlPrice 日序列）']] },
   ];
 
   const exposureTodos = [
-    { id:'al018', no:'NEED', name:'采购需求（老库需求明细）',
+    { id:'al018', no:'NEED', name:'采购需求（现有需求明细）',
       note: latestMonth ? `最大需求月 ${latestMonth.month}（${fmt(latestMonth.lines)} 行，含未来计划）` : '按月汇总见右侧',
       amount: loading ? '…' : `${fmt((data?.aluminiumKg || 0) / 1000)} 吨`, amountNote: '铝材 kg 口径；其余单位另计',
       owner: MISSING, status: loading ? '读取中' : '已读取', tone:'warn' },
     { id:'al021', no:'COVER', name:'覆盖资料', note:'getedQuantity 全空，算不出覆盖率',
       amount: MISSING, amountNote:'—', owner: MISSING, status: MISSING, tone:'warn' },
-    { id:'al024', no:'HEDGE', name:'套保台账', note:'老库无套保表，只有铝价序列',
+    { id:'al024', no:'HEDGE', name:'套保台账', note:'现有数据没有套保表，只有铝价序列',
       amount: MISSING, amountNote:'—', owner: MISSING, status: MISSING, tone:'info' },
   ];
 
@@ -82,7 +82,7 @@ export default function AluminiumExposure() {
 
   return <main className="aex-page">
     <header className="aex-header"><div><p>经营管理 / 铝价风险</p><h1>查看采购需求与覆盖</h1><span>分别核对预计需求和覆盖资料，查看待确认数量。</span></div><a href="#improvement-journey">返回经营改进跟进</a></header>
-    <div className="aex-notice">需求来自老库物料需求明细（真实）；覆盖与套保两块老库没有对应表，标「来源缺失」。本页只做对照，不代表真实套保交易，也不确认风险敞口或下单。</div>
+    <div className="aex-notice">需求来自现有物料需求明细（真实）；覆盖与套保两块现有数据没有对应表，标「来源缺失」。本页只做对照，不代表真实套保交易，也不确认风险敞口或下单。</div>
 
     <section className="ms-summary">
       <div><span>当前对象</span><strong>{row.no}</strong><small>{row.name}</small></div>
@@ -100,7 +100,7 @@ export default function AluminiumExposure() {
     <div className="aex-layout">
       <section className="aex-card"><h2>选择查看内容</h2><p>需求和覆盖资料分别核对。</p>
         <div className="aex-options" aria-label="铝价风险资料">{views.map((item) => <button key={item.id} type="button" aria-pressed={selected===item.id} onClick={() => setSelected(item.id)}><span>{item.label}</span><small>{item.quantity} · {item.status}</small></button>)}</div>
-        <div className="aex-reminder"><strong>差额仅为对照</strong><p>手动填入需求与覆盖做试算，结果不写回老库，也不作为下单依据。</p>
+        <div className="aex-reminder"><strong>差额仅为对照</strong><p>手动填入需求与覆盖做试算，结果不写回现有数据，也不作为下单依据。</p>
           <label>需求数量<input value={demand} onChange={(e) => setDemand(e.target.value)} placeholder="原始单位" /></label>
           <label>覆盖数量<input value={coverage} onChange={(e) => setCoverage(e.target.value)} placeholder="原始单位" /></label>
           <p role="status">{valid ? `差额 ${difference}（原始单位）` : '请输入数字（≤100000，两位小数）'}</p>
@@ -123,7 +123,7 @@ export default function AluminiumExposure() {
       <ul className="ms-notices">
         <li className="ms-notice is-warn"><strong>数量单位不是吨</strong><p>需求数量的计量单位取材料档案 jldw（多为「件」），换算吨需要单件重量，而 pubclxx.zlbz 实测为空 —— 所以本页不显示吨数。</p></li>
         <li className="ms-notice is-danger"><strong>覆盖算不出来</strong><p>到货数量 getedQuantity 全空，库存表 wlGyStore 记的是型材结存不是铝锭，所以「已覆盖多少」没有来源。</p></li>
-        <li className="ms-notice is-info"><strong>套保记录 ≠ 真实交易</strong><p>老库没有套保台账；cjAlPrice 只有价格序列。页面不编持仓、不编成交。</p></li>
+        <li className="ms-notice is-info"><strong>套保记录 ≠ 真实交易</strong><p>现有数据没有套保台账；cjAlPrice 只有价格序列。页面不编持仓、不编成交。</p></li>
       </ul>
     </section>
   </main>;

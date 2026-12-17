@@ -192,7 +192,7 @@ export function StocktakeVariancePage(props: StocktakeVariancePageProps): JSX.El
       <ProtoPage
         eyebrow="WH-05 / 盘点差异与后续责任"
         title="盘点差异"
-        hint={<>账上与实物对不上的部分，按盘点单与 SKU 列出。差异的正负与状态都照老库原值显示，不替业务判断。</>}
+        hint={<>账上与实物对不上的部分，按盘点单与 SKU 列出。差异的正负与状态都照现有数据原值显示，不替业务判断。</>}
         tabs={[
           { label: '材料入库台账', path: '/stock/receipts' },
           { label: '物料收发统计', path: '/stock/material-flow' },
@@ -241,7 +241,7 @@ export function StocktakeVariancePage(props: StocktakeVariancePageProps): JSX.El
       <ProtoSection
         title="差异明细"
         meta={<>共 {total} 条</>}
-        lead={<>差异 = 实盘 − 账面；正负与状态都照老库原值显示，不替业务判「盘盈 / 盘亏」。</>}
+        lead={<>差异 = 实盘 − 账面；正负与状态都照现有数据原值显示，不替业务判「盘盈 / 盘亏」。</>}
         aside={
           <>
             <small>下一步</small>

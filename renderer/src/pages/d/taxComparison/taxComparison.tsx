@@ -314,7 +314,7 @@ export const TaxComparisonPage: React.FC<TaxComparisonPageProps> = ({ api }) => 
             </div>
           </ProtoSection>
 
-          <ProtoSection title="口径核对结论" lead="逐项核对加工价取数、税额换算、价期与费用拆分。不做税额换算——老库没有税率表，硬算等于编数。">
+          <ProtoSection title="口径核对结论" lead="逐项核对加工价取数、税额换算、价期与费用拆分。不做税额换算——现有数据没有税率表，硬算等于编数。">
             <div className="table-scroll">
             <table>
               <thead>
@@ -327,13 +327,13 @@ export const TaxComparisonPage: React.FC<TaxComparisonPageProps> = ({ api }) => 
                 <tr>
                   <td>加工价取数口径</td>
                   <td>
-                    取 <code>totalFee</code>（总费用→加工价）。<code>bjcz</code> 是表面材质（实测全为
+                    取 <code>总费用</code>（总费用→加工价）。表面材质（实测全为
                     6063 铝牌号），不是价格，任何按它算的“均价”都不成立。
                   </td>
                 </tr>
                 <tr>
                   <td>税额换算</td>
-                  <td>不做。老库没有税率表，只有含税/不含税两态标记，硬算税额等于编数。</td>
+                  <td>不做。现有数据没有税率表，只有含税/不含税两态标记，硬算税额等于编数。</td>
                 </tr>
                 {issues.map((it) => (
                   <tr key={it.key}>

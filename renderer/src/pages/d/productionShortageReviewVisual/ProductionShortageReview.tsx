@@ -108,7 +108,7 @@ export default function ProductionShortageReview() {
 
   return <main className="psr-page">
     <header className="psr-head"><div><p>生产计划 / 齐套缺口</p><h1>查看生产准备缺口</h1><span>分别核对材料、模具和设备。</span></div><a href="#planning-journey">返回计划跟进</a></header>
-    <p className="psr-note">{err ? `缺料 / 模具 / 设备口径读取失败（${err}），本页不摆任何编造的生产单与设备号。` : '本页不绑定某一张生产单：缺料按物料算（老库物料需求明细），模具与设备按台账算。三项各自独立，不能互相替代。'}</p>
+    <p className="psr-note">{err ? `缺料 / 模具 / 设备口径读取失败（${err}），本页不摆任何编造的生产单与设备号。` : '本页不绑定某一张生产单：缺料按物料算（现有物料需求明细），模具与设备按台账算。三项各自独立，不能互相替代。'}</p>
 
     <section className="psr-summary">
       <div><span>材料</span><strong>{short ? `${fmtN(short.openCount)} 项缺口` : '…'}</strong><small>{short ? `窗口期 ${fmtN(short.total)} 项 · 缺口合计 ${short.totalShortageQty}` : '按物料算缺口'}</small></div>

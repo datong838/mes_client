@@ -9,7 +9,7 @@ const steps=[
   {
     id:'inspection',number:'01',name:'检验记录',state:'无记录',tone:'info',
     owner:'检验员',title:'查看来料检验记录',
-    facts:[['核对内容','检验单 / 样品 / 实测值'],['当前状态','真库检验结果 0 行，没有可核对的实测值'],['责任岗位','检验员记录 · 质量负责人判定']],
+    facts:[['核对内容','检验单 / 样品 / 实测值'],['当前状态','现有数据检验结果 无记录，没有可核对的实测值'],['责任岗位','检验员记录 · 质量负责人判定']],
     records:[],
     boundary:'测量记录只保存实测值，不生成质量结论；判定由质量负责人复核后另行办理。',
     href:'#inspection-samples-demo',action:'查看检验工作区',
@@ -17,7 +17,7 @@ const steps=[
   {
     id:'isolation',number:'02',name:'隔离确认',state:'无记录',tone:'info',
     owner:'仓管',title:'收货批次隔离记录',
-    facts:[['核对内容','收货批次 / 隔离位置 / 库存用途'],['当前状态','隔离与放行记录 0 条'],['责任岗位','仓管核对 · 质量岗位复核']],
+    facts:[['核对内容','收货批次 / 隔离位置 / 库存用途'],['当前状态','隔离与放行记录 无记录'],['责任岗位','仓管核对 · 质量岗位复核']],
     records:[],
     boundary:'暂收不等于已入库；隔离数量核对完成前，库存用途状态不更新。',
     href:'#warehouse',action:'查看收货工作区',
@@ -25,7 +25,7 @@ const steps=[
   {
     id:'disposition',number:'03',name:'质量处置',state:'无记录',tone:'info',
     owner:'质量负责人',title:'不合格批次处置单',
-    facts:[['核对内容','不合格判定 / 拟分量 / 让步依据'],['当前状态','处置决定 0 条'],['责任岗位','质量负责人处置 · 客户跟单核对']],
+    facts:[['核对内容','不合格判定 / 拟分量 / 让步依据'],['当前状态','处置决定 无记录'],['责任岗位','质量负责人处置 · 客户跟单核对']],
     records:[],
     boundary:'拟分量不等于处置结论；让步使用未获客户与质量双签，不代表已放行。',
     href:'#quality',action:'查看隔离与处置',
@@ -33,7 +33,7 @@ const steps=[
   {
     id:'inventory',number:'04',name:'库存核对',state:'无记录',tone:'info',
     owner:'仓管',title:'批次库存用途记录',
-    facts:[['核对内容','库存状态 / 可用数量 / 来源单据'],['当前状态','库存余额只有 1 行 LEGACY 占位'],['责任岗位','仓管核对 · 质量放行后更新']],
+    facts:[['核对内容','库存状态 / 可用数量 / 来源单据'],['当前状态','库存余额只有 迁移占位'],['责任岗位','仓管核对 · 质量放行后更新']],
     records:[],
     boundary:'放行前可用数量保持 0；质量放行后才更新库存用途。',
     href:'#inventory',action:'查看库存工作区',
@@ -68,11 +68,11 @@ export default function QualityJourney({onOpen,onBack}){const real=useQualityCas
   const pick=(id)=>{setSelected(id);if(window.matchMedia('(max-width:700px)').matches)requestAnimationFrame(()=>document.getElementById('quality-journey-detail')?.scrollIntoView({behavior:'smooth',block:'start'}));};
   return <main className="oj qj-ui">
     <header className="oj-header">
-      <div><p>质量工作台 / 来料质量跟进</p><h1>来料质量与处置跟进</h1><span className="qj-header-state"><i className="qj-dot" data-tone="info"/>真库：检验单 {real?real.inspections:"—"} 张 · 检验结果 {real?real.inspectionResults:"—"} 行 · 质量案件 {real?real.cases:"—"} 条</span></div>
+      <div><p>质量工作台 / 来料质量跟进</p><h1>来料质量与处置跟进</h1><span className="qj-header-state"><i className="qj-dot" data-tone="info"/>现有数据：检验单 {real?real.inspections:"—"} 张 · 检验结果 {real?real.inspectionResults:"—"} 行 · 质量案件 {real?real.cases:"—"} 条</span></div>
       <button type="button" onClick={()=>onBack?onBack():(window.location.hash='#workbench')}>返回我的工作</button>
     </header>
 
-    <section className="oj-order" aria-label="来料批次概况"><div><span>检验单</span><strong>{real?real.inspections:"—"}</strong><small>张（inspection）</small></div><div><span>检验结果</span><strong>{real?real.inspectionResults:"—"}</strong><small>行（inspection_result）</small></div><div><span>质量案件</span><strong>{real?real.cases:"—"}</strong><small>条（quality_case）</small></div><div><span>不合格记录</span><strong>{real?real.nonconformances:"—"}</strong><small>条（nonconformance）</small></div></section>
+    <section className="oj-order" aria-label="来料批次概况"><div><span>检验单</span><strong>{real?real.inspections:"—"}</strong><small>张（inspection）</small></div><div><span>检验结果</span><strong>{real?real.inspectionResults:"—"}</strong><small>行（inspection_result）</small></div><div><span>质量案件</span><strong>{real?real.cases:"—"}</strong><small>条质量案件</small></div><div><span>不合格记录</span><strong>{real?real.nonconformances:"—"}</strong><small>条（nonconformance）</small></div></section>
 
     <section className="oj-journey" aria-label="批次办理环节">
       <header><div><h2>批次办理进度</h2><p>选择环节查看该环节的记录与明细</p></div><span>检验 → 仓储 → 质量 → 库存</span></header>
@@ -95,7 +95,7 @@ export default function QualityJourney({onOpen,onBack}){const real=useQualityCas
         <td data-label="单据／对象号"><strong>{r.no}</strong></td><td data-label="对象">{r.object}</td><td data-label="数量">{r.qty}</td>
         <td data-label="状态"><span className="qj-badge" data-tone={r.tone}>{r.state}</span></td><td data-label="责任岗位">{r.owner}</td>
         <td data-label="操作"><button type="button" className="qj-link" onClick={()=>open(r.href)}>打开 →</button></td>
-      </tr>):(<tr><td colSpan={7}>当前没有质量关联单据：检验结果、质量案件与不合格记录都是 0 条。</td></tr>)}</tbody></table></div>
+      </tr>):(<tr><td colSpan={7}>当前没有质量关联单据：检验结果、质量案件与不合格记录都无记录。</td></tr>)}</tbody></table></div>
       <p className="qj-hint">{current.boundary}</p>
       <footer className="qj-actions">
         <button type="button" onClick={()=>setReviewDraft('已保存业务核对草稿')}>保存核对草稿</button>

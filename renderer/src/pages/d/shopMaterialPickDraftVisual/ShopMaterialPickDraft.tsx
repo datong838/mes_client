@@ -30,7 +30,7 @@ export default function ShopMaterialPickDraft() {
 
     <p className="smp-note">{err
       ? `领料口径读取失败（${err}），本页不摆任何编造的生产单与需求数量。`
-      : `真库口径：领料申请 ${real ? fmtN(real.requisitions) : '…'} 张、领料明细 ${real ? fmtN(real.requisitionLines) : '…'} 行（material_requisition）。本页不绑定某一张生产单，也不预设「已领 / 未领」；不提交报工或执行真实交班，预览不会实际领料、扣减库存或提交单据。`}</p>
+      : `现有数据口径：领料申请 ${real ? fmtN(real.requisitions) : '…'} 张、领料明细 ${real ? fmtN(real.requisitionLines) : '…'} 行（material_requisition）。本页不绑定某一张生产单，也不预设「已领 / 未领」；不提交报工或执行真实交班，预览不会实际领料、扣减库存或提交单据。`}</p>
 
     <section className="smp-summary">
       <div><span>领料申请</span><strong>{real ? `${fmtN(real.requisitions)} 张` : '…'}</strong><small>material_requisition 实测</small></div>

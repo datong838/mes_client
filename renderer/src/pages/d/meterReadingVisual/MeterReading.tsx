@@ -4,7 +4,7 @@ import { WorkSurface, Queue, Panel, Fields, PreviewBlock, Notices, Facts, Action
 import "./meterReading.css";
 
 // 编造的 4 个计量点（含假表号与假读数）已按用户要求删除：
-// 真库表计台账只有 1 条 LEGACY 占位、0 条绑定、0 条抄表读数。
+// 真库表计台账仅有迁移占位、0 条绑定、0 条抄表读数。
 const points = [];
 
 export default function MeterReading({ onBack }) {
@@ -27,7 +27,7 @@ export default function MeterReading({ onBack }) {
       eyebrow="能源工作 / 现场抄表"
       title="现场抄表读数"
       lead="按表计原值登记本期读数。本次填写只形成抄表记录，不改历史读数、不覆盖换表前的旧表末值，缺读不按 0 计量。"
-      meta={["责任岗：抄表员", "计量点：真库无绑定", "时间：按现场抄表"]}
+      meta={["责任岗：抄表员", "计量点：现有数据没有绑定", "时间：按现场抄表"]}
       back={{ href: "#energy-journey", label: "返回能源跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
@@ -77,7 +77,7 @@ export default function MeterReading({ onBack }) {
           { title: "抄表不发布分摊", text: "抄表只提供用量来源；分摊与成本由能源管理员、成本会计分别办理。", tone: "info" },
         ]}
       />
-      <Facts rows={[["计量点状态", "真库没有计量点：表计台账只有 1 条 LEGACY 占位"], ["上次抄表", "无记录"], ["关联分摊", "没有可分摊的用量"]]} />
+      <Facts rows={[["计量点状态", "现有数据没有计量点：表计台账仅有迁移占位"], ["上次抄表", "无记录"], ["关联分摊", "没有可分摊的用量"]]} />
     </WorkSurface>
   );
 }

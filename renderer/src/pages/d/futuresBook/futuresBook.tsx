@@ -572,7 +572,7 @@ export function FuturesBookPage({ client, pageSize = 20 }: FuturesBookPageProps)
       </form>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>平仓盈亏是已实现，不是浮盈。</strong> 开仓那几笔不动盈亏，只有平仓才结算。把浮盈当已实现，会让报表上的利润虚增。
           </p>

@@ -423,7 +423,7 @@ export function LocationMasterPage(props: LocationMasterPageProps): JSX.Element 
               <th>仓库</th>
               <th>库区</th>
               <th>状态</th>
-              <th>更新时间（老库无）</th>
+              <th>更新时间（现有数据没有）</th>
               <th>操作</th>
             </tr>
           </thead>
@@ -473,7 +473,7 @@ export function LocationMasterPage(props: LocationMasterPageProps): JSX.Element 
       </footer>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>库位只是位置，不代表有料。</strong> 有库位不等于有库存，有库存也不一定在这个库位——实物和账要看批次绑定。
           </p>

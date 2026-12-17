@@ -32,7 +32,7 @@ function ChainTrack({ nodes, currentAnchor, flagText, isLink }) {
       const Tag = current ? 'span' : 'a';
       return <React.Fragment key={`${node.pageId}-${index}`}>
         <Tag
-          className={`bcn-chain-node ${current ? 'is-current' : ''} ${node.relation === '前序' ? 'is-before' : ''} ${node.scope === '跨工作区' ? 'is-external' : ''}`}
+          className={`bcn-chain-node ${current ? 'is-current' : ''} ${node.relation === '前序' ? 'is-before' : ''} ${node.scope === '跨工作区' ? 'is-external' : ''} ${index === nodes.length - 1 ? 'is-last' : ''}`}
           {...(current ? {} : { href: node.href })}
           data-page-id={node.pageId}
           data-href={node.href}
@@ -47,7 +47,6 @@ function ChainTrack({ nodes, currentAnchor, flagText, isLink }) {
           </span>
           <span className="bcn-chain-title">{node.title}</span>
         </Tag>
-        {index < nodes.length - 1 && <span className="bcn-chain-sep" aria-hidden="true">→</span>}
       </React.Fragment>;
     })}
   </div>;
@@ -101,27 +100,27 @@ export function BusinessChainNavigation({ route, parentRoute }) {
   const flagText = trackView === 'chain' ? '本段' : (isLinkAnchor ? '衔接段' : '本段');
   const positionText = trackView === 'trunk'
     ? (!isTab
-        ? `左侧「${standalone ? '我的工作' : nav.domain.name}」域 · 本页不占主干段位 · 衔接第 ${locator.trunk.position} 段`
+        ? `左侧「${standalone ? '我的工作' : nav.domain.name}」域 · 衔接第 ${locator.trunk.position} 段`
         : locator.trunk.inTrunk
           ? `左侧「${nav.domain.name}」域 · 主干第 ${locator.trunk.position} 段`
           : `左侧「${nav.domain.name}」域 · 横向衔接主干 · 最近第 ${locator.trunk.position} 段`)
     : (isTab
         ? `左侧「${nav.domain.name}」域 · 本页所在段 · 业务链第 ${locator.position} 段`
-        : `左侧「${standalone ? '我的工作' : nav.domain.name}」域 · 本页不占业务链段位`);
+        : `左侧「${standalone ? '我的工作' : nav.domain.name}」域`);
   // 上下游随视角一起切换：全局主干视图读主干的上下游，本页所在链视图读该链的上下游。
   const anchorAt = shownNodes.findIndex(node => node.pageId === shownAnchor);
   const anchorTitle = anchorAt >= 0 ? shownNodes[anchorAt].title : locator.chain.name;
   const upTitle = anchorAt > 0 ? shownNodes[anchorAt - 1].title : '本链起点';
   const downTitle = anchorAt >= 0 && anchorAt < shownNodes.length - 1 ? shownNodes[anchorAt + 1].title : '本链终点';
   const footText = trackView === 'trunk' && isLinkAnchor
-    ? `本页不占主干段位 ｜ 最近衔接段 ${anchorTitle} ｜ 上游 ${upTitle} ｜ 下游 ${downTitle}`
+    ? `最近衔接段 ${anchorTitle} ｜ 上游 ${upTitle} ｜ 下游 ${downTitle}`
     : trackView === 'chain' && !isTab
-      ? `本页不在页签序列 ｜ 可点上方节点进入对应工作区段`
+      ? `可点上方节点进入对应工作区段`
       : `${trackView === 'trunk' ? '本域主干段' : '本页所在段'} ${anchorTitle} ｜ 上游 ${upTitle} ｜ 下游 ${downTitle}`;
 
   const locatorSub = !isTab
-    ? '本页不占段位 · 节点可点去对应工作区段'
-    : (singleView || trackView === 'trunk' ? '节点＝跨工作区主干段 · 点击去对应工作区' : '节点＝工作区段 · 点击去该段页面');
+    ? '主干段＝工作区段 · 点击去对应工作区段'
+    : (singleView || trackView === 'trunk' ? '主干段＝跨工作区主干 · 点击去对应工作区' : '主干段＝工作区段 · 点击去该段页面');
 
   const tripletItems = [
     { key: 'trigger', tag: '事件', label: '触发事件', value: triplet.trigger, href: prev?.href || null, navText: prev ? '← 上一步' : '本域起点' },
@@ -129,16 +128,69 @@ export function BusinessChainNavigation({ route, parentRoute }) {
     { key: 'outcome', tag: '结果', label: '达成结果', value: triplet.outcome, href: next?.href || null, navText: next ? '下一步 →' : '本链末' }
   ];
 
-  return <div className="bcn-groups">
-    {isTab ? <section className="bcn-flow bcn" aria-label="本域办理流程 · 页级步骤">
+  const mergedMain = isTab && nav.stepsMatchChain;
+  const chainOwnAt = locator.nodes.findIndex(node => node.pageId === locator.anchor);
+  const segmentText = chainOwnAt >= 0 ? `第 ${chainOwnAt + 1} 段 · ${locator.nodes[chainOwnAt].title}` : '';
+
+  const prevNextButtons = <>
+    {prev ? <a className="bcn-nav-btn" href={prev.href} title={`上一步：${prev.title}`}>← 上一步</a> : <span className="bcn-nav-btn is-disabled">← 上一步</span>}
+    {next ? <a className="bcn-nav-btn is-primary" href={next.href} title={`下一步：${next.title}`}>下一步 →</a> : <span className="bcn-nav-btn is-disabled">下一步 →</span>}
+  </>;
+
+  const tripletBlock = <div className="bcn-triplet" role="group" aria-label="事件到业务三段式">
+    {tripletItems.map(item => {
+      const Tag = item.href ? 'a' : 'span';
+      return <Tag className={`bcn-triplet-card is-${item.key} ${item.key === 'action' ? 'is-static' : ''} ${!item.href && item.key !== 'action' ? 'is-end' : ''}`}
+        key={item.key} {...(item.href ? { href: item.href } : {})}
+        title={`${item.value.title}\n${item.value.detail}\n${item.value.boundary || ''}`}>
+        <span className="bcn-triplet-tag">{item.tag}</span>
+        <span className="bcn-triplet-label">{item.label}</span>
+        <strong>{clip(item.value.title.replace(/^(前序|上游|下一环节|交出) · /, ''), 16)}</strong>
+        <span className="bcn-triplet-detail">{clip(item.value.detail, 26)}</span>
+        <span className="bcn-triplet-action">{item.navText}</span>
+      </Tag>;
+    })}
+  </div>;
+
+  const viewSwitch = !singleView && <div className="bcn-view-switch" role="tablist" aria-label="链路视图">
+    <button type="button" role="tab" aria-selected={trackView === 'trunk'} className={trackView === 'trunk' ? 'is-active' : ''} onClick={() => setTrackView('trunk')}>全局主干</button>
+    <button type="button" role="tab" aria-selected={trackView === 'chain'} className={trackView === 'chain' ? 'is-active' : ''} onClick={() => setTrackView('chain')}>{locator.chain.name}</button>
+  </div>;
+
+  const trackBlock = <ChainTrack nodes={shownNodes} currentAnchor={shownAnchor} flagText={flagText} isLink={isLinkAnchor} />;
+
+  return <div className="bcn-groups" data-chain-segment={segmentText || undefined}>
+    {isTab && mergedMain ? <section className="bcn-locator-card bcn-main-card is-merged" aria-label="主链路 · 业务链定位与段位">
+      <div className="bcn-locator-bar">
+        <div className="bcn-locator-heading">
+          <span className="bcn-main-badge">主链路</span>
+          <span className="bcn-group-tag is-plain">业务链定位</span>
+          <span className="bcn-chain-name">{locator.chain.name}</span>
+          <span className="bcn-locator-sub">{locatorSub}</span>
+        </div>
+        {viewSwitch}
+        <span className="bcn-locator-position">{positionText}</span>
+      </div>
+      {trackBlock}
+      <div className="bcn-flow-detail">
+        <div className="bcn-current">
+          <span className="bcn-current-tag">当前办理</span>
+          <strong>{current?.title || nav.domain.name}</strong>
+          <span className="bcn-current-detail">{current?.detail || ''}</span>
+          <span className="bcn-current-boundary">{current?.boundary || ''}</span>
+          <div className="bcn-flow-actions">{prevNextButtons}</div>
+        </div>
+        {tripletBlock}
+      </div>
+      <div className="bcn-locator-foot">{footText}</div>
+    </section> : isTab ? <section className="bcn-flow bcn" aria-label="本域办理流程 · 页级步骤">
       <div className="bcn-flow-row">
         <div className="bcn-flow-label">
           <span className="bcn-group-tag">本域办理流程</span>
           <strong title={nav.domain.name}>{nav.domain.name}</strong>
           <span className="bcn-flow-meta">{nav.sourceLabel} · 第 {currentIndex + 1} / {steps.length} 步</span>
           <div className="bcn-flow-actions">
-            {prev ? <a className="bcn-nav-btn" href={prev.href} title={`上一步：${prev.title}`}>← 上一步</a> : <span className="bcn-nav-btn is-disabled">← 上一步</span>}
-            {next ? <a className="bcn-nav-btn is-primary" href={next.href} title={`下一步：${next.title}`}>下一步 →</a> : <span className="bcn-nav-btn is-disabled">下一步 →</span>}
+            {prevNextButtons}
           </div>
         </div>
         <div className="bcn-steps" ref={stepsRef} role="list" aria-label={`${nav.sourceLabel} 办理步骤`}>
@@ -166,20 +218,7 @@ export function BusinessChainNavigation({ route, parentRoute }) {
           <span className="bcn-current-detail">{current?.detail || ''}</span>
           <span className="bcn-current-boundary">{current?.boundary || ''}</span>
         </div>
-        <div className="bcn-triplet" role="group" aria-label="事件到业务三段式">
-          {tripletItems.map(item => {
-            const Tag = item.href ? 'a' : 'span';
-            return <Tag className={`bcn-triplet-card is-${item.key} ${item.key === 'action' ? 'is-static' : ''} ${!item.href && item.key !== 'action' ? 'is-end' : ''}`}
-              key={item.key} {...(item.href ? { href: item.href } : {})}
-              title={`${item.value.title}\n${item.value.detail}\n${item.value.boundary || ''}`}>
-              <span className="bcn-triplet-tag">{item.tag}</span>
-              <span className="bcn-triplet-label">{item.label}</span>
-              <strong>{clip(item.value.title.replace(/^(前序|上游|下一环节|交出) · /, ''), 16)}</strong>
-              <span className="bcn-triplet-detail">{clip(item.value.detail, 26)}</span>
-              <span className="bcn-triplet-action">{item.navText}</span>
-            </Tag>;
-          })}
-        </div>
+        {tripletBlock}
       </div>
     </section> : route==='workbench' ? null : <section className="bcn-special-card" aria-label="专项办理页定位">
       <span className="bcn-group-tag is-plain">专项办理页</span>
@@ -192,22 +231,20 @@ export function BusinessChainNavigation({ route, parentRoute }) {
         : <a className="bcn-nav-btn is-primary" href={nav.entryHref} title={`进入${nav.domain.name}办理流程`}>{`进入${nav.domain.name}办理流程 →`}</a>}
     </section>}
 
-    <section className="bcn-locator-card" aria-label="业务链定位 · 工作区段">
+    {!(isTab && mergedMain) && <section className="bcn-locator-card" aria-label="主链路 · 业务链定位与工作区段">
       <div className="bcn-locator-bar">
         <div className="bcn-locator-heading">
+          <span className="bcn-main-badge">主链路</span>
           <span className="bcn-group-tag is-plain">业务链定位</span>
           {singleView && <span className="bcn-chain-name">{locator.chain.name}</span>}
           <span className="bcn-locator-sub">{locatorSub}</span>
         </div>
-        {!singleView && <div className="bcn-view-switch" role="tablist" aria-label="链路视图">
-          <button type="button" role="tab" aria-selected={trackView === 'trunk'} className={trackView === 'trunk' ? 'is-active' : ''} onClick={() => setTrackView('trunk')}>全局主干</button>
-          <button type="button" role="tab" aria-selected={trackView === 'chain'} className={trackView === 'chain' ? 'is-active' : ''} onClick={() => setTrackView('chain')}>{locator.chain.name}</button>
-        </div>}
+        {viewSwitch}
         <span className="bcn-locator-position">{positionText}</span>
       </div>
-      <ChainTrack nodes={shownNodes} currentAnchor={shownAnchor} flagText={flagText} isLink={isLinkAnchor} />
+      {trackBlock}
       <div className="bcn-locator-foot">{footText}</div>
-    </section>
+    </section>}
   </div>;
 }
 

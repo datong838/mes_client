@@ -19,11 +19,11 @@ const STEP_DEFS = [
   {id: 'stock', number: '01', name: '库存查看', owner: '仓管员', href: '#inventory', action: '进入库存工作区',
     title: '查看成品库存', detail: '按型材号 + 工序部门看当前在制结存；负数=欠料，是账面欠，不是错数据。'},
   {id: 'count', number: '02', name: '库存盘点', owner: '盘点员', href: '#stocktake', action: '进入盘点工作区',
-    title: '查看成品盘点', detail: '老库没有盘点单表（盘点单/盘点差异均无对应记录），本环节暂无可核对单据。'},
+    title: '查看成品盘点', detail: '现有数据没有盘点单表（盘点单/盘点差异均无对应记录），本环节暂无可核对单据。'},
   {id: 'shipping', number: '03', name: '发货出库', owner: '发货员', href: '#shipping', action: '进入发货工作区',
     title: '查看发货单', detail: '待发量取自客户订单待发（按产品编码匹配），拟拣数量不等于已出库。'},
   {id: 'transport', number: '04', name: '运输交付', owner: '物流调度', href: '#transport-delivery', action: '进入运输工作区',
-    title: '查看运输与签收', detail: '老库没有运输单/签收记录表，本环节暂无可核对单据。'},
+    title: '查看运输与签收', detail: '现有数据没有运输单/签收记录表，本环节暂无可核对单据。'},
 ];
 
 const kg = v => (v === null || v === undefined ? null : Number((Number(v) / 1000).toFixed(2)));
@@ -113,7 +113,7 @@ export default function WarehouseJourney({onOpen, onBack}) {
       <div><span>结存记录</span><strong>{loading ? '…' : `${meta.totalAll} 条`}</strong><small>型材号 × 工序部门（全量）</small></div>
       <div><span>在制结存合计</span><strong>{loading ? '…' : `${kg(totalStock)} 吨`}</strong><small>含负数（欠料）</small></div>
       <div><span>待发合计</span><strong>{loading ? '…' : `${kg(totalPending)} 吨`}</strong><small>客户订单待发（按产品码匹配）</small></div>
-      <div><span>运输交接</span><strong>—</strong><small>老库无运输单</small></div>
+      <div><span>运输交接</span><strong>—</strong><small>现有数据没有运输单</small></div>
     </section>
 
     <section className="oj-journey">
@@ -167,7 +167,7 @@ export default function WarehouseJourney({onOpen, onBack}) {
       </div>
       {!loading && !detailRows.length && <p className="qj-empty">
         {err ? `读取失败：${err}` : current.id === 'count' || current.id === 'transport'
-          ? '本环节在老库里没有单据（无盘点单、无运输/签收表），不是筛选掉了。'
+          ? '本环节在现有数据里没有单据（无盘点单、无运输/签收表），不是筛选掉了。'
           : '当前环节没有记录。'}
       </p>}
       <p className="qj-hint">负结存=欠料：账面欠料不是错数据，是工序领料多于入库；拟拣≠已出库，未签收前交付未完成。</p>

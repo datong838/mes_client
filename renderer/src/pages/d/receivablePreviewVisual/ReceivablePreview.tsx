@@ -27,9 +27,9 @@ export default function ReceivablePreview(){
   <header className="rv-top"><div><p className="rv-kicker">财务工作台 / 收款与核对</p><h1>应收与收款跟进</h1><p>应收金额、已收金额与待收余额分别列示；到账未匹配时保持待核。</p></div><a className="rv-back" href="#finance-task-route">返回财务工作台</a></header>
 
   <div className="rv-stats">
-   <div className="rv-stat"><span>老库结算单</span><strong>2 张</strong><small>结算行 16 条（xsjsdml / xsjsdnr 实测）</small></div>
-   <div className="rv-stat"><span>老库资金流水</span><strong>1,601 条</strong><small>含票据号与发生日，可逐笔核</small></div>
-   <div className="rv-stat"><span>新实体收付记录</span><strong>{real.loading?'…':real.payments} 笔付款</strong><small>资金流水 {real.loading?'…':real.cashMovements} 条 · 收款登记未接入</small></div>
+   <div className="rv-stat"><span>现有结算单</span><strong>—</strong><small>结算行 16 条（xsjsdml / xsjsdnr 实测）</small></div>
+   <div className="rv-stat"><span>现有数据资金流水</span><strong>—</strong><small>含票据号与发生日，可逐笔核</small></div>
+   <div className="rv-stat"><span>本系统收付记录</span><strong>{real.loading?'…':real.payments} 笔付款</strong><small>资金流水 {real.loading?'…':real.cashMovements} 条 · 收款登记未接入</small></div>
    <div className="rv-stat"><span>责任岗</span><strong>出纳 / 结算会计</strong><small>岗位固定，不写具体人</small></div>
   </div>
   <p className="rv-note">{describeFinance(real,'receivable')}</p>

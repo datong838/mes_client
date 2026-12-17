@@ -182,7 +182,7 @@
 .mes-chat-side-toggle{display:none;flex:none;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--blue);background:var(--blue-soft)}
 .mes-chat-side-toggle:hover{background:var(--blue-light)}
 @media (max-width:600px){
- .mes-chat-root{right:0;bottom:0}
+ .mes-chat-root:has(.mes-chat-panel){right:0;bottom:0}
  .mes-chat-panel{width:100vw;min-width:0;max-width:none;height:100dvh;border-radius:0;box-shadow:none}
  .mes-chat-head{padding:9px 12px;gap:8px}
  .mes-chat-head>div{min-width:0}

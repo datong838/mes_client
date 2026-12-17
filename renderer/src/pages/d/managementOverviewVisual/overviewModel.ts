@@ -51,11 +51,11 @@ export function applyRealFacts(v, facts){
       // 有真数但口径不足（例如往来余额有数、逾期没有到期日可判）：保留真值，状态仍标待核。
       return {...m,state:'unknown',value:f.value||'待核',unit:f.unit||m.unit,
         explanation:f.note,parts:[],series:[],qualitySummary:null,comparison:null,ratio:null,
-        source:{...(m.source||{}),datasetRevision:'真库现算',metricRevision:'REAL-1'}};
+        source:{...(m.source||{}),datasetRevision:'现有数据现算',metricRevision:'REAL-1'}};
     }
     return {...m,state:'known',value:f.value,unit:f.unit||m.unit,
       explanation:f.note,parts:[],series:[],qualitySummary:null,comparison:null,ratio:null,
-      source:{...(m.source||{}),datasetRevision:'真库现算',metricRevision:'REAL-1',sourceSnapshot:'CURRENT'}};
+      source:{...(m.source||{}),datasetRevision:'现有数据现算',metricRevision:'REAL-1',sourceSnapshot:'CURRENT'}};
   });
-  return {...v,metrics,consistency:'九个指标分别取自各自真库来源现算；未证明跨域同一事务快照',realFacts:true};
+  return {...v,metrics,consistency:'九个指标分别取自各自现有数据来源现算；未证明跨域同一事务快照',realFacts:true};
 }

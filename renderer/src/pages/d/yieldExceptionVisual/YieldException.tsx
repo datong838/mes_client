@@ -169,7 +169,7 @@ export default function YieldException() {
         <div className="rp-scroll">
           {/* data-no-pager：本页是服务端分页（每页 50），若让 TableAutoPager 再按 20 行切一层，
               会出现「共 50 条 · 每页 20 条」的第二根分页条，点它的「下一页」只在 50 行里翻，
-              与后端 1,456 条彻底脱节（2026-12-10 实测踩到）。 */}
+              与后端条数彻底脱节（2026-12-10 实测踩到）。 */}
           <table className="rp-table" data-no-pager>
             <colgroup><col style={{width: '20%'}} /><col style={{width: '13%'}} /><col style={{width: '13%'}} /><col style={{width: '12%'}} /><col style={{width: '13%'}} /><col style={{width: '13%'}} /><col style={{width: '16%'}} /></colgroup>
             <thead><tr><th>产品类型</th><th>标准</th><th>实际</th><th>偏差(pp)</th><th>投入(吨)</th><th>损失(吨)</th><th>判定</th></tr></thead>
@@ -188,10 +188,10 @@ export default function YieldException() {
           {!loading && !err && !filtered.length && (
             onlyBad && totalAll > 0
               ? <p className="empty-state">
-                  本页为「{counts.bad + counts.warn === 0 ? '预警与异常' : '筛选'}」口径，当前 <b>0 条</b>；
+                  本页为「{counts.bad + counts.warn === 0 ? '预警与异常' : '筛选'}」口径，当前 <b>—</b>；
                   全库共 <b>{totalAll.toLocaleString('zh-CN')}</b> 条排产批次：无标准 {counts.unknown.toLocaleString('zh-CN')} 条、待完工 {counts.pending.toLocaleString('zh-CN')} 条。
-                  因为<b>标准成品率表（product_yield_standard）当前为空</b>，无法判出预警/异常。
-                  点上方「全部 {totalAll.toLocaleString('zh-CN')}」可逐条查看；要恢复判定需先维护标准成品率。
+                  {counts.unknown > 0 ? <>其中 <b>{counts.unknown.toLocaleString('zh-CN')}</b> 条尚未维护标准成品率，不能判出预警/异常；</> : null}
+                  点上方「全部 {totalAll.toLocaleString('zh-CN')}」可逐条查看{counts.unknown > 0 ? '；为对应产品维护标准成品率后可判出预警/异常' : ''}。
                 </p>
               : <p className="empty-state">本期没有任何排产批次记录。</p>
           )}
@@ -262,7 +262,7 @@ export default function YieldException() {
         <details className="rp-fold" open>
           <summary>为什么用 pp 不用 %</summary>
           <ul>
-            <li><strong>成品率是比率</strong><span>0.860→0.842 是 1.8 个百分点；说成“下降 1.8%”会被理解成 0.86×0.982。</span></li>
+            <li><strong>成品率是比率</strong><span>比率下降按百分点表述，不写成百分比降幅。</span></li>
             <li><strong>阈值固定</strong><span>1pp/2pp 是绝对差，不随基数变化，便于统一管控。</span></li>
             <li><strong>损失可换算</strong><span>百分点差 × 投入吨 = 损失吨，与成本页能对上。</span></li>
           </ul>

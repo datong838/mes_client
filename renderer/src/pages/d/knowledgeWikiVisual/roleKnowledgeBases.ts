@@ -310,11 +310,11 @@ export const roleKnowledgeBases = {
     domain: 'finance', kind: 'role', status: 'mounted', mountedFrom: ['KB-D08', 'KB-C03'], version: 'v1',
     articles: [
       { code: 'R25-ART-001', title: '报表范围边界', category: 'policy', owner: '厂长/经营管理', version: 'v1', status: 'approved', sourcePage: '#management-overview',
-        points: ['按业务查看报表范围与可用办理入口；进入相应工作区后重新选择有权资料和输出条件', '可见子集不冒全企指标，不直接编辑事实'] }, // ManagementOverviewWorkspace ui-hint + roleViews ROLE-25 boundary 原句
+        points: ['按业务查看报表范围与可用办理入口；进入相应工作区后重新选择有权资料和输出条件', '看全企指标与跨部门卡点（交付/采购/生产），不直接编辑业务事实'] }, // ManagementOverviewWorkspace ui-hint + roleViews ROLE-25 boundary（2026-12-13 改为最高权限口径）
       { code: 'R25-ART-002', title: '改进闭环边界', category: 'faq', owner: '厂长/经营管理', version: 'v1', status: 'approved', sourcePage: '#improvement-cases',
         points: ['一项改进、一个稳定任务；计划、接责、措施、验证和关闭各自留有据', '措施完成 ≠ 独立验证：「已核对原资料」只是查阅确认，不代表他人已批准；查阅不代独立核准'] }, // ImprovementCasesWorkspace/PriceRiskPlanWorkspace 原句
       { code: 'R25-ART-003', title: '接续职责', category: 'training', owner: '厂长/经营管理', version: 'v1', status: 'draft', sourcePage: '#workbench',
-        points: ['从一项风险追到获权真实来源与责任', '统一口径/截止/完整性、责任与实际措施', '可见子集不冒全企指标，不直接编辑事实'] }, // roleViews.json ROLE-25 原句
+        points: ['从一项风险追到获权真实来源与责任', '统一口径/截止/完整性、责任与实际措施', '看全企指标与跨部门卡点（交付/采购/生产），不直接编辑业务事实'] }, // roleViews.json ROLE-25（2026-12-13 改为最高权限口径）
     ],
   },
 };

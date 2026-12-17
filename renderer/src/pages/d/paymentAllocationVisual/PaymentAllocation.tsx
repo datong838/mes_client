@@ -36,7 +36,7 @@ export default function PaymentAllocation(){
   <div className="rv-stats" style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:10}}>
    <div className="rv-stat"><span>收款单</span><strong>{summary?`${payments} 张`:'—'}</strong><small>{summary?`收款使用 ${summary.uses} 次 · 银行事件 ${summary.bankEvents} 条`:'读取中…'}</small></div>
    <div className="rv-stat"><span>收款可核销</span><strong>{hasReceipt?'见收款单':'无收款单'}</strong><small>人民币 · 未核销余额</small></div>
-   <div className="rv-stat"><span>待核销应收</span><strong>¥ {money(openReceivable)}</strong><small>{settles.length} 张销售结算单（老库 xsjsdml）</small></div>
+   <div className="rv-stat"><span>待核销应收</span><strong>¥ {money(openReceivable)}</strong><small>{settles.length} 张销售结算单（现有结算单）</small></div>
    <div className="rv-stat"><span>责任岗</span><strong>结算会计（未分配）</strong><small>复核 资金主管（未分配）</small></div>
   </div>
 

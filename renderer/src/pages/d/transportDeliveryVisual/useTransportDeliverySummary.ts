@@ -27,7 +27,7 @@ const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 export function describeTransportDelivery(s: TransportDeliverySummary): string {
   if (s.loading) return '正在核对库里发货与运输记录…';
   if (s.error) return `发货与运输记录读取失败：${s.error}`;
-  return `真库：老库发货单 ${fmt(s.shipments)} 张（明细 ${fmt(s.shipmentLines)} 行、流水 ${fmt(s.shipmentFlows)} 条）；`
+  return `现有数据：现有发货单 ${fmt(s.shipments)} 张（明细 ${fmt(s.shipmentLines)} 行、流水 ${fmt(s.shipmentFlows)} 条）；`
     + `而运输单 ${fmt(s.pickBalances)} 条、运费费用申请 ${fmt(s.freightApplications)} 条 —— `
     + `货发出去了，运输与签收环节没有记录。`;
 }

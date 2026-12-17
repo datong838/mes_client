@@ -398,7 +398,7 @@ export function DispatchCommitmentsPage({ client }: DispatchCommitmentsPageProps
       </div>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>承诺就是占位。</strong> 承诺一旦成立，资源在这段时间就被占了。空承诺（料没到、模没齐就占机台）等于让产线空转一天——所以六项没齐不承诺。
         </p>

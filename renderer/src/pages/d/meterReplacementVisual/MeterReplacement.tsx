@@ -1,7 +1,7 @@
 // @ts-nocheck — 视觉稿移植（九十五节）
 // 2026-12-10（Q68）：原页是编好的换表分段（旧表 16,220→18,420 kWh、新表起值 120 kWh、
 // 检定证书 JZ-2026-1187、抄表员曹阳 / 能源管理员何静 / 计量检定顾超、换表单 HB-2026-007）。
-// 库里 energy_meter 只有 1 条 LEGACY_DEFAULT 占位、energy_meter_binding 0 条 ——
+// 库里 energy_meter 只有 1 条 LEGACY_DEFAULT 占位、energy_meter_binding 尚无记录 ——
 // 没有任何真实计量点与读数，所以本页只留「换表怎么分段算」的规则与本地试算，不摆假表号与用量。
 import React, { useState } from "react";
 import { WorkSurface, Panel, Fields, PreviewBlock, Notices, Facts, Actions } from "../maintenanceJourneyVisual/equipmentSurface";
@@ -25,12 +25,12 @@ export default function MeterReplacement({ onBack }) {
       eyebrow="能源工作 / ENE-01 表计换表"
       title="换表分段读数"
       lead="换表当日的旧表末值与新表起值分别登记，用量按表计分段计算：旧表算到换表时点，新表从起值算起，两段不合并。本页没有真实表计与读数，只做规则说明与本地试算。"
-      meta={["计量台账：0 个在用表（energy_meter 仅 1 条 LEGACY 占位）", "表计绑定：0 条", "检定证书：无记录"]}
+      meta={["计量台账：在用表（energy_meter 仅有迁移占位）", "表计绑定：尚无记录", "检定证书：无记录"]}
       back={{ href: "#energy-journey", label: "返回能源跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
-        { label: "在用表计", value: "0 个", note: "台账只有占位记录" },
-        { label: "真实读数", value: "0 条", note: "没有抄表记录" },
+        { label: "在用表计", value: "—", note: "台账只有占位记录" },
+        { label: "真实读数", value: "无记录", note: "没有抄表记录" },
         { label: "换表作业单", value: "无", note: "库里没有换表记录" },
         { label: "检定证书", value: "无", note: "没有检定归档" },
       ]}
@@ -73,7 +73,7 @@ export default function MeterReplacement({ onBack }) {
           { title: "换表日不重复计量", text: "换表当日用量只计入旧表末值，新表起值当日为 0 用量。", tone: "info" },
         ]}
       />
-      <Facts rows={[["真实的表计台账", "energy_meter 1 条 LEGACY 占位（不是在用表）"], ["表计绑定", "energy_meter_binding 0 条"], ["老库表计", "energyMeterCata / Depart / Device / Recorder 均只有 schema 探针"], ["缺什么", "缺真实表计台账、抄表记录、检定归档三张表的数据"]]} />
+      <Facts rows={[["真实的表计台账", "energy_meter 仅有迁移占位（不是在用表）"], ["表计绑定", "energy_meter_binding 尚无记录"], ["现有表计", "energyMeterCata / Depart / Device / Recorder 均只有 schema 探针"], ["缺什么", "缺真实表计台账、抄表记录、检定归档三张表的数据"]]} />
     </WorkSurface>
   );
 }

@@ -84,13 +84,33 @@ export const ErrorCodes = {
   NETWORK: 'E_NETWORK',
 } as const;
 
-export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
-  { id: 'all', label: '全部', note: '96 台设备 + 4 家外协厂，按部门与代码排序' },
-  { id: 'equipment', label: '生产设备', note: '有归属部门的设备（96 台）' },
-  { id: 'vendor', label: '外协厂', note: '无部门、名称是厂名的 4 行：林骏 / 龙翔铝型材 / 凯捷新铝业 / 俊德' },
-  { id: 'care-missing', label: '未设保养', note: 'careDays 为 0：没有保养周期，也就无法算逾期' },
-  { id: 'care-abnormal', label: '保养异常', note: 'careDays ≥ 9999 天（27 年 / 100 年），实为"不保养"的写法' },
+// P10/F33：note 数字改为 viewNote(summary) 现算（原誊 96/4 快照）。
+export const VIEWS: ReadonlyArray<{ id: string; label: string }> = [
+  { id: 'all', label: '全部' },
+  { id: 'equipment', label: '生产设备' },
+  { id: 'vendor', label: '外协厂' },
+  { id: 'care-missing', label: '未设保养' },
+  { id: 'care-abnormal', label: '保养异常' },
 ];
+
+export function viewNote(id: string, summary: EquipmentSummary | null): string {
+  const n = (v: number | undefined | null): string =>
+    typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('zh-CN') : '—';
+  switch (id) {
+    case 'all':
+      return `${n(summary?.equipment)} 台设备 + ${n(summary?.vendors)} 家外协厂，按部门与代码排序`;
+    case 'equipment':
+      return `有归属部门的设备（${n(summary?.equipment)} 台）`;
+    case 'vendor':
+      return `无部门、名称是厂名的 ${n(summary?.vendors)} 行：林骏 / 龙翔铝型材 / 凯捷新铝业 / 俊德`;
+    case 'care-missing':
+      return 'careDays 为 0：没有保养周期，也就无法算逾期';
+    case 'care-abnormal':
+      return 'careDays ≥ 9999 天（27 年 / 100 年），实为"不保养"的写法';
+    default:
+      return '';
+  }
+}
 
 /** 保养周期语义：>=9999 天不是"很久保养一次"，而是"不保养"。 */
 export function careLabel(row: EquipmentRow): string {
@@ -206,7 +226,7 @@ export function EquipmentAvailabilityPage(props: EquipmentAvailabilityPageProps)
         title="设备台账与部门分布"
         hint={
           <>
-            设备主数据 <code>pubsbxx</code> 共 {summary?.rows ?? 0} 行，其中{' '}
+            设备主数据 <code>设备台账</code> 共 {summary?.rows ?? 0} 行，其中{' '}
             <strong>{summary?.equipment ?? 0} 台是生产设备</strong>、{summary?.vendors ?? 0} 行是外协厂（无部门）。
             这页回答：设备都在哪个科室、有没有保养周期、哪些设备挂了工序。
           </>
@@ -308,7 +328,7 @@ export function EquipmentAvailabilityPage(props: EquipmentAvailabilityPageProps)
       )}
 
       <ProtoSection title="部门分布" bleed={false} meta="设备在哪个科室">
-        <p className="subtle">按 <code>bmdm</code> 统计，只含有部门的 {summary?.equipment ?? 0} 台。</p>
+        <p className="subtle">按 <code>部门代码</code> 统计，只含有部门的 {summary?.equipment ?? 0} 台。</p>
         <div className="table-scroll">
           <table data-testid="dept-table" data-no-pager>
             <thead>
@@ -372,7 +392,7 @@ export function EquipmentAvailabilityPage(props: EquipmentAvailabilityPageProps)
           </>
         }
       >
-        <p className="subtle">{activeView.note}</p>
+        <p className="subtle">{viewNote(activeView.id, summary)}</p>
 
         <div className="table-scroll">
           <table data-testid="equipment-table">
@@ -449,27 +469,27 @@ export function EquipmentAvailabilityPage(props: EquipmentAvailabilityPageProps)
         <dl className="kv">
           <dt>状态字段没有区分度</dt>
           <dd>
-            <code>pubsbxx.syzt</code>（使用状态）<strong>100 行全是 01</strong>，
-            老库没有码值字典。没有"停用/维修中"可读，算出来的"可用性"永远是 100%，
+            <code>设备台账</code>（使用状态）<strong>{summary?.rows ?? '—'} 行全是 01</strong>，
+            现有数据没有码值字典。没有"停用/维修中"可读，算出来的"可用性"永远是 100%，
             没有管理意义。所以这页不做可用率，只陈列台账事实。
           </dd>
           <dt>设备表里混着外协厂</dt>
           <dd>
-            100 行里有 4 行没有部门、名称是厂名：1001 林骏、1002 龙翔铝型材、1003 凯捷新铝业、
-            JD01 俊德。它们出现在设备表里，会让"设备总数"虚高 4 台，
-            按部门统计时也会莫名少 4 台。页面把这 4 行单独标出来。
+            {summary?.rows ?? '—'} 行里有 {summary?.vendors ?? '—'} 行没有部门、名称是厂名：1001 林骏、1002 龙翔铝型材、1003 凯捷新铝业、
+            JD01 俊德。它们出现在设备表里，会让"设备总数"虚高 {summary?.vendors ?? '—'} 台，
+            按部门统计时也会莫名少 {summary?.vendors ?? '—'} 台。页面把这 {summary?.vendors ?? '—'} 行单独标出来。
           </dd>
-          <dt>保养周期 82 台没设</dt>
+          <dt>保养周期多数没设</dt>
           <dd>
-            只有 18 台填了 <code>careDays</code>，其余 82 台为 0 —— 没有周期就算不出"该保养了"。
+            只有 {summary?.careSet ?? '—'} 台填了 <code>保养周期</code>，其余 {summary?.careMissing ?? '—'} 台为 0 —— 没有周期就算不出"该保养了"。
             另外 3 行填的是 9999 / 36500 天（27 年 / 100 年），实质是把"不保养"写成了大数字，
             不能当成正常周期。
           </dd>
           <dt>设备本身不带工序</dt>
           <dd>
-            <code>pubsbxx.gydm</code> <strong>0/100 有值</strong>，设备与工序的关系在
-            <code>pubsbGy</code>（35 条 / 25 台 / 13 个工序）。所以"这台设备能做什么"
-            要去 <code>pubsbGy</code> 查，不是读设备表。
+            <code>设备台账</code> <strong>0/100 有值</strong>，设备与工序的关系在
+            <code>设备工艺</code>（35 条 / 25 台 / 13 个工序）。所以"这台设备能做什么"
+            要去 <code>设备工艺</code> 查，不是读设备表。
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}

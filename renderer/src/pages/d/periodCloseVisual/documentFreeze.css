@@ -39,3 +39,8 @@
 @media(max-width:1240px){.dfz-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.dfz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.dfz-grid{grid-template-columns:1fr}}
+
+/* 390 窄屏：流程卡网格列被期间下拉的 min-content 撑破（文档横向溢出 22px），按内容宽限列并允许下拉换行 */
+.dfz{grid-template-columns:minmax(0,1fr)}
+.dfz-period{min-width:0;max-width:100%;flex-wrap:wrap;white-space:normal}
+.dfz-period select{min-width:0;max-width:100%}

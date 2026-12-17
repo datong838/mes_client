@@ -391,7 +391,7 @@ export function WarehouseTaskRoutePage(props: WarehouseTaskRouteProps): JSX.Elem
         </>
       )}
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>任务完成不等于账做完。</strong> 「上架完成」是动作做完，库存增加是账上的事。两边不一致时，先查任务与单据有没有绑定。
           </p>

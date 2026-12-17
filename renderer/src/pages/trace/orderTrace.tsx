@@ -109,7 +109,7 @@ export const OrderTracePage: React.FC = () => {
           title: '结算',
           href: '#/finance/settlement-source',
           value: `${n(data.settlement.count, 0)} 笔`,
-          sub: data.settlement.count === 0 ? '老系统结算未承接（trade_settlement 空表）' : '已承接',
+          sub: data.settlement.count === 0 ? '结算数据还没有承接过来' : '已承接',
           ok: data.settlement.count > 0,
         },
       ]
@@ -241,7 +241,7 @@ export const OrderTracePage: React.FC = () => {
         </>
       ) : null}
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>穿透是靠外键连起来的。</strong> 每一环的数字都来自真实外键聚合。某一环为 0 不代表业务没做，可能是这单压根没建关联——那就是数据质量问题，要补单而不是改数。
           </p>

@@ -4,10 +4,10 @@ import { WorkSurface, Split, Queue, Panel, Fields, PreviewBlock, Notices, Facts,
 import "./equipmentFaultJourney.css";
 
 // 2026-12-11 Q92：原来这里是 3 条编造报障单（编号、挤压机与时效炉、班组人名、维修员人名、
-// 停机时长、影响生产单号）。真库 maintenance_order 仅 1 行 LEGACY 占位，没有真实报障单 ——
+// 停机时长、影响生产单号）。真库 maintenance_order 仅 迁移占位，没有真实报障单 ——
 // 列表改为读 page/equipment-maintenance-reality，没有就空态，不预置本地单据。
 const REALITY_API = "/api/tnet/page/equipment-maintenance-reality";
-const EMPTY_FAULT = { id: "", no: "未取得", name: "真库没有报障单 · 未取得", note: "真库 0 条", amount: "未取得", amountNote: "未取得", owner: "未指定责任岗", status: "未取得", tone: "info" };
+const EMPTY_FAULT = { id: "", no: "未取得", name: "现有数据没有报障单 · 未取得", note: "现有数据 无记录", amount: "未取得", amountNote: "未取得", owner: "未指定责任岗", status: "未取得", tone: "info" };
 
 const stages = [
   { id: "report", no: "01", name: "现场报障", owner: "现场人员", next: "维修员接责", accept: ["设备编号与位置", "发现时间与现象", "是否停机、影响哪张生产单"] },
@@ -46,14 +46,14 @@ export default function EquipmentFaultJourney({ onOpen, onBack }) {
       eyebrow="跨岗协同 / 设备故障"
       title="设备故障处理跟进"
       lead="同一张报障单在四个岗位间流转，每岗只交出自己的记录：报障不等于已派工，完修不等于复验合格，复验合格不等于已复机。"
-      meta={[`关注设备：${equipments[0]?.code || "未取得"}（真库设备台账）`, "当前岗位：未指定（真库无指派）", `单号：${faults[0]?.no || "未取得"}`]}
+      meta={[`关注设备：${equipments[0]?.code || "未取得"}（现有设备台账）`, "当前岗位：未指定（现有数据没有指派）", `单号：${faults[0]?.no || "未取得"}`]}
       back={{ href: "#maintenance-journey", label: "返回设备维修跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
-        { label: "报障单", value: `${faults.length} 单`, note: faults.length ? "按真库维修工单" : "真库 0 条报障单" },
-        { label: "维修中", value: "未取得", note: "真库无维修事件记录", tone: "info" },
+        { label: "报障单", value: `${faults.length} 单`, note: faults.length ? "按现有维修工单" : "现有数据 无记录报障单" },
+        { label: "维修中", value: "未取得", note: "现有数据没有维修事件记录", tone: "info" },
         { label: "生产单影响", value: "未取得", note: "无报障单即无影响记录" },
-        { label: "设备台账", value: `${Number(real?.summary?.equipments ?? equipments.length)} 台`, note: "真库设备台账总数（清单取前 12 台）", tone: "done" },
+        { label: "设备台账", value: `${Number(real?.summary?.equipments ?? equipments.length)} 台`, note: "现有设备台账总数（清单取前 12 台）", tone: "done" },
       ]}
     >
       <Split

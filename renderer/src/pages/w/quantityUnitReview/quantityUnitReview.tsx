@@ -189,7 +189,7 @@ export function QuantityUnitReviewPage(props: QuantityUnitReviewPageProps): JSX.
         hint={
           <>
             复核对象是物料主数据的包装计量（每箱数量 / 箱长 / 箱重）。
-            老系统没有「单笔数量+单位」记录，所以这里核的是「一箱装多少」，不是某一笔出入库的数量。
+            现有系统没有「单笔数量+单位」记录，所以这里核的是「一箱装多少」，不是某一笔出入库的数量。
           </>
         }
         tabs={[
@@ -324,9 +324,9 @@ export function QuantityUnitReviewPage(props: QuantityUnitReviewPageProps): JSX.
         ) : null}
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
-          <strong>核的是包装计量，不是单笔数量。</strong> 老系统没有「某笔出入库用了多少、什么单位」的记录，这里能核的只有物料级的每箱数量/箱长/箱重。别把「一箱装多少」当成「这批领了多少」。
+          <strong>核的是包装计量，不是单笔数量。</strong> 现有系统没有「某笔出入库用了多少、什么单位」的记录，这里能核的只有物料级的每箱数量/箱长/箱重。别把「一箱装多少」当成「这批领了多少」。
         </p>
         <p>
           <strong>缺项就标缺项。</strong> 三个计量项缺哪个标哪个，不补默认值。计量项不全，按箱算出来的量就是错的，后面库存与成本都会跟着错。

@@ -188,7 +188,7 @@ export function WikiDraftPage(props: WikiDraftPageProps): React.ReactElement {
       <ProtoPage
         eyebrow="DOC-03 / 知识文档清单"
         title="知识文档清单"
-        hint={<>库里现有的文档文件（老库 <code>docFileDetails</code>）：按状态与关键字查，看标题、版本、发布人和上传时间。分类树（<code>docCata</code>）老库为空，所以这里不提供按分类浏览。</>}
+        hint={<>库里现有的文档文件（现有数据 <code>文档文件明细</code>）：按状态与关键字查，看标题、版本、发布人和上传时间。分类树（<code>文档分类</code>）现有数据为空，所以这里不提供按分类浏览。</>}
         tabs={[
           { label: '文档任务派发', path: '/documents/task-route' },
           { label: '文档旅程', path: '/documents/journey' },

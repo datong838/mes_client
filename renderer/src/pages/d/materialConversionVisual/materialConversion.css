@@ -36,3 +36,34 @@
 
 /* 材料转换数量明细 */
 .conversion-review{background:#fff;border:1px solid #dce5ef;border-radius:14px;padding:22px;color:#243650;margin:16px 0}.conversion-review-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.conversion-review-head small,.conversion-review aside small{color:#647b93}.conversion-review-head h2{margin:6px 0;font-size:21px}.conversion-review-head p{margin:5px 0 16px;color:#64788f}.conversion-review-head>span{background:#edf4ff;color:#285f9c;border-radius:20px;padding:6px 10px;font-size:13px}.conversion-review-grid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px}.conversion-review-scroll,.conversion-review aside{border:1px solid #e0e8f1;border-radius:9px;overflow:hidden}.conversion-review table{width:100%;border-collapse:collapse;text-align:left}.conversion-review th,.conversion-review td{padding:14px 12px;border-bottom:1px solid #edf1f6;white-space:nowrap}.conversion-review th{background:#f7f9fc;color:#64788f;font-size:13px}.conversion-review tr.is-selected{background:#edf3ff}.conversion-review td button{border:0;background:transparent;color:#245d9d;font-weight:600;cursor:pointer;min-height:44px;padding:8px 0}.conversion-review aside{background:#fafcff;padding:16px;display:flex;flex-direction:column;gap:9px}.conversion-review aside strong{font-size:16px}.conversion-review aside p{color:#627991;font-size:13px;line-height:1.5;margin:0}.conversion-review aside button{background:#2e65ae;border:0;border-radius:8px;color:#fff;min-height:44px;padding:10px 12px;cursor:pointer;font-weight:600}.conversion-review-note{font-size:13px;color:#627991;margin:14px 0 0}@media(max-width:760px){.conversion-review{padding:16px}.conversion-review-head{flex-wrap:wrap}.conversion-review-grid{grid-template-columns:1fr}.conversion-review-scroll{overflow-x:auto}.conversion-review table{min-width:600px}}
+
+/* N41 · BUY-03 原物料流转真数据核对区（增量，蓝系紧凑；不改原有维度） */
+.conv-flow-review{margin:12px 0;padding:14px 16px;border:1px solid var(--blue-line,#cfdcf2);border-radius:10px;background:#fff}
+.conv-flow-review .ui-panel-head{margin:0 0 8px}
+.conv-flow-review .ui-panel-head>h3{margin:0;font-size:13px;line-height:1.4;font-weight:650;color:var(--blue,#27489c)}
+.conv-flow-note{margin:8px 0;font-size:12px;line-height:1.6;color:var(--ink)}
+.conv-flow-empty{margin:8px 0;padding:10px;border-radius:6px;background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.6;color:var(--ink)}
+.conv-flow-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.conv-flow-cell{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--blue-soft,#e8eefb);min-width:0}
+.conv-flow-cell small{display:block;color:var(--blue,#27489c);font-size:11px;font-weight:650}
+.conv-flow-cell strong{display:block;margin-top:2px;font-size:15px;line-height:1.4;color:var(--ink)}
+.conv-flow-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.conv-flow-table th,.conv-flow-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:auto!important}
+.conv-flow-table th{color:var(--blue,#27489c);font-weight:650;background:var(--blue-soft,#e8eefb)}
+.conv-flow-table tbody td{height:auto!important}
+@media(max-width:900px){.conv-flow-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.conv-flow-review{padding:12px}.conv-flow-table th,.conv-flow-table td{padding:6px;font-size:11px}}
+
+/* N69 · X-01 / BUY-04 废铝换棒与委外差异结算真口径核对区（增量，蓝系紧凑；不改原有维度） */
+.conv-settle-review{margin:12px 0;padding:14px 16px;border:1px solid var(--blue-line,#cfdcf2);border-radius:10px;background:#fff}
+.conv-settle-review .ui-panel-head{margin:0 0 8px}
+.conv-settle-review .ui-panel-head>h3{margin:0;font-size:13px;line-height:1.4;font-weight:650;color:var(--blue,#27489c)}
+.conv-settle-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.conv-settle-cell{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--blue-soft,#e8eefb);min-width:0}
+.conv-settle-cell small{display:block;color:var(--blue,#27489c);font-size:11px;font-weight:650}
+.conv-settle-cell strong{display:block;margin-top:2px;font-size:15px;line-height:1.4;color:var(--ink)}
+.conv-settle-note{margin:8px 0;font-size:12px;line-height:1.6;color:var(--ink)}
+.conv-settle-empty{margin:8px 0;padding:10px;border-radius:6px;background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.6;color:var(--ink)}
+.conv-settle-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:900px){.conv-settle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.conv-settle-review{padding:12px}}

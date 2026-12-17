@@ -24,21 +24,21 @@ export default function QualityStandards({onBack}){
  const total=data?(data.totalStandards??(data.standards||[]).length):0;
  return <main className="quality-standards-demo"><header className="qs-head"><div><p>质量工作台 / 来料标准</p><h1>来料检验标准查看</h1><span>按检验项类型查看标准版本与检查项目。</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#quality-journey')}>返回来料质量跟进</button></header>
  <section className="qs-summary">
-  <div><span>检验项类型</span><strong>{data?types.length:'…'} 类</strong><small>老库真实的检验项分类</small></div>
+  <div><span>检验项类型</span><strong>{data?types.length:'…'} 类</strong><small>现有数据真实的检验项分类</small></div>
   <div><span>标准条数</span><strong>{data?total:'…'} 条</strong><small>检验项与检验记录表都没有数据</small></div>
   <div><span>当前查看</span><strong>{current?current.itemTypeName:'—'}</strong><small>{current?'该类型的标准版本尚未编制':'选择左侧类型'}</small></div>
  </section>
- <p className="qs-note">{error?`检验项类型读取失败：${error}`:'真库口径：检验项类型 7 类是真实分类；标准清单 0 条、检验记录 0 条，所以这里没有客户要求版本、没有企业标准版本，也没有检验单号、批次号与实测值。'}</p>
+ <p className="qs-note">{error?`检验项类型读取失败：${error}`:'现有数据口径：检验项类型 7 类是真实分类；标准清单 无记录、检验记录 无记录，所以这里没有客户要求版本、没有企业标准版本，也没有检验单号、批次号与实测值。'}</p>
  <div className="qs-grid">
-  <section className="qs-panel"><h2>检验项类型</h2><p>这 7 类是老库真实存在的分类，点开看该类型下有什么。</p>
+  <section className="qs-panel"><h2>检验项类型</h2><p>这 7 类是现有数据真实存在的分类，点开看该类型下有什么。</p>
    <div className="qs-options" role="group" aria-label="选择检验项类型">{types.map(t=><button type="button" key={t.itemTypeId} aria-pressed={selected===t.itemTypeId} onClick={()=>setSelected(t.itemTypeId)}><span><strong>{t.itemTypeName}</strong><small>类型编号 {t.itemTypeId}</small></span><em>无标准</em></button>)}</div>
    {!data&&!error&&<p className="ui-hint">正在读取检验项类型…</p>}
   </section>
   <section className="qs-panel" aria-live="polite">
    <div className="qs-title"><div><p className="qs-kicker">{current?`${current.itemTypeName} · 类型 ${current.itemTypeId}`:'未选择类型'}</p><h2>{current?current.itemTypeName:'—'}</h2></div><span className="qs-status">无标准</span></div>
    <dl className="qs-facts">
-    <div><dt>标准版本</dt><dd>未编制（standards 0 条）</dd></div>
-    <div><dt>适用检验单</dt><dd>无：inspection 仅 1 行占位、inspection_result 0 行</dd></div>
+    <div><dt>标准版本</dt><dd>未编制（standards 无记录）</dd></div>
+    <div><dt>适用检验单</dt><dd>无：inspection 仅有迁移占位、inspection_result 无记录</dd></div>
     <div><dt>责任岗位</dt><dd>质量负责人 / 检验员</dd></div>
    </dl>
    <div className="qs-items"><strong>{current?current.itemTypeName:'该类型'} · 检查项目</strong>

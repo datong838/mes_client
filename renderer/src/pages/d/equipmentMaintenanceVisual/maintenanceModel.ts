@@ -61,7 +61,7 @@ function snapshot(c) {
 }
 export function issue(c, a) {
   // 2026-12-11 Q90：真库没有维修工单时，任何维修动作都不成立（不靠空表单走通流程）。
-  if (!c.id) return "真库没有维修工单（maintenance_order 仅 1 条 LEGACY_DEFAULT 占位），本页不办理任何维修动作。";
+  if (!c.id) return "现有数据没有维修工单（maintenance_order 仅 1 条 LEGACY_DEFAULT 占位），本页不办理任何维修动作。";
   if (a === "query") return c.unknown ? "" : "没有原未知回执。";
   if (c.unknown) return "原完工效力未知，保原输入/key，只查原回执。";
   if (!actions[a]) return "未登记动作。";

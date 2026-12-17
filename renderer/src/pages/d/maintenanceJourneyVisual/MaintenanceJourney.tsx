@@ -99,7 +99,7 @@ export default function MaintenanceJourney({ onOpen, onBack }) {
             <Queue
               title="我的维修待办"
               note="按设备与工单号排列；点选一行查看该单所在环节与下一步。"
-              rows={tasks.length ? tasks : [{id: "none", no: "—", name: "没有维修工单", note: "停机 / 保养 / 派工三张表都是 0 行", amount: "—", amountNote: "", owner: "设备主管岗", status: "无记录", tone: "warn"}]}
+              rows={tasks.length ? tasks : [{id: "none", no: "—", name: "没有维修工单", note: "停机 / 保养 / 派工三张表都无记录 行", amount: "—", amountNote: "", owner: "设备主管岗", status: "无记录", tone: "warn"}]}
               value={active}
               onChange={(id) => { if (id !== "none") setActive(id); }}
               columns={["工单号", "设备与现象", "停机 / 进度", "责任岗", "状态"]}
@@ -159,7 +159,7 @@ export default function MaintenanceJourney({ onOpen, onBack }) {
                   ["工单号", current ? current.no : "无"],
                   ["设备", equipment],
                   ["现象", phenomenon],
-                  ["停机 / 进度", current ? `${current.amount}（${current.amountNote}）` : "无停机记录（equipment_downtime 0 条）"],
+                  ["停机 / 进度", current ? `${current.amount}（${current.amountNote}）` : "无停机记录（equipment_downtime 无记录）"],
                   ["责任岗", current ? current.owner : "设备主管岗"],
                   ["当前状态", current ? current.status : "无记录"],
                 ]}

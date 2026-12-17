@@ -284,7 +284,7 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
         title="客户期初应付"
         hint={
           <>
-            往来期初（老库 wlkqcye）：客户编号 + 物料类型一行的账面余额与未结余额。<strong>调整写新台账，不改老库原值。</strong>
+            往来期初（现有数据 wlkqcye）：客户编号 + 物料类型一行的账面余额与未结余额。<strong>调整写新台账，不改现有数据原值。</strong>
           </>
         }
         tabs={[
@@ -445,9 +445,9 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
       </form>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
-            <strong>调整不覆盖原值。</strong> 老库账面余额保持不动，调整写新台账并留原因。要追「这户为什么和对账单差 3 万」，靠的就是这两列并存。
+            <strong>调整不覆盖原值。</strong> 现有数据账面余额保持不动，调整写新台账并留原因。要追「这户为什么和对账单差 3 万」，靠的就是这两列并存。
           </p>
           <p>
             <strong>未结余额才是当前欠款。</strong> 账面余额是开账数，未结余额扣掉已结部分。看客户还欠多少，看未结列，不要看账面列。

@@ -60,9 +60,9 @@ export default function JobStation() {
         <p className="eyebrow">HR-01 · 岗位编制</p>
         <h1>岗位档案</h1>
         <p className="rp-sub">
-          老库 <b>pubJobStation</b> 39 个岗位（含工时、班次、提成比例、级别、晋升岗位、可休天数），
-          在岗人数来自 <b>employeeStation</b> 的 1,276 条记录。
-          <b>固定工资字段老库从未填写（39 个全为 0）</b>，故显示「未设置」。
+          现有数据 <b>pubJobStation</b> {num(sum?.summary?.stations)} 个岗位（含工时、班次、提成比例、级别、晋升岗位、可休天数），
+          在岗人数来自 <b>employeeStation</b> 的 {num(sum?.summary?.assignmentRecords)} 条记录。
+          <b>固定工资字段现有数据从未填写（{num(sum?.summary?.stations)} 个全为 0）</b>，故显示「未设置」。
         </p>
       </div>
       <div className="rp-sum" role="group" aria-label="岗位总览">
@@ -85,7 +85,7 @@ export default function JobStation() {
       </div>
       <span className="rp-muted">
         合计在岗 {num(totalHead)} 人（按岗位去重后可能略高于覆盖人数，因一人可能挂多岗）。
-        employeeStation 的 dataType 含义老库未标明，本页不用于过滤。
+        employeeStation 的 dataType 含义现有数据未标明，本页不用于过滤。
       </span>
     </div>
 
@@ -132,7 +132,7 @@ export default function JobStation() {
             <div><span>班次</span><strong>
               {current.shiftStartHour ?? '—'}:00 ~ {current.shiftEndHour ?? '—'}:00
             </strong></div>
-            <div><span>固定工资</span><strong>{current.fixedSalary === null ? '未设置（老库该字段 39 个岗位全为 0）' : `${money(current.fixedSalary)} 元`}</strong></div>
+            <div><span>固定工资</span><strong>{current.fixedSalary === null ? `未设置（现有该字段 ${num(sum?.summary?.stations)} 个岗位全为 0）` : `${money(current.fixedSalary)} 元`}</strong></div>
             <div><span>工资类型</span><strong>{current.salaryType || '—'}</strong></div>
             <div><span>生产提成比例</span><strong>{pct(current.produceRatio)}</strong></div>
             <div><span>质检提成比例</span><strong>{pct(current.testRatio)}</strong></div>
@@ -143,9 +143,9 @@ export default function JobStation() {
           <div className="rp-block">
             <p className="rp-block-head">口径说明</p>
             <p className="rp-muted">
-              在岗人数只覆盖 11 / 39 个岗位、1,007 / 4,030 人，<b>不是全员</b>；
+              在岗人数只覆盖 {num(sum?.summary?.coveredStations)} / {num(sum?.summary?.stations)} 个岗位、{num(sum?.summary?.coveredEmployees)} / {num(sum?.summary?.employeeTotal)} 人，<b>不是全员</b>；
               没有在岗记录的岗位照常列出，因为「没有记录」不等于「没有这个岗位」。
-              固定工资字段在 39 个岗位里全部为 0，属老库未维护，显示「未设置」而不是 0 元。
+              固定工资字段在 {num(sum?.summary?.stations)} 个岗位里全部为 0，属现有数据未维护，显示「未设置」而不是 0 元。
             </p>
           </div>
         </>}

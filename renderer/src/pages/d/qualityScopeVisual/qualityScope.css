@@ -1,3 +1,21 @@
 .quality-scope-tabs{display:flex;gap:6px;margin:0 0 16px;padding:4px;width:fit-content;border:1px solid #e0e7f2;border-radius:9px;background:#f4f6fb}.quality-scope-tabs button{padding:9px 15px;border:0;border-radius:6px;background:transparent;color:#667992;cursor:pointer}.quality-scope-tabs button[aria-pressed=true]{background:#fff;color:#435db9;box-shadow:0 1px 5px #253b611c;font-weight:700}.quality-scope-items{margin-top:18px}.quality-scope-tabs button:focus-visible{outline:3px solid #a8b9fb;outline-offset:2px}
 .quality-scope-create{margin-bottom:16px;border:1px solid #dce5ef;border-radius:10px;background:#fff}.quality-scope-create>summary{padding:13px 16px;color:#405bb4;font-weight:700;cursor:pointer}.quality-scope-create>summary:focus-visible{outline:3px solid #a8b9fb;outline-offset:2px}
 .quality-scope-clear{margin-top:10px;padding:8px 12px;border:1px solid #bdcbe3;border-radius:7px;background:#fff;color:#405bb4;font-weight:650;cursor:pointer}.quality-scope-clear:focus-visible{outline:3px solid #a8b9fb;outline-offset:2px}
+
+/* N36 · QLT-03 免检与件质量真数据核对区（增量，蓝系紧凑；不改原有维度） */
+.qs-scope-review{margin:12px 0;padding:14px 16px;border:1px solid var(--blue-line,#cfdcf2);border-radius:10px;background:#fff}
+.qs-scope-review .ui-panel-head{margin:0 0 8px}
+.qs-scope-review .ui-panel-head>h3{margin:0;font-size:13px;line-height:1.4;font-weight:650;color:var(--blue,#27489c)}
+.qs-scope-note{margin:8px 0;font-size:12px;line-height:1.6;color:var(--ink)}
+.qs-scope-empty{margin:8px 0;padding:10px;border-radius:6px;background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.6;color:var(--ink)}
+.qs-scope-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0}
+.qs-scope-cell{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--blue-soft,#e8eefb);min-width:0}
+.qs-scope-cell small{display:block;color:var(--blue,#27489c);font-size:11px;font-weight:650}
+.qs-scope-cell strong{display:block;margin-top:2px;font-size:15px;line-height:1.4;color:var(--ink)}
+.qs-scope-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.qs-scope-table th,.qs-scope-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:auto!important}
+.qs-scope-table th{color:var(--blue,#27489c);font-weight:650;background:var(--blue-soft,#e8eefb)}
+.qs-scope-table tbody td{height:auto!important}
+.qs-scope-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:900px){.qs-scope-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.qs-scope-review{padding:12px}.qs-scope-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qs-scope-table th,.qs-scope-table td{padding:6px;font-size:11px}}

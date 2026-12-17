@@ -2,7 +2,7 @@
 // 2026-12-11 Q78：本单原件的合成 fixture（executionLifecycleReadFixture.json）已下线 —— 真库对应表 0 行，没有真原件可套。
 // 读取入口在缺少本批会话原件时即返回「未承接/受限」，不会读到这里；只留最小空壳防误用。
 const fixture: any = { actor: {}, employee: {}, events: [], occurredAt: "", productionOrderId: "", businessDate: "" };
-export const sameOrderFixtureUnavailable = "真库没有本单原件（对应表 0 行）；本页不套合成案例。";
+export const sameOrderFixtureUnavailable = "现有数据没有本单原件（对应表 0 行）；本页不套合成案例。";
 
 import {projectExecutionLifecycle,lifecycleCanonical as canonical,lifecycleDigest as digest} from './executionLifecycleState';
 const clone=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>canonical(a)===canonical(b),inc=x=>(BigInt(x)+1n).toString();

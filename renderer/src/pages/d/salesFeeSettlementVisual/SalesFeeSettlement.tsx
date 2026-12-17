@@ -67,7 +67,7 @@ export default function SalesFeeSettlement() {
         <div><span>应结合计</span><strong>{yuan(totalNet)}</strong><small>{period} · {all.length} 人</small></div>
         <div><span>未结差额</span><strong>{yuan(totalGap)}</strong><small>应结 − 已结</small></div>
         <div><span>待批准</span><strong>{pending} 人</strong><small>批准后才能结算</small></div>
-        <div><span>政策版本</span><strong>未配置</strong><small>业务费政策表 0 行</small></div>
+        <div><span>政策版本</span><strong>未配置</strong><small>业务费政策表 无记录</small></div>
       </div>
     </header>
 
@@ -130,8 +130,8 @@ export default function SalesFeeSettlement() {
         <div className="rp-block">
           <p className="rp-block-head"><strong>基数由哪些单构成</strong><small>可下钻</small></p>
           <ul className="rp-facts" style={{border: 0, padding: 0}}>
-            <div><dt>发货单</dt><dd>{current.old ? '12 张' : '8 张'} · 见发货页</dd></div>
-            <div><dt>回款单</dt><dd>{current.old ? '9 笔' : '3 笔'} · 见收款页</dd></div>
+            <div><dt>发货单</dt><dd>{current.old ? '—' : '—'} · 见发货页</dd></div>
+            <div><dt>回款单</dt><dd>{current.old ? '—' : '—'} · 见收款页</dd></div>
             <div><dt>退货冲减</dt><dd>{current.old ? '按退货冲减（未计算）' : '—'}</dd></div>
             <div><dt>基数净额</dt><dd>{yuan(current.base)}</dd></div>
           </ul>

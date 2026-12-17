@@ -37,7 +37,7 @@ export default function QualityExemption() {
 
     <div className="qed-notice">{err
       ? `质量口径读取失败（${err}），本页不摆任何免检单。`
-      : `真库口径：免检依据版本 ${real ? fmtN(ex!.basisRevisions) : '…'} 条、适用成员 ${real ? fmtN(ex!.basisMembers) : '…'} 条、控制 ${real ? fmtN(ex!.basisControls) : '…'} 条、使用记录 ${real ? fmtN(ex!.basisUses) : '…'} 条、处置 ${real ? fmtN(ex!.basisResolutions) : '…'} 条 —— 一张免检单都没有。免检与放行分别核对，免检不代表物料可用或已放行。`}</div>
+      : `现有数据口径：免检依据版本 ${real ? fmtN(ex!.basisRevisions) : '…'} 条、适用成员 ${real ? fmtN(ex!.basisMembers) : '…'} 条、控制 ${real ? fmtN(ex!.basisControls) : '…'} 条、使用记录 ${real ? fmtN(ex!.basisUses) : '…'} 条、处置 ${real ? fmtN(ex!.basisResolutions) : '…'} 条 —— 一张免检单都没有。免检与放行分别核对，免检不代表物料可用或已放行。`}</div>
 
     <div className="qed-layout">
       <section className="qed-card">
@@ -45,7 +45,7 @@ export default function QualityExemption() {
         <p>分别查看适用范围和不适用提示。</p>
         <div className="qed-options" aria-label="免检单列表">
           {!hasExemption && <p role="status" style={{margin: 0, color: '#687a91', lineHeight: 1.7}}>
-            没有可选的免检单：免检依据六张表全是 0 行，老库也没有免检台账。要开出免检单，先要有
+            没有可选的免检单：免检依据六张表全是 无记录，现有也没有免检台账。要开出免检单，先要有
             「免检依据版本 + 适用成员（物料/供应商/批次）+ 有效期控制 + 使用记录」这四样东西。
           </p>}
         </div>
@@ -68,7 +68,7 @@ export default function QualityExemption() {
         </p></div>
         <div className="qed-warning"><strong>不适用提示</strong><p>
           在没有免检依据时，任何批次都不能被推定免检：既不按「以前免检过」延续，也不按「供应商是老供应商」推断。
-          同时要分清两件事 —— 免检不等于物料可用，质量检验本身也不在本页：老系统把检验记在报工完工明细的 qaState 上
+          同时要分清两件事 —— 免检不等于物料可用，质量检验本身也不在本页：现有系统把检验记在报工完工明细的 qaState 上
           （{real ? fmtN(real.finishDetails) : '…'} 行，qaState 原值 0/1/2），独立检验单 inspection_result 是
           {real ? fmtN(real.inspectionResults) : '…'} 行。
         </p></div>

@@ -35,17 +35,17 @@ function emptyCase(id,label,mode='normal'){
     sourceModel:'161-selected516',
     executionAuthorized:false,
     actionHints:[],
-    unavailableReason:'真库没有已发布派工任务与资源预约（schedule_assignment / assignment_resources / 材料预留 / 现场观察 全 0 行）：本页只说明派工承诺要核哪些原件，不展示合成任务。',
+    unavailableReason:'现有数据没有已发布派工任务与资源预约（schedule_assignment / assignment_resources / 材料预留 / 现场观察 全 0 行）：本页只说明派工承诺要核哪些原件，不展示合成任务。',
   };
 }
 
 // 场景键保留，方便页面原样列出「要看哪几种情况」；行数据一律为空集。
 export const cases=frozen({
   normal:emptyCase('normal','本读取范围已确认没有已发布任务'),
-  conditional:emptyCase('conditional','有据未来承诺需等原占用实际清空（真库无占用记录）','conditional'),
-  shortage:emptyCase('shortage','材料承诺不足的情形（真库无材料预留）','shortage'),
-  qualification:emptyCase('qualification','资格过期与模具未到位的情形（真库无资格/到位记录）','qualification'),
-  unknown:emptyCase('unknown','现场观察过期或材料关联未读全的情形（真库无观察记录）','unknown'),
-  linked:emptyCase('linked','同任务预约与实际占用的原关联（真库无预约）','linked'),
+  conditional:emptyCase('conditional','有据未来承诺需等原占用实际清空（现有数据没有占用记录）','conditional'),
+  shortage:emptyCase('shortage','材料承诺不足的情形（现有数据没有材料预留）','shortage'),
+  qualification:emptyCase('qualification','资格过期与模具未到位的情形（现有数据没有资格/到位记录）','qualification'),
+  unknown:emptyCase('unknown','现场观察过期或材料关联未读全的情形（现有数据没有观察记录）','unknown'),
+  linked:emptyCase('linked','同任务预约与实际占用的原关联（现有数据没有预约）','linked'),
   empty:emptyCase('empty','本读取范围已确认没有已发布任务','empty'),
 });

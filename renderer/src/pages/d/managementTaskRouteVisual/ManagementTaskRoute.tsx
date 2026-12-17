@@ -11,7 +11,7 @@ const steps=[
  {id:'reports',label:'查看报表输出',tag:'报表',title:'查看报表模板与输出',description:'在受控输出工作区查看可用的报表和输出记录。',next:'选择报表范围，核对输出记录及使用情况。',checks:['报表名称与用途','输出范围','输出记录'],href:'#controlled-output',action:'进入报表输出'},
 ];
 const routeTodos=[
- {id:'mgt011',no:'改进事项（未编号）',name:'交付达成率口径核对',note:'3 笔订单延期待核，需按来源分别核对',amount:'未计算',amountNote:'无经营指标来源',owner:'经营负责人（未分配）',status:'待核对',tone:'warn'},
+ {id:'mgt011',no:'改进事项（未编号）',name:'交付达成率口径核对',note:'订单延期待核，需按来源分别核对',amount:'未计算',amountNote:'无经营指标来源',owner:'经营负责人（未分配）',status:'待核对',tone:'warn'},
  {id:'mgt014',no:'改进事项（未编号）',name:'缺料与排程协调措施',note:'本周缺料项未清零，等待计划岗更新',amount:'未登记',amountNote:'无措施台账',owner:'计划负责人（未分配）',status:'进行中',tone:'info'},
  {id:'mgt017',no:'改进事项（未编号）',name:'改进效果独立验证',note:'措施已登记完成，验证尚未独立开展',amount:'未登记',amountNote:'待安排',owner:'经营负责人（未分配）',status:'待验证',tone:'warn'},
  {id:'mgt020',no:'改进事项（未编号）',name:'铝价敞口与资金计划对照',note:'需求与覆盖数量差额待核对',amount:'敞口未计算',amountNote:'无资金计划来源',owner:'资金计划岗（未分配）',status:'待核对',tone:'info'},

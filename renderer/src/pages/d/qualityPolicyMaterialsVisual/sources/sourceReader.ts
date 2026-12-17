@@ -32,20 +32,20 @@ export async function readQualityPolicySources({ family, purpose = 'author_v3', 
   } catch (e) {
     return {
       status: 'incomplete', authorSourcesComplete: false, lifecycleSourcesComplete: false,
-      issues: ['真库前置来源读取失败：' + (e?.message || e)],
+      issues: ['现有数据前置来源读取失败：' + (e?.message || e)],
     };
   }
 
   const s = reality?.summary || {};
   const issues = [];
-  if (!n(s.obligationDefinitions)) issues.push('真库没有本族质量义务/免检定义：business_rule_definition 本族 0 条（仅 1 条 LEGACY_DEFAULT cutting，与本族无关）。');
-  if (!n(s.capabilityProfiles)) issues.push('真库没有能力档案：rule_capability_profile_revision 0 条。');
-  if (!n(s.profileAdoptions)) issues.push('真库没有固定采纳：rule_definition_profile_adoption 0 条。');
-  if (!n(s.publisherKeys)) issues.push('真库没有发行密钥：rule_publisher_key_revision 0 条。');
-  if (!n(s.schemaRevisions)) issues.push('真库没有合同 Schema：contract_schema_revision 0 条。');
-  if (!n(s.planItems)) issues.push('真库没有质量计划条目：quality_plan_item 0 条。');
-  if (!n(s.exemptionBases)) issues.push('真库没有免检依据：quality_exemption_basis_revision 0 条。');
-  if (!n(s.evidencePolicies)) issues.push('真库没有证据政策：quality_evidence_policy_revision 0 条。');
+  if (!n(s.obligationDefinitions)) issues.push('现有数据没有本族质量义务/免检定义：business_rule_definition 本族 0 条（仅 1 条 LEGACY_DEFAULT cutting，与本族无关）。');
+  if (!n(s.capabilityProfiles)) issues.push('现有数据没有能力档案：rule_capability_profile_revision 0 条。');
+  if (!n(s.profileAdoptions)) issues.push('现有数据没有固定采纳：rule_definition_profile_adoption 0 条。');
+  if (!n(s.publisherKeys)) issues.push('现有数据没有发行密钥：rule_publisher_key_revision 0 条。');
+  if (!n(s.schemaRevisions)) issues.push('现有数据没有合同 Schema：contract_schema_revision 0 条。');
+  if (!n(s.planItems)) issues.push('现有数据没有质量计划条目：quality_plan_item 0 条。');
+  if (!n(s.exemptionBases)) issues.push('现有数据没有免检依据：quality_exemption_basis_revision 0 条。');
+  if (!n(s.evidencePolicies)) issues.push('现有数据没有证据政策：quality_evidence_policy_revision 0 条。');
   issues.push(`真主数据可用：法人 ${n(s.legalEntities)} 条、工厂 ${n(s.sites)} 条、工序 ${n(s.operationTypes)} 条、部门 ${n(s.departments)} 条；但本族来源链缺失，不能编制。`);
 
   return {
@@ -57,6 +57,6 @@ export async function readQualityPolicySources({ family, purpose = 'author_v3', 
     readAt: now,
     issues,
     sourceReality: reality,
-    boundary: String(reality?.authoringBlockedReason || '真库没有本族前置原件，不能编制。'),
+    boundary: String(reality?.authoringBlockedReason || '现有数据没有本族前置原件，不能编制。'),
   };
 }

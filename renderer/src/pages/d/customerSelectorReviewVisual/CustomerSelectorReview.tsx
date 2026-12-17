@@ -51,7 +51,7 @@ export default function CustomerSelectorReview({onBack}) {
 
     <p className="cu-note">{err
       ? `客户主数据读取失败（${err}），本页不摆任何编造的客户。`
-      : `客户来自业务伙伴主数据（business_partner，customer_enabled 共 ${total === null ? '…' : total} 家）。老库只有客户编码没有客户名；联系人与合作状态两套库都没有字段，本页不给。`}</p>
+      : `客户来自业务伙伴主数据（business_partner，customer_enabled 共 ${total === null ? '…' : total} 家）。现有数据只有客户编码没有客户名；联系人与合作状态两套库都没有字段，本页不给。`}</p>
 
     <div className="cu-grid">
       <section className="cu-panel">

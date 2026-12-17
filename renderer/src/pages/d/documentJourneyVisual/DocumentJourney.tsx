@@ -15,7 +15,7 @@ const steps=[
  {id:'output',number:'04',name:'受控输出',state:'待核对',owner:'文控岗',title:'查看文件与报表输出',detail:'在受控输出工作区选择模板或输出记录。',facts:[['输出资料','按模板选择'],['输出记录','受控输出记录'],['责任岗位','文控岗']],href:'#controlled-output',action:'进入受控输出'},
 ];
 
-const EMPTY_ROW={id:'',no:'—',name:'真库没有文件',note:'',amount:'0 份',amountNote:'',owner:'—',status:'无记录',tone:'info'};
+const EMPTY_ROW={id:'',no:'—',name:'现有数据没有文件',note:'',amount:'—',amountNote:'',owner:'—',status:'无记录',tone:'info'};
 
 function toneOf(state){return state==='已审'?'done':state==='待审'?'warn':'info';}
 
@@ -32,7 +32,7 @@ export default function DocumentJourney({onOpen,onBack}){
   eyebrow="文件工作台 / 文件与知识跟进"
   title="文件与岗位知识跟进"
   lead={`文件 ${n2(data.files.length)} 份（待审 ${n2(data.pending)} / 已审 ${n2(data.reviewed)}）· 知识 ${n2(data.articles)} 篇 · 受控输出 ${n2(data.outputJobs)} 条 · 数据截至 ${latest}`}
-  meta={[`站点：${data.siteName||'未取得'}`,`来源：老库 docFileDetails ${n2(data.files.length)} 行`,`数据截至 ${latest}`]}
+  meta={[`站点：${data.siteName||'未取得'}`,`来源：现有数据 docFileDetails ${n2(data.files.length)} 行`,`数据截至 ${latest}`]}
   back={{href:"#workbench",label:"返回我的工作"}}
   summary={[
    {label:"待审文件",value:`${n2(data.pending)} 份`,note:"按 fileState=待审",tone:"info"},
@@ -40,9 +40,9 @@ export default function DocumentJourney({onOpen,onBack}){
    {label:"知识文章",value:`${n2(data.articles)} 篇`,note:"kb_article 无文章",tone:"warn"},
    {label:"受控输出",value:`${n2(data.outputJobs)} 条`,note:"范围未确认，未生成",tone:"warn"},
   ]}>
-  <section className="execution-current-step" role="status" aria-label="真库文件与知识口径">
+  <section className="execution-current-step" role="status" aria-label="现有数据文件与知识口径">
    <strong>{describeDocumentJourney(data)}</strong>
-   <p>文件清单、版本与审阅状态都是老库真行；知识与受控输出在真库为 0，本页不预置条目。</p>
+   <p>文件清单、版本与审阅状态都是现有数据真行；知识与受控输出在现有数据为 0，本页不预置条目。</p>
   </section>
   <DocumentSplit
    main={<>
@@ -86,7 +86,7 @@ export default function DocumentJourney({onOpen,onBack}){
      {title:"文章 ≠ 真实事实",text:"知识文章是岗位指引文本，不是设备实际参数；实际值以现场计量与检验记录为准。",tone:"danger"},
      {title:"管理员不默认看工资",text:"账号与角色范围页默认不展示工资明细；需单独授权与单独选择范围后才可读。",tone:"danger"},
      {title:"同一流程号多份原件",text:"同一 docFlowId 下按文件序号区分原件，版本全部 A0；版本号相同不代表内容相同，须按文件名单份核对。",tone:"info"},
-     {title:"输出范围未确认不生成",text:"受控输出任务在真库为 0 条；范围与模板未确认前不生成任何文件，也不下发指标。",tone:"warn"},
+     {title:"输出范围未确认不生成",text:"受控输出任务在现有数据为 无记录；范围与模板未确认前不生成任何文件，也不下发指标。",tone:"warn"},
     ]} />
     <DocumentPanel title="相关办理" note={`共 ${n2(todo.length)} 条 · 按文件打开`}>
      <div className="qj-table-wrap"><table className="qj-table"><thead><tr><th>文件编号</th><th>办理事项</th><th>责任岗</th><th>操作</th></tr></thead><tbody>{todo.slice(0,8).map(item=><tr key={item.id}><td data-label="文件编号"><strong>{item.no}</strong></td><td data-label="办理事项">{item.name}</td><td data-label="责任岗">{item.owner}</td><td data-label="操作"><a className="qj-link" href="#document-review">打开 →</a></td></tr>)}</tbody></table></div>

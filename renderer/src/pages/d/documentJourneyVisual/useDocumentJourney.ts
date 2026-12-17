@@ -91,7 +91,7 @@ export function describeDocumentJourney(d: DocumentJourneyData): string {
   if (d.loading) return '正在核对库里文件与知识记录…';
   if (d.error) return `文件与知识记录读取失败：${d.error}`;
   const n2 = (v: number) => Number(v || 0).toLocaleString('zh-CN');
-  return `真库：文件 ${n2(d.files.length)} 份（待审 ${n2(d.pending)} / 已审 ${n2(d.reviewed)}）、`
+  return `现有数据：文件 ${n2(d.files.length)} 份（待审 ${n2(d.pending)} / 已审 ${n2(d.reviewed)}）、`
     + `知识文章 ${n2(d.articles)} 篇、受控输出任务 ${n2(d.outputJobs)} 条；`
     + `最近上传 ${d.latestUpload || '—'}，站点 ${d.siteName || '未取得'}。`;
 }

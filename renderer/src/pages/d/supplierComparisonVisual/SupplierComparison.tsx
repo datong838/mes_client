@@ -79,7 +79,7 @@ export default function SupplierComparison() {
       <div>
         <p>采购工作台 / 供应商询价</p>
         <h1>比较供应商报价</h1>
-        <span>按物料看多家供应商报价，标出最低价与价差；到货日与报价有效期老库无源，不填。</span>
+        <span>按物料看多家供应商报价，标出最低价与价差；到货日与报价有效期现有数据没有源，不填。</span>
       </div>
       <a href="#purchase-journey">返回采购跟进</a>
     </header>
@@ -151,7 +151,7 @@ export default function SupplierComparison() {
             <p>{currentQuote && current?.bestSupplierId === currentQuote.supplierId
               ? '这家是该物料当前最低价；正式采购前仍要核交期与价格条件。'
               : '这家不是最低价；差价见上，正式采购前分别确认供应商、交期与价格条件。'}</p>
-            <p>老库没有「报价有效期」和「预计到货日」，不推测。</p>
+            <p>现有数据没有「报价有效期」和「预计到货日」，不推测。</p>
           </div>
           <a href="#purchase-order">查看采购单工作区 →</a>
         </section>

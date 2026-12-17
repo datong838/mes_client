@@ -554,7 +554,7 @@ export function PurchaseArrivalDifferenceWorkspace(
       </footer>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>差异是事实，处置是决定。</strong> 超收/短收先把差异量算清，再选动作。接受就是认了这个量（数量入账）；补货是等下一车；退货是退回去（库存与应付同步减）；核销是不再追（要有审批依据）。
           </p>

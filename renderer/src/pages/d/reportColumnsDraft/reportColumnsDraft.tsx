@@ -177,9 +177,9 @@ export function ReportColumnsDraft(props: ReportColumnsDraftProps): React.ReactE
         title="报表字段清单"
         hint={
           <>
-            报表用的是 <code>records_data.doc</code> 里的 JSON 键，不是物理列。这页把每张表的字段名、
+            报表用的是 <code>报表存储内容</code> 里的 JSON 键，不是物理列。这页把每张表的字段名、
             中文含义和首行样例摆在一起，回答「这个四字母缩写到底是什么」。
-            <strong>只读</strong>——老库没有「报表列配置」实体，改名/隐藏/调宽都没有承载对象。
+            <strong>只读</strong>——现有数据没有「报表列配置」实体，改名/隐藏/调宽都没有承载对象。
           </>
         }
         tabs={[
@@ -311,12 +311,12 @@ export function ReportColumnsDraft(props: ReportColumnsDraftProps): React.ReactE
         </div>
       </ProtoSection>
 
-      <ProtoSection title="这页为什么不能“保存”" bleed={false} meta="4 条">
+      <ProtoSection title="这页为什么不能“保存”" bleed={false} meta="口径说明">
         <dl className="kv">
           <dt>能力边界</dt>
           <dd>
             服务端只有 <code>GET page/reportColumnsDraft</code>，参数是 reportId，返回字段枚举；
-            没有 POST/PUT。老库既没有「报表列配置」这张表，也没有对应写通道——
+            没有 POST/PUT。现有数据既没有「报表列配置」这张表，也没有对应写通道——
             原来页面上的可见开关、宽度、拖动排序都没有可以落库的对象。
           </dd>
           <dt>字典来源</dt>

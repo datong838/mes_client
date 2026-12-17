@@ -404,7 +404,7 @@ export const ShopMaterialUseLivePage: React.FC = () => {
         title="现场用料"
         hint={
           <>
-            材料出库明细（clckdnr）按物料汇总：领用重量与出库次数共 {total} 个物料。
+            材料出库明细出库明细按物料汇总：领用重量与出库次数共 {total} 个物料。
             用料看的是「实际领走多少」——一支料一个批次，批次决定追溯。
           </>
         }
@@ -477,15 +477,15 @@ export const ShopMaterialUseLivePage: React.FC = () => {
           </div>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>一支料一个批次。</strong> 批次决定追溯——用料记录要能回到哪一炉、哪一车，出了问题才查得清。本页先按物料汇总看总量，明细沿用出库单的批次。
           </p>
           <p>
-            <strong>实物 ≠ 可用。</strong> 实物 100 吨可能 30 吨被预约、10 吨待检，真正能动的是 60 吨。仓库说有货、计划说没料经常同时成立——说的是不同的量。
+            <strong>实物 ≠ 可用。</strong> 实物里有被预约的部分、有待检的部分，真正能动的是扣掉这些之后的量。仓库说有货、计划说没料经常同时成立——说的是不同的量。
           </p>
           <p>
-            <strong>不填假维度。</strong> 老库没有「站点 + 日期」的用料维度，这里不摆出来；数据来自 clckdnr 按物料汇总，来源写清楚，不编一个看起来像真的筛选框。
+            <strong>不填假维度。</strong> 现有数据没有「站点 + 日期」的用料维度，这里不摆出来；数据来自 clckdnr 按物料汇总，来源写清楚，不编一个看起来像真的筛选框。
           </p>
         </ProtoSection>
 

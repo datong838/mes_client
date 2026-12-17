@@ -156,8 +156,8 @@ export function AluminiumPricePage({ api, initialQuery }: AluminiumPricePageProp
         title="铝锭价格"
         hint={
           <>
-            老库 <code>cjAlPrice</code> 日行情：每天一条最高价 / 最低价，采购报价、成本草算、套保平仓都以它为基准。
-            平台与录入人是老库代码（平台 0/1/2、录入人为工号），库里没有对应字典，按原值显示。
+            现有数据 <code>成交铝价</code> 日行情：每天一条最高价 / 最低价，采购报价、成本草算、套保平仓都以它为基准。
+            平台与录入人是现有数据代码（平台 0/1/2、录入人为工号），库里没有对应字典，按原值显示。
           </>
         }
         tabs={[

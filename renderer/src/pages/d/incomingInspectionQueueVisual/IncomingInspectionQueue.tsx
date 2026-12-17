@@ -36,7 +36,7 @@ export default function IncomingInspectionQueue() {
 
     <p className="iiq-note">{err
       ? `质量与收货口径读取失败（${err}），本页不摆任何编造的检验批次。`
-      : `真库口径：检验单 ${real ? fmtN(real.inspections) : '…'} 行（探针）、检验结果 ${real ? fmtN(real.inspectionResults) : '…'} 行 —— 来料检验任务 0 条。来料侧只有收货事实：收货单 ${recv ? fmtN(recv.receipts) : '…'} 张、明细 ${recv ? fmtN(recv.receiptLines) : '…'} 行、批次 ${recv ? fmtN(recv.lots) : '…'} 个，但这三样都没有「检验状态」字段。`}</p>
+      : `现有数据口径：检验单 ${real ? fmtN(real.inspections) : '…'} 行（探针）、检验结果 ${real ? fmtN(real.inspectionResults) : '…'} 行 —— 来料检验任务 0 条。来料侧只有收货事实：收货单 ${recv ? fmtN(recv.receipts) : '…'} 张、明细 ${recv ? fmtN(recv.receiptLines) : '…'} 行、批次 ${recv ? fmtN(recv.lots) : '…'} 个，但这三样都没有「检验状态」字段。`}</p>
 
     <div className="iiq-grid">
       <section className="iiq-card">
@@ -45,7 +45,7 @@ export default function IncomingInspectionQueue() {
         <label className="iiq-search">查找检验批次<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="输入批次、物料或供应商"/></label>
         <div className="iiq-list">
           {!visible.length && <div className="iiq-empty">
-            <p>没有检验批次：库里没有来料检验单（inspection_result 0 行），也没有把收货批次标记成「待检 / 检验中」的字段。</p>
+            <p>没有检验批次：库里没有来料检验单（inspection_result 无记录），也没有把收货批次标记成「待检 / 检验中」的字段。</p>
             <button type="button" onClick={() => {setQuery(''); setFilter('全部');}}>清除筛选</button>
           </div>}
         </div>

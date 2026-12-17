@@ -1,5 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十五节）
 import React, {useState} from 'react';
+import {useWorkbenchFacts} from '../shared/useWorkbenchFacts';
 import './billTracking.css';
 import '../financeTaskRouteVisual/reviewShell.css';
 import {useBillTracking} from './useBillTracking';
@@ -24,30 +25,30 @@ const buildStages = (s, cur) => [
      ['票面合计', s.bills ? `¥ ${money(s.amountTotal)}` : '—'],
      ['最近出票日', s.latestIssue || '—'],
      ['出票行有值', `${s.withDrawer.toLocaleString('zh-CN')} / ${s.bills.toLocaleString('zh-CN')} 张`],
-     ['保管人 / 保管位置', '来源缺失（老库无票据保管台账）']],
+     ['保管人 / 保管位置', '来源缺失（现有数据没有票据保管台账）']],
    next:'到期前再次核对票面要素与收款账户。'},
   {id:'maturity',label:'到期提示付款',status: s.withPayDate ? `${s.withPayDate} 张有付款日` : '无付款记录',tone:'wait',title:'核对待办事项与时限',
    detail:'到期日前 10 个工作日准备提示付款资料，逾期提示需另附说明。',
    facts:[
-     ['票面到期日', '来源缺失（老库无到期日字段）'],
-     ['付款日登记', s.withPayDate ? `${s.withPayDate.toLocaleString('zh-CN')} 张 · 覆盖 ${pct(s.payDateCoveragePct)}` : '0 张'],
+     ['票面到期日', '来源缺失（现有数据没有到期日字段）'],
+     ['付款日登记', s.withPayDate ? `${s.withPayDate.toLocaleString('zh-CN')} 张 · 覆盖 ${pct(s.payDateCoveragePct)}` : '无'],
      ['付款日范围', s.payDateMin ? `${s.payDateMin} ~ ${s.payDateMax}` : '—'],
      ['当前进度', s.issued ? `已出票未结清 ${s.issued.toLocaleString('zh-CN')} 张` : '—'],
-     ['本期事项', '老库只有付款日，无票面到期日；提示付款窗口按原件核定']],
+     ['本期事项', '现有数据只有付款日，无票面到期日；提示付款窗口按原件核定']],
    next:'窗口期内提交提示付款资料，回单另行登记。'},
-  {id:'discount',label:'贴现',status:'老库无记录',tone:'',title:'核对贴现方式',
+  {id:'discount',label:'贴现',status:'现有数据没有记录',tone:'',title:'核对贴现方式',
    detail:'贴现是提前取得资金的方式，贴现办理成功不等于款项已到账，需以银行回单为准。',
    facts:[
-     ['贴现银行', '来源缺失（老库无贴现台账）'],
+     ['贴现银行', '来源缺失（现有数据没有贴现台账）'],
      ['贴现息', '未计算'],
      ['预计到账', '未确定'],
-     ['当前进度', '老库 1,601 张票据无一条贴现记录'],
+     ['当前进度', `现有数据 ${F('cashFlowDocs')} 张资金流水对应的票据无一条贴现记录`],
      ['本期事项', '贴现须另建台账后才能登记']],
    next:'如需贴现，先取得贴现报价再比较资金成本。'},
-  {id:'endorse',label:'背书',status:'老库无记录',tone:'',title:'核对背书链条',
+  {id:'endorse',label:'背书',status:'现有数据没有记录',tone:'',title:'核对背书链条',
    detail:'背书转让需被背书人确认接收，背书完成前票据仍在企业名下。',
    facts:[
-     ['被背书人', '来源缺失（老库无背书记录）'],
+     ['被背书人', '来源缺失（现有数据没有背书记录）'],
      ['背书日期', '未确定'],
      ['票据状态', s.bills ? `已出票 ${s.issued.toLocaleString('zh-CN')} / 已结清 ${s.settled.toLocaleString('zh-CN')}` : '—'],
      ['当前进度', '未发起'],
@@ -66,6 +67,11 @@ const buildStages = (s, cur) => [
 const methods = ['维持持有','准备到期提示付款','申请贴现','背书转让'];
 
 export default function BillTracking() {
+  // P10/F33：业务数字一律现算（workbench-facts），取不到显示「—」。
+  const wfFacts = useWorkbenchFacts();
+  const F = (k: string): string => { const v = wfFacts.facts?.[k]; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+  const L = (k: string): string => { const lk = wfFacts.facts?.legacyKinds; const v = lk && typeof lk === 'object' ? lk[k] : undefined; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+
   const {summary, rows, loading, error} = useBillTracking();
   const [selected,setSelected]=useState('holding');
   const [method,setMethod]=useState('准备提示付款');
@@ -75,7 +81,7 @@ export default function BillTracking() {
   const stages = buildStages(summary, cur);
   const current = stages.find(item=>item.id===selected) || stages[0];
   const valid = note.trim().length>1;
-  const sourceNote = loading ? '正在读取老库票据…' : error ? `老库票据读取失败：${error}` : '';
+  const sourceNote = loading ? '正在读取现有数据票据…' : error ? `现有数据票据读取失败：${error}` : '';
   return <main className="rv btd-page">
     <header className="rv-top"><div><p className="rv-kicker">资金与票据 / 承兑票据</p><h1>承兑票据跟进</h1><p>按环节核对票据状态、办理方式和实际结果；本页只登记跟进意见，不办理贴现、背书或收款。</p>
       {sourceNote && <p role="status">{sourceNote}</p>}</div><a className="rv-back" href="#finance-task-route">返回财务工作台</a></header>
@@ -103,7 +109,7 @@ export default function BillTracking() {
         <p>{current.detail}</p>
         <dl className="rv-facts">{current.facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         <div className="rv-exception">
-          <article className={current.id==='collection'?'stop':'warn'}><strong>本环节的例外处理方式</strong>{current.id==='discount'?'贴现办理成功不等于款项到账；须以银行受理回单为准，预计到账金额在报价确认前不写入计划。':current.id==='endorse'?'背书完成前票据仍在企业名下；被背书人未确认接收时，不视为已转让，也不减少原债务。':current.id==='collection'?'未取得银行回单前不确认资金到账，也不登记应收核销；本页的「已结清」是按付款日派生，不是回单状态。':current.id==='maturity'?'票面到期日与付款日是两项不同日期；老库只有付款日，到期日必须按票据原件核定，不代签逾期说明。':'持有中不等于已可兑付；票面金额不随保管、核对或观察记录而改变。'}</article>
+          <article className={current.id==='collection'?'stop':'warn'}><strong>本环节的例外处理方式</strong>{current.id==='discount'?'贴现办理成功不等于款项到账；须以银行受理回单为准，预计到账金额在报价确认前不写入计划。':current.id==='endorse'?'背书完成前票据仍在企业名下；被背书人未确认接收时，不视为已转让，也不减少原债务。':current.id==='collection'?'未取得银行回单前不确认资金到账，也不登记应收核销；本页的「已结清」是按付款日派生，不是回单状态。':current.id==='maturity'?'票面到期日与付款日是两项不同日期；现有数据只有付款日，到期日必须按票据原件核定，不代签逾期说明。':'持有中不等于已可兑付；票面金额不随保管、核对或观察记录而改变。'}</article>
           <article><strong>下一责任</strong>{current.next}</article>
         </div>
         <div className="rv-form">

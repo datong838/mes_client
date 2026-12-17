@@ -120,7 +120,7 @@ export default function QuickStats() {
     {msg && <p className="rp-warn" role="status">{msg}</p>}
 
     {rows.length === 0 && <p className="rp-warn" role="status">
-      当前数据源 <b>{source}</b> 是 0 行：统计小助手还没有接数据端点（订单、发货、库存、应收四份数据都还没有在这里可读的来源）。
+      当前数据源 <b>{source}</b> 是 无记录：统计小助手还没有接数据端点（订单、发货、库存、应收四份数据都还没有在这里可读的来源）。
       本页不会用编好的行凑数——要看真数，先去对应列表页（订单/发货/库存/应收），从那里带条件进来，或等这些端点接上。
     </p>}
 

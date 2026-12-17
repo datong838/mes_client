@@ -60,7 +60,7 @@ function OpTable() {
   const rows0 = [
     {
       id: 'p1', metric: '报工产出记录', value: real ? `${fmtN(real.details)} 行` : '…',
-      basis: '老库报工完工明细 produceFinishDetails 全量；按日报号 sourceDjbh 归并成日报，一行 = 一条报工明细',
+      basis: '现有报工完工明细 produceFinishDetails 全量；按日报号 sourceDjbh 归并成日报，一行 = 一条报工明细',
       state: real ? `按日报归并 ${fmtN(real.reports)} 张` : '读取中', tone: 'info', owner: '计划员岗',
       source: 'page/outputHistory（groupBy=report）',
     },
@@ -72,7 +72,7 @@ function OpTable() {
     },
     {
       id: 'p3', metric: '待检报工行（qaState=1）', value: real ? `${fmtN(real.qaPending)} 行` : '…',
-      basis: '报工完工明细上的 qaState 原值 =1 的行数；老库没有该字段字典，不翻译成合格/不合格',
+      basis: '报工完工明细上的 qaState 原值 =1 的行数；现有数据没有该字段字典，不翻译成合格/不合格',
       state: real ? `qaState=2 有 ${fmtN(real.qaFailed)} 行` : '读取中', tone: 'warning', owner: '检验员岗',
       source: 'page/quality-reality-summary',
     },
@@ -84,7 +84,7 @@ function OpTable() {
     },
     {
       id: 'p5', metric: '计划达成', value: '不可计算',
-      basis: '达成率要用「当日计划 vs 当日合格产出」；排产与派工在库里都是 0 次，没有计划量可作分母',
+      basis: '达成率要用「当日计划 vs 当日合格产出」；排产与派工在库里都尚无记录，没有计划量可作分母',
       state: real ? `排产 ${fmtN(real.assignments)} 次` : '读取中', tone: 'info', owner: '计划员岗',
       source: 'schedule_* 全 0（无排产记录）',
     },
@@ -103,7 +103,7 @@ function OpTable() {
   return <main className="qj-page">
     <header className="qj-page-head">
       <div><p>经营工作台 / 今日概览</p><h1>经营与生产概览</h1>
-        <span className="qj-badge" data-tone="warning">{err ? `口径读取失败：${err}` : real ? `报工产出 ${fmtN(real.details)} 行 · 未交订单 ${fmtN(real.pendingOrders)} 单` : '正在读取真库口径…'}</span></div>
+        <span className="qj-badge" data-tone="warning">{err ? `口径读取失败：${err}` : real ? `报工产出 ${fmtN(real.details)} 行 · 未交订单 ${fmtN(real.pendingOrders)} 单` : '正在读取现有数据口径…'}</span></div>
       <a className="qj-btn" href="#management-task-route">返回经营路线</a>
     </header>
     <dl className="qj-fieldgrid qj-docmeta">

@@ -20,8 +20,8 @@ const SHEETS = [
 // 真库 quality_criterion_resolution / quality_criterion_selection / quality_characteristic_revision 全 0 行，
 // 没有可引用的标准版本 → 一律「未取得」，版本比对在依据未知时不做判定。
 const BASIS = {standard: '未取得', stdVer: '—', basisRev: '未取得', stdFrom: ''};
-// 2026-12-11 R2：document 2 行（1 行 LEGACY 占位 + 1 行 code=2023050001 且无修订）、
-// document_revision 仅 1 行 LEGACY 占位 0 字节 —— 真库没有任何可引用的图纸原件与修订版本。
+// 2026-12-11 R2：document 2 行（迁移占位 + 1 行 code=2023050001 且无修订）、
+// document_revision 仅 迁移占位 0 字节 —— 真库没有任何可引用的图纸原件与修订版本。
 const CURRENT_REV = '';
 
 export default function InspectionIndicator() {
@@ -108,7 +108,7 @@ export default function InspectionIndicator() {
 
         <div className="ii-block">
           <p className="ii-block-head"><strong>版本变化说明</strong><small>暂无版本可比</small></p>
-          <p className="ii-formula">真库只有 1 份图纸记录且<strong>没有修订版本</strong>（document_revision 仅 1 行占位、0 字节），无法比较前后版本。<b>不编版本号、不写变更说明</b>，等工程侧先发布图纸原件。</p>
+          <p className="ii-formula">现有数据只有 1 份图纸记录且<strong>没有修订版本</strong>（document_revision 仅有迁移占位、0 字节），无法比较前后版本。<b>不编版本号、不写变更说明</b>，等工程侧先发布图纸原件。</p>
         </div>
 
         <div className="ii-block">

@@ -70,3 +70,20 @@
 @media(max-width:1024px){.ui-panel{padding:13px}}
 @media(max-width:768px){.ui-table thead{display:none}.ui-table,.ui-table tbody,.ui-table tr,.ui-table td{display:block;width:100%;box-sizing:border-box}.ui-table tr{padding:8px 11px;border-bottom:1px solid var(--line)}.ui-table tr:last-child{border-bottom:0}.ui-table td{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border:0;text-align:right}.ui-table td::before{content:attr(data-label);flex:none;color:var(--muted);font-size:11px;text-align:left}.ui-table-wrap{overflow-x:visible}}
 @media(max-width:480px){.ui-filter label{min-width:0;flex:1 1 100%}.ui-filter>button{width:100%}.ui-actions button{flex:1 1 45%}.ui-panel{padding:12px}}
+
+/* N64 · MGT-03 价格敞口套保与资金计划真口径核对区（增量，蓝系紧凑；不改原有维度） */
+.pr-reality-review{margin:12px 0;padding:14px 16px;border:1px solid var(--blue-line,#cfdcf2);border-radius:10px;background:#fff}
+.pr-reality-review .ui-panel-head{margin:0 0 8px}
+.pr-reality-review .ui-panel-head>h3{margin:0;font-size:13px;line-height:1.4;font-weight:650;color:var(--blue,#27489c)}
+.pr-reality-note{margin:8px 0;font-size:12px;line-height:1.6;color:var(--ink)}
+.pr-reality-empty{margin:8px 0;padding:10px;border-radius:6px;background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.6;color:var(--ink)}
+.pr-reality-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0}
+.pr-reality-cell{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--blue-soft,#e8eefb);min-width:0}
+.pr-reality-cell small{display:block;color:var(--blue,#27489c);font-size:11px;font-weight:650}
+.pr-reality-cell strong{display:block;margin-top:2px;font-size:15px;line-height:1.4;color:var(--ink);word-break:break-all}
+.pr-reality-rows{margin:8px 0;padding:0;list-style:none;display:grid;gap:6px}
+.pr-reality-rows li{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px}
+.pr-reality-rows li span{margin-left:auto;color:var(--muted)}
+.pr-reality-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:900px){.pr-reality-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.pr-reality-review{padding:12px}.pr-reality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

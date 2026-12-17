@@ -462,7 +462,7 @@ export function ScheduleReviewPage(props: ScheduleReviewPageProps): React.ReactE
       </footer>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>接受就认账。</strong> 接受一个候选方案，等于认下它的资源占用与交期承诺。所以「接受」不是点一下而是决策，评分只帮你排序。
         </p>

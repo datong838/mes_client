@@ -26,7 +26,7 @@ const DETAIL = {
   },
   'RETURN-RATE': {
     owner: '销售跟单 → 质量 / 仓储',
-    note: '退货单占比 = 退货单数 ÷ 发货单数。老库只有单据张数、没有退货重量，所以口径是「单数占比」不是「金额占比」。',
+    note: '退货单占比 = 退货单数 ÷ 发货单数。现有只有单据张数、没有退货重量，所以口径是「单数占比」不是「金额占比」。',
     next: '查具体退货单的客户与原因，去质量与仓储的处置记录核对。',
     href: '#quality-journey',
     action: '查看质量跟进',
@@ -88,7 +88,7 @@ export default function SalesRiskOverview({onOpen, onBack}) {
       <div>
         <p>销售工作台 / 履约跟进</p>
         <h1>订单履约风险与交接</h1>
-        <span>三个聚合指标来自真实订单与发货单据；具体风险事项老库没有清单，不编。</span>
+        <span>三个聚合指标来自真实订单与发货单据；具体风险事项现有数据没有清单，不编。</span>
       </div>
       <button type="button" onClick={() => onBack ? onBack() : (window.location.hash = '#workbench')}>返回我的工作</button>
     </header>
@@ -135,7 +135,7 @@ export default function SalesRiskOverview({onOpen, onBack}) {
             <div><dt>当前值</dt><dd>{fmt(current.id, current.value)}</dd></div>
             <div><dt>建议下一步</dt><dd>{detail.next}</dd></div>
           </dl>
-          <small>口径按老库字段定；具体订单与单据请进工作区按单号核对，本页不代替单据状态。</small>
+          <small>口径按现有字段定；具体订单与单据请进工作区按单号核对，本页不代替单据状态。</small>
         </div>
         <a href={detail.href} onClick={() => onOpen?.(detail.href.slice(1))}>{detail.action} →</a>
       </section>}

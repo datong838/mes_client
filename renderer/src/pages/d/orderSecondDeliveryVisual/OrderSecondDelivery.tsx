@@ -15,7 +15,7 @@ export default function OrderSecondDelivery(){
   const count=checks.filter(item=>checked[item.id]).length;
   return <main className="qj-page">
     <header className="qj-page-head">
-      <div><p>销售订单 / 发货准备</p><h1>第二批交付准备</h1><span className="qj-badge" data-tone="info">真库没有第二批发货记录</span></div>
+      <div><p>销售订单 / 发货准备</p><h1>第二批交付准备</h1><span className="qj-badge" data-tone="info">现有数据没有第二批发货记录</span></div>
       <a className="qj-btn" href="#order-journey">返回订单跟进</a>
     </header>
     <dl className="qj-fieldgrid qj-docmeta">

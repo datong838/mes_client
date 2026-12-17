@@ -112,7 +112,7 @@ export function ReviewRoleBrowse(props: ReviewRoleBrowseProps): React.ReactEleme
         title="用户与权限浏览"
         hint={
           <>
-            老库权限是 0/1 位掩码（useqx，长度 150/213/214 不等），位与权限名的对应关系库内没有字典表——
+            现有数据权限是 0/1 位掩码（useqx，长度 150/213/214 不等），位与权限名的对应关系库内没有字典表——
             所以本页只给置位数量与掩码长度，不显示权限名称。不知道就说不知道，不编权限名。
           </>
         }
@@ -144,7 +144,7 @@ export function ReviewRoleBrowse(props: ReviewRoleBrowseProps): React.ReactEleme
           />
         }
       >
-      <ProtoSection title="用户清单" bleed={false} lead="权限只给置位数与掩码长度，不给权限名——老库没有位到权限名的字典。要显示具体权限，先补字典，不是页面猜。">
+      <ProtoSection title="用户清单" bleed={false} lead="权限只给置位数与掩码长度，不给权限名——现有数据没有位到权限名的字典。要显示具体权限，先补字典，不是页面猜。">
         <form
           className="review-role-browse__form"
           onSubmit={(e) => {
@@ -211,9 +211,9 @@ export function ReviewRoleBrowse(props: ReviewRoleBrowseProps): React.ReactEleme
       ) : null}
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
-          <strong>位掩码没有字典就不显示权限名。</strong> 老库权限是 0/1 位掩码，位与权限名的对应关系库内没有表。本页只给置位数量与掩码长度——要显示具体权限，先补字典，不是页面猜。
+          <strong>位掩码没有字典就不显示权限名。</strong> 现有数据权限是 0/1 位掩码，位与权限名的对应关系库内没有表。本页只给置位数量与掩码长度——要显示具体权限，先补字典，不是页面猜。
         </p>
         <p>
           <strong>数量是线索，不是权限清单。</strong> 置位数多不代表权限高、也不代表能用；要判断某个操作能不能做，得回到业务页的准入判定，而不是看这一页的数字。

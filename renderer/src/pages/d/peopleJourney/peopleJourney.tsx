@@ -332,7 +332,7 @@ export function PeopleJourneyPage(props: PeopleJourneyPageProps): JSX.Element {
       </footer>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>档位是制度，当前是实际。</strong> 薪资档位是岗位对应的标准区间，当前薪资是这个人的实际数。两者不一致是常态，不用它判断对错。
         </p>

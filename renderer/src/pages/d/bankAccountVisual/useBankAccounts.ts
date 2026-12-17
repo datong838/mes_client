@@ -50,19 +50,19 @@ function toView(r: BankAccountRow): BankAccountView {
     name: r.accountName || MISSING,
     bank: [r.bankName, r.branchName].filter(Boolean).join(' · ') || MISSING,
     // 老库只有内部编号，没有银行账号；把「编号」当账号显示会让人以为这是真账号
-    masked: `内部编号 ${r.accountNo || r.id}（老库无银行账号字段）`,
-    purpose: r.payUse || `${MISSING}（老库用途字段 10 行全空）`,
+    masked: `内部编号 ${r.accountNo || r.id}（现有数据没有银行账号字段）`,
+    purpose: r.payUse || `${MISSING}（现有用途字段 10 行全空）`,
     status: active ? '使用中' : '停用',
     tone: active ? 'done' : 'wait',
-    manager: `${MISSING}（老库无账户管理员字段）`,
+    manager: `${MISSING}（现有数据没有账户管理员字段）`,
     checked: MISSING,
-    limit: `${MISSING}（老库无授权范围字段）`,
-    amount: `${MISSING}（老库无账户余额）`,
+    limit: `${MISSING}（现有数据没有授权范围字段）`,
+    amount: `${MISSING}（现有数据没有账户余额）`,
     period: '—',
     pending: active ? '用途、余额与授权范围需按银行原件核对' : '该账户已停用',
     note: active
-      ? '账户存在且在使用；用途、授权范围与余额老库没有记录，承接单据前须按原件核对。'
-      : '该账户在老库标记为停用；停用账户不承接新的收付款用途。',
+      ? '账户存在且在使用；用途、授权范围与余额现有数据没有记录，承接单据前须按原件核对。'
+      : '该账户在现有数据标记为停用；停用账户不承接新的收付款用途。',
   };
 }
 

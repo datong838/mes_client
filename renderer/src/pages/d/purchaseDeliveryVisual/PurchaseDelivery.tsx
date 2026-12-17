@@ -49,7 +49,7 @@ export default function PurchaseDelivery() {
 
   return <main className="pdd-page">
     <header className="pdd-header"><div><p>采购与供应 / 分批到货</p><h1>查看采购到货与催交</h1><span>按采购行查看订购量、已到量、预计到货与超期情况。共 {total.toLocaleString()} 条采购行。</span></div><a href="#purchase-journey">返回采购跟进</a></header>
-    <div className="pdd-notice">到货数量取自老库采购行原值；本页不发送消息，也不登记到货。本页 {arrivedCount} / {items.length} 条已到货。</div>
+    <div className="pdd-notice">到货数量取自现有数据采购行原值；本页不发送消息，也不登记到货。本页 {arrivedCount} / {items.length} 条已到货。</div>
 
     <div className="pdd-layout">
       <section className="pdd-card">
@@ -81,7 +81,7 @@ export default function PurchaseDelivery() {
         <div className="pdd-feedback" aria-live="polite">
           <strong>{view === 'supplier' ? '供应商与承诺' : view === 'arrival' ? '到货待核' : '仓储交接待办'}</strong>
           <p>{view === 'supplier'
-            ? `供应商 ${dash(current.supplierName)}，预计到货 ${dash(current.expectedDate)}；老库没有承诺变更记录，以采购单原件为准。`
+            ? `供应商 ${dash(current.supplierName)}，预计到货 ${dash(current.expectedDate)}；现有数据没有承诺变更记录，以采购单原件为准。`
             : view === 'arrival'
               ? (current.status === 'delivered' ? `已到 ${current.deliveredQty ?? '—'} / 订购 ${current.orderedQty ?? '—'}，需到收货工作区核对收货单与来料检验。` : '尚未到货，实际到货时间与数量待核。')
               : '仓储核对需另行选择收货单；本页不登记收货。'}</p>

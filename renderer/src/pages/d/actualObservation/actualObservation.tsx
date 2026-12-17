@@ -429,11 +429,11 @@ const ActualObservationInner: React.FC<ActualObservationPageProps> = ({ handler 
       <ProtoSection
         title="按产品 × 工序的累计产出"
         meta="全历史累计 · 不是当日产量"
-        lead={<>来自报工汇总（<code>produceFinishDetails</code>）：同一产品同一工序的全历史累计产出重量与支数，最后一列是最近一次完工日期。</>}
+        lead={<>来自报工汇总（<code>完工明细</code>）：同一产品同一工序的全历史累计产出重量与支数，最后一列是最近一次完工日期。</>}
       >
       <section className="observation-outputs">
         <p className="page-desc" style={{ marginBottom: 8 }}>
-          来自报工汇总（produceFinishDetails）：同一产品同一工序的<strong>全历史累计</strong>产出重量与支数，
+          来自报工汇总完工明细：同一产品同一工序的<strong>全历史累计</strong>产出重量与支数，
           最后一列是该组合最近一次完工日期（不是当日产量）。
         </p>
         {outputsError ? (
@@ -563,7 +563,7 @@ const ActualObservationInner: React.FC<ActualObservationPageProps> = ({ handler 
       <ProtoSection title="观察记录" bleed={false} meta="现场事实流水">
         {items.length === 0 ? (
           <p data-testid="empty-hint">
-            暂无巡场记录（老库没有巡场表，这是新台账；上方表单录入后即出现）
+            暂无巡场记录（现有数据没有巡场表，这是新台账；上方表单录入后即出现）
           </p>
         ) : (
           <table>

@@ -472,7 +472,7 @@ export function ComplaintMeasuresPage(props: ComplaintMeasuresPageProps): JSX.El
       </div>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>措施 ≠ 解决。</strong> 写了改进措施只说明「知道怎么改」，要等执行完、独立验证过，问题才算关闭。开了会、发了文不等于问题没了。
         </p>

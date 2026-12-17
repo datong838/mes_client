@@ -406,7 +406,7 @@ export function PurchaseRevisionPage(props: PurchaseRevisionPageProps): React.Re
         </ProtoSection>
       ) : null}
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>批准 v2 不等于采购行自动改价。</strong> 价格调整记录是「供应商来价变了」的事实登记；既有采购单、已收货的金额都不重算。要让新价生效，得单独下发到采购行。
           </p>

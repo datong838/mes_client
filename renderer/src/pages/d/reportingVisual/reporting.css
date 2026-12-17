@@ -66,3 +66,20 @@ section.report-section:has(>h1 + p[role="status"] + a[href="#production-sources"
 .report-heading .ui-hint{margin-top:8px;color:var(--ink);font-size:12px}
 @media(max-width:768px){.ui-panel{padding:12px}}
 @media(max-width:480px){.ui-panel{padding:10px}.ui-hint{margin-top:8px}}
+
+/* N18 · SHOP-02 真报工核对区（增量，蓝系紧凑；不改原有维度） */
+.reporting-worklist{margin:12px 0;padding:14px 16px;border:1px solid var(--blue-line,#cfdcf2);border-radius:10px;background:#fff}
+.reporting-worklist-head h2{margin:4px 0 0;font-size:15px;line-height:1.4;color:var(--ink)}
+.reporting-worklist-head small{color:var(--blue,#27489c);font-size:12px;font-weight:650}
+.reporting-worklist-summary{margin:10px 0 12px;padding:8px 11px;border-left:3px solid var(--blue,#27489c);background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.6;color:var(--ink)}
+.reporting-worklist-cols{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}
+.reporting-worklist-main,.reporting-worklist-side{padding:12px;border:1px solid var(--line);border-radius:8px;min-width:0}
+.reporting-worklist .ui-panel-head>h3{margin:0;font-size:13px;line-height:1.4;font-weight:650}
+.reporting-worklist-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.reporting-worklist-table th,.reporting-worklist-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:auto!important}
+.reporting-worklist-table th{color:var(--blue,#27489c);font-weight:650;background:var(--blue-soft,#e8eefb)}
+.reporting-worklist-table tbody td{height:auto!important}
+.reporting-worklist-empty{margin:8px 0;padding:10px;border-radius:6px;background:var(--blue-soft,#e8eefb);color:var(--ink);font-size:12px;line-height:1.6}
+.reporting-worklist-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:900px){.reporting-worklist-cols{grid-template-columns:1fr}}
+@media(max-width:480px){.reporting-worklist{padding:12px}.reporting-worklist-table th,.reporting-worklist-table td{padding:6px;font-size:11px}}

@@ -292,7 +292,7 @@ export function withRealCase(c, real) {
       kind: "order_undispatched",
       revision: "",
     },
-    partner: null,            // 老库订单行快照没有客户主档，不显示伙伴身份块
+    partner: null,            // 现有订单行快照没有客户主档，不显示伙伴身份块
     partnerDraft: null,
     conversions: allocated > 0 ? [{ id: "（已派工记录 " + (real.allocationCount || 0) + " 条）", quantity: String(allocated), reversesId: null }] : [],
     closedQuantity: String(allocated),

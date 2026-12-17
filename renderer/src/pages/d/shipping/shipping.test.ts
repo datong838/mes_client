@@ -8,6 +8,7 @@ import {
   pcs,
   perPiece,
   tons,
+  viewNote,
 } from './shipping.js';
 
 describe('发货台账 · 数量与重量', () => {
@@ -54,9 +55,12 @@ describe('发货台账 · 视图与端点', () => {
   });
 
   it('视图说明里不出现「通知单 / 确认出库」这类做不出来的说法', () => {
-    const joined = VIEWS.map((v) => v.note).join(' ');
+    // P10/F33：note 数字改为 viewNote(summary) 现算，静态 VIEWS 不再含业务数字。
+    const joined = VIEWS.map((v) => viewNote(v.id, null)).join(' ');
     expect(joined).not.toContain('通知单');
     expect(joined).not.toContain('确认出库');
+    // 现算版：null summary 不回落写死业务数字（「数字+量词」禁现；thbs=1 是字段值说明，不算）
+    expect(joined).not.toMatch(/[0-9][0-9,，]*\s*(张|单|行|家|条)/);
   });
 
   it('台账与明细走两个端点', () => {

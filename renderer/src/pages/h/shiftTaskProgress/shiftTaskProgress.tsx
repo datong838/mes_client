@@ -257,7 +257,7 @@ export function ShiftTaskProgressPage(props: ShiftTaskProgressPageProps): React.
         ) : null}
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>工时是草算来源，不是产量。</strong> 工资来源由任职、工时、计件、补贴扣款几块拼成；这里提供的工时合计只是其中一块，不单独下结论。
           </p>
@@ -265,7 +265,7 @@ export function ShiftTaskProgressPage(props: ShiftTaskProgressPageProps): React.
             <strong>日报状态 ≠ 产量。</strong> 「已完工 / 进行中」说的是工序做没做完，完工量（kg）和计划量（支）不同口径，硬给完成率会算错。
           </p>
           <p>
-            <strong>没有班次号就不编班次。</strong> 老库班组记录只有日期粒度（produceWorkers.startTime），这里按工作日汇总，班次与任务明细标「来源缺失」。
+            <strong>没有班次号就不编班次。</strong> 现有班组记录只有日期粒度报工记录，这里按工作日汇总，班次与任务明细标「来源缺失」。
           </p>
         </ProtoSection>
       </ProtoPage>

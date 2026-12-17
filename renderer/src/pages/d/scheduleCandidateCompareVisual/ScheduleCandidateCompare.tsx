@@ -37,7 +37,7 @@ export default function ScheduleCandidateCompare({onBack}) {
 
     <p className="scc-note">{err
       ? `排产口径读取失败（${err}），本页不摆任何编造的候选方案与设备占用。`
-      : `真库口径：候选方案 ${real ? fmtN(real.candidates) : '…'} 个、候选资源 ${real ? fmtN(real.candidateResources) : '…'} 条、候选物料 ${real ? fmtN(real.candidateMaterials) : '…'} 条；正式派工 ${real ? fmtN(real.assignments) : '…'} 条、动作派工 ${real ? fmtN(real.actionAssignments) : '…'} 条 —— 一次排产都没跑过。查看不会生成生产单或下达派工。`}</p>
+      : `现有数据口径：候选方案 ${real ? fmtN(real.candidates) : '…'} 个、候选资源 ${real ? fmtN(real.candidateResources) : '…'} 条、候选物料 ${real ? fmtN(real.candidateMaterials) : '…'} 条；正式派工 ${real ? fmtN(real.assignments) : '…'} 条、动作派工 ${real ? fmtN(real.actionAssignments) : '…'} 条 —— 一次排产都没跑过。查看不会生成生产单或下达派工。`}</p>
 
     <section className="scc-summary">
       <div><span>候选方案</span><strong>{real ? fmtN(real.candidates) : '…'} 个</strong><small>schedule_candidate_assignment 实测</small></div>
@@ -53,7 +53,7 @@ export default function ScheduleCandidateCompare({onBack}) {
             <span><strong>{item.name}</strong><small>{item.device} · {item.date}</small></span><em>待核对</em>
           </button>)}
           {candidates.length === 0 && <p className="scc-hint" role="status" style={{margin: 0}}>
-            没有候选方案：排产相关七张表（候选派工/资源/物料、正式派工、动作派工、变更、关闭）全是 0 行。
+            没有候选方案：排产相关七张表（候选派工/资源/物料、正式派工、动作派工、变更、关闭）全是 无记录。
             要出候选方案，先要跑一次排产仿真，把方案连同设备、模具、人员、物料一起落库。
           </p>}
         </div>

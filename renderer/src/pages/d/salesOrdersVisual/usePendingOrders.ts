@@ -46,7 +46,7 @@ export function usePendingOrders(page: number, pageSize: number, keyword: string
           return {
             no: String(x.orderNo ?? x.orderId ?? ''),
             customer: String(x.customerName || '客户未关联'),
-            item: '—', // 老库订单行没有品名字段，不编
+            item: '—', // 现有订单行没有品名字段，不编
             qty: `${ordered.toLocaleString('zh-CN')} kg（已发 ${shipped.toLocaleString('zh-CN')}）`,
             batches: '—',
             due: String(x.updatedAt || ''),

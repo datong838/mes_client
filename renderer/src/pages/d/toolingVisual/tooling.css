@@ -82,3 +82,16 @@
 @media(max-width:1024px){.ui-panel{padding:13px}}
 @media(max-width:768px){.ui-table thead{display:none}.ui-table,.ui-table tbody,.ui-table tr,.ui-table td{display:block;width:100%;box-sizing:border-box}.ui-table tr{padding:8px 11px;border-bottom:1px solid var(--line)}.ui-table tr:last-child{border-bottom:0}.ui-table td{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border:0;text-align:right}.ui-table td::before{content:attr(data-label);flex:none;color:var(--muted);font-size:11px;text-align:left}.ui-table-wrap{overflow-x:visible}}
 @media(max-width:480px){.ui-filter label{min-width:0;flex:1 1 100%}.ui-filter>button{width:100%}.ui-actions button{flex:1 1 45%}.ui-panel{padding:12px}}
+
+/* N20 · MOLD-01 模具台账真数据核对区（增量，蓝系紧凑；不改原有维度） */
+.mold-ledger-review{margin:12px 0;padding:14px 16px;border:1px solid var(--blue-line,#cfdcf2);border-radius:10px;background:#fff}
+.mold-ledger-review .ui-panel-head{margin:0 0 8px}
+.mold-ledger-review .ui-panel-head>h3{margin:0;font-size:13px;line-height:1.4;font-weight:650;color:var(--blue,#27489c)}
+.mold-ledger-note{margin:8px 0;font-size:12px;line-height:1.6;color:var(--ink)}
+.mold-ledger-empty{margin:8px 0;padding:10px;border-radius:6px;background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.6;color:var(--ink)}
+.mold-ledger-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.mold-ledger-table th,.mold-ledger-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:auto!important}
+.mold-ledger-table th{color:var(--blue,#27489c);font-weight:650;background:var(--blue-soft,#e8eefb)}
+.mold-ledger-table tbody td{height:auto!important}
+.mold-ledger-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:480px){.mold-ledger-review{padding:12px}.mold-ledger-table th,.mold-ledger-table td{padding:6px;font-size:11px}}

@@ -37,3 +37,130 @@
 @media(max-width:1024px){.ui-panel{padding:13px}}
 @media(max-width:768px){.ui-table thead{display:none}.ui-table,.ui-table tbody,.ui-table tr,.ui-table td{display:block;width:100%;box-sizing:border-box}.ui-table tr{padding:8px 11px;border-bottom:1px solid var(--line)}.ui-table tr:last-child{border-bottom:0}.ui-table td{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border:0;text-align:right}.ui-table td::before{content:attr(data-label);flex:none;color:var(--muted);font-size:11px;text-align:left}.ui-table-wrap{overflow-x:visible}}
 @media(max-width:480px){.ui-filter label{min-width:0;flex:1 1 100%}.ui-filter>button{width:100%}.ui-actions button{flex:1 1 45%}.ui-panel{padding:12px}}
+
+/* ── N10 · ENG-02 工序参数清单：紧凑基线（B08 共享件，2026-12-17）────────────────────────
+   范围：只作用于 .ppr-compact（本页根容器），不覆盖其它页面。
+   口径：12px 基准字号 / 行高 1.45 / padding 12 / 密集表 28–32px / 说明收进右侧抽屉
+        状态色仅蓝系 #27489c / #e8eefb / #cfdcf2，不使用绿色系。 */
+.ppr-compact{display:grid;gap:10px;font-size:12px;line-height:1.45;color:#14213d}
+.ppr-compact .node-stepper{margin:0}
+.ppr-compact p{margin:3px 0;line-height:1.45}
+.ppr-compact h1{font-size:18px;line-height:1.3;margin:2px 0}
+.ppr-compact h2{font-size:14px;line-height:1.3;margin:0 0 4px}
+.ppr-compact h3{font-size:12.5px;line-height:1.3;margin:8px 0 4px}
+.ppr-compact .ppr-kicker{font-size:11px;color:#5f7192;letter-spacing:0}
+.ppr-compact .ppr-heading{align-items:center;gap:10px;flex-wrap:wrap}
+.ppr-compact .ppr-heading p{font-size:11.5px;margin:2px 0}
+.ppr-compact .ppr-head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ppr-compact .ppr-tag{font-size:11px;padding:2px 8px;border:1px solid #cfdcf2;border-radius:999px;background:#e8eefb;color:#27489c}
+.ppr-compact .ppr-head-actions .button{font-size:12px;min-height:28px;padding:4px 10px}
+.ppr-compact .surface{padding:12px;border:1px solid #dce4f0;border-radius:8px;background:#fff}
+.ppr-compact .ui-state{margin:0;padding:4px 8px;font-size:11.5px;line-height:1.45;border-left:3px solid #27489c;background:#e8eefb;color:#14213d}
+.ppr-compact .ui-hint{margin:3px 0;padding:4px 8px;font-size:11.5px;line-height:1.45}
+.ppr-compact .ppr-layout{gap:10px}
+.ppr-compact .ppr-main{gap:10px}
+.ppr-compact .ppr-queue{padding:10px}
+.ppr-compact .ppr-queue>p{font-size:11px;color:#5f7192}
+.ppr-compact .ppr-task-list{gap:4px;padding:2px;max-height:340px}
+.ppr-compact .ppr-task{padding:4px 7px;border:1px solid #dce4f0;border-radius:6px;gap:1px}
+.ppr-compact .ppr-task strong{font-size:12px;line-height:1.35}
+.ppr-compact .ppr-task small{font-size:10.5px;color:#5f7192}
+.ppr-compact .ppr-active{border-color:#27489c;background:#e8eefb}
+.ppr-compact .ppr-facts{gap:6px 10px;margin:8px 0}
+.ppr-compact .ppr-facts dt{font-size:11px;color:#5f7192}
+.ppr-compact .ppr-facts dd{margin:1px 0 0;font-size:11.5px;line-height:1.45}
+.ppr-compact label{display:flex;flex-direction:row;align-items:center;gap:5px;font-size:11.5px;line-height:1.45;margin:0}
+.ppr-compact input,.ppr-compact select,.ppr-compact textarea{min-height:28px;height:28px;padding:3px 7px;font-size:12px;line-height:1.3;border:1px solid #cfdcf2;border-radius:6px;background:#fff;color:#14213d;max-width:100%;min-width:0}
+.ppr-compact textarea{height:auto;min-height:54px}
+.ppr-compact .button{font-size:12px;min-height:28px;padding:4px 10px;border-radius:6px}
+.ppr-compact .ppr-form-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px 10px;margin:8px 0}
+.ppr-compact .ppr-table-scroll{margin:8px 0}
+.ppr-compact table{font-size:11.5px;min-width:720px}
+.ppr-compact th,.ppr-compact td{padding:4px 6px;font-size:11.5px;line-height:1.45;vertical-align:middle;border-bottom:1px solid #e7eef6;height:auto}
+.ppr-compact th{background:#f5f8fd;color:#5f7192;font-size:11px;white-space:nowrap;border-bottom:1px solid #dce4f0}
+.ppr-compact .ppr-editor small{font-size:10.5px;color:#5f7192;line-height:1.4}
+.ppr-compact .ppr-actions{gap:6px;margin:6px 0;align-items:center}
+.ppr-compact .ppr-actions label{display:inline-flex;flex-direction:row}
+.ppr-compact .ppr-warning{padding:6px 8px;margin:6px 0;font-size:11.5px;line-height:1.45;border-radius:5px;background:#f8fafd;color:#46597a;border-left:3px solid #b97c19}
+.ppr-compact .ppr-notice{padding:6px 8px;margin:6px 0;font-size:11.5px;border-radius:5px;background:#e8eefb;color:#14213d;border-left:3px solid #27489c}
+.ppr-compact details{margin-top:8px;padding-top:6px;border-top:1px solid #dce4f0}
+.ppr-compact summary{font-size:11.5px;line-height:1.45;color:#27489c;padding:2px}
+.ppr-compact pre{font-size:10.5px;line-height:1.45;padding:8px;background:#f8fafd;border:1px solid #dce4f0;border-radius:6px}
+.ppr-compact .ppr-history-row{padding:6px 8px;gap:2px;border:1px solid #dce4f0;border-radius:6px}
+.ppr-compact .ppr-history-row strong{font-size:12px}
+.ppr-compact .ppr-history-row span{font-size:10.5px}
+.ppr-compact .ppr-review{padding:12px;margin:0;border:1px solid #cfdcf2;border-radius:8px;box-shadow:none}
+.ppr-compact .ppr-review-head gap{gap:8px}
+.ppr-compact .ppr-review h2{font-size:14px;margin:2px 0}
+.ppr-compact .ppr-review p{font-size:11.5px;margin:2px 0;color:#5f7192}
+.ppr-compact .ppr-review-head small{font-size:11px;color:#27489c}
+.ppr-compact .ppr-review-scroll{margin-top:6px;border:1px solid #dce4f0;border-radius:8px}
+.ppr-compact .ppr-review th,.ppr-compact .ppr-review td{padding:5px 7px;font-size:11.5px;line-height:1.45}
+.ppr-compact .ppr-review th{background:#f5f8fd;font-size:11px}
+/* 三步定位条 */
+.ppr-stage-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 10px;border:1px solid #dce4f0;border-radius:8px;background:#f8fafd;font-size:11.5px;color:#5f7192}
+.ppr-stage-title{font-weight:600;color:#27489c}
+.ppr-stage-strip ol{display:flex;list-style:none;margin:0;padding:0;gap:4px;flex-wrap:wrap}
+.ppr-stage-strip li{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border:1px solid #dce4f0;border-radius:999px;background:#fff;font-size:11px;color:#5f7192}
+.ppr-stage-no{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#e8eefb;color:#27489c;font-size:10px}
+.ppr-stage-strip li.is-done{background:#e8eefb;border-color:#cfdcf2;color:#27489c}
+.ppr-stage-strip li.is-on{background:#27489c;border-color:#27489c;color:#fff;font-weight:600}
+.ppr-stage-strip li.is-on .ppr-stage-no{background:#fff;color:#27489c}
+.ppr-stage-note{margin-left:auto;font-size:10.5px;color:#5f7192}
+/* 参数集（定义库）第一入口：真实来源计数 + 空态 */
+.ppr-lib{padding:12px;border:1px solid #cfdcf2;border-radius:8px;background:#fff;display:grid;gap:8px}
+.ppr-lib-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ppr-lib-head small{font-size:11px;color:#27489c}
+.ppr-lib-head h2{font-size:14px;line-height:1.3;margin:1px 0 0}
+.ppr-lib-state{font-size:11px;color:#27489c;background:#e8eefb;border:1px solid #cfdcf2;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.ppr-lib-counts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0}
+.ppr-lib-counts>div{padding:6px 8px;border:1px solid #dce4f0;border-radius:6px;background:#f8fafd;min-width:0}
+.ppr-lib-counts dt{font-size:10.5px;color:#5f7192;line-height:1.3}
+.ppr-lib-counts dd{margin:1px 0 0;font-size:12px;font-weight:600;color:#27489c;line-height:1.35;overflow-wrap:anywhere}
+.ppr-lib-scroll{margin:0;border:1px solid #dce4f0;border-radius:6px;overflow-x:auto}
+.ppr-lib-table{width:100%;min-width:680px;border-collapse:collapse;font-size:11px;table-layout:fixed}
+.ppr-lib-table th{background:#f5f8fd;color:#5f7192;text-align:left;padding:4px 6px;font-size:10.5px;border-bottom:1px solid #dce4f0;white-space:nowrap}
+.ppr-lib-table td{padding:4px 6px;border-bottom:1px solid #e7eef6;line-height:1.45;height:auto}
+.ppr-lib-empty{color:#5f7192;line-height:1.5;font-size:11px;white-space:normal;padding:6px 8px;margin:0;border:1px dashed #cfdcf2;border-radius:6px;background:#f8fafd}
+.ppr-lib-table .ppr-lib-empty{border:0;border-radius:0;background:none;padding:6px!important}
+.ppr-lib-alert{margin:0;padding:4px 8px;font-size:11.5px;border-radius:5px;background:#e8eefb;color:#27489c;border-left:3px solid #b97c19}
+.ppr-lib-ops{margin:0;font-size:11px;color:#46597a;line-height:1.45}
+.ppr-lib-note{margin:0!important;border-top:0!important;padding-top:0!important}
+/* 右侧「口径与来源」抽屉 */
+.ppr-drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);z-index:60;background:#fff;border-left:1px solid #cfdcf2;box-shadow:-8px 0 24px rgba(20,33,61,.12);overflow:auto;padding:12px 14px 24px;font-size:12px;line-height:1.45;color:#14213d}
+.ppr-drawer>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid #dce4f0;margin-bottom:8px}
+.ppr-drawer>header strong{font-size:13px;color:#27489c}
+.ppr-drawer>header .button{font-size:12px;padding:3px 10px;min-height:28px}
+.ppr-drawer>section{margin-bottom:12px}
+.ppr-drawer h3{font-size:12px;line-height:1.3;margin:0 0 4px;color:#14213d}
+.ppr-drawer p{font-size:11.5px;line-height:1.5;margin:2px 0;color:#46597a}
+.ppr-drawer code{font-size:10.5px;background:#e8eefb;color:#27489c;padding:1px 5px;border-radius:4px}
+.ppr-drawer-list{margin:0;padding-left:16px;font-size:11.5px;line-height:1.5;color:#46597a}
+.ppr-drawer-list li{margin:3px 0}
+.ppr-drawer-route{margin:0;padding-left:18px;font-size:11.5px;line-height:1.45;color:#46597a}
+.ppr-drawer-route li{margin:0 0 6px}
+.ppr-drawer-route strong{display:block;color:#27489c;font-size:11.5px}
+.ppr-drawer-route p{margin:1px 0 0}
+@media(max-width:820px){
+  .ppr-compact{gap:8px}
+  .ppr-compact .ppr-head-actions{width:100%;justify-content:space-between}
+  .ppr-compact .ppr-layout{grid-template-columns:minmax(0,1fr)}
+  .ppr-compact .ppr-lib-counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ppr-compact .ppr-facts,.ppr-compact .ppr-form-grid{grid-template-columns:minmax(0,1fr)}
+  .ppr-compact .ppr-actions label{min-width:0;width:100%}
+  .ppr-compact .ppr-stage-note{margin-left:0}
+  /* 全局 tbody td{height:1px!important} 在窄屏会把单元格压扁，本页显式还原高度 */
+  .ppr-compact table tbody td{height:auto!important}
+}
+/* N10 追加：左本岗任务 · 右办理两栏（解包原被 DesignTool 隐藏的真实控件） */
+.ppr-compact .ppr-layout{grid-template-columns:220px minmax(0,1fr);align-items:start}
+.ppr-compact .ppr-queue{position:sticky;top:8px}
+.ppr-compact .ppr-role-pick{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.ppr-compact .ppr-role-pick label{display:inline-flex;flex-direction:row;align-items:center;gap:5px;white-space:nowrap}
+.ppr-compact .ppr-permit-fold{margin:0!important;border-top:1px solid #dce4f0!important;padding-top:4px!important}
+.ppr-compact .ppr-permit-fold>summary{font-size:11.5px;color:#5f7192;cursor:pointer}
+.ppr-compact .ppr-permit-fold .ppr-actions{margin:4px 0 0}
+@media(max-width:820px){
+  .ppr-compact .ppr-layout{grid-template-columns:minmax(0,1fr)}
+  .ppr-compact .ppr-queue{position:static}
+}

@@ -377,7 +377,7 @@ export function SalesHandoffPage(props: SalesHandoffPageProps): React.ReactEleme
       </footer>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>交接的是责任人，不是账。</strong> 换人之后应收还挂在客户名下、合同主体也没变。把交接当成「账也转过去了」会导致催款找错人。
           </p>

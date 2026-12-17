@@ -79,7 +79,7 @@ export default function MobileReceiving({onOpen}) {
   return <main className="mobile-tasks mobile-receiving">
     <header className="mobile-tasks-header">
       <div><p>仓储工作 / 到货收货</p><h1>{current ? '入库单详情' : '到货收货'}</h1>
-        <span>{current ? '核对供应商、物料与入库明细（老库真实单据）' : `老库材料入库单 ${total === null ? '…' : fmtN(total)} 张，按入库日期倒序`}</span></div>
+        <span>{current ? '核对供应商、物料与入库明细（现有真实单据）' : `现有材料入库单 ${total === null ? '…' : fmtN(total)} 张，按入库日期倒序`}</span></div>
       {current ? <button type="button" onClick={() => setSelected('')}>返回列表</button> : <a href="#workbench">返回工作台</a>}
     </header>
 
@@ -104,7 +104,7 @@ export default function MobileReceiving({onOpen}) {
             {x.purchaseOrderNo ? ` · 采购单 ${x.purchaseOrderNo}` : ''}
           </li>)}
         </ul>
-        <small>老库明细行没有单位字段，也不带材料名称；只能给编码、数量与单价。</small>
+        <small>现有明细行没有单位字段，也不带材料名称；只能给编码、数量与单价。</small>
       </section>}
 
       <details className="mobile-inspection-record">
@@ -118,7 +118,7 @@ export default function MobileReceiving({onOpen}) {
           <p>入库单 {current.inboundNo} · {current.supplierName || '供应商未记录'}</p>
           <p>入库明细合计：{detail ? fmtN(lineQty) : '…'}</p>
           <p>{checkText}</p>
-          <small>填写用于查看，不登记收货；老库没有单位字段，单位取人工填写。</small>
+          <small>填写用于查看，不登记收货；现有数据没有单位字段，单位取人工填写。</small>
         </div>
       </details>
 
@@ -133,7 +133,7 @@ export default function MobileReceiving({onOpen}) {
       <a className="mobile-task-primary" href="#warehouse" onClick={() => onOpen?.('warehouse')}>进入收货工作区 →</a>
     </section> : <>
       <section className="mobile-task-count">
-        <div><span>老库入库单</span><strong>{total === null ? '…' : fmtN(total)}</strong></div>
+        <div><span>现有入库单</span><strong>{total === null ? '…' : fmtN(total)}</strong></div>
         <div><span>本页列表</span><strong>{heads === null ? '…' : list.length}</strong></div>
         <div><span>退货单（全库）</span><strong>4</strong></div>
       </section>

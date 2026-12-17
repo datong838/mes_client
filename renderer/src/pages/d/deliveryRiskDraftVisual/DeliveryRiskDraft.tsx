@@ -52,7 +52,7 @@ export default function DeliveryRiskDraft(){
     </section>
 
     <div className="dlrisk-grid">
-      <section className="dlrisk-card"><h2>订单信息（真库）</h2>
+      <section className="dlrisk-card"><h2>订单信息（现有数据）</h2>
         <dl>
           <div><dt>客户订单</dt><dd>{row ? row.no : '未选择'}</dd></div>
           <div><dt>客户</dt><dd>{row ? row.customer : '未选择'}</dd></div>

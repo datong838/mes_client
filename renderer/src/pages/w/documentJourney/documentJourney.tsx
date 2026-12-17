@@ -230,7 +230,7 @@ export function DocumentJourney(props: DocumentJourneyProps): React.ReactElement
             <>
               <small>下一步</small>
               <strong>回看文档清单</strong>
-              <p>分类树（docCata）老库为空，清单页不提供按分类浏览；要看某份文档的版本轨迹用本页按 fileId 查。</p>
+              <p>分类树（docCata）现有数据为空，清单页不提供按分类浏览；要看某份文档的版本轨迹用本页按 fileId 查。</p>
               <a className="button" href="#/documents/knowledge">看知识文档清单</a>
             </>
           }

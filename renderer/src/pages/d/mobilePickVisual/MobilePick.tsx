@@ -40,7 +40,7 @@ export default function MobilePick({onBack}){
 
   return <main className="mobile-pick-demo">
     <header className="mp-head"><div><p>仓储现场 / 发货拣配</p><h1>待拣批次</h1><span>从库里有未发量的成品批次里选一批，核对待拣与拟拣数量。</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#warehouse-journey')}>返回仓储跟进</button></header>
-    <p className="mp-note">真库口径：待拣批次来自成品库存与订单未发量的差（page/warehouseJourney，status=PARTIAL_DELIVERED 共 {data ? num(data.total) : '…'} 行）。拟拣不是实际出库，库存仍按原数量保留。</p>
+    <p className="mp-note">现有数据口径：待拣批次来自成品库存与订单未发量的差（page/warehouseJourney，status=PARTIAL_DELIVERED 共 {data ? num(data.total) : '…'} 行）。拟拣不是实际出库，库存仍按原数量保留。</p>
 
     <section className="mp-panel">
       <h2>选择成品批次</h2>

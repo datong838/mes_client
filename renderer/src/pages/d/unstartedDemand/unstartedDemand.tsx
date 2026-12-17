@@ -169,8 +169,8 @@ export function UnstartedDemandPage(props: UnstartedDemandPageProps): React.Reac
         title="未启动需求"
         hint={
           <>
-            已提出但未审批的物料需求（老库 iState=01），排产前最该盯的备料缺口。
-            实测 25 行里只有 6 行是型材（有规格/牌号/棒数），其余为普通物料，只按需求量口径。
+            已提出但未审批的物料需求（现有数据 iState=01），排产前最该盯的备料缺口。
+            实测只有少数行是型材（有规格/牌号/棒数），其余为普通物料，只按需求量口径。
           </>
         }
         tabs={[
@@ -273,7 +273,7 @@ export function UnstartedDemandPage(props: UnstartedDemandPageProps): React.Reac
       </footer>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>未审批 ≠ 可排产。</strong> 未启动需求还没走完审批，不能直接排进产线。它是备料预警：提前备，别等审批下来再急。
         </p>

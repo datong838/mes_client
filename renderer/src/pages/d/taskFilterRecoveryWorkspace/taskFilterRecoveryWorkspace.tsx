@@ -296,7 +296,7 @@ export function TaskFilterRecoveryWorkspace(
       )}
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>恢复筛选不等于隐藏任务。</strong> 恢复的是「上次看的角度」，任务总量没变。别忘了重置——带着旧筛选找新任务，会以为没活干。
         </p>

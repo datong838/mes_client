@@ -320,7 +320,7 @@ export function InvoiceMatchPage({ api, initialPeriod }: InvoiceMatchPageProps):
       </section>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>差异必须为 0 才核得上。</strong> 少开、多开、币种折算错都会体现在这个差额上。有差额就提交，等于把一个错账标成「已核对」。
           </p>

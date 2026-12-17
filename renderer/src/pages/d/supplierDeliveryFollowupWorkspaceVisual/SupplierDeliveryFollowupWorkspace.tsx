@@ -110,7 +110,7 @@ export default function SupplierDeliveryFollowupWorkspace({onBack}) {
             <small>草稿不发送、不改采购单状态；实际到货以收货记录为准。</small>
           </div>}
           <a href="#purchase-delivery-demo">查看收货工作区 →</a>
-          <small>进入后请重新选择采购单；老库没有分批交货计划，本页不编批次划分。</small>
+          <small>进入后请重新选择采购单；现有数据没有分批交货计划，本页不编批次划分。</small>
         </>}
       </section>
     </div>

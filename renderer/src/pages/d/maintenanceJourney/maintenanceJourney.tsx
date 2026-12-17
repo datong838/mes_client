@@ -162,7 +162,7 @@ export function MaintenanceJourney({ api: apiProp }: MaintenanceJourneyProps): R
       {state.kind === 'ready' && state.items.length === 0 && (
         <ProtoSection
           title="维保任务"
-          meta="0 条"
+          meta="口径说明"
           bleed={false}
           lead="当前没有待处理的维保任务。空不等于没有风险：设备台账里长期没有维保记录，往往说明维保没在系统里记，而不是设备不用修。"
         >

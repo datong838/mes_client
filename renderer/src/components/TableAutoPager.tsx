@@ -140,6 +140,10 @@ export function TableAutoPager({ pageSize = DEFAULT_PAGE_SIZE, scope = '.app-con
       const rows = dataRows(table);
       const total = rows.length;
       const anchor = anchorFor(table);
+      // 同一表格在 scope 内游离的旧 pager（表格被 React 重建后 anchor 变化）也一并清理，防增殖
+      root.querySelectorAll('.auto-pager').forEach((el) => {
+        if (el !== anchor.nextElementSibling) el.remove();
+      });
       const existing = anchor.nextElementSibling;
       const pagerEl = existing && existing.classList.contains('auto-pager') ? (existing as HTMLElement) : null;
 
@@ -209,6 +213,11 @@ export function TableAutoPager({ pageSize = DEFAULT_PAGE_SIZE, scope = '.app-con
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       if (timer !== undefined) window.clearTimeout(timer);
+      // 2026-12-14（P16 §45.9）：卸载时清掉本组件插入的所有 auto-pager。
+      // 此前 cleanup 不删：pager 是游离于 React 之外的 DOM 节点，表格被 React 卸载
+      // （切 tab）后 pager 仍留在原处；新表格渲染时 anchor.nextElementSibling 查不到
+      // 旧 pager → 再插一个 → 分页器增殖（实测切「边界规则」再切回会叠加）。
+      root.querySelectorAll('.auto-pager').forEach((el) => el.remove());
     };
   }, [pageSize, scope]);
 

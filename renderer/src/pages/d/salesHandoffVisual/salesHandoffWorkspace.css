@@ -1,0 +1,489 @@
+/* 履约风险与岗位交接（N07 / SAL-06）页面样式 · 紧凑基线 + 左选右办 + 台账/办理混合
+   仅作用在 .shp-page 命名空间下；状态色统一蓝系，不用绿色系。 */
+
+.shp-page {
+  min-width: 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-bottom: 8px;
+  color: var(--ink, #14213d);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.shp-page .button {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--compact-accent-line, #cfdcf2);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--compact-accent, #27489c);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.shp-page .button:hover:not(:disabled) {
+  background: var(--compact-soft, #f5f8fd);
+}
+.shp-page .button.primary {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent, #27489c);
+  color: #fff;
+}
+.shp-page .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.shp-kicker {
+  margin: 0;
+  color: var(--compact-muted, #5f7192);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.shp-title h1 {
+  margin: 2px 0 0;
+  color: #14213d;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.shp-head-actions {
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.shp-link {
+  color: var(--compact-accent, #27489c);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 3px 6px;
+  border-radius: 5px;
+}
+.shp-link:hover {
+  background: var(--compact-accent-bg, #e8eefb);
+  text-decoration: underline;
+}
+
+/* 四项统计 */
+.shp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.shp-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #e3eaf6;
+  border-radius: 8px;
+  background: #fafcff;
+}
+.shp-stat small {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.shp-stat strong {
+  color: #14213d;
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.shp-stat span {
+  color: #7a8aa3;
+  font-size: 11px;
+}
+
+/* 页签 */
+.shp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.shp-page .shp-tabs button {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid #d7e1f2;
+  border-radius: 7px;
+  background: #fff;
+  color: #3b4d6b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.shp-page .shp-tabs button[aria-selected='true'] {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+}
+
+.shp-error {
+  border-left: 3px solid #b54747;
+}
+.shp-error p {
+  margin: 4px 0 8px;
+  color: #7a2b2b;
+}
+
+/* 左选右办：履约风险 */
+.shp-risk-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.55fr);
+  gap: 8px;
+  align-items: start;
+}
+.shp-handoff-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+.shp-risk-layout > *,
+.shp-handoff-layout > * {
+  min-width: 0;
+}
+
+/* 指标卡 */
+.shp-metrics {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.shp-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 10px;
+  border: 1px solid #e3eaf6;
+  border-radius: 8px;
+  background: #fafcff;
+}
+.shp-metric small {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.shp-metric strong {
+  color: var(--compact-accent, #27489c);
+  font-size: 18px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.shp-metric strong em {
+  color: #5f7192;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+}
+.shp-metric span {
+  color: #7a8aa3;
+  font-size: 11px;
+}
+.shp-jump-row {
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* 筛选行 */
+.shp-filters {
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.shp-filter-label {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.shp-page .shp-chip {
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid #d7e1f2;
+  border-radius: 999px;
+  background: #fff;
+  color: #3b4d6b;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.shp-page .shp-chip:hover {
+  background: #f5f8fd;
+}
+.shp-page .shp-chip.is-active {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+}
+.shp-spacer {
+  flex: 1 1 auto;
+}
+
+/* 表格 */
+.shp-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e6edf7;
+  border-radius: 8px;
+}
+.shp-table-scroll table.compact-dense {
+  min-width: 560px;
+}
+.shp-handoff-layout .shp-table-scroll table.compact-dense {
+  min-width: 480px;
+}
+.shp-page tbody tr {
+  cursor: pointer;
+}
+.shp-page tbody tr.is-selected {
+  background: var(--compact-accent-bg, #e8eefb);
+}
+.shp-page tbody tr.is-selected th,
+.shp-page tbody tr.is-selected td {
+  color: #14213d;
+}
+.shp-page tbody th[scope='row'] {
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* 表内动作按钮与徽标压到密集表口径：行高控制在 28–32px（按钮 22px + 单元格上下内边距 10px） */
+.shp-page .shp-table-scroll table tbody td {
+  line-height: 1.25;
+}
+.shp-page .shp-table-scroll table tbody .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: top;
+  min-height: 20px;
+  height: 20px;
+  padding: 0 7px;
+  font-size: 11px;
+  line-height: 1;
+}
+.shp-page .shp-table-scroll .shp-badge {
+  padding: 0 6px;
+  line-height: 16px;
+  vertical-align: top;
+}
+
+.shp-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 状态徽标（蓝系；待接来源为中性灰蓝） */
+.shp-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid #cfdcf2;
+  border-radius: 999px;
+  background: #f3f7fd;
+  color: #27489c;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.shp-badge.is-pending,
+.shp-badge.is-handed_off {
+  border-color: #cfdcf2;
+  background: #e8eefb;
+  color: #27489c;
+}
+.shp-badge.is-accepted {
+  border-color: #b9cff0;
+  background: #dbe7fb;
+  color: #1d3a80;
+}
+.shp-badge.is-done {
+  border-color: #a8c3ea;
+  background: #cfe0f8;
+  color: #16306b;
+}
+.shp-badge.is-unknown {
+  border-color: #dfe5ee;
+  background: #f4f6fa;
+  color: #5f7192;
+  font-weight: 500;
+}
+
+.shp-state {
+  margin: 0;
+  padding: 10px;
+  color: #5f7192;
+}
+.shp-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 10px;
+  border: 1px dashed #cfdcf2;
+  border-radius: 8px;
+  background: #fafcff;
+  color: #3b4d6b;
+}
+.shp-empty p {
+  margin: 0;
+}
+
+/* 交接办理区 */
+.shp-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin: 0;
+}
+.shp-fields > div {
+  min-width: 0;
+}
+.shp-fields dt {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.shp-fields dd {
+  margin: 1px 0 0;
+  color: #14213d;
+  overflow-wrap: anywhere;
+}
+.shp-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid #e3eaf6;
+  border-radius: 8px;
+  background: #fafcff;
+  font-size: 11px;
+  color: #3b4d6b;
+}
+.shp-flow span {
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+.shp-flow span.is-current {
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+  font-weight: 600;
+}
+.shp-flow i {
+  color: #8ea2c0;
+  font-style: normal;
+}
+.shp-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 0 2px;
+  border-top: 1px solid #e6edf7;
+}
+.shp-note {
+  margin: 0;
+  padding: 6px 8px;
+  border-left: 3px solid #cfdcf2;
+  border-radius: 0 6px 6px 0;
+  background: #f5f8fd;
+  color: #3b4d6b;
+  font-size: 11.5px;
+}
+
+/* 责任关系 */
+.shp-rel-controls {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.shp-select-label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.shp-select {
+  min-height: 26px;
+  max-width: 260px;
+  padding: 2px 6px;
+  border: 1px solid #cfdcf2;
+  border-radius: 6px;
+  background: #fff;
+  color: #14213d;
+  font: inherit;
+  font-size: 12px;
+}
+.shp-rel-table {
+  min-width: 560px;
+}
+
+/* 抽屉 */
+.shp-drawer h4 {
+  margin: 0 0 4px;
+  color: #14213d;
+  font-size: 12px;
+  font-weight: 650;
+}
+.shp-list {
+  margin: 0;
+  padding-left: 16px;
+  color: #3b4d6b;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.shp-field-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  margin: 0 0 6px;
+}
+.shp-field-list dt {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.shp-field-list dd {
+  margin: 1px 0 0;
+  color: #14213d;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  .shp-risk-layout,
+  .shp-handoff-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shp-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .shp-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shp-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shp-fields,
+  .shp-field-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shp-title h1 {
+    font-size: 16px;
+  }
+}

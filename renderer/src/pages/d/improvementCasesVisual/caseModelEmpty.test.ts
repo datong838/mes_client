@@ -43,6 +43,6 @@ describe('H3 改进事项：无案例时的空态与骨架', () => {
 
   it('visibleCase / nextStep 在无对象时如实返回空态', () => {
     expect(visibleCase(initialState())).toBeNull();
-    expect(nextStep(undefined)).toContain('真库暂无改进事项');
+    expect(nextStep(undefined)).toContain('现有数据暂无改进事项');
   });
 });

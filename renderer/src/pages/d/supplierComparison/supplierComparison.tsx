@@ -75,7 +75,7 @@ export const ErrorCodes = {
 
 export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
   { id: 'multi', label: '可比物料', note: '至少 2 家供应商同物料同单位报价，按价差从大到小' },
-  { id: 'all', label: '全部有报价', note: '含只有 1 家报价的物料（价差恒 0，比价无意义）' },
+  { id: 'all', label: '全部有报价', note: '含只有单一报价的物料（价差恒 0，比价无意义）' },
 ];
 
 /**
@@ -205,7 +205,7 @@ export function SupplierComparisonPage(props: SupplierComparisonPageProps): Reac
             {summary && (
               <>
                 {' '}有报价的物料 {summary.materialsWithQuotes} 个，其中{' '}
-                <strong>{summary.multiSupplierMaterials}</strong> 个有 2 家以上供应商可比，最大价差 {summary.maxSpread.toFixed(2)}。
+                <strong>{summary.multiSupplierMaterials}</strong> 个有多家供应商可比，最大价差 {summary.maxSpread.toFixed(2)}。
               </>
             )}
           </>
@@ -402,13 +402,13 @@ export function SupplierComparisonPage(props: SupplierComparisonPageProps): Reac
         <dl className="kv">
           <dt>必须按单位分组</dt>
           <dd>
-            采购明细 <code>cgxj</code> 的计量单位不统一：个 3,060 行、件 1,715、只 979、kg 650、
+            采购明细 <code>采购单价</code> 的计量单位不统一（分布见页内单位统计）：个 / 件 / 只 / kg 混用，
             支 544、卷 240、把 215、台 159…… 不按单位分组，就会把「每 kg」和「每个」直接比大小，
             价差全是假的。所以这里的分组键是<strong>物料 + 计量单位</strong>。
           </dd>
-          <dt>为什么只有 107 个可比</dt>
+          <dt>为什么可比物料只占一部分</dt>
           <dd>
-            有报价的物料 1,255 个，但其中 1,148 个只有一家供应商报过价 —— 那些价差恒为 0，
+            有报价的物料里，大多数只有一家供应商报过价 —— 那些价差恒为 0，
             没有比价意义。「可比物料」视图只留至少 2 家的 107 个。
           </dd>
           <dt>价差率怎么读</dt>
@@ -419,8 +419,8 @@ export function SupplierComparisonPage(props: SupplierComparisonPageProps): Reac
           </dd>
           <dt>供应商代码是 khdm</dt>
           <dd>
-            采购明细上 <code>khdm</code> 装的是供应商（实测 9,097 行 <code>khlb=02</code>、
-            74 行 <code>03</code>，无一行纯客户），名字取自 <code>pubkhxx</code>。
+            采购明细上 <code>客户编码</code> 装的是供应商（实测基本全是 <code>khlb=02</code>、
+            少量行标记为 <code>03</code>，无一行纯客户），名字取自 <code>客户档案</code>。
             字典标"客户代码"是通用写法，语义随模块变。
           </dd>
           <dt>这不是「应降本金额」</dt>

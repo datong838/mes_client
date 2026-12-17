@@ -324,7 +324,7 @@ export function PersonnelHistoryPageView(props: PersonnelHistoryPageProps): JSX.
         title="任职与岗位资格"
         hint={
           <>
-            老库记录的是岗位调动历史：谁在什么时间从哪个部门调到哪个部门。
+            现有记录的是岗位调动历史：谁在什么时间从哪个部门调到哪个部门。
             这页没有「资格证书 + 有效期」这套表，要看资格准入去「岗位资格」页。
           </>
         }
@@ -354,7 +354,7 @@ export function PersonnelHistoryPageView(props: PersonnelHistoryPageProps): JSX.
       <ProtoSection
         title="任职调动历史"
         meta={`共 ${total} 条`}
-        lead="老库记录的是**岗位调动**：谁在什么时间从哪个部门调到哪个部门。这里没有「资格证书 + 有效期」这套表，所以不出那几列——不摆假列。"
+        lead="现有记录的是**岗位调动**：谁在什么时间从哪个部门调到哪个部门。这里没有「资格证书 + 有效期」这套表，所以不出那几列——不摆假列。"
       >
       <div className="toolbar">
         <label htmlFor="ph-kw">搜索</label>
@@ -412,11 +412,11 @@ export function PersonnelHistoryPageView(props: PersonnelHistoryPageProps): JSX.
             <th>员工</th>
             <th>工号</th>
             <th>部门</th>
-            <th>岗位（老库无岗位表）</th>
+            <th>岗位（现有数据没有岗位表）</th>
             <th>原部门</th>
             <th>新部门</th>
             <th>调动日期</th>
-            <th>资格代码（老库无）</th>
+            <th>资格代码（现有数据没有）</th>
             <th>备注</th>
           </tr>
         </thead>
@@ -477,9 +477,9 @@ export function PersonnelHistoryPageView(props: PersonnelHistoryPageProps): JSX.
       </footer>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
-          <strong>这页是调动历史，不是资格证台账。</strong> 老库只有「从哪个部门调到哪个部门、哪天调的」，没有证书编号与有效期。要做资格准入，得看「岗位资格」页，或先补资格证表。
+          <strong>这页是调动历史，不是资格证台账。</strong> 现有数据只有「从哪个部门调到哪个部门、哪天调的」，没有证书编号与有效期。要做资格准入，得看「岗位资格」页，或先补资格证表。
         </p>
         <p>
           <strong>历史不能覆盖。</strong> 每次调动新增一条记录，不覆盖旧记录。要查「他当年在哪个岗」，靠的就是这些留痕。

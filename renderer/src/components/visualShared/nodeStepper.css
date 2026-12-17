@@ -1,0 +1,310 @@
+/* 顶部节点条 NodeStepper（B08 · 2026-12-17）
+   上一节点 → 本节点（高亮）→ 下一节点；前/后节点只读跳转，不办理、不写业务状态。
+   颜色沿用全站蓝系（#27489c / #e8eefb / #cfdcf2），不用绿色系。 */
+
+.node-stepper {
+  display: grid;
+  gap: var(--compact-gap, 8px);
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--compact-line-color, #dce4f0);
+  border-radius: 10px;
+  background: var(--compact-bg, #ffffff);
+  color: var(--compact-ink, #14213d);
+  font-size: var(--compact-font, 12px);
+  line-height: var(--compact-line, 1.45);
+}
+
+.node-stepper-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--compact-gap, 8px);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.node-stepper-headtext {
+  display: flex;
+  align-items: baseline;
+  gap: var(--compact-gap, 8px);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.node-stepper-title {
+  flex: none;
+  font-size: var(--compact-font, 12px);
+  font-weight: 600;
+  color: #22344f;
+  line-height: var(--compact-line, 1.45);
+}
+.node-stepper-goal {
+  min-width: 0;
+  color: var(--compact-muted, #5f7192);
+  font-size: var(--compact-font-sm, 11px);
+  line-height: var(--compact-line, 1.45);
+}
+.node-stepper-count {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+  font-size: var(--compact-font-sm, 11px);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.node-stepper ol {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.node-stepper li {
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.node-stepper li + li::before {
+  content: "→";
+  align-self: center;
+  flex: none;
+  padding: 0 2px;
+  color: #8fa0bd;
+  font-size: 11px;
+}
+
+.node-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--compact-row-min, 28px);
+  padding: 4px 8px;
+  border: 1px solid #e2e9f4;
+  border-radius: 8px;
+  background: #fbfcfe;
+  color: #33486a;
+  font-size: var(--compact-font, 12px);
+  line-height: 1.35;
+  text-decoration: none;
+}
+a.node-step {
+  cursor: pointer;
+}
+a.node-step:hover {
+  border-color: var(--compact-accent-line, #cfdcf2);
+  background: var(--compact-soft, #f5f8fd);
+}
+a.node-step:focus-visible {
+  outline: 2px solid #91a9ff;
+  outline-offset: 2px;
+}
+.node-step-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+  font-size: 11px;
+  font-weight: 700;
+}
+.node-step-body {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.node-step-body strong {
+  overflow: hidden;
+  font-size: var(--compact-font, 12px);
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.node-step-body small {
+  overflow: hidden;
+  color: var(--compact-muted, #5f7192);
+  font-size: 10.5px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.node-step-state {
+  flex: none;
+  margin-left: auto;
+  color: #7d8fae;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.node-stepper li.is-done .node-step {
+  border-color: var(--compact-accent-line, #cfdcf2);
+  background: #f3f7fe;
+}
+.node-stepper li.is-done .node-step-no {
+  background: var(--compact-accent, #27489c);
+  color: #ffffff;
+}
+.node-stepper li.is-done .node-step-state {
+  color: var(--compact-accent, #27489c);
+}
+
+.node-stepper li.is-current .node-step {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent-bg, #e8eefb);
+  box-shadow: inset 0 0 0 1px var(--compact-accent, #27489c);
+}
+.node-stepper li.is-current .node-step-no {
+  background: var(--compact-accent, #27489c);
+  color: #ffffff;
+}
+.node-stepper li.is-current .node-step-body strong {
+  color: #14213d;
+}
+.node-stepper li.is-current .node-step-state {
+  color: var(--compact-accent, #27489c);
+}
+
+.node-stepper li.is-todo .node-step {
+  color: #5f7192;
+}
+
+.node-stepper-note {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: var(--compact-font-sm, 11px);
+  line-height: var(--compact-line, 1.45);
+}
+.node-stepper-hint {
+  color: #3b4d66;
+}
+.node-stepper-readonly-note {
+  color: #7d8fae;
+}
+.node-stepper-empty {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px dashed #d5deec;
+  border-radius: 8px;
+  background: #fbfcfe;
+  color: #4f6180;
+  font-size: var(--compact-font, 12px);
+  line-height: var(--compact-line, 1.45);
+}
+
+@media (max-width: 600px) {
+  .node-stepper {
+    padding: 8px 10px;
+  }
+  .node-stepper ol {
+    flex-wrap: nowrap;
+  }
+  .node-stepper li {
+    flex: 0 0 auto;
+    min-width: 148px;
+  }
+  .node-step-state {
+    display: none;
+  }
+}
+
+/* 窄屏兜底（V01 双宽度走查 390px 实测）：长 hint/note 不得撑破横向滚动 */
+.node-stepper-head,
+.node-stepper-headtext,
+.node-stepper-note {
+  max-width: 100%;
+  min-width: 0;
+}
+.node-stepper-hint,
+.node-stepper-readonly-note {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+@media (max-width: 480px) {
+  .node-stepper-head {
+    flex-wrap: wrap;
+  }
+}
+
+/* 主子链路分层 + 全站等宽（2026-12-17 复审）：子链路挂在主链路下方，虚线框 + 蓝左边线，
+   与主链路实线蓝边区分；每页节点卡固定 5 等分宽，页面切换不再跳宽。 */
+.node-stepper {
+  border: 1px dashed #c3d3ef;
+  border-left: 3px solid #7d9bd6;
+  background: #fbfcff;
+}
+.node-stepper-branch {
+  flex: none;
+  color: #7d9bd6;
+  font-size: 13px;
+  line-height: 1;
+  transform: translateY(1px);
+}
+.node-stepper-kind {
+  flex: none;
+  padding: 1px 7px;
+  border: 1px solid #9db6e8;
+  border-radius: 999px;
+  color: #27489c;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.node-stepper-parent {
+  min-width: 0;
+  color: #4d638c;
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.node-stepper ol {
+  gap: 16px;
+}
+.node-stepper li {
+  position: relative;
+  flex: 0 0 calc((100% - 64px) / 5);
+  max-width: none;
+  min-width: 0;
+}
+.node-stepper li + li::before {
+  position: absolute;
+  left: -13px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0;
+}
+.node-step {
+  flex: 1 1 auto;
+  width: 100%;
+}
+@media (max-width: 1100px) {
+  .node-stepper li {
+    flex: 0 0 188px;
+  }
+}
+@media (max-width: 600px) {
+  .node-stepper li {
+    flex: 0 0 156px;
+    min-width: 0;
+  }
+}

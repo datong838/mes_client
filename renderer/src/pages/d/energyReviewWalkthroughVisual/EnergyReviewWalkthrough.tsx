@@ -25,12 +25,12 @@ export default function EnergyReviewWalkthrough({ onOpen, onBack }) {
         meta={["核对范围：一厂电、天然气", "参与岗位：能源、现场、成本", "期间以真实计量周期为准"]}
         back={{ href: "#energy-journey", label: "返回能源跟进" }}
         summary={[
-          { label: "待核环节", value: "0 项", note: "真库 energy_reading / energy_allocation 0 行，本页不预置演练环节", tone: "warn" },
+          { label: "待核环节", value: "暂无", note: "现有数据 energy_reading / energy_allocation 无记录，本页不预置演练环节", tone: "warn" },
         ]}
       >
         <Notices
           items={[
-            { id: "empty", tone: "info", title: "真库无能源计量与分摊记录", body: "energy_meter 仅 1 行 LEGACY 锚点；读数、用量、分摊与成本交接在真库均为 0 行。有真实来源后按原环节办理。" },
+            { id: "empty", tone: "info", title: "现有数据没有能源计量与分摊记录", body: "energy_meter 仅有迁移占位；读数、用量、分摊与成本交接在现有数据均为 无记录。有真实来源后按原环节办理。" },
           ]}
         />
       </WorkSurface>
@@ -45,7 +45,7 @@ return (
       back={{ href: "#energy-journey", label: "返回能源跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
-        { label: "待核环节", value: "0 项", note: "真库 energy_reading / energy_allocation 0 行", tone: "warn" },
+        { label: "待核环节", value: "暂无", note: "现有数据 energy_reading / energy_allocation 无记录", tone: "warn" },
       ]}
     >
       <Split

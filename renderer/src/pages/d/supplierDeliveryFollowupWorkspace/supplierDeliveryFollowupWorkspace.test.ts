@@ -6,6 +6,7 @@ import {
   delayLevel,
   localToday,
   validateFollowup,
+  viewNote,
 } from './supplierDeliveryFollowupWorkspace.js';
 
 describe('逾期分档', () => {
@@ -90,7 +91,9 @@ describe('接口与视图', () => {
   });
 
   it('视图说明里不出现「可用率」这类算不出来的词', () => {
-    const joined = VIEWS.map((v) => v.note).join(' ');
+    // P10/F33：note 数字改 viewNote(stats) 现算；null stats 不回落写死数字
+    const joined = VIEWS.map((v) => viewNote(v.id, null)).join(' ');
     expect(joined).not.toContain('可用率');
+    expect(joined).not.toMatch(/[0-9][0-9,，]*\s*(条|家|天)/);
   });
 });

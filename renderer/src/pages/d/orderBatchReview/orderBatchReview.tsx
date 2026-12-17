@@ -373,7 +373,7 @@ export function OrderBatchReview(props: OrderBatchReviewProps): React.ReactEleme
       </footer>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>批次欠量不是整单欠量。</strong> 待交付 = 这一批的订购 − 已交付。整单还有几批没发，要看所有批次合起来，不能只看最前面那一批。
         </p>

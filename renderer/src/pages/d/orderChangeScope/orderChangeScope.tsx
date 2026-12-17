@@ -226,7 +226,7 @@ export function OrderChangeScope(props: OrderChangeScopeProps): React.ReactEleme
             <tr>
               <th>订单号</th>
               <th>客户</th>
-              <th>批次（老库无炉号）</th>
+              <th>批次（现有数据没有炉号）</th>
               <th>原交期</th>
               <th>变更后交期</th>
               <th>变更原因</th>
@@ -284,7 +284,7 @@ export function OrderChangeScope(props: OrderChangeScopeProps): React.ReactEleme
       </footer>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>原交期不能丢。</strong> 变更记录必须同时留原交期与变更后交期。只记新交期，客户问「当初承诺几号」就查不到，责任也说不清。
         </p>

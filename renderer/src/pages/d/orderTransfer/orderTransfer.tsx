@@ -212,7 +212,7 @@ export function OrderTransferPage(props: OrderTransferPageProps): React.ReactEle
         title="订单转移痕迹"
         hint={
           <>
-            老系统没有独立的「调拨单」表。这页列出的是订单上<strong>真实存在的两种痕迹</strong>：
+            现有系统没有独立的「调拨单」表。这页列出的是订单上<strong>真实存在的两种痕迹</strong>：
             客户单号被改过、或者挂了预订单。后者才算「已经转过」，前者只是改单。
           </>
         }
@@ -290,7 +290,7 @@ export function OrderTransferPage(props: OrderTransferPageProps): React.ReactEle
                   <th>订单号</th>
                   <th>客户单号</th>
                   <th>客户编码</th>
-                  <th>关联预订单（字段老库未启用）</th>
+                  <th>关联预订单（字段现有数据未启用）</th>
                   <th>转移状态</th>
                   <th>最后编辑</th>
                 </tr>
@@ -341,19 +341,19 @@ export function OrderTransferPage(props: OrderTransferPageProps): React.ReactEle
           </footer>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>没有「调拨单」这张表，所以没有调出仓/调入仓。</strong>
-            老系统只有订单主表 khddml；仓间搬货在库存流水里，不在订单上。硬造调拨单维度只会给出假数据。
+            现有系统只有订单主表 khddml；仓间搬货在库存流水里，不在订单上。硬造调拨单维度只会给出假数据。
           </p>
           <p>
             <strong>改单号 ≠ 转移。</strong>
-            <code>lastEditKhddbhDate</code> 只说明客户单号被改过（客户改单或重新对账），
+            <code>客户单号最近修改日</code> 只说明客户单号被改过（客户改单或重新对账），
             不代表货换了个仓。
           </p>
           <p>
             <strong>只有挂了预订单才算转。</strong>
-            <code>relationAdvanceWfddbh</code> 非空 = 这张订单关联了预订单，是被转过的那一批。
+            <code>关联工单号</code> 非空 = 这张订单关联了预订单，是被转过的那一批。
           </p>
         </ProtoSection>
       </ProtoPage>

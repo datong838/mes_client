@@ -80,7 +80,7 @@ export default function ProductFlowBalance() {
 
     <div className="rp-bar">
       <button type="button" className="rp-chip" aria-pressed={onlyBad} disabled
-        title="老库缺投入棒/废料，期末与算式无法比对，校验列不可算"
+        title="现有数据缺投入棒/废料，期末与算式无法比对，校验列不可算"
         onClick={() => setOnlyBad(!onlyBad)}>只看不平衡<strong>—</strong></button>
       <SendToStats page="产品流转平衡" source="库存" label={onlyBad ? "只看不平衡" : "全部材质"} />
       <span className="rp-muted">单位吨；期末在制取 wlGyStore 结存（含负数，负数=欠料）。</span>
@@ -131,12 +131,12 @@ export default function ProductFlowBalance() {
           <div className="rp-block">
             <p className="rp-block-head"><strong>怎么算的</strong><small>两个式子</small></p>
             <p className="rp-formula">
-              期末 = 期初 + 投入 − 产出 − 废料：<b>投入棒与废料老库没有材质级数据，算不出来</b>。<br />
+              期末 = 期初 + 投入 − 产出 − 废料：<b>投入棒与废料现有数据没有材质级数据，算不出来</b>。<br />
               成品率 = 产出 ÷ 投入：<b>缺投入侧，同样算不出来</b>。
             </p>
           </div>
 
-          <p className="rp-warn"><Warning size={15} />这一列不是"忘了接"，是老系统的账本身缺：领料出库记材料码（铝排/铝板，材料档没有合金牌号），废料表只有空壳。要补齐得先让领料与报废带上材质与批号，属于新 MES 的录入范围。</p>
+          <p className="rp-warn"><Warning size={15} />这一列不是"忘了接"，是现有系统的账本身缺：领料出库记材料码（铝排/铝板，材料档没有合金牌号），废料表只有空壳。要补齐得先让领料与报废带上材质与批号，属于新 MES 的录入范围。</p>
 
           <div className="rp-block">
             <p className="rp-block-head"><strong>差额去哪儿核</strong><small>按原因点</small></p>

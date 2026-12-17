@@ -3,6 +3,8 @@ import { AppShell } from './components/AppShell.js';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary.js';
 import { SystemOverview } from './components/SystemOverview.js';
 import { RoleHome } from './pages/d/roleHome/roleHome.js';
+import { SiteMapPage } from './pages/overview/SiteMapPage.js';
+import { readLogin } from './lib/loginSession.js';
 import { GENERATED_ROUTES } from './routes/generated.js';
 import { DOMAIN_ROUTES } from './routes/domains.js';
 import { GENERATED_CLIENT_ROUTES } from './routes/generatedClient.js';
@@ -149,6 +151,29 @@ function WorkbenchRoute(): React.ReactElement {
   return <RoleHome />;
 }
 
+/**
+ * 系统根路径 `/` 的落地页：经营/管理角色（ROLE-25）默认首页 = 全站总览（#/overview），
+ * 其余角色仍落到「我的工作」。「我的工作」本身固定在 /workbench（侧栏入口与右上角返回都用它），
+ * 所以经营/管理角色随时可以从侧栏回到岗位工作台，不会被默认首页锁住。
+ */
+const BOSS_ROLE_ID = 'ROLE-25';
+function LandingRoute(): React.ReactElement {
+  const [redirecting, setRedirecting] = React.useState(false);
+  React.useEffect(() => {
+    let isBoss = false;
+    try { isBoss = readLogin().role === BOSS_ROLE_ID; } catch { isBoss = false; }
+    if (!isBoss) return;
+    setRedirecting(true);
+    if (window.location.hash !== '#/overview') window.location.hash = '#/overview';
+  }, []);
+  if (redirecting) return <div className="overview-landing" data-testid="overview-landing" aria-hidden="true" />;
+  // 首帧在 effect 之前还不知道是否经营/管理角色：先用登录态同步判断，避免工作台闪一帧。
+  let isBossNow = false;
+  try { isBossNow = readLogin().role === BOSS_ROLE_ID; } catch { isBossNow = false; }
+  if (isBossNow) return <div className="overview-landing" data-testid="overview-landing" aria-hidden="true" />;
+  return <RoleHome />;
+}
+
 function NotFoundRoute({ path }: { path: string }): React.ReactElement {
   return (
     <section className="not-found" data-testid="not-found">
@@ -197,8 +222,11 @@ function PageShell({ title, children }: { title: string; children: React.ReactNo
 }
 
 export const routes: ReadonlyArray<RouteDefinition> = [
-  { path: '/', title: 'Workbench', render: () => <WorkbenchRoute /> },
+  { path: '/', title: 'Workbench', render: () => <LandingRoute /> },
   { path: '/workbench', title: 'Workbench', render: () => <WorkbenchRoute /> },
+  // 全站总览 · 业务链路（2026-12-17）：由 docs/产品可视化/新MES全站业务链路地图.html 迁移进代码区，
+  // 适合做高层/新人/跨部门协同/评审讲解入口，也是经营/管理角色（ROLE-25）的默认首页。
+  { path: '/overview', title: '全站总览 · 业务链路', render: () => <SiteMapPage /> },
   {
     path: '/purchase/order-review',
     title: '采购单评审',
@@ -745,11 +773,11 @@ export const routes: ReadonlyArray<RouteDefinition> = [
   ...GENERATED_ROUTES,
 ];
 
-/** 工作台可点入口（与 routes 里的业务页一一对应）。 */
+/** 工作台可点入口（与 routes 里的业务页一一对应）。P10/F33：note 不写死业务数字，数量由各页现算。 */
 export const WORKBENCH_LINKS: ReadonlyArray<{ path: string; label: string; note: string }> = [
-  { path: '/purchase/journeys', label: '采购到货跟进', note: '4,069 单真实数据' },
-  { path: '/finance/task-route', label: '资金收付任务', note: '1,601 单真实数据' },
-  { path: '/master/imports', label: '主数据导入', note: '4 个暂存批次' },
+  { path: '/purchase/journeys', label: '采购到货跟进', note: '现有采购到货单，行数见页内现算' },
+  { path: '/finance/task-route', label: '资金收付任务', note: '现有数据资金流水，行数见页内现算' },
+  { path: '/master/imports', label: '主数据导入', note: '按导入源暂存（批次数见导入页）' },
   { path: '/equipment/maintenance-journey', label: '设备保养旅程', note: '空态（业务未开始）' },
   { path: '/equipment/task-route', label: '设备任务路线', note: '空态（业务未开始）' },
   { path: '/quality/quantity-unit-review', label: '数量单位核对', note: '缺件按 perBoxCount 核对' },
@@ -758,11 +786,11 @@ export const WORKBENCH_LINKS: ReadonlyArray<{ path: string; label: string; note:
   { path: '/finance/hedge-closing', label: '锁价平仓', note: '铝价快照+平仓登记（写通道已验证）' },
   { path: '/documents/task-route', label: '文档任务派发', note: '按文档建任务（写通道已验证）' },
   { path: '/documents/journey', label: '文档旅程', note: '版本链+任务列表' },
-  { path: '/documents/knowledge', label: '知识文档清单', note: '22 份文档文件，按状态/关键字查' },
+  { path: '/documents/knowledge', label: '知识文档清单', note: '现有文档清单，份数见页内现算' },
   { path: '/master/version-comparison', label: '产品版本对照', note: '模号摊平+工艺参数对照' },
-  { path: '/system/role-browse', label: '用户与权限浏览', note: '435 个操作员，权限名无字典' },
-  { path: '/engineering/task-route', label: '工程任务路线', note: '19,959 订单行真实数据' },
-  { path: '/finance/review-walkthrough', label: '资金流水审批', note: 'hkhl 1,601，审批为新能力' },
+  { path: '/system/role-browse', label: '用户与权限浏览', note: '操作员账号与权限名，数量见页内现算' },
+  { path: '/engineering/task-route', label: '工程任务路线', note: '现有订单行，行数见页内现算' },
+  { path: '/finance/review-walkthrough', label: '资金流水审批', note: 'hkhl 资金流水，行数见页内现算；审批为新能力' },
   { path: '/order/outcome', label: '订单交付结果', note: '交付状态按发货数推导，客户名仅代号' },
   { path: '/order/batch-planning', label: '订单分批排产', note: '数量×交期真实数据，优先级无概念' },
   { path: '/planning/calendar', label: '生产日历', note: '自建事件台账（新能力）' },

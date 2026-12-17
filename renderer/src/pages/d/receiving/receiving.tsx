@@ -424,7 +424,7 @@ export function ReceivingPage({ client }: ReceivingPageProps): React.ReactElemen
           )}
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>实收按点到的数填，不按应收倒填。</strong> 倒填等于把短收藏起来，到货差异页就再也发现不了。少一车就是少一车，先记下再定性。
           </p>

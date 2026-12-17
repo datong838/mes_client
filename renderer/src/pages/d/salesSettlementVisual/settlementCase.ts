@@ -24,7 +24,7 @@ function matchingPrepared(s,p,v){if(p.caseId!==s.caseId||p.generation!==s.genera
 export async function executeSettlement(s,prepared,{loseResponse=false,commit=true}={}){
  // F14：真库没有结算确认写入服务（trade_settlement / settlement_allocation 全 0 行，也没有 writer），
  // 这段 makeEffect 以前在内存里伪造成财务单/回执/价税快照。按"无源整块空态"降级：直接阻断，不产出假结果。
- throw Error('真库无结算确认写入服务：新库 trade_settlement 与 settlement_allocation 均 0 行、后端无确认写入端点；本页只做来源核对，不产出债务/贷项/回执');
+ throw Error('现有数据没有结算确认写入服务：新库 trade_settlement 与 settlement_allocation 均 0 行、后端无确认写入端点；本页只做来源核对，不产出债务/贷项/回执');
 }
 // 以下 __legacyExecuteSettlement / makeEffect 保留为**设计原码**（记录 161 物理行的字段口径），
 // 已无调用方、不再执行；真库写入服务落地后按后端契约重写，不从内存投影恢复。

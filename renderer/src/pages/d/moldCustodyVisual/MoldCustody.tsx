@@ -32,17 +32,17 @@ export default function MoldCustody({onBack}){
    next:'外协单位完成改模/维修后送回，库房核对实物与记录。'},
   {id:'return',name:'归还确认',status: doc? (doc.finishedAt?'已完成回厂':'未回厂') : '读取中',
    location: MISSING, owner: MISSING,
-   detail: doc? `完成时间 ${d(doc.finishedAt)}；老库状态 ${doc.status}${doc.isOpen?'（仍未关闭）':''}。客户 ${doc.customerName||'未填'} · 型材 ${doc.profileName||'未填'}。` : (loading?'正在读取…':'—'),
+   detail: doc? `完成时间 ${d(doc.finishedAt)}；现有数据状态 ${doc.status}${doc.isOpen?'（仍未关闭）':''}。客户 ${doc.customerName||'未填'} · 型材 ${doc.profileName||'未填'}。` : (loading?'正在读取…':'—'),
    next:'库房核对实物和归还记录后确认入库，再安排维护检查。'},
  ];
  const current=stages.find(item=>item.id===selected)||stages[0];
- return <main className="mold-custody-demo"><header className="mc-head"><div><p>模具工作台 / 领用与归还</p><h1>模具交接查看</h1><span>{doc?`${doc.moldCode}（${doc.moldModel||'无型号'}）的发出、交接与回厂，发出方和接收方分开核对。`:'老库交接单读取中…'}</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#tooling-journey')}>返回模具跟进</button></header>
+ return <main className="mold-custody-demo"><header className="mc-head"><div><p>模具工作台 / 领用与归还</p><h1>模具交接查看</h1><span>{doc?`${doc.moldCode}（${doc.moldModel||'无型号'}）的发出、交接与回厂，发出方和接收方分开核对。`:'现有交接单读取中…'}</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#tooling-journey')}>返回模具跟进</button></header>
  <section className="mc-summary">
   <div><span>模具编号</span><strong>{doc?doc.moldCode:'—'}</strong><small>{doc?`交接单 ${doc.docNo} · 客户 ${doc.customerName||'未填'}`:'—'}</small></div>
   <div><span>外协单位</span><strong>{doc? (doc.supplierName||MISSING) : '—'}</strong><small>{doc?`原因：${doc.reason||'未填'}`:'—'}</small></div>
   <div><span>当前查看环节</span><strong>{current.name}</strong><small>{current.status}</small></div>
  </section>
- <p className="mc-note">{loading?'正在读取老库交接单…':error?`读取失败：${error}`:`老库共 ${docs.length} 张模具交接单（外协进出）。`}以下为真实记录查看，不执行发出、接收或归还；交接记录不等于责任已转移。累计使用次数与库位老库没有来源。</p>
+ <p className="mc-note">{loading?'正在读取现有交接单…':error?`读取失败：${error}`:`现有数据共 ${docs.length} 张模具交接单（外协进出）。`}以下为真实记录查看，不执行发出、接收或归还；交接记录不等于责任已转移。累计使用次数与库位现有数据没有来源。</p>
  <div className="mc-grid">
   <section className="mc-panel"><h2>交接单</h2><p>按发出日期倒序，共 {docs.length} 张。</p>
    <div className="mc-options" role="group" aria-label="选择交接单">{docs.slice(0,20).map((x,i)=><button type="button" key={x.id} aria-pressed={idx===i} onClick={()=>setIdx(i)}><span><strong>{x.moldCode}</strong><small>{x.docNo}</small></span><em>{x.sentAt?String(x.sentAt).slice(5,10):'—'}</em></button>)}</div>
@@ -50,7 +50,7 @@ export default function MoldCustody({onBack}){
    <div className="mc-options" role="group" aria-label="选择交接环节">{stages.map(item=><button type="button" key={item.id} aria-pressed={selected===item.id} onClick={()=>setSelected(item.id)}><span><strong>{item.name}</strong><small>{item.owner}</small></span><em>{item.status}</em></button>)}</div>
   </section>
   <section className="mc-panel" aria-live="polite"><div className="mc-title"><div><p className="mc-kicker">模具 {doc?doc.moldCode:'—'}</p><h2>{current.name}</h2></div><span className="mc-status">{current.status}</span></div><p>{current.detail}</p>
-   <dl className="mc-facts"><div><dt>当前保管位置</dt><dd>{current.location}</dd></div><div><dt>责任岗位</dt><dd>{current.owner}</dd></div><div><dt>交接状态</dt><dd>{current.status}</dd></div><div><dt>累计使用</dt><dd>{MISSING}（老库无使用次数）</dd></div></dl>
+   <dl className="mc-facts"><div><dt>当前保管位置</dt><dd>{current.location}</dd></div><div><dt>责任岗位</dt><dd>{current.owner}</dd></div><div><dt>交接状态</dt><dd>{current.status}</dd></div><div><dt>累计使用</dt><dd>{MISSING}（现有数据没有使用次数）</dd></div></dl>
    <section className="mc-sides"><h3>交接双方资料</h3><div role="group" aria-label="选择交接方"><button type="button" aria-pressed={side==='send'} onClick={()=>setSide('send')}>发出方</button><button type="button" aria-pressed={side==='receive'} onClick={()=>setSide('receive')}>接收方</button></div>
     <p>{side==='send'?`发出方：人员编码 ${doc?.maker||'未填'}，发出日期 ${d(doc?.sentAt)}。`:`接收方：人员编码 ${doc?.receiver||'未填'}，交接日期 ${d(doc?.handoverAt)}。`}</p>
     <ul>{(side==='send'?[`核对模具编号 ${doc?.moldCode||'—'} 与交接单 ${doc?.docNo||'—'}。`,'核对发出时外观及随附资料清单。']:['核对实物编号、外观及接收位置。','接收记录需接收方本人确认，发出方不能代签。']).map(item=><li key={item}>{item}</li>)}</ul>

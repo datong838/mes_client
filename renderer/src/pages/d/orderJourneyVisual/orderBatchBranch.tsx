@@ -31,7 +31,7 @@ export default function BatchBranchBlock({title='分批交付异常分支',focus
   if(!batchBranches.length){
     return <section className="qj-page" aria-label="分批交付异常分支">
       <div className="qj-titlebar"><h2>{title}</h2><span>共 0 条</span></div>
-      <p className="qj-empty" role="status">当前没有分批交付异常记录：新库没有分批交付与异常登记表，老库发货侧只登记了通知、实发与发货单，没有按批次记少交 / 延期 / 差异 / 取消。</p>
+      <p className="qj-empty" role="status">当前没有分批交付异常记录：新库没有分批交付与异常登记表，现有数据发货侧只登记了通知、实发与发货单，没有按批次记少交 / 延期 / 差异 / 取消。</p>
       <p className="qj-hint">{boundaries.map(b=>`${b.key}：${b.text}`).join(' · ')}</p>
     </section>;
   }

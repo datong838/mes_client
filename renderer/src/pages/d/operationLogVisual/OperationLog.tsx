@@ -94,7 +94,7 @@ export default function OperationLog() {
       <div>
         <p className="eyebrow">PT-04 · 平台治理</p>
         <h1>操作日志</h1>
-        <p className="ol-sub">谁在什么时候、对哪个对象、做了什么、变化是什么。老系统只有增删改查四参，查不出业务含义；本页按老库 czrz 的原始记录如实呈现，<b>不编造来源与前后值</b>。</p>
+        <p className="ol-sub">谁在什么时候、对哪个对象、做了什么、变化是什么。现有系统只有增删改查四参，查不出业务含义；本页按现有数据 czrz 的原始记录如实呈现，<b>不编造来源与前后值</b>。</p>
       </div>
       <div className="ol-sum" role="group" aria-label="日志概况">
         <div><span>日志总数</span><strong>{api.loading ? '读取中' : api.total.toLocaleString('zh-CN')}</strong><small>条原始操作记录</small></div>
@@ -112,7 +112,7 @@ export default function OperationLog() {
             </select>
           </label>
           <label className="ol-select">来源
-            <select value={ALL} disabled title="老系统 czrz 未记录来源（人工/AI/接口），故不可筛选">
+            <select value={ALL} disabled title="现有系统 czrz 未记录来源（人工/AI/接口），故不可筛选">
               <option value={ALL}>{ALL}</option>
             </select>
           </label>
@@ -153,7 +153,7 @@ export default function OperationLog() {
           <div><dt>操作人</dt><dd>{textOr(current?.actor)}<small className="ol-muted">　工号，本库无姓名字典</small></dd></div>
           <div><dt>对象</dt><dd>{textOr(current?.entity)}</dd></div>
           <div><dt>变化</dt><dd>{textOr(current?.detail)}</dd></div>
-          <div><dt>前值 / 后值</dt><dd>—<small className="ol-muted">　老系统把改前改后混在 cs1~cs3，未分列</small></dd></div>
+          <div><dt>前值 / 后值</dt><dd>—<small className="ol-muted">　现有系统把改前改后混在 cs1~cs3，未分列</small></dd></div>
           <div><dt>请求号</dt><dd>—</dd></div>
         </dl>
         <div className="ol-block">

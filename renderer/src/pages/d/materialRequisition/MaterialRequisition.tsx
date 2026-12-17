@@ -186,7 +186,7 @@ export default function MaterialRequisition() {
             <p className="rp-block-head"><strong>口径说明</strong><small>读之前先知道</small></p>
             <ul className="rp-facts" style={{border: 0, padding: 0}}>
               <div><dt>数量</dt><dd>按原单位记录，跨单位不合计</dd></div>
-              <div><dt>状态</dt><dd>聚合状态 + 保留老系统原码</dd></div>
+              <div><dt>状态</dt><dd>聚合状态 + 保留现有系统原码</dd></div>
               <div><dt>单位缺失</dt><dd>显示 —，不拿物料默认单位冒充</dd></div>
             </ul>
           </div>

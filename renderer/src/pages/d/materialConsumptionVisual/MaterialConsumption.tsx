@@ -151,7 +151,7 @@ export default function MaterialConsumption() {
         <p className="rp-muted">
           {tab === '部门'
             ? '部门合计只对同一单位成立：吨能加、公斤能加，但「吨 + 件 + 套」不能相加，所以合计行只出主料吨位。金额按各自单价折算，仅作参考。'
-            : '辅料与包装的单位不同（kg / 件 / 卷），合计只对主料吨位成立；单耗分母统一取该期间完工产出 38.6 吨，所以辅料的单耗是「每吨成品耗多少」。'}
+            : '辅料与包装的单位不同（kg / 件 / 卷），合计只对主料吨位成立；单耗分母统一取该期间完工产出，所以辅料的单耗是「每吨成品耗多少」。'}
         </p>
       </section>
 
@@ -178,8 +178,8 @@ export default function MaterialConsumption() {
         <div className="rp-block">
           <p className="rp-block-head"><strong>这期消耗由哪些单据构成</strong><small>可下钻</small></p>
           <ul className="rp-facts" style={{border: 0, padding: 0}}>
-            <div><dt>领料单</dt><dd>{tab === '部门' ? '18 张' : '24 张'} · 见领料页</dd></div>
-            <div><dt>退料单</dt><dd>{tab === '部门' ? '3 张' : '5 张'}</dd></div>
+            <div><dt>领料单</dt><dd>{tab === '部门' ? '—' : '—'} · 见领料页</dd></div>
+            <div><dt>退料单</dt><dd>{tab === '部门' ? '—' : '—'}</dd></div>
             <div><dt>已过账</dt><dd>全部（未过账不计）</dd></div>
             <div><dt>成本版本</dt><dd>标准成本 V3 · 2026-07 起</dd></div>
           </ul>
@@ -202,7 +202,7 @@ export default function MaterialConsumption() {
           <ul>
             <li><strong>不改单据</strong><span>消耗来自已过账领退料，改数去领料页。</span></li>
             <li><strong>不做分摊</strong><span>部门间分摊在成本页，这里只出本部门直接消耗。</span></li>
-            <li><strong>不修数</strong><span>老系统允许"按标准合计修正"，新系统不允许手改报表。</span></li>
+            <li><strong>不修数</strong><span>现有系统允许"按标准合计修正"，新系统不允许手改报表。</span></li>
           </ul>
         </details>
       </aside>

@@ -62,7 +62,7 @@ export default function PersonAttachments() {
   const person = PEOPLE.find(p => p.id === emp) || PEOPLE[0] || {id:'',code:'',name:'未取得',dept:'未取得'};
   const activeId = emp || person.id;
   const rows = FILES.filter(f => f.emp === activeId && (kind === '全部' || f.kind === kind));
-  const current = rows.find(f => f.id === selected) || rows[0] || FILES[0] || {id:'',kind:'未取得',name:'真库没有该员工的附件',ref:'未取得',from:'未取得',to:'未取得',size:'未取得',by:'未取得',at:'未取得'};
+  const current = rows.find(f => f.id === selected) || rows[0] || FILES[0] || {id:'',kind:'未取得',name:'现有数据没有该员工的附件',ref:'未取得',from:'未取得',to:'未取得',size:'未取得',by:'未取得',at:'未取得'};
   const expired = FILES.filter(f => f.emp === emp && days(f.to) < 0).length;
   const soon = FILES.filter(f => f.emp === emp && days(f.to) >= 0 && days(f.to) <= 30).length;
 
@@ -85,7 +85,7 @@ export default function PersonAttachments() {
           {k}<strong>{k === '全部' ? FILES.filter(f => f.emp === activeId).length : FILES.filter(f => f.emp === activeId && f.kind === k).length}</strong>
         </button>)}
       </div>
-      <span className="pa-note">{person.name}：{FILES.filter(f => f.emp === activeId).length} 份合同原件 · 已过期 {expired} · 30 天内到期 {soon}；证件/证书类真库没有对应表，不显示为 0</span>
+      <span className="pa-note">{person.name}：{FILES.filter(f => f.emp === activeId).length} 份合同原件 · 已过期 {expired} · 30 天内到期 {soon}；证件/证书类现有数据没有对应表，不显示为 0</span>
     </div>
 
     {msg && <p className="pa-msg" role="status">{msg}</p>}
@@ -120,7 +120,7 @@ export default function PersonAttachments() {
             </tr>;
           })}</tbody>
         </table>
-        {!rows.length && <p className="pa-empty">真库没有该员工在这个类别下的附件原件（合同表 115 份，证件/证书无对应表）；不把空列表当成材料齐全。</p>}
+        {!rows.length && <p className="pa-empty">现有数据没有该员工在这个类别下的附件原件（合同表 115 份，证件/证书无对应表）；不把空列表当成材料齐全。</p>}
       </div>
 
       <aside className="pa-detail">

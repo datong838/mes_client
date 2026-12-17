@@ -154,7 +154,7 @@ export default function CostMonthly() {
         <details className="rp-fold" open>
           <summary>与成本页（FIN-05）是什么关系</summary>
           <ul>
-            <li><strong>粒度不同</strong><span>那边按工单 / 材料原子算（100 kg 级用途链）；这边按月合计，是它的汇总视图。</span></li>
+            <li><strong>粒度不同</strong><span>那边按工单 / 材料原子算（按用途链原子算）；这边按月合计，是它的汇总视图。</span></li>
             <li><strong>同版本</strong><span>两边用同一标准成本版本；本页不另立单价。</span></li>
             <li><strong>月额待核</strong><span>月度总额要等成本页当月发布后再对一次；对不上以成本页为准，改本页的展示而不是改那边的数。</span></li>
           </ul>

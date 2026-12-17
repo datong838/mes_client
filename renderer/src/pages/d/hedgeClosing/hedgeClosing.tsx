@@ -184,7 +184,7 @@ export function HedgeClosingPage(props: HedgeClosingPageProps): React.ReactEleme
         hint={
           <>
             这一页摆三件事：<strong>现价、成本基础、还有多少量没锁价</strong>。领导在这里决定要不要锁、锁多少、锁多久。
-            老系统无期货持仓台账（<code>futureDetails</code> / <code>futureReport</code> 均 0 行），本页只给铝价行情与「自建」平仓登记。
+            现有系统无期货持仓台账（<code>未来明细</code> / <code>未来报表</code> 均 无记录），本页只给铝价行情与「自建」平仓登记。
           </>
         }
         tabs={[
@@ -212,7 +212,7 @@ export function HedgeClosingPage(props: HedgeClosingPageProps): React.ReactEleme
 
       {snapshot?.noLegacyPosition ? (
         <div className="notice" data-testid="no-position-notice">
-          老系统无期货持仓台账（futureDetails / futureReport 均为 0 行）：本页只提供铝价行情与「自建」平仓登记，
+          现有系统无期货持仓台账（futureDetails / futureReport 均为 无记录）：本页只提供铝价行情与「自建」平仓登记，
           不展示历史持仓盈亏。
         </div>
       ) : null}
@@ -237,7 +237,7 @@ export function HedgeClosingPage(props: HedgeClosingPageProps): React.ReactEleme
       <ProtoSection
         title="平仓登记"
         bleed={false}
-        meta="自建台账 · 不动老库"
+        meta="自建台账 · 不动现有数据"
         lead={<>套保不是投机：判断标准是「对冲已有订单」还是「赚价差」。敞口量要能追到具体未锁价订单，追不到就只是个数。</>}
       >
       <section className="closing-form" data-testid="closing-form">

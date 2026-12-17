@@ -1,7 +1,7 @@
 // @ts-nocheck — 视觉稿移植（九十六节）
 // 2026-12-10（Q68）：原来这页写死三条检验任务（JY-2026-036/039/032、批次 SH-2026-016/018、SC-2026-101、
 // 6063 铝棒 1,000 千克、包装材料 A 120 件、铝型材 A-01 100 支、标准 JY-01/05/08）。
-// 库里没有检验单：inspection 仅 1 行占位、inspection_result 0 行。
+// 库里没有检验单：inspection 仅有迁移占位、inspection_result 0 行。
 // 真的检验信息在报工完工明细的 qaState 字段上（produceFinishDetails 307,199 行，page/outputHistory 可读），
 // 但 qaState 的枚举语义尚未确认（Q51 记录）——所以本页只显原值，不翻译成「合格/不合格/待检」。
 import React, {useEffect, useState} from 'react';
@@ -67,7 +67,7 @@ export default function MobileInspection({onOpen}){
           <div><dt>qaState</dt><dd>{current.qaState === '' || current.qaState === null ? '(空)' : current.qaState}</dd></div>
           <div><dt>状态说明</dt><dd>qaState 枚举语义尚未确认（Q51 记录），本页不翻译成合格/不合格/待检</dd></div>
         </dl>
-        <p>本库没有检验单表与检验结果表（inspection 1 行占位、inspection_result 0 行），所以这里没有检验单号、检验员与判定结论。</p>
+        <p>本库没有检验单表与检验结果表（inspection 仅有迁移占位、inspection_result 无记录），所以这里没有检验单号、检验员与判定结论。</p>
       </details>
 
       <details className="mobile-inspection-record"><summary>填写测量记录 <span className="mobile-inspection-measure-status">{filled===0?'未填写':filled===3?'已填写 · 待核对':`填写中 ${filled}/3`}</span></summary>

@@ -26,15 +26,15 @@ export default function EnergyUsageDraft({ onBack }) {
         eyebrow="能源工作 / ENE-01 用量核对"
         title="核对本期用电量"
         lead="用起值与本期读数核对用量，再与上期、产量比对解释差异。本次填写只形成核对草稿，不保存读数、不发布分摊、不进入成本。"
-        meta={["责任岗：能源管理员", "期间以真实计量周期为准", "真库无计量点记录"]}
+        meta={["责任岗：能源管理员", "期间以真实计量周期为准", "现有数据没有计量点记录"]}
         back={{ href: "#energy-journey", label: "返回能源跟进" }}
         summary={[
-          { label: "待核对计量点", value: "0 个", note: "真库 energy_reading 0 行，本页不预置演示计量点", tone: "warn" },
+          { label: "待核对计量点", value: "—", note: "现有数据 energy_reading 无记录，本页不预置计量点", tone: "warn" },
         ]}
       >
         <Notices
           items={[
-            { id: "empty", tone: "info", title: "真库无计量点读数", body: "energy_meter 仅 1 行 LEGACY 锚点、energy_reading / energy_usage_interval 0 行。有真实读数来源后，本页按原起值-读数核对流程办理。" },
+            { id: "empty", tone: "info", title: "现有数据没有计量点读数", body: "energy_meter 仅有迁移占位、energy_reading / energy_usage_interval 无记录。有真实读数来源后，本页按原起值-读数核对流程办理。" },
           ]}
         />
       </WorkSurface>
@@ -45,11 +45,11 @@ return (
       eyebrow="能源工作 / ENE-01 用量核对"
       title="核对本期用电量"
       lead="用起值与本期读数核对用量，再与上期、产量比对解释差异。本次填写只形成核对草稿，不保存读数、不发布分摊、不进入成本。"
-      meta={["责任岗：能源管理员", "期间以真实计量周期为准", "真库无计量点记录"]}
+      meta={["责任岗：能源管理员", "期间以真实计量周期为准", "现有数据没有计量点记录"]}
       back={{ href: "#energy-journey", label: "返回能源跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
-        { label: "待核对计量点", value: "0 个", note: "真库 energy_reading 0 行", tone: "warn" },
+        { label: "待核对计量点", value: "—", note: "现有数据 energy_reading 无记录", tone: "warn" },
       ]}
     >
       <Split
@@ -93,11 +93,11 @@ return (
             <Panel title="对照资料" note="用量差异需要产量与开动记录支撑。">
               <Facts
                 rows={[
-                  ["本期产量", "挤压 486 t（MO-2026-1187 等 6 单）"],
+                  ["本期产量", "挤压工序按实际单量汇总"],
                   ["上期产量", "452 t"],
                   ["单位电耗", "24.7 kWh/t（上期 24.9）"],
-                  ["开动班次", "两班 13 天，停机 17.8 h"],
-                  ["同期异常", "11-13 二车间换表，分表缺读 1 次"],
+                  ["开动班次", "两班按班次记录，停机时长见读数"],
+                  ["同期异常", "二车间换表，分表缺读"],
                 ]}
               />
             </Panel>

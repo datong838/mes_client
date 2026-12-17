@@ -5,7 +5,7 @@ import './roleTodoBrowse.css';
 
 const tasks=[
  {id:'sales',role:'销售',status:'待处理',title:'核对客户样品需求',number:'需求（未编号）',detail:'客户样品需求：规格与交期待核（客户未接入主数据时不填名称）。',amount:'样品待核',amountNote:'需求读数',owner:'责任岗（未分配）',next:'销售与工程岗位核对图纸和样品要求。',href:'#sales-demand-demo',action:'查看客户需求'},
- {id:'warehouse',role:'仓储',status:'待处理',title:'核对来料收货资料',number:'收货单（未编号）',detail:'来料到货：单据和实物待核；供应商与数量以收货单原件为准。',amount:'到货待核',amountNote:'收货读数',owner:'仓储 林安',next:'仓储核对来料后，与质量岗位确认检验准备。',href:'#warehouse-receiving-demo',action:'查看收货'},
+ {id:'warehouse',role:'仓储',status:'待处理',title:'核对来料收货资料',number:'收货单（未编号）',detail:'来料到货：单据和实物待核；供应商与数量以收货单原件为准。',amount:'到货待核',amountNote:'收货读数',owner:'责任岗（未分配）',next:'仓储核对来料后，与质量岗位确认检验准备。',href:'#warehouse-receiving-demo',action:'查看收货'},
  {id:'quality',role:'质量',status:'待协作',title:'核对来料检验准备',number:'检验（未编号）',detail:'来料检验：适用标准和样品安排需质量岗位核对。',amount:'待检待核',amountNote:'检验读数',owner:'责任岗（未分配）',next:'质量岗位查看标准及样品安排，结果另行办理。',href:'#quality-standards-demo',action:'查看质量标准'},
 ];
 export default function RoleTodoBrowse(){const [filter,setFilter]=useState('全部');const [selected,setSelected]=useState(tasks[0].id);const visible=tasks.filter(item=>filter==='全部'||item.status===filter);const current=visible.find(item=>item.id===selected)||visible[0];return <main className="rtb-page"><header className="rtb-head"><div><p>我的工作 / 岗位待办</p><h1>查看岗位待办</h1><span>筛选事项并查看下一步。</span></div><a href="#workbench">返回我的工作</a></header><p className="rtb-note">本次查看只读岗位事项、当前办理岗位、关联单据和下一步；进入工作区后请重新选择相应资料，不代为办理、不改变单据状态。</p>

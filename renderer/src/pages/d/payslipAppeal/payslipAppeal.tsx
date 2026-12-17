@@ -384,7 +384,7 @@ export function PayslipAppealPage(props: PayslipAppealPageProps): React.ReactEle
       <ProtoSection
         title="工资条查询"
         meta={payslip ? `${payslip.period} · ${payslip.employeeName || '来源缺失'}` : '未加载'}
-        lead="账期留空看最新一期。发放日期老库没有记录，显示「来源缺失」而不是编一个日期。"
+        lead="账期留空看最新一期。发放日期现有数据没有记录，显示「来源缺失」而不是编一个日期。"
       >
       <div className="toolbar">
         <form

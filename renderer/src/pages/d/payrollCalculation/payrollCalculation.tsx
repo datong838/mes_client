@@ -193,8 +193,8 @@ export function PayrollCalculationPage(props: PayrollCalculationPageProps): JSX.
         title="薪资计算"
         hint={
           <>
-            以老库员工基数（<code>pubygxx.baseWages</code>）为底，加上本次填写的增减项生成工资单；
-            老库<strong>没有</strong>税率与社保配置，计算不含个税与社保（服务端标记 <code>_noLegacyTaxSource</code>）。
+            以现有数据员工基数（<code>员工档案</code>）为底，加上本次填写的增减项生成工资单；
+            现有数据<strong>没有</strong>税率与社保配置，计算不含个税与社保（服务端标记 <code>无税源标记</code>）。
           </>
         }
         tabs={[

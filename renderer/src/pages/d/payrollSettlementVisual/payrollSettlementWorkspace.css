@@ -1,0 +1,462 @@
+/* 工资发布、支付核实与申诉（N51 / HR-03）页面样式 · 紧凑基线 + 三页签 + 左选右办
+   仅作用在 .psv-page 命名空间下；状态色统一蓝系，不用绿色系。 */
+
+.psv-page {
+  min-width: 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-bottom: 8px;
+  color: var(--ink, #14213d);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.psv-page .compact-stack > * {
+  min-width: 0;
+}
+.psv-page .compact-head {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.psv-page .compact-count {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.psv-page .button {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--compact-accent-line, #cfdcf2);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--compact-accent, #27489c);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.psv-page .button:hover:not(:disabled) {
+  background: var(--compact-soft, #f5f8fd);
+}
+.psv-page .button.primary {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent, #27489c);
+  color: #fff;
+}
+.psv-page .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.psv-kicker {
+  margin: 0;
+  color: var(--compact-muted, #5f7192);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.psv-title h1 {
+  margin: 2px 0 0;
+  color: #14213d;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.psv-head-actions {
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.psv-link {
+  color: var(--compact-accent, #27489c);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 3px 6px;
+  border-radius: 5px;
+}
+.psv-link:hover {
+  background: var(--compact-accent-bg, #e8eefb);
+  text-decoration: underline;
+}
+
+/* 四项统计 */
+.psv-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.psv-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #e3eaf6;
+  border-radius: 8px;
+  background: #fafcff;
+}
+.psv-stat small {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.psv-stat strong {
+  color: #14213d;
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.psv-stat span {
+  color: #7a8aa3;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* 身份条 */
+.psv-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.psv-role-label,
+.psv-filter-label,
+.psv-search-label {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.psv-role {
+  padding: 2px 7px;
+  border: 1px solid #e3eaf6;
+  border-radius: 999px;
+  background: #fafcff;
+  color: #3b4d6b;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* 页签 */
+.psv-tabs {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* 布局 */
+.psv-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  min-width: 0;
+}
+.psv-left-col,
+.psv-right-col,
+.psv-table-scroll {
+  min-width: 0;
+}
+.psv-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e3eaf6;
+  border-radius: 6px;
+}
+.psv-spacer {
+  flex: 1 1 auto;
+}
+
+/* 筛选与 chip */
+.psv-filters {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.psv-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid #dbe4f3;
+  border-radius: 999px;
+  background: #fff;
+  color: #3b4d6b;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button.psv-chip:hover {
+  background: var(--compact-soft, #f5f8fd);
+}
+.psv-chip.is-active,
+.psv-chip[aria-pressed='true'] {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+  font-weight: 600;
+}
+.psv-input {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 26px;
+  padding: 2px 6px;
+  border: 1px solid #dbe4f3;
+  border-radius: 5px;
+  background: #fff;
+  color: #14213d;
+  font: inherit;
+  font-size: 12px;
+}
+.psv-input:disabled {
+  background: #f7f9fd;
+  color: #5f7192;
+  cursor: not-allowed;
+}
+.psv-filters .psv-input[type='search'] {
+  flex: 1 1 200px;
+  max-width: 320px;
+}
+.psv-hint {
+  color: #7a8aa3;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* 密集表：紧凑基线由 compact.css 提供，这里补业务单元格与最小宽 */
+.psv-page .psv-table-scroll table {
+  min-width: 480px;
+}
+.psv-page .psv-table-scroll table.psv-duty-table {
+  min-width: 660px;
+}
+.psv-page .psv-table-scroll table.psv-people-table {
+  min-width: 720px;
+}
+.psv-page .psv-table-scroll table.psv-publish-table {
+  min-width: 520px;
+}
+.psv-page .psv-table-scroll table.psv-draft-table {
+  min-width: 560px;
+}
+.psv-page .psv-table-scroll table.psv-adjust-table {
+  min-width: 520px;
+}
+.psv-page .psv-table-scroll table.psv-settle-table {
+  min-width: 520px;
+}
+.psv-page .psv-table-scroll table.psv-payslip-table {
+  min-width: 520px;
+}
+.psv-page .psv-table-scroll table.psv-appeal-table {
+  min-width: 520px;
+}
+.psv-page .psv-empty-cell {
+  padding: 12px 8px !important;
+  color: #5f7192;
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: center;
+  white-space: normal;
+}
+.psv-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.psv-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid #cfdcf2;
+  border-radius: 999px;
+  background: #e8eefb;
+  color: #27489c;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.psv-row-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  min-height: 20px;
+  padding: 0 6px;
+  border: 1px solid #cfdcf2;
+  border-radius: 4px;
+  background: #fff;
+  color: #27489c;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: top;
+  cursor: pointer;
+}
+.psv-row-btn:hover,
+.psv-row-btn[aria-pressed='true'] {
+  background: #e8eefb;
+}
+.psv-page .psv-table-scroll tr.is-selected td {
+  background: #f1f5fd;
+}
+
+/* 待办卡 */
+.psv-todo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.psv-todo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #e3eaf6;
+  border-radius: 8px;
+  background: #fafcff;
+}
+.psv-todo-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.psv-todo-top strong {
+  color: #14213d;
+  font-size: 12px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.psv-todo-count {
+  color: #27489c;
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.psv-todo small {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.psv-todo p {
+  margin: 0;
+  color: #7a8aa3;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* 事实表 */
+.psv-facts {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.psv-facts dt {
+  color: #3b4d6b;
+  font-weight: 600;
+}
+.psv-facts dd {
+  margin: 0;
+  color: #5f7192;
+  overflow-wrap: anywhere;
+}
+
+/* 步骤与动作 */
+.psv-steps {
+  margin: 0;
+  padding-left: 16px;
+  color: #3b4d6b;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.psv-steps li {
+  margin-bottom: 4px;
+}
+.psv-steps b {
+  display: block;
+  color: #14213d;
+  font-weight: 650;
+}
+.psv-steps span {
+  display: block;
+  color: #5f7192;
+}
+.psv-actions {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.psv-list {
+  margin: 0;
+  padding-left: 16px;
+  color: #3b4d6b;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.psv-list li {
+  overflow-wrap: anywhere;
+}
+
+/* 抽屉 */
+.psv-drawer h4 {
+  margin: 0 0 4px;
+  color: #14213d;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* 错误态 */
+.psv-error {
+  border-left: 3px solid #b42318;
+  color: #7a1f16;
+}
+.psv-error strong {
+  display: block;
+  margin-bottom: 2px;
+}
+.psv-error p {
+  margin: 0 0 8px;
+  color: #7a1f16;
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .psv-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .psv-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .psv-todo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .psv-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .psv-facts dd {
+    margin-bottom: 4px;
+  }
+  .psv-filters .psv-input[type='search'] {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+}

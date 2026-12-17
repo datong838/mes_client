@@ -1,6 +1,7 @@
 // @ts-nocheck — 视觉稿移植（八十五节）
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
+import {useWorkbenchFacts} from '../shared/useWorkbenchFacts';
 
 /**
  * D.page.inventory —— 材料入库台账
@@ -215,6 +216,11 @@ export interface InventoryPageProps {
 }
 
 export function InventoryPage(props: InventoryPageProps): React.ReactElement {
+  // P10/F33：业务数字一律现算（workbench-facts），取不到显示「—」。
+  const wfFacts = useWorkbenchFacts();
+  const F = (k: string): string => { const v = wfFacts.facts?.[k]; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+  const L = (k: string): string => { const lk = wfFacts.facts?.legacyKinds; const v = lk && typeof lk === 'object' ? lk[k] : undefined; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
+
   const api = useMemo<ReceiptApi>(() => props.api ?? createHttpReceiptApi(''), [props.api]);
 
   const [view, setView] = useState<ReceiptView>('all');
@@ -389,10 +395,10 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
           lead={
             <>
               暂收是「我收到了」，不是「我认了」——点数、外观、检验之后才算入库上架。
-              金额口径：单头 / 行金额差 &lt;0.04%，可比；状态只标老库原码 <code>01</code>，不猜成「已入库」。
+              金额口径：单头 / 行金额差 &lt;0.04%，可比；状态只标现有数据原码 <code>01</code>，不猜成「已入库」。
               <br />
-              <strong>「退货」一列恒为「—」不是缺数据</strong>：老库入库明细（<code>clrkdnr</code>）没有退货标志字段，
-              入库来源（<code>rkly</code>）1 万行里只有 <code>01</code> 一个值，即历史上没有退货入库单；
+              <strong>「退货」一列恒为「—」不是缺数据</strong>：现有入库明细（<code>入库明细</code>）没有退货标志字段，
+              入库来源（<code>入库来源</code>）1 万行里只有 <code>01</code> 一个值，即历史上没有退货入库单；
               本系统新录入的入库单才有退货标记，录入后会正常显示徽章。
             </>
           }
@@ -556,7 +562,7 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
         </ProtoSection>
       )}
 
-      <ProtoSection title="口径说明" bleed={false} meta="4 条">
+      <ProtoSection title="口径说明" bleed={false} meta="口径说明">
         <table className="wrap-cells">
           <thead>
             <tr>
@@ -568,9 +574,8 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
             <tr>
               <td>不用规范化表的库存流水</td>
               <td>
-                `inventory_balance` 只有 1 行；`inventory_txn` 8,483 条全 txn_kind='receipt'、
-                status='draft'、business_date 都是迁移日 2026-12-03；`inventory_txn_line` 只有 1 行。
-                拿它做台账只能做出一张空表。
+                库存余额只有 1 行；库存流水全部是「收货」一类，状态都是「草稿」、日期都是导入当天；
+                流水明细只有 1 行。拿它做台账只能做出一张空表。
               </td>
             </tr>
             <tr>
@@ -582,12 +587,12 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
             </tr>
             <tr>
               <td>状态不硬翻</td>
-              <td>入库状态码只有 `01`，老库没有字典，标成「01（已记账）」而不是猜成"已入库"。</td>
+              <td>入库状态码只有 `01`，现有数据没有字典，标成「01（已记账）」而不是猜成"已入库"。</td>
             </tr>
             <tr>
               <td>与出库页的分工</td>
               <td>
-                本页是 clrkdml/clrkdnr（入库 4,610 单）；出库在 clckdml/clckdnr（8,482 单），
+                本页是 clrkdml/clrkdnr（入库单）；出库在 clckdml/clckdnr（出库单），
                 已由「现场领料与材料出库」承接。两页合起来才是完整收发。
               </td>
             </tr>

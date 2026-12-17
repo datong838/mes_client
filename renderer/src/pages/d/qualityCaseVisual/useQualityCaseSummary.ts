@@ -38,10 +38,10 @@ const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 export function describeQualityCase(s: QualityCaseSummary): string {
   if (s.loading) return '正在核对库里客诉与质量案件记录…';
   if (s.error) return `客诉与质量案件记录读取失败：${s.error}`;
-  return `真库：客诉/质量案件 ${fmt(s.cases)} 件、措施 ${fmt(s.measures)} 条、`
+  return `现有数据：客诉/质量案件 ${fmt(s.cases)} 件、措施 ${fmt(s.measures)} 条、`
     + `处置决定 ${fmt(s.dispositions)} 条、效果验证 ${fmt(s.effectiveness)} 条、`
     + `不合格记录 ${fmt(s.nonconformances)} 条、检验单 ${fmt(s.inspections)} 张、`
-    + `检验结果 ${fmt(s.inspectionResults)} 行；老库检验项目字典 ${fmt(s.legacyItemTypes)} 类，`
+    + `检验结果 ${fmt(s.inspectionResults)} 行；现有数据检验项目字典 ${fmt(s.legacyItemTypes)} 类，`
     + `独立检验台账源表 ${fmt(s.legacyInspectionProbe)} 行（本来就空）；检验结论记在完工明细 qaState 上：完工 ${fmt(s.legacyFinishRows)} 行中 qaState=1 有 ${fmt(s.legacyQaPass1)} 行、=2 有 ${fmt(s.legacyQaState2)} 行、=0（未检）${fmt(s.legacyQaZero)} 行。`;
 }
 

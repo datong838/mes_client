@@ -161,7 +161,7 @@ export function ProcessRouteDraftPage(props: ProcessRouteDraftPageProps): React.
         title="工艺路线清单"
         hint={
           <>
-            老库工艺表 pubgyxx 全量清单（工艺路线本体），只读。
+            现有工艺表 pubgyxx 全量清单（工艺路线本体），只读。
             工序明细暂无结构化数据源——不编一串看起来像工序的假明细。
           </>
         }
@@ -263,12 +263,12 @@ export function ProcessRouteDraftPage(props: ProcessRouteDraftPageProps): React.
       </div>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>已释放工单不追新工艺。</strong> 工单释放时冻结当版工艺路线；后来工艺改版，这张工单仍按开工时那版走。否则同一批货前后工序不一致。
         </p>
         <p>
-          <strong>工序明细没有结构化源。</strong> 老库只有工艺路线本体（pubgyxx），没有逐道工序的明细表。这里不编造工序行——要工序明细，先补数据源。
+          <strong>工序明细没有结构化源。</strong> 现有数据只有工艺路线本体工序主数据，没有逐道工序的明细表。这里不编造工序行——要工序明细，先补数据源。
         </p>
       </ProtoSection>
       </ProtoPage>

@@ -6,7 +6,7 @@ import './purchaseApproval.css';
 // 实测 purchase_request 1 行（占位）、purchase_request_line 0 行 —— 没有可核准的申请数量，
 // 所以两段数量的具体值一律为「待核准」，只保留「部分核准 + 余量去向」的规则。
 const scopes=[
- {id:'approved',name:'已核准范围',quantity:'0 千克',status:'无核准记录',detail:'核准记录 0 条：没有已核准数量可进入询价；核准只代表数量被批准，不等于已下单。',next:'采购员按已核准数量询价并编制采购单。'},
+ {id:'approved',name:'已核准范围',quantity:'0 千克',status:'无核准记录',detail:'核准记录 无记录：没有已核准数量可进入询价；核准只代表数量被批准，不等于已下单。',next:'采购员按已核准数量询价并编制采购单。'},
  {id:'pending',name:'待核准范围',quantity:'待核准',status:'待核准',detail:'剩余数量需财务核对预算额度后才能核准，未核准部分不进入询价，也不视为已批准。',next:'财务核对预算额度后，由采购主管确定余量是否核准。'},
 ];
 export default function PurchaseApproval({onBack}){

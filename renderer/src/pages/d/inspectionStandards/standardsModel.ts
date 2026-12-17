@@ -52,7 +52,7 @@ export function currentStatus(c) {
   if (c.resources.plan.publications.length) return "标准已发布 · 待固定采用";
   if (c.resources.plan.draft) return "草稿已记录 · 待核发布";
   // H4：不再按 case id 断言"来源已变化 / 缺标准证据"——那是场景说明，不是真库事实。
-  return "待编制 · 真库无已发布标准";
+  return "待编制 · 现有数据没有已发布标准";
 }
 // H4：不再用 form.plan==='baseline' 造一个 LOCAL-PLAN-v3（lower=0.88）当"既有正式计划"。
 // 真库 standards=[]，没有既有正式计划；只有本会话**真的发布过**计划才返回引用，否则 null。
@@ -71,7 +71,7 @@ function formIssue(c, key) {
     if (f.method === "new" && !c.resources.method.publications.length) return "所选新方法尚未发布，不能当正式methodRevision。";
   }
   if (key === "inspection" && c.resources.inspection.form.scheduledAt && (!/(Z|[+-][0-9]{2}:[0-9]{2})$/.test(c.resources.inspection.form.scheduledAt) || Number.isNaN(Date.parse(c.resources.inspection.form.scheduledAt)))) return "计划时刻必须为可解释的带时区真实时点；不得以收件时间补现场时间。";
-  if (key === "inspection" && !referencePlan(c)) return "先发布本次标准集；真库没有既有正式计划可选（page/inspectionStandards standards=0）。";
+  if (key === "inspection" && !referencePlan(c)) return "先发布本次标准集；现有数据没有既有正式计划可选（page/inspectionStandards standards=0）。";
   if (key === "method" && (!f.name.trim() || !f.sop.trim())) return "方法名称与SOP原修订必需。";
   if (key === "method" && f.destructive && f.sharingAllowed) return "破坏性方法不能允许共享样件。";
   if (key === "availability" && !f.reason.trim()) return "可用性变更须有真实原因。";

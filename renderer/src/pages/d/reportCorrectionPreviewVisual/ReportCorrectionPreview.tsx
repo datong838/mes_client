@@ -45,7 +45,7 @@ export default function ReportCorrectionPreview() {
     <p className="oc-preview-note" role="status" style={{margin: '10px 0', color: '#687a91', lineHeight: 1.7}}>
       {err
         ? `报工更正口径读取失败（${err}），本页不摆任何编造的生产单与报工数量。`
-        : `真库口径：报工记录 ${real ? fmtN(real.productionReports) : '…'} 行是真的；更正申请 ${real ? fmtN(real.correctionApplications) : '…'} 条、更正载荷 ${real ? fmtN(real.payloadRevisions) : '…'} 条、更正范围 ${real ? fmtN(real.correctionScopes) : '…'} 条、完工反冲 ${real ? fmtN(real.completionReversals) : '…'} 条 —— 一次更正都没发生过。本页仅为核对，不会提交或改写报工记录。`}
+        : `现有数据口径：报工记录 ${real ? fmtN(real.productionReports) : '…'} 行是真的；更正申请 ${real ? fmtN(real.correctionApplications) : '…'} 条、更正载荷 ${real ? fmtN(real.payloadRevisions) : '…'} 条、更正范围 ${real ? fmtN(real.correctionScopes) : '…'} 条、完工反冲 ${real ? fmtN(real.completionReversals) : '…'} 条 —— 一次更正都没发生过。本页仅为核对，不会提交或改写报工记录。`}
     </p>
 
     <div className="oc-columns">

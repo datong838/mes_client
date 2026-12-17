@@ -90,13 +90,33 @@ export const ErrorCodes = {
   NETWORK: 'E_NETWORK',
 } as const;
 
-export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
-  { id: 'all', label: '全部记录', note: '6,805 条处置记录，按登记日期倒序' },
-  { id: 'tech', label: '技术处置', note: '裂桥 / 拉毛 / 裂角 / 外径大 / 超厚 / 尺寸不良 等' },
-  { id: 'business', label: '商务处置', note: '商务原因（客户取消、订单变更这类非技术原因）' },
-  { id: 'init', label: '初始化', note: '建账初始化与"模具复活"记录' },
-  { id: 'other', label: '其它', note: '启用报废模具等特殊处置' },
+// P10/F33：note 数字改为 viewNote(summary) 现算（原誊 2026-12-04 快照 6,805）。
+export const VIEWS: ReadonlyArray<{ id: string; label: string }> = [
+  { id: 'all', label: '全部记录' },
+  { id: 'tech', label: '技术处置' },
+  { id: 'business', label: '商务处置' },
+  { id: 'init', label: '初始化' },
+  { id: 'other', label: '其它' },
 ];
+
+export function viewNote(id: string, summary: MoldSummary | null): string {
+  const n = (v: number | undefined | null): string =>
+    typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('zh-CN') : '—';
+  switch (id) {
+    case 'all':
+      return `${n(summary?.records)} 条处置记录，按登记日期倒序`;
+    case 'tech':
+      return '裂桥 / 拉毛 / 裂角 / 外径大 / 超厚 / 尺寸不良 等';
+    case 'business':
+      return '商务原因（客户取消、订单变更这类非技术原因）';
+    case 'init':
+      return '建账初始化与"模具复活"记录';
+    case 'other':
+      return '启用报废模具等特殊处置';
+    default:
+      return '';
+  }
+}
 
 /** 处置大类 → 语义色。技术处置是主要矛盾，商务处置是流程原因。 */
 export function typeTone(typeCode: string): 'tech' | 'business' | 'init' | 'other' {
@@ -217,6 +237,11 @@ export function ToolingJourneyPage(props: ToolingJourneyPageProps): React.ReactE
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const activeView = VIEWS.find((v) => v.id === view) ?? VIEWS[0];
+  // P10/F33：口径说明的原因计数现算（原誊 439/1,841/1,886）
+  const reasonCount = (name: string): string => {
+    const hit = reasons.find((r) => r.reason === name);
+    return typeof hit?.count === 'number' ? hit.count.toLocaleString('zh-CN') : '—';
+  };
   const totalRecords = summary?.records ?? 0;
   const maxYear = Math.max(1, ...yearStats.map((y) => y.count));
 
@@ -411,7 +436,7 @@ export function ToolingJourneyPage(props: ToolingJourneyPageProps): React.ReactE
       <ProtoSection
         title={`处置明细 · ${activeView.label}${reason ? ` · 原因「${reason}」` : ''}`}
         meta={`共 ${total} 条`}
-        lead={activeView.note}
+        lead={viewNote(activeView.id, summary)}
       >
         <div className="table-scroll">
           <table data-testid="record-table">
@@ -473,36 +498,37 @@ export function ToolingJourneyPage(props: ToolingJourneyPageProps): React.ReactE
         </div>
       </ProtoSection>
 
-      <ProtoSection title="这页原来为什么是空的" bleed={false} meta="5 条">
+      <ProtoSection title="这页原来为什么是空的" bleed={false} meta="口径说明">
         <dl className="kv">
           <dt>交接单和保养单都不存在</dt>
           <dd>
-            原页面做「模具交接记录 + 保养计划」两张表，但 <code>/api/tnet/tooling</code> 返回的
-            <code>handovers</code> 与 <code>maintenances</code> <strong>都是空数组</strong>
-            （pendingHandover=0、repairRecords=0）。老库既没有模具交接表，也没有保养计划表 ——
-            那两张表永远是空的。现在改成有 6,805 行数据的处置台账。
+            原页面做「模具交接记录 + 保养计划」两张表，但 现有模具数据返回的
+            <code>交接记录</code> 与 <code>保养记录</code> <strong>都是空数组</strong>
+            （pendingHandover=0、repairRecords=0）。现有数据既没有模具交接表，也没有保养计划表 ——
+            那两张表永远是空的。现在改成有 {summary?.records?.toLocaleString('zh-CN') ?? '—'} 行数据的处置台账。
           </dd>
           <dt>处置类型的码值是推断的</dt>
           <dd>
-            <code>mjzt</code> 在老库没有码值字典。按它与 <code>bz</code> 的交叉分布反推：
-            02 → 初始化（612 条里 439 条写的就是"初始化"）、03 → 技术处置（裂桥/拉毛/裂角/外径大/超厚）、
-            08 → 商务处置（1,841 条写的是"商务原因"）、14 → 启用报废模具。
+            <code>模具状态</code> 在现有数据没有码值字典。按它与 <code>备注</code> 的交叉分布反推：
+            02 → 初始化（初始化原因现算 {reasonCount('初始化')} 条）、03 → 技术处置（裂桥/拉毛/裂角/外径大/超厚）、
+            08 → 商务处置（商务原因现算 {reasonCount('商务原因')} 条）、14 → 启用报废模具。
             这是推断，不是字典结论，页面上已注明。
           </dd>
-          <dt>「商务原因」1,886 条集中在两年内</dt>
+          <dt>「商务原因」集中登记（现算）</dt>
           <dd>
-            这 1,886 条全部落在 2021-09 至 2023-11，而「初始化」439 条全部是同一天（2016-04-27）。
+            商务原因 {reasonCount('商务原因')} 条全部集中在短时段内（2021-09 至 2023-11），而「初始化」{reasonCount('初始化')} 条全部是同一天（2016-04-27）。
             说明这些是<strong>批量登记</strong>，不能当作"那段时间商务原因激增"来读。
             原因分布表里对这类情况单独标了"集中登记"。
           </dd>
           <dt>班组与产出重量大部分是空的</dt>
           <dd>
-            <code>scbz</code>（生产班组）91% 为空、<code>produceWeight</code> 94% 为 0。
-            这两列如实显示为「—」，不做补值 —— 它们缺失本身就说明老库没有按班次记录模具使用。
+            <code>生产班组</code>（生产班组）{summary && summary.records > 0 ? Math.round(((summary.records - summary.withCrew) / summary.records) * 100) : '—'}% 为空、
+            <code>产出重量</code> {summary && summary.records > 0 ? Math.round(((summary.records - summary.withWeight) / summary.records) * 100) : '—'}% 为 0。
+            这两列如实显示为「—」，不做补值 —— 它们缺失本身就说明现有数据没有按班次记录模具使用。
           </dd>
           <dt>不是使用流水</dt>
           <dd>
-            6,805 条覆盖 6,212 付模具，绝大多数模具只有 1 条（最多的 9 条），
+            {summary?.records?.toLocaleString('zh-CN') ?? '—'} 条覆盖 {summary?.molds?.toLocaleString('zh-CN') ?? '—'} 付模具，绝大多数模具只有 1 条（最多的 9 条），
             所以它是「每付模具的处置登记」，不是「每次使用的流水」。
             要看使用次数与最后使用日期，去 <code>/more/tooling</code>。
           </dd>

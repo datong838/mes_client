@@ -49,7 +49,7 @@ export default function InvoiceHistory() {
 
   return <main className="ihd-page">
     <header className="ihd-header"><div><p>财务工作 / 发票跟进</p><h1>发票记录与后续处理</h1><span>按发票号查看金额、行数与来源单据。共 {total.toLocaleString()} 张发票。</span></div><a href="#settlement-journey">返回结算跟进</a></header>
-    <div className="ihd-notice">本页只读：不开票、不审核、不付款。老库发票只有「已开票」一种状态，没有作废与红冲记录；开票日期与客户字段实测为空，显示「来源缺失」。</div>
+    <div className="ihd-notice">本页只读：不开票、不审核、不付款。现有数据发票只有「已开票」一种状态，没有作废与红冲记录；开票日期与客户字段实测为空，显示「来源缺失」。</div>
     <div className="ihd-layout">
       <section className="ihd-card">
         <h2>发票清单</h2>
@@ -68,7 +68,7 @@ export default function InvoiceHistory() {
 
       {cur && <section className="ihd-card ihd-detail" aria-live="polite">
         <div className="ihd-title"><div><p>发票跟进 / 单票</p><h2>发票 {dash(cur.invoiceNo)}</h2></div><span>{st(cur.status)}</span></div>
-        <p>金额、行数与来源单据取自老库原值；开票日期与客户老库未提供，不补。</p>
+        <p>金额、行数与来源单据取自现有数据原值；开票日期与客户现有数据未提供，不补。</p>
         <h3>资料核对</h3>
         <dl>
           <div><dt>发票号码</dt><dd>{dash(cur.invoiceNo)}</dd></div>

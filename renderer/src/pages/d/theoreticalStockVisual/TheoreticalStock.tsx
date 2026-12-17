@@ -91,7 +91,7 @@ export default function TheoreticalStock() {
     <div className="rp-bar">
       <SendToStats page="理论订单库存" source="库存" label={onlyDiff ? "只看有差异" : "全部客户"} />
       <button type="button" className="rp-chip" aria-pressed={onlyDiff} disabled
-        title="老库完工报工不记订单号，已入库算不出来，差异=理论-实际无法计算"
+        title="现有数据完工报工不记订单号，已入库算不出来，差异=理论-实际无法计算"
         onClick={() => { setOnlyDiff(!onlyDiff); setPage(1); }}>只看有差异<strong>—</strong></button>
       <label className="rp-search">查订单 / 客户 / 产品
         <input value={keyword} onChange={e => { setKeyword(e.target.value); setPage(1); }} placeholder="如 2026090347、皇田" />
@@ -138,20 +138,20 @@ export default function TheoreticalStock() {
           <div className="rp-block">
             <p className="rp-block-head"><strong>为什么差异列是 —</strong><small>缺数据源，不是漏做</small></p>
             <p className="rp-formula">
-              这页要的是「订单级入库」，老库把完工报工记在<b>型材号 + 工序</b>上：
-              报工明细的订单号字段 307,199 行里 0 行有值，排产计划的「已完工重量」回写 67,379 行全为 0。
+              这页要的是「订单级入库」，现有数据把完工报工记在<b>型材号 + 工序</b>上：
+              报工明细的订单号字段全量行里 没有一行有值，排产计划的「已完工重量」回写全为 0（口径见端点 note）。
               所以 <b>已入库</b> 算不出来，理论结存与实际占用跟着都没有。<br />
-              已发货是准的（发货单明细带订单号，10,109 张单、与订单头 100% 对得上），
+              已发货是准的（发货单明细带订单号，{loading ? '…' : (data.totalOrders || 0).toLocaleString('zh-CN')} 张单、与订单头 100% 对得上），
               要核对发货是否多记，看这一列即可。
             </p>
           </div>
 
           <div className="rp-block">
             <p className="rp-block-head"><strong>挂在这张订单上的批次</strong><small>—</small></p>
-            <p className="rp-muted">老库没有「批次挂订单」的台账（结存 wlGyStore 只到型材号+工序+部门，没有订单维度）。</p>
+            <p className="rp-muted">现有数据没有「批次挂订单」的台账（结存 wlGyStore 只到型材号+工序+部门，没有订单维度）。</p>
           </div>
 
-          <p className="rp-warn"><Warning size={15} />订单级入库缺失是老系统的账，不是页面问题：新 MES 报工必须带订单号才有这一列。在此之前，差异列保持 — ，不拿计划量凑数。</p>
+          <p className="rp-warn"><Warning size={15} />订单级入库缺失是现有系统的账，不是页面问题：新 MES 报工必须带订单号才有这一列。在此之前，差异列保持 — ，不拿计划量凑数。</p>
 
           <div className="rp-block">
             <p className="rp-block-head"><strong>差异看哪张单</strong><small>三种归因各指一处</small></p>

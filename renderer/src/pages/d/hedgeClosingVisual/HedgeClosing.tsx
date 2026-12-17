@@ -47,7 +47,7 @@ export default function HedgeClosing() {
   const avgCover = SNAPS.reduce((s, x) => s + (x.lots * LOT_TON) / x.spot, 0) / SNAPS.length;
 
   return <div className="rp">
-    <p className="rp-warn" role="note">{real.loading?'正在读取铝价与平仓登记…':real.error?`读取失败：${real.error}`:`老库有 ${real.priceCount} 天铝价（最近 ${real.latestDate}：上游 ${real.latestTop?.toLocaleString('zh-CN') ?? '—'} / 下游 ${real.latestDown?.toLocaleString('zh-CN') ?? '—'}）、平仓登记 ${real.closeCount} 条；`}下面 <b>现货敞口、期货持仓、结算价</b> 三项老库无来源（接口 _noLegacyPosition 已标注），按纪律空着不填数——不是版式样张，是这三列确实没有账可接。{real.note?`（${real.note}）`:''}</p>
+    <p className="rp-warn" role="note">{real.loading?'正在读取铝价与平仓登记…':real.error?`读取失败：${real.error}`:`现有数据有 ${real.priceCount} 天铝价（最近 ${real.latestDate}：上游 ${real.latestTop?.toLocaleString('zh-CN') ?? '—'} / 下游 ${real.latestDown?.toLocaleString('zh-CN') ?? '—'}）、平仓登记 ${real.closeCount} 条；`}下面 <b>现货敞口、期货持仓、结算价</b> 三项现有数据没有来源（接口 _noLegacyPosition 已标注），按纪律空着不填数——不是版式样张，是这三列确实没有账可接。{real.note?`（${real.note}）`:''}</p>
     <header className="rp-head">
       <div>
         <p className="eyebrow">PR-09 · 风控日课</p>
@@ -57,7 +57,7 @@ export default function HedgeClosing() {
       <div className="rp-sum" role="group" aria-label="收盘概况">
         <div><span>今日套保比例</span><strong>{cover === null ? '待定价' : pct(cover)}</strong><small>目标 {COVER_TARGET}%</small></div>
         <div><span>未覆盖吨数</span><strong>{cover === null ? '—' : `${gapTon} 吨`}</strong><small>敞口 − 期货吨</small></div>
-        <div><span>快照天数</span><strong>{SNAPS.length}</strong><small>近 5 个交易日</small></div>
+        <div><span>快照天数</span><strong>{SNAPS.length}</strong><small>近几个交易日</small></div>
         <div><span>近 5 日均值</span><strong>{pct(avgCover)}</strong><small>按日简单平均</small></div>
       </div>
     </header>
@@ -109,7 +109,7 @@ export default function HedgeClosing() {
               </li>;
             })}
           </ul>
-          <p className="rp-muted">敞口和持仓两头都在动，所以每天都要重算，不能沿用上周的比例（真库期货成交与敞口快照均为 0 行，本页不预置演示数值）。</p>
+          <p className="rp-muted">敞口和持仓两头都在动，所以每天都要重算，不能沿用上周的比例（现有数据期货成交与敞口快照均为 0 行，本页不预置演示数值）。</p>
           <p className="rp-muted">跨月对齐：10 月 30 日 22 手 → 11 月 16 日期初也是 22 手（中间没有成交）。上月最后一张快照就是本月第一天的期初，两处不等说明漏登或重复登。</p>
         </div>
       </section>

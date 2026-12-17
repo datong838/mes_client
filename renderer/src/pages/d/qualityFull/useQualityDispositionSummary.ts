@@ -34,12 +34,12 @@ const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 export function describeQualityDisposition(s: QualityDispositionSummary): string {
   if (s.loading) return '正在核对库里隔离品与处置记录…';
   if (s.error) return `隔离品与处置记录读取失败：${s.error}`;
-  return `真库：处置决定 ${fmt(s.dispositions)} 条、处置范围 ${fmt(s.dispositionScopes)} 条、`
+  return `现有数据：处置决定 ${fmt(s.dispositions)} 条、处置范围 ${fmt(s.dispositionScopes)} 条、`
     + `处置证据 ${fmt(s.dispositionEvidence)} 条、质量观察 ${fmt(s.observations)} 条、`
     + `测量尝试 ${fmt(s.measurementAttempts)} 次、不合格 ${fmt(s.nonconformances)} 条、`
     + `检验结果 ${fmt(s.inspectionResults)} 行；质量特性 ${fmt(s.characteristics)} 条、`
-    + `检验单 ${fmt(s.inspections)} 张；老库检验台账源表 ${fmt(s.legacyInspectionProbe)} 行`
-    + `（该行为 LEGACY 迁移锚点，不是真检验单；老系统真单 0 张）。`;
+    + `检验单 ${fmt(s.inspections)} 张；现有检验台账源表 ${fmt(s.legacyInspectionProbe)} 行`
+    + `（该行为 LEGACY 迁移锚点，不是真检验单；现有系统真单 0 张）。`;
 }
 
 export function useQualityDispositionSummary(): QualityDispositionSummary {

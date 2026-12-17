@@ -4,7 +4,7 @@
 const fixture: any = { actor: {}, employee: {}, events: [], occurredAt: "", productionOrderId: "",
   businessDate: "", workOperationId: "", outputItemPolicy: {}, scheduledAt: "", capturedAt: "",
   measurement: {}, policy: {} };
-export const sameOrderFixtureUnavailable = "真库没有本单原件（对应表 0 行）；本页不套合成案例。";
+export const sameOrderFixtureUnavailable = "现有数据没有本单原件（对应表 0 行）；本页不套合成案例。";
 import {readMeasurementStartedFacts} from './sameOrderMeasurementStartModel';
 import {lifecycleDigest as digest,lifecycleCanonical as canonical} from '../productionSourcesVisual/executionLifecycleState';
 import {utc6,instant,inWindow} from '../inspectionPhysical/physicalCodec';

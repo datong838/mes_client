@@ -4,7 +4,7 @@
 const fixture: any = { actor: {}, employee: {}, events: [], occurredAt: "", productionOrderId: "",
   businessDate: "", workOperationId: "", outputItemPolicy: {}, scheduledAt: "", capturedAt: "",
   measurement: {}, policy: {} };
-export const sameOrderFixtureUnavailable = "真库没有本单原件（对应表 0 行）；本页不套合成案例。";
+export const sameOrderFixtureUnavailable = "现有数据没有本单原件（对应表 0 行）；本页不套合成案例。";
 const clone=x=>JSON.parse(JSON.stringify(x));
 const q=x=>typeof x==='string'&&/^(?:0|[1-9][0-9]{0,13})(?:\.[0-9]{1,6})?$/.test(x)?BigInt(x.split('.')[0])*1000000n+BigInt((x.split('.')[1]||'').padEnd(6,'0')):null;
 export const planningPhysicalFixture=fixture;

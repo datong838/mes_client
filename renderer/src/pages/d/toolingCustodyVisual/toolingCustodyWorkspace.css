@@ -1,0 +1,641 @@
+/* 模具借还与位置交接（N21 / MOLD-02）页面样式 · 紧凑基线 + 三页签 + 台账/办理混合
+   仅作用在 .tcp-page 命名空间下；状态色统一蓝系，不用绿色系。 */
+
+.tcp-page {
+  min-width: 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-bottom: 8px;
+  color: var(--ink, #14213d);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.tcp-page .compact-stack > * {
+  min-width: 0;
+}
+.tcp-page .button {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--compact-accent-line, #cfdcf2);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--compact-accent, #27489c);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tcp-page .button:hover:not(:disabled) {
+  background: var(--compact-soft, #f5f8fd);
+}
+.tcp-page .button.primary {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent, #27489c);
+  color: #fff;
+}
+.tcp-page .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.tcp-kicker {
+  margin: 0;
+  color: var(--compact-muted, #5f7192);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.tcp-title h1 {
+  margin: 2px 0 0;
+  color: #14213d;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.tcp-head-actions {
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tcp-link {
+  color: var(--compact-accent, #27489c);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 3px 6px;
+  border-radius: 5px;
+}
+.tcp-link:hover {
+  background: var(--compact-accent-bg, #e8eefb);
+  text-decoration: underline;
+}
+
+/* 四项统计 */
+.tcp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.tcp-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #e3eaf6;
+  border-radius: 8px;
+  background: #fafcff;
+}
+.tcp-stat small {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tcp-stat strong {
+  color: #14213d;
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.tcp-stat span {
+  color: #7a8aa3;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* 页签 */
+.tcp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tcp-page .tcp-tabs button {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid #d7e1f2;
+  border-radius: 7px;
+  background: #fff;
+  color: #3b4d6b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tcp-page .tcp-tabs button[aria-selected='true'] {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+}
+
+.tcp-error {
+  border-left: 3px solid #b54747;
+}
+.tcp-error p {
+  margin: 4px 0 8px;
+  color: #7a2b2b;
+}
+
+/* 双列布局 */
+.tcp-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+.tcp-two-col > * {
+  min-width: 0;
+}
+.tcp-legs-layout {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+}
+
+/* 岗位条 */
+.tcp-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tcp-role-label {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tcp-role {
+  padding: 2px 8px;
+  border: 1px solid var(--compact-accent-line, #cfdcf2);
+  border-radius: 999px;
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 筛选 */
+.tcp-filters {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tcp-filter-label {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tcp-page .tcp-chip {
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid #d7e1f2;
+  border-radius: 999px;
+  background: #fff;
+  color: #3b4d6b;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tcp-page .tcp-chip:hover:not(:disabled) {
+  background: var(--compact-soft, #f5f8fd);
+}
+.tcp-page .tcp-chip.is-active {
+  border-color: var(--compact-accent, #27489c);
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+}
+.tcp-page .tcp-chip:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+.tcp-spacer {
+  flex: 1 1 auto;
+}
+.tcp-select-label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tcp-select,
+.tcp-input {
+  min-height: 26px;
+  padding: 2px 6px;
+  border: 1px solid #cfdcf2;
+  border-radius: 6px;
+  background: #fff;
+  color: #14213d;
+  font: inherit;
+  font-size: 12px;
+}
+.tcp-select {
+  max-width: 200px;
+}
+.tcp-input {
+  min-width: 0;
+  max-width: 100%;
+}
+.tcp-input:disabled {
+  background: #f6f8fc;
+  color: #7a8aa3;
+}
+.tcp-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 360px;
+}
+.tcp-search .tcp-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 表格 */
+.tcp-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e6edf7;
+  border-radius: 8px;
+}
+.tcp-page .tcp-table-scroll table.compact-dense {
+  min-width: 600px;
+}
+.tcp-page .tcp-legacy-table.compact-dense {
+  min-width: 860px;
+}
+.tcp-page tbody tr {
+  cursor: pointer;
+}
+.tcp-page tbody tr.is-selected {
+  background: var(--compact-accent-bg, #e8eefb);
+}
+.tcp-page tbody tr.is-selected th,
+.tcp-page tbody tr.is-selected td {
+  background: var(--compact-accent-bg, #e8eefb);
+}
+.tcp-page tbody th[scope='row'] {
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: left;
+}
+.tcp-page tbody td small {
+  display: block;
+  color: #7a8aa3;
+  font-size: 11px;
+  line-height: 1.3;
+  margin-top: 1px;
+  overflow-wrap: anywhere;
+}
+.tcp-page .tcp-legacy-table th,
+.tcp-page .tcp-legacy-table td {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tcp-page .tcp-legacy-table td small {
+  display: inline;
+  margin-left: 4px;
+}
+.tcp-page tbody tr.tcp-empty-row {
+  cursor: default;
+}
+.tcp-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tcp-empty-row td {
+  height: auto !important;
+  padding: 10px 8px !important;
+  color: #5f7192;
+  text-align: left;
+  cursor: default;
+}
+.tcp-page .tcp-legs-table {
+  min-width: 680px;
+}
+
+/* 徽标 */
+.tcp-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--compact-accent-line, #cfdcf2);
+  border-radius: 999px;
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tcp-badge.is-open {
+  border-color: #bfd0ee;
+  background: #e3ebfb;
+  color: #1d3d8f;
+}
+.tcp-badge.is-done {
+  border-color: #dde6f4;
+  background: #f3f6fb;
+  color: #3b4d6b;
+}
+.tcp-badge.is-pending {
+  border-color: #dde6f4;
+  background: #f3f6fb;
+  color: #3b4d6b;
+}
+
+/* 空态 / 加载 */
+.tcp-state {
+  margin: 0;
+  padding: 6px 0;
+  color: #5f7192;
+  font-size: 12px;
+}
+.tcp-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 10px;
+  border: 1px dashed #cfdcf2;
+  border-radius: 8px;
+  background: #fafcff;
+  color: #3b4d6b;
+}
+.tcp-empty p {
+  margin: 0;
+}
+
+/* 交接办理表单 */
+.tcp-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tcp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tcp-field input,
+.tcp-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 6px;
+  border: 1px solid #cfdcf2;
+  border-radius: 6px;
+  background: #fff;
+  color: #14213d;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+}
+.tcp-field input:disabled,
+.tcp-field select:disabled {
+  background: #f6f8fc;
+  color: #5f7192;
+  opacity: 1;
+}
+.tcp-wide {
+  grid-column: 1 / -1;
+}
+
+.tcp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #e6edf7;
+}
+.tcp-action-rule {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tcp-note {
+  margin: 0;
+  padding: 6px 8px;
+  border-left: 3px solid #cfdcf2;
+  border-radius: 0 6px 6px 0;
+  background: #f5f8fd;
+  color: #3b4d6b;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.tcp-jump-row {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* 任务状态小卡 */
+.tcp-task-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.tcp-task-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #e3eaf6;
+  border-radius: 7px;
+  background: #fafcff;
+}
+.tcp-task-stat small {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tcp-task-stat strong {
+  color: #14213d;
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+/* 五步流程条 */
+.tcp-workflow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 6px 8px;
+  list-style: none;
+  border: 1px solid #e3eaf6;
+  border-radius: 8px;
+  background: #fafcff;
+}
+.tcp-wf-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: #3b4d6b;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.tcp-wf-step + .tcp-wf-step::before {
+  content: '›';
+  color: #8ea2c0;
+  margin-right: 2px;
+}
+.tcp-wf-no {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #cfdcf2;
+  border-radius: 50%;
+  background: #fff;
+  color: #5f7192;
+  font-size: 10px;
+  font-weight: 600;
+}
+.tcp-legs-rule {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tcp-rule-chip {
+  padding: 2px 8px;
+  border: 1px solid var(--compact-accent-line, #cfdcf2);
+  border-radius: 999px;
+  background: var(--compact-accent-bg, #e8eefb);
+  color: var(--compact-accent, #27489c);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* 字段清单 */
+.tcp-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin: 0;
+}
+.tcp-fields > div {
+  min-width: 0;
+}
+.tcp-fields dt {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tcp-fields dd {
+  margin: 1px 0 0;
+  color: #14213d;
+  overflow-wrap: anywhere;
+}
+
+/* 老库汇总条 */
+.tcp-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tcp-summary-chip {
+  max-width: 100%;
+  padding: 2px 7px;
+  border: 1px solid #e3eaf6;
+  border-radius: 6px;
+  background: #fafcff;
+  color: #3b4d6b;
+  font-size: 11px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 所选原记录 */
+.tcp-selected {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #e3eaf6;
+  border-radius: 8px;
+  background: #fafcff;
+}
+.tcp-selected h4 {
+  margin: 0;
+  color: #14213d;
+  font-size: 12px;
+  font-weight: 650;
+}
+.tcp-field-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  margin: 0;
+}
+.tcp-field-list dt {
+  color: #5f7192;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tcp-field-list dd {
+  margin: 1px 0 0;
+  color: #14213d;
+  overflow-wrap: anywhere;
+}
+
+/* 抽屉 */
+.tcp-drawer h4 {
+  margin: 0 0 4px;
+  color: #14213d;
+  font-size: 12px;
+  font-weight: 650;
+}
+.tcp-list {
+  margin: 0;
+  padding-left: 16px;
+  color: #3b4d6b;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+@media (max-width: 1100px) {
+  .tcp-two-col,
+  .tcp-legs-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .tcp-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tcp-task-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tcp-form,
+  .tcp-fields,
+  .tcp-field-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tcp-title h1 {
+    font-size: 16px;
+  }
+  .tcp-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}

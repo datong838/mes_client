@@ -20,7 +20,7 @@ export function used(s){return s.applications.reduce((n,a)=>n+(a.sign==='charge'
 export function allocationRemaining(s,sign){if(!s.assessment)return 0n;return money(s.assessment[sign])-s.applications.filter(a=>a.sign===sign).reduce((n,a)=>n+effective(s,a),0n);}
 export function validateFinanceReturn(s,action,mode){const f=s.form,e=[];
  // 2026-12-11 Q75：真库没有退回许可、退货单、运费核费与费用单 → 全部阻断（先返回，避免读空原件）。
- if(!s.caseAvailable){e.push('真库没有退回许可、退货单、运费核费与费用单（return_authorization 0 条、真退货单 0 张、transport_freight_expense_application 0 条、expense_document 0 张），本页不能发行许可、登记返仓、核费或采用费用。');return e;}
+ if(!s.caseAvailable){e.push('现有数据没有退回许可、退货单、运费核费与费用单（return_authorization 0 条、真退货单 0 张、transport_freight_expense_application 0 条、expense_document 0 张），本页不能发行许可、登记返仓、核费或采用费用。');return e;}
  if(mode!=='normal')e.push('当前仅补来源或查原key，不新办理。');if(!f.reason.trim())e.push('本次原因必填。');if(action==='returnApprove'){const q=integer(f.allowance);if(q===null||q<=0n||q>90n)e.push('本例许可需正整件且不超原接受60+拒收30范围，短少不当已退。');if(s.approval)e.push('本例有限许可已发行，查原许可/履行，不再重复发行。');}
  if(action==='returnReceive'){const frame=returnFrames[f.returnFrame];if(!s.approval)e.push('先有真实有限退回许可，不因拒收直接入库。');else if(returned(s)+integer(frame.quantity)>integer(s.approval.quantity))e.push('超原有限许可尚未履行份额。');if(s.receipts.some(r=>r.frame===f.returnFrame))e.push('该真实物理标签组已有原实退，不能换key重复返仓。');if(!validTime(f.receivedAt))e.push('实际返仓时刻须非空且日历有效。');}
  if(action==='returnDispose'){const r=s.receipts.find(x=>x.id===f.selectedReceipt),q=integer(f.disposeQuantity);if(!r)e.push('先选实际已隔离退回单/行，不处置未来退回。');else{if(q===null||q<=0n||q>integer(r.quantity)-disposed(s,r.id))e.push('处置量超本实际退回行尚未处置范围。');if(f.purpose==='restricted_use'&&r.qualityMode!=='resolve')e.push('限制用途需本例完整原质量来源及独立新决定；pending不授可用。');}}

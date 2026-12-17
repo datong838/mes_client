@@ -185,6 +185,15 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
   );
 
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
+  // P10/F33：发货执行单行数原誊写死 20,823，改 workbench-facts 现算
+  const [fhdmlDocs, setFhdmlDocs] = useState<number | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/tnet/page/workbench-facts', { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((d) => { if (alive) setFhdmlDocs(d?.facts?.fhdmlDocs ?? null); });
+    return () => { alive = false; };
+  }, []);
   const [total, setTotal] = useState(0);
   const [periods, setPeriods] = useState<PeriodSummary[]>([]);
   const [page, setPage] = useState(1);
@@ -265,8 +274,8 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
         title="税票登记与期间审核"
         hint={
           <>
-            老库开票只有明细行（无单头表），按 <code>billId</code> 聚合成一张发票：只给金额、明细行数、来源单数；
-            客户与开票日期老库给不出，显示「—」。登记与期间审核都写新台账，不动老库。
+            现有开票只有明细行（无单头表），按 <code>单据号</code> 聚合成一张发票：只给金额、明细行数、来源单数；
+            客户与开票日期现有数据给不出，显示「—」。登记与期间审核都写新台账，不动现有数据。
             <strong>开票不等于收钱，收钱不等于核销</strong>——债、票、钱、核销四件事各有时间点，本页只管「票」。
           </>
         }
@@ -302,13 +311,13 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
         meta="先核税率、抬头、金额、期间四项"
         lead={
           <>
-            四项对不上，不许登记。老库开票只给金额与行数，客户与开票日给不出就写「—」，不猜。
+            四项对不上，不许登记。现有数据开票只给金额与行数，客户与开票日给不出就写「—」，不猜。
             <br />
-            <strong>客户与开票日为什么空</strong>：开票明细（<code>sailBillDet</code>）只有
+            <strong>客户与开票日为什么空</strong>：开票明细（<code>结算明细</code>）只有
             <code>金额 / 重量 / 源单号 / 行号</code>，没有日期也没有客户；客户只能经
-            「开票明细 → 源发货单（<code>fhdml.fhdh</code>）→ <code>khdm</code>」取，
-            但库里的发货单只导入了 <strong>2024-08 起 20,823 张</strong>，而开票明细覆盖
-            <strong>2016-04 至 2024-06</strong> —— <strong>两段不重叠，0 条能配上</strong>。
+            「开票明细 → 源发货单（<code>发货单</code>）→ <code>客户编码</code>」取，
+            但库里的发货单只导入了 <strong>2024-08 起 {fhdmlDocs === null ? '…' : fhdmlDocs.toLocaleString('zh-CN')} 张</strong>，而开票明细覆盖
+            <strong>2016-04 至 2024-06</strong> —— <strong>两段不重叠，无记录能配上</strong>。
             所以要补这两列，需要先补导 2024-06 之前的发货单或发票头表，不是改代码能解决的。
           </>
         }
@@ -374,7 +383,7 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
       <ProtoSection
         title="税票登记"
         bleed={false}
-        meta="写新台账 · 不动老库"
+        meta="写新台账 · 不动现有数据"
         aside={
           <>
             <small>下一步</small>
@@ -410,7 +419,7 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
               value={form.customerCode}
               data-testid="register-customer"
               onChange={(e) => setForm((f) => ({ ...f, customerCode: e.target.value }))}
-              placeholder="老库客户代号，可空"
+              placeholder="现有数据客户代号，可空"
             />
           </label>
           <label>

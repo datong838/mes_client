@@ -40,6 +40,22 @@ export default function RecoveryExecutionWorkspace() {
     </section>)}
 
     <section className="surface task-source">
+      <h2>恢复任务与现场占用</h2>
+      <p className="ui-hint">列头按设计保留；没有派工就没有可执行任务，所以表里没有数据行（空态是事实，不是占位）。</p>
+      <div style={{overflowX: 'auto'}}>
+        <table>
+          <thead><tr>
+            <th>生产任务</th><th>计划数量</th><th>计划时间</th><th>状态</th><th>查看</th>
+            <th>本项应占用资源</th><th>计划片</th><th>当前认知</th><th>实际占用</th>
+          </tr></thead>
+          <tbody>
+            <tr><td colSpan={9}>现有数据没有恢复任务与现场占用记录（0 条）。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section className="surface task-source">
       <h2>为什么现在一步都办不了</h2>
       <p>执行动作要挂在一张真实派工单上。新实体派工记录 0 组，恢复意图与采纳记录也 0 条，所以现场侧没有可开始的对象；先有派工，才有开始/停工/完工与报工回写。</p>
       <p className="ui-hint">要做通这条链，顺序是：恢复意图承接 → 候选求解 → 独立采纳 → 形成派工 → 现场执行 → 报工回写。前四步缺表，最后两步因此无从挂起。</p>

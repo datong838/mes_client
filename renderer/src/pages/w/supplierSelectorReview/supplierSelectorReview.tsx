@@ -313,7 +313,7 @@ export function SupplierSelectorReview(props: SupplierSelectorReviewProps): Reac
         title="选择供应商"
         hint={
           <>
-            从供应商库里挑一家（或几家）提交评审。<strong>评级为 0 表示老库从未评过分</strong>，
+            从供应商库里挑一家（或几家）提交评审。<strong>评级为 0 表示现有数据从未评过分</strong>，
             这里显示「未评级」而不是 0.0 分——0 分和没评过是两件事。
           </>
         }

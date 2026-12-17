@@ -362,12 +362,12 @@ export function AluminiumExchangePage(props: AluminiumExchangePageProps): React.
       </form>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>换棒既不是采购也不是销售。</strong> 记采购会让成本虚高（凭空多了买棒的钱），记销售会让收入虚增（废料根本不是卖出去的）。它是独立的一笔转换。
           </p>
           <p>
-            <strong>差额是价格，不是损耗。</strong> 投出 10 吨废铝换回 6 吨棒，差的 4 吨不是「损耗 40%」，而是这笔交易谈定的折算关系。当成损耗核算就永远对不上。
+            <strong>差额是价格，不是损耗。</strong> 投出废铝换回铝棒，差额不是「损耗率」，而是这笔交易谈定的折算关系。当成损耗核算就永远对不上。
           </p>
           <p>
             <strong>逐炉核原投入。</strong> 同一炉料如果委外发一次、厂内又领一次，就是重复领料。责任料与加工料必须分开记。

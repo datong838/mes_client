@@ -131,7 +131,7 @@ export default function MaterialStats() {
             <p className="rp-formula">
               占 {current.share === null ? '—' : `${current.share}%`} 的产能，成品率
               {current.yield === null
-                ? ' 算不出来：老库领料按材料码记录，材料档没有合金牌号，投入侧无法按合金归集。'
+                ? ' 算不出来：现有领料按材料码记录，材料档没有合金牌号，投入侧无法按合金归集。'
                 : ` ${(current.yield * 100).toFixed(1)}%（均值 ${(avgYield * 100).toFixed(2)}%）。`}
             </p>
           </div>
@@ -139,7 +139,7 @@ export default function MaterialStats() {
           <details className="rp-fold" open>
             <summary>为什么加权而不是算术平均</summary>
             <ul>
-              <li><strong>吨位不同</strong><span>18 吨与 268 吨直接平均，会被小批量拉偏。</span></li>
+              <li><strong>吨位不同</strong><span>大单与小单直接平均，会被小批量拉偏。</span></li>
               <li><strong>口径一致</strong><span>与成本页的成品率同源，避免两页两个数。</span></li>
               <li><strong>看环比</strong><span>产量降但成品率升，可能是主动减少低效料。</span></li>
             </ul>

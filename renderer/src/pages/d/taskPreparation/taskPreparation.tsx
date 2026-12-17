@@ -201,7 +201,7 @@ export function TaskPreparationPage(props: TaskPreparationPageProps): JSX.Elemen
         hint={
           <>
             有订货量但完工为 0 的订单，按交期升序排列——也就是接下来要开干的单子。
-            老库没有按「物料 / 工装 / 文档 / 人员」分类的备产任务表，本页只按订单给真实口径；某单料是否齐，看「生产备料缺口」。
+            现有数据没有按「物料 / 工装 / 文档 / 人员」分类的备产任务表，本页只按订单给真实口径；某单料是否齐，看「生产备料缺口」。
           </>
         }
         tabs={[

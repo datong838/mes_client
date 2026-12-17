@@ -6,7 +6,7 @@ import './improvementSurface.css';
 import './improvementJourney.css';
 
 const todos=[
- {id:'mgt-01',no:'改进事项（未编号）',name:'交付达成率口径核对',note:'3 笔订单延期待核，需按来源分别核对',amount:'未计算',amountNote:'无经营指标来源',owner:'经营负责人（未分配）',status:'待核对',tone:'warn'},
+ {id:'mgt-01',no:'改进事项（未编号）',name:'交付达成率口径核对',note:'订单延期待核，需按来源分别核对',amount:'未计算',amountNote:'无经营指标来源',owner:'经营负责人（未分配）',status:'待核对',tone:'warn'},
  {id:'mgt-02',no:'改进事项（未编号）',name:'缺料与排程协调措施',note:'本周缺料项未清零，等待计划岗更新',amount:'未登记',amountNote:'无措施台账',owner:'计划负责人（未分配）',status:'进行中',tone:'info'},
  {id:'mgt-03',no:'改进事项（未编号）',name:'改进效果独立验证',note:'措施已登记完成，验证尚未独立开展',amount:'未登记',amountNote:'待安排',owner:'经营负责人（未分配）',status:'待验证',tone:'warn'},
  {id:'mgt-04',no:'改进事项（未编号）',name:'铝价敞口与资金计划对照',note:'需求与覆盖数量差额待核对',amount:'敞口未计算',amountNote:'无资金计划来源',owner:'资金计划岗（未分配）',status:'待核对',tone:'info'},
@@ -14,7 +14,7 @@ const todos=[
 
 const steps=[
  {id:'indicator',number:'01',name:'经营指标',owner:'经营负责人',state:'待核对',title:'查看交付达成情况',detail:'先查看本期交付指标和订单范围，确认需要关注的问题。',facts:[['对照指标','交付达成率 82%'],['观察期间','2026年10月'],['责任岗位','经营负责人']],href:'#management-metrics-demo',action:'查看经营指标对照'},
- {id:'issue',number:'02',name:'交付风险',owner:'改进负责人',state:'待查看',title:'核对交付延期问题',detail:'在改进工作区选择交付延期事项，核对影响范围与责任岗位。',facts:[['对照事项','交付延期跟进'],['影响订单','3 笔待核对'],['责任岗位','改进负责人']],href:'#management-delivery-risk-demo',action:'查看交付风险对照'},
+ {id:'issue',number:'02',name:'交付风险',owner:'改进负责人',state:'待查看',title:'核对交付延期问题',detail:'在改进工作区选择交付延期事项，核对影响范围与责任岗位。',facts:[['对照事项','交付延期跟进'],['影响订单','待核对'],['责任岗位','改进负责人']],href:'#management-delivery-risk-demo',action:'查看交付风险对照'},
  {id:'action',number:'03',name:'改进措施',owner:'计划负责人',state:'待查看',title:'查看计划与物料协调措施',detail:'查看措施内容、责任人和计划日期，确认实际进展。',facts:[['对照措施','每周核对缺料与排程'],['计划日期','2026年11月20日'],['责任岗位','计划负责人']],href:'#mobile-improvement-progress-demo',action:'查看措施进展对照'},
  {id:'verification',number:'04',name:'效果验证',owner:'经营负责人',state:'待核对',title:'核对改善后的交付情况',detail:'查看验证资料和后续指标，确认措施效果与剩余问题。',facts:[['验证指标','交付达成率'],['验证结果','待查看'],['责任岗位','经营负责人']],href:'#improvement-verify-demo',action:'查看效果验证对照'},
 ];

@@ -434,7 +434,7 @@ export function DesignStatesPage({ http }: DesignStatesPageProps): React.ReactEl
       </div>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>修订号不等于有效。</strong> 修订涨了只说明改过；这一版能不能用于生产，要看状态是否已批准、是否已冻结到工单。
         </p>

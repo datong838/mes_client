@@ -14,6 +14,21 @@ import { statusLabel } from '../../../lib/statusLabel.js';
  *   导入 = 选类型 + 粘贴数据行（每行一个 JSON）；退役 = 选实体类型 + 实体编码 + 原因。
  */
 
+/**
+ * 「来源表」列显示业务名称，不暴露物理表名。
+ * 列本身保留（业务人员需要知道数据从哪个导入区来），只是文案不写 temp_xxx。
+ */
+function sourceLabel(raw: unknown): string {
+  const key = String(raw ?? '').trim();
+  const map: Record<string, string> = {
+    temp_order: '订单导入暂存',
+    tempMjxx: '模具导入暂存',
+    temp_store: '库存导入暂存',
+    temp_sbxx: '设备导入暂存',
+  };
+  return map[key] || key || '—';
+}
+
 export interface MasterImportRow {
   id: string;
   batchNo: string;
@@ -111,17 +126,17 @@ export function createMasterImportApiFromHttp(http: HttpClientLike): MasterImpor
 }
 
 export const IMPORT_TYPES: ReadonlyArray<{ value: ImportType; label: string }> = [
-  { value: 'order', label: '订单导入（temp_order）' },
-  { value: 'mold', label: '模具信息导入（tempMjxx）' },
-  { value: 'store', label: '库存导入（temp_store）' },
-  { value: 'device', label: '设备导入（temp_sbxx）' },
+  { value: 'order', label: '订单导入' },
+  { value: 'mold', label: '模具信息导入模具台账' },
+  { value: 'store', label: '库存导入' },
+  { value: 'device', label: '设备导入' },
 ];
 
 export const RETIREMENT_ENTITIES: ReadonlyArray<{ value: RetirementEntityType; label: string }> = [
-  { value: 'device', label: '设备（pubsbxx.sbbh）' },
-  { value: 'mold', label: '模具（mjsyjl.mjbh）' },
-  { value: 'material', label: '物料（wlmz.wlxh）' },
-  { value: 'employee', label: '员工（pubygxx.ygdm）' },
+  { value: 'device', label: '设备设备台账' },
+  { value: 'mold', label: '模具模具使用记录' },
+  { value: 'material', label: '物料型材' },
+  { value: 'employee', label: '员工' },
   { value: 'position', label: '岗位（pubStorePosition）' },
 ];
 
@@ -260,8 +275,8 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
         title="主数据导入与退役"
         hint={
           <>
-            四个导入源对应老库 temp_* 暂存表，行数是暂存表实际行数。
-            导入草稿与退役申请写入新实体，老库不动——导入是「检疫」，不是「覆盖」。
+            四个导入源对应现有数据 temp_* 暂存表，行数是暂存表实际行数。
+            导入草稿与退役申请写入本系统记录，现有数据不动——导入是「检疫」，不是「覆盖」。
           </>
         }
         tabs={[
@@ -274,7 +289,7 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
         steps={[
           { title: '暂存登记', owner: '数据岗', state: 'current' },
           { title: '导入检疫', owner: '数据岗' },
-          { title: '写入新实体', owner: '数据岗' },
+          { title: '写入本系统记录', owner: '数据岗' },
           { title: '版本对照', owner: '工程' },
           { title: '退役处置', owner: '数据岗' },
         ]}
@@ -288,7 +303,7 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
           />
         }
       >
-      <ProtoSection title="新建导入草稿" bleed={false} lead="把老库暂存行导进新实体。服务端要求每行一个 JSON、rows 非空——空批次会被拒，这是检疫第一道。导入只写新实体，老库不动。">
+      <ProtoSection title="新建导入草稿" bleed={false} lead="把现有数据暂存行导进本系统记录。服务端要求每行一个 JSON、rows 非空——空批次会被拒，这是检疫第一道。导入只写本系统记录，现有数据不动。">
       <form className="page-master-imports__draft" onSubmit={onCreateDraft} data-testid="draft-form">
         <label>
           导入类型
@@ -369,7 +384,7 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
               <th>来源表</th>
               <th>行数</th>
               <th>状态</th>
-              <th>更新时间（老库无）</th>
+              <th>更新时间（现有数据没有）</th>
             </tr>
           </thead>
           <tbody>
@@ -380,7 +395,7 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
                 <tr key={r.id} data-testid={`row-${r.id}`}>
                   <td>{r.batchNo}</td>
                   <td>{r.masterType}</td>
-                  <td>{r.source}</td>
+                  <td>{sourceLabel(r.source)}</td>
                   <td>{r.rowCount}</td>
                   <td>{statusLabel(r.status)}</td>
                   <td>{r.updatedAt ?? '—'}</td>

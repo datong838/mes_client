@@ -50,7 +50,7 @@ export default function MoldUsage() {
 
   return <main className="mud-page">
     <header className="mud-header"><div><p>模具管理 / 使用与寿命</p><h1>模具使用与维护提醒</h1><span>按模具查看累计使用次数、最近使用时间与状态码。共 {total.toLocaleString()} 条使用记录。</span></div><a href="#tooling-journey">返回模具跟进</a></header>
-    <div className="mud-notice">使用次数为老库原值；维护参考值老库没有（实测全为 0），故不显示百分比与剩余次数；状态码按原值展示，老库未提供字典。</div>
+    <div className="mud-notice">使用次数为现有数据原值；维护参考值现有数据没有（实测全为 0），故不显示百分比与剩余次数；状态码按原值展示，现有数据未提供字典。</div>
     <div className="mud-layout">
       <section className="mud-card">
         <h2>选择模具</h2>

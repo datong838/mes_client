@@ -45,7 +45,7 @@ describe('H4 检验标准：四入口保留、预置数据全空', () => {
 
   it('状态不按 case id 宣称"来源已变化 / 缺证据 / 已发布"', () => {
     for (const c of Object.values(initialStandardsState().cases)) {
-      expect(String(currentStatus(c))).toContain('真库无已发布标准');
+      expect(String(currentStatus(c))).toContain('现有数据没有已发布标准');
     }
   });
 

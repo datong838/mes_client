@@ -347,7 +347,7 @@ export function WorkReportPage(props: WorkReportPageProps): React.ReactElement {
         </ProtoSection>
       ) : null}
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>报实际发生，不报计划。</strong> 数量与工时都是「真做了多少、真花了多久」。计划值在排产里，不在这里。
         </p>

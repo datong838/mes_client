@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+import {useWorkbenchFacts} from '../shared/useWorkbenchFacts';
 
 /**
  * 发货台账（销售发货单 · 实际出库）
@@ -170,12 +171,36 @@ export const ErrorCodes = { NETWORK: 'E_NETWORK' } as const;
 
 const PAGE_SIZE = 20;
 
-export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
-  { id: 'all', label: '全部发货', note: '7,359 张销售发货单，按发货日期倒序' },
-  { id: 'return', label: '退货', note: 'thbs=1 的退货单：810 单，数量占全部发货 1.0%' },
-  { id: 'noOrder', label: '未关联订单', note: '整单没有订单号的手工发货：1,459 单（20%）' },
-  { id: 'batchMissing', label: '无拣配记录', note: '在 xsfhdFlow 里找不到拣配批次的单：50 单' },
+// P10/F33（2026-12-13）：note 里的数字原先誊自 2026-12-04 调研快照（e96b213），
+// 与端点 summary 双轨自欺——数字对只是暂时。现在 note 文案由 summarizeViews() 用
+// 端点 summary 现算；VIEWS 常量只保留视图骨架（id/label），不再承载业务数字。
+export const VIEWS: ReadonlyArray<{ id: string; label: string }> = [
+  { id: 'all', label: '全部发货' },
+  { id: 'return', label: '退货' },
+  { id: 'noOrder', label: '未关联订单' },
+  { id: 'batchMissing', label: '无拣配记录' },
 ];
+
+/** 数字一律来自端点 summary（现算）；summary 未就绪/缺字段显示「—」，不回落写死值。 */
+const numText = (v: number | undefined | null): string =>
+  typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('zh-CN') : '—';
+
+export function viewNote(id: string, summary: ShippingSummary | null): string {
+  const pct = (a: number | undefined, b: number | undefined): string =>
+    typeof a === 'number' && typeof b === 'number' && b > 0 ? `${((a / b) * 100).toFixed(1)}%` : '—';
+  switch (id) {
+    case 'all':
+      return `${numText(summary?.documents)} 张销售发货单，按发货日期倒序`;
+    case 'return':
+      return `thbs=1 的退货单：${numText(summary?.returnDocs)} 单，数量占全部发货 ${pct(summary?.returnDocs, summary?.documents)}`;
+    case 'noOrder':
+      return `整单没有订单号的手工发货：${numText(summary?.noOrderDocs)} 单（${pct(summary?.noOrderDocs, summary?.documents)}）`;
+    case 'batchMissing':
+      return `在 xsfhdFlow 里找不到拣配批次的单：${numText(summary?.noFlowDocs)} 单`;
+    default:
+      return '';
+  }
+}
 
 export function createDefaultHttp(baseUrl = ''): HttpClientLike {
   const join = (path: string, query?: Record<string, string | number>): string => {
@@ -240,6 +265,15 @@ export function ShippingLedgerPage(props: ShippingPageProps): React.ReactElement
   const [rows, setRows] = useState<ShippingRow[]>([]);
   const [total, setTotal] = useState<number>(0);
   const [summary, setSummary] = useState<ShippingSummary | null>(null);
+  // P10/F33：全库 summary（不随视图/筛选收窄）。切「退货/未关联」等视图时端点 summary
+  // 会按视图过滤（documents=810），拿它算「占全部发货 x%」会得到 100% 的错读数。
+  // 占比/全部数一律用这份全库口径。
+  const [allSummary, setAllSummary] = useState<ShippingSummary | null>(null);
+  const wf = useWorkbenchFacts();
+  const wfNum = (k: string): string => {
+    const v = wf.facts?.[k];
+    return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—';
+  };
   const [monthStats, setMonthStats] = useState<ShippingMonthStat[]>([]);
   const [customerStats, setCustomerStats] = useState<ShippingCustomerStat[]>([]);
   const [customerOptions, setCustomerOptions] = useState<Array<{ code: string; name: string }>>([]);
@@ -324,6 +358,15 @@ export function ShippingLedgerPage(props: ShippingPageProps): React.ReactElement
   useEffect(() => {
     void loadNotices(noticePage, noticeView, applied);
   }, [loadNotices, noticePage, noticeView, applied]);
+
+  // 全库 summary 只取一次（无筛选），供 viewNote 占比用
+  useEffect(() => {
+    let alive = true;
+    http.get<ShippingResponse>(ENDPOINT, { page: 1, pageSize: 1 })
+      .then((res) => { if (alive) setAllSummary(res.summary ?? null); })
+      .catch(() => { /* 占比退化为「—」，不阻塞 */ });
+    return () => { alive = false; };
+  }, []);
 
   const openDoc = useCallback(
     async (docNo: string): Promise<void> => {
@@ -499,7 +542,7 @@ export function ShippingLedgerPage(props: ShippingPageProps): React.ReactElement
           lead={
             <>
               通知是<strong>许可</strong>，货还在账上；实发才扣账。通知量、实发量、待发量都按 kg 计
-              （<code>fhdnr.fhsl</code> / <code>sjfhsl</code>），同层同单位可直接相减。
+              （<code>发货单明细</code> / <code>已发量</code>），同层同单位可直接相减。
               {noticeSummary && (
                 <>
                   {' '}本视图合计：通知{' '}
@@ -597,7 +640,7 @@ export function ShippingLedgerPage(props: ShippingPageProps): React.ReactElement
         <ProtoSection
           title={`发货单 · ${activeView.label}`}
           meta={`${total} 单`}
-          lead={`${activeView.note}　点单号看明细与拣配批次。`}
+          lead={`${viewNote(activeView.id, allSummary ?? summary)}　点单号看明细与拣配批次。`}
           aside={
             <>
               <small>下一步</small>
@@ -790,7 +833,7 @@ export function ShippingLedgerPage(props: ShippingPageProps): React.ReactElement
           </ProtoSection>
         )}
 
-        <ProtoSection title="月度发货" meta={`${monthStats.length} 个月`} lead="按发货日期归月，看量是涨还是落（近 24 个月）。">
+        <ProtoSection title="月度发货" meta={`${monthStats.length} 个月`} lead="按发货日期归月，看量是涨还是落（按最近月份）。">
           <div className="table-scroll">
             <table data-testid="month-table" data-no-pager>
               <thead>
@@ -867,67 +910,67 @@ export function ShippingLedgerPage(props: ShippingPageProps): React.ReactElement
         <ProtoSection
           title="四个上限：通知剩余 / 库存实物 / 原预约 / 合同可交"
           bleed={false}
-          meta="1 项可算 · 3 项缺源或另页"
+          meta="部分可算 · 部分缺源或另页"
         >
           <dl className="kv">
             <dt>通知剩余（可算）</dt>
             <dd>
               <strong>{tons(noticeSummary?.pendingQty ?? 0)} 吨</strong>（{noticeSummary?.pendingDocs ?? 0} 单待发）——
-              <code>fhdnr</code> 通知量减实发量，同层同单位，可直接用。
+              <code>发货单明细</code> 通知量减实发量，同层同单位，可直接用。
             </dd>
             <dt>库存实物（另页可查）</dt>
             <dd>
-              在制结存看 <code>wlGyStore</code>（<code>/stock/flow-balance</code>）；本页不二次汇总，
+              在制结存看 <code>库存结存</code>（<code>/stock/flow-balance</code>）；本页不二次汇总，
               避免同一批货在两个页面出现两个数。
             </dd>
             <dt>原预约（缺源）</dt>
             <dd>
-              老库<strong>没有预约表</strong>（<code>inventory_reservation</code> 接口 404，无对应实体）。
+              现有数据<strong>没有预约表</strong>（<code>库存预留</code> 接口 404，无对应实体）。
               这里写「来源缺失」，不填 0 —— 填 0 等于宣称「没有预约」，那是编的。
             </dd>
             <dt>合同可交（另页按订单看）</dt>
             <dd>
-              需要按订单把合同量与已发量配对（合同在 <code>khddnr</code>，发运在 <code>xsfhdnr</code>），
+              需要按订单把合同量与已发量配对（合同在 <code>客户订单行</code>，发运在 <code>发货明细</code>），
               本页只做单/批次层，不跨层合并。
             </dd>
           </dl>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="4 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <dl className="kv">
             <dt>为什么不是「发货通知 + 确认出库」</dt>
             <dd>
-              设计稿的发货通知有 DRAFT / CONFIRMED / SHIPPED 三态，但老库没有带状态的通知单 ——
+              设计稿的发货通知有 DRAFT / CONFIRMED / SHIPPED 三态，但现有数据没有带状态的通知单 ——
               只有已经发生的发货事实。做「确认发货」按钮等于编一个不存在的流程，所以这页只做
               <strong>台账 + 明细 + 拣配批次</strong>。
             </dd>
             <dt>数量为什么有两个</dt>
             <dd>
-              <code>hssl</code> 是<strong>支数</strong>（31,661 行没有一行带小数）；
-              <code>fhsl</code> 是<strong>重量 kg</strong>（29,586 行带小数，单支重 0.001~63.4kg、均值 0.395kg）。
+              <code>含税数量</code> 是<strong>支数</strong>（{(allSummary ?? summary)?.lines?.toLocaleString('zh-CN') ?? '—'} 行明细没有一行带小数）；
+              <code>发货数量</code> 是<strong>重量 kg</strong>（同一批明细按 kg 记，单支重按明细统计）。
               两者都对，但绝不能互换：支数回答「发了几支」，重量回答「发了多少铝」。
             </dd>
-            <dt>老库有两套发货单，这页只用 xsfhd</dt>
+            <dt>现有有两套发货单，这页只用 xsfhd</dt>
             <dd>
-              另一套 <code>fhdml/fhdnr</code> 有 20,823 单，订单号 100% 齐、还有「实际发货数」，
+              另一套 <code>fhdml/fhdnr</code> 有 {wfNum('fhdmlDocs')} 单，订单号 100% 齐、还有「实际发货数」，
               但车牌全空、没有拣配批次，单数约为 xsfhd 的 3 倍 —— 那是<strong>一车拆多单</strong>的订单级执行行。
-              两套单号重叠 7,119、覆盖订单几乎相同（10,233 vs 10,109，交集 10,109）。
-              拿 fhd 的 20,823 当「发货单数」会翻 3 倍，这是个很常见的口径坑。
+              两套单号部分重叠、覆盖订单几乎相同（交集 {wfNum('shippingLinkedDocs')} 张）。
+              拿 fhd 单数当「发货单数」会翻倍，这是个很常见的口径坑。
             </dd>
-            <dt>退货 {summary?.returnDocs ?? 0} 单</dt>
+            <dt>退货 {allSummary?.returnDocs ?? '—'} 单</dt>
             <dd>
-              <code>thbs=1</code> 标记的退货单，数量占全部发货 1.0%。客户集中在誉球 413 单、皇田 226 单，
-              两家占 79%。退货单在明细里是正数记录，不能与正常发货直接相减算净发货。
+              <code>thbs=1</code> 标记的退货单，数量占全部发货 {allSummary && allSummary.documents > 0 ? `${((allSummary.returnDocs / allSummary.documents) * 100).toFixed(1)}%` : '—'}。
+              退货单在明细里是正数记录，不能与正常发货直接相减算净发货。
             </dd>
             <dt>未关联订单 {summary?.noOrderDocs ?? 0} 单</dt>
             <dd>
-              整单明细的 <code>ddbh</code> 全空 —— 手工发货留下的洞。页面标「未关联订单」，不做推断，
+              整单明细的 <code>订单号</code> 全空 —— 手工发货留下的洞。页面标「未关联订单」，不做推断，
               也不按产品编码去「猜」订单（猜错比空着更糟）。
             </dd>
             <dt>拣配要看两层</dt>
             <dd>
-              {summary?.noFlowDocs ?? 0} 单在 <code>xsfhdFlow</code> 里完全没有拣配记录；
-              另有 {summary?.noBatchNoPhDocs ?? 0} 单有拣配、但批号 <code>ph</code> 全空。
+              {summary?.noFlowDocs ?? 0} 单在 <code>发货流水</code> 里完全没有拣配记录；
+              另有 {summary?.noBatchNoPhDocs ?? 0} 单有拣配、但批号 <code>批号</code> 全空。
               后者能追到库位（如「初始-N」），追不到批号，质量追溯到这里会断。
             </dd>
           </dl>

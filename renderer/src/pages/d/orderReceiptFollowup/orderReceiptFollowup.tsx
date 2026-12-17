@@ -322,7 +322,7 @@ export function OrderReceiptFollowupPage(props: OrderReceiptFollowupPageProps): 
       <ProtoSection
         title="订单回执进度"
         meta={`共 ${total} 条`}
-        lead="真实口径：按订单看订货量、计划发运、实际发运与未发量，回执率 = 已回执占比。老库没有「批次号 + 回执时间 + 跟进人」这套明细，所以这三列不出——不摆假列。"
+        lead="真实口径：按订单看订货量、计划发运、实际发运与未发量，回执率 = 已回执占比。现有数据没有「批次号 + 回执时间 + 跟进人」这套明细，所以这三列不出——不摆假列。"
       >
       <form onSubmit={onSubmit} className="orf-filter">
         <label>
@@ -424,7 +424,7 @@ export function OrderReceiptFollowupPage(props: OrderReceiptFollowupPageProps): 
       </div>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>签收 ≠ 回执。</strong> 签收是货到了；回执是客户确认「这批交付我认了」。签收数量与回执状态是两码事，不能用一个代表另一个。
         </p>

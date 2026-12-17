@@ -10,7 +10,7 @@ export default function MobileDocumentComment({onBack}){
  const row=commentTodos.find(entry=>entry.id===active)||commentTodos[0]||null;
  const pick=id=>{setActive(id);setComment('');setPreview(false);};
   if (!row) {
-    return <main className="mobile-document-comment-demo"><section className="surface" style={{padding: 18}}><h2>暂无待办</h2><p role="status">真库无对应业务数据；本页保留办理骨架，不预置演示待办。</p></section></main>;
+    return <main className="mobile-document-comment-demo"><section className="surface" style={{padding: 18}}><h2>暂无待办</h2><p role="status">现有数据没有对应业务数据；本页保留办理骨架，不预置演示待办。</p></section></main>;
   }
   return <main className="mobile-document-comment-demo"><header className="mdc-head"><div><p>文件工作 / 审阅意见</p><h1>填写审阅意见草稿</h1><span>查看文件修订并预览本次意见。</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#document-journey')}>返回文件知识跟进</button></header>
  <p className="mdc-note">本次填写只形成意见草稿；不发送意见、不批准、不发布文件，也不改变文件版本或审阅状态。</p>

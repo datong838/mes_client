@@ -14,17 +14,17 @@ export default function BankAccount({onBack}){
   <header className="rv-top"><div><p className="rv-kicker">财务工作台 / 账户资料</p><h1>银行账户与收付用途</h1><p>核对账户用途、开户行和授权范围；账号始终遮蔽，完整账号不在页面展示。</p></div><button type="button" className="rv-back" onClick={()=>onBack?onBack():(window.location.hash='#finance-task-route')}>返回财务工作台</button></header>
 
   <div className="rv-stats" style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:10}}>
-   <div className="rv-stat"><span>老库账户</span><strong>{loading?'…':`${accounts.length} 个`}</strong><small>pubBankAccount 全量</small></div>
+   <div className="rv-stat"><span>现有数据账户</span><strong>{loading?'…':`${accounts.length} 个`}</strong><small>pubBankAccount 全量</small></div>
    <div className="rv-stat"><span>使用中</span><strong>{loading?'…':`${accounts.filter(a=>a.status==='使用中').length} 个`}</strong><small>按 state 1/0 映射</small></div>
    <div className="rv-stat"><span>用途填写</span><strong>{loading?'…':`0 / ${accounts.length}`}</strong><small>payUse 10 行全空</small></div>
-   <div className="rv-stat"><span>余额 / 责任岗</span><strong>来源缺失</strong><small>老库无余额与管理员字段</small></div>
+   <div className="rv-stat"><span>余额 / 责任岗</span><strong>来源缺失</strong><small>现有数据没有余额与管理员字段</small></div>
   </div>
 
   <div className="rv-cols">
    <section className="rv-card">
     <h2>本期待办账户</h2>
     <p>按状态排列，先处理待重新核对的账户；账号始终遮蔽。</p>
-    {(loading||error||!accounts.length)&&<p className="rv-note" role="status">{loading?'正在读取老库银行账户…':error?`读取失败：${error}`:'老库没有可展示的账户'}</p>}
+    {(loading||error||!accounts.length)&&<p className="rv-note" role="status">{loading?'正在读取现有数据银行账户…':error?`读取失败：${error}`:'现有数据没有可展示的账户'}</p>}
     <div className="rv-todo">{accounts.map(item=><button type="button" key={item.id} className="rv-todo-item" aria-pressed={current.id===item.id} onClick={()=>{setSelected(item.id);setPreview(false);}}>
       <span className="rv-todo-line"><strong>{item.code} · {item.name}</strong><em className={'rv-tag '+(item.tone||'')}>{item.status}</em></span>
       <span className="rv-todo-meta"><span>用途 {item.purpose}</span><span>余额 <b>{item.amount}</b></span><span>期间 {item.period}</span></span>

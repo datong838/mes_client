@@ -35,7 +35,7 @@ export default function DesignStates({onBack}) {
  const pick=id=>{setSelected(id);setChecked(null);};
  const reset=()=>{setStatus('全部状态');setKeyword('');setSelected(rows[0].id);};
  const open=href=>{window.location.hash=href;};
- const detailLines=current?[[current.no+'-1',current.object,current.qty,current.state,current.tone],[current.no+'-2',current.sub,'1 项','待办理','info']]:[];
+ const detailLines=current?[[current.no+'-1',current.object,current.qty,current.state,current.tone],[current.no+'-2',current.sub,'—','待办理','info']]:[];
  return <main className="si-page">
   <header className="si-header"><div><p>工作界面 / 状态与反馈</p><h1>状态与反馈</h1><span>按单据查看八类界面状态，选中行查看办理明细。</span></div><button type="button" onClick={()=>onBack?onBack():(window.location.hash='#design-overview')}>返回常用界面</button></header>
   <section className="si-section" aria-label="状态实例表">

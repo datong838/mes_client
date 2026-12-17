@@ -84,7 +84,7 @@ export default function SubcontractBill() {
     const isIssue = view === 'issue';
     return <>
       <div><span>{isIssue ? '出库单' : '入库单'}</span><strong>{num(sum.summary?.bills)}</strong><small>{sum.summary?.billDateMin} ~ {sum.summary?.billDateMax}</small></div>
-      <div><span>数量合计</span><strong>{num(sum.summary?.quantity)}</strong><small>原值，单位以老库为准</small></div>
+      <div><span>数量合计</span><strong>{num(sum.summary?.quantity)}</strong><small>原值，单位以现有数据为准</small></div>
       <div><span>重量合计</span><strong>{num(sum.summary?.weight)}</strong><small>kg</small></div>
       <div><span>金额</span><strong>{isIssue ? '未对账' : `${wan(sum.summary?.amountTotal)} 万`}</strong>
         <small>{isIssue ? '出库侧未做全量核对，不给金额' : '数量×单价 = 表头，逐单差 0'}</small></div>
@@ -97,7 +97,7 @@ export default function SubcontractBill() {
         <p className="eyebrow">OS-01 · 委外管理</p>
         <h1>委外单</h1>
         <p className="rp-sub">
-          委外业务在老库是<b>头体齐全的三段闭环</b>：加工单 → 发出 → 收回。
+          委外业务在现有数据是<b>头体齐全的三段闭环</b>：加工单 → 发出 → 收回。
           加工单与入库侧金额均已逐单核对（差额 0）；<b>出库侧未对账，故不显示金额</b>。
         </p>
       </div>
@@ -200,7 +200,7 @@ export default function SubcontractBill() {
               <div><span>明细合计</span><strong>{money(current.detailAmount)} 元</strong></div>
               <div><span>金额核对</span><strong>{current.amountMatched ? '一致（差 0）' : '有差异，需查'}</strong></div>
               <div><span>明细行数</span><strong>{current.lineCount ?? '—'} 行</strong></div>
-              <div><span>来源类型码</span><strong>{current.sourceTypes?.length ? current.sourceTypes.join(' / ') : '—'}（老库无字典）</strong></div>
+              <div><span>来源类型码</span><strong>{current.sourceTypes?.length ? current.sourceTypes.join(' / ') : '—'}（现有数据没有字典）</strong></div>
             </>}
             {(view === 'receipt' || view === 'issue') && <>
               <div><span>单据日期</span><strong>{current.billDate || '—'}</strong></div>
@@ -222,7 +222,7 @@ export default function SubcontractBill() {
           <div className="rp-block">
             <p className="rp-block-head">口径说明</p>
             <p className="rp-muted">
-              委外明细的工单号（wfddbh）与采购单号（cgdh）在老库实测为空，
+              委外明细的工单号生产工单号与采购单号（cgdh）在现有数据实测为空，
               因此无法挂到具体工单，只能按「产品 + 工序」维度核算加工费。
               出库侧金额未做全量对账，故不展示——宁可少一个字段，也不给没核对过的金额。
             </p>

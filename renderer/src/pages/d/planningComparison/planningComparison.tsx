@@ -298,9 +298,9 @@ export function PlanningComparisonPage(props: PlanningComparisonPageProps): JSX.
       )}
 
       {state.status === 'success' && plans.length === 0 && (
-        <ProtoSection title="方案比较" meta="0 个方案" bleed={false} lead="选择方案后在同一张表里并排比较各指标，最优值标 ★。">
+        <ProtoSection title="方案比较" meta="尚无方案" bleed={false} lead="选择方案后在同一张表里并排比较各指标，最优值标 ★。">
           <div className="planning-comparison-page__empty" data-testid="empty">
-            暂无可比较的排程方案。老库没有独立的「排程方案」表，方案来自排程试算结果；当前没有可选方案，就不摆一张空指标表充数。
+            暂无可比较的排程方案。现有数据没有独立的「排程方案」表，方案来自排程试算结果；当前没有可选方案，就不摆一张空指标表充数。
           </div>
         </ProtoSection>
       )}
@@ -355,9 +355,9 @@ export function PlanningComparisonPage(props: PlanningComparisonPageProps): JSX.
         </ProtoSection>
       )}
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
-          <strong>比较看差异，不看绝对值。</strong> 方案 A 比 B 多 8 小时、少一次换模——这种对比才是排程最值钱的地方。只看单个方案的总工时，看不出该选哪个。
+          <strong>比较看差异，不看绝对值。</strong> 一个方案比另一个多几小时、少一次换模——这种对比才是排程最值钱的地方。只看单个方案的总工时，看不出该选哪个。
         </p>
         <p>
           <strong>冻结 ≠ 批准。</strong> 冻结只是「这个方案可以拿去批」，把资源时段占住；独立批准是另一道。三步混在一起，就会「计划改了但没人知道」。

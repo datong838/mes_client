@@ -34,8 +34,8 @@ const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 export function describeSalesSettlement(s: SalesSettlementSummary): string {
   if (s.loading) return '正在核对库里销售结算与开票来源…';
   if (s.error) return `销售结算记录读取失败：${s.error}`;
-  return `真库：新结算单 ${fmt(s.settlements)} 张、结算分摊 ${fmt(s.allocations)} 条；`
-    + `老系统销售结算单只有 ${fmt(s.legacySettlements)} 张（明细 ${fmt(s.legacySettlementLines)} 行）；`
+  return `现有数据：新结算单 ${fmt(s.settlements)} 张、结算分摊 ${fmt(s.allocations)} 条；`
+    + `现有系统销售结算单只有 ${fmt(s.legacySettlements)} 张（明细 ${fmt(s.legacySettlementLines)} 行）；`
     + `底数是真的：订单 ${fmt(s.orders)}（明细 ${fmt(s.orderLines)}）、销售账单明细 ${fmt(s.billLines)}、`
     + `付款明细 ${fmt(s.paymentRows)}、回款 ${fmt(s.receipts)}、回款承兑明细 ${fmt(s.receiptHonours)}。`;
 }

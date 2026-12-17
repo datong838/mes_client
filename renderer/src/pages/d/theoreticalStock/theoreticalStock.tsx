@@ -375,7 +375,7 @@ export function TheoreticalStockPage(props: TheoreticalStockProps): JSX.Element 
         ) : null}
 
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>理论库存是推算值，不是实物。</strong> 它按订单需求与 BOM 算出「应该还剩多少」。不能拿它当可用库存派工，也不能拿它当盘点结论。
           </p>

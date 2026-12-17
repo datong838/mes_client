@@ -376,7 +376,7 @@ export function PayableImportPage({ client }: PayableImportPageProps): React.Rea
         </ProtoSection>
       )}
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>重复行会被识别，不会重复记账。</strong> 同一单据号重复导入会记成「重复行数」，不会把应付款翻倍——这靠单据号唯一，所以单据号不能凑数。
           </p>

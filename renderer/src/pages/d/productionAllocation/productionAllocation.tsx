@@ -98,7 +98,7 @@ export const ErrorCodes = {
 } as const;
 
 export const VIEWS: ReadonlyArray<{ id: string; label: string; note: string }> = [
-  { id: 'all', label: '全部需求', note: '780 个需求组，按交期升序（最急的在前）' },
+  { id: 'all', label: '全部需求', note: '需求组，按交期升序（最急的在前）' },
   { id: 'pending', label: '未派工', note: '还没安排到任何工序的需求组' },
   { id: 'allocated', label: '已派工', note: '已经派到工序上的需求组' },
   { id: 'overdue', label: '交期已过', note: '交期早于今天：这些要先处理' },
@@ -345,8 +345,8 @@ export function ProductionAllocationPage(props: ProductionAllocationPageProps): 
         title="生产需求派工"
         hint={
           <>
-            订单行按「排模号 + 产品代码」归集成需求组，再逐组派到具体工序。需求量是<strong>订单订货总量</strong>——
-            老库订单行完工数量字段（<code>finishsl</code>）19,959 行全为空，算不出「已完工多少」，所以这页不给完工率，完工进度看报工。
+            订单行按「排模号 + 产品代码」归集成需求组，再逐组派到具体工序。需求量是<strong>订单订货总量</strong>，
+            不是剩余未完工量——现有订单里「已完工数量」这一项没有登记，算不出完工多少，所以这页不显示完工率，要看完工情况请到报工页。
           </>
         }
         tabs={[
@@ -534,7 +534,7 @@ export function ProductionAllocationPage(props: ProductionAllocationPageProps): 
         </div>
       </ProtoSection>
 
-      <ProtoSection title="派工到工序" bleed={false} meta="写新实体 · 不动老库订单行">
+      <ProtoSection title="派工到工序" bleed={false} meta="写本系统记录 · 不动现有订单行">
         {selected ? (
           <>
             <p className="subtle">
@@ -630,33 +630,32 @@ export function ProductionAllocationPage(props: ProductionAllocationPageProps): 
           </p>
         )}
         <p className="subtle">
-          工序下拉来自工序主数据 <code>pubgyxx</code>（{processes.length} 条，停用
-          {processes.length - activeProcesses.length} 条已隐藏）。派工写新实体，不改老库订单行。
+          工序可选 {processes.length} 条（停用的 {processes.length - activeProcesses.length} 条已隐藏）。
+          派工只记录到工序和人，不改变订单本身的订货数量。
         </p>
       </ProtoSection>
 
-      <ProtoSection title="这一页为什么不给完工率" bleed={false} meta="口径说明">
+      <ProtoSection title="这页怎么看" bleed={false} meta="使用说明">
         <dl className="kv">
-          <dt>完工数据在哪</dt>
+          <dt>为什么不显示完工率</dt>
           <dd>
-            老库 <code>khddnr.finishsl</code>（完工数量）19,959 行<strong>全是空串</strong>，
-            全库 0 行有值。用「订货量 &gt; 完工量」筛未完工，等于把全部订单行都算成未完工。
-            真实完工在报工明细 <code>produceFinishDetails</code>，请去报工页看。
+            现有订单里<strong>「已完工数量」这一项没有登记</strong>，如果用「订货量 &gt; 完工量」去筛未完工，
+            会把全部订单都算成未完工，所以这里不算完工率。要看完工多少，请到报工页看报工明细。
           </dd>
-          <dt>需求量的含义</dt>
+          <dt>需求量是什么意思</dt>
           <dd>
-            780 组的 692.4 万 kg 是<strong>订单订货总量</strong>（<code>dhsl</code> 求和），
-            不是"剩余未完工量"。同一产品跨多张订单会归到同一组，所以「订单行」列告诉你它是几张单凑起来的。
+            每组显示的数量是<strong>这些订单的订货总量</strong>，不是「还剩多少没做完」。
+            同一个产品分散在多张订单上会归到同一组，右边「订单行」列就是它由几张订单组成。
           </dd>
-          <dt>交期已过 653 组怎么办</dt>
+          <dt>交期已过的组怎么处理</dt>
           <dd>
-            这 653 组交期早于今天，合计 481 万 kg，且没有任何一组派过工。它们不是"生产延误"，
-            而是<strong>从未进入生产</strong>——先判断是订单作废还是漏排，再决定派工还是关单。
+            交期早于今天、还没有派过工的组，不是「生产延误」，而是<strong>还没有进入生产</strong>。
+            请先确认订单是否已作废或漏排，再决定是派工还是关单。
           </dd>
-          <dt>派工不改老库</dt>
+          <dt>派工会改订单数量吗</dt>
           <dd>
-            派工写的是新实体 <code>productionAllocation</code>（带 version），
-            老库订单行一个字都不动。所以"已派"列只反映本系统的派工记录。
+            不会。派工只记录「哪道工序、派给谁、多少量」，订单本身的订货数量保持不变。
+            所以「已派」列反映的是本系统里已经派下去的数量。
           </dd>
         </dl>
         {note && <p className="subtle">{note}</p>}

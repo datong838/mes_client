@@ -394,7 +394,7 @@ export const PurchaseDelayHandoffPage: React.FC<PurchaseDelayHandoffPageProps> =
       <ProtoSection
         title="延迟订单清单"
         meta={`共 ${total} 条`}
-        lead="按供应商与状态筛。延迟天数 = 今天 − 预计到货日，是算出来的不是填的；供应商名称老库多数为空，显示「来源缺失」而不是留白。"
+        lead="按供应商与状态筛。延迟天数 = 今天 − 预计到货日，是算出来的不是填的；供应商名称现有数据多数为空，显示「来源缺失」而不是留白。"
       >
       <section className="filters" data-testid="filters">
         <label>

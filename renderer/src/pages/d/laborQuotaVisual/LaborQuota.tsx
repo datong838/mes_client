@@ -10,20 +10,18 @@ import '../jobSystemVisual/jobSystem.css';
 //   计件定额 → 定产量，超产按件计钱；
 //   杂工定额 → 定辅助工的班产出（装卸、转料没有机台产量）；
 //   最高定额 → 定上限百分比，超了也按上限算，防止个别工位刷量把工资打爆。
-const QUOTAS = [
-  {id: 'Q-01', target: '挤压主机手', kind: '职务', type: '计件', value: 8.5, unit: '吨/班', from: '2026-07-01', to: '', ver: 'V4', src: '生产定额政策 2026-07', status: '现行', holders: 6, basis: '按 8 小时班、Φ120 棒折算'},
-  {id: 'Q-02', target: '挤压副手', kind: '职务', type: '计件', value: 8.5, unit: '吨/班', from: '2026-07-01', to: '', ver: 'V4', src: '生产定额政策 2026-07', status: '现行', holders: 4, basis: '与主机手同线，按同班产量'},
-  {id: 'Q-03', target: '拉伸工', kind: '职务', type: '计件', value: 6.0, unit: '吨/班', from: '2026-07-01', to: '', ver: 'V3', src: '生产定额政策 2026-07', status: '现行', holders: 5, basis: '按精整完工吨'},
-  {id: 'Q-04', target: '矫直工', kind: '职务', type: '计件', value: 6.0, unit: '吨/班', from: '2026-07-01', to: '', ver: 'V3', src: '生产定额政策 2026-07', status: '现行', holders: 4, basis: '与拉伸连岗'},
-  {id: 'Q-05', target: '喷粉工', kind: '职务', type: '计件', value: 1800, unit: '支/班', from: '2026-09-01', to: '', ver: 'V2', src: '喷涂车间定额 2026-09', status: '现行', holders: 6, basis: '按 6 米定尺折算，短料另计'},
-  {id: 'Q-06', target: '包装工', kind: '职务', type: '计件', value: 2200, unit: '支/班', from: '2026-09-01', to: '', ver: 'V2', src: '喷涂车间定额 2026-09', status: '现行', holders: 5, basis: '含贴标与打托'},
-  {id: 'Q-07', target: '装卸杂工', kind: '职务', type: '杂工', value: 12, unit: '吨/班', from: '2026-01-01', to: '', ver: 'V1', src: '仓储辅助定额', status: '现行', holders: 3, basis: '无机台产出，按过磅吨计'},
-  {id: 'Q-08', target: '转料杂工', kind: '职务', type: '杂工', value: 8, unit: '吨/班', from: '2026-01-01', to: '', ver: 'V1', src: '仓储辅助定额', status: '现行', holders: 2, basis: '含库位间倒运'},
-  {id: 'Q-09', target: '陈晓', kind: '员工', type: '计件', value: 9.2, unit: '吨/班', from: '2026-10-01', to: '', ver: 'V1', src: '技能津贴协议 2026-10', status: '现行', holders: 1, basis: '个人定额覆盖职务定额（主机手 8.5）'},
-  {id: 'Q-10', target: '李明', kind: '员工', type: '计件', value: 7.8, unit: '吨/班', from: '2026-10-15', to: '2027-01-14', ver: 'V1', src: '试用期定额（职务×0.92）', status: '现行', holders: 1, basis: '试用期内有效，到期自动回职务定额'},
-  {id: 'Q-11', target: '周敏', kind: '员工', type: '计件', value: 9.2, unit: '吨/班', from: '2026-11-01', to: '2026-11-30', ver: 'V1', src: '顶岗协议 2026-11', status: '本月到期', holders: 1, basis: '顶主机手岗，月底回原职务'},
-  {id: 'Q-12', target: '全厂计件岗', kind: '上限', type: '最高', value: 130, unit: '%', from: '2026-01-01', to: '', ver: 'V1', src: '薪酬政策 2026', status: '现行', holders: 32, basis: '超产最多按定额 130% 计，超出不计钱'},
-];
+//
+// 2026-12-14（P16 §31）：原来这里是 12 条写死定额（Q-01…Q-12，含个人定额
+// 陈晓 / 李明 / 周敏，以及「生产定额政策 2026-07」这类不存在的政策文件）。
+// 实测库里没有定额主数据：records_data 无 quota/定额 类 kind，
+// public 下只有 ai_quota（AI 配额）与 quality_normal_withdrawal_part，无定额表；
+// 服务端也没有 page/labor-quota 端点（404）。
+// 因此条目改为空集，保留列与筛选，逐条显示「无记录」，不预置示例定额与人名。
+const QUOTAS = [];
+const EMPTY_QUOTA = {
+  id: '', target: '现有数据没有劳动定额', kind: '—', type: '—', value: 0, unit: '',
+  from: '', to: '', ver: '—', src: '—', status: '无记录', holders: 0, basis: '—',
+};
 
 const TABS = ['全部', '职务', '员工', '上限'];
 const PAGE_SIZE = 10;
@@ -34,13 +32,13 @@ export default function LaborQuota() {
   const [tab, setTab] = useWorkspaceState('lq.tab.v1', '全部');
   const [selected, setSelected] = useWorkspaceState('lq.sel.v1', 'Q-01');
   const [page, setPage] = useWorkspaceState('lq.page.v1', 1);
-  const [asOf, setAsOf] = useState('2026-11-20');
+  const [asOf, setAsOf] = useState(() => new Date().toISOString().slice(0, 10));
   const [msg, setMsg] = useState('');
 
   const rows = useMemo(() => QUOTAS.filter(q => tab === '全部' || q.kind === tab), [tab]);
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const shown = rows.slice((Math.min(page, pages) - 1) * PAGE_SIZE, Math.min(page, pages) * PAGE_SIZE);
-  const current = QUOTAS.find(q => q.id === selected) || QUOTAS[0];
+  const current = QUOTAS.find(q => q.id === selected) || QUOTAS[0] || EMPTY_QUOTA;
 
   // effective(date)：个人定额优先于职务定额；过期个人定额自动回落到职务定额。
   const effective = useMemo(() => {
@@ -62,10 +60,10 @@ export default function LaborQuota() {
         <p className="rp-sub">定额是「一个人一个班该做多少」的标准，实际做了多少在报工里。<b>个人定额盖住职务定额</b>，到期自动回落；最高定额是天花板，超产也按上限计——这不是克扣，是防止某个工位用低质高产刷钱。</p>
       </div>
       <div className="rp-sum" role="group" aria-label="定额概况">
-        <div><span>定额条目</span><strong>{QUOTAS.length}</strong><small>职务 8 · 个人 3 · 上限 1</small></div>
+        <div><span>定额条目</span><strong>{QUOTAS.length}</strong><small>{QUOTAS.length?`职务 ${QUOTAS.filter(q=>q.kind==='职务').length} · 个人 ${QUOTAS.filter(q=>q.kind==='员工').length} · 上限 ${QUOTAS.filter(q=>q.kind==='上限').length}`:'现有数据没有定额条目'}</small></div>
         <div><span>覆盖人数</span><strong>{QUOTAS.filter(q => q.type !== '最高').reduce((s, q) => s + q.holders, 0)} 人</strong><small>按现行定额</small></div>
-        <div><span>个人定额</span><strong>{cover} 项</strong><small>{asOf} 生效</small></div>
-        <div><span>当前试产目标</span><strong>未取得</strong><small>（真库无劳动定额数据）</small></div>
+        <div><span>个人定额</span><strong>{cover} 项</strong><small>{QUOTAS.length?`${asOf} 生效`:'无个人定额可查'}</small></div>
+        <div><span>数据来源</span><strong>无</strong><small>库内无定额主数据、无 page/labor-quota 端点</small></div>
       </div>
     </header>
 
@@ -79,7 +77,7 @@ export default function LaborQuota() {
         <input type="date" value={asOf} onChange={e => setAsOf(e.target.value)} style={{height: 30, border: '1px solid #cedcf2', borderRadius: 7, padding: '2px 8px', fontSize: 12}} />
       </label>
       <span className="rp-muted">改「按日查生效」看的是那一天适用哪条定额，跟列表筛选无关。</span>
-      <span className="rp-muted">定额 8.5 吨/班是<b>设备标准能力</b>（满负荷设计值）；当前试产期按 0.615 吨/班排产，16 台 × 22 天 ≈ 216.5 吨/月，与流转平衡表的月产 216.3 吨对得上——两套数是"标准"与"当前目标"的关系，不是矛盾。</span>
+      <span className="rp-muted">定额是<b>设备标准能力</b>（满负荷设计值）；试产期按低负荷系数排产，台数 × 班次 × 天数换算月产能，与流转平衡表的月产量对得上——两套数是"标准"与"当前目标"的关系，不是矛盾。</span>
     </div>
 
     {msg && <p className="rp-warn" role="status">{msg}</p>}
@@ -99,7 +97,7 @@ export default function LaborQuota() {
               <td>{q.ver}</td>
               <td title={q.src}>{q.src.length > 12 ? `${q.src.slice(0, 12)}…` : q.src}</td>
               <td>{q.status === '现行' ? <span className="rp-tag is-ok">现行</span> : <span className="rp-tag is-wait">{q.status}</span>}</td>
-            </tr>)}</tbody>
+            </tr>)}{!shown.length&&<tr><td colSpan={8} role="status">现有数据没有劳动定额：库里没有定额主表，服务端也没有对应端点，因此本表不预置任何示例定额、对象与版本。</td></tr>}</tbody>
           </table>
         </div>
         <Pager page={Math.min(page, pages)} pages={pages} total={rows.length} size={PAGE_SIZE} onChange={setPage} />
@@ -120,7 +118,7 @@ export default function LaborQuota() {
         <div className="rp-block">
           <p className="rp-block-head"><strong>{asOf} 这天适用哪条</strong><small>个人 → 职务 → 上限</small></p>
           <p className="rp-formula">
-            个人定额 <b>{effective.person.length}</b> 条生效，职务定额 <b>{effective.base.length}</b> 条生效，上限按 <b>{cap.value}%</b>。
+            个人定额 <b>{effective.person.length}</b> 条生效，职务定额 <b>{effective.base.length}</b> 条生效，上限按 <b>{cap?.value ?? '—'}%</b>。
             {current.kind === '员工' && current.from <= asOf && (!current.to || current.to >= asOf)
               ? `当前选中条目在 ${asOf} 有效，覆盖同名职务定额。`
               : current.to && current.to < asOf
@@ -134,14 +132,14 @@ export default function LaborQuota() {
           <ul className="rp-facts" style={{border: 0, padding: 0}}>
             <div><dt>计件单价</dt><dd>来自职务体系系数</dd></div>
             <div><dt>定额来源</dt><dd>{current.target} · {current.ver}</dd></div>
-            <div><dt>超产处理</dt><dd>超 {cap.value}% 部分不计</dd></div>
+            <div><dt>超产处理</dt><dd>超 {cap?.value ?? '—'}% 部分不计</dd></div>
             <div><dt>实际产量</dt><dd>取报工 · 不在此页录</dd></div>
           </ul>
         </div>
 
         <div className="js-actions">
-          <button type="button" className="js-btn is-primary" onClick={() => setMsg(`已起草 ${current.target} 的定额调整草稿（${current.ver} → V${Number(current.ver.slice(1)) + 1}），发布后仅影响生效日之后的工资期。`)}>起草调整</button>
-          <button type="button" className="js-btn" disabled={current.type === '最高'} title={current.type === '最高' ? '最高定额是政策级参数，随薪酬政策整体发布，不单独停用' : '停用后该对象回落到上级定额'}>停用</button>
+          <button type="button" className="js-btn is-primary" disabled={!QUOTAS.length} title={QUOTAS.length?'':'没有定额条目，也没有定额写入端点，不能起草'} onClick={() => setMsg(`已起草 ${current.target} 的定额调整草稿（${current.ver} → V${Number(current.ver.slice(1)) + 1}），发布后仅影响生效日之后的工资期。`)}>起草调整</button>
+          <button type="button" className="js-btn" disabled={!QUOTAS.length || current.type === '最高'} title={current.type === '最高' ? '最高定额是政策级参数，随薪酬政策整体发布，不单独停用' : '停用后该对象回落到上级定额'}>停用</button>
         </div>
         <p className="rp-muted">{current.type === '最高' ? '「停用」不可用：上限是政策参数，随薪酬政策整体发布。' : '停用后该对象回落到上级定额；已算过的工资期不重算。'}</p>
 

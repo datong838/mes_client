@@ -51,7 +51,7 @@ export default function PurchaseOrderReviewDraft() {
     <p className="por-note" role="status" style={{margin: '10px 0 14px', color: '#687a91', lineHeight: 1.7}}>
       {err
         ? `采购单读取失败（${err}），本页不摆任何编造的采购单与金额。`
-        : `真库口径：采购单共 ${total === null ? '…' : fmtN(total)} 张，本页取最新一张（${list ? list.orderNo : '…'}）。单价与金额只有「有价行」才有；待定价行按实显示，不补默认价。审核意见只在本页留痕，不改变采购单状态。`}
+        : `现有数据口径：采购单共 ${total === null ? '…' : fmtN(total)} 张，本页取最新一张（${list ? list.orderNo : '…'}）。单价与金额只有「有价行」才有；待定价行按实显示，不补默认价。审核意见只在本页留痕，不改变采购单状态。`}
     </p>
 
     <div className="por-grid">

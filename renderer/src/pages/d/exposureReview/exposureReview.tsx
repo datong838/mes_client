@@ -471,7 +471,7 @@ export function ExposureReviewPage(props: ExposureReviewPageProps): React.ReactE
         </ProtoSection>
       )}
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>基差不是越小越好。</strong> 基差是现货与期货的差。套保保的是「价差稳定」，基差本身走反方向时，套保也会亏——这页看的就是这个风险。
           </p>

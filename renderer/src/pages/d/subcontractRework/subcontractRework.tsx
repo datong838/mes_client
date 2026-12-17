@@ -388,7 +388,7 @@ export function SubcontractReworkPage(props: SubcontractReworkPageProps): JSX.El
             <th>数量</th>
             <th>返工原因</th>
             <th>状态</th>
-            <th>更新时间（老库无）</th>
+            <th>更新时间（现有数据没有）</th>
             <th>操作</th>
           </tr>
         </thead>
@@ -461,7 +461,7 @@ export function SubcontractReworkPage(props: SubcontractReworkPageProps): JSX.El
           </div>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>返工费用归属由原因决定。</strong> 同一张返工单，原因写「来料/图纸」就我们掏钱，写「加工不良」就供应商承担。原因栏不能含糊，含糊到最后就是扯皮。
           </p>

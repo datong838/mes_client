@@ -75,3 +75,15 @@
 .inventory-review-empty p{font-size:12px;margin:0 0 10px;line-height:1.7}
 .inventory-review-empty button{border:1px solid #cfdcec;background:#fff;color:#245d9d;border-radius:7px;padding:6px 12px;font-size:12px;cursor:pointer}
 .inventory-review-tip{font-size:11.5px;color:#7b8ca4;line-height:1.65;margin-top:6px}
+
+/* N29 · WH-02 库存批次与库存账真数据核对区（增量，蓝系紧凑；不改原有维度） */
+.inv-lot-review{margin:12px 0;padding:14px 16px;border:1px solid var(--blue-line,#cfdcf2);border-radius:10px;background:#fff}
+.inv-lot-review .ui-panel-head{margin:0 0 8px}
+.inv-lot-review .ui-panel-head>h3{margin:0;font-size:13px;line-height:1.4;font-weight:650;color:var(--blue,#27489c)}
+.inv-lot-note{margin:8px 0;font-size:12px;line-height:1.6;color:var(--ink)}
+.inv-lot-empty{margin:8px 0;padding:10px;border-radius:6px;background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.6;color:var(--ink)}
+.inv-lot-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.inv-lot-table th,.inv-lot-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:auto!important}
+.inv-lot-table th{color:var(--blue,#27489c);font-weight:650;background:var(--blue-soft,#e8eefb)}
+.inv-lot-table tbody td{height:auto!important}
+@media(max-width:480px){.inv-lot-review{padding:12px}.inv-lot-table th,.inv-lot-table td{padding:6px;font-size:11px}}

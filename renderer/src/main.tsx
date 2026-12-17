@@ -3,6 +3,8 @@ import './styles/app.css';
 import './styles/pages.css';
 import './styles/concepts.css';
 import './styles/prototype.css';
+// B08 全站紧凑基线（compact-* token 与工具类，独立命名空间，不覆盖既有规则）
+import './components/visualShared/compact.css';
 import './styles/live.css';
 import React from 'react';
 import { createRoot } from 'react-dom/client';

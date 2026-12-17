@@ -15,18 +15,18 @@ function toRows(body) {
     id: i + 1,                       // 行级唯一键用序号（R-11：不用业务单号当 key）
     wh: it.wh ?? null,
     loc: it.loc ?? null,
-    batch: it.batch || null,             // 老库批号为 "0"/空 的已由端点置 null
+    batch: it.batch || null,             // 现有批号为 "0"/空 的已由端点置 null
     batchSuspect: !!it.batchSuspect,
     material: it.material || null,
     materialCode: it.materialCode || null,
-    mat: null,                       // 老库无材质码
+    mat: null,                       // 现有数据没有材质码
     spec: it.spec ?? null,
     color: it.color ?? null,
     qty: it.qty ?? 0,
     unit: it.unit || 'kg',
-    price: null,                     // 老库无单价
-    amount: null,                    // 老库无金额
-    pcs: null,                       // 老库无支数
+    price: null,                     // 现有数据没有单价
+    amount: null,                    // 现有数据没有金额
+    pcs: null,                       // 现有数据没有支数
     sku: `${it.material || ''}${it.color ? ` / ${it.color}` : ''}`,
     initQty: it.initQty ?? 0,
     inQty: it.inQty ?? 0,
@@ -46,7 +46,7 @@ function toDetailRows(rows) {
 function realValidate(rows) {
   const issues = [];
   rows.forEach((r) => {
-    if (!r.loc) issues.push({row: r.id, level: 'block', msg: '库位缺失（老库 station 为空或无法拆分）'});
+    if (!r.loc) issues.push({row: r.id, level: 'block', msg: '库位缺失（现有数据 station 为空或无法拆分）'});
     if (!(Number(r.qty) > 0)) issues.push({row: r.id, level: 'warn', msg: `结存为 ${r.qty}，期初为 0 或负数，需人工确认`});
     if (!r.material) issues.push({row: r.id, level: 'block', msg: '物料名为空'});
   });
@@ -107,9 +107,9 @@ export default function OpeningStocktake() {
       detail: {...base.detail, rows: toDetailRows(data)},
       notice: error
         ? `真实数据未取到（${error}）；本页不展示任何本地占位期初。`
-        : `数据来自老库 yearInitStoreForMegerPh（共 ${meta?.rows ?? data.length} 行 / ${meta?.batches ?? '—'} 个批号 / ${meta?.locations ?? '—'} 个库位${(meta?.rows ?? 0) === data.length ? '，已全部加载' : `，本页显示前 ${data.length} 行`}）。`
-          + `数量取结存（kg）；材质、金额两列老库无来源，按「来源缺失」显示，不填 0。`
-          + `另有 ${meta?.noStation ?? '—'} 行老库未记库位（station 为空），校验时按「库位缺失」标出；批号为空或 0 的行显示「—」。`
+        : `数据来自现有数据 yearInitStoreForMegerPh（共 ${meta?.rows ?? data.length} 行 / ${meta?.batches ?? '—'} 个批号 / ${meta?.locations ?? '—'} 个库位${(meta?.rows ?? 0) === data.length ? '，已全部加载' : `，本页显示前 ${data.length} 行`}）。`
+          + `数量取结存（kg）；材质、金额两列现有数据没有来源，按「来源缺失」显示，不填 0。`
+          + `另有 ${meta?.noStation ?? '—'} 行现有数据未记库位（station 为空），校验时按「库位缺失」标出；批号为空或 0 的行显示「—」。`
           + `签认与撤回为原型交互，不写库；正式建账仍在原系统期初窗体办理。`
           + (loading ? '（读取中…）' : ''),
     };

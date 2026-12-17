@@ -8,8 +8,8 @@ import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoL
  *   服务端 GET /api/tnet/page/workOrderSummary 由 legacy.full.produceFinishDetails
  *   按 sourceDjbh（作业令）分组，只给三样可证的数：
  *     workOrderNo 作业令号 / outputKg 完工产量(kg) / recordCount 报工行数
- *   老库这批报工明细里没有「产品编码、产品名称、计划数量、计划起止、状态」，
- *   所以页面不再显示这些列——宁可少列，不拿空值或推导值充数。
+ *   2026-12 起服务端扩展为 15 个字段（产品编码/名称、数量、工序、部门、质量等），
+ *   2026-12-13 前端补回对应列；计划起止与状态仍无来源，页面仍不显示这两列。
  */
 
 export interface WorkOrderSummaryRow {
@@ -17,6 +17,15 @@ export interface WorkOrderSummaryRow {
   workOrderNo: string;
   outputKg: number;
   recordCount: number;
+  /** 以下字段服务端 2026-12 已返回，前端此前未用（2026-12-13 补齐列）。 */
+  quantity?: number | string;
+  processCount?: number;
+  processNames?: string;
+  processMissing?: number;
+  deptName?: string;
+  productCode?: string;
+  productName?: string;
+  qaLabel?: string;
 }
 
 export interface WorkOrderSummaryQuery {
@@ -193,14 +202,21 @@ export function WorkOrderSummaryPage(props: WorkOrderSummaryProps): JSX.Element 
         <thead>
           <tr>
             <th>作业令号</th>
+            <th>产品编码</th>
+            <th>产品名称</th>
+            <th className="number">数量</th>
             <th className="number">完工产量(kg)</th>
             <th className="number">报工条数</th>
+            <th className="number">工序数</th>
+            <th>工序</th>
+            <th>部门</th>
+            <th>质量</th>
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 && state.kind === 'ready' ? (
             <tr>
-              <td colSpan={3} className="empty">
+              <td colSpan={10} className="empty">
                 暂无数据
               </td>
             </tr>
@@ -208,6 +224,9 @@ export function WorkOrderSummaryPage(props: WorkOrderSummaryProps): JSX.Element 
           {rows.map((row) => (
             <tr key={row.id || row.workOrderNo} data-testid={`row-${row.workOrderNo}`}>
               <td>{row.workOrderNo}</td>
+              <td>{row.productCode || '—'}</td>
+              <td>{row.productName || '—'}</td>
+              <td className="number">{Number(row.quantity ?? 0).toLocaleString('zh-CN')}</td>
               <td className="number">
                 {Number(row.outputKg ?? 0).toLocaleString('zh-CN', {
                   minimumFractionDigits: 2,
@@ -215,6 +234,10 @@ export function WorkOrderSummaryPage(props: WorkOrderSummaryProps): JSX.Element 
                 })}
               </td>
               <td className="number">{row.recordCount ?? 0}</td>
+              <td className="number">{row.processCount ?? 0}</td>
+              <td>{row.processNames || '—'}</td>
+              <td>{row.deptName || '—'}</td>
+              <td>{row.qaLabel || '—'}</td>
             </tr>
           ))}
         </tbody>
@@ -238,7 +261,7 @@ export function WorkOrderSummaryPage(props: WorkOrderSummaryProps): JSX.Element 
       </footer>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>产量从报工来。</strong> 完工产量是报工登记的实际发生量，不是计划量。计划 100 万支、报工 60 万支，这页就只认 60 万——差的那 40 万要去余量页看。
         </p>

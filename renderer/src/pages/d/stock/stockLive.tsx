@@ -61,7 +61,7 @@ tabs={[
         render: (r) => (r.negative ? <span className="badge danger">是</span> : <span className="badge success">否</span>),
       },
     ]}
-    note="口径：老系统只到「SKU 级在库数量」，没有批次/库位级的实时库存余额；批次维度见入库明细与物料批次表。"
+    note="口径：现有系统只到「SKU 级在库数量」，没有批次/库位级的实时库存余额；批次维度见入库明细与物料批次表。"
   />
 );
 
@@ -116,7 +116,7 @@ tabs={[
           ),
       },
     ]}
-    note="理论结存为负说明出库累计大于入库累计（老系统存在先出后入、单据补录），不是计算错误，按原值展示。"
+    note="理论结存为负说明出库累计大于入库累计（现有系统存在先出后入、单据补录），不是计算错误，按原值展示。"
   />
 );
 
@@ -160,7 +160,7 @@ tabs={[
       { key: 'dept', title: '涉及部门', align: 'right', render: (r) => r.departmentCount },
       { key: 'last', title: '最近领用', render: (r) => dash(r.lastConsumedAt) },
     ]}
-    note="口径：老库没有「工单耗用」的逐单归集，只有材料出库明细按物料汇总，因此不展示工单数。"
+    note="口径：现有数据没有「工单耗用」的逐单归集，只有材料出库明细按物料汇总，因此不展示工单数。"
   />
 );
 
@@ -246,7 +246,7 @@ tabs={[
             render: (r) => (r.done ? <span className="badge success">已完成</span> : <span className="badge">进行中</span>),
           },
         ]}
-        note="单据状态是老系统原始码值：入库侧 jzzt/rkdzt 无字典；出库侧 cklx 有字典（01 生产领用 / 02 盘亏 / 03 报废 / 04 转卖 / 05 部门领用 / 06 部门调拨）。页面统一按原码展示，未做猜测翻译。"
+        note="单据状态是现有系统原始码值：入库侧 jzzt/rkdzt 无字典；出库侧 cklx 有字典（01 生产领用 / 02 盘亏 / 03 报废 / 04 转卖 / 05 部门领用 / 06 部门调拨）。页面统一按原码展示，未做猜测翻译。"
       />
     </div>
   );
@@ -287,7 +287,7 @@ tabs={[
           { title: '领用出库', owner: '仓库', state: 'current' },
           { title: '发货出库', owner: '仓库' },
         ]}
-    subtitle="库位编码、所属仓库与货架行列区间；来源标记 legacy 表示由老系统迁移。"
+    subtitle="库位编码、所属仓库与货架行列区间；来源标记 legacy 表示由现有系统迁移。"
     path="/api/tnet/page/locationMaster/list"
     listKey="items"
     columns={[
@@ -314,6 +314,6 @@ tabs={[
       },
       { key: 'src', title: '来源', render: (r) => dash(r.source) },
     ]}
-    note="老库库位没有「库区/更新时间」字段，故不展示该两列；行列区间即货架坐标。"
+    note="现有数据库位没有「库区/更新时间」字段，故不展示该两列；行列区间即货架坐标。"
   />
 );

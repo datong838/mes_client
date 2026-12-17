@@ -350,9 +350,9 @@ export function OrderBatchPlanningPage(props: OrderBatchPlanningPageProps): Reac
         title="预览订单分批安排"
         hint={
           <>
-            按优先级与交期对订单行进行分批预览。数据口径：<code>khddnr</code> 订单行（数量 = 订货数 <code>dhsl</code>）×
-            <code>khddml</code> 交期（<code>jhsj</code>）；老库无优先级概念，priority 统一 0（排序退化为按交期）；
-            无交期行被诚实排除（<code>excludedNoDueDate</code> 计数）。
+            按优先级与交期对订单行进行分批预览。数据口径：<code>客户订单行</code> 订单行（数量 = 订货数 <code>订货量</code>）×
+            <code>客户订单</code> 交期（<code>交期</code>）；现有数据没有优先级概念，priority 统一 0（排序退化为按交期）；
+            无交期行被诚实排除（<code>无交期排除</code> 计数）。
           </>
         }
         tabs={[

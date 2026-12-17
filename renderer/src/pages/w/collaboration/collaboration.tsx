@@ -308,7 +308,7 @@ export function CollaborationPage({ apiClient }: CollaborationPageProps): React.
       </div>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>协同单不改变业务状态。</strong> 发一张「请确认交期」的协同，不等于交期已确认。要把协同当成「待办提醒」，不是「状态变更」。
           </p>

@@ -260,7 +260,7 @@ export function ledgerStatusLabel(kind: PickLedgerRow['kind'], status: string): 
 }
 
 export function ledgerSourceLabel(kind: PickLedgerRow['kind']): string {
-  return kind === 'legacy' ? '老库出库单' : '本系统草稿';
+  return kind === 'legacy' ? '现有出库单' : '本系统草稿';
 }
 
 // ---------------------------------------------------------------------------
@@ -381,7 +381,7 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
         title="现场领料与材料出库"
         hint={
           <>
-            车间领料的执行台账：本系统草稿在前，老库出库单按单号聚合在后。领料单号要能反查原单——
+            车间领料的执行台账：本系统草稿在前，现有出库单按单号聚合在后。领料单号要能反查原单——
             余料退库退回哪张单，就改哪张单的实际耗用。
           </>
         }
@@ -417,7 +417,7 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
         <ProtoSection
           title="领料单台账"
           meta={`共 ${ledger?.total ?? 0} 张 · 本页明细 ${totalLines} 行`}
-          lead="按领料单号聚合：本系统草稿在前，老库出库单在后（领用人取 clckdnr.lyrdm 映射姓名、工序取 hygxdm）。批次决定追溯——出了问题要能回到哪一炉、哪一车。"
+          lead="按领料单号聚合：本系统草稿在前，现有出库单在后（领用人按领用记录对应到姓名、工序按工序代码对应）。批次决定追溯——出了问题要能回到哪一炉、哪一车。"
         >
         {ledgerError && (
           <div className="notice" role="alert">
@@ -595,7 +595,7 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
         ) : null}
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="3 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>领料要能反查原单。</strong> 余料退回来记三件事：从哪张单退的、退多少、状态如何（可用 / 待检 / 报废）。退料不是把料搬回去，是把成本搬回去——不记，那张单的成本就虚高。
           </p>
@@ -603,7 +603,7 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
             <strong>批次决定追溯。</strong> 一支料一个批次，出了问题要能回到哪一炉、哪一车；单号聚合在前，明细按批次在后。
           </p>
           <p>
-            <strong>领料是计划内出库。</strong> 本系统草稿在前、老库出库单在后，两边都按单号聚合在一起看，不混算口径。
+            <strong>领料是计划内出库。</strong> 本系统草稿在前、现有出库单在后，两边都按单号聚合在一起看，不混算口径。
           </p>
         </ProtoSection>
       </ProtoPage>

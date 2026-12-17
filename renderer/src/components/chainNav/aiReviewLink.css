@@ -91,3 +91,26 @@
   font-size: 12.5px;
   line-height: 1.5;
 }
+
+/* P15：本岗可核对事项（默认收拢）+ 校验条 */
+.ai-check-items { margin: 8px 0 10px; border: 1px solid var(--line, #2a3550); border-radius: 8px; padding: 6px 10px; }
+.ai-check-items > summary { cursor: pointer; font-weight: 600; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.ai-check-items > summary small { font-weight: 400; opacity: .7; font-size: 12px; }
+.ai-check-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ai-check-list > li { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between;
+  padding: 6px 8px; border-radius: 6px; background: rgba(255,255,255,.03); }
+.ai-check-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ai-check-main strong { font-size: 13px; }
+.ai-check-main span { font-size: 12px; opacity: .85; }
+.ai-check-main small { font-size: 12px; opacity: .65; }
+.ai-check-pick { flex: 0 0 auto; }
+.ai-check-empty { font-size: 12px; opacity: .7; margin: 8px 0 0; }
+
+.ai-verdict { margin: 8px 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line, #2a3550);
+  display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.ai-verdict > strong { font-size: 13px; }
+.ai-verdict > ul { margin: 2px 0 0; padding-left: 18px; }
+.ai-verdict.is-pass { border-color: #2f7d4f; background: rgba(47,125,79,.10); }
+.ai-verdict.is-warn { border-color: #8a6d1f; background: rgba(138,109,31,.10); }
+.ai-verdict.is-block { border-color: #8c2f2f; background: rgba(140,47,47,.12); }
+.ai-review-line.is-blocked b { color: #e08a8a; }

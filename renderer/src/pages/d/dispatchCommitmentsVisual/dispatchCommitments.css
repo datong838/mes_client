@@ -45,3 +45,59 @@
 .dispatch-plan-events li span{margin-right:6px;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.dispatch-plan-head .button{width:100%}}
 .dispatch-plan-more{margin:8px 0 0;font-size:11.5px;color:var(--muted)}
+
+/* ── N15 · PLN-03 派工分解与资源材料承诺（#/page/dispatch-commitments）：节点条 / 口径与来源抽屉 / 紧凑基线（2026-12-17） ── */
+.dispatch-workspace.dispatch-compact{padding:10px 14px 24px;font-size:12px;line-height:1.55;color:#14213d}
+.dispatch-workspace.dispatch-compact .dispatch-heading{align-items:flex-start;gap:10px;margin-bottom:8px}
+.dispatch-workspace.dispatch-compact h1{font-size:19px;margin:2px 0 4px;line-height:1.35}
+.dispatch-workspace.dispatch-compact h2{font-size:13px;margin:0 0 4px}
+.dispatch-workspace.dispatch-compact h3{font-size:12.5px;margin:10px 0 6px}
+.dispatch-workspace.dispatch-compact p{margin:5px 0}
+.dispatch-workspace.dispatch-compact .dispatch-eyebrow,.dispatch-workspace.dispatch-compact .dispatch-muted{font-size:11.5px;color:#607d92}
+.dispatch-workspace.dispatch-compact .ui-state{margin:4px 0 0;padding:5px 9px;font-size:11.5px;border-left:3px solid #27489c;background:#e8eefb;color:#14213d}
+.dispatch-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;max-width:70ch}
+.dispatch-scope-note{margin:0;font-size:11.5px;line-height:1.5;color:#607d92}
+.dispatch-workspace .dispatch-drawer-btn{white-space:nowrap;min-height:30px;padding:4px 10px;border-color:#c9d8ef;background:#eef3fb;color:#27489c;font-weight:650;font-size:11.5px}
+.dispatch-workspace.dispatch-compact .button{min-height:30px;padding:4px 9px;font-size:11.5px;border-radius:6px}
+.dispatch-workspace.dispatch-compact .button.is-active{border-color:#27489c!important;background:#e8eefb!important;color:#27489c!important}
+.dispatch-workspace.dispatch-compact .surface{margin:10px 0;padding:10px 12px;border-radius:8px;border-color:#dce5ed}
+.dispatch-backlog{margin:6px 0 8px;padding:6px 9px;border:1px dashed #cfdcf2;border-radius:8px;background:#f7faff;font-size:11px;line-height:1.5;color:#52677b}
+.dispatch-source-switch{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}
+.dispatch-design-block.dispatch-source-switch{display:flex;justify-content:flex-start;align-items:center;gap:6px;padding:6px 8px}
+.dispatch-source-switch .button[aria-pressed="true"]{border-color:#27489c;background:#e8eefb;color:#27489c}
+.dispatch-design-block{display:grid;gap:6px;padding:8px 10px;border:1px solid #cfdcf2;border-radius:8px;background:#f7faff;margin:6px 0}
+.dispatch-design-block>p{margin:0;font-size:11px;line-height:1.5;color:#607d92}
+.dispatch-workspace.dispatch-compact .dispatch-design-block .ui-panel{border:0;margin:0;padding:0;background:transparent}
+.dispatch-workspace.dispatch-compact .dispatch-toolbar{gap:8px;margin:6px 0}
+.dispatch-demo-settings summary{cursor:pointer;font-size:11.5px;color:#27489c}
+.dispatch-workspace.dispatch-compact .dispatch-plan-panel{padding:10px 12px;margin:8px 0 10px;border-radius:8px}
+.dispatch-workspace.dispatch-compact .dispatch-plan-head{margin-bottom:6px;gap:8px}
+.dispatch-workspace.dispatch-compact .dispatch-plan-head h2{font-size:13px}
+.dispatch-reality-block{margin:8px 0}
+.dispatch-workspace.dispatch-compact .dispatch-reality{margin:0 0 6px;font-size:11.5px;line-height:1.5;color:#33496a}
+.dispatch-reality-block .sources-facts{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:6px 0 8px}
+.dispatch-reality-block .sources-facts>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:6px;padding:3px 0;border-bottom:1px solid #edf1f5}
+.dispatch-reality-block .sources-facts dt,.dispatch-reality-block .sources-facts dd{margin:0;padding:0;border:0;font-size:11.5px;line-height:1.5;overflow-wrap:anywhere}
+.dispatch-reality-block .sources-facts dt{color:#607d92}
+.dispatch-reality-block .sources-facts dd{color:#14213d;font-weight:600}
+.dispatch-reality-block .inline-note{font-size:11px;padding:6px 9px;margin:6px 0 0;border-left:3px solid #8fa1c1;background:#f2f5fd;color:#526d82}
+.dispatch-drawer h3{font-size:12.5px;color:#27489c;margin:0}
+.dispatch-drawer p{margin:0 0 5px}
+.dispatch-drawer code{overflow-wrap:anywhere}
+/* 本页内嵌的「本单派工接收」（ProductionReleasedHandoff）：隔离页级 input 规则，复选框恢复原生尺寸，避免被撑成整行大块 */
+.dispatch-workspace.dispatch-compact .actual-handoff h1{font-size:17px;margin:2px 0 4px}
+.dispatch-workspace.dispatch-compact .actual-handoff label{flex-direction:column;gap:4px;font-size:11.5px;color:#33496a}
+.dispatch-workspace.dispatch-compact .actual-handoff .sources-confirm{display:flex;flex-direction:row;align-items:flex-start;gap:7px;padding:5px 0}
+.dispatch-workspace.dispatch-compact .actual-handoff input:not([type="checkbox"]),
+.dispatch-workspace.dispatch-compact .actual-handoff select,
+.dispatch-workspace.dispatch-compact .actual-handoff textarea{min-height:28px;padding:3px 7px;font-size:12px;border-radius:5px;border:1px solid #cfdae8;background:#fff;color:#263c50}
+.dispatch-workspace.dispatch-compact .actual-handoff textarea{min-height:56px}
+.dispatch-workspace.dispatch-compact .actual-handoff input[type="checkbox"]{width:15px;height:15px;min-height:0;max-width:none;padding:0;margin:2px 0 0;border:0;border-radius:0;background:transparent;flex:0 0 auto;accent-color:#27489c}
+.dispatch-workspace.dispatch-compact .actual-handoff .sources-confirm input[type="checkbox"]{width:15px;height:15px;min-height:0;margin-top:2px}
+@media(max-width:820px){
+  .dispatch-workspace.dispatch-compact{padding:8px 10px 20px}
+  .dispatch-workspace.dispatch-compact .surface{padding:8px 10px}
+  .dispatch-head-actions{justify-content:flex-start;max-width:none}
+  .dispatch-reality-block .sources-facts>div{grid-template-columns:minmax(0,1fr);gap:1px}
+  .dispatch-drawer{width:100vw;border-left:0;padding:10px 12px}
+}

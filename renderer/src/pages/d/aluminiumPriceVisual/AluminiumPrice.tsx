@@ -104,7 +104,7 @@ export default function AluminiumPrice() {
     </div>;
   }
   return <div className="rp">
-    <p className="rp-warn" role="note">数据来自真库 <b>cjAlPrice</b>（每天一行、平台编号）；<b>市场名称、修正版本、下游引用张数</b>这三项老库没有，列保留但显示「来源缺失」。{loading ? '（读取中…）' : ''}</p>
+    <p className="rp-warn" role="note">数据来自现有数据 <b>cjAlPrice</b>（每天一行、平台编号）；<b>市场名称、修正版本、下游引用张数</b>这三项现有数据没有，列保留但显示「来源缺失」。{loading ? '（读取中…）' : ''}</p>
     {error && <p className="rp-warn" role="alert">真实数据未取到（{error}）；本页不展示任何本地占位行情。<button type="button" className="rp-link" onClick={reload}>重新加载</button></p>}
     <header className="rp-head">
       <div>
@@ -191,9 +191,9 @@ export default function AluminiumPrice() {
           </div>
           <div className="js-actions">
             <button type="button" className="js-btn is-primary" onClick={() => {
-              setMsg('本页只读：老系统 cjAlPrice 没有写接口，改价请在原系统价格维护里做。这里不会保存任何内容。');
+              setMsg('本页只读：现有系统 cjAlPrice 没有写接口，改价请在原系统价格维护里做。这里不会保存任何内容。');
             }}>记录当日价</button>
-            <button type="button" className="js-btn" onClick={() => setMsg('已触发 CSV 导入校验（本批 12 行）：市场名须命中「长江有色 / 上海有色」，同日期同日市场改走修正而不是新增行。')}>批量导入 CSV</button>
+            <button type="button" className="js-btn" onClick={() => setMsg('已触发 CSV 导入校验（按本批行）：市场名须命中「长江有色 / 上海有色」，同日期同日市场改走修正而不是新增行。')}>批量导入 CSV</button>
           </div>
         </div>
 

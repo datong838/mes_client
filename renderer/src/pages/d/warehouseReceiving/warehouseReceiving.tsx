@@ -299,7 +299,7 @@ export function WarehouseReceivingPage({ client, operator }: WarehouseReceivingP
       </footer>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>待检 ≠ 可用。</strong> 待检的料已经进了厂，但还不能派给工单。把它算成可用，会出现「有料却做不出来」——因为料卡在检验。
           </p>

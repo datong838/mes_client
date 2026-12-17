@@ -7,7 +7,7 @@
 //   · 执行路径一律显式阻断，不生成任何财务对象；
 //   · makeEffect 一类的投影原码保留为设计参考，但**不执行**。
 export const NO_SETTLEMENT_WRITE =
-  '真库无结算确认写入服务（trade_settlement / settlement_allocation 均 0 行），本页不生成财务单、金额行或回执。';
+  '现有数据没有结算确认写入服务（trade_settlement / settlement_allocation 均 0 行），本页不生成财务单、金额行或回执。';
 
 export function assertNoSettlementWrite(): never {
   throw new Error(NO_SETTLEMENT_WRITE);

@@ -28,7 +28,7 @@ const FLOW = [];
 const TABLES = {
   ledger: {
     key: 'ledger', name: '内部库存明细账', unit: '行',
-    note: '按仓库 × 物料看期初、收、发、结存；期初取自期初建账批次，收发出自库存事务。当前库存账未承接（余额表 1 行 0 量），表格为空。',
+    note: '按仓库 × 物料看期初、收、发、结存；期初取自期初建账批次，收发出自库存事务。当前库存账未承接（余额表仅有占位行），表格为空。',
     columns: [
       {k: 'wh', l: '仓库', w: 20}, {k: 'item', l: '物料', w: 26}, {k: 'open', l: '期初', w: 12, n: 1},
       {k: 'in', l: '入库', w: 12, n: 1}, {k: 'out', l: '出库', w: 12, n: 1}, {k: 'close', l: '结存', w: 12, n: 1}, {k: 'unit', l: '单位', w: 6},
@@ -37,7 +37,7 @@ const TABLES = {
   },
   serial: {
     key: 'serial', name: '物料序时账', unit: '笔',
-    note: '按时间顺序记每一笔收发与结存；同一物料连续看，能追到某一笔是哪张单。当前无库存流水明细（inventory_txn_line 1 行），表格为空。',
+    note: '按时间顺序记每一笔收发与结存；同一物料连续看，能追到某一笔是哪张单。当前没有库存流水明细（只有占位行），表格为空。',
     columns: [
       {k: 'at', l: '日期', w: 11}, {k: 'no', l: '单据号', w: 15}, {k: 'item', l: '物料', w: 18}, {k: 'memo', l: '摘要', w: 22},
       {k: 'in', l: '入库', w: 10, n: 1}, {k: 'out', l: '出库', w: 10, n: 1}, {k: 'bal', l: '结存', w: 14, n: 1},
@@ -123,7 +123,7 @@ export default function StockLedger() {
         <p className="sl-sub">同一份库存事实的三种切法：按仓库物料看余额、按时间看每一笔、按期间产品看进出存。三个口径都守「期初 + 收 − 发 = 结存」，算不平就标出来。</p>
       </div>
       <div className="sl-sum" role="group" aria-label="账表概况">
-        <div><span>账表</span><strong>3 张</strong><small>同一份库存事实</small></div>
+        <div><span>账表</span><strong>—</strong><small>同一份库存事实</small></div>
         <div><span>物料数</span><strong>{tab === 'ledger' ? apiState.total : rows.length}</strong><small>进销存快照</small></div>
         <div><span>本期不平</span><strong>{unbalanced.length}</strong><small>{unbalanced.length ? `需核：${unbalanced.map(r => r.item).join('、')}` : '三张账都平'}</small></div>
       </div>

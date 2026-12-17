@@ -29,10 +29,12 @@ const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 export function describeProductionSources(s: ProductionSourcesSummary): string {
   if (s.loading) return '正在核对库里需求与生产来源记录…';
   if (s.error) return `需求与生产来源记录读取失败：${s.error}`;
-  return `真库：销售订单 ${fmt(s.salesOrders)}（明细 ${fmt(s.salesOrderLines)}）、`
+  return `现有数据：销售订单 ${fmt(s.salesOrders)}（明细 ${fmt(s.salesOrderLines)}）、`
     + `生产工单 ${fmt(s.productionOrders)}、产品规格 ${fmt(s.specs)}、工艺路线版本 ${fmt(s.routeRevisions)}；`
-    + `而来源追溯 ${fmt(s.sourceOrigins)} 条、排程占用处置 ${fmt(s.bookingDispositions)} 条 —— `
-    + `工单存在，但查不到它从哪张订单、哪个工程版来。`;
+    + `来源追溯 ${fmt(s.sourceOrigins)} 条、排程占用处置 ${fmt(s.bookingDispositions)} 条 —— `
+    + (s.sourceOrigins > 0
+      ? '已有工单记录了来源链（服务端来源发布链路写入），其余工单仍查不到它从哪张订单、哪个工程版来。'
+      : '工单存在，但查不到它从哪张订单、哪个工程版来。');
 }
 
 export function useProductionSourcesSummary(): ProductionSourcesSummary {

@@ -29,7 +29,7 @@ const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 export function describeExecution(s: ExecutionSummary): string {
   if (s.loading) return '正在核对库里现场执行记录…';
   if (s.error) return `现场执行记录读取失败：${s.error}`;
-  return `真库：生产工单 ${fmt(s.orders)} 张、报工 ${fmt(s.reports)} 条（明细 ${fmt(s.reportLines)} 行）是真的；`
+  return `现有数据：生产工单 ${fmt(s.orders)} 张、报工 ${fmt(s.reports)} 条（明细 ${fmt(s.reportLines)} 行）是真的；`
     + `而排产占用 ${fmt(s.assignments)} 条、占用资源 ${fmt(s.assignmentResources)} 条、`
     + `生产资源 ${fmt(s.resources)} 个、阶段完成投影 ${fmt(s.completions)} 条 —— 现场执行这几层都是空的。`;
 }

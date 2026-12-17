@@ -8,7 +8,7 @@
 // inspection_result 0，真检验单 0 张（inspection 仅 1 条 LEGACY 锚点），material_lot 6,413 批全部「待检」
 // —— 没有不合格单、没有隔离范围，四步办理没有前置原件，因此本页只给规则与真底数，不登记任何处置。
 export const scenarios = [
-  { id: 'normal', label: '正常办理', note: '有不合格单与隔离范围时：先登记处置决定，再单独办理部分用途放行。当前真库没有不合格单，不预置成功案例。' },
+  { id: 'normal', label: '正常办理', note: '有不合格单与隔离范围时：先登记处置决定，再单独办理部分用途放行。当前现有数据没有不合格单，不预置成功案例。' },
   { id: 'missing', label: '来源不完整', note: '当前来源缺少完整实物范围核对。原失败证据保留，不能把缺证当可放行。' },
   { id: 'scope', label: '用途受阻', note: '客户授权尚未完成时，可整理处置意见，不能用另一客户或普通生产用途绕过。' },
   { id: 'changed', label: '依据变化', note: '拟采用处置依据的版本已变化时，须重新准备并取得相应批准，不能沿用旧批准。' },
@@ -58,7 +58,7 @@ export function createScenario(id = 'normal') {
     release: null, unknown, queried: false, error: '', notice: '',
   };
 }
-const NO_CASE = '真库没有不合格单、隔离范围与真检验单（不合格 0 条、处置范围 0 条、真检验单 0 张），'
+const NO_CASE = '现有数据没有不合格单、隔离范围与真检验单（不合格 0 条、处置范围 0 条、真检验单 0 张），'
   + '本页没有可处置的隔离批次，不能登记处置意见；先由检验与仓储建立原件。';
 export function draftIssue(state) {
   if (!state.caseAvailable) return NO_CASE;

@@ -4,7 +4,7 @@ import { WorkSurface, Split, Queue, Panel, Fields, PreviewBlock, Notices, Facts,
 import "./equipmentFaultDraft.css";
 
 // 2026-12-11 Q92：原来这里是 3 条编造报障单（编号、挤压机与时效炉、班组人名、维修员人名、
-// 停机时长、受影响生产单号）。真库 maintenance_order 仅 1 行 LEGACY 占位，没有真实报障单 ——
+// 停机时长、受影响生产单号）。真库 maintenance_order 仅 迁移占位，没有真实报障单 ——
 // 列表改为读 page/equipment-maintenance-reality，没有就空态，不预置本地单据。
 const REALITY_API = "/api/tnet/page/equipment-maintenance-reality";
 
@@ -41,14 +41,14 @@ export default function EquipmentFaultDraft({ onBack }) {
       eyebrow="设备工作区 / EQ-02 现场报障"
       title="现场报障登记"
       lead="如实记录发现时间、现象与现场影响。本次登记只形成报障草稿，不派工、不改设备状态，也不恢复已挂起的生产单。"
-      meta={["责任岗：未指定（真库没有报障责任指派）", `设备：${equipments[0]?.code || "未取得"}（真库设备台账）`, "拟登记单号：未编号"]}
+      meta={["责任岗：未指定（现有数据没有报障责任指派）", `设备：${equipments[0]?.code || "未取得"}（现有设备台账）`, "拟登记单号：未编号"]}
       back={{ href: "#maintenance-journey", label: "返回设备维修跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
-        { label: "待接责报障", value: `${orders.length} 单`, note: orders.length ? "按真库维修工单" : "真库 0 条报障单", tone: "warn" },
-        { label: "已合并", value: "未取得", note: "真库无合并记录" },
+        { label: "待接责报障", value: `${orders.length} 单`, note: orders.length ? "按现有维修工单" : "现有数据 无记录报障单", tone: "warn" },
+        { label: "已合并", value: "未取得", note: "现有数据没有合并记录" },
         { label: "报障总数", value: `${orders.length} 单`, note: "maintenance_order（排除 LEGACY 占位）" },
-        { label: "设备台账", value: `${Number(real?.summary?.equipments ?? equipments.length)} 台`, note: "真库设备台账总数（清单取前 12 台）" },
+        { label: "设备台账", value: `${Number(real?.summary?.equipments ?? equipments.length)} 台`, note: "现有设备台账总数（清单取前 12 台）" },
       ]}
     >
       <Split
@@ -58,7 +58,7 @@ export default function EquipmentFaultDraft({ onBack }) {
             <Panel title="填写报障内容" note="带具体现象与影响，便于维修员一次判定。" aside={<span className="pw-count">草稿</span>}>
               <Fields
                 items={[
-                  { key: "device", label: "设备", type: "select", options: equipments.length ? equipments.map(e => `${e.code}${e.name && e.name !== e.code ? " " + e.name : ""}`) : ["未取得（真库设备清单读取失败）"] },
+                  { key: "device", label: "设备", type: "select", options: equipments.length ? equipments.map(e => `${e.code}${e.name && e.name !== e.code ? " " + e.name : ""}`) : ["未取得（现有设备清单读取失败）"] },
                   { key: "kind", label: "故障类型", type: "select", options: ["异常声音", "温升异常", "压力异常", "泄漏", "动作不到位", "其他"] },
                   { key: "at", label: "发现时间", type: "datetime-local" },
                   { key: "stop", label: "停机处理", type: "select", options: ["已停机挂牌", "降载运行", "继续运行观察"] },

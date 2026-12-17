@@ -34,7 +34,7 @@ export function useEnergySummary(): EnergySummary | null {
 export function describeEnergy(s: EnergySummary | null): string {
   if (!s) return '正在读取能源计量口径……';
   if (s.error) return '能源计量口径读取失败：页面不展示任何表号与用量。';
-  return `真库：表计台账 ${s.meters} 条（其中 LEGACY 占位 ${s.legacyMeters} 条、在用 ${s.activeMeters} 条）、`
+  return `现有数据：表计台账 ${s.meters} 条（其中 LEGACY 占位 ${s.legacyMeters} 条、在用 ${s.activeMeters} 条）、`
     + `表计绑定 ${s.bindings} 条、抄表记录 0 条（库里没有抄表读数表）。`
     + '所以没有真实计量点、读数与分摊可以展示，本页只说明各环节该核对什么。';
 }

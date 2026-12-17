@@ -462,7 +462,7 @@ export function PurchaseTaskRoutePage(_props: PurchaseTaskRoutePageProps): React
         <ProtoSection
           title="采购单收货进度"
           meta={`共 ${rows.length} 张`}
-          lead="「1 行 · 收 0/3000」这种备注是这一单的真实进度：几行明细、收了多少、订了多少。收货没齐通常是还没到货，不是账错了。"
+          lead="「1 行 · 收 0/订货量」这种备注是这一单的真实进度：几行明细、收了多少、订了多少。收货没齐通常是还没到货，不是账错了。"
         >
           <div className="table-scroll">
             <table data-testid={'purchase-task-route-table'}>
@@ -532,7 +532,7 @@ export function PurchaseTaskRoutePage(_props: PurchaseTaskRoutePageProps): React
           </ProtoSection>
         ) : null}
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>收货进度不是节点状态。</strong> 「已收齐」= 累计收货 ≥ 订货量，这是实打实的数量；节点推进只表示责任交到哪一步，不代表货到了。
           </p>

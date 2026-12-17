@@ -501,7 +501,7 @@ export function AdminTaskRoutePage({ client }: AdminTaskRoutePageProps): React.R
       </form>
       </ProtoSection>
 
-      <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+      <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
           <strong>绑定错了，任务是别人的。</strong> 账号、终端、资料三者绑在一起才决定「谁接哪类任务」。这条关系是准入的一部分，不是通讯录——改它等于改派工去向。
         </p>

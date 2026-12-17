@@ -33,7 +33,7 @@ const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 export function describeEngineeringChange(s: EngineeringChangeSummary): string {
   if (s.loading) return '正在核对库里工程变更记录…';
   if (s.error) return `工程变更记录读取失败：${s.error}`;
-  return `真库：工程变更计划 ${fmt(s.changePlans)} 条、变更目标 ${fmt(s.changeTargets)} 条、`
+  return `现有数据：工程变更计划 ${fmt(s.changePlans)} 条、变更目标 ${fmt(s.changeTargets)} 条、`
     + `变更包转换 ${fmt(s.bundleConversions)} 条、订单变更 ${fmt(s.orderChanges)} 条 —— 一次变更都没有发起过；`
     + `可被变更的底数：产品规格 ${fmt(s.specs)} 条、工艺路线版本 ${fmt(s.routeRevisions)} 个、`
     + `工序 ${fmt(s.routeSteps)} 条。`;

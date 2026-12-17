@@ -33,7 +33,7 @@ const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 export function describeImprovement(s: ImprovementSummary): string {
   if (s.loading) return '正在核对库里改进事项与车次记录…';
   if (s.error) return `改进事项记录读取失败：${s.error}`;
-  return `真库：改进事件 ${fmt(s.events)}、事项 ${fmt(s.tasks)}、计划修订 ${fmt(s.planRevisions)}、`
+  return `现有数据：改进事件 ${fmt(s.events)}、事项 ${fmt(s.tasks)}、计划修订 ${fmt(s.planRevisions)}、`
     + `措施 ${fmt(s.measures)}、措施结果 ${fmt(s.measureResults)}、责任接收 ${fmt(s.assignments)}、`
     + `验证 ${fmt(s.verifications)}、指标对比 ${fmt(s.metricComparisons)}、领域结果关联 ${fmt(s.domainLinks)}；`
     + `车次台账 ${fmt(s.transportTrips)} 行 —— 一条改进事项都没有。`;

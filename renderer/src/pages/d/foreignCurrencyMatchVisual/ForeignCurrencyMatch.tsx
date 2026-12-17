@@ -25,7 +25,7 @@ function useFxReality(){
 const views=[
  {id:'match',label:'核销对照',status:'无可核外币',tone:'wait',title:'外币收款与应收对照',code:'本页无单号',amount:'无外币金额',period:'未指定期间',owner:'结算会计岗',
   detail:'同一笔业务按应收与收款各自的本位币金额列示，差额单独处理，不并入应收余额。',
-  facts:[['应收单','无（外币应收 0 条）'],['应收本位币','未产生'],['收款单','无（外币收款 0 条）'],['收款本位币','未产生'],['所属期间','未指定'],['责任岗','结算会计岗']],
+  facts:[['应收单','无（外币应收 无记录）'],['应收本位币','未产生'],['收款单','无（外币收款 无记录）'],['收款本位币','未产生'],['所属期间','未指定'],['责任岗','结算会计岗']],
   note:'本位币差额走汇兑损益单列，不调整原应收金额。'},
  {id:'reverse',label:'反核销资料',status:'无核销记录',tone:'stop',title:'查看原核销与反向资料',code:'本页无核销单号',amount:'无原核销金额',period:'未指定期间',owner:'结算会计岗',
   detail:'反核销用于撤回原核销记录并保留原记录链，与退款是两件不同的事。',
@@ -58,12 +58,12 @@ export default function ForeignCurrencyMatch(){
   <header className="rv-top"><div><p className="rv-kicker">财务工作台 / 外币核销</p><h1>外币收款核销对照</h1><p>原币、本位币与差额分别查看；本页只做对照与草稿预览，不办理核销、反核销或退款。</p></div><a className="rv-back" href="#finance-task-route">返回财务工作台</a></header>
 
   <div className="rv-stats">
-   <div className="rv-stat"><span>外币收款</span><strong>{fx?fmtN(fx.receipts):'…'} 条</strong><small>端点实测（老库 1,601 条流水汇率全为 1）</small></div>
+   <div className="rv-stat"><span>外币收款</span><strong>{fx?fmtN(fx.receipts):'…'} 条</strong><small>端点实测（现有数据 1,601 条流水汇率全为 1）</small></div>
    <div className="rv-stat"><span>可核销候选</span><strong>{fx?fmtN(fx.candidates):'…'} 条</strong><small>余额均为 CNY，没有外币</small></div>
    <div className="rv-stat"><span>汇率版本</span><strong>{fx?fmtN(fx.fxRates):'…'} 版</strong><small>fx_rate_revision 实测行数</small></div>
    <div className="rv-stat"><span>责任岗</span><strong>结算会计</strong><small>岗位固定，不写具体人</small></div>
   </div>
-  <p className="rv-note">{fxError?`外币口径读取失败：${fxError}`:'真库口径：外币收款 0 条、汇率版本 0 版，候选余额虽有但全是 CNY —— 所以本页没有外币金额、没有核销单号，也没有差额可算。'}</p>
+  <p className="rv-note">{fxError?`外币口径读取失败：${fxError}`:'现有数据口径：外币收款 无记录、汇率版本 0 版，候选余额虽有但全是 CNY —— 所以本页没有外币金额、没有核销单号，也没有差额可算。'}</p>
 
   <div className="rv-cols">
    <section className="rv-card">
@@ -112,7 +112,7 @@ export default function ForeignCurrencyMatch(){
      <div className="rv-actions"><button type="button" className="rv-btn primary" disabled={!valid} onClick={()=>setPreview(true)}>预览反核销资料</button></div>
     </div>}
     {selected==='reverse'&&preview&&valid&&<div className="rv-outcome hold"><strong>反核销草稿 · 未提交</strong>
-      <p>原核销单未取得（真库无核销记录），本次填写的反向记录仅为草稿 USD {money(usd)}。</p>
+      <p>原核销单未取得（现有数据没有核销记录），本次填写的反向记录仅为草稿 USD {money(usd)}。</p>
       <p>没有原核销记录可反：本页不引用任何核销单，反核销后的有效金额无法计算。</p>
       <p>不产生退款；如需退款，须另开付款单并单独审批。</p>
       <p>本次填写不上账、不生成反向凭证，原核销记录不删除；需资金主管审批后才生效。</p>

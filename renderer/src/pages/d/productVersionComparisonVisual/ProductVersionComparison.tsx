@@ -1,7 +1,7 @@
 // @ts-nocheck — 视觉稿移植（九十五节）
 import React, {useState} from 'react';
 import './productVersionComparison.css';
-const versions=[{name:'原版资料',version:'V1.0',status:'当前参考',date:'2026-10-10',spec:'6063 铝型材 · 壁厚 2.0 mm',delivery:'确认后 15 天',note:'按原图纸包装，长度 6 米。'},{name:'修订草稿',version:'V1.1',status:'待审阅',date:'2026-11-05',spec:'6063 铝型材 · 壁厚 2.2 mm',delivery:'确认后 18 天',note:'拟增加防护包装，长度保持 6 米。'}];
+const versions=[{name:'原版资料',version:'V1.0',status:'当前参考',date:'2026-10-10',spec:'6063 铝型材 · 壁厚 2.0 mm',delivery:'按确认后约定天数',note:'按原图纸包装，长度 6 米。'},{name:'修订草稿',version:'V1.1',status:'待审阅',date:'2026-11-05',spec:'6063 铝型材 · 壁厚 2.2 mm',delivery:'确认后 18 天',note:'拟增加防护包装，长度保持 6 米。'}];
 const fields=[['产品规格','spec'],['交期','delivery'],['备注','note']];
 export default function ProductVersionComparison({onBack}){
  const [view,setView]=useState('compare'),[field,setField]=useState('all'),[notes,setNotes]=useState({}); const selected=view==='original'?versions[0]:versions[1];

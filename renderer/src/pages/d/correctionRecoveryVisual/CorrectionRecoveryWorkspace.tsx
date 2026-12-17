@@ -6,13 +6,26 @@ import OriginalFacts from '../../../components/visualShared/OriginalFacts';
 import{useWorkspaceReducer}from '../customerDemand/WorkspaceSession';
 import{F,S,copy,familyNames,modes,initial,reducer,business,nativeBody,approvalMatches,inputErrors,packet,visibleRecord,currentTaskRecord,routeFor}from'./recoveryModel';
 import'./correctionRecovery.css';
+import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import AuditDifferencePanel from './AuditDifferencePanel';
 import{useCorrectionRecoverySummary,describeCorrectionRecovery}from'./useCorrectionRecoverySummary';
+
+// N61 · SHOP-02 审计恢复与安全诊断：四节点定位条（审计发现 → 更正申请 → 独立批准 → 恢复执行）。
+// 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
+export const CREC_NODE_STEPS: NodeStepperStep[] = [
+  { no: 1, label: '审计发现', hint: '异常/差异识别；本页真口径显示 14 张更正契约表全 0', state: 'done', route: '/page/configuration-governance' },
+  { no: 2, label: '更正申请', hint: '五个更正家族与临时占用恢复申请，来源与范围先核', state: 'done', route: '/page/reporting' },
+  { no: 3, label: '独立批准', hint: '非申请人独立批准，批准与申请分离', state: 'todo' },
+  { no: 4, label: '恢复执行', hint: '本页：受准更正与临时占用恢复，按全量反向/局部调整/仅劳动分别办理', state: 'current' },
+];
+export const CREC_STEPPER_GOAL = '审计发现 → 更正申请 → 独立批准 → 恢复执行';
+export const CREC_STEPPER_HINT = '本页真口径：14 张更正/恢复契约表全 0，可更正的业务底数（报工 459,860 / 日工时 95,486 / 付款 8,531 / 盘点单 2,557）是真的；五个更正家族与临时占用仍为本地合成案例，本页不展示契约表执行结果。';
 
 function CrecRealSummary(){
  const real=useCorrectionRecoverySummary();
- return <div className="recovery-note" role="status" aria-label="真库更正与恢复口径">
+ return <div className="recovery-note" role="status" aria-label="现有数据更正与恢复口径">
   <strong>{describeCorrectionRecovery(real)}</strong>
-  <p>更正与恢复的契约表全部是 0 行，老库也没有独立更正单表；本页五个更正家族相关内容在真库均为 0 条，本页不展示此类条目。</p>
+  <p>更正与恢复的契约表全部是 无记录，现有数据也没有独立更正单表；本页五个更正家族相关内容在现有数据均无记录，本页不展示此类条目。</p>
  </div>;
 }
 
@@ -36,7 +49,8 @@ export function CaseFacts({c,projection}){const q=projection||c.source;return <d
 export default function CorrectionRecoveryWorkspace(){const[s,dispatch]=useWorkspaceReducer('adm03-correction-recovery-v1',reducer,initial),[busy,setBusy]=useState(false),lock=useRef(false);useLayoutEffect(()=>{dispatch({type:'RESET_TRANSIENT'});},[]);const close=useCallback(()=>dispatch({type:'PANEL',value:null}),[]),open=value=>dispatch({type:'PANEL',value}),set=(key,value)=>dispatch({type:'FIELD',key,value}),c=s.group==='correction'?F.corrections[s.target]:F.holds[s.hold],read=s.permissions.read,detail=read&&s.permissions.domain,prior=s.group==='correction'?s.results[s.target]:s.releaseResults[s.hold],taskRecord=currentTaskRecord(s),result=visibleRecord(s,taskRecord),route=routeFor(s),body=business(s),native=s.group==='correction'?nativeBody(s):null,es=inputErrors(s),originalKnown=s.group==='correction'?Object.hasOwn(s.results,s.target)||!!s.resultSeals?.[s.target]:Object.hasOwn(s.releaseResults,s.hold)||!!s.releaseSeals?.[s.hold],requestChainBroken=es.some(x=>x.includes('原链完整性待核')),edit=(path,value)=>{const n=copy(native);let p=n;for(const k of path.slice(0,-1))p=p[k];p[path.at(-1)]=value;dispatch({type:'NATIVE',value:n});};
 async function submit(unknown=false){if(lock.current)return;const errs=inputErrors(s);if(!s.ack)errs.push('请先确认本次完整范围与实际效力。');if(errs.length){dispatch({type:'ERROR',value:errs});return;}lock.current=true;setBusy(true);try{const p=await packet(s);dispatch({type:'COMMIT',packet:p,unknown});}catch{dispatch({type:'ERROR',value:['本地准备未完成，未登记新效力。请保留输入后重核。']});}finally{lock.current=false;setBusy(false);}}
 return <main className="recovery-workspace">
-<header className="recovery-heading"><div><p className="recovery-eyebrow">平台治理 / 审计与安全恢复</p><h1>受准更正与临时占用恢复</h1><p className="ui-hint">先看原计划、准确范围和实际效力，再分步办理。</p></div><DesignTool title="恢复页数据与交付范围"><span className="recovery-tag">原件 · 当前界面</span></DesignTool></header><CrecRealSummary/>{read&&detail&&<section className="recovery-review" aria-label="当前更正任务"><div className="recovery-review-head"><div><small>本次案例</small><h2>当前任务</h2><p>核对计划范围与办理状态。</p></div><button type="button" className="button primary" onClick={()=>document.getElementById('recovery-task-card')?.scrollIntoView({behavior:'smooth',block:'start'})}>查看任务明细</button></div><dl><div><dt>任务名称</dt><dd>{c.title}</dd></div><div><dt>任务类型</dt><dd>{s.group==='correction'?'受准更正':'临时占用恢复'}</dd></div><div><dt>办理状态</dt><dd>{s.pending?'结果待核':requestChainBroken?'资料待核':prior?'已有办理记录':'尚未办理'}</dd></div></dl></section>}
+<NodeStepper steps={CREC_NODE_STEPS} goal={CREC_STEPPER_GOAL} currentHint={CREC_STEPPER_HINT} />
+<header className="recovery-heading"><div><p className="recovery-eyebrow">平台治理 / 审计与安全恢复</p><h1>受准更正与临时占用恢复</h1><p className="ui-hint">先看原计划、准确范围和实际效力，再分步办理。</p></div><DesignTool title="恢复页数据与交付范围"><span className="recovery-tag">原件 · 当前界面</span></DesignTool></header><CrecRealSummary/><AuditDifferencePanel/>{read&&detail&&<section className="recovery-review" aria-label="当前更正任务"><div className="recovery-review-head"><div><small>本次案例</small><h2>当前任务</h2><p>核对计划范围与办理状态。</p></div><button type="button" className="button primary" onClick={()=>document.getElementById('recovery-task-card')?.scrollIntoView({behavior:'smooth',block:'start'})}>查看任务明细</button></div><dl><div><dt>任务名称</dt><dd>{c.title}</dd></div><div><dt>任务类型</dt><dd>{s.group==='correction'?'受准更正':'临时占用恢复'}</dd></div><div><dt>办理状态</dt><dd>{s.pending?'结果待核':requestChainBroken?'资料待核':prior?'已有办理记录':'尚未办理'}</dd></div></dl></section>}
  <CrecAiHint/>
 <div className="recovery-toolbar"><button className="button" onClick={()=>open('route')}>开始前看完整路线 <Tip text="路线按当前任务家族展开；查看步骤不产生应用、批准或释放。"/></button><DesignTool title="恢复：权限与来源验证"><button className="button" onClick={()=>open('conditions')}>核当前条件与权限 <Tip text="读取、领域执行、审计明细分开；管理员身份不授财务或工资权限。"/></button><button className="button" onClick={()=>open('scope')}>本包边界与准确来源</button></DesignTool></div>
 <nav className="recovery-tabs" aria-label="恢复任务类型">{[['correction','执行受准更正'],['hold','恢复临时占用']].map(([k,t])=><button key={k} aria-pressed={s.group===k} className={`button${s.group===k?' primary':''}`} disabled={!!s.pending||busy} onClick={()=>dispatch({type:'GROUP',value:k})}>{t}</button>)}</nav>

@@ -100,7 +100,7 @@ export default function FinanceTaskRoute({onOpen, onBack}) {
 
     <div className="rv-stats">
       <div className="rv-stat"><span>本期待办</span><strong>{loading ? '…' : `${total} 笔`}</strong><small>收款 {recvCount} · 付款 {payCount}（全库）</small></div>
-      <div className="rv-stat"><span>待核销金额</span><strong>—</strong><small>老库无核销余额字段</small></div>
+      <div className="rv-stat"><span>待核销金额</span><strong>—</strong><small>现有数据没有核销余额字段</small></div>
       <div className="rv-stat"><span>最近发生期间</span><strong>{loading ? '…' : period}</strong><small>全库最大发生日</small></div>
       <div className="rv-stat"><span>经办人</span><strong>{loading ? '…' : `${stats.handlers} 人`}</strong><small>全库去重</small></div>
     </div>

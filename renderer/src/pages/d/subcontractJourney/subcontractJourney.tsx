@@ -442,7 +442,7 @@ export function SubcontractJourneyPage(props: SubcontractJourneyPageProps): Reac
             <th>已收数量</th>
             <th>回厂进度</th>
             <th>状态</th>
-            <th>交期（老库无）</th>
+            <th>交期（现有数据没有）</th>
             <th>操作</th>
           </tr>
         </thead>
@@ -485,7 +485,7 @@ export function SubcontractJourneyPage(props: SubcontractJourneyPageProps): Reac
           </div>
         </ProtoSection>
 
-        <ProtoSection title="这页的口径" bleed={false} meta="2 条">
+        <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
             <strong>「在外量」是真实在途库存。</strong> 派出减已回就是在外量，这部分料不在我们仓库，但账上还有。算可用库存时必须扣掉，否则会重复下单。
           </p>

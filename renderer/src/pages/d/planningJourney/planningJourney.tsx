@@ -305,7 +305,7 @@ export const PlanningJourney: React.FC<PlanningJourneyProps> = ({ apiClient, ini
       <ProtoSection
         title="需求与排程清单"
         meta={`共 ${data?.total ?? 0} 条`}
-        lead="按需求号或产品名搜。进度来自完工重量占比，交期与负责人老库多数为空——显示「来源缺失」而不是留白让人以为是 0。"
+        lead="按需求号或产品名搜。进度来自完工重量占比，交期与负责人现有数据多数为空——显示「来源缺失」而不是留白让人以为是 0。"
       >
       <section className="planning-journey__filters">
         <input
@@ -362,7 +362,7 @@ export const PlanningJourney: React.FC<PlanningJourneyProps> = ({ apiClient, ini
             <th>交期（按工序无）</th>
             <th>排程状态</th>
             <th>进度</th>
-            <th>负责人（老库无）</th>
+            <th>负责人（现有数据没有）</th>
             <th>操作</th>
           </tr>
         </thead>

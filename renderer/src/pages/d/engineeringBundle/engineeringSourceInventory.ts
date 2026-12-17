@@ -66,7 +66,7 @@ export function observeEngineeringSources({specSession,routeSession,bomSession}=
   add('bom_quantity_branches','observed',kinds.join('、'));
  }else add('bom_route_parent','incomplete','缺可读已存路线或BOM。');
  add('source_line_reference_registry','incomplete','原正文键不等持久行/ref。需准确line/ref父链、codec和注册原件；本接口不生成这些行。');
- add('formal_governance','incomplete','指定合成政策/程序仅为样张；正式治理来源、quality及完整nested闭包另核。');
+ add('formal_governance','incomplete','指定政策/程序仅为本页参数；正式治理来源、quality及完整nested闭包另核。');
  return freeze(clone({scope:'synthetic_readonly_source_inventory',roles,diagnostics,canCompose:false,effects:[]}));
 }
 // A captured observation is immutable historical material. Calling read again always

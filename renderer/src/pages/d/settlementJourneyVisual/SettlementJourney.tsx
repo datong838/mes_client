@@ -67,7 +67,7 @@ export default function SettlementJourney({onOpen, onBack}) {
 
   const steps = [
     {id: 'settlement', number: '01', name: '结算', state: loading ? '读取中' : `${rows.length} 单`, owner: '结算会计', title: '查看销售结算单',
-      detail: `老库共 ${total} 张结算单，合计 ${money(sumAmount)}，数量 ${ton(sumQty)}；来源发货单已关联。`,
+      detail: `现有数据共 ${total} 张结算单，合计 ${money(sumAmount)}，数量 ${ton(sumQty)}；来源发货单已关联。`,
       facts: [['结算单', `${rows.length} 张`], ['合计金额', money(sumAmount)], ['责任岗位', '结算会计']],
       href: '#sales-settlement', action: '进入销售结算'},
     {id: 'invoice', number: '02', name: '发票', state: loading ? '读取中' : `${rows.filter(r => r.uninvoiced > 0).length} 单待开`, owner: '税务会计', title: '查看开票与红冲',
@@ -79,8 +79,8 @@ export default function SettlementJourney({onOpen, onBack}) {
       facts: [['已登记收款日期', `${paidCount} 张`], ['责任岗位', '出纳']],
       href: '#receipt-register', action: '进入收款登记'},
     {id: 'writeoff', number: '04', name: '核销', state: '无记录', owner: '结算会计', title: '查看核销记录',
-      detail: '老库没有收款核销表（应收与实收的核销关系未留痕），本环节显示空态，不代表已核销。',
-      facts: [['核销记录', '老库无'], ['责任岗位', '结算会计']],
+      detail: '现有数据没有收款核销表（应收与实收的核销关系未留痕），本环节显示空态，不代表已核销。',
+      facts: [['核销记录', '现有数据没有'], ['责任岗位', '结算会计']],
       href: '#ar-writeoff', action: '进入核销工作区'},
   ];
   const current = steps.find(s => s.id === selected) || steps[0];
@@ -104,7 +104,7 @@ export default function SettlementJourney({onOpen, onBack}) {
     </header>
 
     <section className="oj-order" aria-label="结算概况">
-      <div><span>结算单</span><strong>{loading ? '…' : `${rows.length} 张`}</strong><small>老库结算单合计 {total} 张</small></div>
+      <div><span>结算单</span><strong>{loading ? '…' : `${rows.length} 张`}</strong><small>现有结算单合计 {total} 张</small></div>
       <div><span>结算金额</span><strong>{loading ? '…' : money(sumAmount)}</strong><small>应收口径，不等于已收款</small></div>
       <div><span>结算数量</span><strong>{loading ? '…' : ton(sumQty)}</strong><small>按结算单汇总</small></div>
       <div><span>未开票</span><strong>{loading ? '…' : money(sumUninv)}</strong><small>{rows.filter(r => r.uninvoiced > 0).length} 张待开票</small></div>
@@ -128,7 +128,7 @@ export default function SettlementJourney({onOpen, onBack}) {
           </tr>)}</tbody>
         </table>
       </div>
-      {!loading && !rows.length && <p className="qj-empty">{err ? `读取失败：${err}` : '老库没有结算单。'}</p>}
+      {!loading && !rows.length && <p className="qj-empty">{err ? `读取失败：${err}` : '现有数据没有结算单。'}</p>}
       <p className="qj-hint">金额按含税口径逐单对照，不合并计算；结算金额为应收口径，不等于已收款。</p>
     </section>
 
@@ -165,7 +165,7 @@ export default function SettlementJourney({onOpen, onBack}) {
           </tr>)}</tbody>
         </table>
       </div>
-      {!loading && current.id === 'writeoff' && <p className="qj-empty">老库没有核销记录表，本环节无可核对单据；不代表这些结算单已核销。</p>}
+      {!loading && current.id === 'writeoff' && <p className="qj-empty">现有数据没有核销记录表，本环节无可核对单据；不代表这些结算单已核销。</p>}
       <p className="qj-hint">红冲不删原票：发票红冲登记冲销记录，原票保留留痕不删除；未开票 {money(sumUninv)} 需按单核对后开票。</p>
       <footer className="qj-actions"><button type="button" className="qj-primary" onClick={() => go(current.href)}>{current.action} →</button></footer>
     </section>
