@@ -38,3 +38,12 @@
 .collab-reality-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:900px){.collab-reality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.collab-reality-review{padding:12px}}
+
+/* 2026-12-18 紧凑整改：条目一行展示（标题 + 单据/岗位/时间 + 状态），窄屏自动换行、行高自适应 */
+.collab-items{gap:6px}
+.collab-item{display:block;padding:8px 12px}
+.collab-item-top{align-items:center;flex-wrap:wrap;gap:4px 12px}
+.collab-item-top strong{display:inline-flex;align-items:center;font-size:13.5px;line-height:1.5}
+.collab-item-meta{flex:1 1 240px;min-width:0;color:#687b93;font-size:12px;line-height:1.5}
+.collab-item-top em{margin-left:auto;font-size:11px;padding:2px 6px}
+@media(max-width:560px){.collab-item-top{gap:2px 8px}.collab-item-top em{margin-left:auto;order:2}.collab-item-meta{order:3;flex:1 1 100%}}

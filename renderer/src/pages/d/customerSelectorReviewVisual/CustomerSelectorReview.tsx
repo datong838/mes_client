@@ -47,7 +47,7 @@ export default function CustomerSelectorReview({onBack}) {
   const result = list.find((item) => item.code === confirmed);
 
   return <main className="customer-selector-review">
-    <header className="cu-head"><div><p>报价编制 / 选择客户</p><h1>选择报价客户</h1><span>按客户名称或编号查找并查看资料。</span></div><button type="button" onClick={() => (quoteRow ? returnToQuote() : onBack ? onBack() : (window.location.hash = '#design-overview'))}>{quoteRow ? '取消并返回报价单' : '返回组件总览'}</button></header>
+    <header className="cu-head"><div><p>报价编制 / 选择客户</p><h1>选择报价客户</h1><span>按客户名称或编号查找并查看资料。</span></div><button type="button" onClick={() => (quoteRow ? returnToQuote() : onBack ? onBack() : (window.location.hash = '#design-overview'))}>{quoteRow ? '取消并返回报价单' : '返回设计总览'}</button></header>
 
     <p className="cu-note">{err
       ? `客户主数据读取失败（${err}），本页不摆任何编造的客户。`

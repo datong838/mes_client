@@ -87,7 +87,7 @@ const QUOTATION_URL = '/api/tnet/purchase/adoptSupplierQuotation';
  */
 export const QUOTES_SOURCE_AVAILABLE = false;
 export const QUOTES_SOURCE_MISSING_NOTE =
-  '来源缺失：后端未提供「按需求查报价」接口（采购单报价只能整库比价，不能按需求号取）。'
+  '来源缺失：暂未提供「按需求查报价」的办理入口（采购单报价只能整库比价，不能按需求号取）。'
   + '请先到「同物料多供应商比价」看口径，再回来按可供量填分配数量。';
 
 /** 入参校验：分配行必须完整且数量为正整数。 */

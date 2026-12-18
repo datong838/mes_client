@@ -45,3 +45,11 @@
 @media(max-width:768px){.pq-todo-meta{font-size:10.5px;gap:4px 10px}.pq-outcome{padding:12px}}
 @media(max-width:480px){.pq-todo-item{padding:10px}.pq-todo-line strong{font-size:12.5px}.pq-ledger{font-size:11px}.pq-ledger th,.pq-ledger td{padding:7px 7px}.pq-outcome{padding:11px 12px}.pq-exception article{padding:10px 11px}.pq-note{padding:10px 11px}}
 @media(max-width:390px){.pq-todo-meta{gap:3px 8px;font-size:10px}.pq-ledger{font-size:10.5px}}
+
+/* 2026-12-18 紧凑整改：压缩列表项上下留白，行高随内容自适应 */
+/* 2026-12-18 紧凑整改：待办条目改为单行（编号/状态/事项/金额期间责任岗同一行，窄屏自动折行） */
+.pq-todo-item{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:8px 10px;line-height:1.45}
+.pq-todo-item>span{font-size:12px}
+.pq-todo-line{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pq-todo-meta{margin-left:auto;display:inline-flex;flex-wrap:wrap;gap:2px 10px}
+@media(max-width:640px){.pq-todo-meta{margin-left:0}}

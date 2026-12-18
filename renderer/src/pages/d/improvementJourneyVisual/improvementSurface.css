@@ -86,3 +86,9 @@ button.ms-tr.is-active{border-color:var(--blue);background:var(--blue-light);box
 @media(max-width:1024px){.ms-split{grid-template-columns:minmax(0,1fr)}.ms-summary{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.ms-tr{grid-template-columns:120px minmax(0,1fr) 126px 88px 96px;gap:8px}}
 @media(max-width:768px){.ms-card{padding:14px}.ms-th{display:none}.ms-tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"no state" "name name" "amount owner";gap:5px 10px;padding:12px}.ms-no{grid-area:no}.ms-name{grid-area:name}.ms-amount{grid-area:amount}.ms-owner{grid-area:owner;align-self:end;text-align:right}.ms-state{grid-area:state}.ms-fields{grid-template-columns:minmax(0,1fr)}.ms-head h1{font-size:22px}}
 @media(max-width:480px){.ms-page{padding-bottom:16px}.ms-summary{grid-template-columns:minmax(0,1fr)}.ms-head h1{font-size:21px}.ms-card{padding:12px}.ms-facts>div{grid-template-columns:minmax(0,1fr);gap:3px}.ms-preview-rows>div{grid-template-columns:minmax(0,1fr);gap:2px}.ms-btn{width:100%}}
+
+/* 2026-12-18 紧凑整改：例外与结果提示改为单行（标题 + 说明同一行，窄屏折行） */
+.ms-notice{display:flex;align-items:baseline;gap:8px;padding:7px 10px}
+.ms-notice strong{flex:0 0 auto;margin-bottom:0;white-space:nowrap}
+.ms-notice p{flex:1 1 0;min-width:0;line-height:1.55}
+@media(max-width:640px){.ms-notice{display:block}.ms-notice strong{margin-bottom:2px}}

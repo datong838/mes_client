@@ -54,3 +54,12 @@
 .pf-card.is-dense .pf-amount small{margin-top:2px;font-size:10.5px}
 .pf-card.is-dense .pf-owner{font-size:11.5px}
 .pf-card.is-dense .pf-state{font-size:10.5px;padding:2px 7px;white-space:normal;line-height:1.35;justify-self:start;max-width:100%;overflow-wrap:anywhere}
+
+/* 2026-12-18 紧凑整改：例外与结果提示改为单行（标题 + 说明同一行，窄屏折行） */
+.pf-notice{display:flex;align-items:baseline;gap:8px;padding:7px 10px}
+.pf-notice strong{flex:0 0 auto;margin-bottom:0;white-space:nowrap}
+.pf-notice p{flex:1 1 0;min-width:0;line-height:1.55}
+@media(max-width:640px){.pf-notice{display:block}.pf-notice strong{margin-bottom:2px}}
+
+.pf-card .pf-notice p{margin:0}
+.pf-card .pf-notice strong{margin:0}

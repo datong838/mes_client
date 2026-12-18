@@ -87,3 +87,7 @@
 .pr-reality-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:900px){.pr-reality-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.pr-reality-review{padding:12px}.pr-reality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 2026-12-18 紧凑整改：待办行压紧上下留白，行高随内容自适应 */
+.risk-todo-row{padding:8px 12px}
+.risk-todo-name small,.risk-todo-amount small{line-height:1.35}

@@ -126,3 +126,9 @@ button.pw-tr.is-active{border-color:var(--blue);background:var(--blue-light);box
 .pw-page.is-narrow .pw-table{overflow-x:auto;padding-bottom:2px}
 .pw-page.is-narrow .pw-tr{grid-template-columns:104px minmax(150px,1fr) 120px 78px 86px;min-width:560px}
 .pw-page.is-narrow .pw-card{padding:12px}
+
+/* 2026-12-18 紧凑整改：例外与结果提示改为单行（标题 + 说明同一行，窄屏折行） */
+.pw-notice{display:flex;align-items:baseline;gap:8px;padding:7px 10px}
+.pw-notice strong{flex:0 0 auto;margin-bottom:0;white-space:nowrap}
+.pw-notice p{flex:1 1 0;min-width:0;line-height:1.55}
+@media(max-width:640px){.pw-notice{display:block}.pw-notice strong{margin-bottom:2px}}

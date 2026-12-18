@@ -87,40 +87,40 @@ describe('B06 接收页服务端来源说明（ServerSourceNote）', () => {
   it('读取中：显示正在读取，不展示已发布/无已发布来源', () => {
     const html = renderToStaticMarkup(<ServerSourceNote intakeView={{ ...MISSING_VIEW, loading: true }} />);
     expect(html).toContain('data-testid="intake-server-source"');
-    expect(html).toContain('正在读取服务端生产来源发布结果');
+    expect(html).toContain('正在核对生产来源发布结果');
     expect(html).not.toContain('已确认（confirmed）');
     expect(html).not.toContain('无已发布来源（missing）');
   });
 
-  it('confirmed：显示生产单/回执/来源映射/工序与校验通过数', () => {
+  it('confirmed：显示生产单/来源映射/工序与校验通过数（不展示回执编号原文）', () => {
     const html = renderToStaticMarkup(<ServerSourceNote intakeView={CONFIRMED_VIEW} />);
-    expect(html).toContain('服务端读取：<strong>已确认（confirmed）</strong>');
+    expect(html).toContain('数据核对：<strong>已确认</strong>');
     expect(html).toContain('校验 4/4 通过');
     expect(html).toContain('来源映射 2 条');
     expect(html).toContain('工序 24 道');
     expect(html).toContain('PSO-20261217-001');
-    expect(html).toContain('7d03cce5-68a7-4b5e-a88a-72ef2adb683e');
+    expect(html).not.toContain('7d03cce5-68a7-4b5e-a88a-72ef2adb683e');
     expect(html).toContain('production_source_origin 2 行');
   });
 
   it('unreleased：未发布不判 confirmed，校验 2/3', () => {
     const html = renderToStaticMarkup(<ServerSourceNote intakeView={UNRELEASED_VIEW} />);
-    expect(html).toContain('未发布（unreleased）');
+    expect(html).toContain('未发布');
     expect(html).toContain('校验 2/3 通过');
     expect(html).not.toContain('已确认（confirmed）');
   });
 
   it('missing：如实显示无已发布来源与草稿校验未通过', () => {
     const html = renderToStaticMarkup(<ServerSourceNote intakeView={MISSING_VIEW} />);
-    expect(html).toContain('无已发布来源（missing）');
+    expect(html).toContain('无已发布来源');
     expect(html).toContain('校验 0/1 通过');
     expect(html).not.toContain('已确认（confirmed）');
   });
 
   it('degraded：服务端失败降级本地快照，不冒充已确认', () => {
     const html = renderToStaticMarkup(<ServerSourceNote intakeView={DEGRADED_VIEW} />);
-    expect(html).toContain('服务端读取失败：');
-    expect(html).toContain('已降级本地快照');
+    expect(html).toContain('获取失败：');
+    expect(html).toContain('读取失败，暂用本页记录');
     expect(html).toContain('不代表服务端已确认发布');
     expect(html).not.toContain('已确认（confirmed）');
   });
@@ -192,20 +192,20 @@ describe('N13 顶部节点条（B08 NodeStepper）', () => {
 });
 
 describe('N13 口径与来源抽屉', () => {
-  it('抽屉含 4 节、6 步路线、3 个动作边界与真实端点/真表读数', () => {
+  it('抽屉含 4 节、6 步路线、3 个动作边界与业务数据来源说明', () => {
     const html = renderToStaticMarkup(<ProductionPlanIntakeDrawer onClose={() => {}} />);
     expect(html).toContain('data-testid="production-plan-intake-drawer"');
-    expect(html).toContain('数据来源（真实端点与真表）');
+    expect(html).toContain('数据来源与现有记录');
     expect(html).toContain('办理前完整路线（6 步）');
     expect(html).toContain('三个动作的边界');
     expect(html).toContain('时限与数据边界');
-    expect(html).toContain('GET /api/tnet/page/production-source/intake');
-    expect(html).toContain('GET /api/tnet/page/schedule-board');
-    expect(html).toContain('GET /api/tnet/page/schedule-drafts');
-    expect(html).toContain('production_order 39,037');
+    expect(html).toContain('本单接收结果：已确认');
+    expect(html).toContain('历史报工参考');
+    expect(html).toContain('排程草案 1 条 SC-DRAFT-20261215-01');
+    expect(html).toContain('生产单 39,037 张（已发布 2 张）');
     expect(PLAN_INTAKE_ROUTE).toHaveLength(6);
     expect(PLAN_INTAKE_ACTIONS).toHaveLength(3);
-    expect(html).toContain('时限 / SLA 与岗位时限无真源，不设默认值');
+    expect(html).toContain('时限要求暂无业务依据，不设默认值');
     for (const w of BANNED) expect(html).not.toContain(w);
   });
 
@@ -213,7 +213,7 @@ describe('N13 口径与来源抽屉', () => {
     const html = renderToStaticMarkup(<ProductionPlanIntakeWorkspace />);
     expect(html).not.toContain('data-testid="production-plan-intake-drawer"');
     expect(html).toContain('口径与来源');
-    expect(html).toContain('本页不造单、不补工序、不写库');
+    expect(html).toContain('本页不造单、不补工序、不修改数据');
   });
 });
 
@@ -239,7 +239,7 @@ describe('N13 去样张与空态（为什么 0 + 去哪建）', () => {
 
   it('首屏（读取中）不预先断言已确认/无来源，且无禁词', () => {
     const html = renderToStaticMarkup(<ProductionPlanIntakeWorkspace />);
-    expect(html).toContain('正在读取服务端生产来源发布结果');
+    expect(html).toContain('正在核对生产来源发布结果');
     expect(html).not.toContain('本批没有可接收的已发布生产单');
     expect(html).not.toContain('已确认（confirmed）');
     for (const w of BANNED) expect(html).not.toContain(w);
@@ -255,8 +255,8 @@ describe('N13 下一节点「排程草案」只读现状（真实端点）', () 
   it('首屏（读取中）显示读取态，不展示旧缓存或估算值', () => {
     const html = renderToStaticMarkup(<NextScheduleDrafts />);
     expect(html).toContain('排程草案（下一节点）');
-    expect(html).toContain('正在读取服务端排程草案');
-    expect(html).toContain('本页只读展示，不创建、不改状态、不派工');
+    expect(html).toContain('正在读取排程草案');
+    expect(html).toContain('本页仅供查看，不创建、不改状态、不派工');
     expect(html).not.toContain('SC-DRAFT-');
   });
 });
@@ -312,22 +312,19 @@ describe('N14 顶部节点条（规划页 4 节点，当前=冻结仿真与排�
 });
 
 describe('N14 口径与来源抽屉（规划页）', () => {
-  it('含 4 节、6 步路线、3 个动作边界、9 条排期规则与真实端点/真表读数', () => {
+  it('含 4 节、6 步路线、3 个动作边界、9 条排期规则与业务数据来源说明', () => {
     const html = renderToStaticMarkup(<ProductionPlanningDrawer onClose={() => {}} />);
     expect(html).toContain('data-testid="production-planning-drawer"');
-    expect(html).toContain('数据来源（真实端点与真表）');
+    expect(html).toContain('数据来源与现有记录');
     expect(html).toContain('办理前完整路线（6 步）');
     expect(html).toContain('三个动作的边界');
     expect(html).toContain('时限与数据边界');
-    expect(html).toContain('GET /api/tnet/page/schedule-board');
-    expect(html).toContain('GET /api/tnet/page/schedule-plan?date=…');
+    expect(html).toContain('排班计划：未来 7 天预排班');
     expect(html).toContain('392/393 人出勤');
-    expect(html).toContain('GET /api/tnet/page/schedule-drafts');
-    expect(html).toContain('GET /api/tnet/page/production-source/intake');
-    expect(html).toContain('POST /api/tnet/ai/review');
-    expect(html).toContain('POST /api/tnet/page/schedule-drafts/bulk');
-    expect(html).toContain('schedule_assignment 4,766');
-    expect(html).toContain('labor_entry 455,534');
+    expect(html).toContain('排程草案 1 条 SC-DRAFT-20261215-01');
+    expect(html).toContain('本页可办理：执行排程出候选');
+    expect(html).toContain('排程任务 4,766 条');
+    expect(html).toContain('报工记录 455,534 条');
     expect(html).toContain('排期规则说明（固定规则自动生成 · 9 条）');
     expect(html).toContain('时间窗');
     expect(html).toContain('结果怎么更新');
@@ -335,7 +332,7 @@ describe('N14 口径与来源抽屉（规划页）', () => {
     expect(PLANNING_ACTIONS).toHaveLength(3);
     expect(SCHEDULE_RULES).toHaveLength(9);
     expect(SCHEDULE_RULES_INTRO).toContain('不是人工凭经验随手排');
-    expect(html).toContain('时限 / SLA 与岗位时限无真源，不设默认值');
+    expect(html).toContain('时限要求暂无业务依据，不设默认值');
     for (const w of BANNED) expect(html).not.toContain(w);
   });
 

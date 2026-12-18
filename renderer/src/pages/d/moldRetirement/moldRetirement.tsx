@@ -160,7 +160,7 @@ export async function fetchMoldRetirements(
  */
 export const MOLD_RE_EVALUATE_AVAILABLE = false;
 export const MOLD_RE_EVALUATE_UNAVAILABLE =
-  '后端当前只提供退役记录查询接口，未提供再评估写入接口（来源缺失）——本页只读，再评估需线下走工程结论。';
+  '当前只支持查看退役记录，暂未开放再评估办理（来源缺失）——本页只读，再评估需线下走工程结论。';
 
 /** service：提交再评估（幂等，requestId 由调用方生成） */
 export async function submitReEvaluation(
@@ -376,7 +376,7 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
                         onClick={() => void handleReEvaluate(record)}
                         title={MOLD_RE_EVALUATE_AVAILABLE ? undefined : MOLD_RE_EVALUATE_UNAVAILABLE}
                       >
-                        {submittingId === record.id ? '提交中…' : MOLD_RE_EVALUATE_AVAILABLE ? '再评估' : '再评估（后端未提供接口）'}
+                        {submittingId === record.id ? '提交中…' : MOLD_RE_EVALUATE_AVAILABLE ? '再评估' : '再评估（暂未开放）'}
                       </button>
                     </td>
                   </tr>
@@ -407,7 +407,7 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
 
       <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
         <p>
-          <strong>退役 ≠ 报废。</strong> 退役是「不再用于原用途」；能不能降级或改作他用，要再评估给结论。一刀切报废会浪费还能用的模。
+          <strong>退役 ≠ 报废。</strong> 退役是「不再用于原用途」；能不能降级使用或改作他用，要再评估给结论。一刀切报废会浪费还能用的模。
         </p>
         <p>
           <strong>再评估要有工程结论。</strong> 评估分数只是输入，能不能恢复使用要看工程判定。分数高不等于能用，还要看试模结果。

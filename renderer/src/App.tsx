@@ -2,6 +2,7 @@ import React from 'react';
 import { RouterProvider } from './router.js';
 import { TaskJourneyProvider } from './components/visualShared/TaskJourney.js';
 import { VISUAL_ROUTES } from './lib/visualRouteIndex.js';
+import { installBusinessCopy } from './lib/businessCopy.js';
 
 // 样式作用域首帧兜底（2026-12-07）：app.css 的旧系统通用规则现在只在
 // html[data-page-kind='common-style'] 下生效（F30 改名：原 legacy——指「通用类名样式体系」，
@@ -24,6 +25,8 @@ export interface AppProps {
  * route (#workbench) is the single source of truth for layout.
  */
 export function App({ initialPath }: AppProps): React.ReactElement {
+  // 业务页面只呈现业务说法：渲染后统一把接口路径、表名、状态码等翻成中文业务文案。
+  React.useEffect(() => installBusinessCopy(() => document.body), []);
   return (
     <div className="app-root" data-testid="app-root">
       <TaskJourneyProvider>

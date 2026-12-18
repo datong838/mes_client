@@ -91,3 +91,9 @@ button.ds-tr.is-active{border-color:var(--blue);background:var(--blue-light);box
 @media(max-width:1024px){.ds-split{grid-template-columns:minmax(0,1fr)}.ds-summary{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.ds-tr{grid-template-columns:112px minmax(0,1fr) 126px 88px 96px;gap:8px}}
 @media(max-width:768px){.ds-card{padding:14px}.ds-th{display:none}.ds-tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"no state" "name name" "amount owner";gap:5px 10px;padding:12px}.ds-no{grid-area:no}.ds-name{grid-area:name}.ds-amount{grid-area:amount}.ds-owner{grid-area:owner;align-self:end;text-align:right}.ds-state{grid-area:state}.ds-fields{grid-template-columns:minmax(0,1fr)}.ds-head h1{font-size:22px}}
 @media(max-width:480px){.ds-page{padding-bottom:16px}.ds-summary{grid-template-columns:minmax(0,1fr)}.ds-head h1{font-size:21px}.ds-card{padding:12px}.ds-facts>div{grid-template-columns:minmax(0,1fr);gap:3px}.ds-preview dl>div{grid-template-columns:minmax(0,1fr);gap:2px}.ds-btn{width:100%}}
+
+/* 2026-12-18 紧凑整改：例外与结果提示改为单行（标题 + 说明同一行，窄屏折行） */
+.ds-notice{display:flex;align-items:baseline;gap:8px;padding:7px 10px}
+.ds-notice strong{flex:0 0 auto;margin-bottom:0;white-space:nowrap}
+.ds-notice p{flex:1 1 0;min-width:0;line-height:1.55}
+@media(max-width:640px){.ds-notice{display:block}.ds-notice strong{margin-bottom:2px}}

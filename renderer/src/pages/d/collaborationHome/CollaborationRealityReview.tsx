@@ -1,9 +1,10 @@
 import React from 'react';
+import { statusLabel } from '../../../lib/statusLabel';
 import { useCollaborationReality } from './useCollaborationReality';
 
-// N66 · PLN-03 跨岗协同 —— 真口径只读核对区。
-// 展示 collaboration-handoff-reality 五类真单 / collaboration/tasks / orderSecondDelivery/list；
-// 只读核对，不办理、不写任何业务状态。
+// N66 · PLN-03 跨岗协同 —— 各业务模块当前单据数量核对。
+// 展示生产单、产品规格、收货单、报价单、采购单、协同任务与二次交付单的实际数量；
+// 仅供查看，不办理、不修改任何业务数据。
 
 const fmt = (v: number | null | undefined): string =>
   typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('zh-CN') : '—';
@@ -16,15 +17,15 @@ export default function CollaborationRealityReview() {
     <section
       className="collab-reality-review"
       data-testid="collaboration-reality-review"
-      aria-label="跨岗协同真口径底数核对"
+      aria-label="跨岗协同数量核对"
     >
       <div className="ui-panel-head">
-        <h3>跨岗协同真口径底数（只读核对）</h3>
+        <h3>跨岗协同数量核对</h3>
       </div>
       {loading ? (
-        <p className="collab-reality-note">正在读取交接真单与协同任务底数…</p>
+        <p className="collab-reality-note">正在汇总交接单据与协同任务数量…</p>
       ) : error ? (
-        <p className="collab-reality-empty">读取失败：{error}</p>
+        <p className="collab-reality-empty">获取失败：{error}</p>
       ) : (
         <>
           <div className="collab-reality-grid">
@@ -59,24 +60,25 @@ export default function CollaborationRealityReview() {
           </div>
           {tasks.length > 0 ? (
             <div className="collab-reality-tasks">
-              <small className="collab-reality-sub">协同任务样本（collaboration/tasks）</small>
+              <small className="collab-reality-sub">协同任务样本</small>
               {tasks.map((t) => (
                 <div className="collab-reality-task" key={t.id}>
                   <strong>{t.title}</strong>
                   <span>
-                    {t.fromRole} → {t.toRole} · {t.status}
+                    {t.fromRole} → {t.toRole} · {statusLabel(t.status)}
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="collab-reality-note">协作任务 0 条：协作任务表尚未建立，交接事实按各业务域最近真单取数。</p>
+            <p className="collab-reality-note">当前没有协同任务记录；交接相关数量来自各业务模块的真实业务单据。</p>
           )}
-          <p className="collab-reality-note">现有数据没有交接事项表（0 行）：五类底数是各业务域真实单据行数，不是协作任务记录。</p>
+          <p className="collab-reality-note">
+            目前没有独立的交接事项记录；以上各类数量来自各业务模块当前的实际单据，并非协同任务条数。
+          </p>
           {handoffNote ? <p className="collab-reality-note">{handoffNote}</p> : null}
           <p className="collab-reality-foot">
-            来源：GET /api/tnet/page/collaboration-handoff-reality · /api/tnet/page/collaboration/tasks ·
-            /api/tnet/page/orderSecondDelivery/list · 只读核对，不写任何业务状态。
+            以上为各业务模块当前的实际单据数量，仅供查看，不会修改任何业务数据。
           </p>
         </>
       )}

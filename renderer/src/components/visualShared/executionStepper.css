@@ -22,3 +22,8 @@
 .exec-stepper-note{margin:10px 0 0;font-size:11.5px;line-height:1.55;color:#6b80aa}
 @media(max-width:900px){.exec-stepper ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.exec-stepper ol{grid-template-columns:minmax(0,1fr)}}
+
+/* 2026-12-18 紧凑整改：步骤卡改为单行（编号 / 步骤说明 / 状态同一行，窄屏自动折行） */
+.exec-stepper button{grid-template-columns:22px minmax(0,1fr) auto;align-items:center;padding:8px 10px}
+.exec-stepper .exec-step-state{grid-column:3;grid-row:1;white-space:nowrap}
+.exec-stepper .exec-step-body{gap:1px}

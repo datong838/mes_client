@@ -45,7 +45,7 @@ describe('N66 PLN-03 跨岗协同（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="collaboration-reality-review"');
-    expect(REVIEW_SRC).toContain('跨岗协同真口径底数（只读核对）');
+    expect(REVIEW_SRC).toContain('跨岗协同数量核对');
     for (const label of ['生产单', '产品规格', '收货单', '报价单', '采购单', '协作任务', '二次交付单']) {
       expect(REVIEW_SRC).toContain(label);
     }
@@ -61,7 +61,7 @@ describe('N66 PLN-03 跨岗协同（增量改造）', () => {
   it('SSR 首屏渲染出核对区且处于加载态', () => {
     const html = renderToStaticMarkup(<CollaborationRealityReview />);
     expect(html).toContain('data-testid="collaboration-reality-review"');
-    expect(html).toContain('跨岗协同真口径底数（只读核对）');
-    expect(html).toContain('正在读取交接真单与协同任务底数');
+    expect(html).toContain('跨岗协同数量核对');
+    expect(html).toContain('正在汇总交接单据与协同任务数量');
   });
 });

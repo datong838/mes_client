@@ -44,8 +44,8 @@ describe('N67 PLN-03 任务消息（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="message-reality-review"');
-    expect(REVIEW_SRC).toContain('任务消息真口径底数（只读核对）');
-    for (const label of ['会话（conversations）', '提醒聚合量', '任务层待办', '兜底层（同源悬单）', '任务+兜底']) {
+    expect(REVIEW_SRC).toContain('待办提醒与消息数量');
+    for (const label of ['会话', '待办提醒总量', '协同任务待办', '各工作区待办', '合计']) {
       expect(REVIEW_SRC).toContain(label);
     }
     expect(REVIEW_SRC).not.toContain('DRILL-');
@@ -60,7 +60,7 @@ describe('N67 PLN-03 任务消息（增量改造）', () => {
   it('SSR 首屏渲染出核对区且处于加载态', () => {
     const html = renderToStaticMarkup(<MessageRealityReview />);
     expect(html).toContain('data-testid="message-reality-review"');
-    expect(html).toContain('任务消息真口径底数（只读核对）');
-    expect(html).toContain('正在读取待办提醒聚合底数');
+    expect(html).toContain('待办提醒与消息数量');
+    expect(html).toContain('正在汇总待办提醒数量');
   });
 });

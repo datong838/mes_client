@@ -135,3 +135,6 @@
 .mo-reality-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:900px){.mo-reality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.mo-reality-review{padding:12px}.mo-reality-grid{grid-template-columns:1fr}}
+
+/* 2026-12-18 紧凑整改：压缩待办行上下留白 */
+.mgo-todo-row{padding:8px 12px;line-height:1.45}

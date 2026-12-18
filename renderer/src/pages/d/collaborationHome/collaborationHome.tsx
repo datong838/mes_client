@@ -6,13 +6,13 @@ import './collaboration.css';
 // N66 · PLN-03 跨岗协同：四节点定位条（交接事项 → 承接认领 → 跨岗办理 → 关闭闭环）。
 // 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
 export const COLLAB_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '交接事项', hint: '本页：协作任务 0 条；交接事实按五类业务真单取数', state: 'current' },
-  { no: 2, label: '承接认领', hint: '岗位池任务先由承接岗位认领/承接', state: 'todo' },
-  { no: 3, label: '跨岗办理', hint: '按来源单据办理；消息/会话只提醒不写任务状态', state: 'todo' },
-  { no: 4, label: '关闭闭环', hint: '办完回任务本体 PATCH 关闭（done 不可改）', state: 'todo' },
+  { no: 1, label: '交接事项', hint: '本页：当前交接中任务来自各业务模块的真实单据', state: 'current' },
+  { no: 2, label: '承接认领', hint: '岗位任务先由承接岗位认领/承接', state: 'todo' },
+  { no: 3, label: '跨岗办理', hint: '按来源单据办理；消息/会话只提醒，不改变任务状态', state: 'todo' },
+  { no: 4, label: '关闭闭环', hint: '办完回协同任务关闭；已关闭任务不可更改', state: 'todo' },
 ];
 export const COLLAB_STEPPER_GOAL = '交接事项 → 承接认领 → 跨岗办理 → 关闭闭环';
-export const COLLAB_STEPPER_HINT = '本页真口径：协作任务（collaborationTask）0 条；交接事实按各业务域最近真单取数（生产单 39,037 / 规格 10,473 / 收货单 4,610 / 采购单 4,070 / 报价 0），在用模具 6,212 副、未结采购行 688 条、待处理单据 18 张，本页只做只读核对。';
+export const COLLAB_STEPPER_HINT = '本页核对当前交接中的协同任务与各业务工作区的未办结单据：在用模具 6,212 副、未结采购行 688 条、待处理单据 18 张，仅供查看。';
 
 /**
  * CollaborationWorkspace —— 跨岗协同页（视觉稿 domains/collaboration/CollaborationWorkspace.jsx 移植）。
@@ -63,10 +63,10 @@ function toHandoff(t: InFlightTask): Handoff {
     to: t.toRole || '—',
     category,
     document: `${srcLabel}${t.sourceId ? ` · ${t.sourceId}` : ''}`,
-    content: t.note || '任务本体记录（交接=任务事件，当前在途未完成）。',
+    content: t.note || '任务记录（交接属于协同任务事件，当前仍在途未完成）。',
     next: t.claimedBy
-      ? '已认领：按来源单据办理后，回任务本体 PATCH 关闭（消息/会话不写任务状态）。'
-      : '岗位池任务：先由承接岗位认领/承接，再按来源单据办理；办完回任务本体关闭。',
+      ? '已认领：按来源单据办理后，回协同任务关闭（消息/会话不改变任务状态）。'
+      : '岗位任务：先由承接岗位认领/承接，再按来源单据办理；办完回协同任务关闭。',
     href: t.sourceHref || '#/page/collaboration',
     action: t.sourceHref ? '去来源单据' : '查看协同任务',
   };
@@ -121,7 +121,7 @@ export default function CollaborationWorkspace(): React.ReactElement {
         <div>
           <p>协同工作 / 交接事项</p>
           <h1>跨岗协同</h1>
-          <span>{loading ? '正在读取协同待办…' : err ? `读取失败：${err}` : `交接中 ${view.total} 条（待核对 ${view.byStatus.pending ?? 0} / 处理中 ${view.byStatus.in_progress ?? 0}），来自任务本体派生视图「全部交接中」；协同任务共 ${board.total} 条（待办 ${board.byStatus.pending ?? 0} / 进行中 ${board.byStatus.in_progress ?? 0}）。下方数字是真实未完成单据：在用模具 ${board.backlog.moldsInUse ?? '—'} 副、未结采购行 ${board.backlog.openPurchaseLines ?? '—'} 条、待处理单据 ${board.backlog.pendingDocs ?? '—'} 张。`}</span>
+          <span>{loading ? '正在汇总协同待办…' : err ? `获取失败：${err}` : `交接中 ${view.total} 条（待核对 ${view.byStatus.pending ?? 0} / 处理中 ${view.byStatus.in_progress ?? 0}）；协同任务共 ${board.total} 条（待办 ${board.byStatus.pending ?? 0} / 进行中 ${board.byStatus.in_progress ?? 0}）。在用模具 ${board.backlog.moldsInUse ?? '—'} 副、未结采购行 ${board.backlog.openPurchaseLines ?? '—'} 条、待处理单据 ${board.backlog.pendingDocs ?? '—'} 张。`}</span>
         </div>
         <div className="collab-header-links">
           <a href="#/page/task-search" className="collab-back">查找任务</a>
@@ -138,7 +138,7 @@ export default function CollaborationWorkspace(): React.ReactElement {
       <section className="collab-route-examples">
         <div>
           <h2>按交接事项跟进</h2>
-          <p>交接=任务事件（可多次），终态 done 不可改；当前列表是任务本体的在途视图，不是新表。</p>
+          <p>交接是协同任务的一次办理记录（可多次交接）；任务关闭后不可更改。列表显示当前仍在办理中的交接任务。</p>
         </div>
         <div>
           <a href="#/page/order-change-scope">订单变更 →</a>
@@ -166,14 +166,16 @@ export default function CollaborationWorkspace(): React.ReactElement {
               <button type="button" className="collab-item" aria-pressed={active?.id === item.id}
                 onClick={() => { setSelected(item.id); if (window.matchMedia('(max-width: 800px)').matches) requestAnimationFrame(() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}
                 key={item.id}>
-                <span className="collab-item-top"><strong>{item.title}</strong><em>{item.category}</em></span>
-                <span>{item.document}</span>
-                <small>{item.from} → {item.to}{notes[item.id]?.trim() ? ' · 已填写待核说明' : ''}</small>
+                <span className="collab-item-top">
+                  <strong>{item.title}</strong>
+                  <span className="collab-item-meta">{item.document} · {item.from} → {item.to}{notes[item.id]?.trim() ? ' · 已填写待核说明' : ''}</span>
+                  <em>{item.category}</em>
+                </span>
               </button>
             ))}
             {!visible.length && (
               <div className="collab-empty">
-                <p>{loading ? '正在读取…' : err ? `读取失败：${err}` : handoffs.length
+                <p>{loading ? '正在读取…' : err ? `获取失败：${err}` : handoffs.length
                   ? '当前筛选/搜索下没有交接中任务，请更换筛选或搜索内容。'
                   : `当前没有交接中任务（协同任务共 ${board.total} 条，待办 ${board.byStatus.pending ?? 0} 条）；待处理单据 ${board.backlog.pendingDocs ?? 0} 张，可在各自工作区查看。`}</p>
                 {handoffs.length ? (
@@ -203,7 +205,7 @@ export default function CollaborationWorkspace(): React.ReactElement {
               <section><h3>交接内容</h3><p>{active.content}</p></section>
               <section><h3>下一步 · {active.to}</h3><p>{active.next}</p></section>
               <section aria-label="当前办理与去向">
-                <h3>现在等谁办、办完去哪</h3>
+                <h3>当前由谁办理、办完去哪</h3>
                 <div className="collab-filters" role="group" aria-label="选择查看角度">
                   <button type="button" aria-pressed={perspective === 'send'} onClick={() => setPerspective('send')}>交出方说明</button>
                   <button type="button" aria-pressed={perspective === 'receive'} onClick={() => setPerspective('receive')}>接收方办理</button>
@@ -214,10 +216,10 @@ export default function CollaborationWorkspace(): React.ReactElement {
               <details className="collab-local-note">
                 <summary>记录待核说明</summary>
                 <label>待核说明<textarea rows={3} value={notes[active.id] || ''} onChange={(event) => { const value = (event.target as HTMLTextAreaElement).value; setNotes((previous) => ({ ...previous, [active.id]: value })); }} placeholder="填写需要继续核对的内容" /></label>
-                <div role="status"><strong>本次填写</strong><p>{notes[active.id]?.trim() || '尚未填写待核说明。'}</p><small>仅保留当前工作会话，不发送交接或改变事项状态。</small></div>
+                <div role="status"><strong>本次填写</strong><p>{notes[active.id]?.trim() || '尚未填写待核说明。'}</p><small>仅记在本页，不会发送交接或改变事项状态。</small></div>
                 <button type="button" onClick={() => setNotes((previous) => ({ ...previous, [active.id]: '' }))}>清空本条说明</button>
               </details>
-              <small className="collab-return-note">进入来源工作区后，请重新选择对应单据；消息/会话只提醒，不写任务状态。</small>
+              <small className="collab-return-note">进入来源工作区后，请重新选择对应单据；消息/会话只提醒，不改变任务状态。</small>
               <a className="collab-primary" href={active.href}>{active.action} <span aria-hidden="true">→</span></a>
             </>
           ) : <p>选择左侧事项后查看详情。</p>}
