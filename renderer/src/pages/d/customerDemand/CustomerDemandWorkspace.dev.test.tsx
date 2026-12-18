@@ -45,40 +45,46 @@ const CSS = readFileSync(join(HERE, 'customerDemand.css'), 'utf-8');
 const BANNED = ['临时', '测试', '演示', '示例', 'mock', 'Mock'];
 
 describe('N02 · SAL-01 客户与需求', () => {
-  it('默认渲染：页头与三个分段页签均在，渲染文本无禁词；不重复画子链路节点条', () => {
+  it('默认渲染：页头与三个分段页签均在（默认停「需求列表」），渲染文本无禁词；不重复画子链路节点条', () => {
     const html = renderToStaticMarkup(<CustomerDemandWorkspace />);
     expect(html).toContain('cdemand-workspace cdemand-compact');
     expect(html).toContain('客户需求');
+    expect(html).toContain('需求列表');
     expect(html).toContain('本岗具体任务');
-    expect(html).toContain('订单未派工');
     expect(html).toContain('核对资料与办理全程');
+    expect(html).toMatch(/aria-selected="true"[^>]*>需求列表</);
+    expect(html).not.toContain('订单未派工');
     expect(html).not.toContain('data-node-stepper');
     expect(html).not.toContain('本页办理动作');
     for (const word of BANNED) expect(html).not.toContain(word);
   });
 
-  it('老库订单聚合口径说明保留在「订单未派工」区块，不再用子链路节点条提示', () => {
+  it('口径说明并入「需求列表」区块：说明需求由现有客户订单归集、不是单独建立的需求单', () => {
     const html = renderToStaticMarkup(<CustomerDemandWorkspace />);
-    expect(html).toContain('老库订单聚合 ≠ 正式需求单');
-    expect(html).toContain('正式需求走本页「需求草稿 → 独立批准 → 正式需求」，独立批准后成立；本表只作选对象入口');
+    expect(html).toContain('口径说明（需求由现有客户订单归集，不是单独建立的需求单）');
+    expect(html).toContain('正式需求请到「本岗具体任务」起草需求单，独立批准后成立');
+    expect(html).toContain('计划与排程域的排程方案与「派工与资源承诺」里核对');
     expect(html).not.toContain('需求登记');
   });
 
-  it('老库订单聚合标记与折叠块：口径说明默认折叠，筛选块可折叠并显示当前条件', () => {
+  it('需求列表标记与折叠块：口径说明默认折叠，筛选块可折叠并显示当前条件', () => {
     const html = renderToStaticMarkup(<CustomerDemandWorkspace />);
     expect(html).toContain('data-testid="demand-legacy-tag"');
-    expect(html).toContain('老库订单聚合 · 非正式需求单');
-    expect(html).toContain('口径说明（老库订单聚合 ≠ 正式需求单）');
+    expect(html).toContain('现有客户订单归集');
     expect(html).not.toContain('demand_request');
     expect(html).toContain('cdemand-fold cdemand-filter-fold');
     expect(html).toContain('筛选与查找（当前：全部）');
-    // 原筛选维度逐项保留
-    for (const label of ['全部', '未派工', '已派工', '逾期']) expect(html).toContain(`>${label}</button>`);
+    // 需求状态筛选逐项保留（按需求侧状态，不叫「订单未派工」）
+    for (const label of ['全部', '待排期', '已派工', '已逾期']) expect(html).toContain(`>${label}</button>`);
+    expect(html).not.toContain('订单未派工');
     expect(html).toContain('客户订单号');
     expect(html).toContain('查找需求');
     // 列表初始加载态如实显示，不预填行
     expect(html).toContain('加载中…');
     expect(html).not.toContain('cdemand-demand-table');
+    // 加载完成后默认选中本页第一条需求（源码实查）
+    expect(SRC).toContain('if(mapped.length) onSelect(mapped[0].id)');
+    expect(SRC).toContain('用这条需求去办理');
   });
 
   it('办理区与核对资料维度保留：三页签内容与二级页签均在', () => {

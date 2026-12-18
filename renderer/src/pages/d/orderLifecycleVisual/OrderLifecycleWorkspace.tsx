@@ -15,18 +15,11 @@ import {useOrderLifecycleSummary} from './useOrderLifecycleSummary';
 import {useOrderChangeRecords, changeStatusLabel} from './useOrderChangeRecords';
 import {useOrderLines} from './useOrderLines';
 import {labels, actionRules, route, rules} from './lifecycleFixtures';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
 import './orderLifecycle.css';
 
-// 顶部常驻链路节点条（B08 共享件）：订单 → 变更申请 → 影响评估 → 批准 → 执行。
-// 本页是 SAL-04，高亮第 2 段「变更申请」；前置订单节点只读跳转，后置节点只做定位。
-export const ORDER_LIFECYCLE_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '变更申请', hint: 'SAL-04 · 本页：申请 → 影响评估 → 独立批准 → 执行', state: 'current' },
-  { no: 2, label: '影响评估', hint: 'SAL-04 · 交期 / 量 / 批次 / 余量', state: 'todo' },
-  { no: 3, label: '批准', hint: '独立批准（非申请人）', state: 'todo' },
-];
-export const ORDER_LIFECYCLE_STEPPER_GOAL = '变更申请 → 影响评估 → 批准';
-export const ORDER_LIFECYCLE_STEPPER_HINT = '本页只读现有变更痕迹与订单明细对照：正式变更申请 / 影响评估 / 独立批准 / 执行表当前 0 行，规则与路线收进「口径与来源」。';
+// 2026-12-18 验收复审：删顶部「子链路·本页办理动作」——变更申请 / 影响评估 / 批准在本页没有对应办理区块
+// （本页只有变更记录与订单明细对照两块只读数据；三个动作当前没有落地单据，规则与路线在「口径与来源」抽屉），
+// 留着点不动的节点只会让人以为本页能办。
 
 // 右侧「口径与来源」抽屉：五个动作边界、办理路线、26 条边界规则、真实端点与时限边界。
 export function OrderLifecycleDrawer({ onClose }: { onClose: () => void }) {
@@ -91,12 +84,11 @@ export default function OrderLifecycleWorkspace() {
   const lines = useOrderLines(activeNo);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   return <div className="olife-workspace olife-compact"><main className="olife-main">
-    <NodeStepper steps={ORDER_LIFECYCLE_NODE_STEPS} goal={ORDER_LIFECYCLE_STEPPER_GOAL} currentHint={ORDER_LIFECYCLE_STEPPER_HINT} />
     <header className="olife-heading">
       <div>
         <small>销售与订单 / 范围变更与后续责任</small>
         <h1>变更影响与生命周期</h1>
-        <p className="ui-hint">先看原承诺、实际影响和责任，再办理变更、暂停、关闭或有界重开。</p>
+        <p className="ui-hint">本页只读查看现有变更记录、关闭/重开痕迹与订单明细对照；变更申请、影响评估与批准当前没有落地单据，动作边界与办理路线收进「口径与来源」。</p>
         <p className="ui-state">
           {real.loading ? '正在读取订单全库口径…'
             : real.error ? ('订单全库口径读取失败：' + real.error)

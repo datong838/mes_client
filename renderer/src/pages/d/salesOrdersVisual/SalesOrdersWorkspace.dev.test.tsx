@@ -29,9 +29,6 @@ vi.mock('../../../components/chainNav/AiReviewLink.js', () => ({
 }));
 
 import SalesOrdersWorkspace, {
-  SALES_ORDERS_NODE_STEPS,
-  SALES_ORDERS_STEPPER_GOAL,
-  SALES_ORDERS_STEPPER_HINT,
   SalesOrdersDrawer,
 } from './SalesOrdersWorkspace';
 
@@ -63,18 +60,15 @@ describe('N04 · SAL-03 订单与分批交付', () => {
     expect(html).not.toContain('data-testid="sales-orders-drawer"');
   });
 
-  it('子链路只留本页两步：订单确认（当前）→ 分批交付，不再复述主链和仓储域发货', () => {
+  it('不再画「本页办理动作」子链路：本页没有可点的办理区块，只保留上方主链路定位', () => {
     const html = renderToStaticMarkup(<SalesOrdersWorkspace />);
-    expect(SALES_ORDERS_NODE_STEPS.map((s) => s.state)).toEqual(['current', 'todo']);
-    expect(SALES_ORDERS_NODE_STEPS.map((s) => s.label)).toEqual(['订单确认', '分批交付']);
-    expect(SALES_ORDERS_STEPPER_GOAL).toBe('订单确认 → 分批交付');
-    expect(SALES_ORDERS_STEPPER_HINT).toContain('不冒充已确认订单');
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 1/2');
-    expect(html).toContain('aria-current="step"');
-    expect(html).not.toContain('href="#/page/quotation"');
-    expect(html).not.toContain('page/shipping');
-    expect(html).not.toContain('承接客户需求');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('当前节点 1/2');
+    expect(html).not.toContain('本页办理动作');
+    // 页头说明如实讲清本页只读，办理入口在「其他订单办理入口」，不是死路
+    expect(html).toContain('本页只读核对现有订单底数与在制订单清单');
+    expect(html).toContain('其他订单办理入口');
+    expect(html).toContain('办理订单与分批');
   });
 
   it('口径与来源抽屉：默认隐藏；打开后含真实端点、18 条边界、办理路线、动作命令与时限边界', () => {

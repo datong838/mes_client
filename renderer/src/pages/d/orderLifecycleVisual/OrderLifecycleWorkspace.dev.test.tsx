@@ -24,9 +24,6 @@ vi.mock('../../../lib/loginSession.js', () => ({
 }));
 
 import OrderLifecycleWorkspace, {
-  ORDER_LIFECYCLE_NODE_STEPS,
-  ORDER_LIFECYCLE_STEPPER_GOAL,
-  ORDER_LIFECYCLE_STEPPER_HINT,
   OrderLifecycleDrawer,
 } from './OrderLifecycleWorkspace';
 import { rules, labels, actionRules, route } from './lifecycleFixtures';
@@ -55,18 +52,14 @@ describe('N05 · SAL-04 订单变更与生命周期', () => {
     for (const word of BANNED) expect(html).not.toContain(word);
   });
 
-  it('子链路只留本页三步：变更申请（当前）→ 影响评估 → 批准，不再复述主链订单与下一段交接', () => {
+  it('不再画「本页办理动作」子链路：本页只有只读对照，动作边界与路线收进「口径与来源」', () => {
     const html = renderToStaticMarkup(<OrderLifecycleWorkspace />);
-    expect(ORDER_LIFECYCLE_NODE_STEPS.map((s) => s.state)).toEqual(['current', 'todo', 'todo']);
-    expect(ORDER_LIFECYCLE_NODE_STEPS.map((s) => s.label)).toEqual(['变更申请', '影响评估', '批准']);
-    expect(ORDER_LIFECYCLE_STEPPER_GOAL).toBe('变更申请 → 影响评估 → 批准');
-    expect(ORDER_LIFECYCLE_STEPPER_HINT).toContain('当前 0 行');
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 1/3');
-    expect(html).toContain('aria-current="step"');
-    expect(html).not.toContain('href="#/page/sales-orders"');
-    expect(html).not.toContain('href="#/page/sales-handoff"');
-    expect(html).not.toMatch(/<a\b[^>]*data-readonly="true"[^>]*data-role=/);
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('当前节点 1/3');
+    expect(html).not.toContain('本页办理动作');
+    expect(html).toContain('本页只读查看现有变更记录、关闭/重开痕迹与订单明细对照');
+    expect(html).toContain('变更 / 关闭 / 重开记录');
+    expect(html).toContain('订单明细与变更对照');
   });
 
   it('口径与来源抽屉：真实端点、5 个动作边界、5 步路线、26 条规则与时限边界齐全', () => {

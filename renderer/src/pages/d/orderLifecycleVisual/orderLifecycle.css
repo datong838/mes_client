@@ -19,7 +19,6 @@
         状态色仅蓝系 #27489c / #e8eefb / #cfdcf2，不使用绿色系。 */
 .olife-compact{font-size:12px;line-height:1.45}
 .olife-compact .olife-main{padding:0 0 24px}
-.olife-compact .node-stepper{margin:8px 0 2px}
 .olife-compact .olife-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0 8px}
 .olife-compact .olife-heading h1{font-size:18px;line-height:1.3;margin:2px 0}
 .olife-compact .olife-heading p{margin:2px 0;font-size:11.5px;color:#5f7192}
