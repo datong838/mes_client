@@ -306,4 +306,14 @@ export const roleProfiles = {
     metricDefs: [],
     entryNote: '看全厂经营面卡点：交付欠量、采购欠料、现场报工三域，逐单可核到来源与责任。',
   },
+  'ROLE-26': {
+    tone: 'admin',
+    badge: '运',
+    tagline: '功能 → 页面与业务',
+    // 2026-12-18 用户令：「系统运维管理」= 系统占位账号（老 MES 的系统账号）使用，
+    // 能看全站功能、页面与业务；指标卡改由 `page/role-workbench-summary` 的 ROLE-26 分支给真数
+    // （在岗人员 / 岗位目录 / 组织部门），不编业务单据。
+    metricDefs: [],
+    entryNote: '可查看全站功能、页面与业务工作区；查看不等于办理，批准与签字仍归各责任岗。',
+  },
 };

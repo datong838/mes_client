@@ -1,5 +1,5 @@
 {
-  "revision": "ROLE-HOME-ROOT-1 +F10-tasks-cleared-20261212",
+  "revision": "ROLE-HOME-ROOT-1 +F10-tasks-cleared-20261212 +ROLE-26-ops-20261218",
   "source": {
     "currentProduct": {
       "path": "docs/system/新MES系统设计/全波次设计附件/U25整轮审查/finalReview517/主代理集中采用/56工作区613原单元22输出39知识库现行联合选择517.json",
@@ -701,6 +701,312 @@
         },
         {
           "id": "ADM-03",
+          "name": "审计恢复与安全诊断",
+          "href": "#correction-recovery"
+        }
+      ]
+    },
+    {
+      "id": "ROLE-26",
+      "name": "系统运维管理",
+      "viewId": "KBV-26",
+      "goal": "全站功能、页面与业务，一处看全",
+      "tasks": [],
+      "preparation": "全站业务工作区、功能索引与业务链路地图",
+      "boundary": "只读查看全站功能与业务，不替代各责任岗的办理、批准与签字",
+      "pages": [
+        {
+          "id": "OPS-01",
+          "name": "全站总览（业务链路地图）",
+          "href": "#overview"
+        },
+        {
+          "id": "OPS-02",
+          "name": "全部页面（功能索引）",
+          "href": "#pages"
+        },
+        {
+          "id": "OPS-03",
+          "name": "客户与需求池",
+          "href": "#customer-demand"
+        },
+        {
+          "id": "OPS-04",
+          "name": "报价编制与审价",
+          "href": "#quotation"
+        },
+        {
+          "id": "OPS-05",
+          "name": "订单与批次交付",
+          "href": "#sales-orders"
+        },
+        {
+          "id": "OPS-06",
+          "name": "变更影响与生命周期",
+          "href": "#order-lifecycle"
+        },
+        {
+          "id": "OPS-07",
+          "name": "客户工程确认协同",
+          "href": "#customer-engineering"
+        },
+        {
+          "id": "OPS-08",
+          "name": "履约风险与岗位交接",
+          "href": "#sales-handoff"
+        },
+        {
+          "id": "OPS-09",
+          "name": "客户信用审核",
+          "href": "#customer-credit-review"
+        },
+        {
+          "id": "OPS-10",
+          "name": "产品规格与参数编制",
+          "href": "#product-specification"
+        },
+        {
+          "id": "OPS-11",
+          "name": "路线BOM与整包审核发布",
+          "href": "#engineering-bundle"
+        },
+        {
+          "id": "OPS-12",
+          "name": "工程变更替代与适用范围",
+          "href": "#engineering-change"
+        },
+        {
+          "id": "OPS-13",
+          "name": "需求齐套与生产来源",
+          "href": "#production-sources"
+        },
+        {
+          "id": "OPS-14",
+          "name": "冻结仿真与排程发布",
+          "href": "#planning"
+        },
+        {
+          "id": "OPS-15",
+          "name": "派工分解与资源材料承诺",
+          "href": "#dispatch-commitments"
+        },
+        {
+          "id": "OPS-16",
+          "name": "余量重排关闭与重开",
+          "href": "#production-remainder"
+        },
+        {
+          "id": "OPS-17",
+          "name": "现场观察异常与班组交接",
+          "href": "#actual-observation"
+        },
+        {
+          "id": "OPS-18",
+          "name": "现场任务扫码与实际执行",
+          "href": "#production"
+        },
+        {
+          "id": "OPS-19",
+          "name": "人工自动报工与纠正",
+          "href": "#reporting"
+        },
+        {
+          "id": "OPS-20",
+          "name": "质量标准方法与待检队列",
+          "href": "#inspection-standards"
+        },
+        {
+          "id": "OPS-21",
+          "name": "采样尝试原值与复测选择",
+          "href": "#inspection"
+        },
+        {
+          "id": "OPS-22",
+          "name": "客诉调查措施与效果验证",
+          "href": "#quality-case"
+        },
+        {
+          "id": "OPS-23",
+          "name": "不合格处置放行与免检额度",
+          "href": "#quality"
+        },
+        {
+          "id": "OPS-24",
+          "name": "模具身份试模验收与适配",
+          "href": "#tooling"
+        },
+        {
+          "id": "OPS-25",
+          "name": "借还位置与返修交接",
+          "href": "#tooling-custody"
+        },
+        {
+          "id": "OPS-26",
+          "name": "使用寿命维护与受控复用",
+          "href": "#tooling-lifecycle"
+        },
+        {
+          "id": "OPS-27",
+          "name": "需求申请与询价比选",
+          "href": "#procurement"
+        },
+        {
+          "id": "OPS-28",
+          "name": "采购单发布与催交",
+          "href": "#purchase-order"
+        },
+        {
+          "id": "OPS-29",
+          "name": "废铝换棒与委外差异结算交接",
+          "href": "#material-conversion"
+        },
+        {
+          "id": "OPS-30",
+          "name": "委外协议发出直交与分次回收",
+          "href": "#subcontracting"
+        },
+        {
+          "id": "OPS-31",
+          "name": "暂收实收与补来源补价",
+          "href": "#warehouse"
+        },
+        {
+          "id": "OPS-32",
+          "name": "批次库位维度预约领退与移位",
+          "href": "#inventory"
+        },
+        {
+          "id": "OPS-33",
+          "name": "截点盘点发现复盘与差异",
+          "href": "#stocktake"
+        },
+        {
+          "id": "OPS-34",
+          "name": "运输签收退回与费用交接",
+          "href": "#transport-delivery"
+        },
+        {
+          "id": "OPS-35",
+          "name": "发货通知拣配与实际出库",
+          "href": "#shipping"
+        },
+        {
+          "id": "OPS-36",
+          "name": "结算来源与价税确认",
+          "href": "#sales-settlement"
+        },
+        {
+          "id": "OPS-37",
+          "name": "发票账款与期间审核",
+          "href": "#invoicing"
+        },
+        {
+          "id": "OPS-38",
+          "name": "资金核销与双币对账",
+          "href": "#finance"
+        },
+        {
+          "id": "OPS-39",
+          "name": "实际收付与承兑票据",
+          "href": "#payments"
+        },
+        {
+          "id": "OPS-40",
+          "name": "成本分配与来源纠正",
+          "href": "#costing"
+        },
+        {
+          "id": "OPS-41",
+          "name": "结账把关与受控恢复",
+          "href": "#period-close"
+        },
+        {
+          "id": "OPS-42",
+          "name": "价格敞口套保与资金计划",
+          "href": "#price-risk-plan"
+        },
+        {
+          "id": "OPS-43",
+          "name": "费用与员工报销控制台",
+          "href": "#expenses"
+        },
+        {
+          "id": "OPS-44",
+          "name": "经营指标与风险解释",
+          "href": "#management-overview"
+        },
+        {
+          "id": "OPS-45",
+          "name": "跨部门决策与改进闭环",
+          "href": "#improvement-cases"
+        },
+        {
+          "id": "OPS-46",
+          "name": "人员任职合同与资格",
+          "href": "#people"
+        },
+        {
+          "id": "OPS-47",
+          "name": "工资来源草算与差异",
+          "href": "#payroll-calculation"
+        },
+        {
+          "id": "OPS-48",
+          "name": "工资发布支付核实与申诉",
+          "href": "#payroll-settlement"
+        },
+        {
+          "id": "OPS-49",
+          "name": "设备能力与预防维护",
+          "href": "#equipment"
+        },
+        {
+          "id": "OPS-50",
+          "name": "报障派工维修与备件",
+          "href": "#equipment-maintenance"
+        },
+        {
+          "id": "OPS-51",
+          "name": "复验复机与资源影响",
+          "href": "#equipment-qualification"
+        },
+        {
+          "id": "OPS-52",
+          "name": "表计绑定换表与读数",
+          "href": "#energy-metering"
+        },
+        {
+          "id": "OPS-53",
+          "name": "能源分摊异常与成本交接",
+          "href": "#energy-allocation"
+        },
+        {
+          "id": "OPS-54",
+          "name": "文件修订与独立审阅",
+          "href": "#document-review"
+        },
+        {
+          "id": "OPS-55",
+          "name": "域岗位Wiki编制与失效",
+          "href": "#knowledge-wiki"
+        },
+        {
+          "id": "OPS-56",
+          "name": "数据集模板与受控输出",
+          "href": "#controlled-output"
+        },
+        {
+          "id": "OPS-57",
+          "name": "账号与权限",
+          "href": "#account-access"
+        },
+        {
+          "id": "OPS-58",
+          "name": "配置与终端",
+          "href": "#configuration"
+        },
+        {
+          "id": "OPS-59",
           "name": "审计恢复与安全诊断",
           "href": "#correction-recovery"
         }

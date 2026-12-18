@@ -26,7 +26,8 @@ export const chatGroupOfRole = {
   'ROLE-22': 'equipment',
   'ROLE-23': 'document',
   'ROLE-24': 'document',
-  'ROLE-25': 'management'
+  'ROLE-25': 'management',
+  'ROLE-26': 'document'
 };
 
 // 群名以 cloud/im/group/pilot-groups.json 的 `name` 为真值（IM 群显示名也用它）。

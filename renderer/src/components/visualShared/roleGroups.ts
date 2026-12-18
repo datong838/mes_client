@@ -12,7 +12,7 @@ export const roleGroups = [
   {id: 'warehouse', label: '收发货与仓储', roles: ['ROLE-15', 'ROLE-16']},
   {id: 'finance', label: '结算、资金与成本', roles: ['ROLE-17', 'ROLE-18', 'ROLE-19']},
   {id: 'management', label: '经营管理', roles: ['ROLE-25']},
-  {id: 'support', label: '人事、设备、能源与平台', roles: ['ROLE-20', 'ROLE-21', 'ROLE-22', 'ROLE-23', 'ROLE-24']}
+  {id: 'support', label: '人事、设备、能源与平台', roles: ['ROLE-20', 'ROLE-21', 'ROLE-22', 'ROLE-23', 'ROLE-24', 'ROLE-26']}
 ];
 
 // 把 roleViews.roles 按组切开；未在分组里出现的岗位归到最后，避免漏岗。

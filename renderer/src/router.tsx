@@ -156,12 +156,13 @@ function WorkbenchRoute(): React.ReactElement {
  * 其余角色仍落到「我的工作」。「我的工作」本身固定在 /workbench（侧栏入口与右上角返回都用它），
  * 所以经营/管理角色随时可以从侧栏回到岗位工作台，不会被默认首页锁住。
  */
-const BOSS_ROLE_ID = 'ROLE-25';
+// 2026-12-18：ROLE-26「系统运维管理」= 全站功能/页面/业务只读视角，同样默认落全站总览。
+const OVERVIEW_LANDING_ROLES = new Set(['ROLE-25', 'ROLE-26']);
 function LandingRoute(): React.ReactElement {
   const [redirecting, setRedirecting] = React.useState(false);
   React.useEffect(() => {
     let isBoss = false;
-    try { isBoss = readLogin().role === BOSS_ROLE_ID; } catch { isBoss = false; }
+    try { isBoss = OVERVIEW_LANDING_ROLES.has(readLogin().role); } catch { isBoss = false; }
     if (!isBoss) return;
     setRedirecting(true);
     if (window.location.hash !== '#/overview') window.location.hash = '#/overview';
@@ -169,7 +170,7 @@ function LandingRoute(): React.ReactElement {
   if (redirecting) return <div className="overview-landing" data-testid="overview-landing" aria-hidden="true" />;
   // 首帧在 effect 之前还不知道是否经营/管理角色：先用登录态同步判断，避免工作台闪一帧。
   let isBossNow = false;
-  try { isBossNow = readLogin().role === BOSS_ROLE_ID; } catch { isBossNow = false; }
+  try { isBossNow = OVERVIEW_LANDING_ROLES.has(readLogin().role); } catch { isBossNow = false; }
   if (isBossNow) return <div className="overview-landing" data-testid="overview-landing" aria-hidden="true" />;
   return <RoleHome />;
 }

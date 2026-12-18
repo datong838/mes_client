@@ -16,6 +16,12 @@ import './sessionPreview.css';
  * 该厂没有对应角色的岗位（统计科 4 岗 / 保洁 / 门卫 / 迁移锚点）如实标注，不兜底编角色。
  */
 const UNMAPPED_TAG = '（无对应角色视图）';
+// 2026-12-18 用户令：车间工种（0299）只是 40+ 一线岗位的挂靠部门，在岗员工都在制造一/二/三/四科；
+// 员工目录里该部门下只有老 MES 留下的系统占位账号（工号 system，姓名「管理员」）→ 选人分组如实标成「系统占位账号」。
+const PLACEHOLDER_GROUP = '系统占位账号';
+const isSystemPlaceholder = (item: { code?: string; name: string }): boolean => item.code === 'system' || item.name === '管理员';
+// 岗位名与角色视图名不同的，只在登录页岗位选项里补一个角色说明（如 MES系统支持 → 系统运维管理）。
+const POSITION_ROLE_TAG: Record<string, string> = { 'ROLE-26': '系统运维管理' };
 
 // 进入工作台：首次打开先登录，已登录再进来直接确认范围；登录只记人员/工厂/岗位，不做鉴权。
 export default function SessionPreview(){
@@ -62,6 +68,22 @@ export default function SessionPreview(){
  // P11（2026-12-13 用户令）：登录页岗位必须跟人走，不能自由选。
  // 可选岗位 = 本人有效任职（employment_assignment）∩ 组织目录里非 LEGACY 兜底部门的岗位。
  const personEntry=staff.find(item=>item.name===person)||null;
+ // 选人下拉按部门分组；只有「系统占位账号」一组是按账号性质命名（车间工种部门下无真实在岗员工）。
+ const personGroups=(()=>{
+   const byDept=new Map<string,typeof staff>();
+   for(const item of staff){
+     const dept=item.dept||'未分部门';
+     if(!byDept.has(dept)) byDept.set(dept,[]);
+     byDept.get(dept)!.push(item);
+   }
+   return [...byDept.entries()].map(([dept,items])=>({
+     dept,
+     label:dept==='车间工种'&&items.every(isSystemPlaceholder)?PLACEHOLDER_GROUP:dept,
+     items,
+   }));
+ })();
+ // 系统占位账号本人的岗位挂靠部门也显示为「系统占位账号」，不与真实车间工种混用。
+ const deptLabelFor=(name:string)=>personEntry&&isSystemPlaceholder(personEntry)&&name==='车间工种'?PLACEHOLDER_GROUP:name;
  const personPositions=personEntry?.positions||[];
  const personCodes=new Set(personPositions.map(item=>item.code));
  const listedPositions=orgPositions.filter(item=>personCodes.has(item.code)&&!isLegacyDept(item.department));
@@ -96,7 +118,7 @@ export default function SessionPreview(){
    // 其他角色首次登录也先落一次总览当引导页（看过后再登录就直接回「我的工作」）。
    let firstLook=false;
    try{firstLook=!window.localStorage.getItem('mes-overview-visited-v1');}catch{/* 无存储时不引导 */}
-   window.location.hash=(role==='ROLE-25'||firstLook)?'#/overview':'#workbench';
+   window.location.hash=(role==='ROLE-25'||role==='ROLE-26'||firstLook)?'#/overview':'#workbench';
  };
  return <main className="session-preview">
   <div className="session-brand"><span>{ENTERPRISE} · 制造协同平台</span><h1>让每一项生产任务<br/>都有清晰的下一步</h1><p>从计划、现场到交付，在同一个工作台查看需要处理的事项。</p><div><b>生产计划</b><b>现场协同</b><b>质量交付</b></div><small>{ENTERPRISE}</small></div>
@@ -108,15 +130,15 @@ export default function SessionPreview(){
       <p>选择当前人员，继续确认企业与岗位。</p>
       <label>当前人员<select aria-label="当前人员" value={person} onChange={e=>pickPerson(e.target.value)}>
         <option value="">{rosterStatus()==='ready'?(staff.length?'请选择真实在册人员':'名册为空'):'正在读取人员名册…'}</option>
-        {[...new Set(staff.map(item=>item.dept||'未分部门'))].map(dept=>(
-          <optgroup key={dept} label={dept}>
-            {staff.filter(item=>(item.dept||'未分部门')===dept).map(item=>(
-              <option key={item.code||item.name} value={item.name}>{item.name}{item.code?` · ${item.code}`:''}</option>
+        {personGroups.map(group=>(
+          <optgroup key={group.dept} label={group.label}>
+            {group.items.map(item=>(
+              <option key={item.code||item.name} value={item.name}>{item.name}{isSystemPlaceholder(item)||!item.code?'':` · ${item.code}`}</option>
             ))}
           </optgroup>
         ))}
       </select></label>
-      <p className="session-note" role="status">人员来自现有数据员工主档（在岗 {staff.length} 人，离职人员不在此列）。岗位不在这里选：选定人员后，下一步只列出本人人事档案里的在职岗位。</p>
+      <p className="session-note" role="status">人员来自现有数据员工主档（在岗 {staff.length} 人，离职人员不在此列）；其中「{PLACEHOLDER_GROUP}」是老 MES 留下的系统账号，不对应真实员工。岗位不在这里选：选定人员后，下一步只列出本人人事档案里的在职岗位。</p>
       <button type="button" className="session-primary" onClick={()=>setStep('context')}>下一步</button>
       <p className="session-note">登录后进入工作台（经营/管理角色默认进入全站总览），可在右上角随时切换人员与范围。</p>
     </>:<>
@@ -135,14 +157,14 @@ export default function SessionPreview(){
           // P11：只列本人有效任职，其他岗位一律不出现（防止以别人岗位身份登录）。
           const items=listedPositions.filter(item=>item.department===dept.name);
           if(!items.length) return null;
-          return <optgroup key={dept.name} label={`${dept.name} · ${items.length} 个岗位`}>
-            {items.map(item=><option key={item.code||item.name} value={item.code||item.name}>{item.name}{item.roleMapped?'':UNMAPPED_TAG}{item.headcount>0?` · 在岗 ${item.headcount} 人`:''}</option>)}
+          return <optgroup key={dept.name} label={`${deptLabelFor(dept.name)} · ${items.length} 个岗位`}>
+            {items.map(item=><option key={item.code||item.name} value={item.code||item.name}>{item.name}{POSITION_ROLE_TAG[item.roleId||'']?`（${POSITION_ROLE_TAG[item.roleId||'']}）`:''}{item.roleMapped?'':UNMAPPED_TAG}{item.headcount>0?` · 在岗 ${item.headcount} 人`:''}</option>)}
           </optgroup>;
         }):null}
       </select></label>
       {org&&personPositions.length===0?<p className="session-note" role="alert">该员工在人事任职表（employment_assignment）里没有在职岗位记录，不能进入工作台。请先在人事侧补任职，再登录。</p>:null}
       {org&&personPositions.length===1?<p className="session-note">已按人事档案锁定本人在职岗位（1 条任职），不能改选其他岗位。</p>:null}
-      <div className="session-context"><span>本次选择</span><strong>{staffLabel(person)} · {factory} · {roleName?(pickedPosition&&!pickedPosition.roleMapped?roleName+UNMAPPED_TAG:roleName):(personPositions.length===0?'无在职岗位':'未选岗位')}</strong></div>
+      <div className="session-context"><span>本次选择</span><strong>{personEntry&&isSystemPlaceholder(personEntry)?`${person}(${PLACEHOLDER_GROUP})`:staffLabel(person)} · {factory} · {roleName?(pickedPosition&&!pickedPosition.roleMapped?roleName+UNMAPPED_TAG:roleName)+(pickedPosition&&POSITION_ROLE_TAG[pickedPosition.roleId||'']?`（${POSITION_ROLE_TAG[pickedPosition.roleId||'']}）`:''):(personPositions.length===0?'无在职岗位':'未选岗位')}</strong></div>
       <button type="button" className="session-primary" onClick={enter} disabled={personPositions.length===0||!pickedPosition}>进入工作台</button>
       <button className="session-back" type="button" onClick={()=>setStep('account')}>重新选择人员</button>
     </>}

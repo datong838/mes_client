@@ -110,7 +110,7 @@ const ROLE_GROUPS: Array<{ id: string; label: string; roles: RoleEntry[] }> = [
   { id: 'warehouse', label: '收发货与仓储', roles: ['ROLE-15', 'ROLE-16'] },
   { id: 'finance', label: '结算、资金与成本', roles: ['ROLE-17', 'ROLE-18', 'ROLE-19'] },
   { id: 'management', label: '经营管理', roles: ['ROLE-25'] },
-  { id: 'support', label: '人事、设备、能源与平台', roles: ['ROLE-20', 'ROLE-21', 'ROLE-22', 'ROLE-23', 'ROLE-24'] },
+  { id: 'support', label: '人事、设备、能源与平台', roles: ['ROLE-20', 'ROLE-21', 'ROLE-22', 'ROLE-23', 'ROLE-24', 'ROLE-26'] },
 ].map((g) => ({
   ...g,
   roles: g.roles.map((id) => roles.find((r) => r.id === id)).filter((r): r is RoleEntry => Boolean(r)),
@@ -509,7 +509,7 @@ export function RoleHome(): React.ReactElement {
         <section className="surface">
           <h2>本岗位无对应角色视图</h2>
           <p>
-            当前登录岗位「{login.roleName || '未选岗位'}」（工号 {login.employeeCode || '—'}）在 25 个角色族里
+            当前登录岗位「{login.roleName || '未选岗位'}」（工号 {login.employeeCode || '—'}）在角色族里
             没有对应视图。
           </p>
           <p>请重新选择人员与岗位；若该岗位确实需要视图，请先在岗位映射里补齐。</p>
