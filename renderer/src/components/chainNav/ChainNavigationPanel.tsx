@@ -33,7 +33,6 @@ function useChainBlockFrame(route, parentRoute) {
     // 清掉历史版本把导航往内收的 margin，让导航恢复撑满。
     nav.style.marginLeft = '';
     nav.style.marginRight = '';
-    const contentRoot = () => document.querySelector('.router-shell > *');
     // 记录所有被本 hook 改过宽/边距的元素，切页时统一恢复，避免残留。
     const touched = new Set();
     const clearInline = (el) => {
@@ -41,27 +40,51 @@ function useChainBlockFrame(route, parentRoute) {
       el.style.marginLeft = ''; el.style.marginRight = '';
       el.style.paddingLeft = ''; el.style.paddingRight = '';
     };
+    // 有实底/描边/阴影的是「可见卡片」：撑满后保留自身内边距；
+    // 透明外层容器才归零左右 padding（它只是包裹层，padding 会把内部可见卡片缩进一圈）。
+    const isPainted = (el) => {
+      const cs = window.getComputedStyle(el);
+      const bg = cs.backgroundColor;
+      const hasBg = bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent';
+      const hasBorder = parseFloat(cs.borderLeftWidth) > 0 || parseFloat(cs.borderRightWidth) > 0 || parseFloat(cs.borderTopWidth) > 0;
+      const hasShadow = cs.boxShadow && cs.boxShadow !== 'none';
+      const hasImage = cs.backgroundImage && cs.backgroundImage !== 'none';
+      return hasBg || hasBorder || hasShadow || hasImage;
+    };
     const align = () => {
-      const content = contentRoot();
-      if (!content) return;
+      const shell = document.querySelector('.router-shell');
+      if (!shell) return;
       const nr = nav.getBoundingClientRect();
       if (!nr.width) return;
-      // 解除限宽/居中，显式把内容根宽度设为导航宽度并按左边界对齐起点。
+      // 解除限宽/居中，显式把内容块宽度设为导航宽度并按左边界对齐起点。
       // 窄屏下 .app-content 有 12px 内边距、.router-shell 比导航窄，靠固定 width 撑开。
-      const shell = document.querySelector('.router-shell');
-      const sr = shell ? shell.getBoundingClientRect() : { left: nr.left };
-      touched.add(content);
-      content.style.boxSizing = 'border-box';
-      content.style.maxWidth = 'none';
-      content.style.width = `${nr.width}px`;
-      content.style.marginLeft = `${nr.left - sr.left}px`;
-      content.style.marginRight = '0px';
-      // 可见内容卡片受内容根 padding 影响会缩进一圈；归零左右 padding 让它顶到导航那条线。
-      content.style.paddingLeft = '0px';
-      content.style.paddingRight = '0px';
+      const sr = shell.getBoundingClientRect();
+      const offset = nr.left - sr.left;
+      // 有的页（如跨岗协同 / 任务消息）把子链路面板与页面主体并列挂在 .router-shell 下，
+      // 是多个一级子块；不能只看第一个子块——逐个一级内容块撑满对齐（跳过导航面板自身与脚本）。
+      [...shell.children].forEach((el) => {
+        if (el === nav || el.classList.contains('node-stepper') || el.classList.contains('bcn-groups')) return;
+        if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+        const r = el.getBoundingClientRect();
+        if (r.width < 40 || r.height < 8) return;
+        const cs = window.getComputedStyle(el);
+        if (cs.position === 'fixed' || cs.position === 'absolute') return;
+        touched.add(el);
+        el.style.boxSizing = 'border-box';
+        el.style.maxWidth = 'none';
+        el.style.width = `${nr.width}px`;
+        el.style.marginLeft = `${offset}px`;
+        el.style.marginRight = '0px';
+        // 透明包裹层（整页容器）左右 padding 会把它内部可见卡片缩进一圈，归零让卡片顶到导航线；
+        // 有实底的卡片保留自身 padding（外框已齐边，内边距是卡片自身排版）。
+        if (!isPainted(el)) {
+          el.style.paddingLeft = '0px';
+          el.style.paddingRight = '0px';
+        }
+      });
       // demo 草稿页的内容根里还套一层 .proto-page（全局 max-width:1360 居中），
-      // 它才是那些页的可见卡片容器；同样撑满到内容根、归零 margin/padding，与导航齐边。
-      content.querySelectorAll('.proto-page').forEach((pp) => {
+      // 它才是那些页的可见卡片容器；同样撑满到导航宽度、归零 margin/padding，与导航齐边。
+      shell.querySelectorAll('.proto-page').forEach((pp) => {
         touched.add(pp);
         pp.style.boxSizing = 'border-box';
         pp.style.maxWidth = 'none';

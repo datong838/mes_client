@@ -1363,4 +1363,12 @@ tbody td[colSpan] {
   font-size: 12.5px;
   line-height: 1.5;
 }
+/* 上下齐边（2026-12-18）：行程类页面是「main.qj-page（页头）+ 内层 section.qj-page（主体）」
+   两层同名容器；内层自带 max-width:1260px; margin:auto 会在宽屏居中缩进。
+   统一撑满为导航同宽：外层由 ChainNavigationPanel 钩子撑满，内层在此解除限宽/居中。 */
+.router-shell .qj-page .qj-page {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
 
