@@ -412,28 +412,6 @@ export function SiteMapPage(): React.ReactElement {
             <a className="smap-cta" href="#/workbench" title="返回我的工作（岗位待办）">进入我的工作 →</a>
           </div>
         </div>
-        <div className="sm-chips">
-          <button type="button" className={`sm-chip all${activeLine === null ? ' on' : ''}`} onClick={showAll}>
-            <span className="sw" /><span>全部线路</span><span className="cnt">{NODES.length} 页</span>
-          </button>
-          {lineOrder.map(id => {
-            const ln = LINE_BY_ID[id];
-            const count = NODES.filter(x => x.line === id).length;
-            return (
-              <button
-                key={id}
-                type="button"
-                className={`sm-chip${activeLine === id ? ' on' : ''}`}
-                title={`${id} ${ln.name} · ${count} 个页面站点`}
-                onClick={() => pickLine(id)}
-              >
-                <span className="sw" style={{ background: ln.color }} />
-                <span>{id} {CHIP_NAME[id]}</span>
-                <span className="cnt">{count}</span>
-              </button>
-            );
-          })}
-        </div>
         {onboard ? (
           <div className="sm-onboard" role="status">
             <b>首次引导</b>
@@ -443,6 +421,33 @@ export function SiteMapPage(): React.ReactElement {
           </div>
         ) : null}
       </div>
+
+      <div className="sitemap-body">
+        <aside className="sm-rail" aria-label="线路导航">
+          <div className="sm-chips">
+            <button type="button" className={`sm-chip all${activeLine === null ? ' on' : ''}`} onClick={showAll}>
+              <span className="sw" /><span>全部线路</span><span className="cnt">{NODES.length} 页</span>
+            </button>
+            {lineOrder.map(id => {
+              const ln = LINE_BY_ID[id];
+              const count = NODES.filter(x => x.line === id).length;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={`sm-chip${activeLine === id ? ' on' : ''}`}
+                  title={`${id} ${ln.name} · ${count} 个页面站点`}
+                  onClick={() => pickLine(id)}
+                >
+                  <span className="sw" style={{ background: ln.color }} />
+                  <span>{id} {CHIP_NAME[id]}</span>
+                  <span className="cnt">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="sm-rail-foot">粗线 = 主干<br />细线 = 支线<br />虚线 = 分支/回路/支撑</div>
+        </aside>
 
       <div className="sitemap-stage" ref={stageRef}>
         <svg id="map" ref={svgRef} xmlns="http://www.w3.org/2000/svg">
@@ -520,6 +525,7 @@ export function SiteMapPage(): React.ReactElement {
             ) : null}
           </div>
         </aside>
+      </div>
       </div>
     </div>
   );

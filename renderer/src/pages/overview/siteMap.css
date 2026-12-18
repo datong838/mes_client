@@ -93,17 +93,32 @@
   padding:4px 10px;font-size:11.5px;font-weight:600;color:var(--blue-dark);text-decoration:none;white-space:nowrap;transition:all .15s;
 }
 .smap-cta:hover{background:var(--blue);border-color:var(--blue);color:#fff}
-.sm-chips{display:flex;flex-wrap:wrap;gap:5px;row-gap:5px;min-width:0;padding-bottom:1px}
+/* ============ 主体：左侧线路栏 + 右侧地图 ============
+ * 对齐独立大图 .rail：线路竖排在左，地图占满整高；窄屏（≤900）线路再横排回顶部。 */
+.sitemap-body{flex:1;min-height:0;min-width:0;display:flex;flex-direction:row}
+.sm-rail{
+  flex:none;width:128px;min-height:0;display:flex;flex-direction:column;gap:6px;z-index:5;
+  padding:8px 6px 7px;background:#fff;border-right:1px solid var(--line-soft);
+  box-shadow:2px 0 10px rgba(20,33,61,.04);
+}
+.sm-chips{
+  display:flex;flex-direction:column;gap:4px;flex:1;min-height:0;min-width:0;
+  overflow-y:auto;overflow-x:hidden;padding:0 0 1px;scrollbar-width:thin;
+}
+.sm-chips::-webkit-scrollbar{width:5px}
+.sm-chips::-webkit-scrollbar-thumb{background:#c3cfe3;border-radius:99px}
 .sm-chip{
-  display:inline-flex;align-items:center;gap:5px;flex:none;border:1px solid #d3ddee;text-align:left;
-  background:#fff;border-radius:999px;padding:3px 9px 3px 7px;font-size:11px;cursor:pointer;line-height:1.35;
+  display:flex;align-items:center;gap:5px;width:100%;flex:none;border:1px solid #d3ddee;text-align:left;
+  background:#fff;border-radius:6px;padding:4px 5px;font-size:11px;cursor:pointer;line-height:1.35;
   white-space:nowrap;color:#223453;font-weight:550;transition:all .16s;user-select:none;font-family:inherit;
 }
 .sm-chip:hover{border-color:#9fb4e6;box-shadow:0 3px 10px rgba(20,33,61,.10)}
 .sm-chip.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(39,72,156,.18);background:var(--blue-light);color:var(--blue-dark)}
 .sm-chip .sw{width:11px;height:7px;border-radius:99px;flex:none}
-.sm-chip .cnt{color:#5f7194;font-size:9.5px;font-variant-numeric:tabular-nums}
+.sm-chip > span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sm-chip .cnt{margin-left:auto;color:#5f7194;font-size:9.5px;font-variant-numeric:tabular-nums}
 .sm-chip.all .sw{background:conic-gradient(#27489c,#ea580c,#c81e1e,#7c3aed,#27489c)}
+.sm-rail-foot{flex:none;font-size:10px;color:var(--muted);line-height:1.55;padding:5px 2px 0;border-top:1px dashed var(--line-soft)}
 /* 首次进入引导条：细一行，看过即收起（本机只出现一次） */
 .sm-onboard{
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.5;
@@ -118,7 +133,7 @@
 .sm-onboard button:hover{border-color:var(--blue);color:var(--blue)}
 
 /* ============ 地图舞台 ============ */
-.sitemap-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--canvas)}
+.sitemap-stage{position:relative;flex:1;min-height:0;min-width:0;overflow:hidden;background:var(--canvas)}
 .sitemap-page #map{
   position:absolute;inset:0;width:100%;height:100%;display:block;
   cursor:grab;touch-action:none;user-select:none;background:#ffffff;
@@ -281,7 +296,15 @@
   .sitemap-tools{margin-left:0;flex:1 1 100%;flex-wrap:wrap;gap:5px}
   .smap-search{flex:1 1 110px;min-width:0}
   .smap-search input{width:100%}
-  .sm-chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:3px;scrollbar-width:thin}
+  .sitemap-body{flex-direction:column}
+  .sm-rail{
+    width:auto;flex:none;flex-direction:row;align-items:center;gap:6px;padding:6px 10px;
+    border-right:none;border-bottom:1px solid var(--line-soft);box-shadow:0 2px 8px rgba(20,33,61,.05);
+  }
+  .sm-chips{flex-direction:row;flex:none;gap:5px;overflow-x:auto;overflow-y:hidden;padding:0 0 3px}
+  .sm-chip{width:auto;border-radius:999px;padding:3px 9px 3px 7px}
+  .sm-chip .cnt{margin-left:0}
+  .sm-rail-foot{display:none}
   .sitemap-page .hintbar{display:none}
   .sitemap-page #drawer{width:min(352px,92vw)}
 }
