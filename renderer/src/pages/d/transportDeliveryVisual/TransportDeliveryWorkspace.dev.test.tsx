@@ -29,7 +29,7 @@ describe('N32 顶部节点条（运输交付四节点，当前=运输）', () =>
     expect(html).toContain('当前节点 2/4');
     expect(html).toContain('aria-current="step"');
     expect(html).toContain('href="#/page/shipping"');
-    expect(html).toContain('前后节点为只读跳转');
+    expect(html).toContain('其余节点为只读跳转');
   });
 });
 

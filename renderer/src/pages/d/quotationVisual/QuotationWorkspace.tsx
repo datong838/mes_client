@@ -23,6 +23,30 @@ import {
 
 const EMPTY_DRAFT: DraftQuote = { customerCode: '', lines: [] };
 
+/** 从地址栏 ?tab= 读取报价页签（只认三个合法页签，其它回落报价台账）。 */
+function tabFromHash(): QuotationTab {
+  if (typeof window === 'undefined') return 'ledger';
+  try {
+    const hash = window.location.hash || '';
+    const q = hash.indexOf('?');
+    if (q < 0) return 'ledger';
+    const t = new URLSearchParams(hash.slice(q + 1)).get('tab');
+    return t === 'draft' || t === 'adoption' || t === 'ledger' ? t : 'ledger';
+  } catch {
+    return 'ledger';
+  }
+}
+
+/** 切页签时同步地址栏 ?tab=，便于顶部节点条等只读跳转再次定位到同一页签。 */
+function writeTabToHash(tab: QuotationTab): void {
+  if (typeof window === 'undefined' || !window.history?.replaceState) return;
+  try {
+    const base = (window.location.hash || '').split('?')[0] || '#/page/quotation';
+    const target = `${base}?tab=${tab}`;
+    if (window.location.hash !== target) window.history.replaceState(null, '', target);
+  } catch { /* 地址栏不可写时只切换页签 */ }
+}
+
 function downloadCsv(filename: string, csv: string): void {
   if (typeof document === 'undefined' || typeof URL === 'undefined' || typeof Blob === 'undefined') return;
   const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
@@ -37,7 +61,16 @@ function downloadCsv(filename: string, csv: string): void {
 }
 
 export default function QuotationWorkspace() {
-  const [tab, setTab] = useState<QuotationTab>('ledger');
+  const [tab, setTabState] = useState<QuotationTab>(() => tabFromHash());
+  const setTab = useCallback((next: QuotationTab) => {
+    setTabState(next);
+    writeTabToHash(next);
+  }, []);
+  useEffect(() => {
+    const sync = () => setTabState(tabFromHash());
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
   const [orders, setOrders] = useState<QuotationOrder[]>([]);
   const [summary, setSummary] = useState<QuotationSummary | null>(null);
   const [customers, setCustomers] = useState<CustomerOption[]>([]);

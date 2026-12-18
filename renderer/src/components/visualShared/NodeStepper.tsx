@@ -125,7 +125,9 @@ export default function NodeStepper({
       <ol>
         {list.map((step, index) => {
           const role = roleOf(index, currentIndex);
-          const isLinked = (role === 'prev' || role === 'next') && Boolean(step.route);
+          // 规则（2026-12-18）：当前节点是静态高亮；其余节点只要有真实去向页面，
+          // 都可只读跳转（不再只限相邻前后节点）；没有去向的保持静态文本，不造死链。
+          const isLinked = role !== 'current' && Boolean(step.route);
           const label = step.state === 'done' ? `已完成：${step.label}` : step.label;
           const aria =
             role === 'current'
@@ -134,7 +136,9 @@ export default function NodeStepper({
                 ? `上一节点（只读跳转）：${step.label}`
                 : role === 'next'
                   ? `下一节点（只读跳转）：${step.label}`
-                  : label;
+                  : isLinked
+                    ? `节点（只读跳转）：${step.label}`
+                    : label;
 
           return (
             <li key={`${step.no}-${index}`} className={`is-${step.state}`} data-node-step={String(step.no)}>
@@ -178,7 +182,7 @@ export default function NodeStepper({
           {currentHint ? <span className="node-stepper-hint">{currentHint}</span> : null}
           {hasNeighbor ? (
             <span className="node-stepper-readonly-note">
-              前后节点为只读跳转，不办理、不改变本节点状态
+              其余节点为只读跳转，不办理、不改变本节点状态
             </span>
           ) : null}
         </p>

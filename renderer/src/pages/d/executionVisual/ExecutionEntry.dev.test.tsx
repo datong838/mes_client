@@ -38,16 +38,16 @@ describe('N17 顶部节点条（现场执行四节点，当前=实际执行）',
     expect(EXECUTION_STEPPER_HINT).toContain('0');
   });
 
-  it('首屏渲染节点条：当前节点 3/4、只读说明、相邻只读跳转', () => {
+  it('首屏渲染节点条：当前节点 3/4、只读说明、有去向节点均可只读跳转', () => {
     const html = renderToStaticMarkup(<ExecutionEntry />);
     expect(html).toContain('data-node-stepper');
     expect(html).toContain('当前节点 3/4');
     expect(html).toContain('aria-current="step"');
-    // 共享 NodeStepper：只有相邻前/后节点生成只读跳转，非相邻第 1 节点只读展示不给链接
+    // 共享 NodeStepper：当前节点外，有真实去向页的节点（含更远节点）都可只读跳转
     expect(html).toContain('href="#/page/production"');
     expect(html).toContain('href="#/page/reporting"');
-    expect(html).not.toContain('href="#/page/dispatch-commitments"');
-    expect(html).toContain('前后节点为只读跳转');
+    expect(html).toContain('href="#/page/dispatch-commitments"');
+    expect(html).toContain('其余节点为只读跳转');
   });
 });
 

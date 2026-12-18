@@ -174,7 +174,7 @@ describe('N13 顶部节点条（B08 NodeStepper）', () => {
     expect(html).toContain('data-node-stepper');
     expect(html).toContain('当前节点 2/3');
     expect(html).toContain('aria-current="step"');
-    expect(html).toContain('前后节点为只读跳转，不办理、不改变本节点状态');
+    expect(html).toContain('其余节点为只读跳转，不办理、不改变本节点状态');
     expect(html).toContain('href="#/page/production-sources"');
     expect(html).toContain('href="#/page/planning"');
     expect(html).toContain('PLN-01 发布来源');
@@ -293,7 +293,7 @@ describe('N14 顶部节点条（规划页 4 节点，当前=冻结仿真与排�
     expect(html).toContain('当前节点 3/4');
     expect(html).not.toContain('当前节点 2/3');
     expect(html).toContain('aria-current="step"');
-    expect(html).toContain('前后节点为只读跳转，不办理、不改变本节点状态');
+    expect(html).toContain('其余节点为只读跳转，不办理、不改变本节点状态');
     // 共享件只给相邻前后节点只读跳转：上一节点 PLN-02 接收、下一节点 PLN-03 派工
     expect(html).toContain('href="#/page/production-plan-intake"');
     expect(html).toContain('href="#/page/dispatch-commitments"');

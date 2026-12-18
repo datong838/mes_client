@@ -196,19 +196,18 @@ describe('N03 报价编制与审价页面（SAL-02）', () => {
     expect(html).not.toContain('bjdh');
   });
 
-  it('顶部节点条：本节点高亮，上一节点只读跳转，后节点无页面不做死链', () => {
+  it('顶部节点条：本节点高亮，其余节点都挂真实去向（需求来源 / 页内审价与采纳页签）', () => {
     const html = renderToStaticMarkup(<QuotationWorkspaceView {...makeProps()} />);
     expect(html).toMatch(/class="node-step is-current"[^>]*aria-current="step"/);
     expect(html).toContain('当前节点 2/4');
-    expect(html).toContain('href="#customer-demand"');
     expect(html).toContain('上一节点（只读跳转）：需求来源');
     expect(html).toContain('data-readonly="true"');
-    // 下一节点「独立审价」当前没有独立页面，不应生成死链（只读文本 span）
+    // 需求来源 → 客户与需求页；独立审价 → 本页「编制与审价」页签；客户采纳 → 本页「客户采纳」页签
     const anchors = html.match(/<a\b[^>]*data-readonly="true"[^>]*>/g) ?? [];
-    expect(anchors).toHaveLength(1);
-    expect(html).toMatch(/<a\b[^>]*href="#customer-demand"[^>]*data-role="prev"/);
-    expect(html).toMatch(/<span\b[^>]*data-role="next"[^>]*>/);
-    expect(html).not.toMatch(/<a\b[^>]*data-role="next"/);
+    expect(anchors).toHaveLength(3);
+    expect(html).toMatch(/<a\b[^>]*href="#\/page\/customer-demand"[^>]*data-role="prev"/);
+    expect(html).toMatch(/<a\b[^>]*href="#\/page\/quotation\?tab=draft"[^>]*data-role="next"/);
+    expect(html).toMatch(/<a\b[^>]*href="#\/page\/quotation\?tab=adoption"[^>]*data-role="other"/);
   });
 
   it('筛选/空态：状态与关键字筛选计数随条件变，空态给原因与清除动作', () => {

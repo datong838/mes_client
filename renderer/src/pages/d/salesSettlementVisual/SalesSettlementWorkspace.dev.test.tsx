@@ -36,7 +36,7 @@ describe('N43 顶部节点条（结算四节点，当前=来源准备）', () =>
     expect(html).toContain('data-node-stepper');
     expect(html).toContain('当前节点 1/4');
     expect(html).toContain('aria-current="step"');
-    expect(html).toContain('前后节点为只读跳转');
+    expect(html).toContain('其余节点为只读跳转');
   });
 });
 

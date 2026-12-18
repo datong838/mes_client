@@ -34,18 +34,18 @@ describe('N15 顶部节点条（派工页 4 节点，当前=派工分解）', ()
     expect(DISPATCH_STEPPER_HINT).toContain('71');
   });
 
-  it('首屏渲染派工节点条：当前节点 2/4、只读说明、上/下相邻只读跳转', () => {
+  it('首屏渲染派工节点条：当前节点 2/4、只读说明、有去向节点均可只读跳转', () => {
     const html = renderToStaticMarkup(<DispatchCommitmentsWorkspace />);
     expect(html).toContain('data-node-stepper');
     expect(html).toContain('当前节点 2/4');
     expect(html).toContain('aria-current="step"');
-    expect(html).toContain('前后节点为只读跳转，不办理、不改变本节点状态');
+    expect(html).toContain('其余节点为只读跳转，不办理、不改变本节点状态');
     expect(html).toContain('href="#/page/planning"');
     expect(html).toContain('href="#/page/dispatch-commitments"');
     expect(html).toContain('上一节点（只读跳转）：排程接收');
     expect(html).toContain('下一节点（只读跳转）：资源/材料承诺');
-    // 非相邻的第 4 节点只读展示、不给链接
-    expect(html).not.toContain('href="#/page/production"');
+    // 非相邻的第 4 节点有真实去向页，也给只读跳转（2026-12-18 起不再只限相邻前后）
+    expect(html).toContain('href="#/page/production"');
     expect(html).toContain('计划与班组岗位 · 派工分解与资源材料承诺');
   });
 });

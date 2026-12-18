@@ -48,7 +48,7 @@ describe('N18 顶部节点条（报工四节点，当前=报工登记）', () =>
     expect(html).toContain('aria-current="step"');
     // 共享 NodeStepper：只有相邻前/后节点生成只读跳转；第 1 节点相邻且有 route
     expect(html).toContain('href="#/page/production"');
-    expect(html).toContain('前后节点为只读跳转');
+    expect(html).toContain('其余节点为只读跳转');
   });
 });
 

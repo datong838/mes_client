@@ -64,10 +64,10 @@ describe('N12 · PLN-01 需求齐套与生产来源', () => {
     expect(html).toContain('当前节点 2/4');
     expect(html).toContain('aria-current="step"');
     expect(html).toContain('data-node-step="4"');
-    expect(html).toContain('前后节点为只读跳转，不办理、不改变本节点状态');
-    // 前置订单节点只读跳转；后置接收节点只定位不办理
+    expect(html).toContain('其余节点为只读跳转，不办理、不改变本节点状态');
+    // 前置订单节点与后置接收节点都有真实去向页，均可只读跳转；无去向的节点保持静态
     expect(html).toContain('href="#/page/sales-orders"');
-    expect(html).not.toContain('href="#/page/production-plan-intake"');
+    expect(html).toContain('href="#/page/production-plan-intake"');
   });
 
   it('口径与来源抽屉：真实端点与真表、6 步路线、三个动作边界、时限与数据边界齐全且无禁词', () => {

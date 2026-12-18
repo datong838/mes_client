@@ -53,7 +53,7 @@ describe('N11 · ENG-03 工程变更与适用范围', () => {
     expect(html).toContain('当前节点 1/4');
     expect(html).toContain('aria-current="step"');
     expect(html).toContain('data-node-step="4"');
-    expect(html).toContain('前后节点为只读跳转，不办理、不改变本节点状态');
+    expect(html).toContain('其余节点为只读跳转，不办理、不改变本节点状态');
   });
 
   it('口径与来源抽屉：真实端点与真表、6 步路线、三个动作边界、时限齐全且无禁词', () => {
