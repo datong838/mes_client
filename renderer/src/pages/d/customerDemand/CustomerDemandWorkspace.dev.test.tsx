@@ -37,11 +37,7 @@ vi.mock('../../../components/chainNav/AiReviewLink.js', () => ({
   aiReviewHandoff: () => {},
 }));
 
-import CustomerDemandWorkspace, {
-  CUSTOMER_DEMAND_NODE_STEPS,
-  CUSTOMER_DEMAND_STEPPER_GOAL,
-  CUSTOMER_DEMAND_STEPPER_HINT,
-} from './CustomerDemandWorkspace';
+import CustomerDemandWorkspace from './CustomerDemandWorkspace';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = readFileSync(join(HERE, 'CustomerDemandWorkspace.tsx'), 'utf-8');
@@ -49,30 +45,23 @@ const CSS = readFileSync(join(HERE, 'customerDemand.css'), 'utf-8');
 const BANNED = ['临时', '测试', '演示', '示例', 'mock', 'Mock'];
 
 describe('N02 · SAL-01 客户与需求', () => {
-  it('默认渲染：页头、三个分段页签与顶部节点条均在，渲染文本无禁词', () => {
+  it('默认渲染：页头与三个分段页签均在，渲染文本无禁词；不重复画子链路节点条', () => {
     const html = renderToStaticMarkup(<CustomerDemandWorkspace />);
     expect(html).toContain('cdemand-workspace cdemand-compact');
     expect(html).toContain('客户需求');
     expect(html).toContain('本岗具体任务');
     expect(html).toContain('订单未派工');
     expect(html).toContain('核对资料与办理全程');
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('aria-current="step"');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('本页办理动作');
     for (const word of BANNED) expect(html).not.toContain(word);
   });
 
-  it('顶部节点条：需求登记为当前节点，报价编制与审价为只读跳转', () => {
+  it('老库订单聚合口径说明保留在「订单未派工」区块，不再用子链路节点条提示', () => {
     const html = renderToStaticMarkup(<CustomerDemandWorkspace />);
-    expect(CUSTOMER_DEMAND_NODE_STEPS.map((s) => s.state)).toEqual(['current', 'todo', 'todo', 'todo']);
-    expect(CUSTOMER_DEMAND_NODE_STEPS[0].label).toBe('需求登记');
-    expect(CUSTOMER_DEMAND_NODE_STEPS[1].route).toBe('/page/quotation');
-    expect(CUSTOMER_DEMAND_STEPPER_GOAL).toContain('需求登记');
-    expect(CUSTOMER_DEMAND_STEPPER_GOAL).toContain('派工');
-    expect(CUSTOMER_DEMAND_STEPPER_HINT).toContain('老库订单聚合');
-    expect(html).toContain('当前节点 1/4');
-    expect(html).toContain('data-role="current"');
-    expect(html).toContain('href="#/page/quotation"');
-    expect(html).toContain('只读跳转，不可办理');
+    expect(html).toContain('老库订单聚合 ≠ 正式需求单');
+    expect(html).toContain('正式需求走本页「需求草稿 → 独立批准 → 正式需求」，独立批准后成立；本表只作选对象入口');
+    expect(html).not.toContain('需求登记');
   });
 
   it('老库订单聚合标记与折叠块：口径说明默认折叠，筛选块可折叠并显示当前条件', () => {
@@ -80,7 +69,7 @@ describe('N02 · SAL-01 客户与需求', () => {
     expect(html).toContain('data-testid="demand-legacy-tag"');
     expect(html).toContain('老库订单聚合 · 非正式需求单');
     expect(html).toContain('口径说明（老库订单聚合 ≠ 正式需求单）');
-    expect(html).toContain('demand_request 表当前 0 行');
+    expect(html).not.toContain('demand_request');
     expect(html).toContain('cdemand-fold cdemand-filter-fold');
     expect(html).toContain('筛选与查找（当前：全部）');
     // 原筛选维度逐项保留

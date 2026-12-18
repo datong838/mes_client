@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
 import type {
   CustomerOption,
   PriceMasterSummary,
@@ -61,13 +60,6 @@ export interface QuotationWorkspaceViewProps {
   onNewQuote: () => void;
   onExport: () => void;
 }
-
-export const QUOTATION_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '需求来源', hint: 'SAL-01 客户与需求（正式需求待落库）', state: 'todo', route: '/page/customer-demand' },
-  { no: 2, label: '编制报价', hint: '本页办理：台账、编制与审价', state: 'current', route: '/page/quotation' },
-  { no: 3, label: '独立审价', hint: '编制人不能当批准人（7 项门）', state: 'todo', route: '/page/quotation?tab=draft' },
-  { no: 4, label: '客户采纳', hint: '采纳 / 转订单 → SAL-03', state: 'todo', route: '/page/quotation?tab=adoption' },
-];
 
 export const REVIEW_GATES = [
   '同稿版本与全部行来源',
@@ -254,12 +246,6 @@ export function QuotationWorkspaceView({
 
   return (
     <div className="qw-page compact-stack">
-      <NodeStepper
-        steps={QUOTATION_NODE_STEPS}
-        goal="需求来源 → 报价编制 → 独立审价 → 客户采纳"
-        currentHint="本页办理报价编制：先看 13 张历史报价台账，再核对编制口径与独立审价门"
-      />
-
       <header className="compact-surface compact-stack qw-head">
         <div className="compact-head">
           <div className="qw-title">

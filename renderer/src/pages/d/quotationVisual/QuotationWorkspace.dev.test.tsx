@@ -158,11 +158,10 @@ function makeProps(overrides: Partial<QuotationWorkspaceViewProps> = {}): Quotat
 }
 
 describe('N03 报价编制与审价页面（SAL-02）', () => {
-  it('默认首屏：读取态 + 顶部节点条当前高亮 + 三个页签 + 无禁词', () => {
+  it('默认首屏：读取态 + 三个页签 + 无禁词；不重复画子链路节点条', () => {
     const html = renderToStaticMarkup(<QuotationWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('当前节点 2/4');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('本页办理动作');
     expect(html).toContain('正在读取报价台账');
     expect(html).toContain('① 报价台账');
     expect(html).toContain('② 编制与审价（草稿 → 审价 → 发布）');
@@ -194,20 +193,6 @@ describe('N03 报价编制与审价页面（SAL-02）', () => {
     // 来源说明不含内部字段名/英文枚举表名
     expect(html).not.toContain('sailprice');
     expect(html).not.toContain('bjdh');
-  });
-
-  it('顶部节点条：本节点高亮，其余节点都挂真实去向（需求来源 / 页内审价与采纳页签）', () => {
-    const html = renderToStaticMarkup(<QuotationWorkspaceView {...makeProps()} />);
-    expect(html).toMatch(/class="node-step is-current"[^>]*aria-current="step"/);
-    expect(html).toContain('当前节点 2/4');
-    expect(html).toContain('上一节点（只读跳转）：需求来源');
-    expect(html).toContain('data-readonly="true"');
-    // 需求来源 → 客户与需求页；独立审价 → 本页「编制与审价」页签；客户采纳 → 本页「客户采纳」页签
-    const anchors = html.match(/<a\b[^>]*data-readonly="true"[^>]*>/g) ?? [];
-    expect(anchors).toHaveLength(3);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/customer-demand"[^>]*data-role="prev"/);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/quotation\?tab=draft"[^>]*data-role="next"/);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/quotation\?tab=adoption"[^>]*data-role="other"/);
   });
 
   it('筛选/空态：状态与关键字筛选计数随条件变，空态给原因与清除动作', () => {

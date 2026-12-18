@@ -14,17 +14,6 @@ import "./customerDemand.css";
 import { readDecision, saveDecision, clearDecision, readChoice, saveChoice, clearChoice } from '../../../components/chainNav/reviewDecisions.js';
 import { readLogin } from '../../../lib/loginSession.js';
 import { aiReviewHandoff } from "../../../components/chainNav/AiReviewLink.js";
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
-// N02 · SAL-01 客户与需求：顶部常驻链路节点条（B08 共享件）。
-// 本页是 SAL-01 链首：只办需求登记（草稿 → 独立批准 → 正式需求）；下游报价、转订单、派工只做只读跳转。
-export const CUSTOMER_DEMAND_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '需求登记', hint: 'SAL-01 · 本页：草稿 → 独立批准 → 正式需求', state: 'current' },
-  { no: 2, label: '编制报价并送审价', hint: 'SAL-02 · N03', state: 'todo', route: '/page/quotation' },
-  { no: 3, label: '转订单', hint: 'SAL-03 · 订单与分批交付', state: 'todo' },
-  { no: 4, label: '派工', hint: 'PLN-03 · 派工分解与资源承诺', state: 'todo' },
-];
-export const CUSTOMER_DEMAND_STEPPER_GOAL = '需求登记 → 编制报价并送审价 → 转订单 → 派工';
-export const CUSTOMER_DEMAND_STEPPER_HINT = '客户订单未派工列表是老库订单聚合，只作选对象入口，不是正式需求单；正式需求走本页办理，独立批准后成立。';
 let closeDemandTip = null;
 function Hint({ text: text2, children, className = "" }) {
   const [open, setOpen] = useState(false);
@@ -229,7 +218,7 @@ function DemandList({selected,onSelect,search,onSearch}) {
   const current=rows.find(item=>item.id===selected)||rows[0];
   const filtersOn=view!=='all'||orderNo.trim()!==''||!!search.trim();
   const resetFilters=()=>{setView('all');setOrderNo('');onSearch('');setPage(1);};
-  return <section className="surface cdemand-examples"><header><div><h2>客户订单未派工<em className="cdemand-legacy-tag" data-testid="demand-legacy-tag">老库订单聚合 · 非正式需求单</em></h2><details className="cdemand-fold"><summary>口径说明（老库订单聚合 ≠ 正式需求单）</summary><p>数据来自现有客户订单行（客户订单行按产品×客户聚合），不是正式客户需求单据——合同口径的 demand_request 表当前 0 行。正式需求请走「需求草稿 → 独立批准 → 正式需求」，本表只作选对象入口；分页在数据库层完成。</p></details></div><label>查找需求<input value={search} onChange={event=>{onSearch(event.target.value);setPage(1);}} placeholder="模号、产品编码或品名"/></label></header>
+  return <section className="surface cdemand-examples"><header><div><h2>客户订单未派工<em className="cdemand-legacy-tag" data-testid="demand-legacy-tag">老库订单聚合 · 非正式需求单</em></h2><details className="cdemand-fold"><summary>口径说明（老库订单聚合 ≠ 正式需求单）</summary><p>数据来自现有客户订单行（客户订单行按产品×客户聚合），不是正式客户需求单据。正式需求走本页「需求草稿 → 独立批准 → 正式需求」，独立批准后成立；本表只作选对象入口，按全库数据分页。</p></details></div><label>查找需求<input value={search} onChange={event=>{onSearch(event.target.value);setPage(1);}} placeholder="模号、产品编码或品名"/></label></header>
     <details className="cdemand-fold cdemand-filter-fold" open><summary>筛选与查找（当前：{VIEWS.find(v=>v.key===view)?.label||'全部'}{orderNo.trim()?` · 订单号 ${orderNo.trim()}`:''}{search.trim()?` · 关键字 ${search.trim()}`:''}）</summary><div className="cdemand-filter-bar">
       <div className="cdemand-task-filters" role="group" aria-label="按派工状态筛选">{VIEWS.map(v=><button type="button" key={v.key} aria-pressed={view===v.key} onClick={()=>{setView(v.key);setPage(1);}}>{v.label}</button>)}</div>
       <label className="cdemand-filter-field">客户订单号<input value={orderNo} onChange={event=>{setOrderNo(event.target.value);setPage(1);}} placeholder="如 KYC-CGDD2412295" list="demand-order-samples" style={{width:150}}/><datalist id="demand-order-samples">{orderSamples.slice(0,50).map(c=><option value={c.code} key={c.code}>{`${c.code}（${c.count} 组）`}</option>)}</datalist></label>
@@ -546,7 +535,6 @@ export default function CustomerDemandWorkspace() {
   if (importOpen) return <div><button className="cdraft-entry-button" onClick={() => setImportOpen(false)}>返回原客户需求与转单工作区</button><DemandImportWorkspace /></div>;
   if (fullOpen) return <div><button className="cdraft-entry-button" onClick={() => setFullOpen(false)}>返回原客户需求与转单工作区</button><DemandDraftWorkspace /></div>;
   return <div className="cdemand-workspace cdemand-compact"><div className="cdemand-main" inert={!!panel}>
-  <NodeStepper steps={CUSTOMER_DEMAND_NODE_STEPS} goal={CUSTOMER_DEMAND_STEPPER_GOAL} currentHint={CUSTOMER_DEMAND_STEPPER_HINT} />
   <header className="cdemand-heading"><div><small>销售 / SAL-01 · 客户与需求池</small><h1>客户需求</h1><p className="ui-hint">需求、客户主档、转单和订单承诺，分别完成各自责任。</p></div><DesignTool title="客户需求交付边界"><span className="cdemand-demo">业务工作区 · 本地数据</span><p>任务来源与批准分别按原任务保留。主工作面的 AI 核对建议由 AI 实时生成，采纳由责任岗决定。</p></DesignTool></header>
   <InPageTabs label="客户需求分段" items={[['work','本岗具体任务'],['list','订单未派工'],['basis','核对资料与办理全程']]} active={sectab} onChange={setSectab} note="默认停在干活的「本岗具体任务」；核对资料与办理全程、需求列表各自独立，切换不丢当前选中的需求。"/>
   <section hidden={sectab!=='basis'} className="ui-panel" aria-label="五项核对资料"><header className="ui-panel-head"><h2>五项核对资料</h2><span>共 5 项 · 各自保留原件与核对结果，互不替代</span></header><div className="ui-table-wrap"><table className="ui-table"><thead><tr><th>类型</th><th>要做的事</th><th>状态</th><th>操作</th></tr></thead><tbody>
