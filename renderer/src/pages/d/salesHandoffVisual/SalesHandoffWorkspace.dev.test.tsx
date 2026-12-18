@@ -71,11 +71,10 @@ function makeProps(overrides: Partial<SalesHandoffViewProps> = {}): SalesHandoff
 }
 
 describe('N07 履约风险与岗位交接页面（SAL-06）', () => {
-  it('默认首屏：读取态 + 顶部节点条当前高亮 + 三个页签 + 无禁词', () => {
+  it('默认首屏：读取态 + 三个页签 + 无禁词；子链路与页签/主链重复不再画', () => {
     const html = renderToStaticMarkup(<SalesHandoffWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('当前节点 1/4');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('跟进履约风险');
     expect(html).toContain('正在读取履约风险指标');
     expect(html).toContain('① 履约风险（指标 + 订单清单）');
     expect(html).toContain('② 岗位交接（接收 / 完成）');
@@ -105,14 +104,6 @@ describe('N07 履约风险与岗位交接页面（SAL-06）', () => {
     expect(html).not.toContain('zdrdm');
   });
 
-  it('顶部节点条：本节点高亮，后续节点无页面不做死链，当前节点不是链接', () => {
-    const html = renderToStaticMarkup(<SalesHandoffWorkspaceView {...makeProps()} />);
-    expect(html).toContain('data-role="current"');
-    expect(html).toContain('<strong>跟进履约风险</strong>');
-    expect(html).toContain('当前节点 1/4');
-    expect(html).toContain('跟进履约风险 → 交接发起 → 承接 → 完成');
-    expect(html).not.toMatch(/<a\b[^>]*data-role=/);
-  });
 
   it('状态筛选与空态：已完成 0 条给业务空态与清除筛选', () => {
     const done = renderToStaticMarkup(<SalesHandoffWorkspaceView {...makeProps({ statusFilter: 'DONE' })} />);

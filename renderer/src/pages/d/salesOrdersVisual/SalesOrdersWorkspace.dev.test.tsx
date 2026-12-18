@@ -46,7 +46,7 @@ describe('N04 · SAL-03 订单与分批交付', () => {
   it('默认渲染：标题、底数块、在制订单清单与办理入口均在，渲染文本无禁词', () => {
     const html = renderToStaticMarkup(<SalesOrdersWorkspace />);
     expect(html).toContain('sorder-workspace sorder-compact');
-    expect(html).toContain('订单与分批交付');
+    expect(html).toContain('订单与批次交付');
     expect(html).toContain('订单与交付的真实底数');
     expect(html).toContain('在制订单清单');
     expect(html).toContain('正在读取未交订单…');
@@ -63,18 +63,18 @@ describe('N04 · SAL-03 订单与分批交付', () => {
     expect(html).not.toContain('data-testid="sales-orders-drawer"');
   });
 
-  it('顶部节点条：需求 → 报价 → 订单确认（当前）→ 分批 → 发货，前置节点只读跳转', () => {
+  it('子链路只留本页两步：订单确认（当前）→ 分批交付，不再复述主链和仓储域发货', () => {
     const html = renderToStaticMarkup(<SalesOrdersWorkspace />);
-    expect(SALES_ORDERS_NODE_STEPS.map((s) => s.state)).toEqual(['done', 'done', 'current', 'todo', 'todo']);
-    expect(SALES_ORDERS_NODE_STEPS[2].label).toBe('订单确认');
-    expect(SALES_ORDERS_STEPPER_GOAL).toBe('需求 → 报价 → 订单确认 → 分批 → 发货');
+    expect(SALES_ORDERS_NODE_STEPS.map((s) => s.state)).toEqual(['current', 'todo']);
+    expect(SALES_ORDERS_NODE_STEPS.map((s) => s.label)).toEqual(['订单确认', '分批交付']);
+    expect(SALES_ORDERS_STEPPER_GOAL).toBe('订单确认 → 分批交付');
     expect(SALES_ORDERS_STEPPER_HINT).toContain('不冒充已确认订单');
     expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 3/5');
+    expect(html).toContain('当前节点 1/2');
     expect(html).toContain('aria-current="step"');
-    expect(html).toContain('href="#/page/quotation"');
-    expect(html).toContain('data-role="prev"');
-    expect(html).toContain('只读跳转，不可办理');
+    expect(html).not.toContain('href="#/page/quotation"');
+    expect(html).not.toContain('page/shipping');
+    expect(html).not.toContain('承接客户需求');
   });
 
   it('口径与来源抽屉：默认隐藏；打开后含真实端点、18 条边界、办理路线、动作命令与时限边界', () => {

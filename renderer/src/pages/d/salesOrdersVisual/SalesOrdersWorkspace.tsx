@@ -26,13 +26,10 @@ import NodeStepper, { type NodeStepperStep } from '../../../components/visualSha
 // 口径：「需求 → 报价 → 订单确认 → 分批 → 发货」五段；本页高亮第 3 段「订单确认」，
 // 前置节点为只读跳转，后置只做定位不办理。
 export const SALES_ORDERS_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '承接客户需求', hint: 'SAL-01 · N02', state: 'done', route: '/page/customer-demand' },
-  { no: 2, label: '核报价与审价', hint: 'SAL-02 · N03', state: 'done', route: '/page/quotation' },
-  { no: 3, label: '订单确认', hint: 'SAL-03 · 本页：草稿 → 独立确认 → 分批', state: 'current' },
-  { no: 4, label: '分批交付', hint: 'SAL-03 · 按交期与客户批次分别确认', state: 'todo' },
-  { no: 5, label: '发货', hint: 'WH-04 · N31', state: 'todo', route: '/page/shipping' },
+  { no: 1, label: '订单确认', hint: 'SAL-03 · 本页：草稿 → 独立确认 → 分批', state: 'current' },
+  { no: 2, label: '分批交付', hint: 'SAL-03 · 按交期与客户批次分别确认', state: 'todo' },
 ];
-export const SALES_ORDERS_STEPPER_GOAL = '需求 → 报价 → 订单确认 → 分批 → 发货';
+export const SALES_ORDERS_STEPPER_GOAL = '订单确认 → 分批交付';
 export const SALES_ORDERS_STEPPER_HINT = '本页只办 SAL-03 订单确认与分批：在制清单与底数是现有客户订单行的真实读数（全部 draft 迁移快照），不冒充已确认订单。';
 let closeOrderTip = null;
 function Hint({ text: text2, children, className = "" }) {
@@ -211,7 +208,7 @@ export default function SalesOrdersWorkspace() {
   if (completeOrderDraftOpen) return <><a className="button secondary" href="#workbench">返回岗位工作台</a><button className="button secondary" onClick={() => { setCompleteOrderDraftOpen(false); if (draftReturnToLifecycle) setLocalOrderLifecycleOpen(true); setDraftReturnToLifecycle(false); }}>{draftReturnToLifecycle ? "返回订单与分批办理" : "返回原订单任务工作区"}</button><button className="button secondary" onClick={() => { setDraftReturnToLifecycle(false); setMaterializationSourceOpen(true); }}>查看同稿订单物化来源</button><OrderDraftWorkspace /></>;
   return <div className="sorder-workspace sorder-compact"><div className="sorder-main">
     <NodeStepper steps={SALES_ORDERS_NODE_STEPS} goal={SALES_ORDERS_STEPPER_GOAL} currentHint={SALES_ORDERS_STEPPER_HINT} />
-    <header className="sorder-heading"><div><small>销售工作台 · 订单与批次交付</small><h1>订单与分批交付</h1><p className="ui-hint">订单稿件、商业条款和交付批次分别核对。确认交付承诺不代表已经完成生产或发货。</p><div style={{marginLeft:'auto'}}><SendToStats className="link" page="订单与分批交付" source="客户订单" label="全部未交订单 · 按客户" /><button type="button" className="button secondary sorder-drawer-btn" onClick={() => setDrawerOpen(true)}>口径与来源</button></div></div></header>
+    <header className="sorder-heading"><div><small>销售工作台 · 订单与批次交付</small><h1>订单与批次交付</h1><p className="ui-hint">订单稿件、商业条款和交付批次分别核对。确认交付承诺不代表已经完成生产或发货。</p><div style={{marginLeft:'auto'}}><SendToStats className="link" page="订单与分批交付" source="客户订单" label="全部未交订单 · 按客户" /><button type="button" className="button secondary sorder-drawer-btn" onClick={() => setDrawerOpen(true)}>口径与来源</button></div></div></header>
     <RealBoundary />
     <OrderRegister />
     <details className="surface sorder-other"><summary>其他订单办理入口</summary><p>分别核对所选资料与办理条件，再进入对应步骤。</p><div className="sorder-other-grid"><article><h2>从草稿到分批确认</h2><p>沿已收草稿核对、独立审核、形成订单并确认交付批次。</p><button className="button secondary" onClick={() => setLocalOrderLifecycleOpen(true)}>办理订单与分批</button></article><article><h2>核对形成订单的资料</h2><p>查看已收草稿的订单行、引用和需补齐的资料。</p><button className="button secondary" onClick={() => setMaterializationSourceOpen(true)}>核对订单资料</button></article><article><h2>编制或修改订单草稿</h2><p>根据客户原件填写完整订单行，保存后交后续办理。</p><button className="button secondary" onClick={() => { setDraftReturnToLifecycle(false); setCompleteOrderDraftOpen(true); }}>进入订单草稿</button></article></div></details>

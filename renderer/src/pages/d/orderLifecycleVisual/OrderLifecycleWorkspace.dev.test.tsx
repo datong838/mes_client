@@ -43,7 +43,7 @@ describe('N05 · SAL-04 订单变更与生命周期', () => {
   it('默认渲染：标题、口径初始态、左选单/右对照两块与无禁词，抽屉默认隐藏', () => {
     const html = renderToStaticMarkup(<OrderLifecycleWorkspace />);
     expect(html).toContain('olife-workspace olife-compact');
-    expect(html).toContain('订单变更与生命周期');
+    expect(html).toContain('变更影响与生命周期');
     expect(html).toContain('正在读取订单全库口径…');
     expect(html).toContain('变更 / 关闭 / 重开记录');
     expect(html).toContain('订单明细与变更对照');
@@ -55,18 +55,18 @@ describe('N05 · SAL-04 订单变更与生命周期', () => {
     for (const word of BANNED) expect(html).not.toContain(word);
   });
 
-  it('顶部节点条：订单 → 变更申请（当前）→ 影响评估 → 批准 → 执行，前置节点只读跳转', () => {
+  it('子链路只留本页三步：变更申请（当前）→ 影响评估 → 批准，不再复述主链订单与下一段交接', () => {
     const html = renderToStaticMarkup(<OrderLifecycleWorkspace />);
-    expect(ORDER_LIFECYCLE_NODE_STEPS.map((s) => s.state)).toEqual(['done', 'current', 'todo', 'todo', 'todo']);
-    expect(ORDER_LIFECYCLE_NODE_STEPS[1].label).toBe('变更申请');
-    expect(ORDER_LIFECYCLE_STEPPER_GOAL).toBe('订单 → 变更申请 → 影响评估 → 批准 → 执行');
+    expect(ORDER_LIFECYCLE_NODE_STEPS.map((s) => s.state)).toEqual(['current', 'todo', 'todo']);
+    expect(ORDER_LIFECYCLE_NODE_STEPS.map((s) => s.label)).toEqual(['变更申请', '影响评估', '批准']);
+    expect(ORDER_LIFECYCLE_STEPPER_GOAL).toBe('变更申请 → 影响评估 → 批准');
     expect(ORDER_LIFECYCLE_STEPPER_HINT).toContain('当前 0 行');
     expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 2/5');
+    expect(html).toContain('当前节点 1/3');
     expect(html).toContain('aria-current="step"');
-    expect(html).toContain('href="#/page/sales-orders"');
-    expect(html).toContain('data-role="prev"');
-    expect(html).toContain('只读跳转，不可办理');
+    expect(html).not.toContain('href="#/page/sales-orders"');
+    expect(html).not.toContain('href="#/page/sales-handoff"');
+    expect(html).not.toMatch(/<a\b[^>]*data-readonly="true"[^>]*data-role=/);
   });
 
   it('口径与来源抽屉：真实端点、5 个动作边界、5 步路线、26 条规则与时限边界齐全', () => {

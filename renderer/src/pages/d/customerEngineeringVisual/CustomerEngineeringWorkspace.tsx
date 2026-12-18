@@ -8,28 +8,15 @@
 //   · 页面不出现任何客户名、规格版本号与回复原话。
 //
 // 2026-12-17（N06 · SAL-05 客户工程确认 紧凑版 · B08 共享件）：
-//   · 顶部常驻 NodeStepper：客户与需求 → 报价审价 → 客户工程确认（当前）→ 订单与分批交付；
+//   · 2026-12-18 复审：删顶部子链路节点条（4 个节点只是主链 4 个页面换名复述），只保留上方业务链定位；
 //   · 客户产品资料清单走真实服务端分页（page / pageSize，total=905，不再一次取 200 条后截断）；
 //   · 10 步角色链压成紧凑轨迹条；办理区与时间线并排为「左办理 · 右时间线」两栏；
 //   · 动作口径 / 办理路线 / 边界规则 / 岗位 / 时限边界收进右侧「口径与来源」抽屉，删掉页内平铺说明块。
 import React, {useEffect, useState} from 'react';
-import NodeStepper, {type NodeStepperStep} from '../../../components/visualShared/NodeStepper';
 import Pager from '../../../components/visualShared/Pager';
 import {useEngagementOverview, useEngagementTimeline, postEngagementAction, FALLBACK_ACTIONS} from './useEngagementChain';
 import {labels, actionRules, actionWhys, route, rules, roles} from './engineeringFixtures';
 import './customerEngineering.css';
-
-// N06 · SAL-05 客户工程确认：顶部常驻链路节点条（B08 共享件）。
-// 口径：SAL-01 客户与需求 / SAL-02 报价 → 本页 SAL-05（10 步角色链）→ SAL-03 订单与分批交付；
-// 前/后节点只做定位跳转，不办理、不写业务状态。
-export const CUSTOMER_ENGINEERING_NODE_STEPS: NodeStepperStep[] = [
-  {no: 1, label: '核客户需求', hint: 'SAL-01 · N02', state: 'done', route: '/page/customer-demand'},
-  {no: 2, label: '核报价与审价', hint: 'SAL-02 · N03', state: 'done', route: '/page/quotation'},
-  {no: 3, label: '核验客户确认', hint: 'SAL-05 · 本页：10 步角色链', state: 'current'},
-  {no: 4, label: '转订单并分批', hint: 'SAL-03 · N04', state: 'todo', route: '/page/sales-orders'},
-];
-export const CUSTOMER_ENGINEERING_STEPPER_GOAL = '核客户需求 → 核报价与审价 → 核验客户确认 → 转订单并分批';
-export const CUSTOMER_ENGINEERING_STEPPER_HINT = '本页只办 SAL-05：在客户产品资料（型号码）上逐份走 10 步角色链；前序需求/报价正式单据当前 0 行，链路按型号码独立起走、不借用其它页面的单据号。';
 
 /** 每页条数：与全站统一口径一致每页 20 条（905 条共 46 页）；服务端按 page/pageSize 返回，不一次拉全量。 */
 export const CUSTOMER_ENGINEERING_PAGE_SIZE = 20;
@@ -179,12 +166,11 @@ export default function CustomerEngineeringWorkspace() {
   };
 
   return <div className="ceng-workspace ceng-compact">
-    <NodeStepper steps={CUSTOMER_ENGINEERING_NODE_STEPS} goal={CUSTOMER_ENGINEERING_STEPPER_GOAL} currentHint={CUSTOMER_ENGINEERING_STEPPER_HINT} />
     <header className="ceng-heading ceng-head">
       <div>
-        <small>工程 / SAL-05 · 客户工程确认</small>
-        <h1>客户工程确认</h1>
-        <p className="ceng-sub">按型号码逐份走 10 步角色链：冻结送审资料包 → 登记客户原回复 → … → 独立核验客户授权；每步带岗位与前置，跳步须填责任声明并留痕。</p>
+        <small>工程 / SAL-05 · 客户工程确认协同</small>
+        <h1>客户工程确认协同</h1>
+        <p className="ceng-sub">按型号码逐份走 10 步角色链：冻结送审资料包 → 登记客户原回复 → … → 独立核验客户授权；每步带岗位与前置，跳步须填责任声明并留痕。前序需求/报价正式单据当前 0 行，链路按型号码独立起走、不借用其它页面的单据号。</p>
         <p className="ui-state" role="status">{statusLine}</p>
       </div>
       <div className="ceng-head-actions">

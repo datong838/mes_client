@@ -99,7 +99,7 @@ export default function NodeStepper({
 
   const currentIndex = list.findIndex((step) => step.state === 'current');
   const current = currentIndex >= 0 ? list[currentIndex] : null;
-  const hasNeighbor = currentIndex > 0 || (currentIndex >= 0 && currentIndex < list.length - 1);
+  const hasLinked = list.some((step, index) => index !== currentIndex && Boolean(step.route));
 
   return (
     <nav
@@ -177,10 +177,10 @@ export default function NodeStepper({
         })}
       </ol>
 
-      {currentHint || hasNeighbor ? (
+      {currentHint || hasLinked ? (
         <p className="node-stepper-note">
           {currentHint ? <span className="node-stepper-hint">{currentHint}</span> : null}
-          {hasNeighbor ? (
+          {hasLinked ? (
             <span className="node-stepper-readonly-note">
               其余节点为只读跳转，不办理、不改变本节点状态
             </span>

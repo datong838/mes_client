@@ -33,7 +33,8 @@ describe('N31 顶部节点条（发货四节点，当前=发货通知）', () =>
     expect(html).toContain('data-node-stepper');
     expect(html).toContain('当前节点 1/4');
     expect(html).toContain('aria-current="step"');
-    expect(html).toContain('其余节点为只读跳转');
+    // 本页节点都没有可跳去向，不出现「其余节点为只读跳转」说明
+    expect(html).not.toContain('其余节点为只读跳转');
   });
 });
 

@@ -21,13 +21,11 @@ import './orderLifecycle.css';
 // 顶部常驻链路节点条（B08 共享件）：订单 → 变更申请 → 影响评估 → 批准 → 执行。
 // 本页是 SAL-04，高亮第 2 段「变更申请」；前置订单节点只读跳转，后置节点只做定位。
 export const ORDER_LIFECYCLE_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '订单', hint: 'SAL-03 · N04', state: 'done', route: '/page/sales-orders' },
-  { no: 2, label: '变更申请', hint: 'SAL-04 · 本页：申请 → 影响评估 → 独立批准 → 执行', state: 'current' },
-  { no: 3, label: '影响评估', hint: 'SAL-04 · 交期 / 量 / 批次 / 余量', state: 'todo' },
-  { no: 4, label: '批准', hint: '独立批准（非申请人）', state: 'todo' },
-  { no: 5, label: '执行', hint: 'SAL-06 · N07 履约风险与岗位交接', state: 'todo', route: '/page/sales-handoff' },
+  { no: 1, label: '变更申请', hint: 'SAL-04 · 本页：申请 → 影响评估 → 独立批准 → 执行', state: 'current' },
+  { no: 2, label: '影响评估', hint: 'SAL-04 · 交期 / 量 / 批次 / 余量', state: 'todo' },
+  { no: 3, label: '批准', hint: '独立批准（非申请人）', state: 'todo' },
 ];
-export const ORDER_LIFECYCLE_STEPPER_GOAL = '订单 → 变更申请 → 影响评估 → 批准 → 执行';
+export const ORDER_LIFECYCLE_STEPPER_GOAL = '变更申请 → 影响评估 → 批准';
 export const ORDER_LIFECYCLE_STEPPER_HINT = '本页只读现有变更痕迹与订单明细对照：正式变更申请 / 影响评估 / 独立批准 / 执行表当前 0 行，规则与路线收进「口径与来源」。';
 
 // 右侧「口径与来源」抽屉：五个动作边界、办理路线、26 条边界规则、真实端点与时限边界。
@@ -97,7 +95,7 @@ export default function OrderLifecycleWorkspace() {
     <header className="olife-heading">
       <div>
         <small>销售与订单 / 范围变更与后续责任</small>
-        <h1>订单变更与生命周期</h1>
+        <h1>变更影响与生命周期</h1>
         <p className="ui-hint">先看原承诺、实际影响和责任，再办理变更、暂停、关闭或有界重开。</p>
         <p className="ui-state">
           {real.loading ? '正在读取订单全库口径…'

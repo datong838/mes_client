@@ -92,7 +92,6 @@
    口径：12px 基准字号 / 行高 1.45 / padding 12 / 密集表 28–32px / 左办理·右时间线两栏 /
         说明收进右侧抽屉；状态色仅蓝系 #27489c / #e8eefb / #cfdcf2，不使用绿色系。 */
 .ceng-compact{padding:0 18px 24px;font-size:12px;line-height:1.45}
-.ceng-compact .node-stepper{margin:0 0 6px}
 .ceng-compact .ceng-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:0 0 8px}
 .ceng-compact .ceng-head h1{font-size:18px;line-height:1.3;margin:2px 0}
 .ceng-compact .ceng-head small{font-size:11px;color:#5f7192}

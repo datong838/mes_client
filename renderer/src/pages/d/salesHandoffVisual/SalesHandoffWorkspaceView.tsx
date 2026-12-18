@@ -1,7 +1,6 @@
 // 履约风险与岗位交接（N07 / SAL-06）纯展示视图。
 // 数据全部由容器从真实端点读取后传入；本组件不发请求、不落库、不编默认值。
 import React from 'react';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
 import Pager from '../../../components/visualShared/Pager';
 import type { HandoffItem, HandoffListResponse, RiskMetric, RiskOverviewResponse } from './salesHandoffApi';
 
@@ -30,13 +29,6 @@ export interface SalesHandoffViewProps {
 }
 
 export const SAL_HANDOFF_PAGE_SIZE = 50;
-
-export const HANDOFF_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '跟进履约风险', hint: '指标与订单清单', state: 'current', route: '/page/sales-handoff' },
-  { no: 2, label: '交接发起', hint: '跟单发起交接', state: 'todo' },
-  { no: 3, label: '承接', hint: '责任岗接收或退回', state: 'todo' },
-  { no: 4, label: '完成', hint: '完成凭据与关闭', state: 'todo' },
-];
 
 export const RELATION_STAGES = [
   { key: 'customer-engineering', label: '客户工程确认', owner: '工程岗' },
@@ -150,12 +142,6 @@ export default function SalesHandoffWorkspaceView(props: SalesHandoffViewProps) 
 
   return (
     <div className="shp-page compact-stack">
-      <NodeStepper
-        steps={HANDOFF_NODE_STEPS}
-        goal="跟进履约风险 → 交接发起 → 承接 → 完成"
-        currentHint="本页办理履约风险核对与岗位交接：先看三项风险指标与交接单清单，再核对责任关系"
-      />
-
       <header className="compact-surface compact-stack shp-head">
         <div className="compact-head">
           <div className="shp-title">
@@ -167,7 +153,7 @@ export default function SalesHandoffWorkspaceView(props: SalesHandoffViewProps) 
               订单与批次交付
             </a>
             <a className="shp-link" href="#/page/customer-engineering">
-              客户工程确认
+              客户工程确认协同
             </a>
             <a className="shp-link" href="#/page/collaboration">
               跨岗协同
@@ -583,7 +569,7 @@ export default function SalesHandoffWorkspaceView(props: SalesHandoffViewProps) 
           </p>
           <div className="compact-row shp-jump-row">
             <a className="shp-link" href="#/page/customer-engineering">
-              客户工程确认
+              客户工程确认协同
             </a>
             <a className="shp-link" href="#/page/sales-orders">
               订单与批次交付

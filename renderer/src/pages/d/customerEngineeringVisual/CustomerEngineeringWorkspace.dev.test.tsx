@@ -3,7 +3,7 @@
  *
  * 覆盖：
  *   ① 默认渲染：标题、读取初始态、右侧入口、抽屉默认隐藏、无禁词；
- *   ② 顶部节点条：客户与需求 → 报价审价 → 客户工程确认（当前 3/4）→ 订单与分批交付，只读跳转；
+ *   ② 不再重复画子链路节点条（与主链重复）；页名与主链一致为「客户工程确认协同」，口径说明留页头；
  *   ③ 列表口径：服务端分页 page/pageSize（每页 50 条，不再写死 pageSize=200）与 Pager 接入；
  *   ④ 真实请求路径：列表 / 时间线 / 办理动作三个真端点，10 步定义齐全；
  *   ⑤ 口径与来源抽屉：真实端点、6 个岗位、动作 10 / 路线 6 / 规则 26 与时限边界；
@@ -17,9 +17,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import CustomerEngineeringWorkspace, {
-  CUSTOMER_ENGINEERING_NODE_STEPS,
-  CUSTOMER_ENGINEERING_STEPPER_GOAL,
-  CUSTOMER_ENGINEERING_STEPPER_HINT,
   CUSTOMER_ENGINEERING_PAGE_SIZE,
   CustomerEngineeringDrawer,
 } from './CustomerEngineeringWorkspace';
@@ -35,7 +32,9 @@ describe('N06 · SAL-05 客户工程确认', () => {
   it('默认渲染：标题、读取初始态与右侧入口，抽屉默认隐藏且无禁词', () => {
     const html = renderToStaticMarkup(<CustomerEngineeringWorkspace />);
     expect(html).toContain('ceng-workspace ceng-compact');
-    expect(html).toContain('客户工程确认');
+    expect(html).toContain('客户工程确认协同');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).toContain('链路按型号码独立起走、不借用其它页面的单据号');
     expect(html).toContain('正在读取客户产品资料口径…');
     expect(html).toContain('正在读取客户产品资料…');
     expect(html).toContain('口径与来源</button>');
@@ -43,20 +42,6 @@ describe('N06 · SAL-05 客户工程确认', () => {
     for (const word of BANNED) expect(html).not.toContain(word);
   });
 
-  it('顶部节点条：客户与需求 → 报价审价 → 客户工程确认（当前 3/4）→ 订单与分批交付，前后只读跳转', () => {
-    const html = renderToStaticMarkup(<CustomerEngineeringWorkspace />);
-    expect(CUSTOMER_ENGINEERING_NODE_STEPS.map((s) => s.state)).toEqual(['done', 'done', 'current', 'todo']);
-    expect(CUSTOMER_ENGINEERING_NODE_STEPS[2].label).toBe('核验客户确认');
-    expect(CUSTOMER_ENGINEERING_STEPPER_GOAL).toBe('核客户需求 → 核报价与审价 → 核验客户确认 → 转订单并分批');
-    expect(CUSTOMER_ENGINEERING_STEPPER_HINT).toContain('SAL-05');
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 3/4');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('data-node-step="1"');
-    expect(html).toContain('href="#/page/quotation"');
-    expect(html).toContain('href="#/page/sales-orders"');
-    expect(html).toContain('只读跳转，不可办理');
-  });
 
   it('列表口径：服务端分页 page/pageSize 每页 20 条并接共享 Pager，不再一次拉 pageSize=200', () => {
     expect(CUSTOMER_ENGINEERING_PAGE_SIZE).toBe(20);
