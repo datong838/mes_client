@@ -14,6 +14,85 @@ const clip = (text, max = 20) => {
   return first.length > max ? `${first.slice(0, max)}…` : first;
 };
 
+// 主/子链路外框与下方内容卡片左右齐边（2026-12-18 用户复审）。
+// 上下齐边 = 导航区两个框（主链路 / 子链路）与「可见内容卡片」顶到同一条左右竖线。
+// 以报价页（#quotation）为样板：其内容根 padding=0，可见卡片与导航同线。
+// 对齐做三件事（全部只作用于内容根 .router-shell > *）：
+//   1) 解除 max-width 居中收窄，把宽度撑满到导航块宽度；
+//   2) 按导航左边界对齐起点（覆盖窄屏 .app-content 的 12px padding）；
+//   3) 把内容根左右 padding 归零——用户看到的是「可见卡片」的边缘（受 padding 影响），
+//      不是透明容器根本身；全站 146 页容器自带 16/28/54/72px padding，会把卡片缩进一圈，
+//      正是用户反复说的「不齐整」。归零后可见卡片与导航外框齐边，与报价页样板一致。
+// 只读几何 + 只改内容根的宽度/边距/padding 样式；不改业务状态、不发请求、不碰节点宽度规则，
+// 也不写导航块自身的 margin（避免与 useNodeStepperFrame 的框对齐互相打架）。
+function useChainBlockFrame(route, parentRoute) {
+  const navRef = useRef(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    // 清掉历史版本把导航往内收的 margin，让导航恢复撑满。
+    nav.style.marginLeft = '';
+    nav.style.marginRight = '';
+    const contentRoot = () => document.querySelector('.router-shell > *');
+    // 记录所有被本 hook 改过宽/边距的元素，切页时统一恢复，避免残留。
+    const touched = new Set();
+    const clearInline = (el) => {
+      el.style.maxWidth = ''; el.style.width = ''; el.style.boxSizing = '';
+      el.style.marginLeft = ''; el.style.marginRight = '';
+      el.style.paddingLeft = ''; el.style.paddingRight = '';
+    };
+    const align = () => {
+      const content = contentRoot();
+      if (!content) return;
+      const nr = nav.getBoundingClientRect();
+      if (!nr.width) return;
+      // 解除限宽/居中，显式把内容根宽度设为导航宽度并按左边界对齐起点。
+      // 窄屏下 .app-content 有 12px 内边距、.router-shell 比导航窄，靠固定 width 撑开。
+      const shell = document.querySelector('.router-shell');
+      const sr = shell ? shell.getBoundingClientRect() : { left: nr.left };
+      touched.add(content);
+      content.style.boxSizing = 'border-box';
+      content.style.maxWidth = 'none';
+      content.style.width = `${nr.width}px`;
+      content.style.marginLeft = `${nr.left - sr.left}px`;
+      content.style.marginRight = '0px';
+      // 可见内容卡片受内容根 padding 影响会缩进一圈；归零左右 padding 让它顶到导航那条线。
+      content.style.paddingLeft = '0px';
+      content.style.paddingRight = '0px';
+      // demo 草稿页的内容根里还套一层 .proto-page（全局 max-width:1360 居中），
+      // 它才是那些页的可见卡片容器；同样撑满到内容根、归零 margin/padding，与导航齐边。
+      content.querySelectorAll('.proto-page').forEach((pp) => {
+        touched.add(pp);
+        pp.style.boxSizing = 'border-box';
+        pp.style.maxWidth = 'none';
+        pp.style.width = '100%';
+        pp.style.marginLeft = '0px';
+        pp.style.marginRight = '0px';
+        pp.style.paddingLeft = '0px';
+        pp.style.paddingRight = '0px';
+      });
+    };
+    align();
+    const t1 = window.setTimeout(align, 80);
+    const t2 = window.setTimeout(align, 450);
+    window.addEventListener('resize', align);
+    window.addEventListener('hashchange', align);
+    // 只观察导航：align 只改内容根，不会反向改变导航宽度，避免 ResizeObserver 回环。
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(align) : null;
+    if (ro) ro.observe(nav);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.removeEventListener('resize', align);
+      window.removeEventListener('hashchange', align);
+      if (ro) ro.disconnect();
+      touched.forEach(clearInline);
+      touched.clear();
+    };
+  }, [route, parentRoute]);
+  return navRef;
+}
+
 function ChainTrack({ nodes, currentAnchor, flagText, isLink }) {
   const trackRef = useRef(null);
   useEffect(() => {
@@ -53,6 +132,7 @@ function ChainTrack({ nodes, currentAnchor, flagText, isLink }) {
 }
 
 export function BusinessChainNavigation({ route, parentRoute }) {
+  const groupsFrameRef = useChainBlockFrame(route, parentRoute);
   // 页面自身已有「返回我的工作」时，卡内不再重复提供；没有时由卡补入口。
   const [pageOwnsBack,setPageOwnsBack]=useState(true);
   useEffect(()=>{
@@ -159,7 +239,7 @@ export function BusinessChainNavigation({ route, parentRoute }) {
 
   const trackBlock = <ChainTrack nodes={shownNodes} currentAnchor={shownAnchor} flagText={flagText} isLink={isLinkAnchor} />;
 
-  return <div className="bcn-groups" data-chain-segment={segmentText || undefined}>
+  return <div className="bcn-groups" ref={groupsFrameRef} data-chain-segment={segmentText || undefined}>
     {isTab && mergedMain ? <section className="bcn-locator-card bcn-main-card is-merged" aria-label="主链路 · 业务链定位与段位">
       <div className="bcn-locator-bar">
         <div className="bcn-locator-heading">

@@ -308,3 +308,34 @@ a.node-step:focus-visible {
     min-width: 0;
   }
 }
+
+/* 2026-12-18 复审：上下等宽（主链路 6 节点 ↔ 子链路节点）。
+   之前主干按 6 等分、子链按 5 等分，虽然各自左右对齐，但单卡宽度不同（实测 1810 宽下
+   主干 256.33px、子链 317.19px），切页/上下对照都很扎眼。这里统一为同一套列宽与间距，
+   并让内框左右留白与 .bcn-main-card 一致，使第 1~N 个子节点正好落在对应主干列下方。 */
+.node-stepper {
+  padding-left: 13px;
+  padding-right: 13px;
+}
+.node-stepper ol {
+  gap: 22px;
+}
+.node-stepper li {
+  flex: 0 0 calc((100% - 110px) / 6);
+  min-width: 128px;
+}
+.node-stepper li + li::before {
+  left: -16px;
+}
+@media (max-width: 980px) {
+  .node-stepper li {
+    flex: 0 0 150px;
+    min-width: 0;
+  }
+}
+@media (max-width: 600px) {
+  .node-stepper li {
+    flex: 0 0 132px;
+    min-width: 0;
+  }
+}
