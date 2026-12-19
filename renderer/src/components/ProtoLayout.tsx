@@ -1,4 +1,5 @@
 import React from 'react';
+import { stripDomainCode } from '../lib/businessTerms.js';
 
 /**
  * ProtoPage / ProtoSection —— 视觉稿版式适配组件（2026-12-04）
@@ -104,7 +105,7 @@ export function ProtoPage(props: ProtoPageProps): React.ReactElement {
       <header className="page-heading">
         <div className="title-row">
           <div>
-            {eyebrow && <small className="eyebrow">{eyebrow}</small>}
+            {eyebrow && <small className="eyebrow">{stripDomainCode(eyebrow)}</small>}
             <h1>{title}</h1>
           </div>
           {hint && <p className="subtle proto-hint">{hint}</p>}

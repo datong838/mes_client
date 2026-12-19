@@ -23,6 +23,26 @@ export interface NodeStepperProps {
   currentHint?: string;
   title?: string;
   emptyText?: string;
+  /**
+   * S02 方案 §6.1-5：整条无 route 时不渲染节点条（丙档降级的替代——删 JSX 改传 prop，
+   * 降级与恢复都是 prop 一改）。只对无 route 的页用；部分可点页不传，避免误隐藏。
+   */
+  hideWhenNoRoute?: boolean;
+}
+
+// S02 方案 §6.1-1：共享层回滚开关（60 文件共用一处，全站一键开关；关闭=回落现状渲染，
+// 不需要 git revert）。默认开启（null=未设置，按现状渲染）。模块级常量实现，组件保持无状态。
+let stepperEnabled: boolean | null = null;
+
+/** 设置节点条共享层开关；返回上一状态便于恢复（测试/灰度批次用）。 */
+export function setNodeStepperEnabled(next: boolean): boolean | null {
+  const prev = stepperEnabled;
+  stepperEnabled = next;
+  return prev;
+}
+
+export function isNodeStepperEnabled(): boolean {
+  return stepperEnabled !== false;
 }
 
 const STATE_TEXT: Record<NodeStepperState, string> = {
@@ -70,9 +90,15 @@ export default function NodeStepper({
   currentHint,
   title = '本页办理动作',
   emptyText = DEFAULT_EMPTY_TEXT,
+  hideWhenNoRoute = false,
 }: NodeStepperProps) {
   const list = Array.isArray(steps) ? steps : [];
   const { frameRef: navRef, segmentText } = useNodeStepperFrame(steps);
+
+  // S02 §6.1-1：共享层开关关闭 → 整条不渲染（回滚路径：关开关即恢复现状前形态，零残留）
+  if (!isNodeStepperEnabled()) return null;
+  // S02 §6.1-5：丙档降级——整条无 route 且显式要求隐藏时不渲染（不删页面 JSX，prop 可逆）
+  if (hideWhenNoRoute && list.length > 0 && list.every((step) => !step.route)) return null;
 
   if (list.length === 0) {
     return (

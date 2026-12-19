@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import NodeStepper, { type NodeStepperStep } from './NodeStepper';
+import NodeStepper, { setNodeStepperEnabled, type NodeStepperStep } from './NodeStepper';
 
 const steps: NodeStepperStep[] = [
   { no: 1, label: '需求登记', hint: '已受理', state: 'done', route: 'customer-demand' },
@@ -100,5 +100,58 @@ describe('NodeStepper 顶部节点条（B08）', () => {
     expect(css).toContain('--compact-accent: #27489c');
     expect(css).toContain('--compact-accent-bg: #e8eefb');
     expect(css).toContain('--compact-accent-line: #cfdcf2');
+  });
+});
+
+describe('S02 批 0 · 共享层回滚开关与 hideWhenNoRoute（方案 §6.1）', () => {
+  const staticSteps: NodeStepperStep[] = [
+    { no: 1, label: '期间关账', hint: '各范围尚未结账', state: 'done' },
+    { no: 2, label: '预检核对', hint: '核对清单（只读）', state: 'current' },
+    { no: 3, label: '结账', hint: '待上游完成', state: 'todo' },
+    { no: 4, label: '受控更正', hint: '后续节点', state: 'todo' },
+  ];
+
+  it('默认渲染：无 route 全静态（现状行为锁——40 页整改前基准）', () => {
+    const html = renderToStaticMarkup(<NodeStepper steps={staticSteps} />);
+    expect(html).not.toMatch(/<a\b/);
+    expect(html).not.toMatch(/<button\b/);
+    expect(html).toContain('当前节点 2/4');
+  });
+
+  it('setNodeStepperEnabled(false)：关闭时整条回落为隐藏（回滚=关开关，不用 git revert）', () => {
+    const prev = setNodeStepperEnabled(false);
+    try {
+      const html = renderToStaticMarkup(<NodeStepper steps={staticSteps} goal="期间结账" />);
+      // §6.1-1：关闭 = 不渲染节点条（含头部与列表），回滚零残留
+      expect(html).not.toContain('data-node-stepper');
+      expect(html).not.toContain('当前节点');
+    } finally {
+      setNodeStepperEnabled(prev === false ? false : true); // 恢复（null=默认开）
+    }
+  });
+
+  it('setNodeStepperEnabled 关-开往返：重开后行为与默认一致（开关幂等）', () => {
+    const prev = setNodeStepperEnabled(false);
+    setNodeStepperEnabled(prev === false ? false : true);
+    const html = renderToStaticMarkup(<NodeStepper steps={staticSteps} />);
+    expect(html).toContain('data-node-stepper');
+    expect(html).toContain('当前节点 2/4');
+  });
+
+  it('hideWhenNoRoute=true 且整条无 route：不渲染节点条（§6.1-5 丙档降级替代删 JSX）', () => {
+    const html = renderToStaticMarkup(<NodeStepper steps={staticSteps} hideWhenNoRoute />);
+    expect(html).not.toContain('data-node-stepper');
+  });
+
+  it('hideWhenNoRoute=true 但有 route：节点条照常渲染（不误伤部分可点页）', () => {
+    const html = renderToStaticMarkup(<NodeStepper steps={steps} hideWhenNoRoute />);
+    expect(html).toContain('data-node-stepper');
+    expect(html).toContain('href="#customer-demand"');
+  });
+
+  it('hideWhenNoRoute 不传（默认）：无 route 页保持现状静态渲染（40 页基准不受影响）', () => {
+    const html = renderToStaticMarkup(<NodeStepper steps={staticSteps} />);
+    expect(html).toContain('data-node-stepper');
+    expect(html).not.toMatch(/<a\b/);
   });
 });

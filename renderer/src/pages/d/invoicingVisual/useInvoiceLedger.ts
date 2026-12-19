@@ -49,8 +49,8 @@ const EMPTY: InvoiceLedgerState = {
 export function describeInvoiceLedger(s: InvoiceLedgerState): string {
   if (s.loading) return '正在核对税票与期间真数据…';
   if (s.error) return `税票与期间读取失败：${s.error}`;
-  return `税票行 ${s.invoiceLines}、官方行 ${s.officialLines}、覆盖控制 ${s.coverageControls}、覆盖修订 ${s.coverageRevisions}、期间 ${s.periods}、关账 ${s.closeRuns}、重开许可 ${s.reopenGrants}；`
-    + `可开票账单明细 ${s.billLines.toLocaleString('zh-CN')} 行；老库税票 ${s.invoicesTotal.toLocaleString('zh-CN')} 张、历史 ${s.historyTotal.toLocaleString('zh-CN')} 条。`;
+  return `税票行 ${s.invoiceLines}、官方行 ${s.officialLines}、用票范围核对 ${s.coverageControls}、用票范围修订 ${s.coverageRevisions}、期间 ${s.periods}、关账 ${s.closeRuns}、重开许可 ${s.reopenGrants}；`
+    + `可开票账单明细 ${s.billLines.toLocaleString('zh-CN')} 行；历史税票 ${s.invoicesTotal.toLocaleString('zh-CN')} 张、历史 ${s.historyTotal.toLocaleString('zh-CN')} 条。`;
 }
 
 export function useInvoiceLedger(): InvoiceLedgerState {

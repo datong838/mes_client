@@ -11,18 +11,15 @@ import { useWorkspaceState } from '../customerDemand/WorkspaceSession';
 import InvoicePeriodPanel, { periodInitial } from './InvoicePeriodPanel';
 import { InvoiceHint as Hint, InvoiceField as Field, decimal as u, money as f, rounded } from './InvoiceUI';
 import './invoicing.css';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
 import InvoiceLedgerReview from './InvoiceLedgerReview';
-// N44 · FIN-02 税票登记与期间审核：四节点定位条（税票登记 → 期间审核 → 开票 → 期间重开/更正）。
-// 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
-export const INV2_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '税票登记', hint: '本页：税票登记 0 行（税票一张都没落库）、可开票账单明细 102,699 行', state: 'current' },
-  { no: 2, label: '期间审核', hint: '会计期间 1 条（LEGACY 兜底）；期间关账 0', state: 'todo' },
-  { no: 3, label: '开票', hint: '开票主数据；老库税票 10,174 张（真列表）', state: 'todo' },
-  { no: 4, label: '期间重开/更正', hint: '有限重开许可 0、更正 0', state: 'todo' },
+// P45 · FIN-02 税票登记与期间审核：子链路 4 节点改页内分段页签（R35 甲档，2026-12-19 用户拍板）。
+// ①可办登记；②③④本页只读（期间审核/开票台账/重开更正属相邻段办理）——三段如实标只读（R35 补注）。
+export const INV_TABS = [
+  { key: 'register', label: '① 税票登记', note: '登记已开税票并核债务分量', tab: 'register', readonly: false },
+  { key: 'review', label: '② 期间审核', note: '期间口径与关账状态（只读）', tab: 'period', readonly: true },
+  { key: 'issue', label: '③ 开票', note: '历史税票台账可查（只读）', tab: 'register', readonly: true },
+  { key: 'reopen', label: '④ 期间重开/更正', note: '有限重开与更正（只读）', tab: 'period', readonly: true },
 ];
-export const INV2_STEPPER_GOAL = '税票登记 → 期间审核 → 开票 → 期间重开/更正';
-export const INV2_STEPPER_HINT = '本页真口径：税票一张都没落库（税票行/覆盖控制全 0）；可开票依据是真的——销售账单明细 102,699 行、会计期间 1 条；老库税票 10,174 张可查，本页只做只读核对。';
 import {useInvoicingSummary,describeInvoicing} from './useInvoicingSummary';
 
 function InvRealSummary(){
@@ -56,7 +53,7 @@ export default function InvoicingWorkspace(){
  const voidRows=[{id:'TAX-2026-VOID-BASE',number:'VOID-2026-BASE-026',kind:'normal',mode:'amount_only',net:'300.0000',tax:'39.0000',hasCredit:false},...s.records];const voidRecord=voidRows.find(r=>r.id===s.voidTarget);const canVoid=!blocked&&scopeOpen&&s.voidRead&&!!voidRecord&&!s.voided.includes(voidRecord.id)&&!!s.voidOn&&!!s.voidEvidence&&!!s.reason.trim();
  const recordVoid=()=>{if(!canVoid)return;patch({voided:[...s.voided,voidRecord.id]});onResult({command:'invoice.recordVoid',av:identities.void[1],title:'原税票外部作废证据的合成登记',text:`${voidRecord.id} / VOID-2026-EVENT-${s.voided.length+1}，只追加真实外部已作废证据与税票状态。R没有金额字段，不显示“冲减0”或推导退款；原债务/原资金/核销不改变。`,invoiceId:voidRecord.id});};
  const scene=value=>{const op=s.tab==='period'?(p.task==='reopen'?'reopen':'close'):s.tab;patch({scene:value,unknownOp:op,read:false,voidRead:false});setP(x=>({...x,read:false}));show(null);setQuery(false);};
- return <><NodeStepper steps={INV2_NODE_STEPS} goal={INV2_STEPPER_GOAL} currentHint={INV2_STEPPER_HINT} /><InvoiceLedgerReview /><section className="invoice-workspace"><header className="invoice-heading"><div><span className="invoice-kicker">发票账款与期间 / FIN-02</span><h1 ref={heading} tabIndex={-1}>税票登记与期间审核</h1></div><DesignTool title="税票与期间设计条件"><div className="invoice-tools"><span className="invoice-demo">本地界面 · 无税务/银行请求</span><label>独立场景<select value={s.scene} onChange={e=>scene(e.target.value)}><option value="ready">资料齐备</option><option value="missing">原票/证据/来源不完整</option><option value="changed">来源或额度已变化</option><option value="blockers">期间有未决源</option><option value="unknown">当前任务原结果未知</option></select></label></div></DesignTool></header><InvRealSummary/>
+ return <><InvoiceLedgerReview /><section className="invoice-workspace"><header className="invoice-heading"><div><span className="invoice-kicker">发票账款与期间</span><h1 ref={heading} tabIndex={-1}>税票登记与期间审核</h1></div><DesignTool title="税票与期间设计条件"><div className="invoice-tools"><span className="invoice-demo">本地界面 · 无税务/银行请求</span><label>独立场景<select value={s.scene} onChange={e=>scene(e.target.value)}><option value="ready">资料齐备</option><option value="missing">原票/证据/来源不完整</option><option value="changed">来源或额度已变化</option><option value="blockers">期间有未决源</option><option value="unknown">当前任务原结果未知</option></select></label></div></DesignTool></header><p className="ui-hint inv-readonly-note">本页只读核对外开税票与原债务分量，不代开票、收付款或核销；办理入口见下方说明。</p><InvRealSummary/><div className="compact-tabs" role="tablist" aria-label="本页办理步骤">{INV_TABS.map(tab=><button key={tab.key} type="button" role="tab" aria-selected={s.tab===tab.tab&&((tab.key!=='issue')||(s.tab==='register'))} onClick={()=>{if(tab.key!=='register'&&tab.tab!==s.tab){patch({tab:tab.tab,reason:'',read:false,voidRead:false});setSelectedResult(null);setP(x=>({...x,read:false}));show(null);}}}><strong>{tab.label}</strong><small>{tab.note}</small></button>)}</div>
  <section className="ui-panel" aria-label="税票这一步能办什么"><div className="ui-panel-head"><h2>这一步能办什么</h2><span>—</span></div><p className="ui-hint">登记已存在的税票，逐行核债务分量；作废、收付、核销和关期分别办理。</p><p className="ui-hint">红冲不删原票：冲红引用真实原票/原行及当前信用额度，量价税分轴；不能直接抹原税票。</p><p className="ui-hint">作废不减债：作废证据不等退款或债务取消，原债、原付款与本金均保。</p></section>
  <section className="inv-review" aria-label="发票登记明细"><div className="inv-review-head"><div><small>财务 / 发票</small><h2>发票登记明细</h2><p>当前资料 · 一厂 · 往来方甲</p></div><span>{s.records.length?'已有登记记录':'待核对'}</span></div><div className="inv-review-grid"><div className="inv-review-scroll"><table><thead><tr><th>发票号码</th><th>票据类型</th><th>未税金额</th><th>税额</th><th>价税合计</th><th>状态</th></tr></thead><tbody><tr><td><button type="button" onClick={()=>show('capacity')}>{form.number||'待填写'}</button></td><td>{s.kind==='normal'?'正票':'冲红票'}</td><td>{net===null?'待填写':`${f(net)} CNY`}</td><td>{tax===null?'待填写':`${f(tax)} CNY`}</td><td>{net===null||tax===null?'待核对':`${f(net+tax)} CNY`}</td><td>填写待核对</td></tr></tbody></table></div><aside><small>当前办理</small><strong>核对外部票据</strong><p>登记、收付款和核销分别办理。</p><button type="button" disabled={s.scene==='unknown'&&s.tab!=='register'} onClick={()=>{if(s.tab!=='register'){patch({tab:'register',reason:'',read:false,voidRead:false});setSelectedResult(null);setP(x=>({...x,read:false}));show(null);}requestAnimationFrame(()=>document.querySelector('.invoice-form')?.scrollIntoView({behavior:'smooth',block:'start'}));}}>填写发票资料</button></aside></div><p className="inv-review-note">表中显示当前填写内容，并非已登记结果；可查看下方登记记录。</p></section>
  <div className="invoice-context"><span>当前主体 <strong>一厂法律主体 / 往来方甲</strong></span><span>原币 <strong>CNY</strong></span><span>读取截至 <strong>{new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})}</strong></span><Hint text="准确4身份：登记税票、原票作废、FIN02关闭/重开；没有独立税务开票或红冲命令。"><button className="link" onClick={()=>show('scope')}>本页职责范围 <Info size={15}/></button></Hint></div>

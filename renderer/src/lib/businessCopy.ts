@@ -15,8 +15,9 @@
 const CJK = /[\u4e00-\u9fff]/;
 
 const PHRASES: Array<[RegExp | string, string]> = [
-  // 整句/来源脚注
+  // 整句/来源脚注（最长优先由 SORTED_PHRASES 保证）
   ['只读核对，不写任何业务状态', '仅供查看，不会修改任何业务数据'],
+  ['只做只读核对', '只做核对'],
   ['只读核对', '仅供参考'],
   ['真数据', '实际数据'],
   ['底表', '业务记录'],
@@ -30,6 +31,10 @@ const PHRASES: Array<[RegExp | string, string]> = [
   ['不写库、不补工序', '不会修改数据、不会补工序'],
   ['不写库', '不修改数据'],
   ['写库', '修改数据'],
+  // 落库语义细分（H02 方案 3.2 注）：长词先吃，单独「落库」保留「生效」兼容既有页
+  ['尚未落库', '尚未生成正式记录'],
+  ['待落库', '待生成正式记录'],
+  ['落库后', '生成正式记录后'],
   ['落库', '生效'],
   ['服务端业务：', '业务核对：'],
   ['服务端读取：', '数据核对：'],
@@ -45,6 +50,7 @@ const PHRASES: Array<[RegExp | string, string]> = [
   ['本地快照', '本页临时记录'],
   ['快照', '记录'],
   ['字段', '信息'],
+  ['读写端点', '读写入口'],
   ['写端点', '写入入口'],
   ['端点', '办理入口'],
   ['真表', '业务记录'],
@@ -63,7 +69,6 @@ const PHRASES: Array<[RegExp | string, string]> = [
   ['未建表', '尚无记录'],
   ['未挂 HTTP', '暂未开放'],
   ['空体校验', '内容校验'],
-  ['写端点', '写入入口'],
   // 本机/本地、系统实现术语 → 业务说法
   ['只做本机对照', '只在本页对照'],
   ['本机对照', '本页对照'],
@@ -71,15 +76,14 @@ const PHRASES: Array<[RegExp | string, string]> = [
   ['只存本机', '只保存在本页'],
   ['本机文件', '电脑上的文件'],
   ['本机清单', '本页清单'],
-  ['本机工作会话', '本页临时记录'],
   ['本机', '本页'],
   ['数据库权限', '系统管理权限'],
   ['数据库正文', '系统底层数据'],
   ['数据库', '系统资料'],
+  ['后端未提供接口', '暂未开放'],
   ['后端未提供', '暂未开放'],
   ['后端当前只提供', '当前只支持'],
   ['后端已标注', '系统已标注'],
-  ['后端未提供接口', '暂未开放'],
   ['后端', '系统'],
   ['前端工作区', '对应工作区'],
   ['前端', '页面'],
@@ -121,6 +125,22 @@ const PHRASES: Array<[RegExp | string, string]> = [
   ['生成回执', '生成办理结果'],
   ['业务回执', '业务办理结果'],
   ['接口', '办理入口'],
+  // H02 方案 3.2：漏词与错拼补录（长整句在前，独立短词在后——排序兜底见 SORTED_PHRASES）
+  ['只读真库', '仅查看现有业务数据'],
+  ['真库行数', '现有记录条数'],
+  ['真库缺项', '现有记录的缺项'],
+  ['真库', '现有业务数据'],
+  ['真读数', '实际数据'],
+  ['库内读数', '现有数据'],
+  ['库内真实', '现有记录的'],
+  ['库内', '现有记录'],
+  ['写入入口内容校验 400', '写入入口内容校验未通过'],
+  ['无写入服务', '暂未开放办理'],
+  ['写入服务', '办理能力'],
+  ['暂存表', '暂存清单'],
+  // 「写入入口」仅在非「内容校验」语境下单用替换（方案 3.2：单用 → 办理入口；
+  // 负向前瞻保证 toBusinessCopy 幂等——已替换文本二次调用不再变化，方案 §6 验收点）
+  [/写入入口(?!内容校验)/, '办理入口'],
 ];
 
 const TABLE_NAMES: Record<string, string> = {
@@ -338,6 +358,9 @@ const LOWER_MAP: Record<string, string> = {
   false: '否',
   unknown: '未知',
   null: '—',
+  // H02 方案 3.3：服务端 note 常见英文标识的业务名（hr-design 等 *.page.ts 中英混写）
+  worker: '员工',
+  employees: '员工',
 };
 
 function cleanPunctuation(s: string): string {
@@ -359,6 +382,54 @@ function cleanPunctuation(s: string): string {
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/^[：:·,，、;；]+/, '')
     .replace(/[·,，、;；：]+$/, '');
+}
+
+// H02 方案 3.1：词条按源串长度降序（最长优先），长的整句先命中，短词不再吞并长词边界。
+// 仅影响「哪个词条先尝试匹配」；替换语义见 replacePhrases（单遍扫描）。
+const SORTED_PHRASES: Array<[RegExp | string, string]> = [...PHRASES].sort(
+  (a, b) => phraseSourceLength(b[0]) - phraseSourceLength(a[0]),
+);
+
+function phraseSourceLength(from: RegExp | string): number {
+  return typeof from === 'string' ? from.length : String(from.source).length;
+}
+
+/**
+ * H02 方案 3.1：单遍替换——按位置从左到右扫描，每个位置只尝试「最长优先」的词条，
+ * 命中后跳到替换产物末尾（替换结果不再参与本轮匹配），避免：
+ *   ① 短词先命中吃掉长词边界（「读写端点」→「读 + 写入入口」病句）；
+ *   ② 替换产物被后续词条二次加工（「真库（真库）」「防重复防重」叠字）。
+ */
+function replacePhrases(s: string): string {
+  let out = '';
+  let i = 0;
+  while (i < s.length) {
+    let matched = false;
+    // SORTED_PHRASES 已按长度降序：第一个命中的就是该位置的最长词条
+    for (const [from, to] of SORTED_PHRASES) {
+      if (typeof from === 'string') {
+        if (s.startsWith(from, i)) {
+          out += to;
+          i += from.length;
+          matched = true;
+          break;
+        }
+      } else {
+        const m = from.exec(s.slice(i));
+        if (m && m.index === 0) {
+          out += to;
+          i += m[0].length;
+          matched = true;
+          break;
+        }
+      }
+    }
+    if (!matched) {
+      out += s[i];
+      i += 1;
+    }
+  }
+  return out;
 }
 
 /** 把一段展示文案转成业务人员看得懂的说法（纯函数，幂等）。 */
@@ -387,14 +458,8 @@ export function toBusinessCopy(input: string): string {
     (_m, token) => ENUM_LABELS[token] ?? token,
   );
 
-  // 3) 固定业务短语
-  for (const [from, to] of PHRASES) {
-    if (typeof from === 'string') {
-      if (s.includes(from)) s = s.split(from).join(to);
-    } else {
-      s = s.replace(from, to);
-    }
-  }
+  // 3) 固定业务短语（H02 方案 3.1：最长优先 + 单遍替换，替换产物不再参与本轮匹配）
+  s = replacePhrases(s);
 
   // 3b) 表名通配（如 xxx_*）与英文 ID → 业务说法
   s = s.replace(/\b[a-z][a-z0-9_]*\*/g, (token) => {
@@ -404,6 +469,15 @@ export function toBusinessCopy(input: string): string {
     return '相关记录';
   });
   s = s.replace(/\bID\b/g, '编号');
+  // H02 方案 3.3 残句防护（前置）：token 紧邻「来自/为/是/用/按」等介词时，先按已知映射翻成业务名
+  //（payrollRun→现有工资记录、worker→员工），映射不认识的给「现有系统记录」，
+  // 不留「来自；」式残句。必须在驼峰/孤立英文删除规则之前执行。
+  s = s.replace(/((?:来自|为|是|用|按)\s*)([a-z][a-zA-Z0-9_]*)(?=\s*[；;，,])/g, (_m, prep, token) => {
+    if (token === 'payrollRun') return `来自现有工资记录`;
+    if (token === 'worker') return `来自员工`;
+    const known = CAMEL_NAMES[token] ?? TABLE_NAMES[token] ?? LOWER_MAP[token.toLowerCase()] ?? '';
+    return known ? `${prep.trimEnd()}${known}` : `${prep.trimEnd()}现有系统记录`;
+  });
   // 4) 数据表名 → 业务名词；未知表名直接去掉，不留英文标识
   s = s.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g, (token) => TABLE_NAMES[token] ?? '');
   // 5) 驼峰字段/表名 → 业务名词；未知的直接去掉（保留 kWh 这类单位）
@@ -427,6 +501,12 @@ export function toBusinessCopy(input: string): string {
     if (token in ENUM_LABELS) return ENUM_LABELS[token];
     return '';
   });
+  // 6c) H02 方案 3.2：数字状态码不在正文露出（400 → 未通过；写入 N 行 → 登记 N 条）
+  s = s.replace(/内容校验\s*400/g, '内容校验未通过');
+  s = s.replace(/校验\s*400(?![\d])/g, '校验未通过');
+  s = s.replace(/(?<![\d.,%])400(?![\d.,%])/g, '未通过');
+  s = s.replace(/写入\s*(\d+)\s*行/g, '登记 $1 条');
+  s = s.replace(/未通过\s+([^\s])/g, '未通过$1');
 
   // 7) 去重括号里的同义中文（“已确认（已确认）” → “已确认”）并清理标点
   s = s.replace(/业务记录(?=[\u4e00-\u9fff]{2,8}记录)/g, '');

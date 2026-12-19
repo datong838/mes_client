@@ -7,7 +7,7 @@ export default function InvoiceLedgerReview() {
   const s = useInvoiceLedger();
   const cells: { k: string; v: string }[] = [
     { k: '税票行', v: s.invoiceLines.toLocaleString('zh-CN') },
-    { k: '覆盖控制', v: s.coverageControls.toLocaleString('zh-CN') },
+    { k: '用票范围核对', v: s.coverageControls.toLocaleString('zh-CN') },
     { k: '会计期间', v: s.periods.toLocaleString('zh-CN') },
     { k: '可开票账单明细', v: s.billLines.toLocaleString('zh-CN') },
   ];
