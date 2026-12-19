@@ -1,5 +1,4 @@
 import React from 'react';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
 import Pager from '../../../components/visualShared/Pager';
 import type {
   PayrollAdjustmentsResponse,
@@ -17,12 +16,6 @@ export type PayrollTab = 'duty' | 'publish' | 'settle';
 export type DutyStatusFilter = '' | 'calculated' | 'published' | 'settled';
 
 export const PEOPLE_PAGE_SIZE = 8;
-
-export const PAYROLL_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '核工资草算', hint: 'HR-02 · N50', state: 'todo', route: '/page/payroll-calculation' },
-  { no: 2, label: '发布工资并清偿', hint: 'HR-03 · N51', state: 'current', route: '/page/payroll-settlement' },
-  { no: 3, label: '文件与审阅', hint: 'DOC-01 · N52', state: 'todo', route: '/page/document-review' },
-];
 
 export const PAYROLL_ROLES = ['薪酬经办', '复核批准岗', '申诉受理岗', '财务出纳'] as const;
 
@@ -72,17 +65,17 @@ export const PAYROLL_ACTIONS: Array<{ key: string; name: string; hint: string }>
   {
     key: 'publish',
     name: '批准发布（正常 / 申诉两套）',
-    hint: 'POST page/payrollSettlement/{runId}/publish 要求 records_data kind=payrollRun 处于 calculated（现 0 行，待 N50 草算落库）',
+    hint: '发布前需已有已草算工资单与独立批准；当前无已草算批次，暂无可发布对象',
   },
   {
     key: 'reject',
     name: '退回草算',
-    hint: '退回 N50 重新草算；当前无已草算批次可退回',
+    hint: '退回上一步重新草算；当前无已草算批次可退回',
   },
   {
     key: 'adjust',
     name: '登记调整草稿（正常 / 申诉两套）',
-    hint: 'adjust 只登记完整目标或差额草稿，不改当前依据与已付款项；等待 N50 草算产出',
+    hint: '只登记完整目标或差额草稿，不改当前依据与已付款项；待草算生成后再办',
   },
   {
     key: 'settle',
@@ -207,16 +200,10 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
 
   return (
     <div className="psv-page compact-stack">
-      <NodeStepper
-        steps={PAYROLL_NODE_STEPS}
-        goal="工资与提成草算 → 工资发布与清偿 → 文件与审阅"
-        currentHint="本页办理工资发布、支付核实与申诉：先看工资责任与来源底数，再看发布与调整，最后看清偿与申诉"
-      />
-
       <header className="compact-surface compact-stack psv-head">
         <div className="compact-head">
           <div className="psv-title">
-            <p className="psv-kicker">人事与资格 · HR-03 · N51</p>
+            <p className="psv-kicker">人事与资格</p>
             <h1>工资发布、支付核实与申诉</h1>
           </div>
           <div className="compact-row psv-head-actions">
@@ -239,17 +226,17 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
           <div className="psv-stat">
             <small>工资批次</small>
             <strong>{formatNumber(runs)}</strong>
-            <span>payroll_run · 迁移占位 1 行</span>
+            <span>历史占位 1 行</span>
           </div>
           <div className="psv-stat">
             <small>员工</small>
             <strong>{formatNumber(employeeCount)}</strong>
-            <span>新库 employee 表</span>
+            <span>现有员工主档</span>
           </div>
           <div className="psv-stat">
             <small>工时天</small>
             <strong>{formatNumber(laborDays)}</strong>
-            <span>statWorkerDaily · 工时海量</span>
+            <span>工时记录 · 数据量大</span>
           </div>
           <div className="psv-stat">
             <small>待办</small>
@@ -268,19 +255,20 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
         </div>
 
         <p className="compact-muted">
-          真实口径来自工资真口径（page/payroll-summary：批次 {formatNumber(runs)} / 工资行 {formatNumber(lines)} /
+          本页数据以现有记录为准：工资批次 {formatNumber(runs)} / 工资行 {formatNumber(lines)} /
           工资单 {formatNumber(statements)} / 调整 {formatNumber(adjustmentsTotal)} / 在册员工 {formatNumber(employeeCount)} /
-          工时天 {formatNumber(laborDays)}）、工资结算（page/payrollSettlement：{formatNumber(settlementTotal)} 张）、工资条与申诉（page/payslipAppeal/payslips{' '}
-          {formatNumber(payslipTotal)} 行 / appeals {formatNumber(appealTotal)} 条）、更正草稿与调整单（page/payrollCorrection/drafts{' '}
-          {formatNumber(draftTotal)} / page/payrollCalculation/adjustments {formatNumber(adjustmentTotal)}）、核对差异（payroll-checks{' '}
-          {formatNumber(checkTotal)} / payroll/variance {formatNumber(varianceTotal)}）与老库人事档案基本工资（people：{formatNumber(peopleTotalAll)} 人）。社保、个税、绩效、考勤扣款在老库无数据源，老系统也从未算过工资；原本地合成案例已移除。
+          工时天 {formatNumber(laborDays)}；工资结算 {formatNumber(settlementTotal)} 张；工资条与申诉 {formatNumber(payslipTotal)} 行 /{' '}
+          {formatNumber(appealTotal)} 条；更正草稿与调整单 {formatNumber(draftTotal)} / {formatNumber(adjustmentTotal)}；核对差异{' '}
+          {formatNumber(checkTotal)} 项 / 偏差 {formatNumber(varianceTotal)} 项；历史人事档案基本工资 {formatNumber(peopleTotalAll)} 人。社保、个税、绩效、考勤扣款在历史档案中没有数据来源，历史上也从未核算过工资；本页不估算。
         </p>
         {loading ? (
           <p className="compact-muted" role="status">
-            正在读取工资真口径、结算与申诉台账及人事档案基本工资…
+            正在读取工资汇总、结算与申诉台账及人事档案基本工资…
           </p>
         ) : null}
       </header>
+
+      <p className="compact-muted psv-boundary">本页办理工资发布、支付核实与员工申诉；草算在上一段，审阅文件在文件与审阅域。</p>
 
       <div className="compact-tabs psv-tabs" role="tablist" aria-label="工资发布与清偿分区">
         <button type="button" role="tab" aria-selected={tab === 'duty'} onClick={() => onTabChange('duty')}>
@@ -311,7 +299,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
               <div className="compact-head">
                 <h3>当前工资责任</h3>
                 <span className="compact-count">
-                  工资单 {formatNumber(statements)} 份 · payroll_run {formatNumber(runs)} 锚点
+                  工资单 {formatNumber(statements)} 份 · 工资批次 {formatNumber(runs)} 个（历史占位）
                 </span>
               </div>
               <div className="compact-row psv-filters">
@@ -365,7 +353,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
                         <td colSpan={7} className="psv-empty-cell">
                           {loading
                             ? '正在读取工资结算台账…'
-                            : `暂无工资单（payroll_employee_statement ${formatNumber(statements)}；page/payrollSettlement ${formatNumber(settlementTotal)} 行；上游 N50 草算尚未产出非锚点行${statusFilter ? `；当前筛选：${statusLabel(statusFilter)}` : ''}）`}
+                            : `暂无工资单（工资单记录 ${formatNumber(statements)} 份；结算台账 ${formatNumber(settlementTotal)} 行；上游草算尚未生成传导记录${statusFilter ? `；当前筛选：${statusLabel(statusFilter)}` : ''}）`}
                         </td>
                       </tr>
                     )}
@@ -373,7 +361,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
                 </table>
               </div>
               <p className="compact-muted">
-                工资责任发布后金额不可随意改：调整只登记完整目标或差额草稿，已付款项保持原事实；未冻结草算与独立整 run 批准前不出正式责任。
+                工资责任确认后不再改动：调整只留差异与说明，已付款项按原凭证，未结算部分经独立审批后处理。
               </p>
             </section>
 
@@ -395,7 +383,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
                 ))}
               </div>
               <p className="compact-muted">
-                待办由已草算 / 已发布 / 待清偿工资单派生，当前均为 0；时限无真源，不设默认值；发布前需独立批准（N50 / N51 分岗）。
+                待办由已草算 / 已发布 / 待清偿工资单派生，当前均为 0；时限要求暂无数据来源，不设默认值；发布前需独立审批（草算与发布分岗）。
               </p>
             </section>
 
@@ -491,7 +479,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
                 />
               ) : null}
               <p className="compact-muted">
-                来自老库人事档案 pubygxx 只读底数（员工码 / 姓名 / 部门 / 职位 / 入职日 / baseWages / 在职标记）；老系统没有工资台账，社保、个税、绩效、考勤扣款无源，基本工资只能作草算基数，不能直接当应发。
+                来自历史人事档案的只读底数（员工码 / 姓名 / 部门 / 职位 / 入职日 / 基本工资 / 在职标记）；历史系统没有工资台账，社保、个税、绩效、考勤扣款无数据来源，基本工资只能作草算基数，不能直接当作应发。
               </p>
             </section>
           </div>
@@ -541,7 +529,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
                     </div>
                   </dl>
                   <p className="compact-muted">
-                    该员工暂无工资单与工资条；基本工资来自人事档案，只作草算基数，应发、扣款与实发须由 N50 草算与独立确认后形成。
+                    该员工暂无工资单与工资条；基本工资来自人事档案，只作草算基数，应发、扣款与实发须由草算与独立确认后形成。
                   </p>
                 </>
               ) : (
@@ -569,7 +557,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
             <section className="compact-surface compact-stack" aria-label="发布动作边界">
               <div className="compact-head">
                 <h3>发布动作</h3>
-                <span className="compact-count">写端点存在 · 无 calculated 对象</span>
+                <span className="compact-count">尚无已草算批次</span>
               </div>
               <div className="compact-row psv-actions">
                 <button type="button" className="button primary" disabled title="需先有已草算工资单">
@@ -580,8 +568,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
                 </button>
               </div>
               <p className="compact-muted">
-                服务端已存在 POST page/payrollSettlement/{'{runId}'}/publish（要求 status=calculated）与 /settle（要求 status=published）；当前 records_data
-                kind=payrollRun 0 行，无对象可发布或清偿，按钮保持禁用；待 N50 工资草算落库后再接写动作。
+                已具备工资发布与清偿的办理入口；当前没有已草算的工资单，无对象可发布或清偿，按钮保持禁用；待工资草算生成正式记录后再办理。
               </p>
             </section>
           </div>
@@ -595,7 +582,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
               <div className="compact-head">
                 <h3>已草算批次与发布明细</h3>
                 <span className="compact-count">
-                  批次 {formatNumber(runs)} 锚点 · 工资条 {formatNumber(payslipTotal)} 行
+                  批次 {formatNumber(runs)} 个（历史占位）· 工资条 {formatNumber(payslipTotal)} 行
                 </span>
               </div>
               <div className="compact-row psv-filters">
@@ -644,8 +631,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
                     ) : (
                       <tr>
                         <td colSpan={6} className="psv-empty-cell">
-                          无发布明细（page/payslipAppeal/payslips {formatNumber(payslipTotal)} 行；page/payrollSettlement{' '}
-                          {formatNumber(settlementTotal)} 行；payroll_line {formatNumber(lines)} 锚点）
+                          无发布明细（工资条 {formatNumber(payslipTotal)} 行；工资结算 {formatNumber(settlementTotal)} 行；工资行 {formatNumber(lines)} 行（历史占位））
                         </td>
                       </tr>
                     )}
@@ -653,7 +639,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
                 </table>
               </div>
               <p className="compact-muted">
-                发布明细来自已草算工资单的 lines；发布切换当前应付依据，不改变已付款项，也不代表已付款。待 N50 草算写入 records_data kind=payrollRun 后才有明细。
+                发布明细来自已草算工资单的工资行；发布切换当前应付依据，不改变已付款项，也不代表已付款。待工资草算生成正式记录后才有明细。
               </p>
             </section>
 
@@ -814,7 +800,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
                   <tbody>
                     <tr>
                       <td colSpan={6} className="psv-empty-cell">
-                        无清偿记录（payroll_payment_allocation 0；工资单 {formatNumber(statements)} 张，无已付可核；依赖 N50 草算与发布）
+                        无清偿记录（清偿分摊 0 行；工资单 {formatNumber(statements)} 张，无已付可核；依赖草算与发布）
                       </td>
                     </tr>
                   </tbody>
@@ -941,7 +927,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
               <h4>真实来源与当前计数</h4>
               <ul className="psv-list">
                 <li>
-                  工资真口径（GET /api/tnet/page/payroll-summary）：批次 {formatNumber(runs)} 锚点 / 工资行 {formatNumber(lines)} 锚点 / 调整{' '}
+                  工资汇总（现有记录）：批次 {formatNumber(runs)}（历史占位）/ 工资行 {formatNumber(lines)}（历史占位）/ 调整{' '}
                   {formatNumber(adjustmentsTotal)} / 工资单 {formatNumber(statements)} / 在册员工 {formatNumber(employeeCount)} / 工时天{' '}
                   {formatNumber(laborDays)}。
                 </li>
@@ -990,16 +976,16 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
             <section>
               <h4>工资来源缺口</h4>
               <ul className="psv-list">
-                <li>老库只有人事档案基本工资 baseWages（1,026 人，样本 7,569.35 / 4,320）；老系统没有工资台账。</li>
-                <li>社保、个税、绩效、考勤扣款在老库没有数据源，服务端不估算；草算只按传入增减项计算并标注 _noLegacyTaxSource。</li>
-                <li>工时 statWorkerDaily 95,486 行、新库员工 4,030 人；工时海量而工资从未算过，草算落库依赖 N50。</li>
+                <li>历史档案只有人事基本工资（1,026 人，样本 7,569.35 / 4,320）；历史上没有工资台账。</li>
+                <li>社保、个税、绩效、考勤扣款在历史档案中没有数据来源，不估算；草算只按传入增减项计算，并标注无历史税额来源。</li>
+                <li>工时记录 95,486 行、现有员工 4,030 人；工时数据量大而工资从未核算，草算以现有记录为准。</li>
               </ul>
             </section>
 
             <section>
               <h4>写端点与落库边界</h4>
               <ul className="psv-list">
-                <li>records_data 新 kind payrollRun / payrollAdjustment / payslipAppeal 当前均为 0 行；payroll_run / payroll_line 各 1 行是迁移占位。</li>
+                <li>工资批次、调整单与申诉当前均为 0 行；工资批次与工资行各 1 行是历史占位。</li>
                 <li>POST page/payrollSettlement/{'{runId}'}/publish 要求 status=calculated；/settle 要求 status=published；状态不满足返回 409。</li>
                 <li>POST page/payslipAppeal/appeal 要求员工在人事档案且同员工同期间不重复；申诉复核与结案动作尚未建模。</li>
                 <li>全部写动作须服务端校验（幂等键 + 版本 CAS + 岗位权限）并同事务写事件与回执；当前无对象可办，页面按钮禁用并保留口径。</li>
@@ -1011,8 +997,8 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
               <ul className="psv-list">
                 <li>原发布 / 清偿 / 申诉尝试结果未知：先按原请求号查原回执，未查到不授权重做，不更换幂等键。</li>
                 <li>缺源不填 0：草算、原批准、银行凭证任一缺失时不推断、不按今日口径补齐。</li>
-                <li>跨页口径：工资草算与提成归 N50；真实收付款、退款与资金计划归 N45 / N46；文件与原档审阅归 N52；本页只做工资责任发布、清偿核实与申诉受理。</li>
-                <li>老库数据只读对照，不改老库、不冒充新表业务数据。</li>
+                <li>跨页口径：工资草算与提成在上一步「工资与提成草算」办理；真实收付款、退款与资金计划在资金域办理；文件与原档审阅在文件与审阅域办理；本页只做工资责任发布、清偿核实与申诉受理。</li>
+                <li>历史档案只读对照，不改历史数据，也不冒充当前业务记录。</li>
               </ul>
             </section>
           </div>

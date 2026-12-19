@@ -8,7 +8,6 @@ import PayrollSettlementWorkspace from './PayrollSettlementWorkspace';
 import PayrollSettlementView, {
   DUTY_STATUS_FILTERS,
   PAYROLL_ACTIONS,
-  PAYROLL_NODE_STEPS,
   PAYROLL_ROLES,
   PAYROLL_STEPS,
   PAYROLL_TODOS,
@@ -71,7 +70,7 @@ const CHECKS: PayrollChecksResponse = { items: [], total: 0, page: 1, pageSize: 
 const VARIANCE: PayrollVarianceResponse = {
   items: [],
   total: 0,
-  note: '工资单来自 payrollRun；现有数据 worker 时薪/考勤无台账，偏差只做单内一致性',
+  note: '工资单来自现有工资记录；现有数据中员工时薪/考勤无台账，偏差只做单内一致性',
 };
 
 const PEOPLE: PeopleResponse = {
@@ -119,16 +118,17 @@ function makeProps(overrides: Partial<PayrollViewProps> = {}): PayrollViewProps 
 }
 
 describe('N51 工资发布、支付核实与申诉', () => {
-  it('默认渲染：节点条当前 N51、四统计真实口径、四身份、三页签与责任空态', () => {
+  it('默认渲染：无子链路节点条、页头边界句、四统计真实口径、四身份、三页签与责任空态', () => {
     const html = renderToStaticMarkup(<PayrollSettlementView {...makeProps()} />);
     expect(html).toContain('工资发布、支付核实与申诉');
-    expect(html).toContain('人事与资格 · HR-03 · N51');
-    // 节点条：当前节点高亮 N51，前后只读跳转
-    expect(PAYROLL_NODE_STEPS.map((s) => s.state)).toEqual(['todo', 'current', 'todo']);
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('href="#/page/payroll-calculation"');
-    expect(html).toContain('href="#/page/document-review"');
-    expect(html).toContain('工资与提成草算 → 工资发布与清偿 → 文件与审阅');
+    expect(html).toContain('人事与资格');
+    // P04：子链路整条不画（自指当前节点 + 相邻段/跨域换名），页头一句话边界
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('本页办理动作');
+    expect(html).not.toContain('subchain');
+    expect(html).not.toContain('其余节点为只读跳转');
+    expect(html).toContain('本页办理工资发布、支付核实与员工申诉；草算在上一段，审阅文件在文件与审阅域。');
+    expect(html).not.toMatch(/HR-0|N5[0-9]|DOC-01|老库|迁移占位|NSQ|真口径/);
     // 四统计
     expect(html).toContain('工资批次');
     expect(html).toContain('4,030');
@@ -142,10 +142,10 @@ describe('N51 工资发布、支付核实与申诉', () => {
     expect(html).toContain('③ 清偿与申诉');
     expect(html).toContain('role="tab"');
     // 当前工资责任空态与真实计数
-    expect(html).toContain('工资单 0 份 · payroll_run 1 锚点');
+    expect(html).toContain('工资单 0 份 · 工资批次 1 个（历史占位）');
     expect(html).toContain('暂无工资单');
-    expect(html).toContain('page/payrollSettlement 0 行');
-    expect(html).toContain('上游 N50 草算尚未产出非锚点行');
+    expect(html).toContain('结算台账 0 行');
+    expect(html).toContain('上游草算尚未生成传导记录');
     // 禁用写动作
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>批准发布<\/button>/);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>退回草算<\/button>/);
@@ -169,7 +169,7 @@ describe('N51 工资发布、支付核实与申诉', () => {
         })}
       />,
     );
-    expect(loadingHtml).toContain('正在读取工资真口径');
+    expect(loadingHtml).toContain('正在读取工资汇总、结算与申诉台账及人事档案基本工资');
     expect(loadingHtml).not.toContain('undefined');
     expect(loadingHtml).not.toContain('NaN');
 
@@ -222,11 +222,11 @@ describe('N51 工资发布、支付核实与申诉', () => {
     expect(html).toContain('已草算批次与发布明细');
     expect(html).toContain('（暂无已草算批次）');
     expect(html).toContain('无发布明细');
-    expect(html).toContain('page/payslipAppeal/payslips 0 行');
+    expect(html).toContain('工资条 0 行');
     expect(html).toContain('暂无调整草稿');
     expect(html).toContain('暂无调整单');
     expect(html).toContain('工资单与人事基数核对');
-    expect(html).toContain('工资单来自 payrollRun');
+    expect(html).toContain('工资单来自现有工资记录');
     expect(html).toContain('发布不等于已付款');
   });
 
@@ -234,7 +234,7 @@ describe('N51 工资发布、支付核实与申诉', () => {
     const html = renderToStaticMarkup(<PayrollSettlementView {...makeProps({ tab: 'settle' })} />);
     expect(html).toContain('清偿核实');
     expect(html).toContain('无清偿记录');
-    expect(html).toContain('payroll_payment_allocation 0');
+    expect(html).toContain('清偿分摊 0 行');
     expect(html).toContain('暂无工资条');
     expect(html).toContain('申诉 / 调整');
     expect(html).toContain('暂无申诉');
@@ -252,8 +252,9 @@ describe('N51 工资发布、支付核实与申诉', () => {
     expect(html).toContain('写端点与落库边界');
     expect(html).toContain('未知回执与跨页口径');
     for (const a of PAYROLL_ACTIONS) expect(html).toContain(a.name);
-    expect(html).toContain('baseWages');
-    expect(html).toContain('_noLegacyTaxSource');
+    expect(html).toContain('历史档案只有人事基本工资');
+    expect(html).toContain('历史档案中没有数据来源');
+    expect(html).not.toMatch(/HR-0|N5[0-9]|DOC-01|老库|迁移占位|NSQ/);
     expect(html).toContain('关闭');
   });
 
@@ -348,6 +349,8 @@ describe('N51 工资发布、支付核实与申诉', () => {
     for (const w of ['临时', '测试', '演示', '示例', 'mock', 'Mock']) {
       expect(html).not.toContain(w);
     }
+    expect(source).not.toContain('PAYROLL_NODE_STEPS');
+    expect(source).not.toMatch(/HR-0|N5[0-9]|DOC-01|迁移占位|NSQ/);
     expect(renderToStaticMarkup(<PayrollSettlementWorkspace />)).toContain('工资发布、支付核实与申诉');
   });
 });

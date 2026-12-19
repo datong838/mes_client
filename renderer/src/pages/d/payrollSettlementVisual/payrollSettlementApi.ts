@@ -1,10 +1,9 @@
-// 工资发布、支付核实与申诉（N51 / HR-03）读接口封装。
+// 工资发布、支付核实与申诉读接口封装。
 // 只接真实读端点：工资真口径（page/payroll-summary）、工资结算（page/payrollSettlement）、
 // 工资条与申诉（page/payslipAppeal/payslips、appeals）、更正草稿与调整单
 // （page/payrollCorrection/drafts、page/payrollCalculation/adjustments）、
-// 工资核对与偏差（payroll-checks、payroll/variance）、以及老库人事档案基本工资（people）。
-// 发布 / 清偿 / 申诉写端点要求 records_data kind=payrollRun 已有 calculated/published 行，
-// 当前 0 行（依赖 N50 草算落库），写动作本页禁用并说明，不伪造状态。
+// 工资核对与偏差（payroll-checks、payroll/variance）、以及历史人事档案基本工资（people）。
+// 发布 / 清偿 / 申诉写入口要求已有已草算 / 已发布工资单；当前 0 行，写动作本页禁用并说明，不伪造状态。
 
 export const PAYROLL_SUMMARY_ENDPOINT = '/api/tnet/page/payroll-summary';
 export const PAYROLL_SETTLEMENT_ENDPOINT = '/api/tnet/page/payrollSettlement';

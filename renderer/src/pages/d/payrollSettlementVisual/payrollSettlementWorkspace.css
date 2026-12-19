@@ -460,3 +460,6 @@ button.psv-chip:hover {
     max-width: 100%;
   }
 }
+
+/* P04 · 子链路整条不画后的页头边界句（只读一句，不与主链导航重复） */
+.psv-boundary{margin:0 0 8px;line-height:1.5}
