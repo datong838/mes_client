@@ -93,7 +93,7 @@ export default function JourneyReview({chain, stuck, next, role = '责任岗', s
       </>}
 
     <details className="jr-ledger" aria-label="AI 核对台账">
-      <summary>核对台账 · 本机留档 {ledger.length} 条{ledger.length ? '' : '（采纳后在这里可查、可撤销）'}</summary>
+      <summary>核对台账 · 本次留档 {ledger.length} 条{ledger.length ? '' : '（采纳后在这里可查、可撤销）'}</summary>
       <p className="jr-ledger-note">台账记的是「谁在什么时候核对了哪条链的哪一段、采纳了什么建议」。它不产生放行、不改单据；撤销只删这条留档。</p>
       {ledger.length
         ? <ul>

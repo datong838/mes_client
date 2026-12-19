@@ -23,14 +23,18 @@ export function SuggestionBody({text, dense = false}) {
 //  ② 执行核对 —— 按当前提示词触发 AI 生成（演示：读剧本；改过提示词则按改后意图给结构化回答）
 //  ③ 核对结果 —— 三列对照（单据原文/核对建议/处理状态），核对建议为完整具体内容
 // 采纳动线：只查看留档 / 交责任岗核对（联动协同对话 mes-chat-task）。
+// H17 方案 §2.1②：未核对时显示中性话（不回显编造的剧本原文/结论）
+const NEUTRAL_SOURCE = '尚未核对：执行核对后取自当前单据原文';
+const NEUTRAL_SUGGESTION = '尚未核对：点「执行核对」由 AI 按当前提示词生成；无据项写「未取得」。';
+
 export function aiReviewHandoff({group, title, source, suggestion, role}) {
   window.dispatchEvent(new CustomEvent('mes-chat-task', {detail: {group, title, source, suggestion, role}}));
 }
 
 // 核对任务卡：岗位页与协同对话共用同一实现，含「AI 建议 → 责任岗采纳」的完整闭环。
-// 采纳前状态为「AI 已生成 · 待责任岗采纳」，采纳后写明采纳人、时刻并声明已回写业务记录；
+// 采纳前状态为「AI 已生成 · 待责任岗采纳」，采纳后写明采纳人、时刻并声明本次核对结论已留档（只写核对留痕，不写业务表）；
 // 退回则保留原文与建议，标记待补资料后重核。两条路径都可撤销，不把门关死。
-export function AiReviewTaskCard({title, role = '责任岗', source, suggestion, dense = false, className = '', onHandoff, handoffGroup = '', decisionKey = '', onDecision, readOnly = false, blocked = false, blockReason = ''}) {
+export function AiReviewTaskCard({title, role = '责任岗', source, suggestion, dense = false, className = '', onHandoff, handoffGroup = '', decisionKey = '', onDecision, readOnly = false, blocked = false, blockReason = '', pending = false}) {
   // 带 decisionKey 的卡把采纳/退回落在本机（切页、刷新都还在）；不带的是临时卡（如群消息里那条），只在本次消息里有效
   const [decision, setDecision] = useState(() => (decisionKey ? readDecision(decisionKey) : null));
   const [handed, setHanded] = useState(false);
@@ -48,9 +52,9 @@ export function AiReviewTaskCard({title, role = '责任岗', source, suggestion,
   const undoDecision = () => { if (decisionKey) clearDecision(decisionKey); setDecision(null); };
   const byRole = decision?.role || role;
   const stateText = !decision
-    ? 'AI 已生成 · 待责任岗采纳'
+    ? (pending ? '尚未执行核对 · 点「执行核对」后由 AI 按当前提示词生成' : 'AI 已生成 · 待责任岗采纳')
     : decision.kind === 'adopt'
-      ? `已采纳 · ${byRole} · ${decision.at} · 已回写业务记录`
+      ? `已采纳 · ${byRole} · ${decision.at} · 本次核对结论已留档`
       : `已退回修改 · ${byRole} · ${decision.at} · 待补资料后重核`;
   return <div className={`ai-review-task${className ? ' ' + className : ''}`}>
     <header><strong>AI 核对任务 · {title}</strong><small>{role}核对</small></header>
@@ -67,10 +71,10 @@ export function AiReviewTaskCard({title, role = '责任岗', source, suggestion,
       : decision
       ? <button type="button" className="ai-review-undo" onClick={undoDecision}>撤销本次{decision.kind === 'adopt' ? '采纳' : '退回'}</button>
       : <div className="ai-review-decide">
-        <button type="button" className="is-adopt" onClick={() => decide('adopt')}>采纳并回写</button>
+        <button type="button" className="is-adopt" onClick={() => decide('adopt')}>采纳并留档</button>
         <button type="button" className="is-reject" onClick={() => decide('reject')}>退回修改</button>
         {onHandoff && <button type="button" className="is-handoff" onClick={() => {setHanded(true); onHandoff();}}>{handed ? '已转交责任岗' : '转交责任岗'}</button>}
-        <small>{handed ? `已在${handoffGroup || '协同对话'}生成核对任务，等待责任岗处理。` : 'AI 只给建议；采纳后才写入业务记录并留痕'}</small>
+        <small>{handed ? `已在${handoffGroup || '协同对话'}生成核对任务，等待责任岗处理。` : 'AI 只给建议；采纳后留档本次核对结论，业务办理仍由责任岗完成'}</small>
       </div>}
   </div>;
 }
@@ -211,12 +215,12 @@ export function AiRoleReview({roleId, role, group = groupOfRole(roleId), compact
       <AiReviewTaskCard key={'role:' + roleId + ':' + (focus?.document || 'default')} decisionKey={'role:' + roleId + ':' + (focus?.document || 'default')}
         onDecision={(kind, digest) => { fetch('/api/tnet/ai/decision', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({roleId, taskKey: 'role:' + roleId + ':' + (focus?.document || 'default'), decision: kind, suggestionDigest: digest, decidedRole: role})}).catch(() => {}); }}
         title={`${role}岗位核对`} role={role}
-        source={sourceText || script.source}
-        suggestion={result || (sourceText ? '尚未核对：点「执行核对」由 AI 按当前提示词生成；无据项会写「未取得」。' : script.suggestion)}
-        handoffGroup={chatGroupName[group]||''} readOnly={readOnly}
+        source={sourceText || NEUTRAL_SOURCE}
+        suggestion={result || NEUTRAL_SUGGESTION}
+        handoffGroup={chatGroupName[group]||''} readOnly={readOnly} pending={!result}
         blocked={verdict?.verdict === 'block'}
         blockReason={verdict?.hits?.[0]?.detail || ''}
-        onHandoff={()=>aiReviewHandoff({group, title:`${role}岗位核对`, source:script.source, suggestion:result || script.suggestion, role})}/>
+        onHandoff={()=>aiReviewHandoff({group, title:`${role}岗位核对`, source: sourceText || NEUTRAL_SOURCE, suggestion: result || NEUTRAL_SUGGESTION, role})}/>
     </details>}
   </details>;
 }
@@ -261,11 +265,11 @@ export function AiWorkspaceReview({ws, group = 'production', role = '责任岗',
     <div className="ai-review-run-row">
       <button type="button" className="ai-review-run" onClick={run} disabled={busy}>{busy ? 'AI 核对中…' : '执行核对'}</button>
       {busy && <span className="mes-chat-typing ai-review-typing" aria-hidden="true"><i/><i/><i/></span>}
-      <small className="ai-review-run-note">按当前提示词取数，结果须责任岗采纳后才写入业务记录</small>
+      <small className="ai-review-run-note">按当前提示词取数，结果须责任岗采纳；采纳后留档本次核对结论，业务办理仍由责任岗完成</small>
     </div>
     {aiError && <p className="ai-review-error" role="alert">{aiError}</p>}
-    <AiReviewTaskCard key={'ws:' + ws} decisionKey={'ws:' + ws} title={script.title} role={role} source={script.source} suggestion={result || script.suggestion} handoffGroup={chatGroupName[group]||''}
-      onHandoff={()=>aiReviewHandoff({group, title:script.title, source:script.source, suggestion:result || script.suggestion, role})}/>
+    <AiReviewTaskCard key={'ws:' + ws} decisionKey={'ws:' + ws} title={script.title} role={role} source={NEUTRAL_SOURCE} suggestion={result || NEUTRAL_SUGGESTION} handoffGroup={chatGroupName[group]||''} pending={!result}
+      onHandoff={()=>aiReviewHandoff({group, title:script.title, source: NEUTRAL_SOURCE, suggestion: result || NEUTRAL_SUGGESTION, role})}/>
   </>;
 }
 

@@ -32,6 +32,10 @@ const VALUE_LABELS = {
   eligible: '可用', ineligible: '不可用', restricted: '读取受限', incomplete: '待补全',
   completed: '已完成', cancelled: '已取消', draft: '草稿', open: '开启', closed: '关闭',
   occupied: '有占用', idle: '空闲', true: '是', false: '否',
+  in_progress: '办理中', submitted: '已提交', published: '已发布', dispatched: '已派工', confirmed: '已确认',
+  verified: '已核对', settled: '已结算', retired: '已退役', sealed: '已封存', building: '编制中', live: '当前生效',
+  revoked: '已撤销', expired: '已过期', generated: '已生成', processing: '处理中', failed: '已失败',
+  succeeded: '成功', partial: '部分完成', normal: '正常', abnormal: '异常', on_hold: '暂缓',
 };
 
 const WORDS = {
@@ -83,13 +87,23 @@ function label(key, map) {
   return translate(key) || key.replace(/[_.]/g, ' ');
 }
 
+// H19 §2.2：未命中的纯英文状态值，先按词表逐词翻；翻不出标注「其他」，不让英文态直达
+function translateValue(s) {
+  const parts = s.split(/[_\-\s]+|(?=[A-Z])/).map(w => w.toLowerCase()).filter(Boolean);
+  if (!parts.length) return '';
+  const out = parts.map(w => WORDS[w] || '').filter(Boolean);
+  return out.length === parts.length ? out.join('') : '';
+}
+
 function display(v) {
-  if (v === null || v === undefined || v === '') return '—';
+  // H19 §2.1：空值给中性业务兜底，不再只留裸破折号
+  if (v === null || v === undefined || v === '') return '暂无';
   if (typeof v === 'boolean') return v ? '是' : '否';
   if (Array.isArray(v)) return `${v.length} 条`;
   if (typeof v === 'object') return `${Object.keys(v).length} 项`;
   const s = String(v);
   if (VALUE_LABELS[s]) return VALUE_LABELS[s];
+  if (/^[A-Za-z][A-Za-z0-9_\- ]*$/.test(s)) return translateValue(s) || '其他';
   return s.length > 52 ? `${s.slice(0, 50)}…` : s;
 }
 
@@ -106,6 +120,6 @@ export default function OriginalFacts({value, fields, title = '原记录中文�
   return <div className="orig-facts" aria-label={title}>
     <p className="orig-facts-head">{title}{isList ? ` · 共 ${value.length} 条，先列第 1 条` : ''}</p>
     <dl>{keys.map(k => <div key={k}><dt>{label(k, fields)}</dt><dd>{display(row[k])}</dd></div>)}</dl>
-    <p className="orig-facts-note">以上是这份原记录的中文要点；字段原名与完整结构见下方技术原文。</p>
+    <p className="orig-facts-note">原始记录以对应单据为准；此处只列便于核对的中文要点。</p>
   </div>;
 }
