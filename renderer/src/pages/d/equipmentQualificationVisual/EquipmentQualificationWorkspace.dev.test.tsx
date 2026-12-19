@@ -4,39 +4,46 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import EquipmentQualificationWorkspace, { EQ3_NODE_STEPS, EQ3_STEPPER_GOAL, EQ3_STEPPER_HINT } from './EquipmentQualificationWorkspace';
+import EquipmentQualificationWorkspace, { EQ3_NODE_STEPS, EQ3_STEPPER_GOAL, EQ3_STEPPER_HINT, EQ3_BOUNDARY } from './EquipmentQualificationWorkspace';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENTRY_SRC = readFileSync(join(HERE, 'EquipmentQualificationWorkspace.tsx'), 'utf-8');
 const BANNED = ['测试', '演示', '示例', 'mock', 'Mock'];
 
-// N25 · EQ-03 独立复验与有限恢复（#/page/equipment-qualification）
-describe('N25 顶部节点条（复验四节点，当前=复验）', () => {
-  it('节点定义：当前第 1 节点，四节点顺序与口径', () => {
+// P34 · 独立复验与有限恢复（#/page/equipment-qualification）
+// 4 节点死子链路（全无 route、复述主链与页内四段）整条不画；域号/字段名/Scope/空值业务化；页内四段与资格空态保留。
+describe('P34 子链路去重与资格空态业务化（复验页）', () => {
+  it('首屏不再渲染子链路节点条，边界句在页；常量导出保留供测试', () => {
+    const html = renderToStaticMarkup(<EquipmentQualificationWorkspace />);
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('其余节点为只读跳转');
+    expect(html).toContain('data-testid="qual-boundary"');
+    expect(EQ3_BOUNDARY).toContain('不产生验收、恢复或停机记录');
+    expect(ENTRY_SRC).not.toContain('<NodeStepper');
     expect(EQ3_NODE_STEPS.map(s => s.label)).toEqual(['复验', '验收', '投用', '资格恢复']);
-    expect(EQ3_NODE_STEPS.filter(s => s.state === 'current').map(s => s.no)).toEqual([1]);
-    expect(EQ3_STEPPER_GOAL).toBe('复验 → 验收 → 投用 → 资格恢复');
     expect(EQ3_STEPPER_HINT).toContain('102 台');
   });
 
-  it('首屏渲染节点条：当前节点 1/4、只读说明', () => {
-    const html = renderToStaticMarkup(<EquipmentQualificationWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 1/4');
-    expect(html).toContain('aria-current="step"');
+  it('可见正文无域编号/字段名/Scope/空值英文字面量', () => {
+    const html = renderToStaticMarkup(<EquipmentQualificationWorkspace />).replace(/(?:class|data-testid|aria-label)="[^"]*"/g, '');
+    const txt = html.replace(/<[^>]+>/g, ' ');
+    for (const w of ['EQ-03', 'EQ-02', 'qualificationAvailable', 'Scope', 'NULL', '新库', '真口径']) {
+      expect(txt).not.toContain(w);
+    }
+    expect(ENTRY_SRC).toContain('哪一类范围在何时有效');
+    expect(ENTRY_SRC).toContain('null');
   });
-});
 
-describe('N25 真底数口径与办理能力保留', () => {
-  it('真底数口径渲染（useEnergyQualificationReality）', () => {
+  it('页内四段、AI 核对入口与真底数保留', () => {
     const html = renderToStaticMarkup(<EquipmentQualificationWorkspace />);
     expect(html).toContain('设备复验与资格恢复');
-    expect(html).toContain('正在核对库里有没有验收与投用记录');
-  });
-
-  it('保留原办理能力与八种情形对照', () => {
+    expect(html).toContain('实际检查与双类验收');
+    expect(html).toContain('有限范围与停机结束');
+    expect(html).toContain('当前效力与限制');
+    expect(html).toContain('原结果与测试映射');
+    expect(html).toContain('qual-workspace');
     expect(ENTRY_SRC).toContain('useEnergyQualificationReality');
-    expect(ENTRY_SRC).toContain('qual-workspace');
+    expect(ENTRY_SRC).toContain('qual-ai');
   });
 });
 

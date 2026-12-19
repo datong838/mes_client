@@ -1,9 +1,9 @@
 // @ts-nocheck — 视觉稿移植（九十节）
 import {isOffsetDateTime} from '../../../components/visualShared/calendarTime';
-export const actions = { accept: { code: "maintenance.recordAcceptance", label: "登记这次独立验收", role: "inspector" }, restore: { code: "equipment.restoreAccepted", label: "按所选依据有限恢复", role: "authority" }, restrict: { code: "equipment.restrictQualification", label: "登记本Scope资格限制", role: "authority" } };
+export const actions = { accept: { code: "maintenance.recordAcceptance", label: "登记这次独立验收", role: "inspector" }, restore: { code: "equipment.restoreAccepted", label: "按所选依据有限恢复", role: "authority" }, restrict: { code: "equipment.restrictQualification", label: "登记本范围资格限制", role: "authority" } };
 export const roles = [{ id: "inspector", name: "独立验收岗" }, { id: "same-person", name: "同维修自然人另一账号（不独立）" }, { id: "authority", name: "恢复/限制责任岗" }];
-export const tasks = [{ id: "maintenance", code: "验收任务（未编号）", title: "维修后双类验收与有限恢复", note: "同完工basis，先安全再功能；第二类齐备才实际产生工单验收事件。" }, { id: "commissioning", code: "验收情形-902", title: "新设备投用后的独立验收", note: "真实commissioning basis，无维修单，orderControl与验收事件均NULL。" }, { id: "future", code: "验收情形-903", title: "已有两类通过 · 明日有效窗", note: "已完成独立来源可恢复，但validFrom未到，不显示当前可开工。" }, { id: "recheck", code: "验收情形-904", title: "已恢复依据的失败/不确定复验", note: "按同basis当前依赖限制，保旧不可变restoration。" }, { id: "unrelated", code: "验收情形-905", title: "另一历史basis的复验", note: "不相关历史fail不无差别撤销当前Scope资格。" }, { id: "hold", code: "验收情形-906", title: "双类通过但本Scope仍有现实hold", note: "完整源有未解决约束，不把两类通过当全门齐。" }, { id: "uninitialized", code: "验收情形-907", title: "尚无资格头 · 有据限制", note: "uninitialized是选择，服务锁设备父核absence；不提前造control或版本。" }, { id: "missing", code: "验收情形-908", title: "必要原件/独立身份来源缺失", note: "源不完整不当现场unknown，不签独立通过或恢复。" }, { id: "unknown", code: "验收情形-909", title: "原有限恢复提交未知", note: "保原key、同basis两验收、Scope和窗口，只查询原回执。" }];
-export const route = [{ title: "先核依据与独立性", who: "验收人与设备责任", before: "同设备真实maintenance(order/completion)或commissioning，全部实际维修自然人/提交人和验收人；当前资格与原恢复。", after: "区分可登记真实检验事实、可形成工单验收、可恢复哪一Scope。", boundary: "不同账号不等不同人；资料缺页不当现场测量unknown。" }, { title: "实际检查与原值", who: "独立验收人", before: "受准profile、真实checkedAt和普通原件；每项numeric/text/boolean/unknown恰一，false合法。", after: "不可变acceptance/test及完整inputIndex→lineNo→testId映射。", boundary: "未知必检不pass，产品试产不替代安全/功能。" }, { title: "双类与工单验收", who: "验收结果写入责任", before: "同basis安全/功能都pass，必要独立性/材料与真实完工门齐；按实际策略。", after: "维修必要两类齐才实际accept_work；投用无工单且两个order字段NULL。", boundary: "验收不恢复资格；单类结果不预造未来工单事件。" }, { title: "有限恢复与停机观察", who: "有权恢复责任", before: "真实equipment→resource、两类验收ID、受准Scope/窗口/准确批准，全部未决故障/hold/材料/质量；逐停机id/版/实际结束原件。", after: "真实restoration及ready/limited_ready本次结果，只有明确选择的停机结束。", boundary: "无开机命令、不自动idle/清hold/放产品质量/重排。" }, { title: "看当前效力与再检", who: "现场/计划/设备责任", before: "fresh截点、validFrom/Until、最早依赖及相关Scope新fail/inconclusive。", after: "未来/过期/失效分清；旧恢复原件保留，必要限制只对实际相关依据。", boundary: "原posted结果不等永久开工权；unknown只查原key。" }];
+export const tasks = [{ id: "maintenance", code: "验收任务（未编号）", title: "维修后双类验收与有限恢复", note: "同一完工依据，先安全再功能；第二类齐备才实际产生工单验收事件。" }, { id: "commissioning", code: "验收情形-902", title: "新设备投用后的独立验收", note: "真实投用依据，无维修单，工单控制与验收事件均未录入。" }, { id: "future", code: "验收情形-903", title: "已有两类通过 · 明日有效窗", note: "已完成独立来源可恢复，但validFrom未到，不显示当前可开工。" }, { id: "recheck", code: "验收情形-904", title: "已恢复依据的失败/不确定复验", note: "按同一依据当前依赖限制，保留旧不可变恢复记录。" }, { id: "unrelated", code: "验收情形-905", title: "另一历史依据的复验", note: "不相关历史的失败不无差别撤销当前范围资格。" }, { id: "hold", code: "验收情形-906", title: "两类通过但本范围仍有现实保留项", note: "完整源有未解决约束，不把两类通过当全门齐。" }, { id: "uninitialized", code: "验收情形-907", title: "尚无资格头 · 有据限制", note: "uninitialized是选择，服务锁设备父核absence；不提前造control或版本。" }, { id: "missing", code: "验收情形-908", title: "必要原件/独立身份来源缺失", note: "源不完整不当现场unknown，不签独立通过或恢复。" }, { id: "unknown", code: "验收情形-909", title: "原有限恢复提交未知", note: "保留原键、同一依据下两次验收、范围和窗口，只查询原回执。" }];
+export const route = [{ title: "先核依据与独立性", who: "验收人与设备责任", before: "同设备真实maintenance(order/completion)或commissioning，全部实际维修自然人/提交人和验收人；当前资格与原恢复。", after: "区分可登记真实检验事实、可形成工单验收、可恢复哪一类范围。", boundary: "不同账号不等不同人；资料缺页不当现场测量unknown。" }, { title: "实际检查与原值", who: "独立验收人", before: "受准profile、真实checkedAt和普通原件；每项numeric/text/boolean/unknown恰一，false合法。", after: "不可变acceptance/test及完整inputIndex→lineNo→testId映射。", boundary: "未知必检不pass，产品试产不替代安全/功能。" }, { title: "双类与工单验收", who: "验收结果写入责任", before: "同一依据下安全与功能都通过，必要独立性、材料与真实完工条件齐全；按实际策略。", after: "维修必要两类齐才实际产生验收事件；投用无工单且两个订单字段未录入。", boundary: "验收不恢复资格；单类结果不预造未来工单事件。" }, { title: "有限恢复与停机观察", who: "有权恢复责任", before: "真实equipment→resource、两次验收编号、受准范围与窗口、准确批准，全部未决故障与保留项、材料与质量；逐停机编号、版本与实际结束原件。", after: "真实restoration及ready/limited_ready本次结果，只有明确选择的停机结束。", boundary: "无开机命令，不自动空闲、不清保留项、不放行产品质量、不自动重排。" }, { title: "看当前效力与再检", who: "现场/计划/设备责任", before: "最新截点、有效起止、最早依赖及相关范围新出现的失败或不确定。", after: "未来/过期/失效分清；旧恢复原件保留，必要限制只对实际相关依据。", boundary: "原提交结果不等永久开工权；未知只查原键。" }];
 export const kindLabel = { safety: "安全验收", function: "功能验收", product_trial: "产品试产检查" };
 export function fixed(v) {
   if (!/^-?(0|[1-9]\d{0,17})(\.\d{1,12})?$/.test(v)) return null;
@@ -34,7 +34,7 @@ function make(id) {
   const rb = id === "unrelated" ? { kind: "maintenance", orderId: "维修单（未编号）-QT", completionId: "完工单（未编号）-QT" } : b;
   const restored = ["recheck", "unrelated"].includes(id);
   const dv = deviceOf(id);
-  return { id, role: "inspector", basis: b, equipmentId: dv.equipmentId, equipmentVersion: dv.equipmentVersion, resourceId: dv.resourceId, resourceVersion: dv.resourceVersion, order: !b || id === "commissioning" ? null : { id: b.orderId, version: "7", state: pre ? "accepted" : "awaiting_acceptance" }, qualification: id === "uninitialized" ? null : { controlId: "资格（未编号-008）", version: "8", state: restored ? "limited_ready" : "restricted", currentRestorationId: restored ? "交接旧单（未编号）-" + id : null }, acceptances: pre ? [prior(id, "safety", b), prior(id, "function", b)] : [], restorations: restored ? [{ id: "交接旧单（未编号）-" + id, basis: rb, scope: "来源（未编号-003）", validity: { mode: "finite", validFrom: "2026-10-26T14:30:00+08:00", validUntil: "2026-10-26T18:00:00+08:00" }, preexisting: true }] : [], downtimes: [{ id: "停机观察（本机-未编号）", version: "3", startedAt: "2026-10-26T09:05:00+08:00", endedAt: null, withinScope: true }, { id: "停机观察（其他-未编号）", version: "6", startedAt: "2026-10-25T21:00:00+08:00", endedAt: null, withinScope: false }], hold: id === "hold" ? "范围-IN-SCOPE" : null, occupancy: "unknown", sourceComplete: id !== "missing", sourceChanged: false, sourceRead: false, confirmation: null, history: [], error: "", notice: "", queried: false, unknown: id === "unknown" ? { key: "交接未知（未编号-909）", input: "交接输入（未编号-909）", basis: b, safetyId: "验收单（未编号）-unknown-safety", functionId: "验收单（未编号）-unknown-function", scope: "来源（未编号-003）", validFrom: "2026-10-26T15:00:00+08:00", validUntil: "2026-10-26T18:00:00+08:00" } : null, form: { kind: "safety", verdict: "pass", checkedAt: ["recheck", "unrelated"].includes(id) ? "2026-10-26T15:30:00+08:00" : "2026-10-26T14:10:00+08:00", tests: testsFor("safety"), productInspection: "检验单（未编号-008）", scope: "来源（未编号-003）", mode: "finite", from: id === "future" ? "2026-10-27T08:00:00+08:00" : "2026-10-26T15:00:00+08:00", until: id === "future" ? "2026-10-27T16:00:00+08:00" : "2026-10-26T18:00:00+08:00", safetyId: pre ? "验收单（未编号）-" + id + "-safety" : "", functionId: pre ? "验收单（未编号）-" + id + "-function" : "", endPrimary: false, endedAt: "2026-10-26T15:05:00+08:00", reason: "按同basis原件、真实独立性和全部当前约束办理。", observation: "现场安全观察保原件与当前Scope，不发物理命令。", asOf: "2026-10-26T16:00:00+08:00" } };
+  return { id, role: "inspector", basis: b, equipmentId: dv.equipmentId, equipmentVersion: dv.equipmentVersion, resourceId: dv.resourceId, resourceVersion: dv.resourceVersion, order: !b || id === "commissioning" ? null : { id: b.orderId, version: "7", state: pre ? "accepted" : "awaiting_acceptance" }, qualification: id === "uninitialized" ? null : { controlId: "资格（未编号-008）", version: "8", state: restored ? "limited_ready" : "restricted", currentRestorationId: restored ? "交接旧单（未编号）-" + id : null }, acceptances: pre ? [prior(id, "safety", b), prior(id, "function", b)] : [], restorations: restored ? [{ id: "交接旧单（未编号）-" + id, basis: rb, scope: "来源（未编号-003）", validity: { mode: "finite", validFrom: "2026-10-26T14:30:00+08:00", validUntil: "2026-10-26T18:00:00+08:00" }, preexisting: true }] : [], downtimes: [{ id: "停机观察（本机-未编号）", version: "3", startedAt: "2026-10-26T09:05:00+08:00", endedAt: null, withinScope: true }, { id: "停机观察（其他-未编号）", version: "6", startedAt: "2026-10-25T21:00:00+08:00", endedAt: null, withinScope: false }], hold: id === "hold" ? "范围-IN-SCOPE" : null, occupancy: "unknown", sourceComplete: id !== "missing", sourceChanged: false, sourceRead: false, confirmation: null, history: [], error: "", notice: "", queried: false, unknown: id === "unknown" ? { key: "交接未知（未编号-909）", input: "交接输入（未编号-909）", basis: b, safetyId: "验收单（未编号）-unknown-safety", functionId: "验收单（未编号）-unknown-function", scope: "来源（未编号-003）", validFrom: "2026-10-26T15:00:00+08:00", validUntil: "2026-10-26T18:00:00+08:00" } : null, form: { kind: "safety", verdict: "pass", checkedAt: ["recheck", "unrelated"].includes(id) ? "2026-10-26T15:30:00+08:00" : "2026-10-26T14:10:00+08:00", tests: testsFor("safety"), productInspection: "检验单（未编号-008）", scope: "来源（未编号-003）", mode: "finite", from: id === "future" ? "2026-10-27T08:00:00+08:00" : "2026-10-26T15:00:00+08:00", until: id === "future" ? "2026-10-27T16:00:00+08:00" : "2026-10-26T18:00:00+08:00", safetyId: pre ? "验收单（未编号）-" + id + "-safety" : "", functionId: pre ? "验收单（未编号）-" + id + "-function" : "", endPrimary: false, endedAt: "2026-10-26T15:05:00+08:00", reason: "按同一依据原件、真实独立性和全部当前约束办理。", observation: "现场安全观察保留原件与当前范围，不发物理命令。", asOf: "2026-10-26T16:00:00+08:00" } };
 }
 export function initialQualificationState() {
   return { selected: "maintenance", cases: Object.fromEntries(tasks.map((t) => [t.id, make(t.id)])) };
@@ -56,7 +56,7 @@ export function currentEffect(c) {
   const t = Date.parse(c.form.asOf);
   if (t < Date.parse(r.validity.validFrom)) return "恢复已登记，尚未到有效起点";
   if (r.validity.mode === "finite" && t >= Date.parse(r.validity.validUntil)) return "有限恢复窗口已到期";
-  return "仅原Scope/窗口内资格；实际开工仍核资源/其它门";
+  return "仅原范围与窗口内资格；实际开工仍核资源与其它条件";
 }
 export function queueStatus(c) {
   if (c.unknown) return "原恢复未知";
@@ -64,13 +64,13 @@ export function queueStatus(c) {
   if (!c.sourceComplete) return "必要来源缺失";
   if (c.history.at(-1)?.action === "restrict") return "限制已记 · 原恢复保留";
   if (c.restorations.some((r) => !r.preexisting)) return "恢复已记 · 当前效力另看";
-  if (latest(c, "safety")?.verdict === "pass" && latest(c, "function")?.verdict === "pass") return "同basis两类通过 · 全门另核";
+  if (latest(c, "safety")?.verdict === "pass" && latest(c, "function")?.verdict === "pass") return "同一依据下两类通过 · 全门另核";
   if (c.acceptances.length) return "检验已记 · 双类未齐";
   return "待独立检查";
 }
 export function issue(c, a) {
   if (a === "query") return c.unknown ? "" : "本任务没有原未知回执。";
-  if (c.unknown) return "原恢复结果未知，保原两类依据/Scope/窗口/key，只查原回执。";
+  if (c.unknown) return "原恢复结果未知，保留原两类依据、范围、窗口与键，只查原回执。";
   if (!actions[a]) return "没有该动作。";
   if (c.role !== actions[a].role) return c.role === "same-person" ? "同维修自然人换账号不独立，不能通过验收。" : "当前责任不承担本动作，切视图不授权限。";
   if (!c.sourceRead) return "先查看本轮原对象/依据/完整来源与独立性。";
@@ -89,7 +89,7 @@ export function issue(c, a) {
       if (!t.unknown && t.kind === "boolean" && typeof t.value !== "boolean") return "布尔false合法，不能当缺失。";
     }
     if (c.form.verdict === "pass") {
-      if (c.form.tests.some((t) => t.unknown)) return "未知必检不能判pass，可如实fail/inconclusive。";
+      if (c.form.tests.some((t) => t.unknown)) return "未知必检不能判通过，可如实记失败或不确定。";
       const rows = c.form.tests;
       if (c.form.kind === "safety" && (fixed(rows[0].value) < fixed("1") || rows[1].value !== false)) return "本合成受准安全profile：绝缘≥1MΩ且未发现漏电；原值不能被判定覆盖。";
       if (c.form.kind === "function" && (rows[0].value !== "连续运行正常" || fixed(rows[1].value) > fixed("0.1") || fixed(rows[1].value) < 0n)) return "本合成功能profile：运行原文与偏差0—0.1℃；不把失败原值改绿。";
@@ -99,20 +99,20 @@ export function issue(c, a) {
   if (a === "restore") {
     if (!c.qualification) return "恢复必须既有真实资格头，不能用uninitialized初始化ready。";
     if (c.id === "unrelated") return "本任务是历史basis复验，未提供它的完整当前恢复批准与来源。";
-    if (c.hold) return "本Scope仍有真实live hold，双类pass不能清hold后假恢复。";
-    if (c.restrictionActive) return "本Scope已有实际限制，需新的完整处置/受准来源；不沿原pass覆盖限制。";
+    if (c.hold) return "本范围仍有真实保留项，两类通过不能清保留项后假恢复。";
+    if (c.restrictionActive) return "本范围已有实际限制，需新的完整处置与受准来源；不沿原通过覆盖限制。";
     if (c.restorations.some((r) => !r.preexisting && same(r.basis, c.basis))) return "本例同输入恢复已记，保原结果不重复恢复。";
     const s = c.acceptances.find((x) => x.id === c.form.safetyId), f = c.acceptances.find((x) => x.id === c.form.functionId);
-    if (!s || !f || s.kind !== "safety" || f.kind !== "function" || !same(s.basis, c.basis) || !same(f.basis, c.basis) || s.verdict !== "pass" || f.verdict !== "pass") return "必须选择同真实basis的安全/功能两个pass，不用产品trial替代。";
+    if (!s || !f || s.kind !== "safety" || f.kind !== "function" || !same(s.basis, c.basis) || !same(f.basis, c.basis) || s.verdict !== "pass" || f.verdict !== "pass") return "必须选择同一真实依据的安全与功能两个通过，不用产品试产替代。";
     if (latest(c, "safety")?.verdict !== "pass" || latest(c, "function")?.verdict !== "pass") return "相关依据已有新fail/inconclusive，旧pass不能继续冒当前有效。";
     if (!time(c.form.from) || c.form.mode === "finite" && (!time(c.form.until) || Date.parse(c.form.until) <= Date.parse(c.form.from))) return "有效窗须带时区；finite结束严格晚于开始。";
-    if (c.form.scope !== "来源（未编号-003）") return "本包只选择已有受准Scope原件，不把任意文本当受准范围。";
+    if (c.form.scope !== "来源（未编号-003）") return "本包只选择已有受准范围原件，不把任意文本当受准范围。";
     if (c.form.endPrimary) {
       const d = c.downtimes[0];
       if (d.endedAt || !time(c.form.endedAt) || Date.parse(c.form.endedAt) <= Date.parse(d.startedAt)) return "明确选定停机的真实结束必须晚于开始，原版及证据另核。";
     }
   }
-  if (a === "restrict" && !c.form.observation.trim()) return "保实际安全观察/原限制依据与typed Scope。";
+  if (a === "restrict" && !c.form.observation.trim()) return "保留实际安全观察与原限制依据及分类范围。";
   if (c.confirmation?.action !== a || c.confirmation.signature !== signature(c, a)) return "本动作需当前同版对象/输入资料确认，不沿旧勾选。";
   return "";
 }
@@ -151,7 +151,7 @@ function reduceCase(c, a) {
     patch = { restrictionActive: true, qualification: { controlId: c.qualification?.controlId || "资格初始事件（未编号）", version: c.qualification ? bump(c.qualification.version) : "1", state: "restricted", currentRestorationId: null } };
     result = { ...result, stage: "qualification_restricted", equipmentId: c.equipmentId, qualificationEventId: event, qualification: patch.qualification };
   }
-  return { ...c, ...patch, confirmation: null, error: "", notice: "本动作合成结果已记，当前效力仍按Scope/窗口和实际依赖读取。", history: [...c.history, { event, action: a.type, command: actions[a.type].code, result, input: structuredClone(c.form) }] };
+  return { ...c, ...patch, confirmation: null, error: "", notice: "本动作合成结果已记，当前效力仍按范围、窗口和实际依赖读取。", history: [...c.history, { event, action: a.type, command: actions[a.type].code, result, input: structuredClone(c.form) }] };
 }
 export function qualificationReducer(s, a) {
   if (a.type === "begin_review_session") return { ...s, cases: Object.fromEntries(Object.entries(s.cases).map(([id, c]) => [id, { ...c, sourceRead: false, confirmation: null }])) };
