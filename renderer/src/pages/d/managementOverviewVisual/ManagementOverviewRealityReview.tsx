@@ -18,9 +18,9 @@ const LABEL: Record<string, string> = {
 };
 
 const STATE_TEXT: Record<string, string> = {
-  known: '已取得',
-  zero: '源表为空',
-  unknown: '待核',
+  known: '有当前数据',
+  zero: '暂无来源',
+  unknown: '来源待齐',
 };
 
 export default function ManagementOverviewRealityReview() {
@@ -67,7 +67,7 @@ export default function ManagementOverviewRealityReview() {
                 ))}
             </ul>
           ) : null}
-          <p className="mo-reality-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。</p>
+          <p className="mo-reality-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据；暂无来源的指标不补零、不估算。</p>
         </>
       )}
     </section>

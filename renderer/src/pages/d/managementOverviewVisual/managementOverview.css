@@ -138,3 +138,6 @@
 
 /* 2026-12-18 紧凑整改：压缩待办行上下留白 */
 .mgo-todo-row{padding:8px 12px;line-height:1.45}
+
+/* P15 · 页头只读边界句 */
+.mo-boundary{margin:0 0 6px;padding:5px 10px;border:1px solid #cfdcf2;border-radius:8px;background:#e8eefb;color:#27489c;font-size:12px;line-height:1.5}
