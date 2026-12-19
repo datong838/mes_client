@@ -56,3 +56,8 @@
 .ao-real-table tbody td{height:auto!important}
 .ao-real-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:480px){.ao-real-review{padding:12px}.ao-real-table th,.ao-real-table td{padding:6px;font-size:11px}}
+
+/* P25 · 现场观察页边界句、演示边界与技术细节折叠 */
+.observation-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
+.observation-demo-boundary{margin:10px 0;padding:9px 12px;border:1px solid #f0dcb8;border-left:3px solid #b98a3f;border-radius:8px;background:#fffaf0;color:#7a5a22;font-size:12px;line-height:1.6}
+.observation-dev-detail{margin-top:8px;padding:6px 10px;border:1px dashed #c9d6ea;border-radius:6px;background:#f8faff}

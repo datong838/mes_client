@@ -1,7 +1,7 @@
 // useActualObservation.ts —— N19 · SHOP-03 现场观察与交接
-// 只读接真端点 /api/tnet/actual-observation（老库 643 组产出观察真数据，
-// legacy.full.produceFinishDetails：productCode/processCode/observedKg/observedPcs）
-// 与 /api/tnet/actual-observation/list（envelope {code,message,data}：新库现场观察记录 0 条）。
+// 只读接真端点 /api/tnet/actual-observation（现场产出观察 643 组，
+// 按完工明细汇总：productCode/processCode/observedKg/observedPcs）
+// 与 /api/tnet/actual-observation/list（envelope {code,message,data}：本系统现场观察记录 0 条）。
 // 只读，不写任何业务状态。
 import { useEffect, useState } from 'react';
 
@@ -36,10 +36,10 @@ const EMPTY: ActualObservationState = {
 };
 
 export function describeActualObservation(s: ActualObservationState): string {
-  if (s.loading) return '正在核对现场产出观察真数据…';
+  if (s.loading) return '正在核对现场产出观察记录…';
   if (s.error) return `现场产出观察读取失败：${s.error}`;
-  return `老库产出观察 ${s.total} 组（${s.source || '老库实时全量明细'}），`
-    + `新库现场观察记录 ${s.listLoading ? '读取中…' : `${s.listCount} 条`}；现场观察无记录时本页不展示此类条目。`;
+  return `现场产出观察 ${s.total} 组（${s.source || '按完工明细汇总'}），`
+    + `本系统现场观察记录 ${s.listLoading ? '读取中…' : `${s.listCount} 条`}；现场观察无记录时本页不展示此类条目。`;
 }
 
 export function useActualObservation(): ActualObservationState {
