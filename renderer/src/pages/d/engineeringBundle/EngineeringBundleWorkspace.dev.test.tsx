@@ -17,6 +17,7 @@ import { describe, expect, it } from 'vitest';
 
 import EngineeringBundleWorkspace, {
   ENGINEERING_BUNDLE_NODE_STEPS,
+  ENGINEERING_BUNDLE_BOUNDARY,
   ENGINEERING_BUNDLE_STEPPER_GOAL,
   ENGINEERING_BUNDLE_STEPPER_HINT,
   ENGINEERING_BUNDLE_ROUTE_STAGES,
@@ -38,7 +39,8 @@ describe('N09 · ENG-02 路线与用料编制', () => {
     expect(html).toContain('工艺路线与用料');
     expect(html).toContain('产品与工程 · 路线与用料编制');
     expect(html).toContain('口径与来源</button>');
-    expect(html).toContain('data-node-stepper');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).toContain('data-testid="eb-boundary"');
     expect(html).not.toContain('data-testid="engineering-bundle-drawer"');
     // 原「办理全程与岗位职责」面板已收进抽屉，正文不再整块平铺
     expect(html).not.toContain('aria-label="办理全程与岗位职责"');
@@ -49,22 +51,34 @@ describe('N09 · ENG-02 路线与用料编制', () => {
     for (const word of BANNED) expect(html).not.toContain(word);
   });
 
-  it('顶部节点条：ENG-01 规格 → 路线/用料草稿（当前 2/4）→ 整包组包 → 审核发布，前后只读跳转', () => {
+  it('P50：子链路不再渲染（含两个办不了的假节点），边界句在页；工序表单只展开选中一道', () => {
     const html = renderToStaticMarkup(<EngineeringBundleWorkspace />);
     expect(ENGINEERING_BUNDLE_NODE_STEPS.map((s) => s.state)).toEqual(['done', 'current', 'todo', 'todo']);
-    expect(ENGINEERING_BUNDLE_NODE_STEPS[1].label).toBe('路线与用料草稿');
     expect(ENGINEERING_BUNDLE_NODE_STEPS.map((s) => s.label)).toEqual([
       '承接规格与参数', '路线与用料草稿', '整包组包', '审核发布',
     ]);
     expect(ENGINEERING_BUNDLE_STEPPER_GOAL).toBe('承接规格与参数 → 路线/用料草稿 → 整包组包 → 审核发布');
     expect(ENGINEERING_BUNDLE_STEPPER_HINT).toContain('ENG-02');
-    expect(html).toContain('当前节点 2/4');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('href="#/page/product-specification"');
-    expect(html).toContain('只读跳转，不可办理');
-    // 审核发布仍为未开始节点，NodeStepper 仅给相邻有路由节点出只读链接
-    expect(html).toContain('data-node-step="4"');
-    expect(html).not.toContain('/page/engineering-parameters');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('当前节点 2/4');
+    expect(html).not.toContain('aria-current="step"');
+    expect(html).toContain('data-testid="eb-boundary"');
+    expect(ENGINEERING_BUNDLE_BOUNDARY).toContain('整包组包与审核发布另行办理');
+    expect(html).toContain('草稿仅在本页保存，尚未生效、不发布');
+    // 工序表单收敛：只展开选中那一道（默认第一道），其余工序只在总表/流程节点呈现
+    expect((html.match(/<article class="eb-step"/g) || []).length).toBe(1);
+    expect(html).toContain('当前展开：');
+    // 工序类型下拉/前道勾选只在展开的那一道（源码层收敛为单道条件渲染）
+    expect(SRC).toMatch(/\(\(selectedStep\|\|s\.steps\[0\]\?\.key\)===x\.key\)&&<article className="eb-step"/);
+    expect(SRC).toContain('当前展开：');
+  });
+
+  it('P50：AI 入口为「先让 AI 核这道工序」按钮，注明不替编辑和保存', () => {
+    const html = renderToStaticMarkup(<EngineeringBundleWorkspace />);
+    expect(html).toContain('先让 AI 核这道工序');
+    expect(html).toContain('AI 只核来源与差异，不替你编辑和保存');
+    expect(SRC).not.toContain('<NodeStepper');
+    expect(SRC).toContain('DesignTool');
   });
 
   it('口径与来源抽屉：真实端点、5 环节全程、边界与时限齐全且无禁词', () => {
@@ -73,8 +87,8 @@ describe('N09 · ENG-02 路线与用料编制', () => {
     for (const title of ['数据来源（真实端点）', '办理全程与岗位职责（5 个环节）', '本页能办什么与边界', '时限与数据边界']) {
       expect(drawer).toContain(title);
     }
-    expect(drawer).toContain('GET /api/tnet/page/engineering-route-source');
-    expect(drawer).toContain('/api/tnet/engineering/bomRevision/get');
+    expect(drawer).not.toContain('GET /api');
+    expect(drawer).toContain('路线来源（工序类型 91 条');
     expect(drawer).toContain('1,460');
     expect(drawer).toContain('16,493');
     expect(ENGINEERING_BUNDLE_ROUTE_STAGES.length).toBe(5);
@@ -84,7 +98,7 @@ describe('N09 · ENG-02 路线与用料编制', () => {
     }
     expect(drawer).toContain('标准工时本库全空');
     expect(drawer).toContain('待业务提供');
-    expect(drawer).toContain('草稿只存本机');
+    expect(drawer).toContain('草稿仅在本页保存，尚未生效、不发布');
     expect(drawer).toContain('不设默认值');
     for (const word of BANNED) expect(drawer).not.toContain(word);
   });
