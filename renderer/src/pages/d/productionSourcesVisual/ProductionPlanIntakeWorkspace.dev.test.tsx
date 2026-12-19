@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import ProductionPlanIntakeWorkspace, {
   ServerSourceNote, ProductionPlanIntakeDrawer, ProductionPlanningDrawer, NextScheduleDrafts,
-  PRODUCTION_PLAN_INTAKE_NODE_STEPS, PRODUCTION_PLAN_INTAKE_STEPPER_GOAL, PRODUCTION_PLAN_INTAKE_STEPPER_HINT,
+  PRODUCTION_PLAN_INTAKE_NODE_STEPS, PRODUCTION_PLAN_INTAKE_STEPPER_GOAL, PRODUCTION_PLAN_INTAKE_STEPPER_HINT, INTAKE_BOUNDARY,
   PLAN_INTAKE_ROUTE, PLAN_INTAKE_ACTIONS,
   PLANNING_NODE_STEPS, PLANNING_STEPPER_GOAL, PLANNING_STEPPER_HINT, PLANNING_ROUTE, PLANNING_ACTIONS, PLANNING_BOUNDARY,
 } from './ProductionPlanIntakeWorkspace';
@@ -169,16 +169,37 @@ describe('N13 顶部节点条（B08 NodeStepper）', () => {
     expect(PRODUCTION_PLAN_INTAKE_STEPPER_HINT).toContain('PSO-20261217-002');
   });
 
-  it('首屏渲染节点条：当前节点 2/3、只读说明、前后只读跳转', () => {
+  it('接收页不再渲染 3 节点子链路，边界句与本单层在页；常驻区不混背景数字', () => {
     const html = renderToStaticMarkup(<ProductionPlanIntakeWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 2/3');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('其余节点为只读跳转，不办理、不改变本节点状态');
-    expect(html).toContain('href="#/page/production-sources"');
-    expect(html).toContain('href="#/page/planning"');
-    expect(html).toContain('PLN-01 发布来源');
-    expect(html).toContain('排程草案');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('其余节点为只读跳转');
+    expect(html).toContain('data-testid="intake-boundary"');
+    expect(html).toContain('只做生产单排程接收');
+    expect(html).toContain('data-testid="intake-self-layer"');
+    expect(html).toContain('当前接收：');
+    expect(html).toContain('排程草案不是同一张单');
+    // 背景数字（442 块/97 员工）不在首屏常驻，只在口径抽屉内
+    expect(html).not.toContain('442 块');
+    expect(html).not.toContain('97 员工');
+    expect(html).not.toContain('SC-DRAFT-20261215-01');
+    expect(html).not.toContain('PSD-20261217');
+    expect(html).not.toContain('PSO-20261217-002');
+    // 常量导出保留（不渲染）
+    expect(PRODUCTION_PLAN_INTAKE_NODE_STEPS.map(s => s.label)).toEqual(['PLN-01 发布来源', 'PLN-02 接收', '排程草案']);
+  });
+
+  it('口径抽屉背景层：背景数字与单号在抽屉内，原标识折叠可查；两组 tablist 经核分属不同组件（各自单选）', () => {
+    const drawer = renderToStaticMarkup(<ProductionPlanIntakeDrawer onClose={() => {}} />);
+    expect(drawer).toContain('排程台背景数字');
+    expect(drawer).toContain('442 块');
+    expect(drawer).toContain('97 员工');
+    expect(drawer).toContain('sources-original-tech');
+    expect(drawer).toContain('SC-DRAFT-20261215-01');
+    expect(drawer).toContain('PSO-20261217-002');
+    expect(drawer).toContain('PSD-20261217-01');
+    // §2.4 选中态核实：全局主干 tablist（ChainNavigationPanel）与 production-input-tab（ProductionPlanningPreparation 内「本单排程办理阶段」）分属两个独立 tablist，各自单选
+    expect(PREP_SRC).toContain('aria-label="本单排程办理阶段"');
+    expect(PREP_SRC).toContain('id="production-input-tab"');
   });
 
   it('planning 模式（#/page/planning）不再渲染节点条但保留排程三问页签', () => {
@@ -286,9 +307,13 @@ describe('P29 规划页子链路去重与页签文字净化', () => {
     expect(PLANNING_NODE_STEPS.map(s => s.label)).toEqual(['PLN-01 发布来源', 'PLN-02 接收', '核对冻结与仿真排程', 'PLN-03 派工分解']);
     // 接收页（非 planning）不串页：原 3 节点节点条仍在
     const intake = renderToStaticMarkup(<ProductionPlanIntakeWorkspace />);
-    expect(intake).toContain('data-node-stepper');
-    expect(intake).toContain('当前节点 2/3');
+    expect(intake).not.toContain('data-node-stepper');
+    expect(intake).toContain('data-testid="intake-boundary"');
+    expect(intake).toContain('data-testid="intake-self-layer"');
     expect(intake).toContain('计划排程岗 · 生产单交接');
+    expect(INTAKE_BOUNDARY).toContain('只做生产单排程接收');
+    // 常量导出保留（不渲染）
+    expect(PRODUCTION_PLAN_INTAKE_NODE_STEPS.map(s => s.label)).toEqual(['PLN-01 发布来源', 'PLN-02 接收', '排程草案']);
   });
 
   it('规划页签文字为简洁名词，规则版本/数量/「含冻结」等说明降到区块内脚注', () => {

@@ -31,6 +31,8 @@ export const PRODUCTION_PLAN_INTAKE_NODE_STEPS: NodeStepperStep[] = [
   { no: 3, label: '排程草案', hint: '后置 PLN-02 冻结仿真与排程：排程草案 1 条（SC-DRAFT-20261215-01 已派工，3 张派工单 / 4,802 条派工项）', state: 'todo', route: '/page/planning' },
 ];
 export const PRODUCTION_PLAN_INTAKE_STEPPER_GOAL = 'PLN-01 发布来源 → PLN-02 接收 → 排程草案';
+// P31：接收页 3 节点子链路（PLN-01 发布来源 / PLN-02 接收 / 排程草案）全为相邻段换名，整条不画；导出常量保留供引用。
+export const INTAKE_BOUNDARY = '本页只做生产单排程接收：按已发布回执核对这张生产单、来源分量与 24 道工序；排程依据不齐的逐项补齐，不套用别的单。正式安排在排程台办理。';
 export const PRODUCTION_PLAN_INTAKE_STEPPER_HINT = '本页只办 PLN-02 接收：生产单 PSO-20261217-002 已确认（来源映射 2 条 · 工序 24 道）；排程台当前排班 442 块 / 97 员工 / 9 班组 / 54 单；排程草案 1 条已派工（日期 2026-11-27 至 11-29），与本次接收不是同一张单，不互相套用。';
 
 /** 办理前完整路线（6 步，只读说明）。 */
@@ -122,9 +124,8 @@ export function ProductionPlanIntakeDrawer({ onClose }: { onClose: () => void })
     <section>
       <h3>数据来源与现有记录</h3>
       <ul className="sources-drawer-list">
-        <li>本单接收结果：已确认；已取得发布回执 / 来源映射 2 条 / 工序 24 道 / 校验 4/4 通过 <details className="sources-original-tech"><summary>查看原标识</summary><p>原生产单号 PSO-20261217-002</p></details></li>
-        <li>历史报工参考：442 块 / 97 员工 / 9 班组 / 54 单 / 394 条带时间（日期 2026-11-26）</li>
-        <li>另有 1 条排程草案（已派工，排期 2026-11-27 至 11-29，3 张派工单 / 4,802 条派工项）<details className="sources-original-tech"><summary>查看原标识</summary><p>原草案号 SC-DRAFT-20261215-01</p></details></li>
+        <li>本单接收结果：已确认；已取得发布回执 / 来源映射 2 条 / 工序 24 道 / 校验 4/4 通过 <details className="sources-original-tech"><summary>查看原标识</summary><p>原生产单号 PSO-20261217-002；原已发布生产来源 PSD-20261217-01、PSD-20261217-02</p></details></li>
+        <li>排程台背景数字（仅供参考，不是本单）：当前排班 442 块 / 97 员工 / 9 班组 / 54 单；排程草案 1 条（已派工，排期 2026-11-27 至 11-29，3 张派工单 / 4,802 条派工项），排期与本次接收不是同一张单，不互相套用 <details className="sources-original-tech"><summary>查看原标识</summary><p>原草案号 SC-DRAFT-20261215-01</p></details></li>
         <li>现有业务记录：生产单 39,037 张（已发布 2 张）、生产来源 4 条、来源发布记录 2 条、来源草稿 2 条、排程任务 4,766 条、派工单 3 张、派工项 4,802 条、排程草案 1 条、报工记录 455,534 条</li>
         <li>本页只查看、不修改数据：生产单与工序由「需求齐套与生产来源」独立批准并整单发布时生成；本页不造单、不补工序、不创建排程草案。</li>
       </ul>
@@ -223,7 +224,7 @@ export default function ProductionPlanIntakeWorkspace({ planning = false }) {
   // P29：页签只留简洁名词与短语，数量/规则脚注下沉到对应区块内说明行。
   const boardMeta = boardLoading ? '读取中…' : '未来排期 · 历史参考';
   return <main className={`sources-workspace intake-workspace sources-compact${planning ? ' planning-mode' : ''}`}>
-    {planning ? <p className="sources-boundary" data-testid="planning-boundary">{PLANNING_BOUNDARY}</p> : <NodeStepper steps={PRODUCTION_PLAN_INTAKE_NODE_STEPS} goal={PRODUCTION_PLAN_INTAKE_STEPPER_GOAL} currentHint={PRODUCTION_PLAN_INTAKE_STEPPER_HINT} />}
+    {planning ? <p className="sources-boundary" data-testid="planning-boundary">{PLANNING_BOUNDARY}</p> : <p className="sources-boundary" data-testid="intake-boundary">{INTAKE_BOUNDARY}</p>}
     <header className="sources-heading">
       <div>
         <p className="sources-eyebrow">{planning ? '计划排程岗 · 冻结仿真与排程' : '计划排程岗 · 生产单交接'}</p>
@@ -235,6 +236,7 @@ export default function ProductionPlanIntakeWorkspace({ planning = false }) {
         <button type="button" className="button sources-drawer-btn" onClick={() => setDrawerOpen(true)}>口径与来源</button>
       </div>
     </header>
+    <p className="sources-intake-self" data-testid="intake-self-layer" role="status">{read.status === 'confirmed' ? `当前接收：生产单已确认，来源 ${read.rows.length} 条、工序 ${read.production?.operations?.length ?? 0} 道，逐项核对中` : '当前接收：生产单尚未确认，核对中'}；与排程草案不是同一张单，不互相套用（排程台与草案背景数字见「口径与来源」抽屉）。</p>
     <ServerSourceNote intakeView={productionSource}/>
     {planning && <nav className="planning-tabs" role="tablist" aria-label="排程三问">{[
       { id: 'board', name: '排程台', sub: '默认看未来排期，历史报工仅参考', meta: boardMeta },
