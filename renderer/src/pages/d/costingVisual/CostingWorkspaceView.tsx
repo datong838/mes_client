@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import type {
   CostAllocationRealityResponse,
   CostComparisonRealityResponse,
@@ -20,12 +21,15 @@ export const COSTING_NODE_STEPS: NodeStepperStep[] = [
   { no: 2, label: '核算成本与用途', hint: 'FIN-05 · N47', state: 'current', route: '/page/costing' },
   { no: 3, label: '控制费用报销与用途', hint: 'FIN-05 · N48', state: 'todo', route: '/page/expenses' },
 ];
+// P42 同法：3 节点子链路（节点2 route=/page/costing 自指本页、节点1/3 相邻段换名、hint 全为 FIN-0x · N4x）整条不画；
+// 常量保留导出供引用。
+export const COSTING_BOUNDARY = '本页核对各项成本依据、期初与真实分母，完整后冻结并发布成本版本；成本核算与发布、材料用途链、历史成本对照分见下方三页签。';
 
 export const COSTING_ROLES = ['成本会计', '财务复核', '生产·仓储（取数）', '报表与期间岗'] as const;
 
 export const COSTING_STEPS: Array<{ no: number; label: string; owner: string; desc: string }> = [
   { no: 1, label: '核工单与政策', owner: '成本会计', desc: '核法人、期间、成本币、真实分母与 WIP 规则。' },
-  { no: 2, label: '五源与期初', owner: '材料/人工/能源/委外/费用岗', desc: '缺资料交原责任岗补证；无源不得估，不补零。' },
+  { no: 2, label: '成本依据与期初', owner: '材料/人工/能源/委外/费用岗', desc: '缺资料交原责任岗补证；无依据不得估，不补零。' },
   { no: 3, label: '冻结一版', owner: '成本岗', desc: '完整草算保存输入/算法/结果；不完整只生成预览，无计算 ID。' },
   { no: 4, label: '独立复核后发布', owner: '财务复核岗', desc: '核真实独立批准、当前发布记录（CAS）、经济预算与期间。' },
   { no: 5, label: '交报表与期间岗', owner: '报表与期间岗', desc: '获权报表读同一冻结版；期间结账另行办理。' },
@@ -116,7 +120,7 @@ export function buildSourceRows(input: {
       key: 'material',
       name: '材料',
       owner: '材料与成本岗',
-      basis: `领料需求 ${formatNumber(reqs)} 单 / 明细 ${formatNumber(financeReality?.summary.requisitionLines)} 行 · 库存余额 1 锚点 · 物料批次 6,413`,
+      basis: `领料需求 ${formatNumber(reqs)} 单 / 明细 ${formatNumber(financeReality?.summary.requisitionLines)} 行 · 库存余额 1 条历史迁移记录 · 物料批次 6,413`,
       amount: '—',
       status: '待接',
       desc: '按材料实际耗用和库存估值核对，避免重复计算；规范正耗用＋用途链＋实际库存估值。',
@@ -125,16 +129,16 @@ export function buildSourceRows(input: {
       key: 'labor',
       name: '人工',
       owner: '劳动归属与成本岗',
-      basis: `labor_entry 455,534 条 · cost-monthly 工时 ${formatNumber(labor?.records)} 条 / ${formatNumber(labor?.totalMinutes)} 分钟 / ${formatNumber(labor?.workers)} 人`,
+      basis: `工时记录 455,534 条 · 月度成本工时 ${formatNumber(labor?.records)} 条 / ${formatNumber(labor?.totalMinutes)} 分钟 / ${formatNumber(labor?.workers)} 人`,
       amount: '—',
       status: '待接',
-      desc: '按实际劳动和计价依据核对，与工资应付分开；produceWorkers 只有工时没有单价。',
+      desc: '按实际劳动和计价依据核对，与工资应付分开；工时只有工时没有单价。',
     },
     {
       key: 'energy',
       name: '能源',
       owner: '能源岗',
-      basis: '能源计量/估值新表未建（N26/N27 0 条）',
+      basis: '能源计量与估值暂无记录（0 条）',
       amount: '—',
       status: '无源',
       desc: '按确认用量、估值及工单归属核对；缺价不得估，缺项不按 0 计入完整总额。',
@@ -229,16 +233,13 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
 
   return (
     <div className="cst-page compact-stack">
-      <NodeStepper
-        steps={COSTING_NODE_STEPS}
-        goal="资金与债务核销 → 成本核算与用途链 → 费用、报销与用途控制"
-        currentHint="本页办理成本五源取数与核算版本、材料/人工用途链：先看五源与期初，再看冻结/发布与版本，最后看历史成本对照与取数底数"
-      />
+      <p className="cst-boundary" data-testid="costing-boundary">{COSTING_BOUNDARY}</p>
 
+      <DesignTool title="成本核算页技术核查说明"><p>域编号 FIN-05 / N47、原 3 节点子链路（FIN-03 · N46 核销资金与债务、FIN-05 · N47 核算成本与用途、FIN-05 · N48 控制费用报销与用途）及其节点 2 自指链接已停渲染；原成本 12 张表名（cost_calculation / cost_calculation_context / cost_source_allocation / cost_publication_event / cost_publication_scope / material_use_cost_reallocation / production_report / production_order 等）与取数端点（page/cost-allocation-reality、page/cost-comparison-reality、page/cost-monthly、page/costHistory、page/finance-reality-summary、page/subcontract-bill?view=cost、page/mold-trial-summary）移入本核查区，客户可见统一业务说法。</p></DesignTool>
       <header className="compact-surface compact-stack cst-head">
         <div className="compact-head">
           <div className="cst-title">
-            <p className="cst-kicker">财务与成本 · FIN-05 · N47</p>
+            <p className="cst-kicker">财务与成本 · 成本核算与用途链</p>
             <h1>成本核算与用途链</h1>
           </div>
           <div className="compact-row cst-head-actions">
@@ -261,22 +262,22 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
           <div className="cst-stat">
             <small>可核算工单</small>
             <strong>{formatNumber(summary?.productionOrders)}</strong>
-            <span>production_order 全部 · draft</span>
+            <span>生产工单全部（未发布）</span>
           </div>
           <div className="cst-stat">
             <small>有物料工单</small>
             <strong>{formatNumber(summary?.ordersWithItem)}</strong>
-            <span>挂真物料 · 其余 LEGACY 锚点</span>
+            <span>已挂物料 · 其余为历史迁移记录</span>
           </div>
           <div className="cst-stat">
             <small>成本版本</small>
             <strong>{formatNumber(summary?.costCalculations)}</strong>
-            <span>cost_calculation 等 12 表全 0</span>
+            <span>成本核算版本与相关记录暂无数据</span>
           </div>
           <div className="cst-stat">
             <small>已发布</small>
             <strong>{formatNumber(summary?.publications)}</strong>
-            <span>成本发布事件 0 · 尚无冻结版</span>
+            <span>暂无发布记录 · 尚无冻结版</span>
           </div>
         </div>
 
@@ -290,18 +291,18 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
         </div>
 
         <p className="compact-muted">
-          真实口径来自成本核算底数（page/cost-allocation-reality）、历史成本对比（page/cost-comparison-reality）、月度成本与工时（page/cost-monthly）、历史期间成本（page/costHistory），五源取数另接领料需求（page/finance-reality-summary）、委外加工费（page/subcontract-bill?view=cost）与模具主档（page/mold-trial-summary）。成本 12 表全 0、服务端无五源/冻结/发布/用途重归写端点，原本地成本模型已移除。
+          成本核算底数、历史成本对比、月度成本与工时、历史期间成本按现有数据如实展示，各项成本依据另接领料需求、委外加工费与模具主档。成本核算版本与相关记录当前暂无数据，冻结/发布/用途重归办理尚未开放，原本地成本模型已移除。
         </p>
         {loading ? (
           <p className="compact-muted" role="status">
-            正在读取成本核算底数、历史成本与五源取数…
+            正在读取成本核算底数、历史成本与各项成本依据…
           </p>
         ) : null}
       </header>
 
       <div className="compact-tabs cst-tabs" role="tablist" aria-label="成本核算与用途链分区">
         <button type="button" role="tab" aria-selected={tab === 'calc'} onClick={() => onTabChange('calc')}>
-          ① 成本核算与发布（五源 / 版本 / 发布）
+          ① 成本核算与发布（依据 / 版本 / 发布）
         </button>
         <button type="button" role="tab" aria-selected={tab === 'purpose'} onClick={() => onTabChange('purpose')}>
           ② 材料用途链（原耗用 / 重归 / 反核销）
@@ -324,10 +325,10 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
       {tab === 'calc' ? (
         <>
           <div className="cst-two-col">
-            <section className="compact-surface compact-stack" aria-label="五源与期初检查">
+            <section className="compact-surface compact-stack" aria-label="成本依据与期初检查">
               <div className="compact-head">
-                <h3>五源与期初检查</h3>
-                <span className="compact-count">五源取数口径需业务先定 · 能源/委外新表未建</span>
+                <h3>成本依据与期初检查</h3>
+                <span className="compact-count">成本依据口径需业务先定 · 能源与委外暂无记录</span>
               </div>
               <div className="compact-row cst-filters">
                 <span className="cst-filter-label">来源筛选</span>
@@ -396,12 +397,12 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
               </div>
               <dl className="cst-facts">
                 <dt>期初在制</dt>
-                <dd>—（cost_calculation 0 行，无期初原档；沿原 context → closing → component 继承原经济 atom，本期承接不新生额度）</dd>
+                <dd>—（成本版本 0 行，无期初原档；本期承接沿原核算上下文继承，不新生额度）</dd>
                 <dt>口径约束</dt>
-                <dd>无源不得估，缺项不按 0 计入完整总额；五源口径与责任表由业务确认（Q0）。</dd>
+                <dd>缺依据不得估，缺项不按 0 计入完整总额；成本依据口径与责任表由业务确认。</dd>
               </dl>
               <p className="compact-muted">
-                五源展示为取数底数与表级计数，本期金额口径未定前保持「—」，不编金额；查看来源不会冻结或发布成本。
+                各项成本依据展示为底数与计数，本期金额口径未定前保持「—」，不编金额；查看来源不会冻结或发布成本。
               </p>
             </section>
 
@@ -428,7 +429,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                 </div>
                 <dl className="cst-facts">
                   <dt>成本币</dt>
-                  <dd>CNY（原币 / 成本币一致；跨币估值规则待业务）</dd>
+                  <dd>人民币（原币 / 成本币一致；跨币估值规则待业务）</dd>
                   <dt>政策与分母</dt>
                   <dd>成本政策 / WIP 规则 / 分母规则待业务确认（原稿 RULE-D7 仅作口径参考）</dd>
                   <dt>版本与发布</dt>
@@ -464,7 +465,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                   </button>
                 </div>
                 <p className="compact-muted">
-                  服务端现有 cost/calculateDraft（按出库部门 ckbmdm 材料领用归属）与 confirm 的语义是「费用归属草稿确认」，不是完整五源成本计算；是否沿用或按 12 张表建写端点待业务确认（D-54）。
+                  现有服务里的「费用归属草稿确认」不是完整成本核算；是否沿用或另建成本核算办理待业务确认。
                 </p>
               </section>
 
@@ -494,7 +495,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
             <div className="compact-head">
               <h3>核算版本与当前发布</h3>
               <span className="compact-count">
-                cost_calculation {formatNumber(summary?.costCalculations)} · 上下文 {formatNumber(summary?.costContexts)} · 源分摊{' '}
+                成本版本 {formatNumber(summary?.costCalculations)} · 上下文 {formatNumber(summary?.costContexts)} · 来源分摊{' '}
                 {formatNumber(summary?.sourceAllocations)} · 发布 {formatNumber(summary?.publications)} · 用途重归{' '}
                 {formatNumber(summary?.reallocations)}
               </span>
@@ -514,7 +515,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                 <tbody>
                   <tr>
                     <td colSpan={6} className="cst-empty-cell">
-                      暂无核算版本（cost_calculation / cost_calculation_context / cost_source_allocation / cost_publication_event / cost_publication_scope 等 12 表全 0；原版本与发布记录为本地状态，已移除）
+                      暂无核算版本（当前暂无登记记录；原成本版本与发布记录为本地状态，已移除）
                     </td>
                   </tr>
                 </tbody>
@@ -536,7 +537,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
               </button>
             </div>
             <p className="compact-muted">
-              状态流转：草稿 → 冻结核算 → 发布（固定范围版本）；冻结完整草算不自动发布，发布须核独立批准、当前发布记录（CAS）与预算。原页面 5 步路线、期初在制、五源检查与下钻详情均保留在左列与右上「来源详情」卡中。
+              状态流转：草稿 → 冻结核算 → 发布（固定范围版本）；冻结完整草算不自动发布，发布须核独立批准、当前发布记录与预算。原页面 5 步路线、期初在制、成本依据检查与下钻详情均保留在左列与右上「来源详情」卡中。
             </p>
           </section>
         </>
@@ -568,7 +569,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                 <h3>{purposeSub === 'material' ? '材料用途链（重归 / 反核销）' : '人工用途链（重归 / 反核销）'}</h3>
                 <span className="compact-count">
                   {purposeSub === 'material'
-                    ? 'material_use_cost_reallocation 0 · production_report 290,635 全 draft'
+                    ? '用途重归 0 · 报工 290,635 条均为未发布草稿'
                     : 'labor_entry 455,534 条工时 · 单价口径未定'}
                 </span>
               </div>
@@ -587,8 +588,8 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                     <tr>
                       <td colSpan={5} className="cst-empty-cell">
                         {purposeSub === 'material'
-                          ? '暂无用途链事件（material_use_cost_reallocation 0 行；报工 production_report 290,635 条全 draft，报工未确认 → 用途重挂无对象）'
-                          : '人工用途链尚无对象（报工 N18 未落库；produceWorkers 只有工时无单价，人工成本计价口径待业务确认）'}
+                          ? '暂无用途链事件（用途重归 0 行；报工 290,635 条均为未发布草稿，报工未确认 → 用途重挂无对象）'
+                          : '人工用途链尚无对象（报工尚未确认；工时只有工时没有单价，人工成本计价口径待业务确认）'}
                       </td>
                     </tr>
                   </tbody>
@@ -605,13 +606,13 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                 <label className="cst-field">
                   <span>{purposeSub === 'material' ? '当前持有报工记录' : '工时/报工记录'}</span>
                   <select disabled>
-                    <option>{purposeSub === 'material' ? '待报工确认（N18）' : '待工时归属与单价确认'}</option>
+                    <option>{purposeSub === 'material' ? '待报工确认' : '待工时归属与单价确认'}</option>
                   </select>
                 </label>
                 <label className="cst-field">
                   <span>目标报工记录</span>
                   <select disabled>
-                    <option>{purposeSub === 'material' ? '待报工确认（N18）' : '待业务定义'}</option>
+                    <option>{purposeSub === 'material' ? '待报工确认' : '待业务定义'}</option>
                   </select>
                 </label>
                 <label className="cst-field">
@@ -654,7 +655,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
               <p className="compact-muted">
                 {purposeSub === 'material'
                   ? '只调整报工记录的成本用途份额；实际耗用、库存与质量保持原样，金额须另行估值。原用途事件逐笔保留，反向同时核原事件净余与当前持有量。'
-                  : '人工用途链随报工确认（N18）与人工计价口径落库后定义；当前不开放写入，不伪造份额或金额。'}
+                  : '人工用途链随报工确认与人工计价口径确定后定义；当前不开放写入，不伪造份额或金额。'}
               </p>
             </section>
 
@@ -715,10 +716,10 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
       {tab === 'history' ? (
         <>
           <div className="cst-two-col">
-            <section className="compact-surface compact-stack" aria-label="老库历史成本对照">
+            <section className="compact-surface compact-stack" aria-label="历史成本对照">
               <div className="compact-head">
-                <h3>老库历史成本对照（cost-comparison-reality）</h3>
-                <span className="compact-count">共 {periods.length} 期有盘点数据 · cost_calculation 0 版</span>
+                <h3>历史成本对照</h3>
+                <span className="compact-count">共 {periods.length} 期有盘点数据 · 成本版本 0 版</span>
               </div>
               <div className="compact-row cst-filters">
                 <label className="cst-field-inline cst-kw">
@@ -777,14 +778,14 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                             <td>{meta ? `${meta.startDate} ~ ${meta.endDate}` : '—'}</td>
                             <td className="cst-num">{formatNumber(p.lines)}</td>
                             <td className="cst-num">{formatMoney(centsToYuan(p.cents))}</td>
-                            <td>材料成本 = 盘点明细 price×hssl</td>
+                            <td>材料成本 = 盘点明细单价 × 数量</td>
                           </tr>
                         );
                       })
                     ) : (
                       <tr>
                         <td colSpan={5} className="cst-empty-cell">
-                          暂无历史盘点成本（老库 clpdbnr 仅 202407/202408 两期有数据）
+                          暂无历史盘点成本（历史盘点只有 202407 / 202408 两期有数据）
                         </td>
                       </tr>
                     )}
@@ -792,13 +793,13 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                 </table>
               </div>
               <p className="compact-muted">
-                端点 cents 按分存储，页面换算为元展示（10,458.66 元 = 1,045,866 分；12,055.14 元 = 1,205,514 分）；新系统从未算过一版成本（cost_calculation 0 / context 0 / publication 0 / allocation 0），老库历史只作对照，不冒充已发布版本。
+                金额按分存储、页面换算为元展示（10,458.66 元 = 1,045,866 分；12,055.14 元 = 1,205,514 分）；目前尚无成本版本（成本版本 0 / 上下文 0 / 发布 0 / 来源分摊 0），历史数据只作对照，不冒充已发布版本。
               </p>
             </section>
 
             <section className="compact-surface compact-stack" aria-label="本期成本项明细">
               <div className="compact-head">
-                <h3>{history?.period.period ?? '本期'} 成本项明细（costHistory）</h3>
+                <h3>{history?.period.period ?? '本期'} 成本项明细</h3>
                 <span className="compact-count">
                   {history ? `${history.summary.currency} · ${history.summary.itemCount} 项` : '读取中…'}
                 </span>
@@ -835,14 +836,14 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
               </div>
               <p className="compact-muted">
                 {history?.note ??
-                  '材料成本 = 盘点明细 price×hssl（clpdbnr 实测只有 202407/202408 两期有数据）；采购支出仅作参考、不计入期间总成本；人工成本未计入——produceWorkers 只有工时没有单价，折算需要业务给工价。'}
+                  '材料成本 = 盘点明细单价 × 数量（历史盘点只有 202407 / 202408 两期有数据）；采购支出仅作参考、不计入期间总成本；人工成本未计入——工时只有工时没有单价，折算需要业务给工价。'}
               </p>
             </section>
           </div>
 
           <section className="compact-surface compact-stack" aria-label="月度成本与工时底数">
             <div className="compact-head">
-              <h3>月度取数与工时底数（cost-monthly）</h3>
+              <h3>月度取数与工时底数</h3>
               <span className="compact-count">
                 {monthly
                   ? `工时记录 ${formatNumber(labor?.records)} · ${formatNumber(labor?.totalMinutes)} 分钟 · 人数 ${formatNumber(labor?.workers)}`
@@ -867,7 +868,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
               </label>
               {monthlyLoading ? <span className="compact-muted">正在读取月度取数…</span> : null}
               <span className="cst-spacer" />
-              <span className="compact-muted">来源 {labor?.source ?? 'statWorkerMonthly'}</span>
+              <span className="compact-muted">来源 工时月度统计</span>
             </div>
             <div className="compact-row cst-summary-row" aria-label="月度工时汇总">
               <span className="cst-sum-chip">工时记录 {formatNumber(labor?.records)} 条</span>
@@ -882,7 +883,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
               <div className="compact-stack">
                 <div className="compact-head">
                   <h4>成本项（仅材料有源）</h4>
-                  <span className="compact-count">costItems</span>
+                  <span className="compact-count">成本项</span>
                 </div>
                 <div className="cst-table-scroll">
                   <table className="compact-dense cst-costitem-table" data-no-pager>
@@ -942,7 +943,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                   <dt>产出说明</dt>
                   <dd>
                     {monthly?.outputNote ??
-                      '完工产出取 produceFinishDetails.quantity，源表无统一单位字段，未做单位换算。'}
+                      '完工产出取完工明细数量，源表无统一单位字段，未做单位换算。'}
                   </dd>
                 </dl>
               </div>
@@ -950,7 +951,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
             <div className="compact-stack">
               <div className="compact-head">
                 <h4>主料投入按单位（{inputUnits.length} 种）</h4>
-                <span className="compact-count">legacy.full.clckdnr 按 pubclxx.jldw 聚合</span>
+                <span className="compact-count">按物料计量单位汇总</span>
               </div>
               <div className="cst-units" aria-label="主料投入按单位">
                 {inputUnits.length > 0 ? (
@@ -969,7 +970,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
 
           <section className="compact-surface compact-stack" aria-label="可核算工单样本">
             <div className="compact-head">
-              <h3>可核算工单样本（page/cost-allocation-reality）</h3>
+              <h3>可核算工单样本</h3>
               <span className="compact-count">
                 可核算工单 {formatNumber(summary?.productionOrders)} · 有物料 {formatNumber(summary?.ordersWithItem)} · 展示前{' '}
                 {orders.length} 条
@@ -995,7 +996,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                         <td>{o.itemName || '—'}</td>
                         <td className="cst-num">{formatNumber(Number(o.plannedQty))}</td>
                         <td>
-                          <span className="cst-badge">{o.status || 'draft'}</span>
+                          <span className="cst-badge">{o.status || '未发布'}</span>
                         </td>
                       </tr>
                     ))
@@ -1010,7 +1011,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
               </table>
             </div>
             <p className="compact-muted">
-              生产单 39,035 张全为 draft，其中有物料 9,870 张（其余挂 LEGACY_DEFAULT_item 锚点）；工单仅作可核算对象参考，不代表已有成本版本。
+              生产单 39,035 张全为未发布草稿，其中有物料 9,870 张（其余为历史迁移占位）；工单仅作可核算对象参考，不代表已有成本版本。
             </p>
           </section>
         </>
@@ -1026,41 +1027,41 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
           </header>
           <div className="compact-stack">
             <section>
-              <h4>真实来源与当前计数</h4>
+              <h4>现有数据与当前计数</h4>
               <ul className="cst-list">
                 <li>
-                  成本核算底数（GET /api/tnet/page/cost-allocation-reality）：cost_calculation{' '}
-                  {formatNumber(summary?.costCalculations)} / context {formatNumber(summary?.costContexts)} / 源分摊{' '}
+                  成本核算底数：成本版本{' '}
+                  {formatNumber(summary?.costCalculations)} / 上下文 {formatNumber(summary?.costContexts)} / 来源分摊{' '}
                   {formatNumber(summary?.sourceAllocations)} / 发布 {formatNumber(summary?.publications)} / 用途重归{' '}
-                  {formatNumber(summary?.reallocations)}；production_order {formatNumber(summary?.productionOrders)} 张，有物料{' '}
+                  {formatNumber(summary?.reallocations)}；生产工单 {formatNumber(summary?.productionOrders)} 张，有物料{' '}
                   {formatNumber(summary?.ordersWithItem)} 张。
                 </li>
                 <li>
-                  历史成本对比（GET /api/tnet/page/cost-comparison-reality）：calculations{' '}
-                  {formatNumber(comparison?.summary.calculations)} / contexts {formatNumber(comparison?.summary.contexts)} /
-                  publications {formatNumber(comparison?.summary.publications)} / allocations{' '}
+                  历史成本对比：成本版本{' '}
+                  {formatNumber(comparison?.summary.calculations)} / 上下文 {formatNumber(comparison?.summary.contexts)} /
+                  发布 {formatNumber(comparison?.summary.publications)} / 来源分摊{' '}
                   {formatNumber(comparison?.summary.allocations)}；盘点期间 {comparisonPeriods.length} 期。
                 </li>
                 <li>
-                  月度成本与工时（GET /api/tnet/page/cost-monthly）：工时 {formatNumber(labor?.records)} 条 /{' '}
+                  月度成本与工时：工时 {formatNumber(labor?.records)} 条 /{' '}
                   {formatNumber(labor?.totalMinutes)} 分钟 / {formatNumber(labor?.workers)} 人；主料投入 {inputUnits.length} 种单位；成本项{' '}
                   {(monthly?.costItems ?? []).length} 项（仅材料有源）。
                 </li>
                 <li>
-                  历史期间成本（GET /api/tnet/page/costHistory?list=periods）：有盘点数据的期间 {periods.length} 期（2024-08 / 2024-07），金额按分存、页面换算为元。
+                  历史期间成本：有盘点数据的期间 {periods.length} 期（2024-08 / 2024-07），金额按分存、页面换算为元。
                 </li>
                 <li>
-                  五源取数：领料需求 {formatNumber(financeReality?.summary.requisitions)} 单 / 明细{' '}
-                  {formatNumber(financeReality?.summary.requisitionLines)} 行（finance-reality-summary）；委外加工费{' '}
+                  各项成本依据：领料需求 {formatNumber(financeReality?.summary.requisitions)} 单 / 明细{' '}
+                  {formatNumber(financeReality?.summary.requisitionLines)} 行；委外加工费{' '}
                   {formatNumber(subcontract?.total)} 组 / {formatMoney(subcontract?.feeTotal)} 元 / {formatNumber(subcontract?.productCount)}{' '}
-                  个产品（subcontract-bill?view=cost）；模具主档 {formatNumber(mold?.summary.molds)} 副 / 使用{' '}
-                  {formatNumber(mold?.summary.uses)}（mold-trial-summary）。
+                  个产品；模具主档 {formatNumber(mold?.summary.molds)} 副 / 使用{' '}
+                  {formatNumber(mold?.summary.uses)}。
                 </li>
               </ul>
             </section>
 
             <section>
-              <h4>五源头与口径缺口</h4>
+              <h4>各项成本依据与口径缺口</h4>
               <ul className="cst-list">
                 {sourceRows.map((row) => (
                   <li key={row.key}>
@@ -1091,7 +1092,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                   </li>
                 ))}
                 <li>用途链守恒：总份额不变，反向不超过原事件净余与当前持有量；只调报工记录用途，不改物量、库存与金额。</li>
-                <li>材料用途链需 N18 正式报工落库（production_report 290,635 全 draft）；人工用途链随人工计价口径待业务定义。</li>
+                <li>材料用途链需正式报工确认（报工 290,635 条均为未发布草稿）；人工用途链随人工计价口径待业务定义。</li>
               </ul>
             </section>
 
@@ -1112,7 +1113,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                 ))}
               </ul>
               <p className="compact-muted">
-                成本 12 表全 0（{COST_TABLES.map((t) => t.name).join(' / ')}）；服务端现有 cost/calculateDraft（按出库部门 ckbmdm 归属）与 confirm 语义是费用归属草稿确认，不是完整五源成本计算；五源/冻结/发布/用途重归写端点未建，全部写动作禁用。
+                成本核算版本与相关记录当前暂无数据（{COST_TABLES.map((t) => t.name).join(' / ')}）；现有服务的费用归属草稿确认不是完整成本核算；成本依据、冻结、发布与用途重归的办理尚未开放，全部写动作禁用。
               </p>
             </section>
 
@@ -1120,7 +1121,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
               <h4>未知回执与缺源</h4>
               <ul className="cst-list">
                 <li>缺源交原责任岗补证，缺项不按 0 计入完整总额；已知 0、未读、无读取权与不适用分开。</li>
-                <li>完整才冻结版本；缺源只产生预览、无计算 ID。发布须核独立批准、当前发布记录（CAS）与预算，不自动过总账或结账。</li>
+                <li>完整才冻结版本；缺源只产生预览、无计算 ID。发布须核独立批准、当前发布记录与预算，不自动过总账或结账。</li>
                 <li>原冻结版本与发布记录始终可追溯；来源变化需重新准备新计算，不覆盖原档。</li>
               </ul>
             </section>

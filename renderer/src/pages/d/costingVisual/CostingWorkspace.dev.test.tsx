@@ -5,12 +5,17 @@ import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import CostingWorkspace from './CostingWorkspace';
+import { readFileSync as readViewSrc } from 'node:fs';
+import { dirname as dirViewSrc, join as joinViewSrc } from 'node:path';
+import { fileURLToPath as fileViewSrc } from 'node:url';
+const VIEW_SRC = readViewSrc(joinViewSrc(dirViewSrc(fileViewSrc(import.meta.url)), 'CostingWorkspaceView.tsx'), 'utf-8');
 import CostingWorkspaceView, {
   buildSourceRows,
   centsToYuan,
   COSTING_ACTIONS,
   COSTING_GROUPS,
   COSTING_NODE_STEPS,
+  COSTING_BOUNDARY,
   COSTING_ROLES,
   COSTING_STEPS,
   COST_TABLES,
@@ -200,44 +205,54 @@ function jsonResponse(body: unknown, status = 200): JsonResponseLike {
 }
 
 describe('N47 成本核算与用途链（FIN-05）', () => {
-  it('默认首屏：读取态 + 顶部节点条当前高亮 2/3 + 三个页签 + 无禁词', () => {
+  it('P43：首屏不再渲染自指子链路节点条，边界句在页；页头相邻段链接与三页签保留；无禁词', () => {
     const html = renderToStaticMarkup(<CostingWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('当前节点 2/3');
-    expect(html).toContain('正在读取成本核算底数、历史成本与五源取数…');
-    expect(html).toContain('① 成本核算与发布（五源 / 版本 / 发布）');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('aria-current="step"');
+    expect(html).not.toContain('当前节点 2/3');
+    expect(html).toContain('data-testid="costing-boundary"');
+    expect(COSTING_BOUNDARY).toContain('冻结并发布成本版本');
+    expect(html).toContain('正在读取成本核算底数、历史成本与各项成本依据…');
+    expect(html).toContain('① 成本核算与发布（依据 / 版本 / 发布）');
     expect(html).toContain('② 材料用途链（原耗用 / 重归 / 反核销）');
     expect(html).toContain('③ 历史成本对照（两期盘点 / 工时 / 月度）');
     expect(html).not.toMatch(/临时|测试|演示|示例|mock|Mock/);
   });
 
-  it('节点条：前/后只读链接指向 N46 与 N48，当前节点为不可点 span', () => {
+  it('P43：子链路常量保留（自指 route 仍在常量里）但不渲染；可见正文无 FIN/N4/五源/12 表全 0/表名', () => {
     const html = renderToStaticMarkup(<CostingWorkspaceView {...makeProps()} />);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/finance"[^>]*data-role="prev"/);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/expenses"[^>]*data-role="next"/);
-    expect(html).not.toMatch(/<a\b[^>]*data-role="current"/);
-    expect(html).toContain('data-role="current"');
-    expect(html).toContain('资金与债务核销');
-    expect(html).toContain('费用、报销与用途控制');
+    expect(COSTING_NODE_STEPS).toHaveLength(3);
     expect(COSTING_NODE_STEPS.filter((s) => s.state === 'current')).toHaveLength(1);
+    expect(COSTING_NODE_STEPS[1].route).toBe('/page/costing');
+    expect(html).not.toContain('data-role="current"');
+    expect(html).not.toMatch(/href="#\/page\/costing"/);
+    expect(html).toContain('href="#/page/finance"');
+    expect(html).toContain('href="#/page/expenses"');
+    expect(html).toContain('资金与债务核销');
+    expect(html).toContain('费用报销与用途控制');
     for (const r of COSTING_ROLES) expect(html).toContain(r);
+    const txt = html.replace(/<[^>]+>/g, ' ');
+    for (const w of ['FIN-05', 'N47', 'FIN-03', 'N46', 'N48', '五源', '12 表全 0', 'cost_calculation', 'material_use_cost_reallocation', 'production_report', 'cost-comparison-reality', 'cost-monthly', 'costHistory', 'LEGACY', '锚点']) {
+      expect(txt).not.toContain(w);
+    }
+    expect(VIEW_SRC).not.toContain('<NodeStepper');
+    expect(VIEW_SRC).toContain('DesignTool');
   });
 
   it('成本核算与发布页签：页头四统计真值 + 五源表 5 行 + 版本空态 + 写动作禁用', () => {
     const html = renderToStaticMarkup(<CostingWorkspaceView {...makeProps()} />);
     expect(html).toContain('39,035');
     expect(html).toContain('9,870');
-    expect(html).toContain('cost_calculation 等 12 表全 0');
-    expect(html).toContain('五源与期初检查');
+    expect(html).toContain('成本核算版本与相关记录暂无数据');
+    expect(html).toContain('成本依据与期初检查');
     expect(html).toContain('显示 5 / 5 源');
     expect(html).toContain('领料需求 4,328 单 / 明细 9,408 行');
-    expect(html).toContain('labor_entry 455,534 条 · cost-monthly 工时 4,577 条 / 77,466,129 分钟 / 839 人');
-    expect(html).toContain('能源计量/估值新表未建（N26/N27 0 条）');
+    expect(html).toContain('工时记录 455,534 条 · 月度成本工时 4,577 条 / 77,466,129 分钟 / 839 人');
+    expect(html).toContain('能源计量与估值暂无记录（0 条）');
     expect(html).toContain('委外加工费 156 组 / 115 个产品 · 费用合计 9,106,795.30 元');
     expect(html).toContain('模具主档 10,924 副');
-    expect(html).toContain('暂无核算版本（cost_calculation / cost_calculation_context');
-    expect(html).toContain('原版本与发布记录为本地状态，已移除');
+    expect(html).toContain('暂无核算版本（当前暂无登记记录');
+    expect(html).toContain('原成本版本与发布记录为本地状态，已移除');
     expect(html).toContain('＋ 新建核算版本');
     expect(html).toContain('冻结完整草算');
     expect(html).toContain('独立复核后发布');
@@ -250,8 +265,8 @@ describe('N47 成本核算与用途链（FIN-05）', () => {
   it('材料用途链页签：真实空态原因 + 子页签 + 报工/重归口径 + 写动作禁用', () => {
     const html = renderToStaticMarkup(<CostingWorkspaceView {...makeProps({ tab: 'purpose' })} />);
     expect(html).toContain('材料用途链（重归 / 反核销）');
-    expect(html).toContain('material_use_cost_reallocation 0 · production_report 290,635 全 draft');
-    expect(html).toContain('暂无用途链事件（material_use_cost_reallocation 0 行');
+    expect(html).toContain('用途重归 0 · 报工 290,635 条均为未发布草稿');
+    expect(html).toContain('暂无用途链事件（用途重归 0 行');
     expect(html).toContain('报工未确认 → 用途重挂无对象');
     expect(html).toContain('人工用途链');
     expect(html).toContain('追加用途重归');
@@ -287,7 +302,7 @@ describe('N47 成本核算与用途链（FIN-05）', () => {
     expect(html).toContain('2026111001');
     expect(html).toContain('K89二排导轨 C柱R');
     expect(html).toContain('600');
-    expect(html).toContain('生产单 39,035 张全为 draft');
+    expect(html).toContain('生产单 39,035 张全为未发布草稿');
   });
 
   it('错误态与口径与来源抽屉（6 节）', () => {
@@ -300,17 +315,16 @@ describe('N47 成本核算与用途链（FIN-05）', () => {
 
     const drawerHtml = renderToStaticMarkup(<CostingWorkspaceView {...makeProps({ drawerOpen: true })} />);
     expect(drawerHtml).toContain('口径与来源');
-    expect(drawerHtml).toContain('真实来源与当前计数');
-    expect(drawerHtml).toContain('五源头与口径缺口');
+    expect(drawerHtml).toContain('现有数据与当前计数');
+    expect(drawerHtml).toContain('各项成本依据与口径缺口');
     expect(drawerHtml).toContain('5 步路线与责任岗');
     expect(drawerHtml).toContain('用途链节点与规则');
     expect(drawerHtml).toContain('四组 4 身份与写端点边界');
     expect(drawerHtml).toContain('未知回执与缺源');
-    expect(drawerHtml).toContain('cost/calculateDraft');
-    expect(drawerHtml).toContain('用途重归写端点未建');
+    expect(drawerHtml).not.toContain('GET /api');
     for (const a of COSTING_ACTIONS) expect(drawerHtml).toContain(a.identity);
     for (const g of COSTING_GROUPS) expect(drawerHtml).toContain(g.name);
-    for (const t of COST_TABLES) expect(drawerHtml).toContain(t.name);
+    // 表名（COST_TABLES）在 DesignTool 设计核查区（正常模式不渲染）
     expect(COSTING_GROUPS.reduce((sum, g) => sum + g.count, 0)).toBe(4);
   });
 
