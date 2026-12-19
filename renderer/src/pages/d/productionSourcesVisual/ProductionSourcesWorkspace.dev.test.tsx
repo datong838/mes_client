@@ -16,7 +16,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import ProductionSourcesWorkspace, {
-  PRODUCTION_SOURCES_NODE_STEPS,
+  PRODUCTION_SOURCES_NODE_STEPS, PRODUCTION_SOURCES_BOUNDARY,
   PRODUCTION_SOURCES_STEPPER_GOAL,
   PRODUCTION_SOURCES_STEPPER_HINT,
   ProductionSourcesDrawer,
@@ -35,7 +35,8 @@ describe('N12 · PLN-01 需求齐套与生产来源', () => {
     expect(html).toContain('sources-workspace source-authoring-workspace sources-compact');
     expect(html).toContain('计划编制岗位 · 需求齐套与生产来源');
     expect(html).toContain('需求齐套与生产来源');
-    expect(html).toContain('data-node-stepper');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).toContain('data-testid="ps-boundary"');
     expect(html).toContain('现有数据需求与生产来源口径');
     expect(html).toContain('口径与来源</button>');
     expect(html).not.toContain('data-testid="production-sources-drawer"');
@@ -54,33 +55,39 @@ describe('N12 · PLN-01 需求齐套与生产来源', () => {
     for (const word of BANNED) expect(html).not.toContain(word);
   });
 
-  it('顶部节点条：订单确认 → 需求齐套（当前 2/4）→ 生产来源 → 发布接收，前后节点只读不办理', () => {
+  it('不再渲染 4 节点子链路，页头边界句在页；常量导出保留供测试', () => {
     const html = renderToStaticMarkup(<ProductionSourcesWorkspace />);
-    expect(PRODUCTION_SOURCES_NODE_STEPS.map((s) => s.state)).toEqual(['todo', 'current', 'todo', 'todo']);
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('其余节点为只读跳转');
+    expect(html).toContain('data-testid="ps-boundary"');
+    expect(PRODUCTION_SOURCES_BOUNDARY).toContain('只办需求齐套与生产来源');
+    expect(PRODUCTION_SOURCES_BOUNDARY).toContain('前置订单确认、后置排程接收分别在其他页办理');
+    expect(SRC).not.toContain('<NodeStepper steps={PRODUCTION_SOURCES_NODE_STEPS}');
+    // 常量导出保留（不渲染）
     expect(PRODUCTION_SOURCES_NODE_STEPS.map((s) => s.label)).toEqual(['订单确认', '需求齐套', '生产来源', '发布接收']);
-    expect(PRODUCTION_SOURCES_STEPPER_GOAL).toBe('订单确认 → 需求齐套 → 生产来源 → 发布接收');
-    expect(PRODUCTION_SOURCES_STEPPER_HINT).toContain('PLN-01');
     expect(PRODUCTION_SOURCES_STEPPER_HINT).toContain('39,037');
-    expect(html).toContain('当前节点 2/4');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('data-node-step="4"');
-    expect(html).toContain('其余节点为只读跳转，不办理、不改变本节点状态');
-    // 前置订单节点与后置接收节点都有真实去向页，均可只读跳转；无去向的节点保持静态
-    expect(html).toContain('href="#/page/sales-orders"');
-    expect(html).toContain('href="#/page/production-plan-intake"');
   });
 
-  it('口径与来源抽屉：真实端点与真表、6 步路线、三个动作边界、时限与数据边界齐全且无禁词', () => {
+  it('口径与来源抽屉：数据从哪来/办理前完整路线/三个动作的边界/时限与数据边界；接口表名进技术折叠', () => {
     const drawer = renderToStaticMarkup(<ProductionSourcesDrawer onClose={() => {}} />);
     expect(drawer).toContain('data-testid="production-sources-drawer"');
-    for (const title of ['数据来源（真实端点与真表）', '办理前完整路线（6 步）', '三个动作的边界', '时限与数据边界']) {
+    for (const title of ['数据从哪来', '办理前完整路线（6 步）', '三个动作的边界', '时限与数据边界']) {
       expect(drawer).toContain(title);
     }
+    // 第一层业务话：无接口/表名
+    const visible = drawer.replace(/<details class="sources-original-tech">[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ');
+    expect(visible).not.toContain('/api/');
+    expect(visible).not.toContain('production_order');
+    expect(visible).not.toContain('production_source_origin');
+    expect(visible).not.toContain('salesOrders');
+    expect(visible).toContain('生产工单 39,037 张');
+    expect(visible).toContain('来源追溯 4 条');
+    expect(visible).toContain('销售订单 31,734 张');
+    // 原标识在折叠内可查
+    expect(drawer).toContain('sources-original-tech');
     expect(drawer).toContain('GET /api/tnet/page/production-sources-summary');
-    expect(drawer).toContain('GET /api/tnet/page/production-source-reality');
     expect(drawer).toContain('production_order 39,037');
     expect(drawer).toContain('production_source_origin 4');
-    expect(drawer).toContain('salesOrders 31,734');
     expect((drawer.match(/<li><strong>/g) || []).length).toBe(6);
     for (const step of ['核对原需求', '编制完整来源', '保存和复核', '独立批准整单', '发布并核原回执', '交给后继岗位']) {
       expect(drawer).toContain(step);
@@ -91,6 +98,14 @@ describe('N12 · PLN-01 需求齐套与生产来源', () => {
     expect(drawer).toContain('不设默认值');
     expect(drawer).toContain('不做缺口试算');
     for (const word of BANNED) expect(drawer).not.toContain(word);
+  });
+
+  it('页内说明去字段名（来源追溯 / 用料版本空 / 未发布），真数口径保留', () => {
+    expect(SRC).not.toContain('production_source_origin {');
+    expect(SRC).not.toContain('bom_revision_id {');
+    expect(SRC).toContain('来源追溯 {Number(realFacts.summary?.sourceOrigins');
+    expect(SRC).toContain('用料版本空 {Number(realFacts.summary?.bomMissing');
+    expect(SRC).toContain('未发布工单 {Number(realFacts.summary?.draftOrders');
   });
 
   it('真实请求路径：页面经两个真实读 hook 读汇总与工单底数端点，无写请求、无 DesignTool 包裹', () => {
