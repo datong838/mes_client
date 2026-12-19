@@ -99,10 +99,12 @@ describe('H12 服务端说明句表名改业务对象', () => {
     expect(src).not.toContain('knowledgeTask 18 条待审在');
   });
 
-  it('KnowledgeWiki 步骤提示：知识文章 0 条 / 文章修订 0 条 / 草稿 0 条', () => {
+  it('KnowledgeWiki 口径业务化（P17）：真值归 KnowledgeRealityReview 展示，工作区无表名', () => {
     const src = readFileSync(join(RENDERER, 'pages/d/knowledgeWikiVisual/KnowledgeWikiWorkspace.tsx'), 'utf-8');
-    expect(src).toContain('知识文章 0 条');
-    expect(src).toContain('文章修订 0 条');
+    const review = readFileSync(join(RENDERER, 'pages/d/knowledgeWikiVisual/KnowledgeRealityReview.tsx'), 'utf-8');
+    // P17：步骤条常量（含 0 条 hint）已随子链路删除；真值 0 由核对区按记录展示
     expect(src).not.toContain('kb_article');
+    expect(src).toContain('KW_BOUNDARY');
+    expect(review).toContain('当前没有知识库文章');
   });
 });

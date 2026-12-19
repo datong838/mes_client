@@ -58,7 +58,7 @@ export default function KnowledgeRealityReview() {
             ))}
           </div>
           {available === false ? (
-            <p className="kw-reality-empty">知识库现无数据（{reason || '知识文章 0 条'}）；页面按当前记录只读显示，不补 0 不编数。</p>
+            <p className="kw-reality-empty">当前没有知识库文章（{reason || '知识文章 0 条'}）；页面按当前记录只读显示，不补 0 不编数。</p>
           ) : null}
           {note ? <p className="kw-reality-note">{note}</p> : null}
           <p className="kw-reality-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。</p>
