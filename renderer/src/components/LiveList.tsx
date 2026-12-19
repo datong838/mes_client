@@ -33,6 +33,8 @@ export interface LiveListProps<T> {
   totalKey?: string;
   columns: Column<T>[];
   note?: string;
+  /** H06 §2.2：空态主语（业务名，如 设备/财务/库存明细），缺省「数据」仅兜底 */
+  emptySubject?: string;
 }
 
 function useList<T>(path: string, listKey: string, totalKey: string, page: number, extra?: Record<string, string | number | undefined>) {
@@ -83,8 +85,14 @@ export function LiveList<T extends object>(props: LiveListProps<T>): React.React
     totalKey = 'total',
     columns,
     note,
+    emptySubject,
   } = props;
   const [page, setPage] = React.useState(1);
+  // H06 §2.2-①：切工作范围/查询条件变化 → 回第 1 页（防旧页码残留造成「有总数却是空表」错觉）
+  const queryKey = JSON.stringify(query ?? {});
+  React.useEffect(() => {
+    setPage(1);
+  }, [queryKey]);
   const { rows, total, loading, error } = useList<T>(path, listKey, totalKey, page, query);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -133,7 +141,7 @@ export function LiveList<T extends object>(props: LiveListProps<T>): React.React
                         ? '加载中…'
                         : error
                           ? '查询失败，原因见上方提示'
-                          : emptyText('empty', { subject: '数据' })}
+                          : emptyText('empty', { subject: emptySubject ?? '数据' })}
                     </td>
                   </tr>
                 ) : (

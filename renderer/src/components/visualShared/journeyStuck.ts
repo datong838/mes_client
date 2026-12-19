@@ -10,14 +10,14 @@ export const journeyStuck = {
     chain: '订单交付链',
     role: '销售跟单',
     scope: '销售订单 31,734 张 / 明细 29,701 行（全部 draft · open）',
-    stuck: {name: '分批交付登记', state: '无记录', owner: '销售跟单', blocker: '现有数据没有分批交付与异常登记表，无法定位卡在哪一批', missing: '分批交付与异常登记（先有记录才谈卡点）'},
+    stuck: {name: '分批交付登记', state: '无记录', owner: '销售跟单', blocker: '暂无分批交付与异常登记记录，无法定位具体批次，先补登记再谈卡点', missing: '分批交付与异常登记（先有记录才谈卡点）'},
     next: {name: '补交与结算', owner: '销售跟单 · 财务'},
   },
   'engineering-journey': {
     chain: '工程准备链',
     role: '产品工程师',
     scope: '规格 10,473 行 / 工艺路线版本 16,661 个',
-    stuck: {name: '工程变更', state: '无记录', owner: '产品工程师', blocker: '变更计划与变更对象都是 0 条，一次变更都没发起过', missing: '工程变更计划（engineering_change_plan）落地'},
+    stuck: {name: '工程变更', state: '无记录', owner: '产品工程师', blocker: '变更计划与变更对象都是 0 条，一次变更都没发起过', missing: '工程变更计划待启用'},
     next: {name: '产品规格定义', owner: '产品工程师'},
   },
   'planning-journey': {
@@ -45,21 +45,21 @@ export const journeyStuck = {
     chain: '质量异常处置链',
     role: '检验员',
     scope: '质量案件 0 条 / 不合格 0 条',
-    stuck: {name: '质量核对', state: '无记录', owner: '检验员', blocker: '质量案件与不合格记录都是 0 条，没有可处置的对象', missing: '质量案件登记（quality_case）'},
+    stuck: {name: '质量核对', state: '无记录', owner: '检验员', blocker: '质量案件与不合格记录都是 0 条，没有可处置的对象', missing: '质量案件登记'},
     next: {name: '处理意见', owner: '质量负责人'},
   },
   'warehouse-journey': {
     chain: '成品库存与交付链',
     role: '仓管员',
     scope: '收货单 4,610 张 / 材料批次 6,413 个',
-    stuck: {name: '库存账', state: '未建账', owner: '仓管员', blocker: '库存余额只有 1 行 LEGACY 占位，实物有、账没有', missing: '库存余额建账（inventory_balance）'},
+    stuck: {name: '库存账', state: '未建账', owner: '仓管员', blocker: '库存余额只有 1 行 LEGACY 占位，实物有、账没有', missing: '库存余额建账'},
     next: {name: '拣配与放行', owner: '发货员'},
   },
   'settlement-journey': {
     chain: '销售结算与收款链',
     role: '结算会计',
     scope: '结算单 0 张 / 分摊 0 条',
-    stuck: {name: '销售结算', state: '无记录', owner: '结算会计', blocker: '结算单与分摊都是 0 条；现有系统靠账单明细直接开票，几乎不建结算单', missing: '结算单（trade_settlement）落地'},
+    stuck: {name: '销售结算', state: '无记录', owner: '结算会计', blocker: '结算单与分摊都是 0 条；现有系统靠账单明细直接开票，几乎不建结算单', missing: '结算单待启用'},
     next: {name: '发票与收款核销', owner: '出纳'},
   },
   'purchase-journey': {
@@ -94,7 +94,7 @@ export const journeyStuck = {
     chain: '设备故障处理链',
     role: '现场班组长',
     scope: '设备 102 台 / 维修工单 1 张',
-    stuck: {name: '现场报障', state: '无记录', owner: '现场班组长', blocker: '停机与派工没有登记表，报障到到场的过程查不到', missing: '故障报障与派工记录'},
+    stuck: {name: '现场报障', state: '无记录', owner: '现场班组长', blocker: '暂无停机与派工登记记录，报障到到场的过程查不到', missing: '故障报障与派工记录'},
     next: {name: '维修处理', owner: '维修员'},
   },
   'energy-journey': {
@@ -108,7 +108,7 @@ export const journeyStuck = {
     chain: '客户问题与整改链',
     role: '客服跟单',
     scope: '质量案件 0 条',
-    stuck: {name: '客户反馈', state: '无记录', owner: '客服跟单', blocker: '客诉与质量案件都是 0 条，没有可调查的对象', missing: '客诉登记（quality_case）'},
+    stuck: {name: '客户反馈', state: '无记录', owner: '客服跟单', blocker: '客诉与质量案件都是 0 条，没有可调查的对象', missing: '客诉登记'},
     next: {name: '质量调查', owner: '质量负责人'},
   },
   'improvement-journey': {
@@ -122,7 +122,7 @@ export const journeyStuck = {
     chain: '生产记录差异链',
     role: '现场班组',
     scope: '更正计划 0 条 / 更正应用 0 条',
-    stuck: {name: '发现差异', state: '无记录', owner: '现场班组', blocker: '更正与恢复的契约表全是 0 条，没有一条更正走过流程', missing: '更正计划与应用（business_correction_plan）'},
+    stuck: {name: '发现差异', state: '无记录', owner: '现场班组', blocker: '更正与恢复的契约表全是 0 条，没有一条更正走过流程', missing: '更正计划与应用'},
     next: {name: '原报工记录核对', owner: '生产主管'},
   },
   'document-journey': {

@@ -53,7 +53,9 @@ describe('explainHttpError', () => {
     expect(explainHttpError('HTTP 403', '工资条')).toContain('无权');
   });
 
-  it('非 HTTP 错误原样返回（不吞掉真实原因）', () => {
-    expect(explainHttpError('Failed to fetch')).toBe('Failed to fetch');
+  it('非 HTTP 错误回业务兜底句（H06 §2.1-②：不再回显英文原文）', () => {
+    const out = explainHttpError('Failed to fetch');
+    expect(out).toContain('查询暂时无法完成');
+    expect(out).not.toContain('Failed');
   });
 });

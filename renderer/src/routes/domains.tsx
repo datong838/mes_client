@@ -1310,7 +1310,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/transport-preview',
-    title: 'transport-preview',
+    title: '运输与物流',
     render: () => <TransportPreviewV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1320,7 +1320,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/report-preview',
-    title: 'report-preview',
+    title: '报表预览',
     render: () => <ReportPreviewV />,
   },
   // ── 2026-12-07 补齐：视觉稿有、本侧漏挂的 2 条路由 ──
@@ -1466,22 +1466,22 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/order-change-preview',
-    title: 'order-change-preview',
+    title: '订单变更预览',
     render: () => <OrderChangePreview onOpen={() => {}} />,
   },
   {
     path: '/page/quality-disposition-preview',
-    title: 'quality-disposition-preview',
+    title: '质量处置建议',
     render: () => <QualityDispositionPreview onOpen={() => {}} />,
   },
   {
     path: '/page/expense-preview',
-    title: 'expense-preview',
+    title: '费用申请对照',
     render: () => <ExpensePreview onOpen={() => {}} />,
   },
   {
     path: '/page/energy-allocation-preview',
-    title: 'energy-allocation-preview',
+    title: '能源分摊明细',
     render: () => <EnergyAllocationPreview onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1496,22 +1496,22 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/mobile-tasks',
-    title: 'mobile-tasks',
+    title: '交接任务',
     render: () => <MobileTasks />,
   },
   {
     path: '/page/mobile-receiving',
-    title: 'mobile-receiving',
+    title: '到货收货',
     render: () => <MobileReceiving onOpen={() => {}} />,
   },
   {
     path: '/page/mobile-inspection',
-    title: 'mobile-inspection',
+    title: '检验任务',
     render: () => <MobileInspection onOpen={() => {}} />,
   },
   {
     path: '/page/mobile-approvals',
-    title: 'mobile-approvals',
+    title: '待我审阅',
     render: () => <MobileApprovals onOpen={() => {}} />,
   },
   {
@@ -1536,22 +1536,22 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   // ── 九十五节：227 demo/preview/review 散页（视觉稿条件分支全量）──
   {
     path: '/page/factory-selector-review',
-    title: 'factory-selector-review',
+    title: '选择工厂',
     render: () => <FactorySelectorReview />,
   },
   {
     path: '/page/task-filter-recovery-workspace',
-    title: 'task-filter-recovery-workspace',
+    title: '任务筛选恢复工作区',
     render: () => <TaskFilterRecoveryWorkspace onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/design-attachments',
-    title: 'design-attachments',
+    title: '附件与上传',
     render: () => <DesignAttachments onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/design-versions',
-    title: 'design-versions',
+    title: '产品规格版本',
     render: () => <DesignVersions />,
   },
   {
@@ -1626,7 +1626,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/mobile-approval-view',
-    title: 'mobile-approval-view',
+    title: '查看待审单据',
     render: () => <MobileApprovalView onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1636,27 +1636,27 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/warehouse-selector-review',
-    title: 'warehouse-selector-review',
+    title: '选择仓库或待检区',
     render: () => <WarehouseSelectorReview onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/resource-selector-review',
-    title: 'resource-selector-review',
+    title: '选择设备或资源池',
     render: () => <ResourceSelectorReview />,
   },
   {
     path: '/page/customer-selector-review',
-    title: 'customer-selector-review',
+    title: '选择报价客户',
     render: () => <CustomerSelectorReview onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/supplier-selector-review',
-    title: 'supplier-selector-review',
+    title: '选择供应商',
     render: () => <SupplierSelectorReviewVisual />,
   },
   {
     path: '/page/material-selector-review',
-    title: 'material-selector-review',
+    title: '选择采购物料',
     render: () => <MaterialSelectorReview onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1666,27 +1666,27 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/design-overview',
-    title: 'design-overview',
+    title: '常用界面与交互',
     render: () => <DesignOverview />,
   },
   {
     path: '/page/design-states',
-    title: 'design-states',
+    title: '状态与反馈',
     render: () => <DesignStates onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/design-forms',
-    title: 'design-forms',
+    title: '表单与预览',
     render: () => <DesignForms />,
   },
   {
     path: '/page/session-preview',
-    title: 'session-preview',
+    title: '进入工作台',
     render: () => <SessionPreview />,
   },
   {
     path: '/page/role-todo-browse',
-    title: 'role-todo-browse',
+    title: '角色待办查看',
     render: () => <RoleTodoBrowse />,
   },
   {
@@ -1706,7 +1706,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/collaboration-conversation-workspace',
-    title: 'collaboration-conversation-workspace',
+    title: '协同会话工作区',
     render: () => <CollaborationConversationWorkspace onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1746,7 +1746,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/import-preview',
-    title: 'import-preview',
+    title: '物料导入预览',
     render: () => <ImportPreview />,
   },
   {
@@ -1771,7 +1771,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/mobile-inspection-draft',
-    title: 'mobile-inspection-draft',
+    title: '样品测量草稿',
     render: () => <MobileInspectionDraft onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1796,7 +1796,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/review-quality-walkthrough',
-    title: 'review-quality-walkthrough',
+    title: '检验到客诉改进',
     render: () => <ReviewQualityWalkthrough onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1806,7 +1806,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/mobile-notice-todo',
-    title: 'mobile-notice-todo',
+    title: '通知与待办',
     render: () => <MobileNoticeTodo onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1846,7 +1846,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/review-business-browse',
-    title: 'review-business-browse',
+    title: '按业务浏览',
     render: () => <ReviewBusinessBrowse onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1856,32 +1856,32 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/review-tooling-walkthrough',
-    title: 'review-tooling-walkthrough',
+    title: '模具从试模到维护',
     render: () => <ReviewToolingWalkthrough />,
   },
   {
     path: '/page/review-finance-walkthrough',
-    title: 'review-finance-walkthrough',
+    title: '结算到费用报销',
     render: () => <ReviewFinanceWalkthrough onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/review-equipment-walkthrough',
-    title: 'review-equipment-walkthrough',
+    title: '设备维修跟进',
     render: () => <ReviewEquipmentWalkthrough onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/energy-review-walkthrough',
-    title: 'energy-review-walkthrough',
+    title: '能源分摊路线',
     render: () => <EnergyReviewWalkthrough onBack={() => { window.history.back(); }} onOpen={() => {}} />,
   },
   {
     path: '/page/review-purchase-subcontract',
-    title: 'review-purchase-subcontract',
+    title: '采购到委外跟进',
     render: () => <ReviewPurchaseSubcontract onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/people-review-walkthrough',
-    title: 'people-review-walkthrough',
+    title: '从人员资料到工资核对',
     render: () => <PeopleReviewWalkthrough />,
   },
   {
@@ -1901,7 +1901,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/mobile-task-handoff-draft',
-    title: 'mobile-task-handoff-draft',
+    title: '任务交接草稿',
     render: () => <MobileTaskHandoffDraft />,
   },
   {
@@ -1941,7 +1941,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/mobile-improvement-progress',
-    title: 'mobile-improvement-progress',
+    title: '改进进度跟进',
     render: () => <MobileImprovementProgress onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1966,7 +1966,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/mobile-document-comment',
-    title: 'mobile-document-comment',
+    title: '单据意见跟进',
     render: () => <MobileDocumentComment onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1986,7 +1986,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/mobile-payroll-question',
-    title: 'mobile-payroll-question',
+    title: '工资疑问填写',
     render: () => <MobilePayrollQuestion onBack={() => { window.history.back(); }} />,
   },
   {
@@ -2021,7 +2021,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/mobile-expense-draft',
-    title: 'mobile-expense-draft',
+    title: '报销草稿',
     render: () => <MobileExpenseDraft onBack={() => { window.history.back(); }} />,
   },
   {
@@ -2036,7 +2036,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/mobile-pick',
-    title: 'mobile-pick',
+    title: '待拣批次',
     render: () => <MobilePick onBack={() => { window.history.back(); }} />,
   },
   {
@@ -2046,7 +2046,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/warehouse-mobile-receiving',
-    title: 'warehouse-mobile-receiving',
+    title: '移动来料收货',
     render: () => <WarehouseMobileReceiving />,
   },
   {
@@ -2111,7 +2111,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/report-correction-preview',
-    title: 'report-correction-preview',
+    title: '报工数量更正',
     render: () => <ReportCorrectionPreview />,
   },
   {
@@ -2126,42 +2126,42 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/review-portal',
-    title: 'review-portal',
+    title: '评审门户',
     render: () => <ReviewPortalVisual />,
   },
   {
     path: '/page/review-production-index',
-    title: 'review-production-index',
+    title: '生产域浏览',
     render: () => <ReviewProductionIndex onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/review-support-index',
-    title: 'review-support-index',
+    title: '支撑域浏览',
     render: () => <ReviewSupportIndex />,
   },
   {
     path: '/page/review-role-browse',
-    title: 'review-role-browse',
+    title: '按岗位浏览',
     render: () => <ReviewRoleBrowse />,
   },
   {
     path: '/page/review-stage-browse',
-    title: 'review-stage-browse',
+    title: '按业务阶段浏览',
     render: () => <ReviewStageBrowse onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/review-walkthrough',
-    title: 'review-walkthrough',
+    title: '业务办理路线',
     render: () => <ReviewWalkthrough />,
   },
   {
     path: '/page/review-order-walkthrough',
-    title: 'review-order-walkthrough',
+    title: '订单交付浏览路线',
     render: () => <ReviewOrderWalkthrough onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/review-factory-walkthrough',
-    title: 'review-factory-walkthrough',
+    title: '从来料到现场与交付',
     render: () => <ReviewFactoryWalkthrough />,
   },
   {
@@ -2176,12 +2176,12 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/engineering-change-preview',
-    title: 'engineering-change-preview',
+    title: '工程规格变更对照',
     render: () => <EngineeringChangePreview />,
   },
   {
     path: '/page/cutting-preview',
-    title: 'cutting-preview',
+    title: '切割计算',
     render: () => <CuttingPreview />,
   },
   {
@@ -2191,7 +2191,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/receivable-preview',
-    title: 'receivable-preview',
+    title: '应收与收款跟进',
     render: () => <ReceivablePreview />,
   },
   {
@@ -2221,7 +2221,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/payslip-preview',
-    title: 'payslip-preview',
+    title: '本人工资明细',
     render: () => <PayslipPreview />,
   },
   {
@@ -2236,7 +2236,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/fund-plan-preview',
-    title: 'fund-plan-preview',
+    title: '期间资金计划',
     render: () => <FundPlanPreview />,
   },
   {

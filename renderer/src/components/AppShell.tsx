@@ -3,6 +3,7 @@ import { TableAutoPager } from './TableAutoPager.js';
 import { PageEmptyHint } from './PageEmptyHint.js';
 import { readLogin, loadOrgContext, loadRoster, type LoginState } from '../lib/loginSession.js';
 import { BusinessChainNavigation } from './chainNav/ChainNavigationPanel.js';
+import { resolvePageKind, chainNavModeFor, PAGE_KIND_LABEL } from './pageKind.js';
 import MesAssistantChat from './visualShared/mesAssistantChat/MesAssistantChat.js';
 import JourneyReviewMount from './visualShared/JourneyReviewMount.js';
 import JourneyDownstream from './visualShared/JourneyDownstream.js';
@@ -325,6 +326,9 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
 
   // 视觉稿口径（App.jsx 508 行）：登录页只留侧栏，不渲染顶栏与业务链导航。
   const isLoginPage = path === '/page/session-preview';
+  // H01 页型（方案 §2.1）：评审目录/设计演示不挂业务链；移动作业页链收敛由链组件窄屏规则承接
+  const pageKind = resolvePageKind(path);
+  const chainNavMode = chainNavModeFor(pageKind);
   // 样式作用域标记（2026-12-07）：app.css 里 20 条 [class$='-xxx'] 属性选择器是旧业务系统的
   // 「偷懒式通用样式」，会误伤视觉稿的类名体系（前缀-语义，如 bcn-special-card / pln-page）。
   // 实测：业务链导航两个卡片被强加 padding/margin/border，每页多占 69px。
@@ -439,8 +443,8 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
               </svg>
               <span>查找</span>
             </a>
-            <span className="site-label" title={`当前工作范围：${tenantName || '一厂'}`}>
-              {tenantName || '一厂'}
+            <span className="site-label" title={`当前工作范围：${tenantName || '未选定'}`}>
+              {tenantName || '当前工作范围'}
               <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 6l4 4 4-4" />
               </svg>
@@ -453,7 +457,7 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
               aria-label="切换人员与工作范围"
               onClick={() => { window.location.hash = '#/page/session-preview'; }}
             >
-              <span className="avatar" aria-hidden="true">{login.person ? login.person.slice(0, 1) : '—'}</span>
+              <span className="avatar" aria-hidden="true">{login.person ? login.person.slice(0, 1) : '人'}</span>
               <span className="account-text">
                 <strong>{login.person || '未选择人员'}</strong>
                 <small>{(() => { try { const base = login.person && login.roleName ? login.roleName : '我的工作'; return staffCount ? `${base} · 在册 ${staffCount.toLocaleString('zh-CN')} 人` : base; } catch { return '我的工作'; } })()}</small>
@@ -469,12 +473,17 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
         {/* 视觉稿口径（App.jsx 711/779）：route=页面 route（hash 尾段），parentRoute=域 id。
             本侧业务路径 → 视觉稿 route：/page/<name> 取 <name>；/quality/x → quality 域页签名另查；
             工程域 4 页签已挂 /page/engineering-bundle|parameters|change，与 flowData route 同名。
-            登录页（session-preview）不渲染（视觉稿 779 行 !isLoginPage 口径）。 */}
-        {!isLoginPage && path !== '/overview' && (
+            登录页（session-preview）不渲染（视觉稿 779 行 !isLoginPage 口径）。
+            H01 页型豁免（2026-12-19 方案 §2.1）：评审目录/设计演示页不挂业务链，改一行页型标识；
+            移动作业页链收敛（compact 由 BusinessChainNavigation 自身窄屏规则承接，此处先豁免错配形态）。 */}
+        {!isLoginPage && path !== '/overview' && chainNavMode !== 'none' && (
           <BusinessChainNavigation
             route={pageRouteOf(path)}
             parentRoute={visualDomainOf(path)}
           />
+        )}
+        {!isLoginPage && path !== '/overview' && chainNavMode === 'none' && PAGE_KIND_LABEL[pageKind] && (
+          <p className="page-kind-note" role="note">{PAGE_KIND_LABEL[pageKind]}</p>
         )}
         <div className="app-content">
           {children}

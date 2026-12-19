@@ -42,7 +42,7 @@ export function emptyText(reason: EmptyReason, opts: EmptyTextOptions): string {
     case 'filtered':
       return `当前条件下暂无${subject}，清除筛选或换条件再试`;
     case 'no-contract':
-      return `后端未提供${subject}接口（来源缺失），此处空白不代表没有数据`;
+      return `暂未开放${subject}查询（来源缺失），此处空白不代表没有数据`;
     case 'forbidden':
       return `当前账号无权查看${subject}，需管理员授权`;
     case 'failed':
@@ -60,7 +60,10 @@ export function reasonFromStatus(status: number): EmptyReason {
 /** 把 fetch 抛出的 `HTTP 404 ...` 之类错误换成给人看的一句话。 */
 export function explainHttpError(message: string, subject = '数据'): string {
   const m = /HTTP (\d{3})/.exec(message);
-  if (!m) return message;
+  if (!m) {
+    // H06 §2.1-②：网络错误（Failed to fetch 等英文原文）不直接回显，给业务兜底句
+    return '查询暂时无法完成，请稍后重试或到对应工作区核对原始记录';
+  }
   const status = Number(m[1]);
   return emptyText(reasonFromStatus(status), { subject });
 }
