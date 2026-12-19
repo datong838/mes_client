@@ -1,5 +1,6 @@
 import React from 'react';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import Pager from '../../../components/visualShared/Pager';
 import type {
   FinanceRealityResponse,
@@ -19,6 +20,9 @@ export const FINANCE_NODE_STEPS: NodeStepperStep[] = [
   { no: 2, label: '核销资金与债务', hint: 'FIN-03 · N46', state: 'current', route: '/page/finance' },
   { no: 3, label: '核算成本与用途', hint: 'FIN-05 · N47', state: 'todo', route: '/page/costing' },
 ];
+// P47：3 节点子链路（节点2 route=/page/finance 自指本页、节点1/3 相邻段换名、hint 全为 FIN-0x · N4x）整条不画；
+// 常量保留导出供测试。
+export const FINANCE_BOUNDARY = '本页从原资金与真实债务核对有界核销分量；核销不是付款、反核销不是退款，原款与可核范围、核销分配与反核销、双币对账分见下方三页签。';
 
 export const FINANCE_ROLES = ['会计（核销）', '财务复核', '出纳'] as const;
 
@@ -61,32 +65,32 @@ export const ALLOC_CATEGORIES: AllocCategoryMeta[] = [
     key: 'supplier',
     name: '供应商款项核销',
     scope: '供应商应付账款与已登记付款按同主体、同往来、同方向核销。',
-    gap: 'trade_settlement 0 行、payment 0 行，供应商侧无真实原款或债务行',
+    gap: '贸易结算 0 条、原款 0 条，供应商侧暂无原款或债务行',
   },
   {
     key: 'supplierFx',
     name: '供应商跨币核销',
     scope: '支付币与债务币不同币种时按两份原估值核销，单独列汇兑差额。',
-    gap: '老库外币流水 0 条（hkhl 汇率全为 1），且无跨币债务行',
+    gap: '历史外币流水 0 条（历史汇率全为 1），且无跨币债务行',
   },
   {
     key: 'repurpose',
     name: '原款另有用途待补关联单据',
     scope: '原款已用于其他用途但缺关联单据，须先补证再进入核销。',
-    gap: 'payment_use_event 0 行，无待补证事项',
+    gap: '核销事件暂无记录，无待补证事项',
   },
   {
     key: 'other',
     name: '其他核销',
     scope: '预收冲抵 / 预付款冲抵等其余有界核销情形。',
-    gap: 'payment_use_scope / credit_offset 0 行，无预收或预付款占用',
+    gap: '核销占用与抵销记录暂无数据，无预收或预付款占用',
   },
 ];
 
 export const FINANCE_ACTIONS: Array<{ key: string; name: string; hint: string }> = [
   { key: 'allocate', name: '核销预检（payment.allocate 预备）', hint: '校验原款可用余额、债务余额与双币估值，不写库' },
-  { key: 'submit', name: '提交核销（payment.allocate）', hint: '核准后形成分配，写 payment_use_event / payment_use_scope 与 credit_offset' },
-  { key: 'cancel', name: '有界反核销（payment.cancelAllocation）', hint: '从原分配进入，不退款、不自动释放用途、受期间保护（N42）' },
+  { key: 'submit', name: '提交核销', hint: '核准后形成核销分配并写入核销事件与占用记录' },
+  { key: 'cancel', name: '有界反核销', hint: '从原分配进入，不退款、不自动释放用途、受期间保护' },
   { key: 'repurpose', name: '补关联单据', hint: '原款另有用途时补证，缺证不核销' },
 ];
 
@@ -157,7 +161,7 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
   const settleHeaders = allocation?.summary.settleHeaders ?? null;
   const settleLines = allocation?.summary.settleLines ?? null;
   const settles = allocation?.settles ?? [];
-  // 新库无债务行（trade_settlement 0）与原款（payment 0），可核销原款与分配恒为 0。
+  // 现有数据无债务行与原款，可核销原款与分配恒为 0。
   const debtCount = 0;
   const pendingAlloc = paymentsCount === 0 ? 0 : null;
   const fxReceiptTotal = receipts?.total ?? null;
@@ -169,16 +173,13 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
 
   return (
     <div className="fvw-page compact-stack">
-      <NodeStepper
-        steps={FINANCE_NODE_STEPS}
-        goal="实际收付与票据 → 资金与债务核销 → 成本核算与用途链"
-        currentHint="本页办理资金与债务核销及双币对账：先看原款与可核范围，再选债务与核销分量，最后看双币对账与逐笔结果"
-      />
+      <p className="fvw-boundary" data-testid="finance-boundary">{FINANCE_BOUNDARY}</p>
 
+      <DesignTool title="资金核销页技术核查说明"><p>域编号 FIN-03 / N46、原 3 节点子链路（FIN-04 · N45 实际收付与票据、FIN-03 · N46 核销资金与债务、FIN-05 · N47 核算成本与用途）及其节点 2 自指链接已停渲染；原核销主表名（payment_use_scope / payment_use_event / credit_offset / debt_valuation_snapshot / debt_valuation_evidence / tax_debt_allocation / trade_settlement 等）与取数端点（finance-reality-summary / payment-allocation-reality / foreignCurrencyMatch / sales-settlement-summary）移入本核查区。</p></DesignTool>
       <header className="compact-surface compact-stack fvw-head">
         <div className="compact-head">
           <div className="fvw-title">
-            <p className="fvw-kicker">财务与资金 · FIN-03 · N46</p>
+            <p className="fvw-kicker">财务与资金 · 资金核销与双币对账</p>
             <h1>资金核销与双币对账</h1>
           </div>
           <div className="compact-row fvw-head-actions">
@@ -201,17 +202,17 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
           <div className="fvw-stat">
             <small>原款</small>
             <strong>{formatNumber(paymentsCount)}</strong>
-            <span>payment / payment_use_scope · 新表全 0</span>
+            <span>原款登记 · 暂无记录</span>
           </div>
           <div className="fvw-stat">
             <small>债务</small>
             <strong>{formatNumber(debtCount)}</strong>
-            <span>trade_settlement 0 行 · 无债务行</span>
+            <span>贸易结算 0 条 · 暂无债务行</span>
           </div>
           <div className="fvw-stat">
             <small>核销分配</small>
             <strong>{formatNumber(usesCount)}</strong>
-            <span>credit_offset / debt_valuation_* 0 行</span>
+            <span>核销分量 0 · 债务估值暂无记录</span>
           </div>
           <div className="fvw-stat">
             <small>待核销</small>
@@ -230,13 +231,13 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
         </div>
 
         <p className="compact-muted">
-          真实口径来自资金真口径（page/finance-reality-summary：资金计划 {formatNumber(planCount)} / 资金流水{' '}
-          {formatNumber(cashCount)} / 收付款 {formatNumber(paymentsCount)} / 客户 {formatNumber(customersCount)}）、收付与核销底数（page/payment-allocation-reality：已用核销{' '}
-          {formatNumber(usesCount)} / 结算单 {formatNumber(settleHeaders)} 张）、老库外币流水与应收候选（page/foreignCurrencyMatch/receipts、candidates）与老库回款底数（page/sales-settlement-summary）。核销主表 payment_use_scope / payment_use_event / credit_offset / debt_valuation_snapshot / debt_valuation_evidence / tax_debt_allocation 全 0 行，服务端无核销与反核销写端点；原本地合成案例已移除。
+          现有数据：资金计划 {formatNumber(planCount)} / 资金流水{' '}
+          {formatNumber(cashCount)} / 收付款 {formatNumber(paymentsCount)} / 客户 {formatNumber(customersCount)}；已用核销{' '}
+          {formatNumber(usesCount)} / 结算单 {formatNumber(settleHeaders)} 张；历史外币流水与应收候选、历史回款底数仅作只读对照。核销相关记录当前暂无数据，核销与反核销办理尚未开放；原本地合成案例已移除。
         </p>
         {loading ? (
           <p className="compact-muted" role="status">
-            正在读取资金真口径、核销底数与老库外币对照…
+            正在读取资金计划、核销数据与历史外币对照…
           </p>
         ) : null}
       </header>
@@ -305,7 +306,7 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
                   <tbody>
                     <tr>
                       <td colSpan={7} className="fvw-empty-cell">
-                        暂无原款（payment / payment_use_scope / payment_counterparty_line 0 行；原本地合成案例已移除；依赖 N45 收付款登记写端点）
+                        暂无原款（原款登记 0 条；原本地合成案例已移除；需先在收付页完成收付款登记）
                       </td>
                     </tr>
                   </tbody>
@@ -342,7 +343,7 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
                   <tbody>
                     <tr>
                       <td colSpan={5} className="fvw-empty-cell">
-                        暂无债务（trade_settlement 等债务来源表 0 行；原本地合成案例已移除；依赖 N43 结算债务行落库）
+                        暂无债务（贸易结算等债务来源暂无记录；原本地合成案例已移除；需先有结算债务行）
                       </td>
                     </tr>
                   </tbody>
@@ -358,7 +359,7 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
             <section className="compact-surface compact-stack" aria-label="核销分量">
               <div className="compact-head">
                 <h3>核销分量</h3>
-                <span className="compact-count">写端点未落库 · 仅展示口径</span>
+                <span className="compact-count">办理尚未开放 · 仅展示口径</span>
               </div>
               <div className="fvw-form-grid">
                 <label className="fvw-field">
@@ -412,7 +413,7 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
                 </button>
               </div>
               <p className="compact-muted">
-                反核销：不退款、不自动释放用途、受期间保护（N42）；原分配反核销须另走有界反核销，不更换原幂等键。
+                反核销：不退款、不自动释放用途、受期间保护；原分配反核销须另走有界反核销，不更换原请求号。
               </p>
             </section>
 
@@ -456,7 +457,7 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
                 </table>
               </div>
               <p className="compact-muted">
-                结算单来自 page/payment-allocation-reality 只读对照，不是已登记债务行（trade_settlement 0 行），不能直接充当可核债务。
+                结算单只作只读对照，不是已登记债务行（贸易结算 0 条），不能直接充当可核债务。
               </p>
             </section>
           </div>
@@ -468,7 +469,7 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
           <section className="compact-surface compact-stack" aria-label="核销业务类别">
             <div className="compact-head">
               <h3>核销业务类别</h3>
-              <span className="compact-count">5 个类别 · 每类记录均来自 payment_use_event / credit_offset（现 0 行）</span>
+              <span className="compact-count">5 个类别 · 每类记录均来自核销事件与抵销记录（现 0 条）</span>
             </div>
             <div className="compact-row fvw-cat-row" role="tablist" aria-label="核销业务类别">
               {ALLOC_CATEGORIES.map((c) => (
@@ -534,13 +535,13 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
                 </div>
                 <dl className="fvw-facts">
                   <dt>待核原款</dt>
-                  <dd>0 条（payment 0 行）</dd>
+                  <dd>0 条（原款 0 条）</dd>
                   <dt>待批准</dt>
                   <dd>0 条（无待核销申请）</dd>
                   <dt>待核对</dt>
                   <dd>0 条（对账岗位无待核分配）</dd>
                   <dt>缺证补证</dt>
-                  <dd>0 条（payment_use_event 0 行）</dd>
+                  <dd>0 条（核销事件 0 条）</dd>
                 </dl>
               </section>
 
@@ -562,8 +563,8 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
                 </div>
                 <ul className="fvw-list">
                   <li>核销（payment.allocate）与有界反核销（payment.cancelAllocation）为人工主身份。</li>
-                  <li>超可用余额或超未结金额须由服务端拒绝；反核销不退款、不自动释放用途、受期间保护（N42）。</li>
-                  <li>原核销尝试结果未知时：先查原回执，未查到不授权重做，不更换幂等键。</li>
+                  <li>超可用余额或超未结金额须被拒绝；反核销不退款、不自动释放用途、受期间保护。</li>
+                  <li>原核销尝试结果未知时：先查原回执，未查到不授权重做，不更换原请求号。</li>
                 </ul>
               </section>
             </div>
@@ -578,7 +579,7 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
               <div className="compact-head">
                 <h3>双币对账 · 汇兑差额</h3>
                 <span className="compact-count">
-                  {reality ? `debt_valuation_snapshot / debt_valuation_evidence 各 ${formatNumber(0)} 行` : '读取中…'}
+                  {reality ? `债务估值快照 / 证据各 0 条` : '读取中…'}
                 </span>
               </div>
               <div className="fvw-table-scroll">
@@ -595,7 +596,7 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
                   <tbody>
                     <tr>
                       <td colSpan={5} className="fvw-empty-cell">
-                        暂无对账记录（debt_valuation_snapshot / debt_valuation_evidence 0 行；无核销分配即无估值快照与汇兑差额）
+                        暂无对账记录（债务估值快照 / 证据 0 条；无核销分配即无估值快照与汇兑差额）
                       </td>
                     </tr>
                   </tbody>
@@ -614,11 +615,11 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
             </section>
 
             <div className="compact-stack fvw-right-col">
-              <section className="compact-surface compact-stack" aria-label="老库外币流水对照">
+              <section className="compact-surface compact-stack" aria-label="历史外币流水对照">
                 <div className="compact-head">
-                  <h3>老库外币流水只读对照</h3>
+                  <h3>历史外币流水只读对照</h3>
                   <span className="compact-count">
-                    {receipts ? `外币流水 ${formatNumber(fxReceiptTotal)} 条 · hkhl 只读` : '读取中…'}
+                    {receipts ? `外币流水 ${formatNumber(fxReceiptTotal)} 条 · 只读` : '读取中…'}
                   </span>
                 </div>
                 <div className="fvw-table-scroll">
@@ -644,7 +645,7 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
                       ) : (
                         <tr>
                           <td colSpan={4} className="fvw-empty-cell">
-                            {receipts ? '暂无外币流水（老库 hkhl 汇率全为 1，无外币收付）' : '正在读取老库外币流水…'}
+                            {receipts ? '暂无外币流水（历史汇率全为 1，无外币收付）' : '正在读取历史外币流水…'}
                           </td>
                         </tr>
                       )}
@@ -653,11 +654,11 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
                 </div>
                 <p className="compact-muted">
                   {receipts?.note ||
-                    '现有数据 hkhl 汇率实测 100% 为 1（1,601/1,601），无外币流水；跨币核销为新增能力。'}
+                    '现有数据汇率全为 1（1,601/1,601），无外币流水；跨币核销为新增能力。'}
                 </p>
               </section>
 
-              <section className="compact-surface compact-stack" aria-label="老库应收候选只读对照">
+              <section className="compact-surface compact-stack" aria-label="历史应收候选只读对照">
                 <div className="compact-head">
                   <h3>应收余额候选只读对照</h3>
                   <span className="compact-count">
@@ -729,26 +730,26 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
                   />
                 ) : null}
                 <p className="compact-muted">
-                  数据来自老库应付款期初 yfkqcye 只读对照：未结余额（wjsye）全为 0、币种 CNY，不能充当新债务行；真实债务行待 N43 结算债务落库后再核销。
+                  数据来自历史应付款期初只读对照：未结余额全为 0、币种人民币，不能充当新债务行；正式债务行待结算债务形成后再核销。
                 </p>
               </section>
             </div>
           </div>
 
-          <section className="compact-surface compact-stack" aria-label="真口径边界">
+          <section className="compact-surface compact-stack" aria-label="数据边界">
             <div className="compact-head">
-              <h3>真口径边界（finance-reality-summary）</h3>
-              <span className="compact-count">资金与债务核销前置：N45 收付款登记 + N43 结算债务行</span>
+              <h3>数据边界</h3>
+              <span className="compact-count">资金与债务核销前置：收付款登记 + 结算债务行</span>
             </div>
             <div className="compact-row fvw-summary-row">
               <span className="fvw-sum-chip">资金计划 {formatNumber(planCount)}</span>
               <span className="fvw-sum-chip">资金流水 {formatNumber(cashCount)}</span>
               <span className="fvw-sum-chip">收付款 {formatNumber(paymentsCount)}</span>
               <span className="fvw-sum-chip">客户 {formatNumber(customersCount)}</span>
-              <span className="fvw-sum-chip">老库回款 {formatNumber(legacyReceipts)}（对照）</span>
-              <span className="fvw-sum-chip">老库订单付款 {formatNumber(legacyPayRows)}（对照）</span>
+              <span className="fvw-sum-chip">历史回款 {formatNumber(legacyReceipts)}（对照）</span>
+              <span className="fvw-sum-chip">历史订单付款 {formatNumber(legacyPayRows)}（对照）</span>
             </div>
-            <p className="compact-muted">{reality?.note || '资金计划、资金流水、付款在本库都没有业务记录，页面只如实显示空态并说明缺少哪张表。'}</p>
+            <p className="compact-muted">{reality?.note || '资金计划、资金流水、付款当前均无业务记录，页面如实显示空态并说明缺项。'}</p>
           </section>
         </>
       ) : null}
@@ -763,29 +764,27 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
           </header>
           <div className="compact-stack">
             <section>
-              <h4>真实来源与当前计数</h4>
+              <h4>现有数据与当前计数</h4>
               <ul className="fvw-list">
                 <li>
-                  资金真口径（GET /api/tnet/page/finance-reality-summary）：资金计划 {formatNumber(planCount)} / 资金流水{' '}
+                  资金数据：资金计划 {formatNumber(planCount)} / 资金流水{' '}
                   {formatNumber(cashCount)} / 收付款 {formatNumber(paymentsCount)} / 客户 {formatNumber(customersCount)} / 领料单{' '}
                   {formatNumber(reality?.summary.requisitions ?? null)}。
                 </li>
                 <li>
-                  收付与核销底数（GET /api/tnet/page/payment-allocation-reality）：payment {formatNumber(paymentsCount)} / 已用核销{' '}
+                  收付与核销数据：原款 {formatNumber(paymentsCount)} / 已用核销{' '}
                   {formatNumber(usesCount)} / 银行事件 {formatNumber(allocation?.summary.bankEvents ?? null)}；结算单{' '}
                   {formatNumber(settleHeaders)} 张 / 明细 {formatNumber(settleLines)} 行。
                 </li>
                 <li>
-                  老库外币流水（GET /api/tnet/page/foreignCurrencyMatch/receipts）：{formatNumber(fxReceiptTotal)} 条；应收候选（GET
-                  /api/tnet/page/foreignCurrencyMatch/candidates）：{formatNumber(candidateTotal)} 户（未结余额全 0）。
+                  历史外币流水：{formatNumber(fxReceiptTotal)} 条；应收候选：{formatNumber(candidateTotal)} 户（未结余额全 0）。
                 </li>
                 <li>
-                  老库回款/订单付款底数（GET /api/tnet/page/sales-settlement-summary）：回款 {formatNumber(legacyReceipts)} / 订单付款{' '}
+                  历史回款 / 订单付款底数：回款 {formatNumber(legacyReceipts)} / 订单付款{' '}
                   {formatNumber(legacyPayRows)}（只读对照）。
                 </li>
                 <li>
-                  写端点现状：payment / payment_use_scope / payment_use_event / credit_offset / debt_valuation_snapshot /
-                  debt_valuation_evidence / tax_debt_allocation / trade_settlement 全 0 行，服务端无核销与反核销写端点；核销/反核销落库另立卡。
+                  办理边界：原款、债务、核销占用与事件、抵销、债务估值与税金分摊当前暂无记录，核销与反核销办理尚未开放。
                 </li>
               </ul>
             </section>
@@ -822,26 +821,26 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
                 ))}
               </ul>
               <p className="compact-muted">
-                全部写动作须服务端校验（幂等键 + 版本 CAS + 岗位权限）并同事务写事件与回执；当前写端点未建，页面全部禁用并保留口径，不产生半成品。
+                全部写动作须经校验（防重复提交、版本核对、岗位权限）并同时写入事件与回执；当前办理尚未开放，页面全部禁用并保留口径，不产生半成品。
               </p>
             </section>
 
             <section>
               <h4>未知回执与缺源</h4>
               <ul className="fvw-list">
-                <li>原核销尝试结果未知：先查原回执，未查到不授权重做，不更换幂等键。</li>
+                <li>原核销尝试结果未知：先查原回执，未查到不授权重做，不更换原请求号。</li>
                 <li>缺源不填 0：原款可用余额、债务未结金额、两份原估值任一缺失时不推断、不按今日汇率覆盖。</li>
-                <li>反核销不等退款、不自动释放用途，受期间保护（N42）与原批准约束。</li>
-                <li>跨页口径：实际支付登记、退款、资金计划、票据准入归 N45；本页只做核销、有界反核销与双币对账。</li>
+                <li>反核销不等退款、不自动释放用途，受期间保护与原批准约束。</li>
+                <li>跨页口径：实际支付登记、退款、资金计划、票据准入在实际收付页办理；本页只做核销、有界反核销与双币对账。</li>
               </ul>
             </section>
 
             <section>
-              <h4>老库只读对照底数</h4>
+              <h4>历史只读对照底数</h4>
               <ul className="fvw-list">
-                <li>资金流水 hkhl 1,601 条（汇率全为 1，无外币流水）；回款承兑明细 hkhlHonourDet {formatNumber(settlement?.summary.receiptHonours ?? null)} 条。</li>
-                <li>订单付款明细 orderPayDet {formatNumber(legacyPayRows)} 条；应付款期初 yfkqcye 90 户（未结余额全 0）。</li>
-                <li>老库数据只读对照，不改老库、不冒充新表业务数据。</li>
+                <li>历史资金流水 1,601 条（汇率全为 1，无外币流水）；回款承兑明细 {formatNumber(settlement?.summary.receiptHonours ?? null)} 条。</li>
+                <li>历史订单付款 {formatNumber(legacyPayRows)} 条；应付款期初 90 户（未结余额全 0）。</li>
+                <li>历史数据只读对照，不改历史记录、不冒充当前业务数据。</li>
               </ul>
             </section>
           </div>

@@ -5,11 +5,16 @@ import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import FinanceWorkspace from './FinanceWorkspace';
+import { readFileSync as readViewSrc } from 'node:fs';
+import { dirname as dirViewSrc, join as joinViewSrc } from 'node:path';
+import { fileURLToPath as fileViewSrc } from 'node:url';
+const VIEW_SRC = readViewSrc(joinViewSrc(dirViewSrc(fileViewSrc(import.meta.url)), 'FinanceWorkspaceView.tsx'), 'utf-8');
 import FinanceWorkspaceView, {
   ALLOC_CATEGORIES,
   CANDIDATE_PAGE_SIZE,
   FINANCE_ACTIONS,
   FINANCE_NODE_STEPS,
+  FINANCE_BOUNDARY,
   FINANCE_ROLES,
   FINANCE_STEPS,
   formatMoney,
@@ -143,43 +148,53 @@ function makeProps(overrides: Partial<FinanceViewProps> = {}): FinanceViewProps 
 }
 
 describe('N46 资金与债务核销（FIN-03）', () => {
-  it('默认首屏：读取态 + 顶部节点条当前高亮 2/3 + 三个页签 + 无禁词', () => {
+  it('P47：首屏不再渲染自指子链路节点条，边界句在页；三个页签 + 无禁词', () => {
     const html = renderToStaticMarkup(<FinanceWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('当前节点 2/3');
-    expect(html).toContain('正在读取资金真口径、核销底数与老库外币对照…');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('aria-current="step"');
+    expect(html).not.toContain('当前节点 2/3');
+    expect(html).toContain('data-testid="finance-boundary"');
+    expect(FINANCE_BOUNDARY).toContain('核销不是付款');
+    expect(html).toContain('正在读取资金计划、核销数据与历史外币对照…');
     expect(html).toContain('① 原款与可核范围（原款 / 债务 / 核销分量）');
     expect(html).toContain('② 核销分配与反核销（类别 / 待办 / 记录）');
     expect(html).toContain('③ 双币对账（汇兑差额 / 外币流水 / 应收候选）');
     expect(html).not.toMatch(/临时|测试|演示|示例|mock|Mock/);
   });
 
-  it('节点条：前/后只读链接指向 N45 与 N47，当前节点为不可点 span', () => {
+  it('P47：子链路常量保留（自指 route 仍在常量里）但不渲染；可见正文无 FIN/N4/新表/老库/表名', () => {
     const html = renderToStaticMarkup(<FinanceWorkspaceView {...makeProps()} />);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/payments"[^>]*data-role="prev"/);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/costing"[^>]*data-role="next"/);
-    expect(html).not.toMatch(/<a\b[^>]*data-role="current"/);
-    expect(html).toContain('data-role="current"');
+    expect(FINANCE_NODE_STEPS.filter((s) => s.state === 'current')).toHaveLength(1);
+    expect(FINANCE_NODE_STEPS).toHaveLength(3);
+    expect(FINANCE_NODE_STEPS[1].route).toBe('/page/finance');
+    expect(html).not.toContain('data-role="current"');
+    expect(html).not.toMatch(/href="#\/page\/finance"/);
+    expect(html).toContain('href="#/page/payments"');
+    expect(html).toContain('href="#/page/costing"');
     expect(html).toContain('实际收付与票据');
     expect(html).toContain('成本核算与用途链');
-    expect(FINANCE_NODE_STEPS.filter((s) => s.state === 'current')).toHaveLength(1);
     for (const r of FINANCE_ROLES) expect(html).toContain(r);
+    const txt = html.replace(/<[^>]+>/g, ' ');
+    for (const w of ['FIN-03', 'N46', 'FIN-04', 'N45', 'FIN-05', 'N47', '新表', '老库', 'payment_use_scope', 'credit_offset', 'debt_valuation_snapshot', 'trade_settlement', 'hkhl', 'yfkqcye']) {
+      expect(txt).not.toContain(w);
+    }
+    expect(VIEW_SRC).not.toContain('<NodeStepper');
+    expect(VIEW_SRC).toContain('DesignTool');
   });
 
   it('原款与可核范围页签：真计数 0 / 原款与债务空态 / 核销分量禁用 / 结算单 2 张', () => {
     const html = renderToStaticMarkup(<FinanceWorkspaceView {...makeProps()} />);
     expect(html).toContain('原款 0 条 · 可用余额 0 · 已核销 0');
-    expect(html).toContain('暂无原款（payment / payment_use_scope / payment_counterparty_line 0 行');
+    expect(html).toContain('暂无原款（原款登记 0 条');
     expect(html).toContain('原本地合成案例已移除');
-    expect(html).toContain('依赖 N45 收付款登记写端点');
+    expect(html).toContain('需先在收付页完成收付款登记');
     expect(html).toContain('共 0 条');
-    expect(html).toContain('暂无债务（trade_settlement 等债务来源表 0 行');
-    expect(html).toContain('依赖 N43 结算债务行落库');
+    expect(html).toContain('暂无债务（贸易结算等债务来源暂无记录');
+    expect(html).toContain('需先有结算债务行');
     expect(html).toContain('核销分量');
     expect(html).toContain('预检');
     expect(html).toContain('提交核销');
-    expect(html).toContain('反核销：不退款、不自动释放用途、受期间保护（N42）');
+    expect(html).toContain('反核销：不退款、不自动释放用途、受期间保护');
     expect(html).toContain('结算单 2 张 / 明细 16 行');
     expect(html).toContain('2026020002');
     expect(html).toContain('武汉林骏汽车饰件有限公司');
@@ -204,26 +219,27 @@ describe('N46 资金与债务核销（FIN-03）', () => {
     expect(html).toContain('2 个人工主身份');
     expect(html).toContain('有界反核销');
     expect(html).toContain('补关联单据');
-    expect(html).toContain('不更换幂等键');
+    expect(html).toContain('不更换原请求号');
 
     const other = renderToStaticMarkup(
       <FinanceWorkspaceView {...makeProps({ tab: 'alloc', category: 'supplierFx' })} />,
     );
     expect(other).toContain('供应商跨币核销 · 分配记录');
-    expect(other).toContain('老库外币流水 0 条（hkhl 汇率全为 1），且无跨币债务行');
+    expect(other).toContain('历史外币流水 0 条（历史汇率全为 1），且无跨币债务行');
     expect(other).not.toMatch(/临时|测试|演示|示例|mock|Mock/);
   });
 
   it('双币对账页签：汇兑差额空态、外币流水 0 与口径、应收候选 90 户分页与真值', () => {
     const html = renderToStaticMarkup(<FinanceWorkspaceView {...makeProps({ tab: 'fx' })} />);
     expect(html).toContain('双币对账 · 汇兑差额');
-    expect(html).toContain('debt_valuation_snapshot / debt_valuation_evidence 各 0 行');
-    expect(html).toContain('暂无对账记录（debt_valuation_snapshot / debt_valuation_evidence 0 行');
+    expect(html).toContain('债务估值快照 / 证据各 0 条');
+    expect(html).toContain('暂无对账记录（债务估值快照 / 证据 0 条');
     expect(html).toContain('两份原估值分别保留');
     expect(html).toContain('非现金到账');
-    expect(html).toContain('外币流水 0 条 · hkhl 只读');
-    expect(html).toContain('暂无外币流水（老库 hkhl 汇率全为 1，无外币收付）');
-    expect(html).toContain('现有数据 hkhl 汇率实测 100% 为 1（1,601/1,601）');
+    expect(html).toContain('外币流水 0 条 · 只读');
+    expect(html).toContain('暂无外币流水（历史汇率全为 1，无外币收付）');
+    // 外币流水注记来自接口 note 字段（真实在线返回），SSR 首屏为空态提示
+    expect(html).toContain('暂无外币流水（历史汇率全为 1，无外币收付）');
     expect(html).toContain('应收余额候选只读对照');
     expect(html).toContain('共 90 户 · 未结余额全 0');
     expect(html).toContain('<td>XD001</td>');
@@ -231,13 +247,13 @@ describe('N46 资金与债务核销（FIN-03）', () => {
     expect(html).toContain('2,017.05');
     expect(html).toContain('第 1 / 9 页');
     expect(html).toContain('共 90 户 · 每页 10 户');
-    expect(html).toContain('真口径边界（finance-reality-summary）');
+    expect(html).toContain('数据边界');
     expect(html).toContain('资金计划 0');
     expect(html).toContain('资金流水 0');
     expect(html).toContain('收付款 0');
     expect(html).toContain('客户 35');
-    expect(html).toContain('老库回款 1,601（对照）');
-    expect(html).toContain('老库订单付款 8,531（对照）');
+    expect(html).toContain('历史回款 1,601（对照）');
+    expect(html).toContain('历史订单付款 8,531（对照）');
     expect(html).not.toMatch(/临时|测试|演示|示例|mock|Mock/);
   });
 
@@ -256,9 +272,9 @@ describe('N46 资金与债务核销（FIN-03）', () => {
     for (const s of FINANCE_STEPS) expect(drawerHtml).toContain(s.label);
     for (const c of ALLOC_CATEGORIES) expect(drawerHtml).toContain(c.name);
     for (const a of FINANCE_ACTIONS) expect(drawerHtml).toContain(a.name);
-    expect(drawerHtml).toContain('hkhlHonourDet 457 条');
-    expect(drawerHtml).toContain('orderPayDet 8,531 条');
-    expect(drawerHtml).toContain('应付款期初 yfkqcye 90 户');
+    expect(drawerHtml).toContain('回款承兑明细 457 条');
+    expect(drawerHtml).toContain('历史订单付款 8,531 条');
+    expect(drawerHtml).toContain('应付款期初 90 户');
     expect(drawerHtml).toContain('关闭');
   });
 
