@@ -95,3 +95,6 @@
 .sst-source-table th{color:var(--blue,#27489c);font-weight:650;background:var(--blue-soft,#e8eefb)}
 .sst-source-table tbody td{height:auto!important}
 @media(max-width:480px){.sst-source-review{padding:12px}.sst-source-table th,.sst-source-table td{padding:6px;font-size:11px}}
+
+/* P48 · 销售结算页边界句 */
+.sst-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}

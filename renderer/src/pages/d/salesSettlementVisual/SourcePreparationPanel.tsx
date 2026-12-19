@@ -18,7 +18,7 @@ function KindCard({meta,onRows}){
    {data.rows.map(r=><tr key={r.id}><td>{r.docNo||'—'}</td><td>{r.docDate||'—'}</td><td>{r.partnerName||r.partnerCode||'—'}</td><td>{r.itemName||r.itemCode||'—'}</td><td>{r.quantity??'—'} {r.uomName||r.uomCode||'(无单位)'}</td><td>{r.unitPrice??'—'}</td><td>{r.taxRate??'—'}</td><td>{r.amount??'—'} / {r.taxAmount??'—'}</td><td>{r.version}（{r.versionKind==='row_version'?'行版本':'内容哈希'}）</td></tr>)}
   </tbody></table>
   <p className="ui-hint">只显示前 {data.rows.length} / {fmtCount(data.total)} 行；单位来源：{data.uomOrigin}；往来方：{data.partnerOrigin}。</p>
-  <p className="ui-hint">已结算历史：现有数据没有「某来源行已结多少」的回指表，故本类不给可结余量、不给逐行净税。</p>
+  <p className="ui-hint">已结算历史：现有数据暂无「某来源行已结多少」的已结回指数据，故本类不给可结余量、不给逐行净税。</p>
  </section>;
 }
 

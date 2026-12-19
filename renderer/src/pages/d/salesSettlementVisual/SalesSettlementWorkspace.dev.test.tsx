@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import SalesSettlementWorkspace, { SST_NODE_STEPS, SST_STEPPER_GOAL, SST_STEPPER_HINT } from './SalesSettlementWorkspace';
+import SalesSettlementWorkspace, { SST_NODE_STEPS, SST_STEPPER_GOAL, SST_STEPPER_HINT, SST_BOUNDARY } from './SalesSettlementWorkspace';
 
 // 包壳内 8 个结算案例面板是重型办理区（本卡不改它们）。SSR 下用 stub 隔离，
 // 单测只验证 N43 增量部分（节点条 + 来源核对区）与包壳接线。
@@ -31,13 +31,21 @@ describe('N43 顶部节点条（结算四节点，当前=来源准备）', () =>
     expect(SST_STEPPER_HINT).toContain('0');
   });
 
-  it('首屏渲染节点条：当前节点 1/4、只读说明', () => {
+  it('P48：跨域错链子链路不再渲染，边界句在页；可见正文无域号/表名/真口径', () => {
     const html = renderToStaticMarkup(<SalesSettlementWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 1/4');
-    expect(html).toContain('aria-current="step"');
-    // 本页节点都没有可跳去向，不出现「其余节点为只读跳转」说明
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('当前节点 1/4');
+    expect(html).not.toContain('aria-current="step"');
     expect(html).not.toContain('其余节点为只读跳转');
+    expect(html).toContain('data-testid="sst-boundary"');
+    expect(SST_BOUNDARY).toContain('只读核对真实结算来源与价税');
+    expect(SST_BOUNDARY).toContain('结算登记、开票、收款核销分别在其他页办理');
+    expect(ENTRY_SRC).not.toContain('<NodeStepper');
+    // 常量保留导出（不渲染）
+    expect(SST_NODE_STEPS[0].route).toBe('/page/transport-delivery');
+    const txt = html.replace(/<[^>]+>/g, ' ');
+    for (const w of ['FIN-01', 'N43', 'trade_settlement', 'settlement_allocation', '本页真口径', '无承载表']) expect(txt).not.toContain(w);
+    expect(ENTRY_SRC).toContain('DesignTool');
   });
 });
 
@@ -46,7 +54,7 @@ describe('N43 结算来源真对象区（读真端点，不拿案例充当来源
     const html = renderToStaticMarkup(<SalesSettlementWorkspace />);
     expect(html).toContain('data-testid="settlement-source-review"');
     expect(html).toContain('结算来源');
-    expect(html).toContain('正在核对结算来源真行');
+    expect(html).toContain('正在核对结算来源记录');
   });
 
   it('保留原办理能力：8 个任务包页签与来源/案例面板入口仍在', () => {

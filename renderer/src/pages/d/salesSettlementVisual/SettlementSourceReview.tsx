@@ -33,24 +33,24 @@ export default function SettlementSourceReview() {
   }, []);
   const ready = s.kinds.filter(k => k.ready).length;
   return (
-    <section className="sst-source-review" data-testid="settlement-source-review" aria-label="结算来源真对象核对">
+    <section className="sst-source-review" data-testid="settlement-source-review" aria-label="结算来源逐类核对">
       <header className="ui-panel-head">
         <h3>结算来源（8 类逐类核对，只读）</h3>
-        <span>{ready}/{s.kinds.length} 类有真行</span>
+        <span>{ready}/{s.kinds.length} 类有记录</span>
       </header>
       <p className="sst-focus-note" role="status">
-        {s.loading ? '正在核对结算来源真行…' : s.error ? `读取失败：${s.error}` : `8 类中 ${ready} 类有真行；已结回指表不存在，历史结算完整性 ${s.historyComplete ? '完整' : '不可核'}，本页不显示可结余量正数。`}
+        {s.loading ? '正在核对结算来源记录…' : s.error ? `读取失败：${s.error}` : `8 类结算来源中 ${ready} 类有记录可核，其余暂无对应记录；已结回指数据暂缺，历史结算完整性${s.historyComplete ? '完整' : '暂不能核'}，本页不显示可结余量正数。`}
       </p>
       {s.kinds.length > 0 ? (
         <table className="sst-source-table">
-          <thead><tr><th>来源</th><th>方向</th><th>真行数</th><th>状态</th></tr></thead>
+          <thead><tr><th>来源</th><th>方向</th><th>记录数</th><th>状态</th></tr></thead>
           <tbody>
             {s.kinds.map((k) => (
               <tr key={k.kind}>
                 <td>{k.label || k.kind}</td>
                 <td>{k.direction || '—'}</td>
                 <td>{nfmt(k.total)}</td>
-                <td>{k.ready ? '可核' : (k.blockedReason ? '无承载表/阻断' : '无记录')}</td>
+                <td>{k.ready ? '可核' : (k.blockedReason ? '暂不纳入核对' : '无记录')}</td>
               </tr>
             ))}
           </tbody>
@@ -58,7 +58,7 @@ export default function SettlementSourceReview() {
       ) : (
         <p className="sst-focus-note">{s.loading ? '正在读取来源…' : s.error ? `读取未完成：${s.error}` : '当前无可核对来源。sources 为空时不补造。'}</p>
       )}
-      <p className="sst-focus-note">来源可核不等于已结算；结算单与分摊表全 0，结算登记与开票收款按各自端面另行办理。</p>
+      <p className="sst-focus-note">来源可核不等于已结算；结算单与分摊表暂无记录，结算登记与开票收款在其他页另行办理。</p>
     </section>
   );
 }
