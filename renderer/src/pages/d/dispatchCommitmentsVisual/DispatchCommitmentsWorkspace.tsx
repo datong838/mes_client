@@ -18,6 +18,8 @@ export const DISPATCH_COMMITMENTS_NODE_STEPS: NodeStepperStep[] = [
 ];
 export const DISPATCH_STEPPER_GOAL = '排程接收 → 派工分解 → 资源/材料承诺 → 现场执行';
 export const DISPATCH_STEPPER_HINT = '本页只办 PLN-03 派工分解与资源材料承诺：已发布草案 SC-DRAFT-20261215-01 派工单 3 张（PG-20261127/28/29-001）/ 派工项 4,802 条 / 任务 4,766 条 / 派工事件 4,802 条；资源分量与材料预留 0 行、人员资格 0、现场观察 0；老库派工承诺基线 71 条（按工序聚合完工量）。';
+// P30：4 节点子链路（排程接收=跨域 / 派工分解=本页 / 资源材料承诺=自指本页 / 现场执行=跨域）整条不画；
+export const DISPATCH_BOUNDARY = '本页只做派工分解与资源材料承诺：读已发布的工序安排、资源预约与材料承诺，分清责任交接与现场实际；本页不重复派工、不再次预留材料、不登记开工。现场执行在生产执行域办理。';
 export const DISPATCH_ROUTE = routeSteps;
 
 /** 三个动作的边界（本页可做的与不能做的）。 */
@@ -32,15 +34,21 @@ export function DispatchCommitmentsDrawer({ onClose }: { onClose: () => void }) 
   return <aside className="sources-drawer dispatch-drawer" data-testid="dispatch-commitments-drawer" role="dialog" aria-label="口径与来源">
     <header><strong>口径与来源</strong><button type="button" className="button" onClick={onClose}>关闭</button></header>
     <section>
-      <h3>数据来源（真实端点与真表）</h3>
+      <h3>数据从哪来</h3>
       <ul className="sources-drawer-list">
-        <li><code>GET /api/tnet/dispatch-commitments</code>：老库派工承诺基线 71 条（按工序聚合完工量；现有数据没有派工承诺表，最大一条 DC-1 · 工序 1 · 1,939,642.76 kg）</li>
-        <li><code>GET /api/tnet/page/dispatch-commitment-reality</code>：dispatchAvailable true；工单 39,037 / 设备 102 / 模具 10,924 / 员工 4,030；task 4,766、assignmentResources 0、assignmentMaterials 0、candidates 0、actionAssignments 0、changes 0、closures 0、reservations 0、qualifications 0、observations 0</li>
-        <li><code>GET /api/tnet/page/schedule-drafts</code>：1 条 SC-DRAFT-20261215-01（dispatched，排期 2026-11-27 至 11-29；发布回执 90bee8eb-…；刘海峰 2026-12-17 12:01；skippedWorkOps 36）</li>
-        <li><code>POST /api/tnet/page/schedule-drafts/&lt;id&gt;/status</code> · <code>/publish</code>：提交评审 / 评审通过 / 退回 / 发布；发布 approved→dispatched 同事务写派工单、派工项、事件、资源预约并写正式排期快照</li>
-        <li>真表：dispatch_order 3、dispatch_item 4,802、dispatch_event 4,802、schedule_assignment 4,766、labor_entry 455,534、production_order 39,037、records_data(kind=scheduleDraft) 1、production_source_origin 4</li>
-        <li>本页不写库：排程草案状态流转走服务端单步状态机（CAS 版本冲突 409）；本页不重复派工、不领料、不登记开工。</li>
+        <li>已发布排期与派工单：来自排程台发布的排程草案；当前 1 条已派工草案（排期 2026-11-27 至 11-29，3 张派工单、4,802 条派工项、4,766 条任务、4,802 条派工事件；发布人刘海峰 2026-12-17 12:01）</li>
+        <li>老库派工承诺基线 71 条：按工序聚合的完工量，不是派工承诺表；最大一条约 193.96 万 kg；基线与新系统派工单不混为一单</li>
+        <li>现有业务底数：工单 39,037 / 设备 102 / 模具 10,924 / 员工 4,030；任务资源分量 0 行、材料预留 0 行、候选 0、处置 0、变更 0、关闭 0、资源预约 0、人员资格 0、现场观察 0</li>
+        <li>源单据：生产来源 4 条、排程草案 1 条、派工单 3 张、派工项 4,802 条、任务 4,766 条、报工记录 455,534 条</li>
+        <li>排程草案状态流转：提交评审 → 评审通过 → 退回 → 发布（发布后生成派工单、派工项、事件与资源预约并锁定草案）</li>
+        <li>本页不写库：排程草案流转走单步状态机（版本冲突时提示刷新），本页不重复派工、不领料、不登记开工</li>
       </ul>
+      <details className="dispatch-original-tech"><summary>查看原始标识（技术核对）</summary>
+        <p>原接口：GET /api/tnet/dispatch-commitments；GET /api/tnet/page/dispatch-commitment-reality；GET /api/tnet/page/schedule-drafts；POST /api/tnet/page/schedule-drafts/&lt;id&gt;/status · /publish。</p>
+        <p>原草案号 SC-DRAFT-20261215-01；派工单 PG-20261127/28/29-001；发布回执 90bee8eb-…；skippedWorkOps 36；基线最大一条 DC-1 · 工序 1 · 1,939,642.76 kg。</p>
+        <p>原表：dispatch_order 3、dispatch_item 4,802、dispatch_event 4,802、schedule_assignment 4,766、labor_entry 455,534、production_order 39,037、records_data(kind=scheduleDraft) 1、production_source_origin 4；dispatchAvailable true；assignmentResources 0、assignmentMaterials 0、candidates 0、actionAssignments 0、changes 0、closures 0、reservations 0、qualifications 0、observations 0。</p>
+        <p>operatorSource=dev-session；状态值 approved→dispatched。</p>
+      </details>
     </section>
     <section>
       <h3>办理前完整路线（6 步）</h3>
@@ -53,8 +61,8 @@ export function DispatchCommitmentsDrawer({ onClose }: { onClose: () => void }) 
     <section>
       <h3>时限与数据边界</h3>
       <p>时限 / SLA 与岗位时限无真源，不设默认值；派工接单、领料、开工的岗位与时限待业务定。</p>
-      <p>数据边界：老库派工承诺基线 71 条（按工序聚合完工量）与新系统已发布派工单不是同一单，两者不混为一单；派工单/派工项/资源预约已由 12-17 发布写入，任务资源分量与材料预留表仍 0 行，资源预约与材料承诺分量暂无真实记录，本页不补零冒充已承诺。</p>
-      <p>操作人取服务端登录会话（发布记录 operatorSource=dev-session）；状态流转只允许单步前进或退回 draft，发布后锁定禁退回/删除/重复发布。</p>
+      <p>数据边界：老库派工承诺基线 71 条（按工序聚合完工量）与新系统已发布派工单不是同一单，两者不混为一单；派工单、派工项、资源预约已由 12-17 发布写入，任务资源分量与材料预留表仍 0 行，资源预约与材料承诺分量暂无真实记录，本页不补零冒充已承诺。</p>
+      <p>操作人取当前登录会话；状态流转只允许单步前进或退回草稿，发布后锁定，不可退回、删除或重复发布。</p>
     </section>
   </aside>;
 }
@@ -106,7 +114,7 @@ function DispatchHandoffExample(){
  const r:any=reality.summary||{};
  const rows:[string,string][]=[
   ['工单 / 设备 / 模具 / 员工',`${r.productionOrders??'未取得'} / ${r.equipments??'未取得'} / ${r.molds??'未取得'} / ${r.employees??'未取得'}`],
-  ['已发布任务（schedule_assignment）',`${r.assignments??'未取得'} 行`],
+  ['已发布派工任务',`${r.assignments??'未取得'} 行`],
   ['任务资源分量 / 材料分量',`${r.assignmentResources??'未取得'} / ${r.assignmentMaterials??'未取得'} 行`],
   ['候选 / 动作分量',`${r.candidates??'未取得'} / ${r.actionAssignments??'未取得'} 行`],
   ['变更 / 关闭',`${r.changes??'未取得'} / ${r.closures??'未取得'} 行`],
@@ -114,9 +122,9 @@ function DispatchHandoffExample(){
  ];
  return <section className="surface dispatch-reality-block" aria-label="派工任务与承诺真底数">
   <div className="dispatch-section-heading"><h2>派工任务与承诺真底数</h2><span className="dispatch-state">{reality.loading?'正在读取':reality.error?'读取失败':reality.available?'已发布派工任务存在':'尚无已发布派工任务'}</span></div>
-  <p className="dispatch-reality" role="status">{reality.loading?'正在核对库里有没有已发布派工任务…':reality.error?`派工底数读取失败：${reality.error}，不显示替代任务。`:reality.reason}</p>
+  <p className="dispatch-reality" role="status">{reality.loading?'正在核对该页有没有已发布派工任务…':reality.error?`派工底数读取失败：${reality.error}，不显示替代任务。`:reality.reason}</p>
   {!reality.loading&&!reality.error&&<dl className="facts sources-facts">{rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-  {!reality.loading&&!reality.error&&<p className="inline-note">资源预约与材料预留分量表（schedule_assignment_resource / schedule_assignment_material）当前为 {r.assignmentResources??'未知'} / {r.assignmentMaterials??'未知'} 行：任务分解与派工单已可按上方「排程方案 → 派工任务」核对，资源预约与材料预留分量仍待写入；本页不展示空集样张任务，也不把未知补成 0 冒充已承诺。</p>}
+  {!reality.loading&&!reality.error&&<p className="inline-note">资源预约与材料预留分量当前为 {r.assignmentResources??'未知'} / {r.assignmentMaterials??'未知'} 行：任务分解与派工单已可按上方「排程方案 → 派工任务」核对，资源预约与材料预留分量仍待写入；本页不展示空集样张任务，也不把未知补成 0 冒充已承诺。</p>}
  </section>;
 }
 export default function DispatchCommitmentsWorkspace(){
@@ -168,7 +176,7 @@ export default function DispatchCommitmentsWorkspace(){
 
  const showIndependent=sourceMode==='independent';
  return <main className="dispatch-workspace dispatch-compact">
-   <NodeStepper steps={DISPATCH_COMMITMENTS_NODE_STEPS} goal={DISPATCH_STEPPER_GOAL} currentHint={DISPATCH_STEPPER_HINT} />
+   <p className="dispatch-boundary" data-testid="dispatch-boundary">{DISPATCH_BOUNDARY}</p>
    <header className="dispatch-heading">
      <div>
        <p className="dispatch-eyebrow">计划与班组岗位 · 派工分解与资源材料承诺</p>
@@ -180,7 +188,7 @@ export default function DispatchCommitmentsWorkspace(){
        <button type="button" className="button dispatch-drawer-btn" onClick={()=>setDrawerOpen(true)}>口径与来源</button>
      </div>
    </header>
-   <p className="dispatch-backlog" id="dispatch-real-backlog">{realBacklog.loading?'正在读取现有数据派工承诺…':realBacklog.error?`现有数据派工读取失败：${realBacklog.error}`:`现有数据现有 ${realBacklog.total} 条派工承诺${realBacklog.topNo?`，最大一条 ${realBacklog.topNo} · ${realBacklog.topResource} ${realBacklog.topQty ?? '—'} ${realBacklog.unit}`:''}${realBacklog.note?`（${realBacklog.note}）`:''}；老库承诺基线与新系统派工单不混为一单。`}</p>
+   <p className="dispatch-backlog" id="dispatch-real-backlog">{realBacklog.loading?'正在读取现有数据派工承诺…':realBacklog.error?`现有数据派工读取失败：${realBacklog.error}`:`现有数据有 ${realBacklog.total} 条派工承诺${realBacklog.topNo?`，最大一条 ${realBacklog.topResource} ${realBacklog.topQty ? (Number(realBacklog.topQty)/10000).toFixed(2)+' 万' : '—'}${realBacklog.unit}${realBacklog.topNo?`（原标识见「口径与来源」抽屉）`:''}`:''}${realBacklog.note?`（${realBacklog.note}）`:''}；派工承诺基线与新系统派工单不混为一单。`}</p>
    <div className="dispatch-design-block dispatch-source-switch" role="group" aria-label="派工来源"><button className="button" aria-pressed={sourceMode==='actual'} onClick={()=>setSourceMode('actual')}>本会话已发布派工</button><button className="button" aria-pressed={sourceMode==='independent'} onClick={()=>setSourceMode('independent')}>查看独立条件案例</button></div>
    {!showIndependent?<>{<section className="dispatch-plan-panel" aria-label="排程方案到派工任务">
       <div className="dispatch-plan-head">

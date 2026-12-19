@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import DispatchCommitmentsWorkspace, {
-  DISPATCH_COMMITMENTS_NODE_STEPS, DISPATCH_STEPPER_GOAL, DISPATCH_STEPPER_HINT,
+  DISPATCH_COMMITMENTS_NODE_STEPS, DISPATCH_STEPPER_GOAL, DISPATCH_STEPPER_HINT, DISPATCH_BOUNDARY,
   DISPATCH_ROUTE, DISPATCH_ACTIONS, DispatchCommitmentsDrawer,
 } from './DispatchCommitmentsWorkspace';
 
@@ -19,56 +19,45 @@ const BANNED = ['临时', '测试', '演示', '示例', 'mock', 'Mock'];
 // 真实读数（2026-12-17）：dispatch-commitments 71 条基线；
 // dispatch-commitment-reality：assignments 4,766 / assignmentResources 0 / assignmentMaterials 0；
 // schedule-drafts：1 条 SC-DRAFT-20261215-01 dispatched（派工单 PG-20261127/28/29-001，4,802 条派工项，4,766 条任务）。
-describe('N15 顶部节点条（派工页 4 节点，当前=派工分解）', () => {
-  it('节点定义：排程接收已完成、当前第 2 节点、后置资源/材料承诺与现场执行，路由为只读跳转', () => {
+describe('P30 派工页子链路去重与抽屉开发口径清除', () => {
+  it('首屏不再渲染 4 节点子链路（含自指节点），边界句在页；常量导出保留供测试', () => {
+    const html = renderToStaticMarkup(<DispatchCommitmentsWorkspace />);
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('其余节点为只读跳转');
+    expect(html).not.toContain('href="#/page/dispatch-commitments"');
+    expect(html).toContain('data-testid="dispatch-boundary"');
+    expect(DISPATCH_BOUNDARY).toContain('不重复派工、不再次预留材料、不登记开工');
+    expect(PAGE_SRC).not.toContain('<NodeStepper steps={DISPATCH_COMMITMENTS_NODE_STEPS}');
+    expect(html).toContain('计划与班组岗位 · 派工分解与资源材料承诺');
+    // 常量导出保留（不渲染）
     expect(DISPATCH_COMMITMENTS_NODE_STEPS.map(s => s.label)).toEqual(['排程接收', '派工分解', '资源/材料承诺', '现场执行']);
-    expect(DISPATCH_COMMITMENTS_NODE_STEPS.filter(s => s.state === 'current').map(s => s.no)).toEqual([2]);
-    expect(DISPATCH_COMMITMENTS_NODE_STEPS[0].state).toBe('done');
-    expect(DISPATCH_COMMITMENTS_NODE_STEPS[0].route).toBe('/page/planning');
-    expect(DISPATCH_COMMITMENTS_NODE_STEPS[2].route).toBe('/page/dispatch-commitments');
-    expect(DISPATCH_COMMITMENTS_NODE_STEPS[3].route).toBe('/page/production');
-    expect(DISPATCH_STEPPER_GOAL).toBe('排程接收 → 派工分解 → 资源/材料承诺 → 现场执行');
-    expect(DISPATCH_STEPPER_HINT).toContain('SC-DRAFT-20261215-01');
     expect(DISPATCH_STEPPER_HINT).toContain('4,802');
     expect(DISPATCH_STEPPER_HINT).toContain('4,766');
     expect(DISPATCH_STEPPER_HINT).toContain('71');
   });
 
-  it('首屏渲染派工节点条：当前节点 2/4、只读说明、有去向节点均可只读跳转', () => {
-    const html = renderToStaticMarkup(<DispatchCommitmentsWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 2/4');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('其余节点为只读跳转，不办理、不改变本节点状态');
-    expect(html).toContain('href="#/page/planning"');
-    expect(html).toContain('href="#/page/dispatch-commitments"');
-    expect(html).toContain('上一节点（只读跳转）：排程接收');
-    expect(html).toContain('下一节点（只读跳转）：资源/材料承诺');
-    // 非相邻的第 4 节点有真实去向页，也给只读跳转（2026-12-18 起不再只限相邻前后）
-    expect(html).toContain('href="#/page/production"');
-    expect(html).toContain('计划与班组岗位 · 派工分解与资源材料承诺');
-  });
-});
-
-describe('N15 口径与来源抽屉（派工页）', () => {
-  it('含 4 节、6 步路线、3 个动作边界与真实端点/真表读数', () => {
+  it('抽屉三块业务化：数据从哪来/核对什么/不算什么，接口 UUID 字段名进技术折叠', () => {
     const html = renderToStaticMarkup(<DispatchCommitmentsDrawer onClose={() => {}} />);
     expect(html).toContain('data-testid="dispatch-commitments-drawer"');
-    expect(html).toContain('数据来源（真实端点与真表）');
+    expect(html).toContain('数据从哪来');
     expect(html).toContain('办理前完整路线（6 步）');
     expect(html).toContain('三个动作的边界');
     expect(html).toContain('时限与数据边界');
-    expect(html).toContain('GET /api/tnet/dispatch-commitments');
-    expect(html).toContain('GET /api/tnet/page/dispatch-commitment-reality');
-    expect(html).toContain('GET /api/tnet/page/schedule-drafts');
-    expect(html).toContain('POST /api/tnet/page/schedule-drafts/');
-    expect(html).toContain('dispatch_order 3');
-    expect(html).toContain('dispatch_item 4,802');
-    expect(html).toContain('dispatch_event 4,802');
-    expect(html).toContain('schedule_assignment 4,766');
-    expect(html).toContain('labor_entry 455,534');
-    expect(html).toContain('production_order 39,037');
+    // 第一层业务话：无 /api / UUID / skippedWorkOps / 表名
+    const visible = html.replace(/<details class="dispatch-original-tech">[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ');
+    expect(visible).not.toContain('/api/');
+    expect(visible).not.toContain('90bee8eb');
+    expect(visible).not.toContain('skippedWorkOps');
+    expect(visible).not.toContain('dispatch_order');
+    expect(visible).not.toContain('SC-DRAFT-20261215-01');
+    expect(visible).not.toContain('PG-20261127');
+    expect(visible).not.toContain('DC-1');
+    // 原标识在折叠内可查
+    expect(html).toContain('dispatch-original-tech');
     expect(html).toContain('SC-DRAFT-20261215-01');
+    expect(html).toContain('90bee8eb');
+    expect(html).toContain('skippedWorkOps');
+    expect(html).toContain('dispatch_order 3');
     expect(html).toContain('时限 / SLA 与岗位时限无真源，不设默认值');
     expect(DISPATCH_ROUTE).toHaveLength(6);
     expect(DISPATCH_ACTIONS).toHaveLength(3);
