@@ -58,6 +58,8 @@ export const PLANNING_NODE_STEPS: NodeStepperStep[] = [
   { no: 4, label: 'PLN-03 派工分解', hint: '后置：已批准草案发布后同时生成派工单 / 派工项 / 资源预约；派工分解与资源材料承诺另行办理', state: 'todo', route: '/page/dispatch-commitments' },
 ];
 export const PLANNING_STEPPER_GOAL = 'PLN-01 发布来源 → PLN-02 接收 → 核对冻结与仿真排程 → PLN-03 派工分解';
+// P29：planning 分支的 4 节点子链路（PLN-01 发布来源 / PLN-02 接收 / 核对冻结仿真 / PLN-03 派工分解）全为换名跨页节点，整条不画；导出常量保留供引用。
+export const PLANNING_BOUNDARY = '本页只做冻结仿真与排程：核冻结依据与资源约束、比较排程候选；正式安排、派工接受、现场发生分别在其他页办理。排程台默认看未来排期，历史报工仅供参考。';
 export const PLANNING_STEPPER_HINT = '本页只办 PLN-02 冻结仿真与排程：排程台未来 7 天排班计划（2026-11-27 起 392/393 人 · 292 张订单 · 541,208 件）与历史报工参考（2026-11-26：442 块 / 97 员工 / 9 班组 / 54 单）；本单与开工准备沿原发布回执核对（已确认 · PSO-20261217-002 · 24 道工序）；排程草案 1 条 SC-DRAFT-20261215-01 已派工，草案日期 2026-11-27 至 11-29，与本次生产单不互相套用。';
 
 /** 办理前完整路线（6 步，只读说明）。 */
@@ -86,8 +88,8 @@ export function ProductionPlanningDrawer({ onClose }: { onClose: () => void }) {
       <ul className="sources-drawer-list">
         <li>排班计划：未来 7 天预排班（默认明天 2026-11-27）；当前 392/393 人出勤、3135.9/3144 小时、292 张订单、541,208 件、全勤必排 61/62 人</li>
         <li>历史报工参考（2026-11-26）：442 块 / 97 员工 / 9 班组 / 54 单 / 394 条带时间</li>
-        <li>排程草案 1 条 SC-DRAFT-20261215-01（已派工，排期 2026-11-27 至 11-29，3 张派工单 / 4,802 条派工项）</li>
-        <li>本单接收结果：已确认；生产单 PSO-20261217-002 / 来源映射 2 条 / 工序 24 道 / 校验 4/4 通过（本单与开工准备据此核对）</li>
+        <li>另有 1 条排程草案（已派工，排期 2026-11-27 至 11-29，3 张派工单 / 4,802 条派工项），日期不同，不是本单，不套用 <details className="sources-original-tech"><summary>查看原标识</summary><p>原草案号 SC-DRAFT-20261215-01</p></details></li>
+        <li>本单接收结果：已确认；已确认 24 道工序 / 来源映射 2 条 / 校验 4/4 通过（本单与开工准备据此核对）<details className="sources-original-tech"><summary>查看原标识</summary><p>原生产单号 PSO-20261217-002</p></details></li>
         <li>班组人员池与未报工名单</li>
         <li>本页可办理：执行排程出候选、采纳写入排程草案、提交评审 / 通过 / 退回 / 发布</li>
         <li>现有业务记录：报工记录 455,534 条、生产单 39,037 张、工艺路线版本 1,460 版、排程任务 4,766 条、派工单 3 张、派工项 4,802 条、排程草案 1 条、生产来源 4 条</li>
@@ -104,7 +106,7 @@ export function ProductionPlanningDrawer({ onClose }: { onClose: () => void }) {
     <section>
       <h3>时限与数据边界</h3>
       <p>时限要求暂无业务依据，不设默认值；冻结 / 仿真 / 审核 / 发布的岗位与时限、AI 排程建议是否必须人工审核后才可采纳，待业务确定。</p>
-      <p>排程日期规则：基准日取最近有报工记录的日期（当前 2026-11-26），不等同业务日；默认看明天起 7 天预排班，历史报工仅参考不是排期。排程草案 1 条（SC-DRAFT-20261215-01，排期 2026-11-27 至 11-29）与本次接收的 PSO-20261217-002 不是同一张单，不互相套用。</p>
+      <p>排程日期规则：基准日取最近有报工记录的日期（当前 2026-11-26），不等同业务日；默认看明天起 7 天预排班，历史报工仅参考不是排期。另有 1 条排程草案（排期 2026-11-27 至 11-29），与本单不是同一张单，不互相套用 <details className="sources-original-tech"><summary>查看原标识</summary><p>原草案号 SC-DRAFT-20261215-01；原生产单号 PSO-20261217-002</p></details>。</p>
       <p>冻结记录与候选仿真目前只在本页本次办理，暂不保存；排程草案与状态流转为正式业务数据。未启用的约束（前道完工后才排后道、考勤请假）如实标注，不编默认值。</p>
       <h4>排期规则说明（固定规则自动生成 · {SCHEDULE_RULES.length} 条）</h4>
       <p>{SCHEDULE_RULES_INTRO}</p>
@@ -120,9 +122,9 @@ export function ProductionPlanIntakeDrawer({ onClose }: { onClose: () => void })
     <section>
       <h3>数据来源与现有记录</h3>
       <ul className="sources-drawer-list">
-        <li>本单接收结果：已确认；生产单 PSO-20261217-002 / 已取得发布回执 / 来源映射 2 条 / 工序 24 道 / 校验 4/4 通过</li>
+        <li>本单接收结果：已确认；已取得发布回执 / 来源映射 2 条 / 工序 24 道 / 校验 4/4 通过 <details className="sources-original-tech"><summary>查看原标识</summary><p>原生产单号 PSO-20261217-002</p></details></li>
         <li>历史报工参考：442 块 / 97 员工 / 9 班组 / 54 单 / 394 条带时间（日期 2026-11-26）</li>
-        <li>排程草案 1 条 SC-DRAFT-20261215-01（已派工，排期 2026-11-27 至 11-29，3 张派工单 / 4,802 条派工项）</li>
+        <li>另有 1 条排程草案（已派工，排期 2026-11-27 至 11-29，3 张派工单 / 4,802 条派工项）<details className="sources-original-tech"><summary>查看原标识</summary><p>原草案号 SC-DRAFT-20261215-01</p></details></li>
         <li>现有业务记录：生产单 39,037 张（已发布 2 张）、生产来源 4 条、来源发布记录 2 条、来源草稿 2 条、排程任务 4,766 条、派工单 3 张、派工项 4,802 条、排程草案 1 条、报工记录 455,534 条</li>
         <li>本页只查看、不修改数据：生产单与工序由「需求齐套与生产来源」独立批准并整单发布时生成；本页不造单、不补工序、不创建排程草案。</li>
       </ul>
@@ -138,7 +140,7 @@ export function ProductionPlanIntakeDrawer({ onClose }: { onClose: () => void })
     <section>
       <h3>时限与数据边界</h3>
       <p>时限要求暂无业务依据，不设默认值；生产单接收后是否必须人工确认接收、审批岗位与时限待业务确定。</p>
-      <p>排程日期规则：历史报工参考日期 2026-11-26 是最近有报工记录的日期，不等同业务日；排程草案 1 条（2026-12-15 采纳）与本次接收的 PSO-20261217-002 不是同一张单，不互相套用。</p>
+      <p>排程日期规则：历史报工参考日期 2026-11-26 是最近有报工记录的日期，不等同业务日；另有 1 条排程草案（2026-12-15 采纳），与本次接收不是同一张单，不互相套用。</p>
       <p>单位按原记录展示（不猜支 / 千克）；来源缺失或工序未核齐时如实显示空态与数量，不补成 0 冒充有数据。</p>
     </section>
   </aside>;
@@ -218,16 +220,15 @@ export default function ProductionPlanIntakeWorkspace({ planning = false }) {
   // 摘要用排程台同一份数据算，避免页签上的数字和里面不一致。
   // 数据来自真端点（labor_entry 工时 + team 班组），不再读静态数组。
   const { lines: scheduleLines, loading: boardLoading } = useScheduleBoardData();
-  const boardMeta = boardLoading
-    ? '读取中…'
-    : '未来排期每日生成（规则 daily-plan-v1）· 历史参考 ' + scheduleLines.length + ' 班组';
+  // P29：页签只留简洁名词与短语，数量/规则脚注下沉到对应区块内说明行。
+  const boardMeta = boardLoading ? '读取中…' : '未来排期 · 历史参考';
   return <main className={`sources-workspace intake-workspace sources-compact${planning ? ' planning-mode' : ''}`}>
-    {planning ? <NodeStepper steps={PLANNING_NODE_STEPS} goal={PLANNING_STEPPER_GOAL} currentHint={PLANNING_STEPPER_HINT} /> : <NodeStepper steps={PRODUCTION_PLAN_INTAKE_NODE_STEPS} goal={PRODUCTION_PLAN_INTAKE_STEPPER_GOAL} currentHint={PRODUCTION_PLAN_INTAKE_STEPPER_HINT} />}
+    {planning ? <p className="sources-boundary" data-testid="planning-boundary">{PLANNING_BOUNDARY}</p> : <NodeStepper steps={PRODUCTION_PLAN_INTAKE_NODE_STEPS} goal={PRODUCTION_PLAN_INTAKE_STEPPER_GOAL} currentHint={PRODUCTION_PLAN_INTAKE_STEPPER_HINT} />}
     <header className="sources-heading">
       <div>
         <p className="sources-eyebrow">{planning ? '计划排程岗 · 冻结仿真与排程' : '计划排程岗 · 生产单交接'}</p>
         <h1>{planning ? '生产单排程' : '生产单排程接收'}</h1>
-        <p className="ui-hint">{planning ? '排程台看未来 7 天预排班（历史报工仅参考）；本单与工序沿原发布回执；开工准备核六项依据、冻结输入后看候选仿真与排程草案。' : '沿本批原发布回执核对生产单、来源分量和排程未齐条件。'}</p>
+        <p className="ui-hint">{planning ? '排程台看未来 7 天预排班（历史报工仅参考）；本单与工序沿原发布回执；开工准备核六项依据、冻结输入后看候选仿真与排程草案。另有 1 条排程草案，日期不同，不是本单，不套用。' : '沿本批原发布回执核对生产单、来源分量和排程未齐条件。'}</p>
       </div>
       <div className="sources-head-actions">
         <p className="sources-scope-note" role="note">{planning ? '排程台与排程草案显示系统实际数据；AI 排程仅出候选，须独立审核通过后才可发布；本页不直接派工、不改正式工单。' : '本页查看已发布的生产来源：生产单与工序由 PLN-01 独立批准并整单发布时生成，本页不造单、不补工序、不修改数据。'}</p>
@@ -237,13 +238,14 @@ export default function ProductionPlanIntakeWorkspace({ planning = false }) {
     <ServerSourceNote intakeView={productionSource}/>
     {planning && <nav className="planning-tabs" role="tablist" aria-label="排程三问">{[
       { id: 'board', name: '排程台', sub: '默认看未来排期，历史报工仅参考', meta: boardMeta },
-      { id: 'order', name: '本单与工序', sub: '这张单是什么、工序到哪', meta: read.status === 'confirmed' ? `${read.rows.length} 行 · ${read.production?.operations?.length ?? 0} 道` : '来源未齐' },
-      { id: 'prepare', name: '开工准备', sub: '六项备齐没有、能不能冻结', meta: '含冻结与最近结果' },
+      { id: 'order', name: '本单与工序', sub: '这张单是什么、工序到哪', meta: read.status === 'confirmed' ? '已确认' : '来源未齐' },
+      { id: 'prepare', name: '开工准备', sub: '六项备齐没有、能不能冻结', meta: '冻结 · 最近结果' },
     ].map(t => <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="planning-tab"
       onClick={() => { setTab(t.id); document.querySelector('.planning-tabs')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }}>
       <strong>{t.name}</strong><span>{t.sub}</span><em>{t.meta}</em>
     </button>)}</nav>}
     {planning && tab === 'board' && <ScheduleBoard onOpenGuide={() => setDrawerOpen(true)} />}
+    {planning && <p className="sources-tab-footnote" data-testid="planning-tab-footnote">排程台默认展示未来 7 天排期（每日按固定规则生成），历史报工 {scheduleLines.length} 个班组仅作参考；本单已确认工序 {read.status === 'confirmed' ? `${read.production?.operations?.length ?? 0} 道` : '未确认'}；开工准备用于冻结输入与查看最近结果。</p>}
     {showIntake && read.status === 'missing' && <section className="surface intake-order intake-empty" aria-label="排程任务明细">
       <div className="sources-section-heading"><h2>{planning ? '排程任务明细' : '可接收的生产单与工序'}</h2><span className="sources-state">尚未发布</span></div>
       <dl className="facts sources-facts intake-empty-facts">
