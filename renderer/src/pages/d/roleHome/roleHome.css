@@ -48,3 +48,7 @@
   .role-home .role-home-collab-todos .role-home-table-scroll table{min-width:0}
   .role-home .role-home-collab-todos td:last-child{width:auto;text-align:left}
 }
+
+/* P13 · 首页入口说明与未选岗位演示空态标注 */
+.role-home-entry-note{margin:0 0 8px;padding:5px 10px;border:1px solid #cfdcf2;border-radius:8px;background:#e8eefb;color:#27489c;font-size:12px;line-height:1.5}
+.role-home-demo-note{margin:0 0 6px;padding:4px 8px;border-left:3px solid #27489c;background:#e8eefb;color:#14213d;font-size:12px;line-height:1.5}

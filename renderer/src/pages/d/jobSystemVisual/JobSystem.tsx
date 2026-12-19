@@ -101,7 +101,7 @@ export default function JobSystem() {
 
     <header className="rp-head">
       <div>
-        <p className="eyebrow">HR-02 · 计件系数</p>
+        <p className="eyebrow">人事 · 计件系数</p>
         <h1>职务体系</h1>
         <p className="rp-sub">工资算的是「工价 × 职务系数 × 产量」，所以这里改的不是某个人的钱，是<b>一整个职务的人</b>。改系数出新版本，历史工资期按当时版本封存——同一职务在两个月份可以有两个系数，这是正常的。</p>
       </div>
@@ -131,7 +131,7 @@ export default function JobSystem() {
     {(msg || msg2) && <p className="rp-warn" role="status">{msg2 || msg}</p>}
     {loading && <p className="empty-state">正在读取职务系数…</p>}
     {!loading && err && <p className="empty-state">读取失败：{err}（未用本地假数据替代）</p>}
-    {!loading && !err && !data.length && <p className="empty-state">还没有维护过职务系数。用详情区的「调整系数」新增第一条。</p>}
+    {!loading && !err && !data.length && <p className="empty-state">还没有维护过职务系数；系数调整入口在职务办理流程中，本页先查看现有职务。</p>}
 
     <div className="rp-layout">
       <section className="rp-list">

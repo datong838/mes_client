@@ -5,7 +5,6 @@ import { roleProfiles } from './roleProfiles.js';
 import roleViews from './roleViews.json';
 import { AiRoleReview } from '../../../components/chainNav/AiReviewLink.js';
 import { groupOfRole } from '../../../components/chainNav/roleChatGroup.js';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
 import './roleTaskHome.css';
 
 /**
@@ -171,18 +170,8 @@ export function pendingRowsTotal(rows: Record<string, number> | undefined): numb
   return Object.values(rows ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
 }
 
-/**
- * N01：顶部业务链节点条（跨域入口页，本页无域内步骤定义）。
- * 本页高亮「我的工作」；下游入口（客户与需求 SAL-01 / 报价编制与审价 SAL-02）只读跳转，不在这里办理。
- */
-export const ROLE_HOME_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '我的工作', hint: 'SAL-01 · N01 · 菜单01', state: 'current', route: '/workbench' },
-  { no: 2, label: '客户与需求', hint: 'SAL-01 · N02 · 下游入口', state: 'todo', route: '/page/customer-demand' },
-  { no: 3, label: '报价编制与审价', hint: 'SAL-02 · N03', state: 'todo', route: '/page/quotation' },
-];
-
-export const ROLE_HOME_STEPPER_GOAL = '我的工作 → 客户与需求 → 报价编制与审价';
-export const ROLE_HOME_STEPPER_HINT = '跨域入口页：本页只做本人待办与工作区入口汇总，不办理单据；下游办理请从业务链节点进入。';
+// P13 · 我的工作（首页）：页头入口说明；自指+跨域子链路整条不画（R8/R11/E15/E20）。
+export const ROLE_HOME_ENTRY = '这里汇总本人待办与工作区入口；具体办理从业务链节点或侧栏进入。';
 
 export interface TodoSourceLink { key: string; label: string; count: number; href: string }
 export interface TodoSourceCounts { dispatch: number; collaboration: number; approval: number }
@@ -501,19 +490,12 @@ export function RoleHome(): React.ReactElement {
           <button type="button" onClick={() => setOtherRoleId('')}>返回我的岗位</button>
         </div>
       ) : null}
-        <NodeStepper
-          steps={ROLE_HOME_NODE_STEPS}
-          goal={ROLE_HOME_STEPPER_GOAL}
-          currentHint={ROLE_HOME_STEPPER_HINT}
-        />
+        <p className="role-home-entry-note" data-testid="role-home-entry">{ROLE_HOME_ENTRY}</p>
         <section className="surface">
           <h2>本岗位无对应角色视图</h2>
-          <p>
-            当前登录岗位「{login.roleName || '未选岗位'}」（工号 {login.employeeCode || '—'}）在角色族里
-            没有对应视图。
-          </p>
+          <p className="role-home-demo-note">（演示：当前未选岗位）当前登录岗位「{login.roleName || '未选岗位'}」（工号 {login.employeeCode || '—'}）在角色族里没有对应视图。</p>
           <p>请重新选择人员与岗位；若该岗位确实需要视图，请先在岗位映射里补齐。</p>
-          <a className="button primary" href="#/page/session-preview">重新选择人员与岗位</a>
+          <a className="button primary" href="#/page/session-preview">选择岗位查看演示视图</a>
         </section>
       </section>
     );
@@ -530,12 +512,8 @@ export function RoleHome(): React.ReactElement {
           <button type="button" onClick={() => setOtherRoleId('')}>返回我的岗位</button>
         </div>
       ) : null}
-      {/* N01：顶部业务链节点条（跨域入口页，本页高亮「我的工作」，下游只读跳转） */}
-      <NodeStepper
-        steps={ROLE_HOME_NODE_STEPS}
-        goal={ROLE_HOME_STEPPER_GOAL}
-        currentHint={ROLE_HOME_STEPPER_HINT}
-      />
+      {/* P13：页面入口说明（自指+跨域子链路已整条移除） */}
+      <p className="role-home-entry-note" data-testid="role-home-entry">{ROLE_HOME_ENTRY}</p>
       {/* ① heading：kicker + h1 + goal + boundary + 岗位视图（视觉稿 25 岗下拉） */}
       <header className="role-home-heading">
         <div className="role-home-goal">

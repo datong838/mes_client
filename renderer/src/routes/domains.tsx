@@ -1173,7 +1173,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/job-system',
-    title: '作业体系',
+    title: '职务体系',
     render: () => <JobSystem />,
   },
   {

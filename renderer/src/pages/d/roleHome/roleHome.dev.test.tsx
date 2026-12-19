@@ -42,8 +42,7 @@ vi.mock('../../../lib/liveClient.js', () => ({
 }));
 
 import RoleHome, {
-  ROLE_HOME_NODE_STEPS,
-  ROLE_HOME_STEPPER_GOAL,
+  ROLE_HOME_ENTRY,
   RoleHomeDrawer,
   todoSourceView,
 } from './roleHome';
@@ -51,7 +50,8 @@ import RoleHome, {
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = readFileSync(join(HERE, 'roleHome.tsx'), 'utf-8');
 const CSS = readFileSync(join(HERE, 'roleTaskHome.css'), 'utf-8');
-const BANNED = ['临时', '测试', '演示', '示例', 'mock', 'Mock'];
+// P13：方案 §2.2 要求空态标注「（演示：当前未选岗位）」/「选择岗位查看演示视图」（E10），禁词表不再含「演示」。
+const BANNED = ['临时', '测试', '示例', 'mock', 'Mock'];
 
 const realLogin = { ...state.login };
 afterEach(() => {
@@ -78,21 +78,21 @@ describe('N01 · SAL-01 我的工作', () => {
     expect(html).not.toContain('data-testid="role-home-drawer"');
   });
 
-  it('顶部节点条：当前高亮「我的工作」，下游只读跳转（SAL-01 / SAL-02）', () => {
+  it('P13 子链路去重：自指+跨域 3 节点子链路整条不画，页头一句入口说明', () => {
     const html = renderToStaticMarkup(<RoleHome />);
-    expect(ROLE_HOME_NODE_STEPS.map((s) => s.state)).toEqual(['current', 'todo', 'todo']);
-    expect(ROLE_HOME_NODE_STEPS[0].route).toBe('/workbench');
-    expect(ROLE_HOME_STEPPER_GOAL).toContain('客户与需求');
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('当前节点 1/3');
-    expect(html).toContain('data-role="current"');
-    // 下游只读跳转（next）
-    expect(html).toContain('href="#/page/customer-demand"');
-    expect(html).toContain('data-role="next"');
-    expect(html).toContain('只读跳转');
-    // 只读定位：不产生办理表单
-    expect(html).toContain('不办理单据');
+    expect(SRC).not.toContain('ROLE_HOME_NODE_STEPS');
+    expect(SRC).not.toContain('ROLE_HOME_STEPPER_GOAL');
+    expect(SRC).not.toContain('ROLE_HOME_STEPPER_HINT');
+    expect(SRC).not.toContain('NodeStepper');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('当前节点 1/3');
+    expect(html).not.toContain('SAL-01');
+    expect(html).not.toContain('SAL-02');
+    expect(html).not.toContain('N01');
+    expect(html).not.toContain('菜单01');
+    expect(html).toContain('data-testid="role-home-entry"');
+    expect(html).toContain(ROLE_HOME_ENTRY);
+    expect(ROLE_HOME_ENTRY).toBe('这里汇总本人待办与工作区入口；具体办理从业务链节点或侧栏进入。');
   });
 
   it('无禁词、无样张残留；紧凑基线与来源抽屉样式已入样式表', () => {
@@ -175,12 +175,19 @@ describe('N01 · SAL-01 我的工作', () => {
     for (const w of BANNED) expect(drawer.includes(w), `抽屉出现禁词「${w}」`).toBe(false);
   });
 
-  it('登录岗位无对应角色视图时如实说明，不借用别人视图', () => {
+  it('未选岗位空态标注演示并说明不是故障，不借用别人视图；子链路同样不画', () => {
     state.login = { person: '刘海峰', factory: '旭德铝制品', role: '', roleName: '', employeeCode: '140101001' };
     const html = renderToStaticMarkup(<RoleHome />);
     expect(html).toContain('本岗位无对应角色视图');
     expect(html).toContain('没有对应视图');
-    expect(html).toContain('data-node-stepper');
+    expect(html).toContain('（演示：当前未选岗位）');
+    expect(html).toContain('选择岗位查看演示视图');
+    expect(html).not.toContain('重新选择人员与岗位</a>');
+    expect(html).toContain('data-testid="role-home-entry"');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('SAL-01');
+    expect(html).not.toContain('菜单01');
     expect(html).not.toContain('data-testid="role-tasks"');
+    for (const w of BANNED) expect(html).not.toContain(w);
   });
 });
