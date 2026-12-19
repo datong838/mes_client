@@ -93,10 +93,13 @@ describe('H12 服务端说明句表名改业务对象', () => {
     });
   }
 
-  it('DocumentReview 步骤提示：知识待审任务 18 条待审；审查记录 3 条', () => {
+  it('DocumentReview 口径业务化（P18）：步骤 hint 随子链路删除，真值归核对区', () => {
     const src = readFileSync(join(RENDERER, 'pages/d/documentReviewVisual/DocumentReviewWorkspace.tsx'), 'utf-8');
-    expect(src).toContain('知识待审任务 18 条待审；审查记录 3 条');
-    expect(src).not.toContain('knowledgeTask 18 条待审在');
+    const review = readFileSync(join(RENDERER, 'pages/d/documentReviewVisual/DocumentRealityReview.tsx'), 'utf-8');
+    expect(src).not.toContain('knowledgeTask');
+    expect(src).toContain('DOC_BOUNDARY');
+    expect(review).toContain('现有文件');
+    expect(review).not.toContain('老库');
   });
 
   it('KnowledgeWiki 口径业务化（P17）：真值归 KnowledgeRealityReview 展示，工作区无表名', () => {

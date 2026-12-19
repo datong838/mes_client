@@ -30,11 +30,11 @@ export default function DocumentRealityReview() {
         <>
           <div className="doc-reality-grid">
             <div className="doc-reality-cell">
-              <small>文档（新库）</small>
+              <small>文档</small>
               <strong>{fmt(revision?.documents)}</strong>
             </div>
             <div className="doc-reality-cell">
-              <small>非占位文档</small>
+              <small>非历史默认文档</small>
               <strong>{fmt(revision?.validDocuments)}</strong>
             </div>
             <div className="doc-reality-cell">
@@ -46,7 +46,7 @@ export default function DocumentRealityReview() {
               <strong>{fmt(revision?.published)}</strong>
             </div>
             <div className="doc-reality-cell">
-              <small>老库文件</small>
+              <small>现有文件</small>
               <strong>{fmt(journey?.files)}</strong>
             </div>
             <div className="doc-reality-cell">
