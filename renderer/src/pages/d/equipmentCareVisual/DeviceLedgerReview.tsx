@@ -6,16 +6,16 @@ import { useDeviceLedger, describeDeviceLedger } from './useDeviceLedger';
 export default function DeviceLedgerReview() {
   const s = useDeviceLedger();
   return (
-    <section className="dev-ledger-review" data-testid="device-ledger-review" aria-label="设备台账真数据">
+    <section className="dev-ledger-review" data-testid="device-ledger-review" aria-label="设备台账记录">
       <div className="ui-panel-head">
-        <h3>设备台账与能力真数据</h3>
+        <h3>设备台账与能力记录（真实底数）</h3>
       </div>
       <p className="dev-ledger-note">{describeDeviceLedger(s)}</p>
       {s.error ? (
         <p className="dev-ledger-empty">设备台账读取失败：{s.error}，请检查服务是否可用后重试。</p>
       ) : s.rows.length === 0 ? (
         <p className="dev-ledger-empty">
-          {s.loading ? '正在核对设备台账真数据…' : '设备台账暂无在册设备，本页不展示此类条目。'}
+          {s.loading ? '正在核对设备台账记录…' : '设备台账暂无在册设备，本页不展示此类条目。'}
         </p>
       ) : (
         <table className="dev-ledger-table">

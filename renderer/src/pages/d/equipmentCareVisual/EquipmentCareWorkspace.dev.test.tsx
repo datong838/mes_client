@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import EquipmentCareWorkspace, { EQ_NODE_STEPS, EQ_STEPPER_GOAL, EQ_STEPPER_HINT } from './EquipmentCareWorkspace';
+import EquipmentCareWorkspace, { EQ_NODE_STEPS, EQ_STEPPER_GOAL, EQ_STEPPER_HINT, EQ_BOUNDARY } from './EquipmentCareWorkspace';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENTRY_SRC = readFileSync(join(HERE, 'EquipmentCareWorkspace.tsx'), 'utf-8');
@@ -12,36 +12,37 @@ const HOOK_SRC = readFileSync(join(HERE, 'useDeviceLedger.ts'), 'utf-8');
 const PANEL_SRC = readFileSync(join(HERE, 'DeviceLedgerReview.tsx'), 'utf-8');
 const BANNED = ['测试', '演示', '示例', 'mock', 'Mock'];
 
-// N23 · EQ-01 设备定义、能力与投用（#/page/equipment）
-describe('N23 顶部节点条（设备四节点，当前=设备定义）', () => {
-  it('节点定义：当前第 1 节点，四节点顺序与口径', () => {
+// P35 · 设备定义、能力与投用（#/page/equipment）
+// 4 节点死子链路（全无 route、跨域换名）整条不画；域号/字段名/空值口径业务化；页内六页签与真值保留。
+describe('P35 子链路去重与空值口径清除（设备定义页）', () => {
+  it('首屏不再渲染子链路节点条，边界句在页；常量导出保留供测试', () => {
+    const html = renderToStaticMarkup(<EquipmentCareWorkspace />);
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('其余节点为只读跳转');
+    expect(html).toContain('data-testid="care-boundary"');
+    expect(EQ_BOUNDARY).toContain('不产生投用或验收记录');
+    expect(ENTRY_SRC).not.toContain('<NodeStepper steps={EQ_NODE_STEPS}');
     expect(EQ_NODE_STEPS.map(s => s.label)).toEqual(['设备定义', '能力与容量', '投用', '维修保养']);
-    expect(EQ_NODE_STEPS.filter(s => s.state === 'current').map(s => s.no)).toEqual([1]);
-    expect(EQ_STEPPER_GOAL).toBe('设备定义 → 能力与容量 → 投用 → 维修保养');
     expect(EQ_STEPPER_HINT).toContain('102 台');
   });
 
-  it('首屏渲染节点条：当前节点 1/4、只读说明', () => {
-    const html = renderToStaticMarkup(<EquipmentCareWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 1/4');
-    expect(html).toContain('aria-current="step"');
+  it('可见正文无域编号/字段名/空值英文字面量', () => {
+    const html = renderToStaticMarkup(<EquipmentCareWorkspace />).replace(/(?:class|data-testid|aria-label)="[^"]*"/g, '');
+    const txt = html.replace(/<[^>]+>/g, ' ');
+    for (const w of ['EQ-01', 'capacity_per_hour', 'NULL', '新库', '真口径', 'capacity_per_hour']) {
+      expect(txt).not.toContain(w);
+    }
+    expect(ENTRY_SRC).toContain('小时产能均未配置');
+    expect(ENTRY_SRC).toContain('设备与资源 · 设备定义、能力与投用');
   });
-});
 
-describe('N23 设备台账真数据核对区（读真端点，不拿合成案例当设备结果）', () => {
-  it('渲染真口径核对面板并给出加载口径', () => {
+  it('台账核对区与办理能力保留', () => {
     const html = renderToStaticMarkup(<EquipmentCareWorkspace />);
     expect(html).toContain('data-testid="device-ledger-review"');
-    expect(html).toContain('设备台账与能力真数据');
-    expect(html).toContain('正在核对设备台账真数据');
-  });
-
-  it('保留原真口径与办理能力（CareRealNote + Queue/任务）', () => {
+    expect(html).toContain('设备台账与能力记录（真实底数）');
+    expect(html).toContain('正在核对设备台账记录');
+    expect(html).toContain('设备能力与预防维护准备');
     expect(ENTRY_SRC).toContain('equipment-care-reality');
-    expect(ENTRY_SRC).toContain('CareRealNote');
-    const html = renderToStaticMarkup(<EquipmentCareWorkspace />);
-    expect(html).toContain('设备工作区');
     expect(ENTRY_SRC).toContain('CareRealNote');
   });
 });

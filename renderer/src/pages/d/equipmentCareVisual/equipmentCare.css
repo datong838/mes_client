@@ -40,3 +40,6 @@
 .dev-ledger-table tbody td{height:auto!important}
 .dev-ledger-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:480px){.dev-ledger-review{padding:12px}.dev-ledger-table th,.dev-ledger-table td{padding:6px;font-size:11px}}
+
+/* P35 · 设备定义页边界句 */
+.care-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
