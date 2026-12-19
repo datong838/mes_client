@@ -1,5 +1,6 @@
 import React from 'react';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import type { QualityCaseSummary, QualityCaseSummaryResponse } from './caseApi';
 
 export type QualityCaseTab = 'ledger' | 'measure' | 'verify';
@@ -20,6 +21,16 @@ export const CASE_NODE_STEPS: NodeStepperStep[] = [
   { no: 4, label: '效果验证', hint: '复验 / 关案', state: 'todo' },
 ];
 
+// P38：4 节点子链路含自指假链接（节点1 route=/page/quality-case 指回本页）+ 换名复述三页签，整条不画；
+// R35 无 /page/quality-case 行；常量保留导出供测试。
+export const CASE_BOUNDARY = '本页按客诉台账、调查与措施、效果验证三步办理；当前只能查看真实计数与说明，登记、调查、复验、关案等办理动作尚未开放，先按规则准备资料，开放后再正式登记。';
+// R35 甲档：4 段可点步骤条（序号+名称+括注），任意点、不强制顺序。1→客诉台账、2/3→调查与措施、4→效果验证。
+export const CASE_STEP_TABS = [
+  { no: 1, id: 'ledger', label: '客诉登记', note: '台账 / 列表' },
+  { no: 2, id: 'measure', label: '调查', note: '调查结论' },
+  { no: 3, id: 'measure', label: '措施', note: '计划 / 证据' },
+  { no: 4, id: 'verify', label: '效果验证', note: '复验 / 关案' },
+] as const;
 export const CASE_ROLES = ['客诉接待', '调查责任岗', '独立复验岗', '关案批准岗'] as const;
 
 export const CASE_STATUS_FILTERS: Array<{ key: CaseStatusFilter; label: string }> = [
@@ -221,16 +232,26 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
 
   return (
     <div className="qcs-page compact-stack">
-      <NodeStepper
-        steps={CASE_NODE_STEPS}
-        goal="客诉登记 → 调查 → 措施 → 效果验证"
-        currentHint="本页办理客诉整改闭环：客诉台账（登记 / 列表）→ 调查与措施（计划 / 证据）→ 效果验证（复验 / 关案）"
-      />
+      <p className="qcs-boundary" data-testid="case-boundary">{CASE_BOUNDARY}</p>
+      <div className="compact-tabs qcs-step-tabs" role="tablist" aria-label="本页办理步骤">
+        {CASE_STEP_TABS.map((t) => (
+          <button
+            key={`${t.no}-${t.label}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => onTabChange(t.id)}
+          >
+            <strong>{t.no}. {t.label}</strong>
+            <small>{t.note}</small>
+          </button>
+        ))}
+      </div>
 
       <header className="compact-surface compact-stack qcs-head">
         <div className="compact-head">
           <div className="qcs-title">
-            <p className="qcs-kicker">质量与处置 · QLT-04 · N37</p>
+            <p className="qcs-kicker">质量与处置 · 客诉与整改验证</p>
             <h1>客诉调查与效果验证</h1>
           </div>
           <div className="compact-row qcs-head-actions">
@@ -253,22 +274,22 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
           <div className="qcs-stat">
             <small>客诉</small>
             <strong>{formatNumber(cases)}</strong>
-            <span>quality_case</span>
+            <span>客诉件数</span>
           </div>
           <div className="qcs-stat">
             <small>措施</small>
             <strong>{formatNumber(measures)}</strong>
-            <span>quality_case_measure</span>
+            <span>措施条数</span>
           </div>
           <div className="qcs-stat">
             <small>效果验证</small>
             <strong>{formatNumber(effectiveness)}</strong>
-            <span>quality_effectiveness_check</span>
+            <span>验证条数</span>
           </div>
           <div className="qcs-stat">
             <small>不合格</small>
             <strong>{formatNumber(nonconformances)}</strong>
-            <span>nonconformance</span>
+            <span>不合格条数</span>
           </div>
         </div>
 
@@ -282,14 +303,13 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
         </div>
 
         <p className="compact-muted">
-          真实口径（GET /api/tnet/page/quality-case-summary）：客诉与质量案件 {formatNumber(cases)} 件、措施{' '}
-          {formatNumber(measures)} 条、处置决定 {formatNumber(dispositions)} 条、效果验证 {formatNumber(effectiveness)} 条、不合格{' '}
-          {formatNumber(nonconformances)} 条；检验单 {formatNumber(inspections)} 张（LEGACY 锚点）、检验结果 {formatNumber(inspectionResults)}{' '}
-          行。原主区合成客诉与合成措施编号已移除，本页案件、措施与验证全部显示真实空态；先由客诉接待岗保存草稿、独立批准后正式登记。
+          现有数据：客诉与质量案件 {formatNumber(cases)} 件、措施 {formatNumber(measures)} 条、处置决定 {formatNumber(dispositions)} 条、效果验证{' '}
+          {formatNumber(effectiveness)} 条、不合格 {formatNumber(nonconformances)} 条；检验单 {formatNumber(inspections)}{' '}
+          条历史迁移记录（不是本批正式检验单）、检验结果 {formatNumber(inspectionResults)} 行。本页不展示合成客诉与合成措施编号，案件、措施与验证均为空；先由客诉接待岗保存草稿、独立批准后正式登记。
         </p>
         {loading && !summary ? (
           <p className="compact-muted" role="status">
-            正在读取客诉与质量案件真实口径…
+            正在读取客诉与质量案件数据…
           </p>
         ) : null}
       </header>
@@ -321,7 +341,7 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
           <section className="compact-surface compact-stack" aria-label="客诉台账">
             <div className="compact-head">
               <h3>客诉台账</h3>
-              <span className="compact-count">quality_case {formatNumber(cases)} · 共 {formatNumber(cases)} 条</span>
+              <span className="compact-count">客诉 {formatNumber(cases)} 件 · 共 {formatNumber(cases)} 条</span>
             </div>
             <div className="compact-row qcs-filters">
               {CASE_STATUS_FILTERS.map((f) => (
@@ -362,7 +382,7 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
                 <tbody>
                   <tr>
                     <td colSpan={6} className="qcs-empty-cell">
-                      暂无客诉（quality_case {formatNumber(cases)}；原主区合成客诉已移除，当前无真实案件可点选）。
+                      暂无客诉（客诉 {formatNumber(cases)} 件；当前无案件可点选）。
                       正式登记须原客户反馈、真实数量 / 未知批次、原检验 / 观察、检查报告与独立批准。
                     </td>
                   </tr>
@@ -370,9 +390,9 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
               </table>
             </div>
             <p className="compact-muted">
-              真计数：客诉 {formatNumber(cases)} 件 / 措施 {formatNumber(measures)} 条 / 处置 {formatNumber(dispositions)} 条 / 效果验证{' '}
-              {formatNumber(effectiveness)} 条 / 不合格 {formatNumber(nonconformances)} 条；检验单 {formatNumber(inspections)} 张锚点 /
-              检验结果 {formatNumber(inspectionResults)} 行。列表读端点与写端点当前未挂 HTTP，本页按真实空态展示，不伪造案件与状态。
+              现有计数：客诉 {formatNumber(cases)} 件 / 措施 {formatNumber(measures)} 条 / 处置 {formatNumber(dispositions)} 条 / 效果验证{' '}
+              {formatNumber(effectiveness)} 条 / 不合格 {formatNumber(nonconformances)} 条；检验单 {formatNumber(inspections)} 条历史迁移记录 /
+              检验结果 {formatNumber(inspectionResults)} 行。办理动作尚未开放，本页按空态如实展示，不伪造案件与状态。
             </p>
           </section>
 
@@ -417,30 +437,25 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
                 </button>
               </div>
               <p className="compact-muted">
-                quality_case 当前 {formatNumber(cases)} 行；6 个写动作（新建草稿 / 修订草稿 / 正式登记 / 调查与措施 / 独立效果复验 /
-                关案独立批准）尚未挂 HTTP 与落库，本页只展示登记字段口径，不保存草稿、不伪造案件状态。
+                当前客诉 {formatNumber(cases)} 件；新建草稿、修订草稿、正式登记、调查与措施、独立效果复验、关案独立批准六个办理动作尚未开放，
+                本页只展示登记字段口径，不保存草稿、不伪造案件状态。
               </p>
             </section>
 
-            <section className="compact-surface compact-stack" aria-label="待接入数据与读取结果">
+            <section className="compact-surface compact-stack" aria-label="现有数据与办理边界">
               <div className="compact-head">
-                <h3>待接入数据与读取结果</h3>
-                <span className="compact-count">读 1 已接 · 写 6 待接</span>
+                <h3>现有数据与办理边界</h3>
+                <span className="compact-count">可查看 · 办理待开放</span>
               </div>
               <dl className="qcs-facts">
-                <dt>已接读端点</dt>
-                <dd>GET /api/tnet/page/quality-case-summary（返回真实计数与说明）</dd>
-                <dt>待接写命令</dt>
+                <dt>可查看</dt>
+                <dd>现有计数与说明：客诉 {formatNumber(cases)} / 措施 {formatNumber(measures)} / 处置 {formatNumber(dispositions)} / 效果验证{' '}
+                  {formatNumber(effectiveness)} / 检验结果 {formatNumber(inspectionResults)} / 历史迁移记录 {formatNumber(inspections)}</dd>
+                <dt>办理待开放</dt>
                 <dd>新建草稿 / 修订草稿 / 正式登记 / 调查与措施 / 独立效果复验 / 关案独立批准</dd>
-                <dt>服务端读回</dt>
-                <dd>
-                  quality_case {formatNumber(cases)}、quality_case_measure {formatNumber(measures)}、quality_case_response_fact 0、quality_effectiveness_check{' '}
-                  {formatNumber(effectiveness)}、quality_disposition_decision {formatNumber(dispositions)}、inspection_result{' '}
-                  {formatNumber(inspectionResults)}；inspection {formatNumber(inspections)}（LEGACY 锚点）
-                </dd>
                 <dt>现有数据可用</dt>
                 <dd>
-                  检验项目字典 {formatNumber(legacyItemTypes)} 类；检验结论记在完工明细 qaState（只按原值计数，不编状态名）
+                  检验项目字典 {formatNumber(legacyItemTypes)} 类；检验结论记在完工明细上（只按原值计数，不编状态名）
                 </dd>
               </dl>
             </section>
@@ -509,8 +524,7 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
               规则：调查与措施分离（计划≠完成）；实际执行需责任人、实际完成时间与证据；措施 / 验证 / 客户回应 / 商业条件与独立批准齐备才可关案。
             </p>
             <p className="compact-muted">
-              暂无措施：quality_case_measure {formatNumber(measures)} 行、quality_case_response_fact 0 行；先由客诉接待岗正式登记客诉（quality_case{' '}
-              {formatNumber(cases)} 行）后，才能登记调查结论与措施计划。本页不伪造措施与执行证据。
+              暂无措施：措施 {formatNumber(measures)} 条、客户回应记录 0 条；先由客诉接待岗正式登记客诉（客诉 {formatNumber(cases)} 件）后，才能登记调查结论与措施计划。本页不伪造措施与执行证据。
             </p>
           </section>
 
@@ -537,7 +551,7 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
                 ))}
               </div>
               <p className="compact-muted">
-                当前无真实客诉可登记调查结论或措施；写动作待服务端落库后办理，本页只展示口径与岗位边界。
+                当前无客诉可登记调查结论或措施；办理动作尚未开放，本页只展示口径与岗位边界。
               </p>
             </section>
           </div>
@@ -585,7 +599,7 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
                 </button>
               </div>
               <p className="compact-muted">
-                暂无待复验客诉（quality_effectiveness_check {formatNumber(effectiveness)} 行）；复验须独立人、明确窗口与复发范围，结论有效 / 无效 /
+                暂无待复验客诉（效果验证 {formatNumber(effectiveness)} 条）；复验须独立人、明确窗口与复发范围，结论有效 / 无效 /
                 暂不能确定，保存为追加记录不改旧结论。
               </p>
             </section>
@@ -615,27 +629,27 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
                   </tbody>
                 </table>
               </div>
-              <p className="qcs-rules">关案不代办退款或质量放行；qaState 字典三方口径未统一前按原值计数。</p>
+              <p className="qcs-rules">关案不代办退款或质量放行；完工质量原值口径未统一前按原值计数。</p>
             </section>
           </div>
 
-          <section className="compact-surface compact-stack" aria-label="qaState 口径与旧库计数">
+          <section className="compact-surface compact-stack" aria-label="完工质量原值计数">
             <div className="compact-head">
-              <h3>qaState 口径与旧库检验结论</h3>
+              <h3>完工质量原值与历史检验结论</h3>
               <span className="compact-count">
-                检验项目字典 {formatNumber(legacyItemTypes)} 类 · 检验单 {formatNumber(inspections)} 张锚点
+                检验项目字典 {formatNumber(legacyItemTypes)} 类 · 检验单 {formatNumber(inspections)} 条历史迁移记录
               </span>
             </div>
-            <div className="compact-row qcs-summary-row" aria-label="完工明细 qaState 原值计数">
+            <div className="compact-row qcs-summary-row" aria-label="完工明细质量原值计数">
               <span className="qcs-sum-chip">完工明细 {formatNumber(legacyFinishRows)} 行</span>
-              <span className="qcs-sum-chip">qaState=1 {formatNumber(legacyQaPass1)} 行</span>
-              <span className="qcs-sum-chip">qaState=2 {formatNumber(legacyQaState2)} 行</span>
-              <span className="qcs-sum-chip">qaState=0（未检）{formatNumber(legacyQaZero)} 行</span>
+              <span className="qcs-sum-chip">质量原值=1 {formatNumber(legacyQaPass1)} 行</span>
+              <span className="qcs-sum-chip">质量原值=2 {formatNumber(legacyQaState2)} 行</span>
+              <span className="qcs-sum-chip">质量原值=0（未检）{formatNumber(legacyQaZero)} 行</span>
               <span className="qcs-sum-chip">检验结果 {formatNumber(inspectionResults)} 行</span>
             </div>
             <p className="compact-muted">
-              qaState 字典三方口径尚未统一（N35 无字典不编状态名 / N36 0 正常·1 返工·2 报废 / N37 未检），本页只按原值计数、不编状态名。检验结果
-              inspection_result 当前 {formatNumber(inspectionResults)} 行；上游 QLT-02 / QLT-03 产出检验结果与不合格后，客诉才能关联原检验事实与批次。
+              完工质量原值口径尚未统一（分别对应 0 正常 / 1 返工 / 2 报废 / 未检），本页只按原值计数、不编状态名。检验结果
+              当前 {formatNumber(inspectionResults)} 行；上游检验产出检验结果与不合格后，客诉才能关联原检验事实与批次。
             </p>
           </section>
         </>
@@ -654,21 +668,21 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
               <h4>真实来源与当前计数</h4>
               <ul className="qcs-list">
                 <li>
-                  GET /api/tnet/page/quality-case-summary：客诉 {formatNumber(cases)} 件、措施 {formatNumber(measures)} 条、处置决定{' '}
+                  现有数据：客诉 {formatNumber(cases)} 件、措施 {formatNumber(measures)} 条、处置决定{' '}
                   {formatNumber(dispositions)} 条、效果验证 {formatNumber(effectiveness)} 条、不合格 {formatNumber(nonconformances)} 条、检验单{' '}
-                  {formatNumber(inspections)} 张（LEGACY 锚点）、检验结果 {formatNumber(inspectionResults)} 行。
+                  {formatNumber(inspections)} 条历史迁移记录、检验结果 {formatNumber(inspectionResults)} 行。
                 </li>
                 <li>
-                  quality_disposition_scope 0、quality_disposition_evidence 0、quality_observation 0、quality_characteristic{' '}
-                  {formatNumber(s?.characteristics ?? null)}、quality_measurement_attempt 0、physical_occurrence_case 0；客诉相关表全部 0 行。
+                  处置范围 0、处置证据 0、检验观察 0、检验特性{' '}
+                  {formatNumber(s?.characteristics ?? null)}、测量尝试 0、现场发生 0；客诉相关记录全部 0 行。
                 </li>
                 <li>
-                  现有数据只有检验项目字典 {formatNumber(legacyItemTypes)} 类可用；独立检验台账源表 {formatNumber(s?.legacyInspectionProbe ?? null)}{' '}
-                  行（本来就空）；检验结论记在完工明细 qaState 上：完工 {formatNumber(legacyFinishRows)} 行中 qaState=1 有{' '}
+                  现有数据只有检验项目字典 {formatNumber(legacyItemTypes)} 类可用；独立检验台账 {formatNumber(s?.legacyInspectionProbe ?? null)}{' '}
+                  行（本来就空）；检验结论记在完工明细上：完工 {formatNumber(legacyFinishRows)} 行中质量原值=1 有{' '}
                   {formatNumber(legacyQaPass1)} 行、=2 有 {formatNumber(legacyQaState2)} 行、=0（未检）{formatNumber(legacyQaZero)} 行。
                 </li>
                 <li>
-                  原主区 fixtures 合成客诉与合成措施编号已移除；本页不再渲染任何合成案件。6 个写动作未挂 HTTP、未落库，页面写按钮全部禁用并说明。
+                  原合成客诉与合成措施编号已移除；本页不展示任何合成案件。六个办理动作尚未开放，页面写按钮全部禁用并说明。
                 </li>
               </ul>
             </section>
@@ -722,12 +736,13 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
               <h4>身份覆盖与待办推送口径</h4>
               <p className="compact-muted">
                 本页按 4 岗位（客诉接待 / 调查责任岗 / 独立复验岗 / 关案批准岗）展示口径；客诉待调查、措施逾期、效果验证待办、关案待批可推送到质量群 /
-                责任部门群 / 供应商协调群作为可认领通知，责任人确认后回执落入措施或验证记录；是否强制回执待业务确认（Q0 D-44）。退款与质量放行另办，不随关案自动发生。
+                责任部门群 / 供应商协调群作为可认领通知，责任人确认后回执落入措施或验证记录；是否强制回执待业务确认。退款与质量放行另办，不随关案自动发生。
               </p>
             </section>
           </div>
         </aside>
       ) : null}
+      <DesignTool title="客诉页技术核查说明"><p>域编号 QLT-04 / N37 只在设计核查区出现；右侧节点说明以原 QLT 编号标注的字典口径（N35 / N36 / N37）属历史记录，仅此保留；原「读 1 已接 · 写 6 待接」实现清单已改为业务说法「可查看 · 办理待开放」，六个办理动作未挂服务写入，页面写按钮全部禁用；原数据表名（quality_case / inspection_result 等）不再出现在正文。</p></DesignTool>
     </div>
   );
 }

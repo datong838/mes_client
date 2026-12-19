@@ -64,7 +64,7 @@ describe('H09 属性文本原值术语清除', () => {
 
   it('占位提示 5 处与无障碍标签 3 处已业务化', () => {
     expect(readFileSync(join(HERE, 'peopleVisual/AssignmentCasePanel.tsx'), 'utf-8')).toContain('已确认无该记录：显示为空，不按 0 处理');
-    expect(readFileSync(join(HERE, 'qualityCaseVisual/QualityCaseWorkspaceView.tsx'), 'utf-8')).toContain('待接入数据与读取结果');
+    expect(readFileSync(join(HERE, 'qualityCaseVisual/QualityCaseWorkspaceView.tsx'), 'utf-8')).toContain('现有数据与办理边界');
     expect(readFileSync(join(HERE, 'peopleVisual/PersonAttachments.tsx'), 'utf-8')).toContain('文件预览区域');
     expect(readFileSync(join(HERE, 'expensesVisual/ExpensesView.tsx'), 'utf-8')).toContain('费用办理与开放状态');
   });
