@@ -38,7 +38,7 @@ export default function LifecycleLedgerReview() {
                 <td>{r.usedCount}</td>
                 <td>{r.designLife > 0 ? r.designLife : '未录入'}</td>
                 <td>{r.remainingLife === null ? '—' : r.remainingLife}</td>
-                <td>{r.status}</td>
+                <td>{r.status === 'UNLIMITED' ? '未设寿命上限' : r.status === 'EXHAUSTED' ? '已用满' : r.status === 'ACTIVE' ? '在用' : r.status}</td>
               </tr>
             ))}
           </tbody>

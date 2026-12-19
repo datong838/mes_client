@@ -41,7 +41,7 @@ const EMPTY: LifecycleLedgerState = {
 };
 
 export function describeLifecycleLedger(s: LifecycleLedgerState): string {
-  if (s.loading) return '正在核对模具寿命台账真数据…';
+  if (s.loading) return '正在核对现有模具寿命台账…';
   if (s.error) return `模具寿命台账读取失败：${s.error}`;
   return `模具寿命台账 ${s.total.toLocaleString('zh-CN')} 副；在用模具 ${s.designLifeTotal.toLocaleString('zh-CN')} 副，`
     + `设计寿命未录入 ${s.designLifeUnrecorded.toLocaleString('zh-CN')} 副（未录入显示 —，不假装有寿命）。`;

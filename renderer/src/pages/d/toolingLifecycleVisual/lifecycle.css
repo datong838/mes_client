@@ -95,3 +95,6 @@
 .ml-ledger-table tbody td{height:auto!important}
 .ml-ledger-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:480px){.ml-ledger-review{padding:12px}.ml-ledger-table th,.ml-ledger-table td{padding:6px;font-size:11px}}
+
+/* P20 · 页头只读范围边界句 */
+.lc-boundary{margin:0 0 6px;padding:5px 10px;border:1px solid #cfdcf2;border-radius:8px;background:#e8eefb;color:#27489c;font-size:12px;line-height:1.5}
