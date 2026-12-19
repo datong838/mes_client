@@ -1,11 +1,12 @@
 /**
  * ProductSpecificationWorkspace.dev.test.tsx —— N08 ENG-01 产品规格与参数编制（node 环境 renderToStaticMarkup，无 DOM）
  *
+ * P01 方案（2026-12-19）：子链路去重 / 四段定位降级只读分区说明 / 数据说明去接口口径
  * 覆盖：
- *   ① 默认（入口态）渲染：根容器紧凑类、标题、四段定位、入口说明、抽屉默认隐藏、无禁词；
- *   ② 顶部节点条：客户与需求 → 产品规格与参数编制（当前 2/3）→ 路线 BOM 与整包审核发布，前后只读跳转；
- *   ③ 页内四段定位条：规格主档 / 草稿编制 / 参数值 / 发布，active 对应高亮；
- *   ④ 口径与来源抽屉：3 个真端点、6 类任务族、17 个准确身份、规则边界齐全；
+ *   ① 默认（入口态）渲染：根容器紧凑类、标题、页头只读边界说明条、只读分区说明、抽屉默认隐藏、无禁词、无接口路径；
+ *   ② 子链路去重：不再渲染「子链路·本页办理动作」节点条，常量/引用已删除；
+ *   ③ 页内四段降级：规格主档 · 草稿编制 · 参数值 · 发布，一行只读分区说明，无圆点/箭头/步骤高亮；
+ *   ④ 口径与来源抽屉：业务化数据来源 + 设计核查接口明细、6 类任务族、17 个准确身份、规则边界齐全；
  *   ⑤ 真实请求路径：spec-masters / productSpecification / engineering-change-summary 三端点实查；
  *   ⑥ 紧凑基线：12px/1.45、抽屉、窄屏单元格高度还原、蓝系无绿色。
  */
@@ -17,8 +18,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import ProductSpecificationWorkspace, {
-  PRODUCT_SPEC_NODE_STEPS,
-  PRODUCT_SPEC_STEPPER_GOAL,
   PRODUCT_SPEC_STEPPER_HINT,
   PRODUCT_SPEC_STAGE_LABELS,
   ProductSpecStageStrip,
@@ -33,55 +32,83 @@ const ENG = readFileSync(join(HERE, '..', 'engineeringChangeVisual', 'useEnginee
 const CSS = readFileSync(join(HERE, 'productSpecification.css'), 'utf-8');
 const BANNED = ['临时', '测试', '演示', '示例', 'mock', 'Mock'];
 
-describe('N08 · ENG-01 产品规格与参数编制', () => {
-  it('默认（入口态）渲染：紧凑根类、标题、四段定位、入口说明、抽屉默认隐藏且无禁词', () => {
+describe('N08 · ENG-01 产品规格与参数编制（P01 收敛）', () => {
+  it('默认（入口态）渲染：紧凑根类、标题、页头边界说明条、只读分区说明、抽屉默认隐藏且无禁词无接口路径', () => {
     const html = renderToStaticMarkup(<ProductSpecificationWorkspace />);
     expect(html).toContain('specification-workspace spec-compact');
     expect(html).toContain('产品规格与参数编制');
     expect(html).toContain('本页是入口');
     expect(html).toContain('进入规格编制工作区');
     expect(html).toContain('口径与来源</button>');
+    expect(html).toContain('data-testid="spec-boundary-bar"');
     expect(html).toContain('spec-stage-strip');
-    expect(html).toContain('当前停留：规格主档');
+    expect(html).toContain('当前：规格主档');
+    expect(html).not.toContain('本页四段');
+    expect(html).not.toContain('aria-current="step"');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('本页办理动作');
+    expect(html).not.toContain('子链路');
+    expect(html).not.toContain('GET ');
+    expect(html).not.toContain('/api/');
     expect(html).not.toContain('data-testid="product-specification-drawer"');
     for (const word of BANNED) expect(html).not.toContain(word);
   });
 
-  it('顶部节点条：客户与需求 → 产品规格与参数编制（当前 2/3）→ 路线 BOM 与整包审核发布，前后只读跳转', () => {
-    const html = renderToStaticMarkup(<ProductSpecificationWorkspace />);
-    expect(PRODUCT_SPEC_NODE_STEPS.map((s) => s.state)).toEqual(['done', 'current', 'todo']);
-    expect(PRODUCT_SPEC_NODE_STEPS[1].label).toBe('编制规格与参数');
-    expect(PRODUCT_SPEC_STEPPER_GOAL).toBe('接收客户需求 → 编制规格与参数 → 编路线BOM并整包发布');
+  it('子链路去重：不画本页子链路节点条，页头一句话说清本页边界', () => {
+    expect(SRC).not.toContain('PRODUCT_SPEC_NODE_STEPS');
+    expect(SRC).not.toContain('PRODUCT_SPEC_STEPPER_GOAL');
+    expect(SRC).not.toContain('NodeStepper');
     expect(PRODUCT_SPEC_STEPPER_HINT).toContain('ENG-01');
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 2/3');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('href="#/page/customer-demand"');
-    expect(html).toContain('href="#/page/engineering-bundle"');
-    expect(html).toContain('只读跳转，不可办理');
+    expect(PRODUCT_SPEC_STEPPER_HINT).toContain('ENG-02');
+    expect(PRODUCT_SPEC_STEPPER_HINT).toContain('10,473');
+    expect(PRODUCT_SPEC_STEPPER_HINT).toContain('329,493');
+    expect(PRODUCT_SPEC_STEPPER_HINT).toContain('参数定义 0 行');
+    expect(PRODUCT_SPEC_STEPPER_HINT).toContain('保存与整包发布在 ENG-02');
+    const html = renderToStaticMarkup(<ProductSpecificationWorkspace />);
+    expect(html).toContain('本页只办 ENG-01');
+    expect(html).toContain('保存与整包发布在 ENG-02');
+    expect(html).not.toContain('接收客户需求');
+    expect(html).not.toContain('编路线BOM并整包发布');
   });
 
-  it('页内四段定位条：规格主档 → 草稿编制 → 参数值 → 发布，active 对应高亮且只定位不办理', () => {
+  it('页内四段降级为一行只读分区说明：规格主档 · 草稿编制 · 参数值 · 发布，当前段用文字标注，无圆点/高亮步骤', () => {
     expect(PRODUCT_SPEC_STAGE_LABELS).toEqual(['规格主档', '草稿编制', '参数值', '发布']);
     for (const [i, label] of PRODUCT_SPEC_STAGE_LABELS.entries()) {
       const html = renderToStaticMarkup(<ProductSpecStageStrip active={i} />);
-      expect(html).toContain(`当前停留：${label}`);
-      expect((html.match(/aria-current="step"/g) || []).length).toBe(1);
-      expect(html).toContain('只做定位，不办理');
+      expect(html).toContain('规格主档 · 草稿编制 · 参数值 · 发布');
+      expect(html).toContain('本页仅编制草稿');
+      expect(html).toContain('只读分区说明');
+      expect(html).toContain(`当前：${label}`);
+      expect((html.match(/当前：/g) || []).length).toBe(1);
+      expect(html).not.toContain('<ol');
+      expect(html).not.toContain('aria-current');
+      expect(html).not.toContain('spec-stage-no"');
+      expect(html).not.toContain('is-on');
+      expect(html).not.toContain('step');
     }
     // 越界钳到末段
-    expect(renderToStaticMarkup(<ProductSpecStageStrip active={9} />)).toContain('当前停留：发布');
+    expect(renderToStaticMarkup(<ProductSpecStageStrip active={9} />)).toContain('当前：发布');
   });
 
-  it('口径与来源抽屉：3 个真端点、6 类任务族、17 个准确身份、规则边界齐全且无禁词', () => {
+  it('口径与来源抽屉：数据来源业务化，接口明细只在设计核查区，6 类任务族/17 身份/规则边界齐全且无禁词', () => {
     const drawer = renderToStaticMarkup(<ProductSpecificationDrawer onClose={() => {}} />);
     expect(drawer).toContain('data-testid="product-specification-drawer"');
-    for (const title of ['数据来源（真实端点）', '六类任务族与口径（6 类）', '17 个准确身份与原结果落点', '规则与边界']) {
+    for (const title of ['数据来源', '六类任务族与口径（6 类）', '17 个准确身份与原结果落点', '规则与边界']) {
       expect(drawer).toContain(title);
     }
-    expect(drawer).toContain('GET /api/tnet/page/spec-masters');
-    expect(drawer).toContain('GET /api/tnet/page/productSpecification');
-    expect(drawer).toContain('GET /api/tnet/page/engineering-change-summary');
+    expect(drawer).toContain('规格主档汇总（单位 52 / 物料 6,317 / 规格 10,473 / 版本 329,493 / 客户 648 / 换算 17 / 图纸 2 / 参数定义 0）');
+    expect(drawer).toContain('设计核查');
+    const devIdx = drawer.indexOf('<details');
+    expect(devIdx).toBeGreaterThan(0);
+    const businessPart = drawer.slice(0, devIdx);
+    expect(businessPart).not.toContain('GET ');
+    expect(businessPart).not.toContain('/api/');
+    expect(businessPart).not.toContain('product_spec');
+    expect(businessPart).not.toContain('wlmz');
+    const devPart = drawer.slice(devIdx);
+    expect(devPart).toContain('GET /api/tnet/page/spec-masters');
+    expect(devPart).toContain('GET /api/tnet/page/productSpecification');
+    expect(devPart).toContain('GET /api/tnet/page/engineering-change-summary');
     for (const name of ['技术规格正文', '物料身份', '客户产品规格身份', '工程参数固定定义', '计量单位身份', '物料专用单位换算']) {
       expect(drawer).toContain(name);
     }
@@ -106,10 +133,11 @@ describe('N08 · ENG-01 产品规格与参数编制', () => {
     expect(SRC).not.toContain('method:');
   });
 
-  it('紧凑基线与窄屏修复：12px/1.45、抽屉、窄屏单元格高度还原、蓝系无绿色', () => {
+  it('紧凑基线与窄屏修复：12px/1.45、抽屉、只读分区条、窄屏单元格高度还原、蓝系无绿色', () => {
     expect(CSS).toContain('.spec-compact{font-size:12px;line-height:1.45}');
     expect(CSS).toContain('.spec-drawer{position:fixed;top:0;right:0;bottom:0;');
     expect(CSS).toContain('.spec-stage-strip');
+    expect(CSS).toContain('.spec-boundary-bar');
     expect(CSS).toContain('@media(max-width:820px)');
     expect(CSS).toContain('.spec-compact table tbody td{height:auto!important}');
     expect(CSS).toContain('#27489c');

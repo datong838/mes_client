@@ -9,7 +9,6 @@ import {artifact} from './artifact';import identities from './actions.json';impo
 import {useSpecMasterSummary, useSpecMasters} from './useSpecMaster';
 import {useEngineeringChangeSummary} from '../engineeringChangeVisual/useEngineeringChangeSummary';
 import {AiWorkspaceReview} from '../../../components/chainNav/AiReviewLink';
-import NodeStepper,{type NodeStepperStep} from '../../../components/visualShared/NodeStepper';
 function Tip({text}){const[off,setOff]=useState(false),id=React.useId();return <span className={`specification-tip ${off?'specification-tip-off':''}`} tabIndex={0} aria-label={text} aria-describedby={id} onMouseEnter={()=>setOff(false)} onFocus={()=>setOff(false)} onKeyDown={e=>{if(e.key==='Escape'&&!off){e.preventDefault();e.stopPropagation();setOff(true);}}}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.5v3.6M8 5.2v.1"/></svg><span id={id} className="specification-tooltip" role="tooltip">{text}</span></span>;}
 function Panel({title,close,children}){const ref=useRef(null),before=useRef(document.activeElement);useEffect(()=>{const p=ref.current,items=()=>[...p.querySelectorAll('button,input,select,textarea,[tabindex="0"]')].filter(x=>!x.disabled);(items()[0]||p).focus();const handler=e=>{if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const all=items(),i=all.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();all.at(-1)?.focus();}else if(!e.shiftKey&&i===all.length-1){e.preventDefault();all[0]?.focus();}}};p.addEventListener('keydown',handler);return()=>p.removeEventListener('keydown',handler);},[title,close]);useEffect(()=>()=>before.current?.isConnected&&before.current.focus(),[]);return <div className="specification-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}><section role="dialog" aria-modal="true" aria-label={title} className="specification-panel" ref={ref} tabIndex={-1}><header><div><small>办理前看清原职责</small><h2>{title}</h2></div><button className="button" onClick={close} aria-label="关闭"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header>{children}</section></div>;}
 const families={spec:'技术规格正文',item:'物料身份',identity:'客户产品规格身份',parameter:'工程参数固定定义',unit:'计量单位身份',conversion:'物料专用单位换算'};
@@ -18,36 +17,37 @@ const groups=Object.keys(families).map(f=>({family:f,label:families[f],actions:O
 const resultNames={draftId:'准确业务草稿',draftVersion:'草稿CAS',draftRevisionId:'技术草稿固定修订T',contentDigest:'本地完整正文实际SHA',engineeringSpecPolicyRevisionId:'原规格编制政策',state:'本动作状态',definitionId:'正式定义/换算身份',publishedRevisionId:'独立发布内容版（非业务修订表）',objectId:'正式主档身份',objectVersion:'真实提交版',changeKind:'新建/修改原身份'};
 function Values({v}){if(v===null)return <strong>NULL / 原本没有</strong>;if(typeof v==='boolean')return <strong>{v?'是':'否'}</strong>;if(typeof v!=='object')return <strong>{String(v)}</strong>;if(Array.isArray(v))return v.length?v.map((x,i)=><div className="specification-result-nested" key={i}><Values v={x}/></div>):<strong>[] / 本分支无此项</strong>;return <div className="specification-result-list">{Object.entries(v).map(([k,x])=><section key={k}><small>{resultNames[k]||k}</small><Values v={x}/></section>)}</div>;}
 const labels={alloyGrade:'合金牌号',temper:'状态',surfaceCode:'表面代码',colorCode:'颜色',lengthMm:'成品长度 mm',lengthToleranceMm:'长度公差 mm',linearMassKgM:'理论米重 kg/m',pieceMassKg:'单件理论重 kg',coatingUm:'标准涂层厚度 μm',hardnessRequirement:'硬度原文要求',piecesPerPack:'每包支数'};
-// ── N08 · ENG-01 产品规格与参数编制：顶部节点条 / 四段定位 / 口径与来源抽屉（B08 共享件，2026-12-17）──
-export const PRODUCT_SPEC_NODE_STEPS: NodeStepperStep[] = [
-  {no:1,label:'接收客户需求',hint:'SAL-01 · N02 · 工程独立来源',state:'done',route:'/page/customer-demand'},
-  {no:2,label:'编制规格与参数',hint:'ENG-01 · 本页：规格主档 → 草稿编制 → 参数值 → 发布',state:'current'},
-  {no:3,label:'编路线BOM并整包发布',hint:'ENG-02 · N09',state:'todo',route:'/page/engineering-bundle'},
-];
-export const PRODUCT_SPEC_STEPPER_GOAL = '接收客户需求 → 编制规格与参数 → 编路线BOM并整包发布';
-export const PRODUCT_SPEC_STEPPER_HINT = '本页只办 ENG-01：规格主档是真读数（product_spec 10,473 / 版本 329,493 / 物料 6,317 / 单位 52 / 客户 648）；参数定义 0 行、规格草稿无落库端点，保存草稿与整包发布不在本页办理。';
+// ── P01 · ENG-01 产品规格与参数编制：页头边界说明 / 只读分区说明 / 口径与来源抽屉（2026-12-19，子链路去重）──
+export const PRODUCT_SPEC_STEPPER_HINT = '本页只办 ENG-01 规格草稿编制：规格主档现有规格 10,473 条、版本记录 329,493 条、物料 6,317 条、单位 52 个、客户 648 个、换算 17 条、图纸 2 份，参数定义 0 行；规格草稿只存本机，保存与整包发布在 ENG-02 办理。';
 export const PRODUCT_SPEC_STAGE_LABELS = ['规格主档','草稿编制','参数值','发布'];
-/** 页内四段定位条：只读定位当前停留的段，不办理、不改状态。 */
+/** P01：一行只读分区说明（由原「本页四段」步骤条降级而来）——只说明分区与当前段，不办理、不改变状态。 */
 export function ProductSpecStageStrip({active}:{active:number}){
   const idx = Math.min(Math.max(0, Number(active) || 0), PRODUCT_SPEC_STAGE_LABELS.length - 1);
-  return <nav className="spec-stage-strip" aria-label="规格编制四段">
-    <span className="spec-stage-title">本页四段</span>
-    <ol>{PRODUCT_SPEC_STAGE_LABELS.map((label, i) => <li key={label} className={i === idx ? 'is-on' : i < idx ? 'is-done' : ''} aria-current={i === idx ? 'step' : undefined}><span className="spec-stage-no">{i + 1}</span>{label}</li>)}</ol>
-    <span className="spec-stage-note">当前停留：{PRODUCT_SPEC_STAGE_LABELS[idx]}；本条只做定位，不办理、不改变状态</span>
-  </nav>;
+  return <p className="spec-stage-strip" data-readonly="true">
+    <span className="spec-stage-title">只读分区说明</span>
+    <span className="spec-stage-list">{PRODUCT_SPEC_STAGE_LABELS.join(' · ')}</span>
+    <span className="spec-stage-note">{`本页仅编制草稿，其余在此说明；当前：${PRODUCT_SPEC_STAGE_LABELS[idx]}，不办理、不改变状态`}</span>
+  </p>;
 }
-/** 右侧「口径与来源」抽屉：真实端点 / 六类任务族 / 17 个准确身份 / 规则与边界。 */
+/** 右侧「口径与来源」抽屉：业务化数据来源 + 设计核查接口明细 / 六类任务族 / 17 个准确身份 / 规则与边界。 */
 export function ProductSpecificationDrawer({onClose}:{onClose:()=>void}){
   const familyKeys = Object.keys(families);
   return <aside className="spec-drawer" data-testid="product-specification-drawer" role="dialog" aria-label="口径与来源">
     <header><strong>口径与来源</strong><button type="button" className="button secondary" onClick={onClose}>关闭</button></header>
     <section>
-      <h3>数据来源（真实端点）</h3>
+      <h3>数据来源</h3>
       <ul className="spec-drawer-list">
-        <li><code>GET /api/tnet/page/spec-masters</code>（主档汇总与清单：单位 52 / 物料 6,317 / 规格 10,473 / 版本 329,493 / 客户 648 / 换算 17 / 参数定义 0 / 图纸 2）</li>
-        <li><code>GET /api/tnet/page/productSpecification</code>（wlmz 905 条客户型号规格列表，只读）</li>
-        <li><code>GET /api/tnet/page/engineering-change-summary</code>（工程变更计划 / 整包审批绑定 / 审批实例真实计数）</li>
+        <li>规格主档汇总（单位 52 / 物料 6,317 / 规格 10,473 / 版本 329,493 / 客户 648 / 换算 17 / 图纸 2 / 参数定义 0）</li>
+        <li>客户型号规格列表 905 条（只读）</li>
+        <li>工程变更计划 / 整包审批绑定 / 审批实例的真实计数</li>
       </ul>
+      <details className="spec-drawer-dev"><summary>设计核查 · 接口明细</summary>
+        <ul className="spec-drawer-list">
+          <li><code>GET /api/tnet/page/spec-masters</code>（主档汇总与清单）</li>
+          <li><code>GET /api/tnet/page/productSpecification</code>（客户型号规格列表，只读）</li>
+          <li><code>GET /api/tnet/page/engineering-change-summary</code>（工程变更计划 / 整包审批绑定 / 审批实例计数）</li>
+        </ul>
+      </details>
     </section>
     <section>
       <h3>六类任务族与口径（{familyKeys.length} 类）</h3>
@@ -65,9 +65,9 @@ export function ProductSpecificationDrawer({onClose}:{onClose:()=>void}){
       <ul className="spec-drawer-list">
         <li>参数定义 0 行：不能按固定定义编制参数值，空态如实展示，不补样例。</li>
         <li>技术规格草稿 ≠ 正式发布：草稿只存本机，不产生正式技术版号；整包四成员（规格 / 路线 / 用料 / 质量）同稿固定后交 ENG-02 整包审核发布。</li>
-        <li>product_spec 10,473 条含组合码 8,576 / 纯码 1,897 / 去重 9,522，不直接把行数当产品数。</li>
-        <li>规格草稿必须绑定真实 product_spec 版本；保存草稿与发布端点尚未落库（卡 §4 第 2 步另立卡）。</li>
-        <li>时限与 SLA 无真源，不设默认值。</li>
+        <li>规格 10,473 条含组合码 8,576 / 纯码 1,897 / 去重 9,522，不直接把行数当产品数。</li>
+        <li>规格草稿必须绑定现有规格版本；保存草稿与发布尚未生成正式记录（另有任务跟进）。</li>
+        <li>时限要求暂无数据来源，不设默认值。</li>
       </ul>
     </section>
   </aside>;
@@ -77,11 +77,11 @@ export default function ProductSpecificationWorkspace(){const specMaster=useSpec
  const changeMode=value=>{edit('targetMode',value);if(value==='amend'){const base=baseline[family].fields;for(const key of ['code','name','itemKind','trackingMode','dimension'])if(base[key]!==undefined)edit(key,base[key]);if(family==='unit')edit('scaleDigits',String(base.scaleDigits));if(family==='item')edit('primary','piece');if(family==='identity'){edit('item',baseline.item.id);edit('customer',baseline.identity.fields.customerId.id);edit('customerItemCode',base.customerItemCode);}}};
  const panelTitle={route:'办理前全部路线',step:families[groups[s.step]?.family],source:'稳定身份与原图纸/定义/单位',result:`${active[1]} · 原结果摘要`,history:'原T及独立发布历史',compare:'规格版本记录与本页草稿（无版本表可对）',handoff:'交ENG02整包所需的准确工程依据',scope:'17准确身份与本页边界'}[s.panel];
  const specStage=complete?0:(kind==='publish'?3:family==='spec'?1:(family==='parameter'||family==='unit'||family==='conversion')?2:0);
- const specChrome=<><NodeStepper steps={PRODUCT_SPEC_NODE_STEPS} goal={PRODUCT_SPEC_STEPPER_GOAL} currentHint={PRODUCT_SPEC_STEPPER_HINT}/><ProductSpecStageStrip active={specStage}/></>;
+ const specChrome=<><p className="spec-boundary-bar" data-testid="spec-boundary-bar">{PRODUCT_SPEC_STEPPER_HINT}</p><ProductSpecStageStrip active={specStage}/></>;
  const heading=<header className="specification-page-heading"><div><p className="eyebrow">PRODUCT ENGINEERING · ENG01</p><h1>产品规格与参数编制</h1></div><DesignTool title="辅助工作区设计来源提示"><span>业务工作区 · 产品规格业务资料</span></DesignTool><button type="button" className="button secondary spec-drawer-btn" onClick={()=>setSpecDrawer(true)}>口径与来源</button></header>;
- if(complete)return <div className="specification-workspace spec-compact">{specChrome}{heading}<p className="ui-hint">本页是入口：里面三件事——技术规格草稿（改尺寸/公差/米重）、五类基础主档（物料/客户规格/单位/参数定义/换算）、图纸与技术版对照。规格草稿保存后交 ENG02 整包发布，本页不发正式技术版。</p>
+ if(complete)return <div className="specification-workspace spec-compact">{heading}{specChrome}<p className="ui-hint">本页是入口：里面三件事——技术规格草稿（改尺寸/公差/米重）、五类基础主档（物料/客户规格/单位/参数定义/换算）、图纸与技术版对照。规格草稿保存后交 ENG02 整包发布，本页不发正式技术版。</p>
  <div className="spec-complete-bar"><button className="button primary" onClick={()=>setComplete(false)}>进入规格编制工作区</button><small>技术规格草稿 · 五类辅助定义 · 图纸对照（原「原规格与五类辅助定义工作区」）</small></div><SpecDraftSession/>{specDrawer?<ProductSpecificationDrawer onClose={()=>setSpecDrawer(false)}/>:null}</div>;
- return <div className="specification-workspace spec-compact">{specChrome}{heading}<p className="ui-hint">稳定身份与技术版本分开，图纸、类型、单位和定义版一起保留。</p>
+ return <div className="specification-workspace spec-compact">{heading}{specChrome}<p className="ui-hint">稳定身份与技术版本分开，图纸、类型、单位和定义版一起保留。</p>
  <DrawingSpecComparison/><details className="specification-ai ai-block"><summary>AI 辅助核对 · 产品规格</summary><ol><li><strong>确认资料范围：</strong>核对本次合金、状态、长度、公差和单位版本。</li><li><strong>查看候选与依据：</strong>对照原文和建议；来源不足时不把对照写成当前尺寸。</li><li><strong>人工决定：</strong>由编制岗选择是否修改草稿；校验、发布和工程整包分别办理。</li></ol>
 <AiWorkspaceReview ws="spec" group="engineering" role="产品工程师"/><p>来源变化或读取权限变化时，需重新核对。建议随原文实时更新，采纳前不写入业务记录。</p></details>
  <div className="specification-top-actions"><button className="button primary" disabled={busy} onClick={()=>setComplete(true)}>完整规格与原请求号接续</button><button className="button primary" onClick={()=>field('panel','route')}>先看整件事怎么走 <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button><button className="button" onClick={()=>field('panel','compare')}>比较现行技术与草稿</button><button className="button" onClick={()=>field('panel','source')}>核原件及定义版</button><button className="button" onClick={()=>field('panel','history')}>原历史</button><Tip text="已有合法主档可直接编规格，不强制先把所有基础资料重新建立；技术草稿后续仍需ENG02整包发布。"/></div><div className="specification-summary"><section><small>规格版本记录（现有数据）</small><strong>{eng.loading?'…':eng.error?'—':eng.specRevisions.toLocaleString('zh-CN')}</strong><span>product_spec_revision 真实行数，本页不编版本号</span></section><section><small>本次技术草稿</small><strong>{s.drafts.spec?.revision||'尚未编制'}</strong><span>只存在本机草稿，未产生正式技术版本</span></section><section><small>独立基础主档发布</small><strong>{Object.keys(s.published).length} / 5类代表稿</strong><span>发布动作在本系统未接入，此处恒为 0</span></section><section><small>现有数据现行产品规格</small><strong>{specMaster.loading?'…':specMaster.error?'—':specMaster.total}</strong><span>真实主档条数（wlmz→product_spec）</span></section><section><small>工艺路线版本（现有数据）</small><strong>{eng.loading?'…':eng.error?'—':eng.routeRevisions.toLocaleString('zh-CN')}</strong><span>route_revision 真实行数，工序 {eng.loading?'…':eng.routeSteps.toLocaleString('zh-CN')} 条</span></section></div>

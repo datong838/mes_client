@@ -279,7 +279,7 @@ export const workspaceDutyBriefs={
   "name": "工资来源草算与差异",
   "role": "ROLE-20",
   "detail": "报工劳动/考勤来源、计价单位、权重和舍入差额逐来源解释",
-  "boundary": "不从JOIN倍增工资；缺来源阻断，不由AI补猜；岗位可见范围G11",
+  "boundary": "不从重复来源倍增工资；缺来源阻断，不由AI补猜；岗位可见范围按授权",
   "query": "payrollRun.list;payrollRun.detail;payrollSource.list 等"
  },
  "HR-03": {

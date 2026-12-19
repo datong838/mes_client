@@ -95,6 +95,8 @@ export default function PeopleRealityReview() {
   }, []);
 
   const { loading, error, summary, reason, note } = state;
+  // P02 口径业务化：仅展示层把「尚未真实计算过」说成业务话「尚未核算过」，真值与其他字段原样
+  const businessNote = (note ?? '').replace(/尚未真实计算过/g, '尚未核算过');
 
   return (
     <section
@@ -122,7 +124,7 @@ export default function PeopleRealityReview() {
             ))}
           </div>
           {reason ? <p className="pq-reality-note">{reason}</p> : null}
-          {note ? <p className="pq-reality-note">{note}</p> : null}
+          {businessNote ? <p className="pq-reality-note">{businessNote}</p> : null}
           <p className="pq-reality-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。</p>
         </>
       )}

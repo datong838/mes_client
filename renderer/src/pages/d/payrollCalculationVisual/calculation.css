@@ -33,3 +33,14 @@
 .pay-reality-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:900px){.pay-reality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.pay-reality-review{padding:12px}}
+
+/* P03 · HR-02 4 段办理顺序页签（R35 甲档）：复用全局 .compact-tabs，仅补本页括注折行、说明条与工资单只读视图 */
+.pay-step-tabs{margin:12px 0 6px}
+.pay-step-tabs > button{flex-wrap:wrap;gap:0 6px;text-align:left;max-width:100%;white-space:normal}
+.pay-step-tabs > button small{color:inherit;opacity:.82;font-size:11px;line-height:1.35}
+.pay-step-note{margin:0 0 8px}
+.pay-statement-readonly{margin:12px 0;padding:16px 18px;border:1px solid var(--blue-line,#cfdcf2);border-radius:10px;background:#fff;display:grid;gap:8px}
+.pay-statement-readonly h2{margin:0;font-size:16px;color:var(--blue,#27489c)}
+.pay-statement-readonly p{margin:0;font-size:12px;line-height:1.6;color:var(--ink)}
+.pay-statement-readonly .button{justify-self:start;text-decoration:none}
+@media(max-width:520px){.pay-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}}
