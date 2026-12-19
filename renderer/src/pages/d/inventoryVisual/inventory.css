@@ -87,3 +87,21 @@
 .inv-lot-table th{color:var(--blue,#27489c);font-weight:650;background:var(--blue-soft,#e8eefb)}
 .inv-lot-table tbody td{height:auto!important}
 @media(max-width:480px){.inv-lot-review{padding:12px}.inv-lot-table th,.inv-lot-table td{padding:6px;font-size:11px}}
+
+/* P06 · R35 甲档 4 段办理顺序页签 + 数据说明折叠 + 二级办理区小字说明 */
+.inv-step-tabs{margin:10px 0 6px}
+.inv-step-tabs > button{flex-wrap:wrap;gap:0 6px;text-align:left;max-width:100%;white-space:normal}
+.inv-step-tabs > button small{color:inherit;opacity:.82;font-size:11px;line-height:1.35}
+.inv-step-note{margin:0 0 8px}
+.inv-work-hint{margin:8px 0;padding:6px 10px;border-left:3px solid var(--blue,#27489c);background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.5;color:var(--ink)}
+.inventory-data-note{margin:8px 0;border:1px solid var(--blue-line,#cfdcf2);border-radius:8px;background:#f8fafd;padding:6px 10px}
+.inventory-data-note>summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--blue,#27489c)}
+.inventory-data-note p{margin:6px 0 2px;font-size:12px;line-height:1.6;color:var(--ink)}
+.inventory-lot-placeholder-note{margin:6px 0;padding:6px 10px;border-left:3px solid #cfdcf2;background:#f8fafd;font-size:12px;line-height:1.5;color:#46597a}
+.inventory-business-areas > button{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;height:auto;white-space:normal;text-align:left}
+.inventory-business-areas > button small{font-weight:400;font-size:11px;line-height:1.4;opacity:.85}
+@media(max-width:520px){.inv-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}}
+/* P06 · ② 移位页签可直接进入库存作业区：窄屏下仓库/库位选择器折行不溢出 */
+.inventory-member-list label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;min-width:0}
+.inventory-member-list select,.inventory-member-list input{max-width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:520px){.inventory-member-list label{flex-direction:column;align-items:stretch}.inventory-member-list select,.inventory-member-list input{width:100%}}

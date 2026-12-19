@@ -42,10 +42,11 @@ const EMPTY: InventoryLotsState = {
 };
 
 export function describeInventoryLots(s: InventoryLotsState): string {
-  if (s.loading) return '正在核对库存批次真数据…';
+  if (s.loading) return '正在核对现有库存批次…';
   if (s.error) return `库存批次读取失败：${s.error}`;
-  return `材料批次 ${s.total.toLocaleString('zh-CN')} 个（匹配 ${s.matched.toLocaleString('zh-CN')}、异常 ${s.abnormal}）；`
-    + `库存余额 ${s.balances} 行、维度余额 ${s.dimensionBalances} 行；老库出库 ${s.legacyOutboundOrders.toLocaleString('zh-CN')} 张（明细 ${s.legacyOutboundLines.toLocaleString('zh-CN')} 行、流水 ${s.txnRows.toLocaleString('zh-CN')} 行）。`;
+  return `当前系统内可查材料批次 ${s.total.toLocaleString('zh-CN')} 个（匹配 ${s.matched.toLocaleString('zh-CN')}、异常 ${s.abnormal}）；`
+    + `库存余额记录 ${s.balances} 条（历史占位）、维度余额 ${s.dimensionBalances} 条；`
+    + `历史出库 ${s.legacyOutboundOrders.toLocaleString('zh-CN')} 张（明细 ${s.legacyOutboundLines.toLocaleString('zh-CN')} 行、流水 ${s.txnRows.toLocaleString('zh-CN')} 行）。`;
 }
 
 export function useInventoryLots(): InventoryLotsState {

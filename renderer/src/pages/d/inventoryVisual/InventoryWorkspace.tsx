@@ -2,7 +2,7 @@
 import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import '../../../components/visualShared/workspaceSourceSwitch.css';
 import {useInventorySummary,describeInventory} from '../shared/useTodaySummaries';
-function IvRealSummary(){const real=useInventorySummary();return <section className="ui-hint" role="status"><strong>{describeInventory(real)}</strong><br/><span>余料退库与库存调整在库里没有发生过真实业务动作：办理区只讲规则边界与责任分工，不写入任何库存或单据。</span></section>;}
+function IvRealSummary(){const real=useInventorySummary();return <section className="ui-hint" role="status"><strong>现有记录可查到库存实物与历史出库；库存账仍在建设，暂无账面数量可承接。</strong><br/><span>余料退库与库存调整在库里没有发生过真实业务动作：办理区只讲规则边界与责任分工，不写入任何库存或单据。</span><details className="inventory-data-note"><summary>数据说明</summary><p>{describeInventory(real)}</p></details></section>;}
 import SameOrderMaterialReturn from './SameOrderMaterialReturn';
 import {readProductionPlanIntake} from '../productionSourcesVisual/productionPlanIntake';
 import {useWorkspaceSnapshot,useWorkspaceState} from '../customerDemand/WorkspaceSession';
@@ -20,18 +20,15 @@ import {useWorkspaceReducer} from '../customerDemand/WorkspaceSession';
 import actionList from './actions.json';
 import {labels,codes,initial,reducer,candidates,totals,kg,validate} from './inventoryModel';
 import './inventory.css';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
 import InventoryLotReview from './InventoryLotReview';
-// N29 · WH-02 库存作业与领退：四节点定位条（库存批次 → 移位 → 领退 → 库存账）。
-// 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
-export const INV_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '库存批次', hint: '本页：材料批次 6,413 个、老库出库 8,482 张（明细 31,814 行）', state: 'current' },
-  { no: 2, label: '移位', hint: '库位移位与移位单；新库未发生', state: 'todo' },
-  { no: 3, label: '领退', hint: '领用、退库与余料退库；新库未发生', state: 'todo' },
-  { no: 4, label: '库存账', hint: '余额/维度/预约：inventory_balance 1 行 LEGACY 占位、维度 0、预约 0', state: 'todo' },
+// P06 · WH-02 库存作业与领退：4 段办理顺序页签（R35 甲档，方案《全站-办理顺序节点条可点化与呈现形态统一…》§3 第 29 行）。
+// 形态复用全局 .compact-tabs；序号 + 名称 + 括注，任意点、不强制顺序；各段落本页已有内容区，不写业务状态。
+export const INV_TABS = [
+  { key: 'batch', label: '① 库存批次', note: '按批次号、质量状态核对现有批次' },
+  { key: 'move', label: '② 移位', note: '库位移位与移位单；现有记录未发生' },
+  { key: 'issue', label: '③ 领退', note: '按预约领用、退库与生产单余料退库' },
+  { key: 'account', label: '④ 库存账', note: '库存余额、维度余额与预约（只读）' },
 ];
-export const INV_STEPPER_GOAL = '库存批次 → 移位 → 领退 → 库存账';
-export const INV_STEPPER_HINT = '本页真口径：库存实物在、库存账没建——材料批次 6,413 个、老库出库 8,482 张是真的；库存余额 1 行 LEGACY 占位、维度余额 0、预约 0，本页只做只读核对。';
 import './inventoryTaskPresentation.css';
 import './inventoryDefinitionPresentation.css';
 import {WAREHOUSES, LOCATIONS, whName, zoneName} from '../../../components/visualShared/locationData';
@@ -65,7 +62,7 @@ function WarehousePicker(){
   <label>库位（可选到具体位）<select value={loc} onChange={e=>setLoc(e.target.value)} disabled={!warehouse}><option value="">{warehouse?'全部库位':'先选仓库'}</option>{locOptions.map(o=><option key={o.code} value={o.code}>{o.code} · {zoneName(o.zone)}（{o.type}）</option>)}</select></label>
   <p>仓库与库位来自 <a href="#location-master">库位主数据</a>：只列在用库位，停用与已合并的不出现。下方批次明细为独立资料，不随此选择变化。</p></section>;
 }
-function IndependentInventoryWorkspace(){const [s,dispatch]=useWorkspaceReducer('inventory.session.v1',reducer,initial);useLayoutEffect(()=>{dispatch({type:'RESET_TRANSIENT'});},[dispatch]);const close=useCallback(()=>dispatch({type:'FIELD',key:'panel',value:null}),[dispatch]);const field=(key,value)=>dispatch({type:'FIELD',key,value});const open=p=>field('panel',p);const master=s.action.includes('.'),[masterKind,phase]=master?s.action.split('.'):[];const m=master?s.masters[masterKind]:null;const name=master?masterActionName(masterKind,phase):inventoryActionName(s.action);const code=master?`master.${s.action}`:codes[s.action];const identity=actionList.find(a=>a.code===code);const normal=s.mode==='normal';const t=totals(s);const selectable=master?[]:candidates(s),chosen=s.members.filter(m=>s.selected.includes(m.id));const masterDirty=master&&m.saved&&JSON.stringify(m.saved.fields)!==JSON.stringify(m.fields);const result=master?null:s.results[s.action];
+function IndependentInventoryWorkspace({presetAction}={}){const [s,dispatch]=useWorkspaceReducer('inventory.session.v1',reducer,initial);useLayoutEffect(()=>{dispatch({type:'RESET_TRANSIENT'});},[dispatch]);useLayoutEffect(()=>{if(presetAction&&s.action!==presetAction)dispatch({type:'SELECT_ACTION',action:presetAction});},[]);const close=useCallback(()=>dispatch({type:'FIELD',key:'panel',value:null}),[dispatch]);const field=(key,value)=>dispatch({type:'FIELD',key,value});const open=p=>field('panel',p);const master=s.action.includes('.'),[masterKind,phase]=master?s.action.split('.'):[];const m=master?s.masters[masterKind]:null;const name=master?masterActionName(masterKind,phase):inventoryActionName(s.action);const code=master?`master.${s.action}`:codes[s.action];const identity=actionList.find(a=>a.code===code);const normal=s.mode==='normal';const t=totals(s);const selectable=master?[]:candidates(s),chosen=s.members.filter(m=>s.selected.includes(m.id));const masterDirty=master&&m.saved&&JSON.stringify(m.saved.fields)!==JSON.stringify(m.fields);const result=master?null:s.results[s.action];
  const toggle=id=>field('selected',s.selected.includes(id)?s.selected.filter(x=>x!==id):[...s.selected,id]);
  const submit=e=>{e.preventDefault();if(!normal){open(s.mode==='unknown'?'unknown':'missing');return;}if(!s.ack){field('error','请先查阅本次完整范围；勾选不是实际岗位授权或受领证据。');return;}if(master){if(!m.fields.code.trim()||!m.fields.name.trim()){field('error','仓库或库位编码、名称须完整填写。');return;}if(phase==='createDraft'&&m.saved){field('error','此草稿已有身份；请完整修订，不重复创建。');return;}if(phase!=='createDraft'&&!m.saved){field('error','先创建有身份的完整草稿。');return;}if(m.published){field('error','本例已发布，保原转换查结果；后续正式变更另开任务。');return;}if(phase==='publishDraft'){if(masterDirty){field('error','当前定义与已保存版本不同；先保存完整修订，再以新完整依赖/校验/批准复核。');return;}dispatch({type:'MASTER_PUBLISH',kind:masterKind});}else dispatch({type:'MASTER_SAVE',kind:masterKind});return;}const e2=validate(s);if(e2.length){field('error',e2.join(' '));return;}dispatch({type:'COMMIT'});};
  const title={route:'先看整件事办理路线',step:route[s.step]?.[0],source:'原库存批次、计量与来源',result:`${name} · 原结果`,history:'原流水与责任后继',unknown:'只查准确原尝试',missing:'完整性不足或原分支缺源',masterResult:`${masterKind==='warehouse'?'仓库':'库位'}定义结果`,handoff:'跨岗责任与原纠正',scope:'14准确身份及当前覆盖'}[s.panel];
@@ -141,7 +138,9 @@ function InventoryReview(){
  const gap=data.gap;
  return <section className="inventory-review" aria-label="库存批次明细">
   <div className="inventory-review-head"><div><small>仓储 / 库存</small><h1>库存批次档案</h1><p>批次档案 {data.total.toLocaleString('zh-CN')} 批 · {data.items.toLocaleString('zh-CN')} 个物料（现有物料批次）</p></div><span>只读查询</span></div>
-  <p className="inventory-review-note">库位与账面数量未承接：库存余额表 {gap.balanceRows} 行（非零 {gap.balanceNonZero} 行）、出入库流水 {gap.txnRows.toLocaleString('zh-CN')} 笔仅表头、流水明细 {gap.txnLineRows} 行。本页只列已承接的批次档案，不给数量填值。</p>
+  <p className="inventory-review-note">库位与账面数量尚未承接；本页只列已承接的批次档案，不给数量填值。</p>
+  <details className="inventory-data-note"><summary>数据说明</summary><p>库存余额记录 {gap.balanceRows} 条（非零 {gap.balanceNonZero} 条）、出入库流水 {gap.txnRows.toLocaleString('zh-CN')} 笔、流水明细 {gap.txnLineRows} 条；账面数量暂未承接，只作如实说明，不据此推算批次数量。</p></details>
+  <p className="inventory-lot-placeholder-note">当前批次有真实批号与质量状态，物料名称尚未随批次带出，显示为占位；此处只核批次事实，不补造物料信息。</p>
   <div className="inventory-review-search" role="search">
     <label>检索<input type="search" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}} placeholder="输入批次 / 物料编码 / 物料名称，如 20240708B、XD-01-0225" /></label>
     <div className="inventory-review-filters" role="group" aria-label="按质量状态筛选">
@@ -174,8 +173,19 @@ function InventoryReview(){
   </div>
  </section>;
 }
-export default function InventoryWorkspace(){
+export default function InventoryWorkspace({initialStep='batch'}={}){
  const production=useWorkspaceSnapshot('pln01-production-sources-v1'),intake=readProductionPlanIntake(production),order=intake.productionOrderId||'unavailable';
  const[mode,setMode]=useWorkspaceState('inventory.source.mode.v1','same-order');
- return <><NodeStepper steps={INV_NODE_STEPS} goal={INV_STEPPER_GOAL} currentHint={INV_STEPPER_HINT} /><InventoryLotReview /><InventoryReview/><IvRealSummary/><nav className="business-work-areas inventory-business-areas" aria-label="库存办理区"><button type="button" aria-pressed={mode==='same-order'} onClick={()=>setMode('same-order')}>生产单余料退库</button><button type="button" aria-pressed={mode==='independent'} onClick={()=>setMode('independent')}>库存移位、领退与定义</button></nav>{mode==='same-order'?<SameOrderMaterialReturn key={order} order={order}/>:<IndependentInventoryWorkspace/>}</>;
+ const[step,setStep]=useState(initialStep);
+ const selectStep=tab=>{setStep(tab.key);if(tab.key==='issue')setMode('same-order');};
+ return <>
+  <div className="compact-tabs inv-step-tabs" role="tablist" aria-label="本页办理步骤">{INV_TABS.map(tab=><button key={tab.key} type="button" role="tab" aria-selected={step===tab.key} onClick={()=>selectStep(tab)}><strong>{tab.label}</strong><small>{tab.note}</small></button>)}</div>
+  <p className="ui-hint inv-step-note">当前可查到真实库存批次与历史出库记录；本页按批次核对实物，移位、领退与库存账分别按各自记录办理。</p>
+  {step==='batch'&&<><InventoryLotReview /><InventoryReview /></>}
+  {step==='move'&&<div className="inv-work-hint">按真实库位与预约办理移位，不改变货权与质量状态；下面可选择具体任务。</div>}
+  {step==='move'&&<IndependentInventoryWorkspace presetAction="move" />}
+  {step==='issue'&&<nav className="business-work-areas inventory-business-areas" aria-label="库存办理区"><button type="button" aria-pressed={mode==='same-order'} onClick={()=>setMode('same-order')}>生产单余料退库<small>按生产单核余料与退库</small></button><button type="button" aria-pressed={mode==='independent'} onClick={()=>setMode('independent')}>库存移位、领退与定义<small>按真实库位与预约办理移位、领退、保管接力</small></button></nav>}
+  {step==='issue'&&(mode==='same-order'?<SameOrderMaterialReturn key={order} order={order}/>:<IndependentInventoryWorkspace presetAction="issue" />)}
+  {step==='account'&&<IvRealSummary />}
+ </>;
 }
