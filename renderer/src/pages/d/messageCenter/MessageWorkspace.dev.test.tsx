@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import MessageRealityReview from './MessageRealityReview';
-import { MSG_NODE_STEPS, MSG_STEPPER_GOAL } from './messageCenter';
+import MessageRoot from './messageCenter';
+import { MSG_NODE_STEPS, MSG_STEPPER_GOAL, MSG_BOUNDARY, MSG_STEP_TABS } from './messageCenter';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const readSource = (name: string) => readFileSync(join(here, name), 'utf8');
@@ -24,10 +25,24 @@ describe('N67 PLN-03 任务消息（增量改造）', () => {
     expect(MSG_STEPPER_GOAL).toContain('待办提醒');
   });
 
-  it('入口已挂 NodeStepper 与 MessageRealityReview', () => {
-    expect(ENTRY_SRC).toContain('NodeStepper steps={MSG_NODE_STEPS}');
+  it('P49 R35 甲档：死子链路不再渲染，4 段可点步骤条 + 边界句在页；RealityReview 保留', () => {
+    expect(ENTRY_SRC).not.toContain('<NodeStepper');
+    expect(ENTRY_SRC).toContain('MSG_STEP_TABS');
+    expect(ENTRY_SRC).toContain('aria-label="本页办理步骤"');
+    expect(ENTRY_SRC).toContain('msg-step-tabs');
     expect(ENTRY_SRC).toContain('<MessageRealityReview />');
     expect(ENTRY_SRC).toContain("from './MessageRealityReview'");
+    expect(MSG_STEP_TABS.map((t) => `${t.no}. ${t.label}`)).toEqual(['1. 待办提醒', '2. 查来源单据', '3. 去办理', '4. 回任务关闭']);
+    expect(MSG_BOUNDARY).toContain('已读不等于已办');
+    const html = renderToStaticMarkup(<MessageRoot />);
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).toContain('data-testid="msg-boundary"');
+    expect(html).toContain('本页办理步骤');
+    expect((html.match(/role="tab"/g) || []).length).toBe(4);
+    expect((html.match(/aria-selected="true"/g) || []).length).toBe(1);
+    expect(html).toContain('1. 待办提醒');
+    expect(html).toContain('4. 回任务关闭');
+    expect(html).toContain('标记已读仅在本页生效');
   });
 
   it('hook 接三个真实只读端点（含 conversations，无写请求）', () => {

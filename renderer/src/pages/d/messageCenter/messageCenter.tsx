@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import MessageRealityReview from './MessageRealityReview';
 import './collaboration.css';
 
@@ -13,6 +14,15 @@ export const MSG_NODE_STEPS: NodeStepperStep[] = [
 ];
 export const MSG_STEPPER_GOAL = '待办提醒 → 查来源单据 → 去办理 → 回任务关闭';
 export const MSG_STEPPER_HINT = '本页汇总各业务工作区的待办提醒：报工差异 1,621 项、仓储待办 13,092 张、收付款待审 1,601 笔、物料需求待批 11 项，仅供查看。';
+// P49（R35 甲档：共性方案 §3 第 39 行 /page/messages 判甲档）：4 节点全无 route、复述页内办理区；
+// 改 4 段可点步骤条，任意点不强制顺序。
+export const MSG_BOUNDARY = '本页汇总各业务工作区尚未办结的待办提醒；办理在对应工作区完成，消息只提醒、不改任务状态，已读不等于已办。';
+export const MSG_STEP_TABS = [
+  { no: 1, id: 'reminder', label: '待办提醒', note: '汇总未办结待办' },
+  { no: 2, id: 'source', label: '查来源单据', note: '按提醒查对应单据' },
+  { no: 3, id: 'handle', label: '去办理', note: '到对应工作区办理' },
+  { no: 4, id: 'close', label: '回任务关闭', note: '办完回任务关闭' },
+] as const;
 
 /**
  * MessageWorkspace —— 任务消息页（N67）。
@@ -60,6 +70,7 @@ export default function MessageWorkspace(): React.ReactElement {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState('');
   const [read, setRead] = useState<string[]>([]);
+  const [stepNo, setStepNo] = useState(1);
   const [messages, setMessages] = useState<MessageItem[]>([]);
   const [summary, setSummary] = useState<ReminderSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -114,7 +125,16 @@ export default function MessageWorkspace(): React.ReactElement {
 
   return (
     <>
-      <NodeStepper steps={MSG_NODE_STEPS} goal={MSG_STEPPER_GOAL} currentHint={MSG_STEPPER_HINT} />
+      <p className="collab-boundary" data-testid="msg-boundary">{MSG_BOUNDARY}</p>
+      <div className="compact-tabs msg-step-tabs" role="tablist" aria-label="本页办理步骤">
+        {MSG_STEP_TABS.map((t) => (
+          <button key={t.no} type="button" role="tab" aria-selected={stepNo === t.no} onClick={() => setStepNo(t.no)}>
+            <strong>{t.no}. {t.label}</strong>
+            <small>{t.note}</small>
+          </button>
+        ))}
+      </div>
+      <DesignTool title="任务消息页技术核查说明"><p>域编号 PLN-03；原 4 节点子链路（待办提醒 → 查来源单据 → 去办理 → 回任务关闭，全无 route）已改 4 段可点步骤条；协同/消息挂 planning 链第 4 段的挂链语义属域级待拍板，本页未改 businessChainMap。</p></DesignTool>
       <MessageRealityReview />
       <main className="collab-page message-page">
       <header className="collab-heading">
@@ -130,7 +150,7 @@ export default function MessageWorkspace(): React.ReactElement {
       </header>
       <section className="collab-summary" aria-label="消息概览">
         <div><span>待办提醒</span><strong>{loading ? '…' : messages.length}</strong><small>协同任务 + 各工作区待办</small></div>
-        <div><span>未读提醒</span><strong>{loading ? '…' : messages.length - readCount}</strong><small>已读仅记在本页</small></div>
+        <div><span>未读提醒</span><strong>{loading ? '…' : messages.length - readCount}</strong><small>标记已读仅在本页生效</small></div>
         <div><span>未办结协同任务</span><strong>{loading ? '…' : taskTotal.toLocaleString('zh-CN')}</strong><small>各工作区待办 {loading ? '…' : fallbackTotal.toLocaleString('zh-CN')} 条（不重复相加）</small></div>
       </section>
       <div className="collab-columns">
@@ -179,7 +199,7 @@ export default function MessageWorkspace(): React.ReactElement {
               <section>
                 <h3>消息内容</h3>
                 <p>{active.text}</p>
-                <small>消息只作提醒：已读不等于已办；标记已读仅记在本页，不改变任务或单据状态。</small>
+                <small>消息只作提醒：已读不等于已办；标记已读仅在本页生效，不改变任务或单据状态。</small>
               </section>
               <section>
                 <h3>查看交接任务</h3>

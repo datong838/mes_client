@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import CollaborationRealityReview from './CollaborationRealityReview';
 import './collaboration.css';
 
@@ -13,6 +14,15 @@ export const COLLAB_NODE_STEPS: NodeStepperStep[] = [
 ];
 export const COLLAB_STEPPER_GOAL = '交接事项 → 承接认领 → 跨岗办理 → 关闭闭环';
 export const COLLAB_STEPPER_HINT = '本页核对当前交接中的协同任务与各业务工作区的未办结单据：在用模具 6,212 副、未结采购行 688 条、待处理单据 18 张，仅供查看。';
+// P49（R35 甲档：共性方案 §3 第 38 行 /page/collaboration 判甲档）：4 节点全无 route、复述页内办理区；
+// 改 4 段可点步骤条，任意点不强制顺序；阶段说明由页内筛选/详情承接。
+export const COLLAB_BOUNDARY = '本页查看跨岗交接事项并从对应工作区办理；消息与会话只提醒，不改变任务状态。';
+export const COLLAB_STEP_TABS = [
+  { no: 1, id: 'all', label: '交接事项', note: '当前交接中任务' },
+  { no: 2, id: 'pending', label: '承接认领', note: '待承接岗位认领' },
+  { no: 3, id: 'in_progress', label: '跨岗办理', note: '按来源单据办理' },
+  { no: 4, id: 'close', label: '关闭闭环', note: '办完回任务关闭' },
+] as const;
 
 /**
  * CollaborationWorkspace —— 跨岗协同页（视觉稿 domains/collaboration/CollaborationWorkspace.jsx 移植）。
@@ -75,6 +85,7 @@ function toHandoff(t: InFlightTask): Handoff {
 export default function CollaborationWorkspace(): React.ReactElement {
   const detailRef = useRef<HTMLElement>(null);
   const [filter, setFilter] = useState('全部事项');
+  const [stepNo, setStepNo] = useState(1);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState('');
   const [perspective, setPerspective] = useState<'send' | 'receive'>('receive');
@@ -114,7 +125,16 @@ export default function CollaborationWorkspace(): React.ReactElement {
 
   return (
     <>
-      <NodeStepper steps={COLLAB_NODE_STEPS} goal={COLLAB_STEPPER_GOAL} currentHint={COLLAB_STEPPER_HINT} />
+      <p className="collab-boundary" data-testid="collab-boundary">{COLLAB_BOUNDARY}</p>
+      <div className="compact-tabs collab-step-tabs" role="tablist" aria-label="本页办理步骤">
+        {COLLAB_STEP_TABS.map((t) => (
+          <button key={t.no} type="button" role="tab" aria-selected={stepNo === t.no} onClick={() => { setStepNo(t.no); if (t.no !== 4) setFilter(t.id === 'all' ? '全部事项' : t.id === 'pending' ? '待核对' : '处理中'); }}>
+            <strong>{t.no}. {t.label}</strong>
+            <small>{t.note}</small>
+          </button>
+        ))}
+      </div>
+      <DesignTool title="跨岗协同页技术核查说明"><p>域编号 PLN-03；原 4 节点子链路（交接事项 → 承接认领 → 跨岗办理 → 关闭闭环，全无 route）已改 4 段可点步骤条；协同/消息贯穿全链却挂 planning 链第 4 段的挂链语义属域级待拍板，本页未改 businessChainMap。</p></DesignTool>
       <CollaborationRealityReview />
       <main className="collab-page">
       <header className="collab-heading">
@@ -138,7 +158,7 @@ export default function CollaborationWorkspace(): React.ReactElement {
       <section className="collab-route-examples">
         <div>
           <h2>按交接事项跟进</h2>
-          <p>交接是协同任务的一次办理记录（可多次交接）；任务关闭后不可更改。列表显示当前仍在办理中的交接任务。</p>
+          <p>交接是协同任务的一次办理记录（可多次交接）；任务关闭后不可更改。列表显示当前仍在办理中的交接任务。事项状态取来源单据原值（待核对 / 处理中 / 受阻），本页不另造办理进度。</p>
         </div>
         <div>
           <a href="#/page/order-change-scope">订单变更 →</a>

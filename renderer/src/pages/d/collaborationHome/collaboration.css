@@ -47,3 +47,10 @@
 .collab-item-meta{flex:1 1 240px;min-width:0;color:#687b93;font-size:12px;line-height:1.5}
 .collab-item-top em{margin-left:auto;font-size:11px;padding:2px 6px}
 @media(max-width:560px){.collab-item-top{gap:2px 8px}.collab-item-top em{margin-left:auto;order:2}.collab-item-meta{order:3;flex:1 1 100%}}
+
+/* P49 · 跨岗协同/任务消息页边界句与 4 段可点步骤条（复用 .compact-tabs） */
+.collab-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
+.collab-step-tabs,.msg-step-tabs{margin:12px 0 6px}
+.collab-step-tabs > button,.msg-step-tabs > button{flex-wrap:wrap;gap:0 6px;text-align:left;max-width:100%;white-space:normal}
+.collab-step-tabs > button small,.msg-step-tabs > button small{color:inherit;opacity:.82;font-size:11px;line-height:1.35}
+@media(max-width:520px){.collab-step-tabs > button,.msg-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}}

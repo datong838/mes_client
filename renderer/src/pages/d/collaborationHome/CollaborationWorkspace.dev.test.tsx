@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import CollaborationRealityReview from './CollaborationRealityReview';
-import { COLLAB_NODE_STEPS, COLLAB_STEPPER_GOAL } from './collaborationHome';
+import CollaborationRoot from './collaborationHome';
+import { COLLAB_NODE_STEPS, COLLAB_STEPPER_GOAL, COLLAB_BOUNDARY, COLLAB_STEP_TABS } from './collaborationHome';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const readSource = (name: string) => readFileSync(join(here, name), 'utf8');
@@ -24,10 +25,24 @@ describe('N66 PLN-03 跨岗协同（增量改造）', () => {
     expect(COLLAB_STEPPER_GOAL).toContain('交接事项');
   });
 
-  it('入口已挂 NodeStepper 与 CollaborationRealityReview', () => {
-    expect(ENTRY_SRC).toContain('NodeStepper steps={COLLAB_NODE_STEPS}');
+  it('P49 R35 甲档：死子链路不再渲染，4 段可点步骤条 + 边界句在页；RealityReview 保留', () => {
+    expect(ENTRY_SRC).not.toContain('<NodeStepper');
+    expect(ENTRY_SRC).toContain('COLLAB_STEP_TABS');
+    expect(ENTRY_SRC).toContain('aria-label="本页办理步骤"');
+    expect(ENTRY_SRC).toContain('collab-step-tabs');
     expect(ENTRY_SRC).toContain('<CollaborationRealityReview />');
     expect(ENTRY_SRC).toContain("from './CollaborationRealityReview'");
+    expect(COLLAB_STEP_TABS.map((t) => `${t.no}. ${t.label}`)).toEqual(['1. 交接事项', '2. 承接认领', '3. 跨岗办理', '4. 关闭闭环']);
+    expect(COLLAB_BOUNDARY).toContain('只提醒');
+    const html = renderToStaticMarkup(<CollaborationRoot />);
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).toContain('data-testid="collab-boundary"');
+    expect(html).toContain('本页办理步骤');
+    expect((html.match(/role="tab"/g) || []).length).toBe(4);
+    expect((html.match(/aria-selected="true"/g) || []).length).toBe(1);
+    expect(html).toContain('1. 交接事项');
+    expect(html).toContain('4. 关闭闭环');
+    expect(html).toContain('事项状态取来源单据原值');
   });
 
   it('hook 接三个真实只读端点（含 collaboration/tasks，无写请求）', () => {
