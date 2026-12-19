@@ -31,12 +31,12 @@ const n = (v: unknown): number => { const x = Number(v); return Number.isFinite(
 const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 
 export function describeImprovement(s: ImprovementSummary): string {
-  if (s.loading) return '正在核对库里改进事项与车次记录…';
+  if (s.loading) return '正在核对现有改进事项与车次记录…';
   if (s.error) return `改进事项记录读取失败：${s.error}`;
-  return `现有数据：改进事件 ${fmt(s.events)}、事项 ${fmt(s.tasks)}、计划修订 ${fmt(s.planRevisions)}、`
+  return `按现有数据如实展示：改进事件 ${fmt(s.events)}、事项 ${fmt(s.tasks)}、计划修订 ${fmt(s.planRevisions)}、`
     + `措施 ${fmt(s.measures)}、措施结果 ${fmt(s.measureResults)}、责任接收 ${fmt(s.assignments)}、`
     + `验证 ${fmt(s.verifications)}、指标对比 ${fmt(s.metricComparisons)}、领域结果关联 ${fmt(s.domainLinks)}；`
-    + `车次台账 ${fmt(s.transportTrips)} 行 —— 一条改进事项都没有。`;
+    + `车次台账 ${fmt(s.transportTrips)} 行 —— 当前一条改进事项都没有，如实空态、不补零。`;
 }
 
 export function useImprovementSummary(): ImprovementSummary {

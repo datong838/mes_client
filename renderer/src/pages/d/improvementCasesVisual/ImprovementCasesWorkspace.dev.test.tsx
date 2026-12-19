@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import ImprovementCasesWorkspace, { IC_NODE_STEPS, IC_STEPPER_GOAL } from './ImprovementCasesWorkspace';
+import ImprovementCasesWorkspace, { IC_BOUNDARY } from './ImprovementCasesWorkspace';
 import ImprovementCasesRealityReview from './ImprovementCasesRealityReview';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -17,17 +17,27 @@ const CSS_SRC = readSource('improvementCases.css');
 const BANNED = ['临时', '测试', '演示', '示例', 'mock', 'Mock', 'DRILL-'];
 
 describe('N63 MGT-02 跨部门决策与改进闭环（增量改造）', () => {
-  it('四节点定位条定义完整且当前第 1 节点', () => {
-    expect(IC_NODE_STEPS.length).toBe(4);
-    expect(IC_NODE_STEPS[0].state).toBe('current');
-    expect(IC_NODE_STEPS.map((s) => s.label)).toEqual(['改进事项', '计划', '措施与验证', '关闭闭环']);
-    expect(IC_STEPPER_GOAL).toContain('改进事项');
+  it('P16 子链路去重（R35 表判「不动」已有可点形态，重复 NodeStepper 删除）：源码与渲染均无 IC_NODE_STEPS', () => {
+    expect(ENTRY_SRC).not.toContain('IC_NODE_STEPS');
+    expect(ENTRY_SRC).not.toContain('NodeStepper');
+    expect(ENTRY_SRC).not.toContain('IC_STEPPER_GOAL');
+    expect(ENTRY_SRC).not.toContain('IC_STEPPER_HINT');
+    const html = renderToStaticMarkup(React.createElement(ImprovementCasesWorkspace));
+    expect(html).not.toContain('node-stepper');
+    expect(html).not.toContain('子链路');
+    expect(html).not.toContain('当前节点 1/4');
+    // RealityReview 仍挂入口
+    expect(ENTRY_SRC).toContain('<ImprovementCasesRealityReview />');
+    expect(html).toContain('improvement-cases-reality-review');
   });
 
-  it('入口已挂 NodeStepper 与 ImprovementCasesRealityReview', () => {
-    expect(ENTRY_SRC).toContain('NodeStepper steps={IC_NODE_STEPS}');
-    expect(ENTRY_SRC).toContain('<ImprovementCasesRealityReview />');
-    expect(ENTRY_SRC).toContain("from './ImprovementCasesRealityReview'");
+  it('页头一句话空态边界（当前为空、去哪办）', () => {
+    expect(typeof IC_BOUNDARY).toBe('string');
+    expect(IC_BOUNDARY).toContain('现有记录为空');
+    expect(IC_BOUNDARY).toContain('改进闭环在对应工作区按事项办理');
+    const html = renderToStaticMarkup(React.createElement(ImprovementCasesWorkspace));
+    expect(html).toContain('data-testid="ic-boundary"');
+    expect(html).toContain(IC_BOUNDARY);
   });
 
   it('hook 接两个真实只读端点（无写请求）', () => {
@@ -55,9 +65,17 @@ describe('N63 MGT-02 跨部门决策与改进闭环（增量改造）', () => {
     expect(CSS_SRC).not.toMatch(/green|#16a34a|#2e7d32|#22c55e/i);
   });
 
-  it('渲染输出含节点条与核对区（SSR 首屏）', () => {
+  it('渲染输出含核对区（SSR 首屏）', () => {
     const html = renderToStaticMarkup(React.createElement(ImprovementCasesWorkspace));
     expect(html).toContain('improvement-cases-reality-review');
-    expect(html).toContain('node-stepper');
+  });
+
+  it('表名/全0口径业务化：渲染正文无 transport_trip/九表全 0/真无源/表名', () => {
+    const html = renderToStaticMarkup(React.createElement(ImprovementCasesWorkspace));
+    const textOnly = html.replace(/(?:class|data-testid|aria-label)="[^"]*"/g, '');
+    expect(textOnly).not.toContain('transport_trip');
+    expect(textOnly).not.toContain('improvement_');
+    expect(textOnly).not.toMatch(/九表全 0|九张表|真无源/);
+    expect(textOnly).toContain('改进事项、计划、措施与验证等记录当前均为空');
   });
 });

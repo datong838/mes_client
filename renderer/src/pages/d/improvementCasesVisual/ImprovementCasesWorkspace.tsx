@@ -7,22 +7,14 @@ import {ACTORS,CASE_OPTIONS,CLAIMS,STATES,ORIGINAL,OBSERVATIONS,NOW,PLAN_BODY} f
 import {initialState,runAction,resolveOriginal,readiness,nextStep,visibleCase,actionLabel} from './caseModel';
 import './improvementCases.css';
 import {useImprovementSummary,describeImprovement} from './useImprovementSummary';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
 import ImprovementCasesRealityReview from './ImprovementCasesRealityReview';
-// N63 · MGT-02 跨部门决策与改进闭环：四节点定位条（改进事项 → 计划 → 措施与验证 → 关闭闭环）。
-// 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
-export const IC_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '改进事项', hint: '本页：改进事件 0、事项 0、计划修订 0（九表全 0，如实空态）', state: 'current' },
-  { no: 2, label: '计划', hint: '计划修订 0、措施 0；来源车次台账 transport_trip 0 行', state: 'todo' },
-  { no: 3, label: '措施与验证', hint: '措施结果 0、验证 0、指标对比 0、领域结果关联 0', state: 'todo' },
-  { no: 4, label: '关闭闭环', hint: '责任接收 0、闭环跟进台账 0', state: 'todo' },
-];
-export const IC_STEPPER_GOAL = '改进事项 → 计划 → 措施与验证 → 关闭闭环';
-export const IC_STEPPER_HINT = '本页实际数据：九类改进记录均无数据、车次台账 0 条（暂无来源）；岗位 81 与模块表在册，本页仅供查看。';function ImpRealSummary(){
+// P16 · MGT-02 跨部门决策与改进闭环：子链路整条不画（R8/R11 换名纯死节点；R35 共性方案 §3 第 27 行判「不动」——页内已有 5 步「查看说明 ↗」可点形态，重复的节点条删除即可）。页头一句话空态边界。
+export const IC_BOUNDARY = '本页用于查看改进事项与措施的当前底数；现有记录为空，改进闭环在对应工作区按事项办理。';
+function ImpRealSummary(){
  const real=useImprovementSummary();
  return <section className="surface improve-panel" role="status" aria-label="现有数据改进事项口径">
   <h2>现有数据改进事项口径</h2><p>{describeImprovement(real)}</p>
-  <p>改进事件、事项、计划修订、措施、责任接收、验证与领域结果关联在现有都无记录 行，车次台账也没有记录；本页只保留办理骨架，不预置事项编号与责任人。</p>
+  <p>改进事项、计划、措施与验证等记录当前均为空；本页只保留办理骨架，不预置事项编号与责任人。</p>
  </section>;
 }
 import {AiWorkspaceReview} from '../../../components/chainNav/AiReviewLink';
@@ -71,14 +63,14 @@ export default function ImprovementCasesWorkspace(){const [s,set]=useWorkspaceSt
  const act=a=>{if(!checked){set(p=>({...p,message:'请先查阅当前计划、原件、责任与本步条件。这项查阅不代表他岗批准或独立验证。'}));return;}set(p=>runAction(p,a,{unknown:p.requestMode==='unknown'}));confirm(false);};
  const button=(a,label,hint)=> <Button text={hint} onClick={()=>act(a)}>{label}</Button>;
  const currentPlan=full?raw.plans.find(p=>p.id===raw.plan):null;const latestPlan=full?raw.plans.filter(p=>p.cycle===raw.cycle).at(-1):null;const currentAssignment=full?raw.assignments.find(a=>a.id===raw.assignment):null;const progress=full?readiness(raw,s.environment):[];const route=['核已有来源','完整计划与批准','本人实际接责','措施、原结果、指标','独立验证','批准关闭 / 新周期'];
- return <><NodeStepper steps={IC_NODE_STEPS} goal={IC_STEPPER_GOAL} currentHint={IC_STEPPER_HINT} /><ImprovementCasesRealityReview /><div className="improve-workspace">
+ return <><p className="ic-boundary ui-hint" data-testid="ic-boundary" role="status">{IC_BOUNDARY}</p><ImprovementCasesRealityReview /><div className="improve-workspace">
 
  <header className="surface improve-header"><div><p className="improve-eyebrow">经营管理 / 改进事项</p><h1>跨部门改进事项</h1><p className="ui-hint">一项改进、一个稳定任务；计划、接责、措施、验证和关闭各自留有据。</p></div></header><ImpRealSummary/>{c&&<section className="improve-review" aria-label="改进事项明细"><div className="improve-review-head"><div><small>经营 / 改进事项</small><h2>当前改进事项</h2><p>当前可查资料 · 当前任务</p></div><span>{STATES[c.state]||'尚未登记'}</span></div><div className="improve-review-grid"><div className="improve-review-scroll"><table><thead><tr><th>问题与事项</th><th>资料来源</th><th>当前周期</th><th>状态</th><th>下一步</th></tr></thead><tbody><tr><td><button type="button" onClick={()=>document.querySelector('.improve-layout')?.scrollIntoView({behavior:'smooth',block:'start'})}>{c.title}</button></td><td>{c.sourceLabel}</td><td>第 {c.cycle} 周期</td><td>{STATES[c.state]||'尚未登记'}</td><td>{nextStep(c)}</td></tr></tbody></table></div><aside><small>当前事项</small><strong>{c.title}</strong><p>措施执行与独立验证分别查看。</p>{full&&<><p>改进计划：{currentPlan?'已发布':raw.draft?'草稿待完善':'尚未编制'}</p><p>责任人：{currentAssignment?Object.values(ACTORS).find(a=>a.employee===currentAssignment.employee)?.label||'待核对':'尚未接收任务'}</p></>}<button type="button"  onClick={()=>document.querySelector('.improve-layout')?.scrollIntoView({behavior:'smooth',block:'start'})}>查看事项详情</button></aside></div><p className="improve-review-note">资料取自当前可查看范围；查看不会提交措施或关闭事项。</p></section>}
  <ImpcAiHint/>
  {c&&<ImpcTodo state={s} currentId={s.selected} onPick={id=>change('selected',id)}/>}
  <DesignTool title="改进事项岗位与任务验证"><Field label="验证岗位"><select value={s.actor} onChange={e=>change('actor',e.target.value)}>{Object.entries(ACTORS).map(([k,a])=><option key={k} value={k}>{a.label}</option>)}</select></Field><Field label="独立任务材料"><select value={s.selected} onChange={e=>change('selected',e.target.value)}>{CASE_OPTIONS.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></Field><p>业务资料岗位与独立任务，不授真实权限，不代其他工作区办理。</p></DesignTool><div className="surface improve-context"><div><b>当前办理岗位</b><p>{ACTORS[s.actor]?.label}</p></div><div><b>资料核对时点</b><p>{NOW.replace('T',' ')}</p></div></div>
  <section className="ui-panel"><header className="ui-panel-head"><h2>办理全程与岗位职责</h2></header><section className="surface improve-route"><h2>办理前，先看完整路线</h2><ol>{route.map((t,i)=><li key={t}><Hint text={TABS[Math.max(0,i-1)]?.[2]||'先核原来源真实存在。登记不会创建质量、维修、库存或款项业务。'}><button onClick={e=>open('route',e)}><span>{i+1}</span>{t}<small>查看说明 ↗</small></button></Hint></li>)}</ol><p className="improve-note">{nextStep(c)}</p><Button text="展开本事项各步的负责岗位、要看资料、完成条件和后继责任。" onClick={e=>open('route',e)}>展开办理指南</Button></section></section>
- {!c?<Panel title={s.actor==='revoked'?'当前已撤权':'暂无改进事项'}>{s.actor==='revoked'?<p>不返回任务明细、原结果或员工资料。原任务、历史和未知原请求号仍保留；联系有权岗位核查。</p>:<p>现有数据 improvement_* 九张表与 transport_trip 都是 0 行，本页不再预置案例（原六条本地样例已下架）。上方「办理全程与岗位职责」是固定路线、15 个办理动作的代码也仍在，但没有可办对象时不上屏、也不生成空对象。本页自身没有事项来源（车次台账 0 行），事项选择框因此没有可选槽位；第一条事项须由后端在有真实异常来源时建单返回事项号，本页不自己编号。</p>}</Panel>:<>
+ {!c?<Panel title={s.actor==='revoked'?'当前已撤权':'暂无改进事项'}>{s.actor==='revoked'?<p>不返回任务明细、原结果或员工资料。原任务、历史和未知原请求号仍保留；联系有权岗位核查。</p>:<p>现有数据没有改进事项、计划、措施与验证记录，本页不再预置案例（原六条本地样例已下架）。上方「办理全程与岗位职责」是固定路线、15 个办理动作也仍在，但没有可办对象时不上屏、也不生成空对象。本页自身没有事项来源（车次台账 0 行），事项选择框因此没有可选槽位；第一条事项须由后端在有真实异常来源时建单返回事项号，本页不自己编号。</p>}</Panel>:<>
  <div className="improve-layout"><main className="improve-main">
  <Panel title={c.title} description={c.sourceLabel}><p className="improve-note">下一步：{nextStep(c)}</p><div className="improve-stats"><div><span>当前周期</span><b>第 {c.cycle} 周期</b></div><div><span>任务状态</span><b>{STATES[c.state]||'尚未登记'}</b></div><div><span>当前证据</span><b>{c.reviewRequired?'需复核，保留原历史':'按当前用途另核'}</b></div></div>{!full?<p className="improve-note">当前是经营摘要。计划正文、责任原件、措施和完整回执不随摘要一并开放；不因负责人头衔获取工资或银行资料。</p>:<><div className="improve-heads"><span>当前计划：{currentPlan?'已发布 '+(raw.plans.indexOf(currentPlan)+1)+' 版':'空，尚未采用'}</span><span>当前主责：{currentAssignment?Object.values(ACTORS).find(a=>a.employee===currentAssignment.employee)?.label:'空，尚无实际接收'}</span><span>当前验证：{raw.verification?'有本周期通过原件':'空，尚未通过'}</span></div>{latestPlan&&latestPlan.id!==raw.plan&&<p className="improve-note">新发布计划待采用。旧计划与旧已接收责任仍有效，直到新责任本人实际接受。</p>}<details className="improve-note"><summary>查看问题、措施与验证摘要</summary><p><strong>问题：</strong>{c.title} · {c.sourceLabel}</p><p><strong>计划：</strong>{currentPlan?'当前采用已发布计划':raw.draft?'已有草稿，尚未采用':'尚无已采用计划'}</p><ul>{(currentPlan?.body||raw.draft?.body||PLAN_BODY).measures.map(m=><li key={m.clientKey}>{m.description}</li>)}</ul><p>以上为{currentPlan?'当前计划':'草稿或对照'}的措施，实际完成与证据另核。</p><p><strong>验证：</strong>{raw.verification?'本周期有通过验证原件':'尚未通过独立验证'}；关闭仍需另核。</p><button type="button" className="button" onClick={()=>change('view','verification')}>查看独立验证</button></details><nav className="improve-tabs" aria-label="改进事项办理分组">{TABS.map(([k,label,text])=><Button text={text} key={k} aria-pressed={s.view===k} onClick={()=>change('view',k)}>{label}</Button>)}</nav></>}</Panel>
  {full&&<>
