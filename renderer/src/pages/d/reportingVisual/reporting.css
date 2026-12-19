@@ -83,3 +83,6 @@ section.report-section:has(>h1 + p[role="status"] + a[href="#production-sources"
 .reporting-worklist-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:900px){.reporting-worklist-cols{grid-template-columns:1fr}}
 @media(max-width:480px){.reporting-worklist{padding:12px}.reporting-worklist-table th,.reporting-worklist-table td{padding:6px;font-size:11px}}
+
+.reporting-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
+.report-demo-boundary{margin:12px 0;padding:10px 12px;border:1px solid #f0dcb8;border-left:3px solid #b98a3f;border-radius:8px;background:#fffaf0;color:#7a5a22;font-size:12px;line-height:1.6}

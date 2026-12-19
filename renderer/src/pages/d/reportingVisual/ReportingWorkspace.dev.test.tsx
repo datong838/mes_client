@@ -4,9 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import ReportingWorkspace, {
-  REPORTING_NODE_STEPS, REPORTING_STEPPER_GOAL, REPORTING_STEPPER_HINT,
-} from './ReportingWorkspace';
+import ReportingWorkspace, { REPORTING_BOUNDARY } from './ReportingWorkspace';
 
 // 入口函数在 SSR 下读 window.location.search；原办理区又是重型组件。本卡都不改，
 // 用 stub 隔离，单测只验证 N18 增量部分（节点条 + 真报工核对区）与入口接线。
@@ -25,30 +23,48 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ENTRY_SRC = readFileSync(join(HERE, 'ReportingWorkspace.tsx'), 'utf-8');
 const HOOK_SRC = readFileSync(join(HERE, 'useReportingWork.ts'), 'utf-8');
 const LIST_SRC = readFileSync(join(HERE, 'ReportingWorklist.tsx'), 'utf-8');
-const BANNED = ['临时', '测试', '演示', '示例', 'mock', 'Mock'];
+// P23 方案 §2.3 要求保留「本地办理演示」边界标注，演示/示例 不再作禁词；
+// 其余禁词（临时/测试/mock）继续守住。
+const BANNED = ['临时', '测试', 'mock', 'Mock'];
 
-// N18 · SHOP-02 人工自动报工与纠正（#/page/reporting）
-// 真读数：老库报工明细 307,199 行 / 产出批次 801 张 / 报表承接表全 0。
-describe('N18 顶部节点条（报工四节点，当前=报工登记）', () => {
-  it('节点定义：当前第 2 节点，前节点只读跳转', () => {
-    expect(REPORTING_NODE_STEPS.map(s => s.label)).toEqual(['实际执行', '报工登记', '原报告更正', '报表与工资承接']);
-    expect(REPORTING_NODE_STEPS.filter(s => s.state === 'current').map(s => s.no)).toEqual([2]);
-    expect(REPORTING_NODE_STEPS[0].state).toBe('done');
-    expect(REPORTING_NODE_STEPS[0].route).toBe('/page/production');
-    expect(REPORTING_STEPPER_GOAL).toBe('实际执行 → 报工登记 → 原报告更正 → 报表与工资承接');
-    expect(REPORTING_STEPPER_HINT).toContain('307,199');
-    expect(REPORTING_STEPPER_HINT).toContain('801');
-    expect(REPORTING_STEPPER_HINT).toContain('0');
+// P23 · SHOP-02 人工自动报工与纠正（#/page/reporting）
+// 子链路 4 节点整条不画；域编号/技术词业务化；真数 vs 演示边界集中；三办理页签保留。
+describe('P23 子链路去重与本地演示边界（报工页）', () => {
+  it('首屏不再渲染子链路节点条，也不出现只读跳转说明', () => {
+    const html = renderToStaticMarkup(<ReportingWorkspace />);
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('其余节点为只读跳转');
+    expect(html).not.toContain('子链路');
+    expect(html).toContain('data-testid="reporting-boundary"');
+    expect(REPORTING_BOUNDARY).toContain('报表');
   });
 
-  it('首屏渲染节点条：当前节点 2/4、只读说明、相邻只读跳转', () => {
+  it('可见正文无域编号 SHOP-02 / SHOP-01 与老库口径；技术词清零', () => {
+    const html = renderToStaticMarkup(<ReportingWorkspace />).replace(/(?:class|data-testid|aria-label)="[^"]*"/g, '');
+    const txt = html.replace(/<[^>]+>/g, ' ');
+    for (const w of ['SHOP-02', 'SHOP-01', '老库', 'birth4', 'body2', 'canonical', 'DocRef', 'source.captureEvent']) {
+      expect(txt).not.toContain(w);
+    }
+    // 仅源码注释/设计核查区保留域编号
+    expect(ENTRY_SRC).toContain('SHOP-02');
+    expect(ENTRY_SRC).toContain('DesignTool');
+  });
+
+  it('真数区与本地办理演示区各有边界说明', () => {
     const html = renderToStaticMarkup(<ReportingWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 2/4');
-    expect(html).toContain('aria-current="step"');
-    // 共享 NodeStepper：只有相邻前/后节点生成只读跳转；第 1 节点相邻且有 route
-    expect(html).toContain('href="#/page/production"');
-    expect(html).toContain('其余节点为只读跳转');
+    expect(html).toContain('data-testid="reporting-demo-boundary"');
+    expect(html).toContain('上方为真实报工记录');
+    expect(html).toContain('下方为本地办理演示');
+    expect(html).toContain('不提交正式报工');
+  });
+
+  it('本页办理三页签保留在入口，不因删子链路改动办理路线', () => {
+    const html = renderToStaticMarkup(<ReportingWorkspace />);
+    expect(html).toContain('生产单实际报工');
+    expect(html).toContain('编制报工草稿');
+    expect(html).toContain('原报告更正');
+    expect(ENTRY_SRC).not.toContain('REPORTING_NODE_STEPS');
+    expect(ENTRY_SRC).not.toContain('<NodeStepper');
   });
 });
 
@@ -58,8 +74,8 @@ describe('N18 真报工核对区（读真端点，不拿合成案例充当报工
     expect(html).toContain('data-testid="reporting-worklist"');
     expect(html).toContain('报工对象');
     expect(html).toContain('正在核对报工明细与产出批次真数');
-    expect(html).toContain('产出批次（output/jobs）');
-    expect(html).toContain('报工明细（老库按工序聚合）');
+    expect(html).toContain('产出批次');
+    expect(html).toContain('报工明细（按工序汇总）');
   });
 
   it('无本地合成样张编号、无禁词', () => {

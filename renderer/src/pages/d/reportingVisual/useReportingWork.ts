@@ -58,13 +58,13 @@ const EMPTY: ReportingWorkState = {
   summary: null, summaryNote: '',
 };
 
-/** 真报工口径：老库报工明细（真） + 产出批次（真）；报表承接表为 0 如实说明。 */
+/** 真报工口径：报工明细（真） + 产出批次（真）；报表承接表为 0 如实说明。 */
 export function describeReportingWork(s: ReportingWorkState): string {
   if (s.loading) return '正在核对报工明细与产出批次真数…';
   if (s.error) return `报工数据读取失败：${s.error}`;
   const sm = s.summary;
-  const承接 = sm ? `报表承接表 definitions=${sm.definitions} / payrollStatements=${sm.payrollStatements} 均为 0` : '报表承接表未读到';
-  return `老库报工完工明细 ${Number(s.totalRows || 0).toLocaleString('zh-CN')} 行（按工序 ${s.byProcess.length} 组）、`
+  const承接 = sm ? `报表承接表（定义 ${sm.definitions} 个 / 工资单 ${sm.payrollStatements} 份）均为 0` : '报表承接表未读到';
+  return `报工明细 ${Number(s.totalRows || 0).toLocaleString('zh-CN')} 行（按工序 ${s.byProcess.length} 组）、`
     + `产出批次 ${Number(s.jobsTotal || 0).toLocaleString('zh-CN')} 张（已生成）；${承接}，本页不展示编制/更正/发布的结果。`;
 }
 
