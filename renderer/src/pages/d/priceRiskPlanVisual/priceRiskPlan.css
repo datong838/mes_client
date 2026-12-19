@@ -91,3 +91,10 @@
 /* 2026-12-18 紧凑整改：待办行压紧上下留白，行高随内容自适应 */
 .risk-todo-row{padding:8px 12px}
 .risk-todo-name small,.risk-todo-amount small{line-height:1.35}
+
+/* P14 · R35 甲档 4 段办理顺序页签 + 页头只读边界 */
+.pr-boundary{margin:0 0 6px;padding:5px 10px;border:1px solid #cfdcf2;border-radius:8px;background:#e8eefb;color:#27489c;font-size:12px;line-height:1.5}
+.pr-step-tabs{margin:0 0 8px}
+.pr-step-tabs > button{flex-wrap:wrap;gap:0 6px;text-align:left;max-width:100%;white-space:normal}
+.pr-step-tabs > button small{color:inherit;opacity:.82;font-size:11px;line-height:1.35}
+@media(max-width:520px){.pr-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}}
