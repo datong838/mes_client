@@ -32,7 +32,7 @@ const EMPTY: QualityStandardState = {
 };
 
 export function describeQualityStandard(s: QualityStandardState): string {
-  if (s.loading) return '正在核对质量标准与检验项类型真数据…';
+  if (s.loading) return '正在核对质量标准与检验项类型记录…';
   if (s.error) return `质量标准读取失败：${s.error}`;
   return `检验项类型 ${s.totalItemTypes} 个（化学成分/外观质量/机械性能…）；标准清单 ${s.totalStandards} 条、来料检验标准台账 ${s.standards} 条。`;
 }

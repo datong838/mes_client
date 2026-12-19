@@ -6,16 +6,16 @@ import { useQualityStandard, describeQualityStandard } from './useQualityStandar
 export default function QualityStandardReview() {
   const s = useQualityStandard();
   return (
-    <section className="qs-standard-review" data-testid="quality-standard-review" aria-label="质量标准与检验项类型真数据">
+    <section className="qs-standard-review" data-testid="quality-standard-review" aria-label="质量标准与检验项类型记录">
       <div className="ui-panel-head">
-        <h3>检验项类型与标准真数据</h3>
+        <h3>检验项类型与标准记录（真实底数）</h3>
       </div>
       <p className="qs-standard-note">{describeQualityStandard(s)}</p>
       {s.error ? (
         <p className="qs-standard-empty">质量标准读取失败：{s.error}，请检查服务是否可用后重试。</p>
       ) : s.itemTypes.length === 0 ? (
         <p className="qs-standard-empty">
-          {s.loading ? '正在核对质量标准与检验项类型真数据…' : '检验项类型暂无记录，本页不展示此类条目。'}
+          {s.loading ? '正在核对质量标准与检验项类型记录…' : '检验项类型暂无记录，本页不展示此类条目。'}
         </p>
       ) : (
         <table className="qs-standard-table">
@@ -23,7 +23,7 @@ export default function QualityStandardReview() {
             <tr>
               <th>类型编号</th>
               <th>检验项类型</th>
-              <th>hvType</th>
+              <th>值类型</th>
             </tr>
           </thead>
           <tbody>
