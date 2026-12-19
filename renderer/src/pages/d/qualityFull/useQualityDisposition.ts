@@ -47,10 +47,10 @@ const EMPTY: QualityDispositionState = {
 };
 
 export function describeQualityDisposition(s: QualityDispositionState): string {
-  if (s.loading) return '正在核对隔离品与处置真数据…';
+  if (s.loading) return '正在核对隔离品与处置记录…';
   if (s.error) return `隔离品与处置读取失败：${s.error}`;
   return `物料批次 ${s.lotsTotal.toLocaleString('zh-CN')} 批（待检 ${s.lotsPending.toLocaleString('zh-CN')}、不合格 ${s.lotsRejected}）；`
-    + `不合格 ${s.nonconformances}、处置决定 ${s.dispositions}、处置范围 ${s.dispositionScopes}、证据 ${s.dispositionEvidence}、放行 ${s.releases}、真检验单 ${s.inspectionsReal}。`;
+    + `不合格 ${s.nonconformances}、处置决定 ${s.dispositions}、处置范围 ${s.dispositionScopes}、证据 ${s.dispositionEvidence}、放行 ${s.releases}、现有检验单 ${s.inspectionsReal}。`;
 }
 
 export function useQualityDisposition(): QualityDispositionState {

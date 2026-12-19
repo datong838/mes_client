@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import QualityEntry, { QLT3_NODE_STEPS, QLT3_STEPPER_GOAL, QLT3_STEPPER_HINT } from './QualityEntry';
+import QualityEntry, { QLT3_NODE_STEPS, QLT3_STEPPER_GOAL, QLT3_STEPPER_HINT, QLT3_BOUNDARY } from './QualityEntry';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENTRY_SRC = readFileSync(join(HERE, 'QualityEntry.tsx'), 'utf-8');
@@ -21,11 +21,20 @@ describe('N35 顶部节点条（处置四节点，当前=隔离品）', () => {
     expect(QLT3_STEPPER_HINT).toContain('6,413');
   });
 
-  it('首屏渲染节点条：当前节点 1/4、只读说明', () => {
+  it('R35「不动」：死子链路不再渲染，页内四步（ExecutionStepper）保留，边界句在页；可见正文无域号/新旧库口径', () => {
     const html = renderToStaticMarkup(<QualityEntry />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 1/4');
-    expect(html).toContain('aria-current="step"');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('当前节点 1/4');
+    expect(html).toContain('data-testid="qlt3-boundary"');
+    expect(QLT3_BOUNDARY).toContain('处置决定不等于放行');
+    expect(html).toContain('不合格处置与放行');
+    expect(html).toContain('本页只办不合格处置与放行');
+    const txt = html.replace(/<(?:class|data-testid|aria-label)="[^"]*"/g, '').replace(/<[^>]+>/g, ' ');
+    for (const w of ['QLT-03', '新库', '老库', '锚点', 'caseAvailable', '0/1/2', '真口径', '质量工作区', 'material_lot']) expect(txt).not.toContain(w);
+    expect(ENTRY_SRC).not.toContain('<NodeStepper');
+    // 常量保留导出（不渲染）
+    expect(QLT3_NODE_STEPS.map(s => s.label)).toEqual(['隔离品', '处置决定', '独立审阅', '用途放行']);
+    expect(QLT3_STEPPER_HINT).toContain('caseAvailable');
   });
 });
 
@@ -33,8 +42,8 @@ describe('N35 隔离品与处置真数据核对区（读真端点）', () => {
   it('渲染真口径核对面板并给出加载口径', () => {
     const html = renderToStaticMarkup(<QualityEntry />);
     expect(html).toContain('data-testid="quality-disposition-review"');
-    expect(html).toContain('隔离品与处置真数据');
-    expect(html).toContain('正在核对隔离品与处置真数据');
+    expect(html).toContain('隔离品与处置记录（真实底数）');
+    expect(html).toContain('正在核对隔离品与处置记录');
   });
 
   it('保留原真口径与办理能力（QualityWorkspace + 处置来源切换）', () => {

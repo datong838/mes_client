@@ -17,7 +17,7 @@ export const sources = freeze({
  tenantId:uid(1),compiler:uid(2),registrar:uid(3),reviewer:uid(4),
  identityProjection:{kind:'independent_synthetic_identity_observation',modelSha256:'46f27b78129a99f35cf7b4ee1eadb09676d2f748ea7a001dbc0916ce5930ad63',boundary:'user_account/employee字段只读展示，person关联为业务资料证明，不增改161模型',accounts:[{id:uid(2),tenant_id:uid(1),employee_id:uid(70),row_version:'1',identity_subject:'SYN-NC-COMPILER',status:'active'},{id:uid(4),tenant_id:uid(1),employee_id:uid(71),row_version:'1',identity_subject:'SYN-NC-REVIEWER',status:'active'},{id:uid(3),tenant_id:uid(1),employee_id:uid(72),row_version:'1',identity_subject:'SYN-NC-REGISTRAR',status:'active'},{id:uid(5),tenant_id:uid(1),employee_id:uid(70),row_version:'1',identity_subject:'SYN-NC-COMPILER-ALIAS',status:'active'}],employees:[{id:uid(70),tenant_id:uid(1),row_version:'1',code:'SYN-NC-EMP-70',name:'编制岗（未授权）',status:'active'},{id:uid(71),tenant_id:uid(1),row_version:'1',code:'SYN-NC-EMP-71',name:'独立审阅岗（未授权）',status:'active'},{id:uid(72),tenant_id:uid(1),row_version:'1',code:'SYN-NC-EMP-72',name:'登记岗（未授权）',status:'active'}],naturalPersonRelations:[{employeeId:uid(70),personId:uid(7),tenantId:uid(1),originalId:'SYN-NC-PERSON-7',validFrom:'2026-10-01T00:00:00.000000Z',validUntil:'2026-11-01T00:00:00.000000Z',state:'verified_synthetic'},{employeeId:uid(71),personId:uid(9),tenantId:uid(1),originalId:'SYN-NC-PERSON-9',validFrom:'2026-10-01T00:00:00.000000Z',validUntil:'2026-11-01T00:00:00.000000Z',state:'verified_synthetic'},{employeeId:uid(72),personId:uid(8),tenantId:uid(1),originalId:'SYN-NC-PERSON-8',validFrom:'2026-10-01T00:00:00.000000Z',validUntil:'2026-11-01T00:00:00.000000Z',state:'verified_synthetic'}]},
  lot:{...ref(10,'9007199254740993'),label:'无隔离批次（处置范围 0 行）',quantity:'0',uomId:uid(11),state:'none'},
- inspection:{...ref(12,'7'),lotId:uid(10),label:'无原检验（真检验单 0 张）',outcome:'none',measurement:'',limit:'',unit:'',resultSetId:uid(13)},
+ inspection:{...ref(12,'7'),lotId:uid(10),label:'无原检验（本批暂无检验单）',outcome:'none',measurement:'',limit:'',unit:'',resultSetId:uid(13)},
  // 2026-12-11 Q72：原来这里挂了两个合成证据原件（壁厚测量图 / 隔离范围照片，含编造测量值与摘要）。
  // 真库 quality_disposition_evidence 0 行、没有可读原件 → 证据为空，页面不展示假原件。
  evidence:[],
@@ -46,7 +46,7 @@ export function approvedOK(t){const p=t.provenance,v=p?.validationOriginal,a=p?.
 export function issue(s,kind){
  if(s.pending)return '原尝试结果未知；保留原请求号，只查询原结果。';
  // 2026-12-11 Q72：真库没有隔离批次、失败检验与证据原件（全 0 行）→ 编造与登记一律阻断。
- if(sources.lot.state==='none'||sources.inspection.outcome==='none')return '现有数据没有隔离批次与失败检验原件（不合格 0 条、真检验单 0 张、观察 0 行），不能编制或登记不合格来源；先由检验与仓储建立原件。';
+ if(sources.lot.state==='none'||sources.inspection.outcome==='none')return '现有数据没有隔离批次与失败检验原件（不合格 0 条、本批暂无检验单、观察 0 行），不能编制或登记不合格来源；先由检验与仓储建立原件。';
  if(!s.readAllowed||s.mode==='revoked'||!canReadQualityOwner(s.owner))return '当前来源读取或动作权限已撤回；恢复受权后重新核对。';
  if(s.actor!==(kind==='register'?'registrar':'compiler'))return kind==='register'?'需由具备登记职责的质量岗办理；责任视图切换不签发真实权限。':'需具备不合格编制资格，不能以浏览权限代替。';
  const qualification=kind==='register'?sources.registrarQualification:sources.qualification;const actorId=kind==='register'?sources.registrar:sources.compiler;

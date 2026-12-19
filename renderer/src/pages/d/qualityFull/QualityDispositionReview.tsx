@@ -11,12 +11,12 @@ export default function QualityDispositionReview() {
     { k: '不合格', v: s.nonconformances },
     { k: '处置决定', v: s.dispositions },
     { k: '放行', v: s.releases },
-    { k: '真检验单', v: s.inspectionsReal },
+    { k: '现有检验单', v: s.inspectionsReal },
   ];
   return (
-    <section className="qdis-review" data-testid="quality-disposition-review" aria-label="隔离品与处置真数据">
+    <section className="qdis-review" data-testid="quality-disposition-review" aria-label="隔离品与处置记录">
       <div className="ui-panel-head">
-        <h3>隔离品与处置真数据</h3>
+        <h3>隔离品与处置记录（真实底数）</h3>
       </div>
       <p className="qdis-note">{describeQualityDisposition(s)}</p>
       {s.error ? (
@@ -33,7 +33,7 @@ export default function QualityDispositionReview() {
           </div>
           {s.qaStates.length > 0 ? (
             <p className="qdis-foot">
-              老库质量状态原值计数（无字典）：{s.qaStates.map((q) => `qaState=${q.state} ${q.count.toLocaleString('zh-CN')} 行`).join('、')}
+              完工明细质量状态按原值计数：{s.qaStates.map((q) => `原值 ${q.state}：${q.count.toLocaleString('zh-CN')} 行`).join('、')}
               （报工完工明细 {s.finishDetails.toLocaleString('zh-CN')} 行）
             </p>
           ) : null}

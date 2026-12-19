@@ -58,7 +58,7 @@ export function createScenario(id = 'normal') {
     release: null, unknown, queried: false, error: '', notice: '',
   };
 }
-const NO_CASE = '现有数据没有不合格单、隔离范围与真检验单（不合格 0 条、处置范围 0 条、真检验单 0 张），'
+const NO_CASE = '现有数据没有不合格单、隔离范围与正式检验单（不合格 0 条、处置范围 0 条、正式检验单 0 张），'
   + '本页没有可处置的隔离批次，不能登记处置意见；先由检验与仓储建立原件。';
 export function draftIssue(state) {
   if (!state.caseAvailable) return NO_CASE;
