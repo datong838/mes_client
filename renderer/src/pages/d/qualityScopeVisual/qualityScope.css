@@ -19,3 +19,13 @@
 .qs-scope-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:900px){.qs-scope-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.qs-scope-review{padding:12px}.qs-scope-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qs-scope-table th,.qs-scope-table td{padding:6px;font-size:11px}}
+
+/* P37 · 免检页：边界句、4 段可点步骤条（复用 .compact-tabs）、资料说明段 */
+.qs-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
+.qs-step-tabs{margin:12px 0 6px}
+.qs-step-tabs > button{flex-wrap:wrap;gap:0 6px;text-align:left;max-width:100%;white-space:normal}
+.qs-step-tabs > button small{color:inherit;opacity:.82;font-size:11px;line-height:1.35}
+.qs-step-note{margin:0 0 12px;padding:10px 12px;border:1px dashed #c9d6ea;border-radius:8px;background:#f8faff;font-size:12px;line-height:1.6;color:#31486d}
+.qs-step-note p{margin:4px 0 0}
+/* 用本页类名覆盖 .compact-tabs 在窄屏下的默认横排，390 宽可换行不溢出 */
+@media(max-width:520px){.qs-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}}

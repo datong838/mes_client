@@ -42,7 +42,7 @@ const EMPTY: QualityScopeState = {
 };
 
 export function describeQualityScope(s: QualityScopeState): string {
-  if (s.loading) return '正在核对免检与件质量真数据…';
+  if (s.loading) return '正在核对免检与件质量记录…';
   if (s.error) return `免检与件质量读取失败：${s.error}`;
   return `可用供应商 ${s.suppliers.toLocaleString('zh-CN')} 家、物料 ${s.items.toLocaleString('zh-CN')} 个；`
     + `免检依据版本 ${s.exemptionRevisions} 条、使用 ${s.exemptionUses} 条；检验观察 ${s.observations} 条、测量尝试 ${s.attempts} 条；`

@@ -14,9 +14,9 @@ export default function QualityScopeReview() {
     { k: '测量尝试', v: s.attempts },
   ];
   return (
-    <section className="qs-scope-review" data-testid="quality-scope-review" aria-label="免检与件质量真数据">
+    <section className="qs-scope-review" data-testid="quality-scope-review" aria-label="免检与件质量记录">
       <div className="ui-panel-head">
-        <h3>免检与件质量真数据</h3>
+        <h3>免检与件质量记录（真实底数）</h3>
       </div>
       <p className="qs-scope-note">{describeQualityScope(s)}</p>
       {s.error ? (
