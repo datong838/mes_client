@@ -35,3 +35,11 @@
 .mi-reality-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:900px){.mi-reality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.mi-reality-review{padding:12px}}
+
+/* P51 · 主资料与受控导入页边界句 */
+.mi-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
+
+.mi-step-tabs{margin:12px 0 6px}
+.mi-step-tabs > button{flex-wrap:wrap;gap:0 6px;text-align:left;max-width:100%;white-space:normal}
+.mi-step-tabs > button small{color:inherit;opacity:.82;font-size:11px;line-height:1.35}
+@media(max-width:520px){.mi-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}}

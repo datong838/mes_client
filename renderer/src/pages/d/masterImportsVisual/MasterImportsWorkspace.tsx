@@ -13,7 +13,8 @@
  */
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {PlatformTodo, PlatformExceptions} from '../documentJourneyVisual/platformSurface';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import MasterImportsRealityReview from './MasterImportsRealityReview';
 // N58 · ADM-02 主资料与受控导入：四节点定位条（主资料 → 受控导入 → 期初批次 → 退役）。
 // 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
@@ -25,6 +26,16 @@ export const MI_NODE_STEPS: NodeStepperStep[] = [
 ];
 export const MI_STEPPER_GOAL = '主资料 → 受控导入 → 期初批次 → 退役';
 export const MI_STEPPER_HINT = '本页实际数据：法人 1、场地 1、标签模板 53 是现有台账；受控导入模板 0、导入草稿 0、期初批次 0、退役申请 0（五项动作暂未开放办理），本页仅供查看。';
+// P51：4 节点换名死子链路（主资料/受控导入/期初批次/退役 全无 route、复述页内四块数据区）整条不画；
+// 常量保留导出供测试。页头加只读范围一句。
+export const MI_BOUNDARY = '本页只读核对法人、场地、标签模板与受控导入 / 期初 / 退役底数；受控导入、期初批次、退役等写动作尚未开放，按规则准备与核对资料。';
+// R35 甲档：4 段可点步骤条（序号+名称+括注），任意点不强制顺序；1 段→法人资料，2 段→受控导入，3 段→期初批次，4 段→主资料退役。
+export const MI_STEP_TABS = [
+  { no: 1, id: 'legalEntity', label: '主资料', note: '法人 / 场地底数' },
+  { no: 2, id: 'import', label: '受控导入', note: '模板与暂存' },
+  { no: 3, id: 'opening', label: '期初批次', note: '期初输入批次' },
+  { no: 4, id: 'retirement', label: '退役', note: '退役申请' },
+] as const;
 import {AiWorkspaceReview} from '../../../components/chainNav/AiReviewLink';
 import './masterImports.css';
 
@@ -110,33 +121,33 @@ const ACTION_NAMES: Record<string, string[]> = {
 function blockerOf(group: string, b: Board): {title: string; reason: string; next: string} {
   if (group === 'import') {
     return {
-      title: '真库没有受控导入模板，预览与提交都不成立',
-      reason: `import_template_revision ${b.summary.importTemplates} 条 / import_target_manifest_revision ${b.summary.manifestRevisions} 条 / `
-        + `import_target_manifest_item ${b.summary.manifestItems} 条 —— 一次模板发布都没有，无法固定三列模板、映射与目标命令。`,
+      title: '还没有受控导入模板，预览与提交都不成立',
+      reason: `受控导入模板 ${b.summary.importTemplates} 条 / 目标清单版本 ${b.summary.manifestRevisions} 条 / `
+        + `目标清单项 ${b.summary.manifestItems} 条 —— 还没有发布过模板，无法固定三列模板、映射与目标。`,
       next: '由导入岗先发布固定模板版本（主体代码 / 法定名称 / 本位币），再办预览与提交；本页不代造模板。',
     };
   }
   if (group === 'legalEntity' || group === 'site') {
     const label = group === 'legalEntity' ? '法人' : '场地';
     return {
-      title: `真库有${label}正式资料，但没有${label}变更草稿的写入服务`,
-      reason: `正式${label} ${group === 'legalEntity' ? b.summary.legalEntities : b.summary.sites} 条可读；草稿表与 createDraft/publishDraft 端点均未落地，`
-        + '原来界面上的"草稿第 N 版 / 已发布"全是本地 fixture。',
-      next: `等${label}草稿写入与独立批准端点落地后，再按"草稿 → 独立批准 → 发布"办理；当前只读。`,
+      title: `现有${label}正式资料可查，但${label}变更草稿办理尚未开放`,
+      reason: `正式${label} ${group === 'legalEntity' ? b.summary.legalEntities : b.summary.sites} 条可读；${label}变更草稿与发布办理尚未开放，`
+        + '此前界面上的草稿版本与已发布状态均为本地演示数据。',
+      next: `等${label}变更草稿与独立批准办理开放后，再按"草稿 → 独立批准 → 发布"办理；当前只读。`,
     };
   }
   if (group === 'opening') {
     return {
-      title: '真库没有期初批次',
-      reason: `cash_account_opening ${b.summary.openingBatches} 行，也没有期初预览批次或输入集合来源；批准对象不存在。`,
+      title: '还没有期初批次',
+      reason: `期初批次 ${b.summary.openingBatches} 条，也没有期初预览批次或输入集合来源；批准对象不存在。`,
       next: '由期初责任岗先冻结实物与价值两类来源，形成可批准的输入集合；本页不预置批次。',
     };
   }
   return {
-    title: '退役只有待决申请，没有批准与执行端点',
-    reason: `records_data masterRetirement ${b.summary.retirements} 条（均为 status=pending），批准/执行写入未落地；`
+    title: '退役只有待决申请，批准与执行办理尚未开放',
+    reason: `退役申请 ${b.summary.retirements} 条（均为待决），批准与执行办理尚未开放；`
       + '把待决写成"已退役"会造成新业务误引用。',
-    next: '由批准岗与执行岗按各自端点办理；本页只读展示原申请与影响范围。',
+    next: '由批准岗与执行岗在各自工作区办理；本页只读展示原申请与影响范围。',
   };
 }
 
@@ -177,6 +188,7 @@ function Panel({title, close, children}: {title: string; close: () => void; chil
 export default function MasterImportsWorkspace() {
   const [board, setBoard] = useState<Board | null>(null);
   const [error, setError] = useState('');
+  const [stepNo, setStepNo] = useState(1);
   const [group, setGroup] = useState('import');
   const [panel, setPanel] = useState<string | null>(null);
 
@@ -192,11 +204,11 @@ export default function MasterImportsWorkspace() {
   const todoRows = useMemo(() => {
     const s = board?.summary;
     return [
-      {id: 'import', no: '', name: '受控导入 · 法人草稿批次', note: '固定模板三列，逐完整业务单元校验', amount: String(s?.importTemplates ?? '—'), amountNote: '导入模板版本（真库）', owner: '主资料导入岗', status: s?.importTemplates ? '模板已就绪，可办预览' : '无模板，不能预览', tone: s?.importTemplates ? 'done' : 'warn'},
-      {id: 'legalEntity', no: '', name: '法人资料变更', note: '代码、法定名称与本位币', amount: String(s?.legalEntities ?? '—'), amountNote: '正式法人（真库）', owner: '财务主体维护岗', status: '只读，无草稿写入服务', tone: 'warn'},
-      {id: 'site', no: '', name: '场地资料维护', note: '名称与经营时区', amount: String(s?.sites ?? '—'), amountNote: '正式场地（真库）', owner: '组织维护岗', status: '只读，无草稿写入服务', tone: 'warn'},
-      {id: 'opening', no: '', name: '期初输入批次', note: '实物与价值两类来源分别核', amount: String(s?.openingBatches ?? '—'), amountNote: '期初批次（真库）', owner: '期初批准岗', status: '无批次，不能批准', tone: 'warn'},
-      {id: 'retirement', no: '', name: '主资料退役', note: '全量引用与有限收尾范围', amount: String(s?.retirements ?? '—'), amountNote: '退役申请（真库）', owner: '主资料退役岗', status: '待决申请，无批准端点', tone: 'info'},
+      {id: 'import', no: '', name: '受控导入 · 法人草稿批次', note: '固定模板三列，逐完整业务单元校验', amount: String(s?.importTemplates ?? '—'), amountNote: '导入模板版本（现有）', owner: '主资料导入岗', status: s?.importTemplates ? '模板已就绪，可办预览' : '无模板，不能预览', tone: s?.importTemplates ? 'done' : 'warn'},
+      {id: 'legalEntity', no: '', name: '法人资料变更', note: '代码、法定名称与本位币', amount: String(s?.legalEntities ?? '—'), amountNote: '正式法人（现有）', owner: '财务主体维护岗', status: '只读，草稿办理尚未开放', tone: 'warn'},
+      {id: 'site', no: '', name: '场地资料维护', note: '名称与经营时区', amount: String(s?.sites ?? '—'), amountNote: '正式场地（现有）', owner: '组织维护岗', status: '只读，草稿办理尚未开放', tone: 'warn'},
+      {id: 'opening', no: '', name: '期初输入批次', note: '实物与价值两类来源分别核', amount: String(s?.openingBatches ?? '—'), amountNote: '期初批次（现有）', owner: '期初批准岗', status: '无批次，不能批准', tone: 'warn'},
+      {id: 'retirement', no: '', name: '主资料退役', note: '全量引用与有限收尾范围', amount: String(s?.retirements ?? '—'), amountNote: '退役申请（现有）', owner: '主资料退役岗', status: '待决申请，批准办理尚未开放', tone: 'info'},
     ];
   }, [board]);
 
@@ -206,11 +218,12 @@ export default function MasterImportsWorkspace() {
 
   return (
     <>
-    <NodeStepper steps={MI_NODE_STEPS} goal={MI_STEPPER_GOAL} currentHint={MI_STEPPER_HINT} />
+    <p className="mi-boundary" data-testid="mi-boundary">{MI_BOUNDARY}</p>
+    <div className="compact-tabs mi-step-tabs" role="tablist" aria-label="本页办理步骤">{MI_STEP_TABS.map(t=><button key={t.no} type="button" role="tab" aria-selected={stepNo===t.no} onClick={()=>{setStepNo(t.no);setGroup(t.id);}}><strong>{t.no}. {t.label}</strong><small>{t.note}</small></button>)}</div>
     <MasterImportsRealityReview />
     <main className="imports-workspace">
       <p className="imports-note" role="note">
-        {error ? `主资料口径读取失败：${error}` : board ? board.evidence : '正在读取真库主资料口径…'}
+        {error ? `主资料口径读取失败：${error}` : board ? board.evidence : '正在读取现有主资料口径…'}
       </p>
 
       <header className="imports-heading">
@@ -222,9 +235,9 @@ export default function MasterImportsWorkspace() {
       </header>
 
       {board && (
-        <section className="imports-review" role="status" aria-label="真库主资料口径">
+        <section className="imports-review" role="status" aria-label="现有主资料口径">
           <strong>
-            {`真库：法人 ${board.summary.legalEntities} 个（${board.summary.legalEntityName}）、场地 ${board.summary.sites} 个、`
+            {`现有数据：法人 ${board.summary.legalEntities} 个（${board.summary.legalEntityName}）、场地 ${board.summary.sites} 个、`
               + `商业伙伴 ${board.summary.partners} 个、员工 ${board.summary.employees} 人、标签模板版本 ${board.summary.labelTemplates} 个；`
               + `受控导入模板 ${board.summary.importTemplates} 个、导入目标清单 ${board.summary.manifestRevisions} 个。`}
           </strong>
@@ -257,7 +270,7 @@ export default function MasterImportsWorkspace() {
         <section className="surface imports-main">
           <div className="imports-section-heading">
             <h2>{current[1]}</h2>
-            <span className="imports-badge">{block ? '真库缺项' : '只读'}</span>
+            <span className="imports-badge">{block ? '暂缺' : '只读'}</span>
           </div>
           <p className="inline-note">{current[2]}</p>
 
@@ -271,10 +284,10 @@ export default function MasterImportsWorkspace() {
 
           {group === 'import' && board && (
             <>
-              <h3>四类导入暂存（真库行数）</h3>
+              <h3>四类导入暂存（现有记录数）</h3>
               <div className="imports-table-scroll">
                 <table>
-                  <thead><tr><th>来源类</th><th>暂存表</th><th>真库行数</th><th>状态</th></tr></thead>
+                  <thead><tr><th>来源类</th><th>暂存表</th><th>现有记录数</th><th>状态</th></tr></thead>
                   <tbody>
                     {board.sources.map((s) => (
                       <tr key={s.type}><td>{s.label}</td><td>{s.table}</td><td>{s.rowCount.toLocaleString('zh-CN')}</td><td>暂存待导入</td></tr>
@@ -299,13 +312,13 @@ export default function MasterImportsWorkspace() {
                     </tbody>
                   </table>
                 </div>
-              ) : <p>真库没有已存导入草稿。</p>}
+              ) : <p>现有数据没有已存导入草稿。</p>}
             </>
           )}
 
           {(group === 'legalEntity' || group === 'site') && board && (
             <>
-              <h3>真库正式资料</h3>
+              <h3>现有正式资料</h3>
               <div className="imports-table-scroll">
                 <table>
                   {group === 'legalEntity' ? (
@@ -334,7 +347,7 @@ export default function MasterImportsWorkspace() {
               <h3>期初来源</h3>
               <div className="imports-table-scroll">
                 <table>
-                  <thead><tr><th>来源类别</th><th>真库批次</th><th>当前值</th><th>说明</th></tr></thead>
+                  <thead><tr><th>来源类别</th><th>现有批次</th><th>当前值</th><th>说明</th></tr></thead>
                   <tbody>
                     <tr><td>库存价值</td><td>{board.summary.openingBatches}</td><td>未取得</td><td>期初批次表为空，金额不换算成实物数量</td></tr>
                     <tr><td>实物库存</td><td>{board.summary.openingBatches}</td><td>未取得</td><td>预留与在外须按原批次核，未知不是零</td></tr>
@@ -361,7 +374,7 @@ export default function MasterImportsWorkspace() {
                     </tbody>
                   </table>
                 </div>
-              ) : <p>真库没有退役申请。</p>}
+              ) : <p>现有数据没有退役申请。</p>}
               <p>退役不删除原对象、历史单据或未尽义务；申请不等于已退役。</p>
             </>
           )}
@@ -372,7 +385,7 @@ export default function MasterImportsWorkspace() {
                 className={`button${i === actions.length - 1 ? ' primary' : ''}`}
                 key={name}
                 disabled
-                title={block ? `${block.title}：${block.next}` : '真库缺写入服务'}
+                title={block ? `${block.title}：${block.next}` : '办理尚未开放'}
               >{name}</button>
             ))}
           </div>
@@ -404,7 +417,7 @@ export default function MasterImportsWorkspace() {
             <p>
               {board
                 ? `导入草稿 ${board.summary.importDrafts} 条 · 退役申请 ${board.summary.retirements} 条 · 期初批次 ${board.summary.openingBatches} 批（全部取自现有业务数据）`
-                : '正在读取真库…'}
+                : '正在读取现有数据…'}
             </p>
           </section>
         </aside>
@@ -412,7 +425,8 @@ export default function MasterImportsWorkspace() {
 
       <Exceptions title="例外与结果" note="以下情形各自独立判定，不能用前一步的结果替代。" items={EXCEPTIONS} />
 
-      <details className="mimp-ai ai-block">
+      <DesignTool title="主资料导入页技术核查说明"><p>域编号 ADM-02；原 4 节点子链路（主资料/受控导入/期初批次/退役，全无 route）已停渲染；构建器口径「新库无写入端点 / draft/retirement 写端点空体校验 400 / 五动作无写入服务 / master-imports-board」移入本核查区，客户可见统一为「尚未开放 / 现有数据」。</p></DesignTool>
+    <details className="mimp-ai ai-block">
         <summary>AI 辅助核对 · 主资料导入</summary>
         <p className="ai-review-why"><strong>为什么要核</strong>受控主数据要一次性导入；先核字段与来源版本，避免导入后污染其他工作区。</p>
         <ol>
@@ -450,13 +464,13 @@ export default function MasterImportsWorkspace() {
           {panel === 'conditions' && (
             <>
               <h3>当前岗位用途</h3>
-              <p>本页对真库只读：可读取法人、场地、暂存行数与已存记录；编制、提交、批准与执行都需要后端写入端点，当前一个都没有。</p>
+              <p>本页只读查看现有数据：可读取法人、场地、暂存行数与已存记录；编制、提交、批准与执行办理尚未开放。</p>
               <p>岗位权限不能代替业务批准；批准也不等于领域过账。</p>
             </>
           )}
           {panel === 'history' && (
             <>
-              <p>真库里的原记录只有导入草稿与退役申请两类，逐条列在对应 tab；没有历史回执表，因此不展示「已提交/已批准」的本地记录。</p>
+              <p>现有原记录只有导入草稿与退役申请两类，逐条列在对应 tab；没有历史回执记录，因此不展示「已提交/已批准」的本地记录。</p>
               {board && (
                 <ul>
                   <li>导入草稿：{board.drafts.length} 条（{board.drafts.map((d) => d.type || d.id).join('、') || '—'}）</li>

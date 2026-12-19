@@ -45,11 +45,11 @@ export default function MasterImportsRealityReview() {
         <>
           <div className="mi-reality-grid">
             <div className="mi-reality-cell">
-              <small>法人真行</small>
+              <small>法人记录</small>
               <strong>{fmt(boardLegalEntities)}</strong>
             </div>
             <div className="mi-reality-cell">
-              <small>场地真行</small>
+              <small>场地记录</small>
               <strong>{fmt(boardSites)}</strong>
             </div>
             <div className="mi-reality-cell">
