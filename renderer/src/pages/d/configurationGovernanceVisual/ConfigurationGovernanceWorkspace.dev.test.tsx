@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import ConfigurationGovernanceWorkspace, { CG_NODE_STEPS, CG_STEPPER_GOAL } from './ConfigurationGovernanceWorkspace';
+import ConfigurationGovernanceWorkspace, { CG_NODE_STEPS, CG_STEPPER_GOAL, CG_BOUNDARY, CG_STEP_TABS } from './ConfigurationGovernanceWorkspace';
 import ConfigurationGovernanceRealityReview from './ConfigurationGovernanceRealityReview';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -25,7 +25,24 @@ describe('N60 ADM-03 校验审批与能力治理（增量改造）', () => {
   });
 
   it('入口已挂 NodeStepper 与 ConfigurationGovernanceRealityReview', () => {
-    expect(ENTRY_SRC).toContain('NodeStepper steps={CG_NODE_STEPS}');
+    expect(ENTRY_SRC).not.toContain('NodeStepper steps={CG_NODE_STEPS}');
+    expect(ENTRY_SRC).not.toContain('<NodeStepper');
+    expect(ENTRY_SRC).toContain('CG_STEP_TABS');
+    expect(ENTRY_SRC).toContain('aria-label="本页办理步骤"');
+    expect(ENTRY_SRC).toContain('cg-step-tabs');
+    expect(CG_STEP_TABS.map((t) => `${t.no}. ${t.label}`)).toEqual(['1. 规则与验证能力', '2. 校验', '3. 独立审批', '4. 能力治理']);
+    expect(CG_BOUNDARY).toContain('独立审批与发布在对应治理流程办理');
+    const html0 = renderToStaticMarkup(React.createElement(ConfigurationGovernanceWorkspace));
+    expect(html0).not.toContain('data-node-stepper');
+    expect(html0).toContain('data-testid="cg-boundary"');
+    expect(html0).toContain('本页办理步骤');
+    expect((html0.match(/role="tab"/g) || []).length).toBeGreaterThanOrEqual(4);
+    expect((html0.match(/aria-selected="true"/g) || []).length).toBeGreaterThanOrEqual(1);
+    expect(html0).toContain('1. 规则与验证能力');
+    expect(html0).toContain('4. 能力治理');
+    const txt0 = html0.replace(/<[^>]+>/g, ' ');
+    for (const w of ['derivedChecks', 'ruleBindings', '新库几乎全 0', '真口径', '只做只读核对', '隶属主干第 6 段', '隶属第 6 段']) expect(txt0).not.toContain(w);
+    expect(ENTRY_SRC).toContain('DesignTool');
     expect(ENTRY_SRC).toContain('<ConfigurationGovernanceRealityReview />');
     expect(ENTRY_SRC).toContain("from './ConfigurationGovernanceRealityReview'");
   });
@@ -58,6 +75,8 @@ describe('N60 ADM-03 校验审批与能力治理（增量改造）', () => {
   it('渲染输出含节点条与核对区（SSR 首屏）', () => {
     const html = renderToStaticMarkup(React.createElement(ConfigurationGovernanceWorkspace));
     expect(html).toContain('configuration-governance-reality-review');
-    expect(html).toContain('node-stepper');
+    expect(html).not.toContain('node-stepper');
+    expect(html).toContain('cg-boundary');
+    expect(html).toContain('cg-step-tabs');
   });
 });
