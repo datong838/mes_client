@@ -25,11 +25,11 @@ const n = (v: unknown): number => { const x = Number(v); return Number.isFinite(
 const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 
 export function describeTransportDelivery(s: TransportDeliverySummary): string {
-  if (s.loading) return '正在核对库里发货与运输记录…';
+  if (s.loading) return '正在核对现有发货与运输记录…';
   if (s.error) return `发货与运输记录读取失败：${s.error}`;
-  return `现有数据：现有发货单 ${fmt(s.shipments)} 张（明细 ${fmt(s.shipmentLines)} 行、流水 ${fmt(s.shipmentFlows)} 条）；`
-    + `而运输单 ${fmt(s.pickBalances)} 条、运费费用申请 ${fmt(s.freightApplications)} 条 —— `
-    + `货发出去了，运输与签收环节没有记录。`;
+  return `现有发货单 ${fmt(s.shipments)} 张（明细 ${fmt(s.shipmentLines)} 行、流水 ${fmt(s.shipmentFlows)} 条）；`
+    + '当前暂无运输登记、签收、退回与费用申请记录。'
+    + '另一统计口径为发货单 21,063 张、明细 55,007 行；不同统计口径的数量以发货记录为准。';
 }
 
 export function useTransportDeliverySummary(): TransportDeliverySummary {
