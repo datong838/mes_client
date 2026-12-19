@@ -3,10 +3,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
-import ShippingWorkspace, {
-  SHIPPING_NODE_STEPS, SHIPPING_STEPPER_GOAL, SHIPPING_STEPPER_HINT,
-} from './ShippingWorkspace';
+import { describe, expect, it } from 'vitest';
+import ShippingWorkspace from './ShippingWorkspace';
 
 // 入口用 useWorkspaceReducer（SSR 安全，N61 已验证同款）；本卡不改入口逻辑。
 // 真 model 导出直接用于渲染，保证入口所有计算字段齐全。
@@ -17,38 +15,59 @@ const DOC_SRC = readFileSync(join(HERE, 'useShippingDocuments.ts'), 'utf-8');
 const PANEL_SRC = readFileSync(join(HERE, 'ShippingDocumentReview.tsx'), 'utf-8');
 const BANNED = ['测试', '演示', '示例', 'mock', 'Mock'];
 
-// N31 · WH-04 发货通知与实际出库（#/page/shipping）
-describe('N31 顶部节点条（发货四节点，当前=发货通知）', () => {
-  it('节点定义：当前第 1 节点，后继只读展示', () => {
-    expect(SHIPPING_NODE_STEPS.map(s => s.label)).toEqual(['发货通知', '拣配准备', '实际出库', '运输结算']);
-    expect(SHIPPING_NODE_STEPS.filter(s => s.state === 'current').map(s => s.no)).toEqual([1]);
-    expect(SHIPPING_STEPPER_GOAL).toBe('发货通知 → 拣配准备 → 实际出库 → 运输结算');
-    expect(SHIPPING_STEPPER_HINT).toContain('7,359');
-    expect(SHIPPING_STEPPER_HINT).toContain('20,823');
-    expect(SHIPPING_STEPPER_HINT).toContain('0');
+/**
+ * P05 · WH-04 发货通知与实际出库（#/page/shipping）
+ * 子链路 4 节点（第 1 步跨域换名 sales-handoff）整条不画；说明/真值表口径业务化，真值下沉折叠数据说明。
+ */
+describe('P05 子链路去重：跨域假节点整条不画，页头一句话边界', () => {
+  it('源码无 SHIPPING_NODE_STEPS / SHIPPING_STEPPER_* / NodeStepper / sales-handoff 残留', () => {
+    expect(ENTRY_SRC).not.toContain('SHIPPING_NODE_STEPS');
+    expect(ENTRY_SRC).not.toContain('SHIPPING_STEPPER_GOAL');
+    expect(ENTRY_SRC).not.toContain('SHIPPING_STEPPER_HINT');
+    expect(ENTRY_SRC).not.toContain('NodeStepper');
+    expect(ENTRY_SRC).not.toContain('/page/sales-handoff');
   });
 
-  it('首屏渲染节点条：当前节点 1/4、只读说明', () => {
+  it('首屏不渲染节点条，页头有「签收与结算另办」边界句', () => {
     const html = renderToStaticMarkup(<ShippingWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 1/4');
-    expect(html).toContain('aria-current="step"');
-    // 本页节点都没有可跳去向，不出现「其余节点为只读跳转」说明
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('当前节点 1/4');
+    expect(html).not.toContain('本页办理动作');
+    expect(html).not.toContain('子链路');
     expect(html).not.toContain('其余节点为只读跳转');
+    expect(html).toContain('客户签收与结算另办');
+    expect(html).toContain('可查到真实发货单与通知记录；本页按原通知核对实际拣配与出库，关闭余量不返库存，客户签收与结算另办。');
   });
 });
 
-describe('N31 真发货对象区（读真端点，不拿合成会话当发货结果）', () => {
-  it('渲染真发货核对面板并给出加载口径', () => {
+describe('P05 真发货对象区（说明与真值表口径业务化，真值下沉折叠数据说明）', () => {
+  it('渲染待核发货对象面板并给出加载口径', () => {
     const html = renderToStaticMarkup(<ShippingWorkspace />);
     expect(html).toContain('data-testid="shipping-document-review"');
-    expect(html).toContain('发货对象');
+    expect(html).toContain('待核发货对象');
     expect(html).toContain('正在核对真实发货单与发货通知底数');
     expect(html).toContain('装车实发单');
     expect(html).toContain('发货通知层');
   });
 
-  it('保留原办理能力：入口仍挂 heading/review/heading 与原端点 hook', () => {
+  it('真表数字与底数句收进折叠「数据说明」，措辞业务化（无真发货单/真对象核对/表名）', () => {
+    expect(PANEL_SRC).toContain('<details');
+    expect(PANEL_SRC).toContain('<summary>数据说明</summary>');
+    expect(PANEL_SRC).not.toMatch(/xsfhdml|fhdml|fhdnr/);
+    const fnIdx = DOC_SRC.indexOf('export function describeShippingDocuments');
+    expect(fnIdx).toBeGreaterThan(0);
+    const describeFn = DOC_SRC.slice(fnIdx, fnIdx + 600);
+    expect(describeFn).toContain('当前系统内可查发货单');
+    expect(describeFn).toContain('通知');
+    expect(describeFn).not.toContain('真发货单');
+    expect(describeFn).not.toContain('真对象核对');
+    expect(describeFn).not.toMatch(/xsfhdml|fhdml|fhdnr/);
+    for (const w of ['真口径', '真对象核对']) {
+      expect(PANEL_SRC).not.toContain(w);
+    }
+  });
+
+  it('保留原办理能力：入口仍挂 heading/review 与原端点 hook', () => {
     expect(ENTRY_SRC).toContain('shipping-heading');
     expect(ENTRY_SRC).toContain('ship-review');
     expect(ENTRY_SRC).toContain('useShippingReality');
@@ -59,7 +78,20 @@ describe('N31 真发货对象区（读真端点，不拿合成会话当发货结
   });
 });
 
-describe('N31 源码接线：两真端点已接、只读不改状态链、无禁词样张', () => {
+describe('P05 内部字段词与源码接线', () => {
+  it('未知面板的「原code/准确AV」改业务话并收进折叠数据出处', () => {
+    expect(ENTRY_SRC).not.toContain('原code');
+    expect(ENTRY_SRC).not.toContain('准确AV');
+    expect(ENTRY_SRC).toContain('数据出处');
+  });
+
+  it('可见正文无「通知链 0 行」等统计口径（折叠数据说明除外）', () => {
+    // 正文里的旧统计串改写为业务话
+    expect(ENTRY_SRC).not.toContain('（通知链 0 行）');
+    expect(ENTRY_SRC).not.toContain('发货通知链 0 行（delivery_notice');
+    expect(ENTRY_SRC).not.toContain('现有批次 6,413 个、余额 1 行 0 量、预约 0 行）');
+  });
+
   it('方案指定端点已在发货目录调真实请求', () => {
     expect(DOC_SRC).toContain('/api/tnet/page/shipping');
     expect(DOC_SRC).toContain('/api/tnet/page/shipping/notices');

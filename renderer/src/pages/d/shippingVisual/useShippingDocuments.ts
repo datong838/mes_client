@@ -49,9 +49,9 @@ const EMPTY: ShippingDocumentsState = {
 export function describeShippingDocuments(s: ShippingDocumentsState): string {
   if (s.loading) return '正在核对真实发货单与发货通知底数…';
   if (s.error) return `发货对象读取失败：${s.error}`;
-  return `装车实发单 ${Number(s.deliveriesTotal || 0).toLocaleString('zh-CN')} 张（xsfhdml）、`
-    + `发货通知 ${Number(s.noticesTotal || 0).toLocaleString('zh-CN')} 单（fhdml/fhdnr）；`
-    + '通知链与库存效力仍按各自端面办理，本页只做真对象核对。';
+  return `当前系统内可查发货单 ${Number(s.deliveriesTotal || 0).toLocaleString('zh-CN')} 张、`
+    + `通知 ${Number(s.noticesTotal || 0).toLocaleString('zh-CN')} 单；`
+    + '发货通知记录 0 行、库存预约 0 行，正数出库须另核真实库存与依据，本区只读核对，不登记发运。';
 }
 
 export function useShippingDocuments(pageSize = 20): ShippingDocumentsState {
