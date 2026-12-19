@@ -186,3 +186,16 @@
   /* 全局 tbody td{height:1px!important} 在窄屏会把单元格压扁，本页显式还原高度 */
   .change-compact table tbody td{height:auto!important}
 }
+
+
+/* P12 · 工程变更与适用范围：页头边界 / 4 段可点页签（R35 甲档）/ 演示数据标签 / AI 按钮入口 */
+.ec-boundary{margin:0;padding:5px 10px;border:1px solid #cfdcf2;border-radius:8px;background:#e8eefb;color:#27489c;font-size:11.5px;line-height:1.5}
+.ec-step-tabs{margin:0 0 4px}
+.ec-step-tabs > button{flex-wrap:wrap;gap:0 6px;text-align:left;max-width:100%;white-space:normal}
+.ec-step-tabs > button small{color:inherit;opacity:.82;font-size:11px;line-height:1.35}
+.change-demo-note{margin:2px 0 6px;padding:4px 8px;border-left:3px solid #27489c;background:#e8eefb;color:#14213d;font-size:11px;line-height:1.45}
+.change-ai-entry{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.change-ai-open{font-size:12px;min-height:28px;padding:4px 10px}
+.change-ai-entry .change-ai{flex:1 1 100%;margin-top:0}
+.change-ai-note{margin:4px 0;font-size:11.5px;line-height:1.5;color:#46597a}
+@media(max-width:520px){.ec-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}.change-ai-open{width:100%}}
