@@ -6,16 +6,16 @@ import { useMoldLedger, describeMoldLedger } from './useMoldLedger';
 export default function MoldLedgerReview() {
   const s = useMoldLedger();
   return (
-    <section className="mold-ledger-review" data-testid="mold-ledger-review" aria-label="模具台账真数据">
+    <section className="mold-ledger-review" data-testid="mold-ledger-review" aria-label="模具台账记录">
       <div className="ui-panel-head">
-        <h3>模具台账与身份真数据</h3>
+        <h3>模具台账与身份记录</h3>
       </div>
       <p className="mold-ledger-note">{describeMoldLedger(s)}</p>
       {s.error ? (
         <p className="mold-ledger-empty">模具台账读取失败：{s.error}，请检查服务是否可用后重试。</p>
       ) : s.rows.length === 0 ? (
         <p className="mold-ledger-empty">
-          {s.loading ? '正在核对模具台账真数据…' : '模具台账暂无在册模具，本页不展示此类条目。'}
+          {s.loading ? '正在核对模具台账…' : '模具台账暂无在册模具，本页不展示此类条目。'}
         </p>
       ) : (
         <table className="mold-ledger-table">
@@ -44,7 +44,7 @@ export default function MoldLedgerReview() {
       {s.stats ? (
         <p className="mold-ledger-foot">
           台账口径：在册 {s.stats.totalMolds.toLocaleString('zh-CN')} 副、待交接 {s.stats.pendingHandover}、逾期保养 {s.stats.overdueMaintenance}、今日验收 {s.stats.acceptedToday}、返修记录 {s.stats.repairRecords}
-          {s.statusMappingMissing ? '；状态映射缺失（statusRaw 原始值）' : ''}
+          {s.statusMappingMissing ? '；状态列显示原始代码，业务状态映射待主数据补录' : ''}
         </p>
       ) : null}
       {s.note ? <p className="mold-ledger-foot">{s.note}</p> : null}

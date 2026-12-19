@@ -36,10 +36,10 @@ const EMPTY: MoldLedgerState = {
 };
 
 export function describeMoldLedger(s: MoldLedgerState): string {
-  if (s.loading) return '正在核对模具台账真数据…';
+  if (s.loading) return '正在核对模具台账…';
   if (s.error) return `模具台账读取失败：${s.error}`;
-  return `模具台账 ${s.total.toLocaleString('zh-CN')} 副、模具身份 ${s.identityTotal.toLocaleString('zh-CN')} 副；`
-    + `技术验收 0、适配 0、保证版本 0、寿命事件 0、保管控制 0（新库全 0）。`;
+  return `模具台账 ${s.total.toLocaleString('zh-CN')} 副、模具身份 ${s.identityTotal.toLocaleString('zh-CN')} 副，状态为原始代码、暂未翻译成业务状态；`
+    + `技术验收 0、适配 0、保证版本 0、寿命事件 0、保管控制 0（现有数据没有验收与保管记录）。`;
 }
 
 export function useMoldLedger(): MoldLedgerState {
