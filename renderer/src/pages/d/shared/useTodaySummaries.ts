@@ -92,8 +92,7 @@ export function useReceivingSummary() {
   }), RC_EMPTY);
 }
 export function describeReceiving(s: ReceivingSummary): string {
-  return `现有数据：收货单 ${fmtNum(s.receipts)} 张、明细 ${fmtNum(s.receiptLines)} 行、到货批次 ${fmtNum(s.lots)} 个、`
-    + `采购订单 ${fmtNum(s.purchaseOrders)} 张（收货与采购都是真实数据）。`;
+  return `当前系统内可查收货单 ${fmtNum(s.receipts)} 张、明细 ${fmtNum(s.receiptLines)} 行、到货批次 ${fmtNum(s.lots)} 个，采购订单 ${fmtNum(s.purchaseOrders)} 张。`;
 }
 
 // ── 库存 ─────────────────────────────────────────────────────

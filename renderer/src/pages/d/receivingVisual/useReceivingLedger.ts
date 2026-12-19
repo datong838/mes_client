@@ -42,10 +42,10 @@ const EMPTY: ReceivingLedgerState = {
 };
 
 export function describeReceivingLedger(s: ReceivingLedgerState): string {
-  if (s.loading) return '正在核对收货真数据…';
-  if (s.error) return `收货真数据读取失败：${s.error}`;
-  return `收货单 ${s.receipts.toLocaleString('zh-CN')} 张、明细 ${s.receiptLines.toLocaleString('zh-CN')} 行、批次 ${s.lots.toLocaleString('zh-CN')} 个；`
-    + `入库单 ${s.inboundTotal.toLocaleString('zh-CN')} 张（金额 ${s.amountTotal.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} 元、退货 ${s.returnCount} 单）；缺价队列 ${s.unpriced} 条。`;
+  if (s.loading) return '正在核对现有收货记录…';
+  if (s.error) return `收货记录读取失败：${s.error}`;
+  return `当前系统内可查收货单 ${s.receipts.toLocaleString('zh-CN')} 张、明细 ${s.receiptLines.toLocaleString('zh-CN')} 行、批次 ${s.lots.toLocaleString('zh-CN')} 个；`
+    + `入库单 ${s.inboundTotal.toLocaleString('zh-CN')} 张（金额 ${s.amountTotal.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} 元、退货 ${s.returnCount} 单）；待定价 ${s.unpriced} 笔。`;
 }
 
 export function useReceivingLedger(): ReceivingLedgerState {
