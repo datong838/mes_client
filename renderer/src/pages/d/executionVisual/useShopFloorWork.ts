@@ -48,12 +48,12 @@ const EMPTY: ShopFloorWorkState = {
   tasks: [], tasksTotal: 0,
 };
 
-/** 真作业计数口径：工序作业（work_operation）+ 老库聚合任务（produceFinishDetails）。 */
+/** 真作业计数口径：工序作业 + 按工序汇总的完工任务。 */
 export function describeShopFloorWork(s: ShopFloorWorkState): string {
-  if (s.loading) return '正在核对现场作业与老库任务底数…';
+  if (s.loading) return '正在核对现场作业与完工任务数量…';
   if (s.error) return `现场作业读取失败：${s.error}`;
-  return `现场工序作业 ${Number(s.operationsTotal || 0).toLocaleString('zh-CN')} 道（work_operation）、`
-    + `老库按工序聚合任务 ${Number(s.tasksTotal || 0).toLocaleString('zh-CN')} 组可按单核对；`
+  return `现场工序作业 ${Number(s.operationsTotal || 0).toLocaleString('zh-CN')} 道、`
+    + `按工序汇总的完工任务 ${Number(s.tasksTotal || 0).toLocaleString('zh-CN')} 组可按单核对；`
     + '排产占用与执行四层仍无记录，本页不把工序作业当成已派工占用。';
 }
 

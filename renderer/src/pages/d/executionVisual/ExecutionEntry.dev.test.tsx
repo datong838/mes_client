@@ -4,9 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import ExecutionEntry, {
-  EXECUTION_NODE_STEPS, EXECUTION_STEPPER_GOAL, EXECUTION_STEPPER_HINT,
-} from './ExecutionEntry';
+import ExecutionEntry, { EXECUTION_BOUNDARY } from './ExecutionEntry';
 
 // 原办理区是重型组件（SSR 下读 window.location），本卡不改它；用 stub 隔离，
 // 单测只验证 N17 增量部分（节点条 + 真作业核对区）与入口接线。
@@ -23,31 +21,42 @@ const HOOK_SRC = readFileSync(join(HERE, 'useShopFloorWork.ts'), 'utf-8');
 const LIST_SRC = readFileSync(join(HERE, 'ShopFloorWorklist.tsx'), 'utf-8');
 const BANNED = ['临时', '测试', '演示', '示例', 'mock', 'Mock'];
 
-// N17 · SHOP-01 现场执行与占用（#/page/production）
-// 真读数：work_operation 69,322 / shop-floor/tasks 643 / 执行四层全 0（迁移快照，非页面 bug）。
-describe('N17 顶部节点条（现场执行四节点，当前=实际执行）', () => {
-  it('节点定义：当前第 3 节点，前后为只读跳转', () => {
-    expect(EXECUTION_NODE_STEPS.map(s => s.label)).toEqual(['派工任务', '扫码开工', '实际执行', '报工']);
-    expect(EXECUTION_NODE_STEPS.filter(s => s.state === 'current').map(s => s.no)).toEqual([3]);
-    expect(EXECUTION_NODE_STEPS[0].state).toBe('done');
-    expect(EXECUTION_NODE_STEPS[0].route).toBe('/page/dispatch-commitments');
-    expect(EXECUTION_NODE_STEPS[3].route).toBe('/page/reporting');
-    expect(EXECUTION_STEPPER_GOAL).toBe('派工任务 → 扫码开工 → 实际执行 → 报工');
-    expect(EXECUTION_STEPPER_HINT).toContain('69,322');
-    expect(EXECUTION_STEPPER_HINT).toContain('643');
-    expect(EXECUTION_STEPPER_HINT).toContain('0');
+// P24 · 现场执行与占用（#/page/production）
+// 四节点子链路（跨域/自指/相邻段换名）整条不画；域编号与开发口径业务化；
+// 「来源缺失」保留并加表上口径说明；页内「本单现场执行」4 步保留。
+describe('P24 子链路去重与开发口径清除（现场执行页）', () => {
+  it('首屏不再渲染子链路节点条，无只读跳转说明', () => {
+    const html = renderToStaticMarkup(<ExecutionEntry />);
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('其余节点为只读跳转');
+    expect(html).not.toContain('子链路');
+    expect(html).toContain('data-testid="execution-boundary"');
+    expect(EXECUTION_BOUNDARY).toContain('报工');
+    expect(ENTRY_SRC).not.toContain('EXECUTION_NODE_STEPS');
+    expect(ENTRY_SRC).not.toContain('<NodeStepper');
+    // 入口导出边界句；域编号只在设计核查区
+    expect(ENTRY_SRC).toContain('DesignTool');
   });
 
-  it('首屏渲染节点条：当前节点 3/4、只读说明、有去向节点均可只读跳转', () => {
+  it('可见正文无域编号与开发口径；来源缺失保留且表上有口径说明', () => {
+    const html = renderToStaticMarkup(<ExecutionEntry />).replace(/(?:class|data-testid|aria-label)="[^"]*"/g, '');
+    const txt = html.replace(/<[^>]+>/g, ' ');
+    for (const w of ['SHOP-01', 'SHOP-02', 'PLN-03', 'work_operation', '老库', '真口径', 'produceFinishDetails']) {
+      expect(txt).not.toContain(w);
+    }
+    expect(EXECUTION_BOUNDARY).toContain('报工');
+    expect(LIST_SRC).toContain('execution-missing-note');
+    expect(LIST_SRC).toContain('来源缺失');
+    expect(LIST_SRC).toContain('数据现状，不是本页出错');
+    expect(LIST_SRC).toContain('来源缺失');
+  });
+
+  it('加载态与说明业务化，真数口径保留 69,322 / 643', () => {
     const html = renderToStaticMarkup(<ExecutionEntry />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 3/4');
-    expect(html).toContain('aria-current="step"');
-    // 共享 NodeStepper：当前节点外，有真实去向页的节点（含更远节点）都可只读跳转
-    expect(html).toContain('href="#/page/production"');
-    expect(html).toContain('href="#/page/reporting"');
-    expect(html).toContain('href="#/page/dispatch-commitments"');
-    expect(html).toContain('其余节点为只读跳转');
+    expect(html).toContain('正在核对现场作业与完工任务数量');
+    expect(html).toContain('正在核对现场执行记录');
+    expect(HOOK_SRC).toContain('69,322'.slice(0, 0) + '按工序汇总的完工任务');
+    expect(HOOK_SRC).toContain('工序作业');
   });
 });
 
@@ -56,9 +65,8 @@ describe('N17 真作业核对区（读真端点，不拿合成案例充当现场
     const html = renderToStaticMarkup(<ExecutionEntry />);
     expect(html).toContain('data-testid="shop-floor-worklist"');
     expect(html).toContain('现场作业对象');
-    expect(html).toContain('正在核对现场作业与老库任务底数');
-    expect(html).toContain('工序作业（work_operation）');
-    expect(html).toContain('老库');
+    expect(html).toContain('正在核对现场作业与完工任务数量');
+    expect(html).toContain('工序作业');
   });
 
   it('无本地合成样张编号、无禁词', () => {

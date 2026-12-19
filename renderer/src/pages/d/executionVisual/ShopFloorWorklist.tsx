@@ -15,7 +15,7 @@ export default function ShopFloorWorklist() {
     <section className="execution-worklist" data-testid="shop-floor-worklist" aria-label="现场真作业对象">
       <header className="execution-worklist-head">
         <div>
-          <small>现场执行 / SHOP-01</small>
+          <small>现场执行</small>
           <h2>现场作业对象（真实底数，只读核对）</h2>
           <p className="ui-hint">先看工序作业与完工任务真对象，再决定是否登记实际开工；本区不代替派工、占用或报工办理。</p>
         </div>
@@ -24,7 +24,8 @@ export default function ShopFloorWorklist() {
 
       <div className="execution-worklist-cols">
         <div className="surface execution-worklist-main">
-          <div className="ui-panel-head"><h3>工序作业（work_operation）</h3><span>{nfmt(w.operationsTotal)} 道</span></div>
+          <div className="ui-panel-head"><h3>工序作业</h3><span>{nfmt(w.operationsTotal)} 道</span></div>
+          <p className="execution-worklist-note" data-testid="execution-missing-note">部分工序作业的物料名称在源数据里缺失，页面按原样显示「来源缺失」；这是数据现状，不是本页出错。</p>
           {hasOps ? (
             <table className="execution-worklist-table">
               <thead><tr><th>工单号</th><th>工序</th><th>物料</th><th>计划量</th><th>状态</th></tr></thead>
@@ -41,7 +42,7 @@ export default function ShopFloorWorklist() {
               </tbody>
             </table>
           ) : (
-            <p className="execution-worklist-empty">{w.loading ? '正在读取工序作业…' : w.error ? `读取未完成：${w.error}` : '当前无可核对的工序作业。work_operation 为空时到计划排程发布已核准排期后再回本页核对。'}</p>
+            <p className="execution-worklist-empty">{w.loading ? '正在读取工序作业…' : w.error ? `读取未完成：${w.error}` : '当前无可核对的工序作业；到计划与排程发布已核准排期后，再回本页核对。'}</p>
           )}
           {w.operationStatuses.length > 0 && <p className="execution-worklist-foot">作业状态取值：{w.operationStatuses.join(' / ')}</p>}
         </div>
@@ -63,9 +64,9 @@ export default function ShopFloorWorklist() {
               </tbody>
             </table>
           ) : (
-            <p className="execution-worklist-empty">{w.loading ? '正在读取完工任务…' : w.error ? `读取未完成：${w.error}` : '当前无可核对的完工任务。老库 produceFinishDetails 无记录时本区如实显示 0，不补造任务。'}</p>
+            <p className="execution-worklist-empty">{w.loading ? '正在读取完工任务…' : w.error ? `读取未完成：${w.error}` : '当前无可核对的完工任务；没有记录时本区如实显示 0，不补造任务。'}</p>
           )}
-          <p className="execution-worklist-foot">这些是老库完工事实，不等于本系统已派工占用；现场开工与报工仍按各自端面办理。</p>
+          <p className="execution-worklist-foot">这些是已完工事实，不等于本系统已派工占用；现场开工与报工仍按各自页面办理。</p>
         </div>
       </div>
     </section>
