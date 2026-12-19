@@ -35,3 +35,10 @@
 
 .inspection-workspace:has(>.qphysical)>button.button::after{content:'（独立案例，职责和权限另核；不继承本组记录）';display:inline;margin-left:4px;font-size:12px;color:#52647c;white-space:normal}
 @media(max-width:600px){.inspection-workspace .qphysical-body>section:nth-child(2)>h3::after{content:'左右滑动查看全部列 →';display:block;margin-top:6px;font-size:12px;font-weight:400;color:#52647c}}
+
+/* P40 · 采样原值页：边界句、4 段可点步骤条（复用 .compact-tabs） */
+.inspection-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
+.qlt2-step-tabs{margin:12px 0 6px}
+.qlt2-step-tabs > button{flex-wrap:wrap;gap:0 6px;text-align:left;max-width:100%;white-space:normal}
+.qlt2-step-tabs > button small{color:inherit;opacity:.82;font-size:11px;line-height:1.35}
+@media(max-width:520px){.qlt2-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}}

@@ -108,7 +108,7 @@ export default function InspectionIndicator() {
 
         <div className="ii-block">
           <p className="ii-block-head"><strong>版本变化说明</strong><small>暂无版本可比</small></p>
-          <p className="ii-formula">现有数据只有 1 份图纸记录且<strong>没有修订版本</strong>（document_revision 仅有迁移占位、0 字节），无法比较前后版本。<b>不编版本号、不写变更说明</b>，等工程侧先发布图纸原件。</p>
+          <p className="ii-formula">现有数据只有 1 份图纸记录且<strong>没有修订版本</strong>（仅有迁移占位记录、0 字节），无法比较前后版本。<b>不编版本号、不写变更说明</b>，等工程侧先发布图纸原件。</p>
         </div>
 
         <div className="ii-block">

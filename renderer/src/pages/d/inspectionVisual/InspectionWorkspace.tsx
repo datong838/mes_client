@@ -96,13 +96,13 @@ export default function InspectionWorkspace() {
   };
   const openButton = (name, label, hint) => <Hint text={hint}><button type="button" className="link" onClick={() => setPanel(name)}>{label}<ArrowRight size={15} /></button></Hint>;
   const active = !c.sourceRead ? 0 : !c.collection ? 1 : !c.attempt || ["reserved", "started", "unknown"].includes(c.attempt.status) ? 2 : !latest ? 3 : 4;
-  if(surface==='physical')return <div className="inspection-workspace"><header className="inspection-heading"><div><small>质量工作区 / QLT-02</small><h1>采样与实际测量</h1></div></header>
+  if(surface==='physical')return <div className="inspection-workspace"><header className="inspection-heading"><div><small>质量与处置 · 采样、原值与检验结果</small><h1>采样与实际测量</h1></div></header>
   <p className="ui-hint">先核实际实样与逐件效果，再交接原观察和本集结果。</p>
   <PhysicalMeasurementWorkspace/><button type="button" className="button" onClick={()=>setSurface('legacy')}>查看检验原值、结果选择与实样保管</button></div>;
   return <div className="inspection-workspace">
  <div className="inspection-main" inert={Boolean(panel)}>
   <button type="button" className="button" onClick={()=>setSurface('physical')}>返回采样与实际测量</button>
-  <header className="inspection-heading"><div><small>质量工作区 / QLT-02</small><h1>检验原值、结果选择与实样保管</h1></div><span className="inspection-demo" role="status">{describeInspectionReality(rz)}</span></header>
+  <header className="inspection-heading"><div><small>质量与处置 · 采样、原值与检验结果</small><h1>检验原值、结果选择与实样保管</h1></div><span className="inspection-demo" role="status">{describeInspectionReality(rz)}</span></header>
   <p className="ui-hint">先认清真实样件，再看实际发生了什么，最后明确本结果集采用哪条观察。<span role="status">{describeInspectionReality(rz)}</span></p>
   <div className="inspection-toolbar"><strong>当前岗位：{roles.find(r=>r.id===c.role)?.name}</strong><span>当前任务：{task.lot}</span></div>
   <DesignTool title="检验原值与结果岗位"><label>检验责任视图<select aria-label="检验责任视图" disabled={Boolean(panel)} value={c.role} onChange={e=>dispatch({type:'role',id:e.target.value})}>{roles.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label><p>切换用于设计验证，不授真实权限。对话框内先完成或取消本次办理，再换岗。</p></DesignTool>

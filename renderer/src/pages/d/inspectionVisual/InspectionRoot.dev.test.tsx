@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import InspectionRoot, { QLT2_NODE_STEPS, QLT2_STEPPER_GOAL, QLT2_STEPPER_HINT } from './InspectionRoot';
+import InspectionRoot, { QLT2_NODE_STEPS, QLT2_STEPPER_GOAL, QLT2_STEPPER_HINT, QLT2_BOUNDARY, QLT2_STEP_TABS } from './InspectionRoot';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENTRY_SRC = readFileSync(join(HERE, 'InspectionRoot.tsx'), 'utf-8');
@@ -20,11 +20,21 @@ describe('N34 顶部节点条（检验四节点，当前=采样）', () => {
     expect(QLT2_STEPPER_HINT).toContain('4,610');
   });
 
-  it('首屏渲染节点条：当前节点 1/4、只读说明', () => {
+  it('R35 甲档：首屏不再渲染死节点条，渲染 4 段可点步骤条 + 边界句；可见正文无域号/技术词', () => {
     const html = renderToStaticMarkup(<InspectionRoot />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 1/4');
-    expect(html).toContain('aria-current="step"');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('当前节点 1/4');
+    expect(html).toContain('data-testid="inspection-boundary"');
+    expect(QLT2_BOUNDARY).toContain('不登记检验结果');
+    expect(html).toContain('aria-label="本页办理步骤"');
+    expect(html).toContain('compact-tabs qlt2-step-tabs');
+    for (const t of ['1. 采样', '2. 测量尝试', '3. 观察原值', '4. 检验结果']) expect(html).toContain(t);
+    expect((html.match(/role="tab"/g) || []).length).toBe(4);
+    expect((html.match(/aria-selected="true"/g) || []).length).toBe(1);
+    const txt = html.replace(/<(?:class|data-testid|aria-label)="[^"]*"/g, '').replace(/<[^>]+>/g, ' ');
+    for (const w of ['QLT-02', 'LEGACY', '锚点', '真口径', '真检验单', '旧数据']) expect(txt).not.toContain(w);
+    expect(ENTRY_SRC).not.toContain('<NodeStepper');
+    expect(ENTRY_SRC).toContain('DesignTool');
   });
 });
 

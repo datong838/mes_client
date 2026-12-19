@@ -65,7 +65,7 @@ const fmt = (v: number): string => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',
 export function describeInspectionReality(s: InspectionReality): string {
   if (s.loading) return '正在核对现有检验记录…';
   if (s.error) return `现有检验记录读取失败：${s.error}`;
-  return `现有数据：检验单 ${s.inspectionsReal} 张（另有 ${s.inspections - s.inspectionsReal} 行迁移锚点）、`
+  return `现有数据：检验单 ${s.inspectionsReal} 张（另有 ${s.inspections - s.inspectionsReal} 条历史迁移记录）、`
     + `检验结果 ${s.inspectionResults}、原值观察 ${s.observations}、测量尝试 ${s.attempts}；`
     + `可对照收货单 ${fmt(s.receipts)} 张 / 物料批 ${fmt(s.lots)} 批。`;
 }

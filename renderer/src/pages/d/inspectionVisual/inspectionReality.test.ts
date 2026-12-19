@@ -24,7 +24,7 @@ describe('F15 检验真数口径', () => {
   it('真数按端点字段逐项上屏，LEGACY 锚点单列不冒充真实检验单', () => {
     const text = describeInspectionReality(base);
     expect(text).toContain('检验单 0 张');
-    expect(text).toContain('1 行迁移锚点');
+    expect(text).toContain('1 条历史迁移记录');
     expect(text).toContain('检验结果 0');
     expect(text).toContain('原值观察 0');
     expect(text).toContain('测量尝试 0');
