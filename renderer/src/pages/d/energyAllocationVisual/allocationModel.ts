@@ -2,8 +2,8 @@
 import { isOffsetDateTime } from '../../../components/visualShared/calendarTime';
 export const roles = [{ id: "manager", name: "边界与能源配置岗" }, { id: "finance", name: "费用与估值岗" }, { id: "approver", name: "独立分摊与纠正岗责任" }, { id: "department", name: "A部门 · 有权份额只读展示" }];
 export const actions = { boundary: { code: "energy.boundary.publishDecomposition", label: "发布互斥边界分解", role: "manager" }, charge: { code: "energy.charge.confirm", label: "确认原费用能源份额", role: "finance" }, restrictCharge: { code: "energy.charge.restrict", label: "限制当前费用来源", role: "finance" }, valuation: { code: "energy.valuation.record", label: "登记独立估值原件", role: "finance" }, allocate: { code: "energy.allocateApproved", label: "按原T批准正式分摊", role: "approver" }, reverse: { code: "energy.allocation.reverse", label: "反向所选原明细来源", role: "approver" }, release: { code: "energy.allocation.releaseUnallocated", label: "释放原未分摊保留", role: "approver" }, adjust: { code: "energy.allocation.adjustValuation", label: "追加首次计价或重估", role: "approver" } };
-export const tasks = [{ id: "normal", code: "分摊任务（未编号）", title: "按用量和价格分摊能源费用", note: "源60，保留10，余50按真实1:2基数及12位权重，量6/金额4独立尾差。" }, { id: "quantity", code: "分摊情形-1102", title: "先分摊用量，价格待确认", note: "quantity_only原金额/币种NA，不伪0元或偷偷priced。" }, { id: "boundary", code: "分摊情形-1103", title: "核对总表与分表用量", note: "父直用、子直用、子加残差三模式择一，不把父子重复加。" }, { id: "charge", code: "分摊情形-1104", title: "核对能源费用与估值", note: "真实费用根不按价版另起；估值面额不多算一份成本。" }, { id: "zero", code: "分摊情形-1105", title: "核对零元能源费用", note: "原expense确为0，费用确认/估值0/正量priced0合法，与缺价NA不同。" }, { id: "firstPrice", code: "分摊情形-1106", title: "为已分摊用量补充价格", note: "原run/line金额NA不改，首次价差只进netValuation，量不变。" }, { id: "reprice", code: "分摊情形-1107", title: "调整已计价的能源费用", note: "只原line_source或封存未分摊，金额反向不返量，调价quantityDelta=0。" }, { id: "overPhysical", code: "分摊情形-1108", title: "物理剩80，候选要90", note: "原100已净占20，不能换run/key/component造额度。" }, { id: "overComponent", code: "分摊情形-1109", title: "物理有余，稳定分量只剩50", note: "分量跨版预算独立核，不能换component行ID恢复。" }, { id: "overBoundary", code: "分摊情形-1110", title: "同边界其它分量已净占70", note: "当前interval有余，不等整个边界还有60。" }, { id: "zeroBasis", code: "分摊情形-1111", title: "目标全基数0，不能平均凑平", note: "缺真实目标/全0基数阻正式，独立审批不替真实来源。" }, { id: "lineage", code: "分摊情形-1112", title: "同经济份额已直入成本", note: "来源和派生分量同一谱系，不再次确认第二份成本。" }, { id: "closed", code: "分摊情形-1113", title: "原期已关，正式纠正待重开", note: "保原量/价，不换period绕关；即时限制与正式反向分开。" }, { id: "missing", code: "分摊情形-1114", title: "完整来源缺页，待补齐", note: "page_slice/权限不足不冒完整预算，不能填0或声称剩余充足。" }, { id: "unknown", code: "分摊情形-1115", title: "原分摊提交未知，查原请求号", note: "保原T/source/component/目标/输入/key，不重分摊。" }];
-export const route = [{ title: "先核互斥物理来源", who: "能源配置/复核", before: "同窗父子完整interval/单位/拓扑，确定parent/children/disjoint模式与稳定component。", after: "唯一可承接边界与真实源预算，不是新增一份物理用量。", boundary: "父100不能再加子40/50/残差10，缺子集合不能造残差。" }, { title: "分清费用与估值", who: "财务/成本责任", before: "唯一真实expense及版、能源可归属份额、直入/派生经济谱系，真实估值原件。", after: "charge/valuation各自事实，quantity_only金额NA或真实priced0分清。", boundary: "估值面额不再加一份成本；无支付/退款。" }, { title: "核完整T与目标计划", who: "编制/独立批准责任", before: "捕获前真实T/摘要/依赖/报告/批准，全目标基数/12位权重，逐源逐行与未分摊/双尾差。", after: "可审阅有限预览；正式还核四数量预算及同费用净额。", boundary: "首屏不是全源，全基数0不能默认平均，改计划须新T/批准。" }, { title: "一次正式承接", who: "独立分摊责任", before: "物理interval、稳定component跨版、边界总量及run/source/line/未分摊守恒；当前期间/权限。", after: "真实run/source_use/line/inputArchive一份，未分摊也占源。", boundary: "available只减一次netConsumed，不再减未分摊子集。" }, { title: "原份额纠正与追溯", who: "能源/成本/期间", before: "原line_source或原use封存未分摊、净剩量价、实际新估值前链和原期准入。", after: "reverse/release/first_price/reprice分责，原R不可变，净量/净估值另列。", boundary: "金额反向不返量，价差不退款，quantityDelta不可写且真实生成0，unknown只查原key。" }];
+export const tasks = [{ id: "normal", code: "分摊任务（未编号）", title: "按用量和价格分摊能源费用", note: "源60，保留10，余50按真实1:2基数及12位权重，量6/金额4独立尾差。" }, { id: "quantity", code: "分摊情形-1102", title: "先分摊用量，价格待确认", note: "仅分摊用量时原金额与币种未确认，不伪造成 0 元，也不偷偷按已计价处理。" }, { id: "boundary", code: "分摊情形-1103", title: "核对总表与分表用量", note: "父直用、子直用、子加残差三模式择一，不把父子重复加。" }, { id: "charge", code: "分摊情形-1104", title: "核对能源费用与估值", note: "真实费用根不按价版另起；估值面额不多算一份成本。" }, { id: "zero", code: "分摊情形-1105", title: "核对零元能源费用", note: "原费用确为 0，费用确认、估值 0 与正量已计价 0 合法，与缺价未确认不同。" }, { id: "firstPrice", code: "分摊情形-1106", title: "为已分摊用量补充价格", note: "原分摊批次与明细金额未确认不改，首次价差只进净估值，量不变。" }, { id: "reprice", code: "分摊情形-1107", title: "调整已计价的能源费用", note: "只针对原明细来源或封存未分摊，金额反向不返量，调价数量差量为 0。" }, { id: "overPhysical", code: "分摊情形-1108", title: "物理剩80，候选要90", note: "原 100 已净占 20，不能换批次、键或分量造额度。" }, { id: "overComponent", code: "分摊情形-1109", title: "物理有余，稳定分量只剩50", note: "分量跨版预算独立核，不能换component行ID恢复。" }, { id: "overBoundary", code: "分摊情形-1110", title: "同边界其它分量已净占70", note: "当前interval有余，不等整个边界还有60。" }, { id: "zeroBasis", code: "分摊情形-1111", title: "目标全基数0，不能平均凑平", note: "缺真实目标/全0基数阻正式，独立审批不替真实来源。" }, { id: "lineage", code: "分摊情形-1112", title: "同经济份额已直入成本", note: "来源和派生分量同一谱系，不再次确认第二份成本。" }, { id: "closed", code: "分摊情形-1113", title: "原期已关，正式纠正待重开", note: "保原量/价，不换period绕关；即时限制与正式反向分开。" }, { id: "missing", code: "分摊情形-1114", title: "完整来源缺页，待补齐", note: "page_slice/权限不足不冒完整预算，不能填0或声称剩余充足。" }, { id: "unknown", code: "分摊情形-1115", title: "原分摊提交未知，查原请求号", note: "保原T/source/component/目标/输入/key，不重分摊。" }];
+export const route = [{ title: "先核互斥物理来源", who: "能源配置/复核", before: "同窗父子完整interval/单位/拓扑，确定parent/children/disjoint模式与稳定component。", after: "唯一可承接边界与真实源预算，不是新增一份物理用量。", boundary: "父100不能再加子40/50/残差10，缺子集合不能造残差。" }, { title: "分清费用与估值", who: "财务/成本责任", before: "唯一真实费用及版本、能源可归属份额、直入/派生经济谱系，真实估值原件。", after: "费用确认与估值各自事实，仅分摊用量的金额未确认与真实已计价 0 要分清。", boundary: "估值面额不再加一份成本；无支付/退款。" }, { title: "核完整T与目标计划", who: "编制/独立批准责任", before: "捕获前真实T/摘要/依赖/报告/批准，全目标基数/12位权重，逐源逐行与未分摊/双尾差。", after: "可审阅有限预览；正式还核四数量预算及同费用净额。", boundary: "首屏不是全源，全基数0不能默认平均，改计划须新T/批准。" }, { title: "一次正式承接", who: "独立分摊责任", before: "物理区间、稳定分量跨版、边界总量及各批次、来源、明细、未分摊守恒；当前期间与权限。", after: "真实分摊批次、来源用量、明细与原归档一份，未分摊也占源。", boundary: "available只减一次netConsumed，不再减未分摊子集。" }, { title: "原份额纠正与追溯", who: "能源/成本/期间", before: "原明细来源或原用量封存未分摊、净剩量价、实际新估值前链和原期准入。", after: "reverse/release/first_price/reprice分责，原R不可变，净量/净估值另列。", boundary: "金额反向不返量，价差不退款，quantityDelta不可写且真实生成0，unknown只查原key。" }];
 export function decimal(v, scale = 6, max = 14, signed = false) {
   if (typeof v !== "string" || !new RegExp("^" + (signed ? "-?" : "") + "(0|[1-9]\\d{0," + (max - 1) + "})(\\.\\d{1," + scale + "})?$").test(v)) return null;
   const neg = v[0] === "-", s = neg ? v.slice(1) : v, [w, f = ""] = s.split(".");
@@ -97,9 +97,9 @@ export function issue(c, a) {
     if (f.boundaryMode === "disjoint_components" && !f.completeChildren) return "缺父同窗全部子集合，不能造残差10。";
   }
   if (a === "charge") {
-    if (!["charge", "zero"].includes(c.id)) return "本任务已有真实费用根；确认变更需该expense完整新原件，不按价版另起。";
+    if (!["charge", "zero"].includes(c.id)) return "本任务已有真实费用根；确认变更需该费用完整新原件，不按价版另起。";
     if (M(f.chargeAmount) === null) return "真实能源份额金额须规范非负4位文本，未知不0。";
-    if (f.chargeAmount !== c.expense.energyAmount) return "与真实expense可归属能源份额原件不一致，不能自造价款。";
+    if (f.chargeAmount !== c.expense.energyAmount) return "与真实费用可归属能源份额原件不一致，不能自造价款。";
     if (M(f.chargeAmount) < M(B.economicUsed)) return "新费用金额低于同谱系净已归属，先限制及完整影响，不裁负剩余。";
   }
   if (a === "restrictCharge" && !c.charge) return "先有原真实charge，不能限制未来ID。";
@@ -109,7 +109,7 @@ export function issue(c, a) {
     if (f.valuationAmount !== amount || f.quote === "zero" && c.id !== "zero" || f.quote !== "zero" && c.id === "zero") return "本估值须匹配真实价原件/实际0价，不能改数字沿旧证据。";
   }
   if (a === "allocate") {
-    if (!["normal", "quantity", "zero", "overPhysical", "overComponent", "overBoundary", "zeroBasis", "lineage"].includes(c.id)) return "本任务未提供该分摊的真实捕获前T，不临时造批准或新run。";
+    if (!["normal", "quantity", "zero", "overPhysical", "overComponent", "overBoundary", "zeroBasis", "lineage"].includes(c.id)) return "本任务未提供该分摊的真实捕获前依据，不临时造批准或新分摊批次。";
     if (c.run) return "本原T已分摊，保原结果不重复耗量。";
     if (planFields.some((k) => f[k] !== c.approvedT[k])) return "完整计划已改变，需真实新T/摘要/依赖/独立批准，不能沿旧批准。";
     if (!isOffsetDateTime(f.from) || !isOffsetDateTime(f.until) || Date.parse(f.until) <= Date.parse(f.from)) return "实际来源窗需合法日历/时区。";
@@ -117,39 +117,39 @@ export function issue(c, a) {
     const p = allocationPreview(c);
     if (!p.valid) return p.reason;
     if (!c.boundary) return "缺已确认互斥边界。";
-    if (Q(p.sourceQuantity) > Q(B.physicalAvailable)) return "超过同物理interval净剩余，换run/key不新增额度。";
+    if (Q(p.sourceQuantity) > Q(B.physicalAvailable)) return "超过同物理区间净剩余，换批次或键不新增额度。";
     if (Q(p.sourceQuantity) > Q(B.componentAvailable)) return "超过稳定component跨版净剩余，换行ID不能恢复预算。";
     if (Q(p.sourceQuantity) > Q(B.boundaryAvailable)) return "超过同边界全部component总净剩余。";
     if (p.lines.reduce((s, l) => s + Q(l.quantity), Q(p.unallocated)) !== Q(p.sourceQuantity)) return "run/source/line/未分摊物量不守恒。";
     if (f.mode === "priced") {
-      if (!c.charge || c.charge.state !== "confirmed" || !c.valuations.length) return "缺confirmed费用/真实估值，不能将NA冒priced或0。";
-      if (c.lineageConflict) return "同经济分量已直入成本，不能把原expense和派生份额重复计一次。";
-      if (M(p.sourceAmount) > M(B.economicAvailable)) return "同唯一expense经济剩额不足；估值换版不恢复金额。";
+      if (!c.charge || c.charge.state !== "confirmed" || !c.valuations.length) return "缺已确认费用或真实估值，不能把未确认当成已计价或 0。";
+      if (c.lineageConflict) return "同经济分量已直入成本，不能把原费用和派生份额重复计一次。";
+      if (M(p.sourceAmount) > M(B.economicAvailable)) return "同唯一费用经济剩额不足；估值换版不恢复金额。";
     }
   }
   if (["reverse", "release", "adjust"].includes(a)) {
-    if (!c.run) return "先选择真实原run/source_use/明细，不能造未来来源。";
+    if (!c.run) return "先选择真实原分摊批次、来源用量与明细，不能造未来源。";
     if (a === "reverse") {
       const l = lineNet(c, f.line), q = Q(f.reverseQuantity), m = f.reverseAmount === "" ? null : M(f.reverseAmount);
       if (q === null || f.reverseAmount !== "" && m === null) return "反向量/额非负规范；负价差走adjust，不负reverse。";
-      if (c.run.mode === "quantity_only" && f.reverseAmount !== "") return "原quantity_only金额NA，本代表量反向不借金额框冒原priced。";
+      if (c.run.mode === "quantity_only" && f.reverseAmount !== "") return "原仅分摊用量金额未确认，本代表量反向不借金额框冒原已计价。";
       if (q === 0n && (m === null || m === 0n)) return "量/额至少一维真正大于0，0字符串不能绕。";
-      if (q > Q(l.netQuantity) || m !== null && (l.netAmount === null || m > M(l.netAmount))) return "超过原line_source真实净剩量/额。";
+      if (q > Q(l.netQuantity) || m !== null && (l.netAmount === null || m > M(l.netAmount))) return "超过原明细来源真实净剩量/额。";
     }
     if (a === "release") {
       const q = Q(f.releaseQuantity), m = f.releaseAmount === "" ? null : M(f.releaseAmount);
       if (q === null || f.releaseAmount !== "" && m === null || q === 0n && (m === null || m === 0n)) return "释放只原use封存未分摊，非负且至少一维正。";
-      if (c.run.unallocatedAmount === null && f.releaseAmount !== "") return "原未分摊金额NA，本代表保持NA，不伪0价。";
-      if (q > Q(B.reserved) || m !== null && (B.reservedAmount === null || m > M(B.reservedAmount))) return "超过原封存未分摊真实净剩，不造假line。";
+      if (c.run.unallocatedAmount === null && f.releaseAmount !== "") return "原未分摊金额未确认，本代表保持未确认，不伪 0 价。";
+      if (q > Q(B.reserved) || m !== null && (B.reservedAmount === null || m > M(B.reservedAmount))) return "超过原封存未分摊真实净剩，不造假明细。";
     }
     if (a === "adjust") {
       const l = lineNet(c, f.line);
-      if (!c.charge || c.charge.state !== "confirmed") return "新估值须真实confirmed唯一expense/原币，限制后不得沿旧价新增经济归属。";
+      if (!c.charge || c.charge.state !== "confirmed") return "新估值须真实已确认的唯一费用与原币，限制后不得沿旧价新增经济归属。";
       if (!c.valuations.some((v) => v.quote === f.adjustQuote)) return "必须已有真实新估值ID/原件，先由财务登记或选择已有，不凭价格预测造valuation。";
-      if (f.adjustKind === "first_price" && l.netAmount !== null || f.adjustKind === "reprice" && l.netAmount === null) return "first_price/reprice按原份额当前净计价前链选择，NA不当0。";
+      if (f.adjustKind === "first_price" && l.netAmount !== null || f.adjustKind === "reprice" && l.netAmount === null) return "首次计价或重估按原份额当前净计价前链选择，未确认不当 0。";
       if (f.adjustQuote === "zero" && c.id !== "zero") return "本费用无真实0价原件，不用零价重估释放金额。";
       if (D(f.amountDelta) === null || D(f.amountDelta) !== D(expectedDelta(c))) return "须匹配真实新估值及原份额当前净金额的精确价差/前链。";
-      if (D(f.amountDelta) > M(B.economicAvailable)) return "新价差超过唯一expense净剩额，不能换valuation绕。";
+      if (D(f.amountDelta) > M(B.economicAvailable)) return "新价差超过唯一费用净剩额，不能换估值绕。";
     }
   }
   if (c.confirmation?.action !== a || c.confirmation.signature !== signature(c, a)) return "先核本动作同对象/输入/原净剩与前链，不沿旧勾选。";
