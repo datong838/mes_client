@@ -43,7 +43,7 @@ const EMPTY: MaintenancePlansState = {
 };
 
 export function describeMaintenancePlans(s: MaintenancePlansState): string {
-  if (s.loading) return '正在核对设备保养计划真数据…';
+  if (s.loading) return '正在核对设备保养计划记录…';
   if (s.error) return `设备保养计划读取失败：${s.error}`;
   return `保养计划 ${s.total} 条（有保养周期 ${s.withCareDays} 台、周期未知 ${s.unknown} 台）；`
     + `维修工单 ${s.repairs} 条（真实 ${s.ordersReal}）、备件 ${s.parts} 项。`;

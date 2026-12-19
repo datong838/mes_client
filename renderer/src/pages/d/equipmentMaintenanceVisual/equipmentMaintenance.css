@@ -79,3 +79,6 @@
 .mt-plan-table tbody td{height:auto!important}
 .mt-plan-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:480px){.mt-plan-review{padding:12px}.mt-plan-table th,.mt-plan-table td{padding:6px;font-size:11px}}
+
+/* P33 · 报障维修页边界句 */
+.maint-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
