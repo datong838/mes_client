@@ -45,11 +45,11 @@ export default function ExpensesRealityReview() {
               </div>
             ))}
             <div className="exw-reality-cell">
-              <small>老库费用目录</small>
+              <small>历史费用目录</small>
               <strong>{fmt(summary.legacyFeeCatalog)}</strong>
             </div>
             <div className="exw-reality-cell">
-              <small>老库费用明细</small>
+              <small>历史费用明细</small>
               <strong>{fmt(summary.legacyFeeDetails)}</strong>
             </div>
             <div className="exw-reality-cell">

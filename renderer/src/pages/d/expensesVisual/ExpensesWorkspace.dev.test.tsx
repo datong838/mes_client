@@ -11,6 +11,7 @@ import ExpensesView, {
   DRAWER_ENTRY,
   EXPENSE_COMMANDS,
   EXPENSES_NODE_STEPS,
+  EXPENSES_BOUNDARY,
   EXPENSE_NATURES,
   EXPENSE_ROLES,
   EXPENSE_STEPS,
@@ -111,13 +112,16 @@ function makeProps(overrides: Partial<ExpensesViewProps> = {}): ExpensesViewProp
 
 const here = dirname(fileURLToPath(import.meta.url));
 const readSource = (name: string) => readFileSync(join(here, name), 'utf8');
+const VIEW_SRC = readSource('ExpensesView.tsx');
 
 describe('N71 费用与员工报销控制台（FIN-07）', () => {
-  it('默认首屏：读取态 + 顶部节点条当前高亮 2/3 + 三个页签 + 身份条 + 无禁词', () => {
+  it('P46：首屏不再渲染自指子链路节点条，边界句在页；三个页签 + 身份条 + 无禁词', () => {
     const html = renderToStaticMarkup(<ExpensesWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('当前节点 2/3');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('aria-current="step"');
+    expect(html).not.toContain('当前节点 2/3');
+    expect(html).toContain('data-testid="expenses-boundary"');
+    expect(EXPENSES_BOUNDARY).toContain('费用控制不发放付款退款');
     expect(html).toContain('正在读取费用与报销口径与员工主档…');
     expect(html).toContain('① 费用单（列表 / 新建）');
     expect(html).toContain('② 报销草算与批准（草稿 / 独立批准）');
@@ -126,34 +130,40 @@ describe('N71 费用与员工报销控制台（FIN-07）', () => {
     expect(html).not.toMatch(/临时|测试|演示|示例|mock|Mock/);
   });
 
-  it('节点条：前只读链接指向成本核算与用途链，后只读链接指向实际收付，当前为 span', () => {
+  it('P46：子链路常量保留（自指 route 与「旁路承接」hint 仍在常量里）但不渲染；可见正文无 FIN/Nxx/旁路承接/表名', () => {
     const html = renderToStaticMarkup(<ExpensesView {...makeProps()} />);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/costing"[^>]*data-role="prev"/);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/payments"[^>]*data-role="next"/);
-    expect(html).not.toMatch(/<a\b[^>]*data-role="current"/);
-    expect(html).toContain('data-role="current"');
     expect(EXPENSES_NODE_STEPS.filter((s) => s.state === 'current')).toHaveLength(1);
     expect(EXPENSES_NODE_STEPS).toHaveLength(3);
-    expect(html).toContain('核算成本与用途');
-    expect(html).toContain('办理费用与员工报销');
-    expect(html).toContain('安排收付票据与计划');
+    expect(EXPENSES_NODE_STEPS[1].route).toBe('/page/expenses');
+    expect(EXPENSES_NODE_STEPS[1].hint).toContain('旁路承接');
+    expect(html).not.toContain('data-role="current"');
+    expect(html).not.toMatch(/href="#\/page\/expenses"/);
+    expect(html).toContain('href="#/page/costing"');
+    expect(html).toContain('成本核算与用途链');
+    expect(html).toContain('费用与员工报销控制台');
+    const txt = html.replace(/<[^>]+>/g, ' ');
+    for (const w of ['FIN-07', 'N71', '旁路承接', 'FIN-05', 'N47', 'FIN-04', 'N45', '6 张业务记录', '6 张表', 'expense_document', 'expense_lifecycle_control']) {
+      expect(txt).not.toContain(w);
+    }
+    expect(VIEW_SRC).not.toContain('<NodeStepper');
+    expect(VIEW_SRC).toContain('DesignTool');
   });
 
   it('费用单页签：真口径统计、三性质与去向、筛选空态带当前筛选、原合成样张已移除', () => {
     const html = renderToStaticMarkup(<ExpensesView {...makeProps()} />);
-    expect(html).toContain('expense_document · 真实 0 单');
-    expect(html).toContain('expense_lifecycle_control · 真实 0 条');
-    expect(html).toContain('employee · 在岗 456 / 离职 3,574');
+    expect(html).toContain('费用单登记 0 张');
+    expect(html).toContain('生命周期控制 0 条');
+    expect(html).toContain('员工主档 · 在岗 456 / 离职 3,574');
     expect(html).toContain('expenses-summary 0 单 · 员工 4,030 人');
-    expect(html).toContain('暂无费用单（expense_document 等 6 表真实 0 行；原本地合成费用单与草稿已移除；当前筛选：全部状态 / 全部性质）');
+    expect(html).toContain('暂无费用单（费用相关记录 0 条；原本地合成费用单与草稿已移除；当前筛选：全部状态 / 全部性质）');
     expect(html).toContain('费用类别目录待业务给真源（本地只认「差旅与业务费用」）');
-    expect(html).toContain('老库其他销售费用目录 1 行 / 明细 1 行仅为 schema 探针（未导数据）');
+    expect(html).toContain('历史其他销售费用目录 1 行 / 明细 1 行仅为结构占位（未导数据）');
     // 三性质与去向
     for (const n of EXPENSE_NATURES) {
       expect(html).toContain(n.label);
       expect(html).toContain(n.debt);
     }
-    expect(html).toContain('内部预提没有外部贸易债务、不走 partner 贸易结算');
+    expect(html).toContain('内部预提没有外部贸易债务、不走往来贸易结算');
     // 筛选 chips 齐全
     for (const f of DOC_STATUS_FILTERS) expect(html).toContain(f.label);
     for (const f of NATURE_FILTERS) expect(html).toContain(f.label);
@@ -164,7 +174,7 @@ describe('N71 费用与员工报销控制台（FIN-07）', () => {
 
   it('费用单页签：新建表单全部禁用 + 员工主档真实行与分页 + 模具/利息维度保留', () => {
     const html = renderToStaticMarkup(<ExpensesView {...makeProps()} />);
-    expect(html).toContain('草稿 · 写端点未挂 HTTP · 表单禁用');
+    expect(html).toContain('草稿 · 办理尚未开放 · 表单禁用');
     expect(html).toContain('批准人 ≠ 编制人（财务复核与费用经办分离）');
     expect(html).toContain('不保存假草稿');
     expect((html.match(/<button[^>]*disabled[^>]*>\s*(存草稿|提交批准|＋ 新建费用单)\s*<\/button>/g) || []).length).toBeGreaterThanOrEqual(3);
@@ -175,13 +185,13 @@ describe('N71 费用与员工报销控制台（FIN-07）', () => {
     expect(html).toContain('韩明亮');
     expect(html).toContain('产销专员');
     expect(html).toContain('57');
-    expect(html).toContain('来源 page/employee-roster（status=active）');
+    expect(html).toContain('来源：在岗员工主档');
     expect(ROSTER.rows).toHaveLength(ROSTER_PAGE_SIZE);
     // 模具/利息维度保留且动作禁用
     expect(html).toContain('模具费用归属与客户逐日利息');
     expect(html).toContain('办理模具费用');
     expect(html).toContain('保存逐日利息草算');
-    expect(html).toContain('mold_maintenance_expense_allocation 0 行');
+    expect(html).toContain('模具维修费用分摊 0 条');
     expect(html).toContain('不代维护验收');
     expect(html).toContain('不直接收款');
   });
@@ -189,15 +199,15 @@ describe('N71 费用与员工报销控制台（FIN-07）', () => {
   it('报销草算与批准页签：流程条、空态、7+2 命令状态表与独立批准说明', () => {
     const html = renderToStaticMarkup(<ExpensesView {...makeProps({ tab: 'approval' })} />);
     for (const x of APPROVAL_FLOW) expect(html).toContain(x);
-    expect(html).toContain('7 个命令 handler 已存在，未挂 HTTP');
-    expect(html).toContain('暂无草稿（expense_document 0 行；cloud/server/src/expense/ 7 个 handler 未挂路由，从未写入；原本地合成草稿已移除）');
-    expect(html).toContain('接最小写闭环：createDraft / reviseDraft / approvePost 挂 HTTP');
+    expect(html).toContain('办理动作尚未开放');
+    expect(html).toContain('暂无草稿（费用单 0 条；费用办理尚未开放，从未写入；原本地合成草稿已移除）');
+    expect(html).toContain('后续开放顺序：新建草稿、修订草稿、依原批准登记费用');
     for (const c of EXPENSE_COMMANDS) {
       expect(html).toContain(c.command);
       expect(html).toContain(c.label);
     }
-    expect(EXPENSE_COMMANDS.filter((c) => c.state === 'handler 已有单测 · 未挂 HTTP')).toHaveLength(7);
-    expect(EXPENSE_COMMANDS.filter((c) => c.state === '无服务端实现')).toHaveLength(2);
+    expect(EXPENSE_COMMANDS.filter((c) => c.state === '办理尚未开放')).toHaveLength(7);
+    expect(EXPENSE_COMMANDS.filter((c) => c.state === '本页不办理')).toHaveLength(2);
     for (const q of QUEUE_BUCKETS) {
       expect(html).toContain(q.label);
       expect(html).toContain(q.source);
@@ -216,33 +226,33 @@ describe('N71 费用与员工报销控制台（FIN-07）', () => {
     }
     for (const a of LIFECYCLE_ACTIONS) expect(html).toContain(a.label);
     expect((html.match(/<button[^>]*disabled[^>]*>\s*(限制|恢复|冲销|替代)\s*<\/button>/g) || []).length).toBeGreaterThanOrEqual(4);
-    expect(html).toContain('暂无生命周期记录（expense_lifecycle_control 0 条 / expense_lifecycle_event 0 条；restrict / restore / reverse / replace 写端点未挂；原本地生命周期矩阵已移除）');
+    expect(html).toContain('暂无生命周期记录（生命周期控制 0 条 / 生命周期事件 0 条；限制、恢复、冲销、替代办理尚未开放；原本地生命周期矩阵已移除）');
     for (const r of VALIDATION_RULES) {
       expect(html).toContain(r.name);
       expect(html).toContain(r.rule);
     }
     expect(html).toContain('内部预提');
     expect(html).toContain('无外部贸易债务');
-    expect(html).toContain('只冲同法人 / 同币 / 同性质的原 charge');
+    expect(html).toContain('只冲同法人 / 同币 / 同性质的原费用');
     expect(html).toContain('批准人 ≠ 编制人');
     for (const c of READ_SCOPE_CASES) expect(html).toContain(c.name);
     expect(html).toContain('缺源与读取权分别核对，不从页面可见推定可办理');
-    expect(html).toContain('入口归位（D-78）');
-    expect(html).toContain('菜单11 第 8 页签「费用与报销」或维持旁路指引，需业务拍板');
+    expect(html).toContain('入口说明');
+    expect(html).toContain('入口是否进菜单第 8 页签「费用与报销」待业务拍板');
     expect(html).not.toMatch(/临时|测试|演示|示例|mock|Mock/);
   });
 
   it('口径与来源抽屉：6 节齐全、含真实计数与 7 命令边界', () => {
     const html = renderToStaticMarkup(<ExpensesView {...makeProps({ tab: 'docs', drawerOpen: true })} />);
     expect(html).toContain('compact-drawer');
-    expect(html).toContain('真实来源与当前计数');
+    expect(html).toContain('现有数据与当前计数');
     expect(html).toContain('三性质与办理分段');
     expect(html).toContain('5 步办理路线与责任岗');
-    expect(html).toContain('7 命令 handler 与写端点边界');
+    expect(html).toContain('七个办理动作与办理边界');
     expect(html).toContain('校验规则与生命周期四态');
-    expect(html).toContain('入口归位（D-78）与未知回执');
+    expect(html).toContain('入口说明与未知回执');
     expect(html).toContain('费用单 0 / 生命周期控制 0 / 生命周期事件 0 / 运费申请 0 / 提成分摊 0 / 模具维修分摊 0 条');
-    expect(html).toContain('老库其他销售费用目录 1 行、明细 1 行（均为 schema 探针）');
+    expect(html).toContain('历史其他销售费用目录 1 行、明细 1 行（均为结构占位）');
     expect(html).toContain('在岗 456 / 离职 3,574 / 部门 46 个 / 账号 466（已关联员工 0）');
     for (const s of EXPENSE_STEPS) expect(html).toContain(s.label);
     for (const x of DRAWER_ENTRY) expect(html).toContain(x.k);
@@ -260,7 +270,7 @@ describe('N71 费用与员工报销控制台（FIN-07）', () => {
     const emptyHtml = renderToStaticMarkup(
       <ExpensesView {...makeProps({ summary: null, roster: null, loading: false })} />,
     );
-    expect(emptyHtml).toContain('expense_document · 真实 — 单');
+    expect(emptyHtml).toContain('费用单登记 — 张');
     expect(emptyHtml).toContain('正在读取员工主档…');
     expect(emptyHtml).toContain('员工主档');
     expect(formatNumber(null)).toBe('—');
@@ -324,7 +334,7 @@ describe('N48 FIN-05 费用域真口径核对区', () => {
   });
 
   it('面板渲染 6 表 + 老库目录/明细 + 员工 真口径字段', () => {
-    for (const label of ['费用单', '生命周期控制', '生命周期事件', '运费费用申请', '佣金费用分摊', '模具维修费用分摊', '老库费用目录', '老库费用明细', '员工']) {
+    for (const label of ['费用单', '生命周期控制', '生命周期事件', '运费费用申请', '佣金费用分摊', '模具维修费用分摊', '历史费用目录', '历史费用明细', '员工']) {
       expect(REVIEW_SRC).toContain(label);
     }
   });

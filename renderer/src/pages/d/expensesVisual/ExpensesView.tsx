@@ -1,5 +1,6 @@
 import React from 'react';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import Pager from '../../../components/visualShared/Pager';
 import ExpensesRealityReview from './ExpensesRealityReview';
 import type {
@@ -49,12 +50,12 @@ export const EXPENSE_NATURES: Array<{
     key: 'external',
     label: '外部应付',
     debt: '产生外部贸易债务',
-    desc: '对合作方 / 供应商的外部应付；付款核销另在 FIN-04 资金岗，不在本页付款。',
+    desc: '对合作方 / 供应商的外部应付；付款核销另在资金岗的实际收付页办理，不在本页付款。',
   },
   {
     key: 'employee',
     label: '员工报销',
-    debt: 'typed 债务转换（不走 partner 贸易结算）',
+    debt: '债务转换（不走往来贸易结算）',
     desc: '对内部员工的报销债务；报销受益员工取真实员工主档，不是账号或供应商。',
   },
   {
@@ -88,7 +89,7 @@ export const EXPENSE_STEPS: Array<{ no: number; label: string; owner: string; de
   {
     no: 3,
     label: '生效与支付（正式费用）',
-    owner: '财务复核 → 资金岗（FIN-04）',
+    owner: '财务复核 → 资金岗',
     desc: '依原批准登记正式费用并生成生命周期控制（active）；支付与付款核销由资金岗另办，本页不代付款。',
   },
   {
@@ -105,30 +106,33 @@ export const EXPENSE_STEPS: Array<{ no: number; label: string; owner: string; de
   },
 ];
 
-export const APPROVAL_FLOW = ['草稿', '提交', '财务批准（独立）', '生效', '支付（FIN-04）'] as const;
+export const APPROVAL_FLOW = ['草稿', '提交', '财务批准（独立）', '生效', '支付（另在收付页办理）'] as const;
+// P46：3 节点子链路（节点2 route=/page/expenses 自指本页 + hint「FIN-07 · N71 · 旁路承接」、节点1/3 相邻段换名、hint 全为 FIN-0x · Nxx）整条不画；
+// 常量保留导出供引用。
+export const EXPENSES_BOUNDARY = '本页分清外部应付、员工报销与内部预提；费用控制不发放付款退款，费用单、报销草算与批准、生命周期分见下方三页签。';
 
 export const QUEUE_BUCKETS: Array<{ key: string; label: string; source: string }> = [
-  { key: 'pending', label: '待批准', source: '已提交未批准 · 依赖 expense_document' },
-  { key: 'approved', label: '已批准', source: '已登记正式费用 · 依赖 expense_lifecycle_control' },
-  { key: 'restricted', label: '已限制', source: '限制未来新用途 · 依赖 expense_lifecycle_control' },
-  { key: 'reversed', label: '已冲销', source: '冲销原费用 · 依赖 expense_lifecycle_event' },
+  { key: 'pending', label: '待批准', source: '已提交未批准 · 依赖费用单' },
+  { key: 'approved', label: '已批准', source: '已登记正式费用 · 依赖生命周期控制' },
+  { key: 'restricted', label: '已限制', source: '限制未来新用途 · 依赖生命周期控制' },
+  { key: 'reversed', label: '已冲销', source: '冲销原费用 · 依赖生命周期事件' },
 ];
 
 export const EXPENSE_COMMANDS: Array<{
   command: string;
   label: string;
   effect: string;
-  state: 'handler 已有单测 · 未挂 HTTP' | '无服务端实现';
+  state: '办理尚未开放' | '本页不办理';
 }> = [
-  { command: 'expense.createDraft', label: '建费用草稿', effect: '保存完整草稿（三性质字段条件互斥）', state: 'handler 已有单测 · 未挂 HTTP' },
-  { command: 'expense.reviseDraft', label: '保存新修订', effect: '新修订使原批准失效，不改原历史', state: 'handler 已有单测 · 未挂 HTTP' },
-  { command: 'expense.approvePost', label: '依原批准登记费用', effect: '独立批准人 ≠ 编制人，核对版本 CAS 后登记正式费用', state: 'handler 已有单测 · 未挂 HTTP' },
-  { command: 'expense.restrict', label: '限制未来新用途', effect: '仅限制后续用途，不改原费用金额', state: 'handler 已有单测 · 未挂 HTTP' },
-  { command: 'expense.restoreApproved', label: '恢复未来资格', effect: '恢复后续使用资格，保留原控制事件', state: 'handler 已有单测 · 未挂 HTTP' },
-  { command: 'expense.reverseApproved', label: '冲销原费用', effect: '冲销原已批准费用并留财务处置', state: 'handler 已有单测 · 未挂 HTTP' },
-  { command: 'expense.replaceApproved', label: '以获准新费用替代', effect: '原费用转 superseded，新费用须另有获准', state: 'handler 已有单测 · 未挂 HTTP' },
-  { command: 'mold.recordMaintenanceExpense', label: '办理模具费用', effect: '既有维护费用基准、同币分配、原反向，不代维护验收', state: '无服务端实现' },
-  { command: 'interest.calculateDaily', label: '保存逐日利息草算', effect: '固定 customer 范围，管理观察或合同费用草算，不直接收款', state: '无服务端实现' },
+  { command: 'expense.createDraft', label: '建费用草稿', effect: '保存完整草稿（三性质字段条件互斥）', state: '办理尚未开放' },
+  { command: 'expense.reviseDraft', label: '保存新修订', effect: '新修订使原批准失效，不改原历史', state: '办理尚未开放' },
+  { command: 'expense.approvePost', label: '依原批准登记费用', effect: '独立批准人 ≠ 编制人，核对版本后登记正式费用', state: '办理尚未开放' },
+  { command: 'expense.restrict', label: '限制未来新用途', effect: '仅限制后续用途，不改原费用金额', state: '办理尚未开放' },
+  { command: 'expense.restoreApproved', label: '恢复未来资格', effect: '恢复后续使用资格，保留原控制事件', state: '办理尚未开放' },
+  { command: 'expense.reverseApproved', label: '冲销原费用', effect: '冲销原已批准费用并留财务处置', state: '办理尚未开放' },
+  { command: 'expense.replaceApproved', label: '以获准新费用替代', effect: '原费用转已被替代，新费用须另有获准', state: '办理尚未开放' },
+  { command: 'mold.recordMaintenanceExpense', label: '办理模具费用', effect: '既有维护费用基准、同币分配、原反向，不代维护验收', state: '本页不办理' },
+  { command: 'interest.calculateDaily', label: '保存逐日利息草算', effect: '固定 customer 范围，管理观察或合同费用草算，不直接收款', state: '本页不办理' },
 ];
 
 export const LIFECYCLE_STATES: Array<{ key: string; label: string; desc: string }> = [
@@ -139,15 +143,15 @@ export const LIFECYCLE_STATES: Array<{ key: string; label: string; desc: string 
 ];
 
 export const LIFECYCLE_ACTIONS: Array<{ key: string; label: string; hint: string }> = [
-  { key: 'restrict', label: '限制', hint: 'expense.restrict handler 未挂 HTTP' },
-  { key: 'restore', label: '恢复', hint: 'expense.restoreApproved handler 未挂 HTTP' },
-  { key: 'reverse', label: '冲销', hint: 'expense.reverseApproved handler 未挂 HTTP' },
-  { key: 'replace', label: '替代', hint: 'expense.replaceApproved handler 未挂 HTTP' },
+  { key: 'restrict', label: '限制', hint: '办理尚未开放' },
+  { key: 'restore', label: '恢复', hint: '办理尚未开放' },
+  { key: 'reverse', label: '冲销', hint: '办理尚未开放' },
+  { key: 'replace', label: '替代', hint: '办理尚未开放' },
 ];
 
 export const VALIDATION_RULES: Array<{ name: string; rule: string }> = [
-  { name: '内部预提', rule: '无外部贸易债务：不生成外部应付，不进 partner 贸易结算。' },
-  { name: '信用抵减', rule: '只冲同法人 / 同币 / 同性质的原 charge，跨法人或跨币种不互抵。' },
+  { name: '内部预提', rule: '无外部贸易债务：不生成外部应付，不走往来贸易结算。' },
+  { name: '信用抵减', rule: '只冲同法人 / 同币 / 同性质的原费用，跨法人或跨币种不互抵。' },
   { name: '金额上限', rule: '抵减金额不得超过原费用净额；金额最多四位小数。' },
   { name: '批准人', rule: '批准人 ≠ 编制人：财务复核岗与费用经办岗分离，服务端强制。' },
   { name: '修订批准', rule: '准确修订的批准不能迁移到下一修订；新修订须重新独立批准。' },
@@ -155,14 +159,14 @@ export const VALIDATION_RULES: Array<{ name: string; rule: string }> = [
 
 export const MOLD_DIMENSION: Array<{ k: string; v: string }> = [
   { k: '办理口径', v: '既有维护的费用基准、同币分配、原反向；不代维护验收' },
-  { k: '命令', v: 'mold.recordMaintenanceExpense 无服务端实现（原本地模型已移除）' },
-  { k: '真表', v: 'mold_maintenance_expense_allocation 真实 0 行' },
+  { k: '办理状态', v: '模具费用登记本页不办理（原本地模型已移除）' },
+  { k: '现有记录', v: '模具维修费用分摊 0 条' },
 ];
 
 export const INTEREST_DIMENSION: Array<{ k: string; v: string }> = [
-  { k: '范围', v: '固定 customer 范围，客户逐日利息' },
+  { k: '范围', v: '固定客户范围，客户逐日利息' },
   { k: '用途', v: '只作管理观察或合同费用草算，不直接收款' },
-  { k: '命令', v: 'interest.calculateDaily 无服务端实现（原本地模型已移除）' },
+  { k: '办理状态', v: '逐日利息计算本页不办理（原本地模型已移除）' },
 ];
 
 export const READ_SCOPE_CASES: Array<{ name: string; state: string; desc: string }> = [
@@ -174,15 +178,15 @@ export const READ_SCOPE_CASES: Array<{ name: string; state: string; desc: string
 ];
 
 export const DRAWER_ENTRY: Array<{ k: string; v: string }> = [
-  { k: 'D-78 入口归位', v: '菜单11 第 8 页签「费用与报销」或维持旁路指引，需业务拍板' },
-  { k: '菜单现状', v: '菜单 11 资金与核销 7 页签不含本页；/page/expenses 路由已在 domains 与 AppShell finance 域' },
-  { k: '现存入口', v: 'roleViews 步骤链（ROLE-19 / 25 的 #expenses）与结算页 next 指引（员工报销 / 内部预提分流 FIN-07）' },
+  { k: '入口说明', v: '入口是否进菜单第 8 页签「费用与报销」待业务拍板' },
+  { k: '菜单现状', v: '菜单资金与核销 7 页签暂不含本页' },
+  { k: '现存入口', v: '结算页分流（员工报销 / 内部预提）与岗位流程入口' },
 ];
 
 export const UNKNOWN_RECEIPT_NOTES = [
   '原尝试回执未知时保留原身份、原请求号与冻结输入，不换键重做；须按原请求号向服务端对账。',
-  '页面勾选只是查阅，不代审批、不代来源证明；审批与冲销须留服务端回执（版本 CAS）。',
-  '任一计数缺失时不推断、不补 0：空态写明哪张表 0 行与去哪建。',
+  '页面勾选只是查阅，不代审批、不代来源证明；审批与冲销须留回执。',
+  '任一计数缺失时不推断、不补 0：空态写明暂无记录与办理去向。',
 ];
 
 export function formatNumber(value: number | null | undefined): string {
@@ -270,17 +274,13 @@ export default function ExpensesView(props: ExpensesViewProps) {
 
   return (
     <div className="exw-page compact-stack">
-      <NodeStepper
-        steps={EXPENSES_NODE_STEPS}
-        goal="成本核算与用途链 → 费用与员工报销控制台 → 实际收付（付款核销）"
-        currentHint="本页看费用单（外部应付 / 员工报销 / 内部预提）、报销草稿与独立批准、生命周期（限制 / 恢复 / 冲销 / 替代）；费用域 6 张真表 0 行，写动作全部禁用并写明原因。"
-      />
+      <p className="exw-boundary" data-testid="expenses-boundary">{EXPENSES_BOUNDARY}</p>
       <ExpensesRealityReview />
 
       <header className="compact-surface compact-stack exw-head">
         <div className="compact-head">
           <div className="exw-title">
-            <p className="exw-kicker">11. 资金与核销 · FIN-07 · N71</p>
+            <p className="exw-kicker">资金与核销 · 费用与员工报销</p>
             <h1>费用与员工报销控制台</h1>
           </div>
           <div className="compact-row exw-head-actions">
@@ -300,23 +300,23 @@ export default function ExpensesView(props: ExpensesViewProps) {
           <div className="exw-stat">
             <small>费用单</small>
             <strong>{formatNumber(docCount)}</strong>
-            <span>expense_document · 真实 {formatNumber(docCount)} 单</span>
+            <span>费用单登记 {formatNumber(docCount)} 张</span>
           </div>
           <div className="exw-stat">
             <small>草稿</small>
             <strong>{formatNumber(docCount === null ? null : 0)}</strong>
-            <span>费用域 6 表 0 行 · 无未批准修订</span>
+            <span>费用相关记录暂无数据 · 无未批准修订</span>
           </div>
           <div className="exw-stat">
             <small>已批准</small>
             <strong>{formatNumber(controlCount === null ? null : 0)}</strong>
-            <span>expense_lifecycle_control · 真实 {formatNumber(controlCount)} 条</span>
+            <span>生命周期控制 {formatNumber(controlCount)} 条</span>
           </div>
           <div className="exw-stat">
             <small>员工</small>
             <strong>{formatNumber(employeeCount)}</strong>
             <span>
-              employee · 在岗 {formatNumber(activeCount)} / 离职 {formatNumber(leftCount)}
+              员工主档 · 在岗 {formatNumber(activeCount)} / 离职 {formatNumber(leftCount)}
             </span>
           </div>
         </div>
@@ -331,9 +331,9 @@ export default function ExpensesView(props: ExpensesViewProps) {
         </div>
 
         <p className="compact-muted">
-          本页口径为费用与员工报销：expense_document / expense_lifecycle_control / expense_lifecycle_event / transport_freight_expense_application / commission_expense_allocation / mold_maintenance_expense_allocation 真实 {formatNumber(docCount)} ·{' '}
-          {formatNumber(controlCount)} · {formatNumber(eventCount)} · {formatNumber(freightCount)} · {formatNumber(commissionCount)} ·{' '}
-          {formatNumber(moldCount)} 行；老库其他销售费用目录 {formatNumber(legacyCatalog)} 行 / 明细 {formatNumber(legacyDetails)} 行仅为 schema 探针（未导数据）；员工底数真实（employee {formatNumber(employeeCount)}，在岗 {formatNumber(activeCount)} / 离职 {formatNumber(leftCount)}，部门 {formatNumber(deptCount)} 个）。
+          本页展示费用与员工报销现有数据：费用单 {formatNumber(docCount)} · 生命周期控制{' '}
+          {formatNumber(controlCount)} · 生命周期事件 {formatNumber(eventCount)} · 运费申请 {formatNumber(freightCount)} · 提成分摊 {formatNumber(commissionCount)} ·{' '}
+          模具维修分摊 {formatNumber(moldCount)} 条；历史其他销售费用目录 {formatNumber(legacyCatalog)} 行 / 明细 {formatNumber(legacyDetails)} 行仅为结构占位（未导数据）；员工 {formatNumber(employeeCount)} 人（在岗 {formatNumber(activeCount)} / 离职 {formatNumber(leftCount)}，部门 {formatNumber(deptCount)} 个）。
         </p>
         {loading ? (
           <p className="compact-muted" role="status">
@@ -429,7 +429,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                         {loading
                           ? '正在读取费用单…'
                           : zeroDocs
-                            ? `暂无费用单（expense_document 等 6 表真实 ${formatNumber(docCount)} 行；原本地合成费用单与草稿已移除；当前筛选：${statusLabel} / ${natureLabel}）`
+                            ? `暂无费用单（费用相关记录 ${formatNumber(docCount)} 条；原本地合成费用单与草稿已移除；当前筛选：${statusLabel} / ${natureLabel}）`
                             : `费用单 ${formatNumber(docCount)} 张需接写端点后列表读取；当前筛选：${statusLabel} / ${natureLabel}`}
                       </td>
                     </tr>
@@ -437,7 +437,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                 </table>
               </div>
               <p className="compact-muted">
-                expenses-summary 真口径：费用单 {formatNumber(docCount)} 张；员工 {formatNumber(employeeCount)} 人（在岗 {formatNumber(activeCount)} / 离职{' '}
+                现有数据：费用单 {formatNumber(docCount)} 张；员工 {formatNumber(employeeCount)} 人（在岗 {formatNumber(activeCount)} / 离职{' '}
                 {formatNumber(leftCount)}）；费用类别目录待业务给真源（本地只认「差旅与业务费用」）。
               </p>
             </section>
@@ -468,7 +468,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                 </table>
               </div>
               <p className="compact-muted">
-                员工报销与内部预提由结算页分流至 FIN-07：员工报销债务由费用 typed 转换产生，内部预提没有外部贸易债务、不走 partner 贸易结算。
+                员工报销与内部预提由结算页分流至本页：员工报销债务由费用单据转换产生，内部预提没有外部贸易债务、不走往来贸易结算。
               </p>
             </section>
 
@@ -476,7 +476,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
               <div className="compact-head">
                 <h3>模具费用归属与客户逐日利息</h3>
                 <span className="compact-count">
-                  mold_maintenance_expense_allocation {formatNumber(moldCount)} 行 · 无写端点
+                  模具维修费用分摊 {formatNumber(moldCount)} 条 · 办理尚未开放
                 </span>
               </div>
               <div className="exw-split-2">
@@ -528,7 +528,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
             <section className="compact-surface compact-stack" aria-label="新建费用单">
               <div className="compact-head">
                 <h3>新建费用单</h3>
-                <span className="compact-count">草稿 · 写端点未挂 HTTP · 表单禁用</span>
+                <span className="compact-count">草稿 · 办理尚未开放 · 表单禁用</span>
               </div>
               <div className="exw-form-grid">
                 <label className="exw-field">
@@ -672,7 +672,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                 </p>
               ) : null}
               <p className="compact-muted">
-                来源 page/employee-roster（status=active）：只作报销受益员工的真实对照来源；员工主档部分姓名含备注、部分落在迁移兜底部门，按部门筛选后再选人；员工不是账号或供应商，不按岗位编造人员。
+                来源：在岗员工主档，只作报销受益员工的对照来源；员工主档部分姓名含备注、部分落在迁移兜底部门，按部门筛选后再选人；员工不是账号或供应商，不按岗位编造人员。
               </p>
             </section>
           </div>
@@ -685,7 +685,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
             <section className="compact-surface compact-stack" aria-label="报销草算与批准">
               <div className="compact-head">
                 <h3>报销草算与批准</h3>
-                <span className="compact-count">7 个命令 handler 已存在，未挂 HTTP</span>
+                <span className="compact-count">办理动作尚未开放</span>
               </div>
               <div className="exw-flow" aria-label="报销办理流程">
                 {APPROVAL_FLOW.map((x, i) => (
@@ -711,21 +711,21 @@ export default function ExpensesView(props: ExpensesViewProps) {
                   <tbody>
                     <tr>
                       <td colSpan={7} className="exw-empty-cell">
-                        暂无草稿（expense_document {formatNumber(docCount)} 行；cloud/server/src/expense/ 7 个 handler 未挂路由，从未写入；原本地合成草稿已移除）
+                        暂无草稿（费用单 {formatNumber(docCount)} 条；费用办理尚未开放，从未写入；原本地合成草稿已移除）
                       </td>
                     </tr>
                   </tbody>
                 </table>
               </div>
               <p className="compact-muted">
-                接最小写闭环：createDraft / reviseDraft / approvePost 挂 HTTP（幂等键 + 版本 CAS + 原请求号），页面办理改为调接口；新建/修订只产生草稿，无正式费用或生命周期控制。
+                后续开放顺序：新建草稿、修订草稿、依原批准登记费用（含版本核对与原请求号）；新建与修订只产生草稿，不产生正式费用或生命周期控制。
               </p>
             </section>
 
             <section className="compact-surface compact-stack" aria-label="费用办理与开放状态">
               <div className="compact-head">
                 <h3>费用办理与开放状态</h3>
-                <span className="compact-count">7 个 handler 未挂 HTTP · 2 个无服务端实现</span>
+                <span className="compact-count">7 个办理待开放 · 2 个本页不办理</span>
               </div>
               <div className="exw-table-scroll">
                 <table className="compact-dense exw-command-table" data-no-pager>
@@ -744,7 +744,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                         <td>{c.label}</td>
                         <td>{c.effect}</td>
                         <td>
-                          <span className={`exw-pill${c.state === '无服务端实现' ? '' : ' is-accent'}`}>{c.state}</span>
+                          <span className={`exw-pill${c.state === '本页不办理' ? '' : ' is-accent'}`}>{c.state}</span>
                         </td>
                       </tr>
                     ))}
@@ -752,7 +752,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                 </table>
               </div>
               <p className="compact-muted">
-                7 个 handler（createDraft / reviseDraft / approvePost / restrict / restoreApproved / reverseApproved / replaceApproved）已在 cloud/server/src/expense/ 带单测，但 index.ts 只挂 page/expenses-summary；mold.recordMaintenanceExpense 与 interest.calculateDaily 无服务层对应。
+                新建草稿、修订草稿、批准入账、限制、恢复、冲销、替代七个办理动作的服务端处理尚未开放；模具费用登记与逐日利息不在本页办理。
               </p>
             </section>
           </div>
@@ -761,7 +761,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
             <section className="compact-surface compact-stack" aria-label="草稿队列">
               <div className="compact-head">
                 <h3>草稿队列</h3>
-                <span className="compact-count">expense_document {formatNumber(docCount)} · 生命周期事件 {formatNumber(eventCount)}</span>
+                <span className="compact-count">费用单 {formatNumber(docCount)} · 生命周期事件 {formatNumber(eventCount)}</span>
               </div>
               <div className="exw-queue-grid">
                 {QUEUE_BUCKETS.map((b) => (
@@ -773,14 +773,14 @@ export default function ExpensesView(props: ExpensesViewProps) {
                 ))}
               </div>
               <p className="compact-muted">
-                草稿、批准、生效与支付分层：草稿只产生未批准修订；生效依原批准登记正式费用；支付由资金岗在 FIN-04 另办。
+                草稿、批准、生效与支付分层：草稿只产生未批准修订；生效依原批准登记正式费用；支付由资金岗在实际收付页另办。
               </p>
             </section>
 
             <section className="compact-surface compact-stack" aria-label="批准动作">
               <div className="compact-head">
                 <h3>独立批准与退回</h3>
-                <span className="compact-count">写端点未挂 HTTP · 表单禁用</span>
+                <span className="compact-count">办理尚未开放 · 表单禁用</span>
               </div>
               <div className="exw-form-grid">
                 <label className="exw-field">
@@ -850,7 +850,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                   <tbody>
                     <tr>
                       <td colSpan={6} className="exw-empty-cell">
-                        暂无生命周期记录（expense_lifecycle_control {formatNumber(controlCount)} 条 / expense_lifecycle_event {formatNumber(eventCount)} 条；restrict / restore / reverse / replace 写端点未挂；原本地生命周期矩阵已移除）
+                        暂无生命周期记录（生命周期控制 {formatNumber(controlCount)} 条 / 生命周期事件 {formatNumber(eventCount)} 条；限制、恢复、冲销、替代办理尚未开放；原本地生命周期矩阵已移除）
                       </td>
                     </tr>
                   </tbody>
@@ -900,7 +900,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                 </table>
               </div>
               <p className="compact-muted">
-                缺源与读取权分别核对，不从页面可见推定可办理：当前没有真实费用单，不对任一情形作判定；缺当前目的读取权时遮蔽费用金额、员工与收款方资料、原单据、占用明细及原回执。费用经办、本人 / 获授权代办、部门审核、财务独立复核仅为职责说明，无固定 ROLE-ID。
+                缺源与读取权分别核对，不从页面可见推定可办理：当前没有费用单，不对任一情形作判定；缺当前目的读取权时遮蔽费用金额、员工与收款方资料、原单据、占用明细及原回执。费用经办、本人 / 获授权代办、部门审核、财务独立复核仅为职责说明，无固定角色编号。
               </p>
             </section>
           </div>
@@ -923,8 +923,8 @@ export default function ExpensesView(props: ExpensesViewProps) {
 
             <section className="compact-surface compact-stack" aria-label="入口归位">
               <div className="compact-head">
-                <h3>入口归位（D-78）</h3>
-                <span className="compact-count">菜单11 第 8 页签或维持旁路指引 · 待业务拍板</span>
+                <h3>入口说明</h3>
+                <span className="compact-count">入口是否进菜单待业务确认</span>
               </div>
               <dl className="exw-facts">
                 {DRAWER_ENTRY.map((x) => (
@@ -935,7 +935,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                 ))}
               </dl>
               <p className="compact-muted">
-                页面有路由 / 无菜单入口：结算页已把员工报销与内部预提分流到 FIN-07，本页作为旁路承接页存在；入口是否进菜单 11 第 8 页签待业务确认。
+                本页可从结算页分流进入（员工报销与内部预提）；入口是否进菜单第 8 页签待业务确认。
               </p>
             </section>
           </div>
@@ -952,21 +952,21 @@ export default function ExpensesView(props: ExpensesViewProps) {
           </header>
           <div className="compact-stack">
             <section>
-              <h4>真实来源与当前计数</h4>
+              <h4>现有数据与当前计数</h4>
               <ul className="exw-list">
                 <li>
-                  费用与报销口径（GET /api/tnet/page/expenses-summary）：费用单 {formatNumber(docCount)} / 生命周期控制{' '}
+                  费用与报销记录：费用单 {formatNumber(docCount)} / 生命周期控制{' '}
                   {formatNumber(controlCount)} / 生命周期事件 {formatNumber(eventCount)} / 运费申请 {formatNumber(freightCount)} /
-                  提成分摊 {formatNumber(commissionCount)} / 模具维修分摊 {formatNumber(moldCount)} 条；老库其他销售费用目录{' '}
-                  {formatNumber(legacyCatalog)} 行、明细 {formatNumber(legacyDetails)} 行（均为 schema 探针）；员工 {formatNumber(employeeCount)} 人。
+                  提成分摊 {formatNumber(commissionCount)} / 模具维修分摊 {formatNumber(moldCount)} 条；历史其他销售费用目录{' '}
+                  {formatNumber(legacyCatalog)} 行、明细 {formatNumber(legacyDetails)} 行（均为结构占位）；员工 {formatNumber(employeeCount)} 人。
                 </li>
                 <li>
-                  员工主档（GET /api/tnet/page/employee-roster）：在岗 {formatNumber(activeCount)} / 离职 {formatNumber(leftCount)} /
+                  员工主档：在岗 {formatNumber(activeCount)} / 离职 {formatNumber(leftCount)} /
                   部门 {formatNumber(deptCount)} 个 / 账号 {formatNumber(roster?.summary.accounts ?? null)}（已关联员工{' '}
                   {formatNumber(roster?.summary.linkedAccounts ?? null)}）；仅作报销受益员工对照，库内无账号-员工映射。
                 </li>
-                <li>{summary?.note || '费用域 6 张表均为 0 行；老库其他销售费用目录/明细只有 schema 探针，未导费用数据。'}</li>
-                <li>员工报销与内部预提由结算页分流至 FIN-07：员工报销债务由费用 typed 转换产生，内部预提没有外部贸易债务。</li>
+                <li>{summary?.note || '费用相关记录暂无数据；历史其他销售费用目录/明细只有结构占位，未导入费用数据。'}</li>
+                <li>员工报销与内部预提由结算页分流至本页：员工报销债务由费用单据转换产生，内部预提没有外部贸易债务。</li>
               </ul>
             </section>
 
@@ -994,7 +994,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
             </section>
 
             <section>
-              <h4>7 命令 handler 与写端点边界</h4>
+              <h4>七个办理动作与办理边界</h4>
               <ul className="exw-list">
                 {EXPENSE_COMMANDS.map((c) => (
                   <li key={c.command}>
@@ -1003,7 +1003,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                 ))}
               </ul>
               <p className="compact-muted">
-                写动作须服务端校验（幂等键 + 版本 CAS + 岗位权限 + 职责分离）；当前 7 个 handler 未挂 HTTP、其余 2 个无服务端实现，本页写动作全部禁用并保留口径，不伪造状态。
+                写动作须经校验（防重复提交、版本核对、岗位权限与职责分离）；当前 7 个办理动作尚未开放、其余 2 个本页不办理，本页写动作全部禁用并保留口径，不伪造状态。
               </p>
             </section>
 
@@ -1024,7 +1024,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
             </section>
 
             <section>
-              <h4>入口归位（D-78）与未知回执</h4>
+              <h4>入口说明与未知回执</h4>
               <ul className="exw-list">
                 {DRAWER_ENTRY.map((x) => (
                   <li key={x.k}>
@@ -1034,7 +1034,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                 {UNKNOWN_RECEIPT_NOTES.map((t) => (
                   <li key={t}>{t}</li>
                 ))}
-                <li>模具费用归属：mold_maintenance_expense_allocation 0 行；客户逐日利息：无表，固定 customer 范围不直接收款。</li>
+                <li>模具费用归属：模具维修费用分摊 0 条；客户逐日利息：固定客户范围，不直接收款。</li>
               </ul>
             </section>
           </div>
