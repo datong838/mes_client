@@ -171,7 +171,7 @@
 .cdemand-compact .cdemand-queue h2{font-size:14px;margin:0 0 6px}
 .cdemand-compact .cdemand-queue>p{font-size:11px;margin:0 0 8px}
 .cdemand-compact .cdemand-task{padding:6px 8px}
-.cdemand-compact .cdemand-examples{padding:12px;margin:12px 18px 20px}
+.cdemand-compact .cdemand-examples{padding:12px;margin:12px 0 20px}
 .cdemand-compact .cdemand-examples header{gap:8px;align-items:center}
 .cdemand-compact .cdemand-examples h2{font-size:14px;margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .cdemand-compact .cdemand-examples header input{min-height:30px;padding:4px 8px;font-size:12px;width:min(220px,100%)}
@@ -211,8 +211,10 @@
   .cdemand-compact .cdemand-heading{padding:8px 0 4px}
   .cdemand-compact .cdemand-layout{grid-template-columns:minmax(0,1fr);padding:0 0 20px}
   .cdemand-compact .cdemand-queue{max-height:none}
-  .cdemand-compact .cdemand-examples{margin:10px 12px 16px}
+  .cdemand-compact .cdemand-examples{margin:10px 0 16px}
   /* 全局 tbody td{height:1px!important} 在窄屏卡片布局下会把单元格压扁，本页显式还原高度 */
   .cdemand-compact table tbody td{height:auto!important}
   .cdemand-compact .cdemand-example-layout{grid-template-columns:minmax(0,1fr)}
 }
+/* 分段切换：.cdemand-layout 的 display:grid 会盖过 hidden 属性，导致「本岗具体任务」块在所有页签下重复出现；统一强制隐藏 */
+.cdemand-workspace [hidden]{display:none!important}
