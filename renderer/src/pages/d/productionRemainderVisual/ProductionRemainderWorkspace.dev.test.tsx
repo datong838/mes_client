@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import ProductionRemainderWorkspace, { PL_NODE_STEPS, PL_STEPPER_GOAL, PL_STEPPER_HINT } from './ProductionRemainderWorkspace';
+import ProductionRemainderWorkspace, { PL_NODE_STEPS, PL_STEPPER_GOAL, PL_STEPPER_HINT, PL_BOUNDARY } from './ProductionRemainderWorkspace';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENTRY_SRC = readFileSync(join(HERE, 'ProductionRemainderWorkspace.tsx'), 'utf-8');
@@ -12,21 +12,39 @@ const HOOK_SRC = readFileSync(join(HERE, 'useRemainderReality.ts'), 'utf-8');
 const PANEL_SRC = readFileSync(join(HERE, 'RemainderRealityReview.tsx'), 'utf-8');
 const BANNED = ['测试', '演示', '示例', 'mock', 'Mock'];
 
-// N16 · PLN-04 余量重排、关闭与重开（#/page/production-remainder）
-describe('N16 顶部节点条（余量四节点，当前=余量核对）', () => {
-  it('节点定义：当前第 1 节点，四节点顺序与口径', () => {
+// P28 · 余量重排、关闭与重开（#/page/production-remainder）
+// 子链路含跨域「现场交接」+ 换名整条不画；原始记录业务标签优先、技术字段进二级折叠；0 值给口径句；AI 保持。
+describe('P28 子链路去重与字段名业务化（余量页）', () => {
+  it('首屏不再渲染子链路节点条；导出常量保留供测试但不渲染', () => {
+    const html = renderToStaticMarkup(<ProductionRemainderWorkspace />);
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('其余节点为只读跳转');
+    expect(html).toContain('data-testid="remain-boundary"');
+    expect(PL_BOUNDARY).toContain('现场占用');
+    expect(ENTRY_SRC).not.toContain('<NodeStepper');
     expect(PL_NODE_STEPS.map(s => s.label)).toEqual(['余量核对', '余量重排', '关闭/恢复', '现场交接']);
-    expect(PL_NODE_STEPS.filter(s => s.state === 'current').map(s => s.no)).toEqual([1]);
-    expect(PL_STEPPER_GOAL).toBe('余量核对 → 重排 → 关闭/恢复 → 现场交接');
     expect(PL_STEPPER_HINT).toContain('11,149');
     expect(PL_STEPPER_HINT).toContain('6,924,064');
   });
 
-  it('首屏渲染节点条：当前节点 1/4、只读说明', () => {
+  it('原始记录折叠项业务标签优先，技术字段与 JSON 进二级折叠', () => {
+    // 原始记录折叠在结果/来源抽屉内渲染，SSR 首屏不含；以源码断言结构存在
+    expect(ENTRY_SRC).toContain('remain-original-biz');
+    expect(ENTRY_SRC).toContain('查看技术字段与原值');
+    expect(ENTRY_SRC).toContain('remain-original-tech');
+    expect(ENTRY_SRC).toContain('当时状态记录');
+    expect(ENTRY_SRC).toContain('原可处理余量');
+    expect(ENTRY_SRC).toContain('JSON.stringify(data,null,2)');
+  });
+
+  it('6 数字卡 0 值口径句与剩余能力保留', () => {
     const html = renderToStaticMarkup(<ProductionRemainderWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 1/4');
-    expect(html).toContain('aria-current="step"');
+    expect(html).toContain('余量重排、关闭与重开');
+    expect(PANEL_SRC).toContain('这些 0 是现有数据确实没有办理记录');
+    expect(PANEL_SRC).toContain('remainder-zero-note');
+    // AI 折叠块与组件保持原样（本方案不改）
+    expect(ENTRY_SRC).toContain('AI 辅助核对 · 余量处理');
+    expect(ENTRY_SRC).toContain('AiWorkspaceReview');
   });
 });
 
@@ -43,7 +61,7 @@ describe('N16 余量处理明细当前记录核对区（读真端点，不拿合
     expect(ENTRY_SRC).toContain('remain-review');
     const html = renderToStaticMarkup(<ProductionRemainderWorkspace />);
     expect(html).toContain('余量重排、关闭与重开');
-    expect(html).toContain('剩余量重新安排');
+    expect(html).toContain('查看余量办理');
   });
 });
 

@@ -38,6 +38,9 @@ export default function RemainderRealityReview() {
           ))}
         </div>
       )}
+      {rows.length > 0 ? (
+        <p className="remain-reality-zero" data-testid="remainder-zero-note">这些 0 是现有数据确实没有办理记录，不是补零；有原作业后才谈可处理余量。</p>
+      ) : null}
       {s.reason ? <p className="remain-reality-reason">{s.reason}</p> : null}
       {s.note ? <p className="remain-reality-foot">{s.note}</p> : null}
     </section>

@@ -46,3 +46,14 @@
 .remain-reality-foot{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:900px){.remain-reality-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.remain-reality{padding:12px}.remain-reality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* P28 · 余量页边界句、0 值口径与原始记录二级折叠 */
+.remain-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
+.remain-reality-zero{margin:8px 0 4px;padding:8px 10px;border-left:3px solid #b98a3f;background:#fffaf0;color:#7a5a22;font-size:12px;line-height:1.6;border-radius:6px}
+.remain-original-tech{margin-top:8px;padding:6px 10px;border:1px dashed #c9d6ea;border-radius:6px;background:#f8faff}
+.remain-original-tech>summary{font-size:12px}
+.remain-original-biz{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:8px 0 4px;font-size:12px}
+.remain-original-biz>div{display:flex;flex-direction:column;gap:2px;padding:6px 8px;border:1px solid #e0e7f4;border-radius:6px;background:#fafcff}
+.remain-original-biz small{color:#61749a;font-size:11px}
+.remain-original-biz span{color:#2d4360;line-height:1.5}
+@media(max-width:700px){.remain-original-biz{grid-template-columns:1fr}}
