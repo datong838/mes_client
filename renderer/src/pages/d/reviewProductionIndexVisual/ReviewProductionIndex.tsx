@@ -14,5 +14,5 @@ const entries=[
 ];
 
 export default function ReviewProductionIndex({onBack}){
- return <BusinessDirectory eyebrow="业务浏览 / 业务页面" title="业务页面入口" description="按业务领域打开现有代表页面。" note="以下为当前可查看的代表性业务对照，不表示该领域的全部页面或业务能力已完成。各工作区资料独立，进入后请重新选择单据。" entries={entries} searchPlaceholder="例如：采购、质量、仓储" backLabel="返回浏览入口" onBack={onBack}/>;
+ return <BusinessDirectory eyebrow="业务浏览 / 业务页面" title="业务页面入口" description="按业务领域打开现有代表页面。" note="以下为常用业务入口；进入工作区后请按当前单据办理。" entries={entries} searchPlaceholder="例如：采购、质量、仓储" backLabel="返回浏览入口" onBack={onBack}/>;
 }

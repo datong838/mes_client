@@ -56,7 +56,7 @@ export default function DesignOverview(){
  const pick=id=>{setSelected(id);setSaved(false);};
  const reset=()=>{setStatus('全部状态');setKeyword('');setSelected(rows[0].id);};
  const open=href=>{window.location.hash=href;};
- const detailLines=[['示意行 1',current.object,current.qty,current.state,current.tone],['示意行 2',current.sub,'—','待办理','info']];
+ const detailLines=[[current.no+'-1',current.object,current.qty,current.state,current.tone],[current.no+'-2',current.sub,'—','待办理','info']];
  return <main className="si-page">
   <header className="si-header"><div><p>常用界面 / 交互规范</p><h1>常用界面与交互</h1><span>按单据查看界面状态，并从常用界面进入对应工作区。</span></div><a href="#workbench">返回我的工作</a></header>
   <section className="si-section" aria-label="状态实例表">

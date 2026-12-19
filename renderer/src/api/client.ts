@@ -10,6 +10,7 @@
  * - 403 统一提示：调用 onForbidden 回调并抛出 FORBIDDEN 错误
  */
 
+import { toBusinessError } from '../lib/errorCopy';
 import {
   ApiError,
   FORBIDDEN_MESSAGE,
@@ -110,12 +111,13 @@ function extractBizCode(payload: unknown): string | undefined {
 }
 
 function extractMessage(payload: unknown, fallback: string): string {
+  // H14 方案 §3.2：服务端 message 先过业务话映射（字段名/幂等键不外露）；code 字段另存 bizCode 供分支用
   if (payload && typeof payload === 'object') {
     const record = payload as Record<string, unknown>;
     const candidate = record['message'] ?? record['error'];
-    if (typeof candidate === 'string' && candidate.length > 0) return candidate;
+    if (typeof candidate === 'string' && candidate.length > 0) return toBusinessError(candidate);
   }
-  if (typeof payload === 'string' && payload.length > 0) return payload;
+  if (typeof payload === 'string' && payload.length > 0) return toBusinessError(payload);
   return fallback;
 }
 

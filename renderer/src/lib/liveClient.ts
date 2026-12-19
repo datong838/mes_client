@@ -10,6 +10,8 @@
  *   - 页面里写的 '/api/tnet/page/inventory' 直接透传；
  *   - 页面里写的 'page/inventory' 补成 '/api/tnet/page/inventory'。
  */
+import { toBusinessError, httpStatusText } from './errorCopy';
+
 export interface LiveClient {
   get<T>(path: string, query?: Record<string, unknown>): Promise<T>;
   post<T>(path: string, body?: unknown): Promise<T>;
@@ -38,13 +40,25 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   });
   const text = await res.text();
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status} ${text.slice(0, 160)}`);
+    // H14 方案 §3.2：不把原始报文塞进错误文本；先取服务端 message 翻业务话，取不到给状态说明。
+    // 原始 text 只进控制台（诊断用）。
+    console.debug('[liveClient] 请求失败', res.status, text.slice(0, 500));
+    let msg = '';
+    try {
+      const payload = JSON.parse(text) as { message?: unknown; error?: unknown };
+      const m = payload?.message ?? payload?.error;
+      if (typeof m === 'string') msg = m;
+    } catch {
+      /* 非 JSON 响应走状态说明 */
+    }
+    throw new Error(msg ? toBusinessError(msg) : `请求未成功（${httpStatusText(res.status)}）`);
   }
   if (!text) return undefined as T;
   try {
     return JSON.parse(text) as T;
   } catch {
-    throw new Error(`响应不是 JSON：${text.slice(0, 120)}`);
+    console.debug('[liveClient] 响应非 JSON', text.slice(0, 200));
+    throw new Error('系统返回内容无法识别，请稍后重试');
   }
 }
 

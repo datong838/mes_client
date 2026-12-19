@@ -65,7 +65,6 @@ export default function DesignAttachments({onBack}) {
     <td data-label="操作"><button type="button" className="si-link" onClick={e=>{e.stopPropagation();pick(r.id);}}>查看 →</button></td>
    </tr>)}</tbody></table></div>
    {list.length===0&&<div className="si-empty"><strong>当前条件下没有单据</strong>清除单号或状态条件后重新查询。<button type="button" onClick={reset}>清除条件</button></div>}
-   <p className="si-note">状态为界面呈现口径：暂收不等于已入库、待同步不等于已报工成功、结果未知不重复提交，办理以对应工作区记录为准。</p>
   </section>
   {current&&<section className="si-section" aria-label="单据办理明细" aria-live="polite">
    <div className="si-detail-head"><div><span className="si-docno">单据类型 {current.no}</span><h2>{current.object}</h2></div><span className="si-badge" data-tone={current.tone}>{current.state}</span></div>

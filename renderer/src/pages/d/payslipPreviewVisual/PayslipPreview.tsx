@@ -35,14 +35,14 @@ export default function PayslipPreview() {
     <section className="oc-order">
       <div><span>员工</span><strong>按当前登录人</strong><small>本页不指定具体员工</small></div>
       <div><span>工资月份</span><strong>无（没有工资条）</strong><small>payroll_employee_statement 无记录</small></div>
-      <div><span>应发合计</span><strong>未产生</strong><small>工资单 {real ? fmtN(real.payrollRuns) : '…'} 行（迁移占位）</small></div>
+      <div><span>应发合计</span><strong>未产生</strong><small>工资单 {real ? fmtN(real.payrollRuns) : '…'} 条历史迁移记录</small></div>
       <div><span>责任岗</span><strong>薪资专员岗</strong><small>本人可查看 · 他人遮蔽</small></div>
     </section>
 
     <p role="status" style={{margin: '10px 0', color: '#687a91', lineHeight: 1.7}}>
       {err
         ? `工资口径读取失败（${err}），本页不摆任何编造的工资单与金额。`
-        : `现有数据口径：工资单 ${real ? fmtN(real.payrollRuns) : '…'} 行、工资行 ${real ? fmtN(real.payrollLines) : '…'} 行都是迁移占位；工资条 ${real ? fmtN(real.payrollStatements) : '…'} 份、明细行 0、申诉 ${real ? fmtN(real.appeals !== undefined ? real.appeals : 0) : '…'} 条 —— 没有算过的工资，所以本人暂时看不到工资明细。`}
+        : `现有数据：工资单 ${real ? fmtN(real.payrollRuns) : '…'} 条、工资行 ${real ? fmtN(real.payrollLines) : '…'} 条都是历史迁移记录；工资条 ${real ? fmtN(real.payrollStatements) : '…'} 份、明细行 0、申诉 ${real ? fmtN(real.appeals !== undefined ? real.appeals : 0) : '…'} 条 —— 没有算过的工资，所以本人暂时看不到工资明细。`}
     </p>
 
     <div className="pq-todo">

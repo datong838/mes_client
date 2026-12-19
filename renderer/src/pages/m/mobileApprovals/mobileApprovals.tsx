@@ -255,8 +255,8 @@ export function MobileApprovals(props: MobileApprovalsProps): JSX.Element {
 
       {loading ? <p data-testid="loading">加载中…</p> : null}
       {error ? (
-        <p data-testid="error" role="alert">
-          [{error.code}] {error.message}
+        <p data-testid="error" role="alert" data-error-code={error.code}>
+          {error.message}
         </p>
       ) : null}
 

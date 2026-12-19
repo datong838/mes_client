@@ -233,7 +233,8 @@ export function MobilePickPage({ api }: MobilePickPageProps): React.ReactElement
         await load();
       } catch (err) {
         const e = err as MobilePickError;
-        setError(e.code ? `[${e.code}] ${e.message}` : e.message);
+        // H14 方案 §3.2：错误条只显示业务消息，码名不渲染给用户
+        setError(e.message);
       } finally {
         setSubmittingLineId(null);
       }

@@ -12,6 +12,6 @@ export default function LocationPicker({value, onChange, zone = '', label = '库
       <option value="">选择库位…</option>
       {options.map(o => <option key={o.code} value={o.code}>{o.label}</option>)}
     </select>
-    {hint && <small>来自 <a href="#location-master">库位主数据</a>：只列在用库位，停用与已合并的不出现。{value ? `当前：${whName(options.find(o => o.code === value)?.wh)} / ${zoneName(options.find(o => o.code === value)?.zone)}` : ''}</small>}
+    {hint && <small>取自<a href="#location-master">库位主数据</a>。仅列在用库位，停用与已合并的不出现。{value ? `当前：${whName(options.find(o => o.code === value)?.wh)} / ${zoneName(options.find(o => o.code === value)?.zone)}` : ''}</small>}
   </label>;
 }

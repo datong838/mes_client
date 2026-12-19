@@ -85,7 +85,7 @@ export default function CustomerSelectorReview({onBack}) {
           <button className="cu-confirm" type="button" onClick={() => (quoteRow ? returnToQuote(current) : setConfirmed(current.code))}>{quoteRow ? '带回报价行：' : '确认选择 '}{current.name}</button>
           <div className="cu-next"><strong>下一步</strong><p>销售岗位核对客户资料及报价需求，再按实际流程办理。</p></div>
         </> : <div className="cu-empty"><strong>尚未选择客户</strong><p>从列表中选择一家客户，查看编码、币种与账期。</p></div>}
-        <div className="cu-result"><strong>本页选择结果</strong><p>{result ? `${result.code} · ${result.name}` : '尚未确认任何客户'}</p><small>确认只在本页留痕，不写回客户主数据。</small></div>
+        <div className="cu-result"><strong>本页选择结果</strong><p>{result ? `${result.code} · ${result.name}` : '尚未确认任何客户'}</p><small>本次选择仅用于界面演示，不影响实际资料。</small></div>
       </section>
     </div>
   </main>;

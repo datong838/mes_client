@@ -15,5 +15,5 @@ const entries = [
 ];
 
 export default function ReviewSupportIndex() {
-  return <BusinessDirectory eyebrow="业务浏览 / 支持业务" title="查看支持业务页面" description="按主题进入现有工作路线和代表画面。" note="这里汇集可查看的代表性业务对照，不表示所有业务页面或交互均已完成。各页面资料独立，进入后请重新选择单据。" entries={entries} searchPlaceholder="例如：模具、结算、能源" backLabel="返回浏览入口"/>;
+  return <BusinessDirectory eyebrow="业务浏览 / 支持业务" title="查看支持业务页面" description="按主题进入现有工作路线和代表画面。" note="以下为常用业务入口；进入工作区后请按当前单据办理。" entries={entries} searchPlaceholder="例如：模具、结算、能源" backLabel="返回浏览入口"/>;
 }
