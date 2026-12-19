@@ -11,11 +11,12 @@ import {useWorkspaceReducer,useWorkspaceState} from '../customerDemand/Workspace
 import {tasks,actors,canRead,definitions,policies,initialProfileState,profileReducer,current,taskOf,policyOf,bodyIssues,policyIssues,validate,preview,frame} from './profileModel';
 import './parameterProfiles.css';
 import OriginalFacts from '../../../components/visualShared/OriginalFacts';
-import NodeStepper,{type NodeStepperStep} from '../../../components/visualShared/NodeStepper';
 import {useParameterSource,EMPTY_PARAMETER_SOURCE,type ParameterSourceState} from './useParameterSource';
 const PHASE={create:'新建清单草稿',revise:'修订清单草稿',publish:'发布固定清单'};
 const STATE={draft:'可编辑草稿',approved:'独立审核已齐',submitted:'送审中，尚未全部通过',converted:'已转换为正式清单'};
 const WHEN=s=>s?.replace('T',' ').replace('+08:00','（东八区）');
+// P11：主区展示时把案例里的「主体（未接入）」口径换成业务话，不改模型字段与业务逻辑。
+const bizText=s=>String(s??'').replaceAll('主体（未接入）','本主体');
 function Hint({text,children}){return <ContextHint text={text}>{children}</ContextHint>;}
 function Dialog({title,close,children}){
  const id=useId(),ref=useRef(null),closeRef=useRef(close);closeRef.current=close;
@@ -24,52 +25,70 @@ function Dialog({title,close,children}){
  return <div className="ppr-backdrop"><section className="ppr-dialog" role="dialog" aria-modal="true" aria-labelledby={id} ref={ref} tabIndex={-1} onKeyDown={key}><header><h2 id={id}>{title}</h2><button className="button" onClick={close} aria-label="关闭对话框，返回工序参数清单">返回</button></header>{children}</section></div>;
 }
 const ROUTE=[['选准用途与原版','明确工序、清单码、初版或确切基版及当前必填政策。'],['编制完整成员','逐个选择固定定义修订、必填/可选与显示顺序；不在这里填写实际工序数值。'],['保存草稿新修订','每次修订保存完整正文和全部新源行，原稿不覆盖。'],['专用校验与独立审查','专用检查器通过才可送审；降低默认必填须完整限定审核。普通本稿由工艺与工程两岗分别审查；降低默认必填仍需限定批准。'],['核当前来源后发布','仅消费本稿原报告、依赖与准确批准；并发新基版必须重核。'],['后续工程另行采用','正式清单成员不可编辑；既有路线保原引用，新用途另核资格。']];
-// ── N10 · ENG-02 工序参数清单：顶部节点条 / 三步定位条 / 参数集真实来源 / 口径与来源抽屉（B08 共享件，2026-12-17）──
-export const PARAMETER_PROFILE_NODE_STEPS: NodeStepperStep[] = [
-  {no:1,label:'编路线与用料',hint:'ENG-02 · N09 · 工艺路线与用料草稿',state:'done',route:'/page/engineering-bundle'},
-  {no:2,label:'维护工序参数',hint:'ENG-02 · 本页：参数集 → 工艺清单 → 现场填值',state:'current'},
-  {no:3,label:'整包组包与独立审核',hint:'ENG-02 · 规格 / 路线 / 用料 / 质量固定同一包后送审',state:'todo'},
-  {no:4,label:'排程与现场填值',hint:'PLN-02 · 发布后的清单供现场按工序填实际值',state:'todo'},
-];
-export const PARAMETER_PROFILE_STEPPER_GOAL = '编路线与用料 → 维护工序参数 → 整包组包与独立审核 → 排程与现场填值';
-export const PARAMETER_PROFILE_STEPPER_HINT = '本页只办 ENG-02 工序参数清单：真实来源只读 engineering-route-source（工序类型 91 · 路线样本 50 · 当前路线 24 道工序 · 参数定义 / 清单修订 / 参数值 0-0-0）；参数定义与清单表当前 0 行，页面如实显示空态，不补默认值。';
+// ── P11 · ENG-02 工序参数清单：页头只读边界 / 只读分区说明 / 参数集来源 / 本岗任务重排 / 口径与来源抽屉（2026-12-19）──
+export const PARAMETER_PROFILE_BOUNDARY = '本页只办工序参数清单：参数定义、清单修订与参数值如实显示现有记录（当前 0 行），空态不补默认值；清单不自动更新旧路线，发布后的清单在作业现场按工序填实际值。';
 export const PARAMETER_PROFILE_STAGES = ['参数集','工艺清单','现场填值'] as const;
-/** 页内三步定位条（§⑧ 三步结构）：只做定位，不办理、不改状态。 */
+/** P11：一行只读分区说明（由原「办理三步」步骤条降级），只说明分区与本页范围，不办理、不改状态。 */
 export function ParameterStageStrip({active=1}:{active?:number}){
   const idx=Math.min(Math.max(0,Number(active)||0),PARAMETER_PROFILE_STAGES.length-1);
-  return <nav className="ppr-stage-strip" aria-label="工序参数清单三步">
-    <span className="ppr-stage-title">办理三步</span>
-    <ol>{PARAMETER_PROFILE_STAGES.map((label,i)=><li key={label} className={i===idx?'is-on':i<idx?'is-done':''} aria-current={i===idx?'step':undefined}><span className="ppr-stage-no">{i+1}</span>{label}</li>)}</ol>
-    <span className="ppr-stage-note">当前停留：{PARAMETER_PROFILE_STAGES[idx]}；本条只做定位，不办理、不改变状态</span>
-  </nav>;
+  return <p className="ppr-stage-strip" data-readonly="true">
+    <span className="ppr-stage-title">分区说明</span>
+    <span className="ppr-stage-list">参数集 · 工艺清单 · 现场填值（本页编制参数清单，实际填值在作业现场）</span>
+    <span className="ppr-stage-note" aria-hidden="true" data-active={PARAMETER_PROFILE_STAGES[idx]} />
+  </p>;
+}
+// P11 · 本岗任务重排：3 步主线（常显）→ 异常命中才显 → 其它办理场景折叠；21 项任务一项不少。
+export const PARAMETER_MAIN_TASKS = ['create','revise','publish'] as const;
+export const PARAMETER_ANOMALY_TASKS = ['emptyDenied','duplicate','wrongScope','staleDraft','submitted','partial','revoked','expired','unknown','baseChanged','definitionChanged','missing','wrongBinding'] as const;
+export const PARAMETER_OTHER_TASKS = ['first','limited','empty','inheritMismatch','forbidden'] as const;
+/** 异常是否命中：只看该任务案例当前状态，未命中不显示；不改 reducer 与状态字段。 */
+export function parameterAnomalyHit(id:string,x:any):boolean{
+  if(!x)return false;
+  const issues=bodyIssues(x);
+  switch(id){
+    case 'emptyDenied': return !x.form.body.members.length && (x.report?.outcome==='failed' || !x.sources.allowEmpty);
+    case 'duplicate': return issues.some(m=>m.includes('各自唯一'));
+    case 'wrongScope': return issues.some(m=>m.includes('不是工序步骤作用范围'));
+    case 'staleDraft': return !!x.draft && x.form.expectedVersion!==x.draft.version;
+    case 'submitted': return x.draft?.state==='submitted' && !(x.partialSteps?.length);
+    case 'partial': return !!x.partialSteps?.some(step=>step.decision==='pending');
+    case 'revoked': return x.currentAuthority?.publisher===false;
+    case 'expired': return !!(x.approval?.expiresAt && x.now && Date.parse(x.now)>Date.parse(x.approval.expiresAt));
+    case 'unknown': return !!x.unknown;
+    case 'baseChanged': { const series=[...(x.sources.formalSeries||[])].sort((a,b)=>a.revisionNo-b.revisionNo); const base=series.find(p=>p.id===x.form.body.baseProfileRevisionId); return !!(base && series.at(-1)?.revisionNo>base.revisionNo); }
+    case 'definitionChanged': return (x.sources.definitionHeads||[]).some(h=>{const d=definitions.find(dd=>dd.id===h.id); return !d || d.head!==h.version;});
+    case 'missing': return x.sources.complete===false || x.sources.baseBirthComplete===false;
+    case 'wrongBinding': return !!(x.approval && x.draft && x.approval.draftRevisionId!==x.draft.revisionId);
+    default: return false;
+  }
 }
 /** 参数集（定义库）第一入口：真实来源读数 + 参数定义 0 行空态。 */
 export function ParameterSourceBoard({source=EMPTY_PARAMETER_SOURCE}:{source?:ParameterSourceState}){
   const p=source.params;
   const ops=source.operationTypes.slice(0,8).map(o=>o.name).filter(Boolean);
-  return <section className="ppr-lib" aria-label="参数集真实来源" data-testid="parameter-source-board">
+  return <section className="ppr-lib" aria-label="参数集来源记录" data-testid="parameter-source-board">
     <header className="ppr-lib-head">
-      <div><small>第一步 · 参数集（定义库）</small><h2>参数定义与真实来源</h2></div>
-      <span className="ppr-lib-state">{source.state==='ready'?'真实来源已读':source.state==='error'?'来源读取失败':'正在读取真实来源…'}</span>
+      <div><small>第一步 · 参数集（定义库）</small><h2>参数定义与来源记录</h2></div>
+      <span className="ppr-lib-state">{source.state==='ready'?'来源已读':source.state==='error'?'来源读取失败':'正在读取来源记录…'}</span>
     </header>
     <dl className="ppr-lib-counts">
-      <div><dt>参数定义</dt><dd data-k="definitions">{p.definitions} 行</dd></div>
-      <div><dt>清单修订</dt><dd data-k="profileRevisions">{p.profileRevisions} 行</dd></div>
-      <div><dt>参数值</dt><dd data-k="values">{p.values} 行</dd></div>
-      <div><dt>工序类型</dt><dd data-k="operationTypes">{source.operationTypes.length} 条</dd></div>
-      <div><dt>路线样本</dt><dd data-k="routes">{source.routes.length} 条</dd></div>
+      <div><dt>参数定义</dt><dd data-k="definitionCount">{p.definitions} 行</dd></div>
+      <div><dt>清单修订</dt><dd data-k="revisionCount">{p.profileRevisions} 行</dd></div>
+      <div><dt>参数值</dt><dd data-k="valueCount">{p.values} 行</dd></div>
+      <div><dt>工序类型</dt><dd data-k="typeCount">{source.operationTypes.length} 条</dd></div>
+      <div><dt>路线样本</dt><dd data-k="routeSampleCount">{source.routes.length} 条</dd></div>
       <div><dt>当前路线</dt><dd data-k="routeCode">{source.route?`${source.route.code} · ${source.route.steps.length} 道工序`:'—'}</dd></div>
     </dl>
     {source.state==='error'&&<p className="ppr-lib-alert" role="alert">来源读取失败：{source.error||'未知错误'}；以下不展示定义行。</p>}
     {p.definitions===0
-      ? <p className="ppr-lib-empty" data-testid="parameter-source-empty">{source.state==='loading'?'正在读取真实来源…':`参数定义 ${p.definitions} 行：engineering_parameter_definition / engineering_parameter_definition_revision 当前无记录。去哪建：由工艺岗在参数集新建定义并由业务确认后灌入（定义读写端点尚未落库，另立卡）；下方成员编辑所用的定义来自本机清单草稿模型，仅用于核对清单结构。`}</p>
+      ? <p className="ppr-lib-empty" data-testid="parameter-source-empty">{source.state==='loading'?'正在读取来源记录…':`参数定义 ${p.definitions} 行：参数定义与修订当前暂无记录。去哪建：由工艺岗在参数集新建定义并由业务确认后灌入（定义录入尚未开放）；下方成员编辑所用的定义来自本页清单草稿，仅用于核对清单结构。`}</p>
       : <div className="ppr-table-scroll ppr-lib-scroll" role="region" aria-label="参数定义清单" tabIndex={0}>
           <table className="ppr-lib-table"><thead><tr><th>参数编码</th><th>参数名</th><th>类型</th><th>单位</th><th>适用</th><th>默认必填</th><th>修订</th><th>状态</th></tr></thead>
-            <tbody><tr><td colSpan={8} className="ppr-lib-empty">{`参数定义 ${p.definitions} 行（本端点只返回计数；参数定义明细查询尚未落库，不在此拼行）。`}</td></tr></tbody>
+            <tbody><tr><td colSpan={8} className="ppr-lib-empty">{`参数定义 ${p.definitions} 行（目前只提供数量统计，明细查询尚未开放，不在此拼行）。`}</td></tr></tbody>
           </table>
         </div>}
-    {ops.length>0&&<p className="ppr-lib-ops">工序类型真实读数（前 {ops.length} 条）：{ops.join('、')}</p>}
-    {source.note&&<details className="ppr-lib-note"><summary>来源端点口径说明</summary><p>{source.note}</p></details>}
+    {ops.length>0&&<p className="ppr-lib-ops">工序类型记录（前 {ops.length} 条）：{ops.join('、')}</p>}
+    <details className="ppr-lib-note"><summary>来源说明</summary><p>工序类型与路线来自现有路线记录；标准工时暂无数据来源，页面不预置默认值；参数定义与参数清单当前无记录。</p></details>
   </section>;
 }
 /** 右侧「口径与来源」抽屉：真实端点/真表读数、6 步完整路线、本页边界与时限。 */
@@ -77,13 +96,21 @@ export function ParameterProfilesDrawer({onClose}:{onClose:()=>void}){
   return <aside className="ppr-drawer" data-testid="parameter-profiles-drawer" role="dialog" aria-label="口径与来源">
     <header><strong>口径与来源</strong><button type="button" className="button secondary" onClick={onClose}>关闭</button></header>
     <section>
-      <h3>数据来源（真实端点与真表）</h3>
+      <h3>数据来源</h3>
       <ul className="ppr-drawer-list">
-        <li><code>GET /api/tnet/page/engineering-route-source</code>：operationTypes 91、routes 50、当前路线 XD-01-0436#0104A 24 道工序、<code>params</code> definitions 0 / profileRevisions 0 / values 0</li>
-        <li>真表读数：engineering_parameter_definition 0、engineering_parameter_definition_revision 0、route_parameter_profile_revision/member/member_origin 0、engineering_parameter_value 0、route_step_parameter_value 0</li>
-        <li>前序真表：operation_type 92、route_revision 1,460、route_step 16,493；product_spec_revision 329,493</li>
-        <li>本页无参数清单读写端点：成员编辑与审查流程仍在本机 reducer 中办理，未落库</li>
+        <li>路线来源（工序类型 91 条 / 路线样本 50 条 / 当前路线 XD-01-0436#0104A 24 道工序 / 参数定义 0 / 清单修订 0 / 参数值 0）</li>
+        <li>参数定义、清单修订与参数值当前均无记录；路线与工序类型取自现有路线记录，标准工时暂无数据来源。</li>
+        <li>前序记录：工序类型 92 条、路线修订 1,460 条、路线步骤 16,493 条；产品规格修订 329,493 条。</li>
+        <li>本页不直接写入参数清单：成员编辑与审查为本地办理流程，正式保存与发布待后续开放。</li>
       </ul>
+      <details className="ppr-drawer-dev"><summary>数据出处（技术核对）</summary>
+        <ul className="ppr-drawer-list">
+          <li><code>GET /api/tnet/page/engineering-route-source</code>：operationTypes 91、routes 50、当前路线 XD-01-0436#0104A 24 道工序、<code>params</code> definitions 0 / profileRevisions 0 / values 0</li>
+          <li>真表读数：engineering_parameter_definition 0、engineering_parameter_definition_revision 0、route_parameter_profile_revision/member/member_origin 0、engineering_parameter_value 0、route_step_parameter_value 0</li>
+          <li>前序真表：operation_type 92、route_revision 1,460、route_step 16,493；product_spec_revision 329,493</li>
+          <li>本页无参数清单读写端点：成员编辑与审查流程仍在本机 reducer 中办理，未落库</li>
+        </ul>
+      </details>
     </section>
     <section>
       <h3>办这件事的完整路线（6 步）</h3>
@@ -112,9 +139,9 @@ export default function ParameterProfilesWorkspace(){
  const [routeSeed,setRouteSeed]=useWorkspaceState('eng02.profile-route-source.v1',null),[routeOpen,setRouteOpen]=useState(false),[routeError,setRouteError]=useState('');
  const [engineeringSeed,setEngineeringSeed]=useWorkspaceState('eng02.profile-engineering-source.v1',null),[engineeringOpen,setEngineeringOpen]=useState(false);
  const createEngineering=()=>{const reader=captureProfilePublicationReader(state);if(!reader){setRouteError('当前不能读取本稿发布原件，请先核来源。');return;}const profileRevisionId=current(state).formal?.result?.profileRevisionId;if(!engineeringSeed||engineeringSeed.profileRevisionId!==profileRevisionId)setEngineeringSeed({reader,profileRevisionId,key:'engineering.profile-spec.'+current(state).caseInstance});setRouteError('');setEngineeringOpen(true);};
- if(engineeringOpen&&engineeringSeed)return <div className="eb-workspace eb-compact"><NodeStepper steps={PARAMETER_PROFILE_NODE_STEPS} goal={PARAMETER_PROFILE_STEPPER_GOAL} currentHint={PARAMETER_PROFILE_STEPPER_HINT}/><button className="button" onClick={()=>setEngineeringOpen(false)}>返回本参数清单</button><SpecDraftSession profileReader={engineeringSeed.reader} sessionPrefix={engineeringSeed.key}/></div>;
+ if(engineeringOpen&&engineeringSeed)return <div className="eb-workspace eb-compact"><button className="button" onClick={()=>setEngineeringOpen(false)}>返回本参数清单</button><SpecDraftSession profileReader={engineeringSeed.reader} sessionPrefix={engineeringSeed.key}/></div>;
  const createRoute=()=>{const publication=current(state).formal?.result;if(routeSeed&&routeSeed.profileRevisionId===publication?.profileRevisionId){setRouteOpen(true);return;}const seed=initialRouteSessionFromProfile(captureProfilePublicationReader(state));if(seed.error){setRouteError(seed.error);return;}setRouteSeed(seed);setRouteError('');setRouteOpen(true);};
- if(routeOpen&&routeSeed)return <div className="eb-workspace eb-compact"><NodeStepper steps={PARAMETER_PROFILE_NODE_STEPS} goal={PARAMETER_PROFILE_STEPPER_GOAL} currentHint={PARAMETER_PROFILE_STEPPER_HINT}/><button className="button" onClick={()=>setRouteOpen(false)}>返回本参数清单</button><RouteDraftSession initial={routeSeed} sessionKey={'engineering.profile-bound-route.'+routeSeed.owner}/></div>;
+ if(routeOpen&&routeSeed)return <div className="eb-workspace eb-compact"><button className="button" onClick={()=>setRouteOpen(false)}>返回本参数清单</button><RouteDraftSession initial={routeSeed} sessionKey={'engineering.profile-bound-route.'+routeSeed.owner}/></div>;
  return <ParameterProfilesView state={state} dispatch={dispatch} onCreateRoute={createRoute} onCreateEngineering={createEngineering} routeError={routeError} source={paramSource}/>;
 }
 export function ParameterProfilesView({state,dispatch,onCreateRoute=null,onCreateEngineering=null,routeError='',source=EMPTY_PARAMETER_SOURCE}:{state:any;dispatch:any;onCreateRoute?:any;onCreateEngineering?:any;routeError?:string;source?:ParameterSourceState}){
@@ -124,10 +151,10 @@ export function ParameterProfilesView({state,dispatch,onCreateRoute=null,onCreat
  const latestBase=c.sources.formalSeries.slice().sort((a,b)=>a.revisionNo-b.revisionNo).at(-1),originalBase=c.originalSources.formalSeries.slice().sort((a,b)=>a.revisionNo-b.revisionNo).at(-1);
  const editable=c.phase!=='publish'&&!c.unknown,send=(type,extra={})=>dispatch({type,...extra}),close=()=>send('close');
  useEffect(()=>setReviewComment(''),[c.role,c.caseInstance]);
- if(!canRead(c))return <div className="ppr-workspace ppr-compact"><NodeStepper steps={PARAMETER_PROFILE_NODE_STEPS} goal={PARAMETER_PROFILE_STEPPER_GOAL} currentHint={PARAMETER_PROFILE_STEPPER_HINT}/><ParameterStageStrip active={1}/><h1>工序参数清单</h1><section className="surface ppr-next"><h2>当前读取许可已撤回</h2><p>原来源、正文、数量、批准、未知定位和历史结果均不可读。保留全部原数据，界面不能自行恢复授权。</p><p>当前为本地许可观察；真实读取由原有授权来源处理。已保存或已投递的原办理不因此重发。</p><a className="button" href="#engineering-bundle">返回工程路线工作区</a></section></div>;
- return <div className="ppr-workspace ppr-compact"><NodeStepper steps={PARAMETER_PROFILE_NODE_STEPS} goal={PARAMETER_PROFILE_STEPPER_GOAL} currentHint={PARAMETER_PROFILE_STEPPER_HINT}/><ParameterStageStrip active={1}/><header className="ppr-heading"><div><p className="ppr-kicker">产品工程 · 路线与物料清单子模块</p><h1>工序参数清单</h1><p>本次案例 · 工序参数及草稿状态</p></div><p className="ui-hint">编制可复用的固定参数集合，先审清成员与必填规则，再形成正式版本。</p><div className="ppr-head-actions"><span className="ppr-tag">{c.draft?STATE[c.draft.state]:'新建清单'}</span><button type="button" className="button secondary" onClick={()=>setDrawerOpen(true)}>口径与来源</button></div></header><ParameterSourceBoard source={source}/><section className="ppr-review" aria-label="当前参数清单"><div className="ppr-review-head"><div><small>本次案例</small><h2>当前工序参数</h2><p>清单 {c.form.body.profileCode} · {c.draft?STATE[c.draft.state]:'尚未保存'}</p></div><button type="button" className="button primary" onClick={()=>document.querySelector('.ppr-editor')?.scrollIntoView({behavior:'smooth',block:'start'})}>查看与编辑明细</button></div><div className="ppr-review-scroll"><table><thead><tr><th>参数</th><th>类型 / 单位</th><th>本清单要求</th><th>查看</th></tr></thead><tbody>{c.form.body.members.map((m,i)=>{const d=definitions.find(x=>x.id===m.definitionId);return <tr key={i}><td>{d?.name||'参数待核'}</td><td>{d?`${d.type} / ${d.unit}`:'待核'}</td><td>{m.required?'必填':'可选'}</td><td><button type="button" onClick={()=>{const target=document.querySelector(`[aria-label="第${i+1}项固定定义"]`);target?.scrollIntoView({behavior:'smooth',block:'center'});if(target&&!target.disabled)target.focus({preventScroll:true});}}>查看明细</button></td></tr>})}</tbody></table></div>{!c.form.body.members.length&&<p>当前尚未加入参数。</p>}<p>此处展示参数要求，实际生产测量值需在作业时另行填写。</p></section>
-  <div className="ppr-layout"><aside className="surface ppr-queue"><h2>本岗任务</h2><p>每项使用独立指定原件，不借用其它工作区状态。</p><div className="ppr-task-list">{tasks.map(task=>{const x=state.cases[task.id];const label=x.unknown?'原结果未知':x.formal?'已正式发布':x.history.length?'已保存新稿':STATE[x.draft?.state]||'待编制';return <Hint key={task.id} text={`${task.title}：${task.note} 点击进入具体表单、当前条件与原记录。`}><button className={state.selected===task.id?'ppr-task ppr-active':'ppr-task'} onClick={()=>send('select',{id:task.id})} aria-pressed={state.selected===task.id}><strong>{task.title}</strong><small>{PHASE[task.action]} · {label}</small></button></Hint>;})}</div></aside>
- <main className="ppr-main"><section className="surface ppr-current"><header className="ppr-section-heading"><div><p className="ppr-kicker">主体（未接入） / 一厂</p><h2>{c.form.body.profileCode}</h2><p>{actors[c.role].name}</p></div><div className="ppr-role-pick"><label>本次身份<select value={c.role} onChange={e=>send('role',{role:e.target.value})}>{Object.entries(actors).map(([key,a])=><option key={key} value={key}>{a.name}</option>)}</select></label></div></header><DesignTool title="岗位与权限说明"><p className="inline-note">身份切换仅核对已有职责，不能由下拉框获得真实授权；当前权限撤销仍会阻断。本清单不授客户、生产、质量或设备操作许可。</p></DesignTool><dl className="ppr-facts"><div><dt>当前办理</dt><dd>{PHASE[c.phase]}</dd></div><div><dt>当前草稿</dt><dd>{c.draft?`${STATE[c.draft.state]||c.draft.state} · 第${c.draft.version}版`:'尚未保存'}</dd></div><div><dt>参数用途</dt><dd>工序步骤；定义固定类型和单位</dd></div><div><dt>原报告与批准</dt><dd>{c.approval?'本稿独立原件可核，不代表当前可直接发布':c.partialSteps?'尚有独立审核待完成':'没有本稿可消费发布绑定'}</dd></div></dl>
+ if(!canRead(c))return <div className="ppr-workspace ppr-compact"><p className="ui-state ppr-boundary" data-testid="ppr-boundary">{PARAMETER_PROFILE_BOUNDARY}</p><ParameterStageStrip active={1}/><h1>工序参数清单</h1><section className="surface ppr-next"><h2>当前读取许可已撤回</h2><p>原来源、正文、数量、批准、未知定位和历史结果均不可读。保留全部原数据，界面不能自行恢复授权。</p><p>当前为本地许可观察；真实读取由原有授权来源处理。已保存或已投递的原办理不因此重发。</p><a className="button" href="#engineering-bundle">返回工程路线工作区</a></section></div>;
+ return <div className="ppr-workspace ppr-compact"><p className="ui-state ppr-boundary" data-testid="ppr-boundary">{PARAMETER_PROFILE_BOUNDARY}</p><ParameterStageStrip active={1}/><header className="ppr-heading"><div><p className="ppr-kicker">产品工程 · 路线与物料清单子模块</p><h1>工序参数清单</h1><p>本次案例 · 工序参数及草稿状态</p></div><p className="ui-hint">编制可复用的固定参数集合，先审清成员与必填规则，再形成正式版本。</p><div className="ppr-head-actions"><span className="ppr-tag">{c.draft?STATE[c.draft.state]:'新建清单'}</span><button type="button" className="button secondary" onClick={()=>setDrawerOpen(true)}>口径与来源</button></div></header><ParameterSourceBoard source={source}/><section className="ppr-review" aria-label="当前参数清单"><div className="ppr-review-head"><div><small>本次案例</small><h2>当前工序参数</h2><p>清单 {bizText(c.form.body.profileCode)} · {c.draft?STATE[c.draft.state]:'尚未保存'}</p></div><button type="button" className="button primary" onClick={()=>document.querySelector('.ppr-editor')?.scrollIntoView({behavior:'smooth',block:'start'})}>查看与编辑明细</button></div><div className="ppr-review-scroll"><table><thead><tr><th>参数</th><th>类型 / 单位</th><th>本清单要求</th><th>查看</th></tr></thead><tbody>{c.form.body.members.map((m,i)=>{const d=definitions.find(x=>x.id===m.definitionId);return <tr key={i}><td>{d?.name||'参数待核'}</td><td>{d?`${d.type} / ${d.unit}`:'待核'}</td><td>{m.required?'必填':'可选'}</td><td><button type="button" onClick={()=>{const target=document.querySelector(`[aria-label="第${i+1}项固定定义"]`);target?.scrollIntoView({behavior:'smooth',block:'center'});if(target&&!target.disabled)target.focus({preventScroll:true});}}>查看明细</button></td></tr>})}</tbody></table></div>{!c.form.body.members.length&&<p>当前尚未加入参数。</p>}<p>此处展示参数要求，实际生产测量值需在作业时另行填写。</p></section>
+  <div className="ppr-layout"><aside className="surface ppr-queue"><h2>本岗任务</h2><p className="ppr-demo-note">演示进度：以下为办理场景演示，不代表真实业务当前状态。</p><p>每项使用独立指定原件，不借用其它工作区状态。</p>{(()=>{const byId=id=>tasks.find(t=>t.id===id);const labelOf=task=>{const x=state.cases[task.id];return x.unknown?'原结果未知':x.formal?'已正式发布':x.history.length?'已保存新稿':STATE[x.draft?.state]||'待编制';};const btn=(task,extra='')=>{const x=state.cases[task.id];const label=labelOf(task);return <Hint key={task.id} text={`${task.title}：${task.note} 点击进入具体表单、当前条件与原记录。`}><button className={`ppr-task${state.selected===task.id?' ppr-active':''}${extra?' '+extra:''}`} onClick={()=>send('select',{id:task.id})} aria-pressed={state.selected===task.id}><strong>{task.title}</strong><small>{PHASE[task.action]} · {label}</small></button></Hint>;};const activeMain=PARAMETER_MAIN_TASKS.indexOf(state.selected);const hits=PARAMETER_ANOMALY_TASKS.filter(id=>parameterAnomalyHit(id,state.cases[id])).map(byId).filter(Boolean);return <><div className="ppr-task-list ppr-task-main" aria-label="主线办理">{PARAMETER_MAIN_TASKS.map((id,i)=>{const task=byId(id);const pending=activeMain>=0&&i>activeMain;const x=state.cases[id];const label=labelOf(task);return <Hint key={id} text={`${task.title}：${task.note} 点击进入具体表单、当前条件与原记录。`}><button className={`ppr-task ppr-main-step${state.selected===id?' ppr-active':''}${pending?' is-pending':''}`} onClick={()=>send('select',{id})} aria-pressed={state.selected===id}><strong><span className="ppr-step-no">{i+1}</span>{task.title}</strong><small>{pending?'待前一步':`${PHASE[task.action]} · ${label}`}</small></button></Hint>;})}</div>{hits.length>0&&<div className="ppr-task-anomaly" aria-label="命中异常"><h3>命中异常 <span>{hits.length}</span></h3><div className="ppr-task-list">{hits.map(task=>btn(task,'ppr-anomaly-task'))}</div></div>}<details className="ppr-task-other"><summary>其它办理场景（{PARAMETER_OTHER_TASKS.length} 项）</summary><div className="ppr-task-list">{PARAMETER_OTHER_TASKS.map(id=>byId(id)).filter(Boolean).map(task=>btn(task))}</div></details></>;})()}</aside>
+ <main className="ppr-main"><section className="surface ppr-current"><header className="ppr-section-heading"><div><p className="ppr-kicker">本主体 / 一厂</p><h2>{bizText(c.form.body.profileCode)}</h2><p>{actors[c.role].name}</p></div><div className="ppr-role-pick"><label>本次身份<select value={c.role} onChange={e=>send('role',{role:e.target.value})}>{Object.entries(actors).map(([key,a])=><option key={key} value={key}>{a.name}</option>)}</select></label></div></header><DesignTool title="岗位与权限说明"><p className="inline-note">身份切换仅核对已有职责，不能由下拉框获得真实授权；当前权限撤销仍会阻断。本清单不授客户、生产、质量或设备操作许可。</p></DesignTool><dl className="ppr-facts"><div><dt>当前办理</dt><dd>{PHASE[c.phase]}</dd></div><div><dt>当前草稿</dt><dd>{c.draft?`${STATE[c.draft.state]||c.draft.state} · 第${c.draft.version}版`:'尚未保存'}</dd></div><div><dt>参数用途</dt><dd>工序步骤；定义固定类型和单位</dd></div><div><dt>原报告与批准</dt><dd>{c.approval?'本稿独立原件可核，不代表当前可直接发布':c.partialSteps?'尚有独立审核待完成':'没有本稿可消费发布绑定'}</dd></div></dl>
  <details className="ppr-permit-fold"><summary>权限观察（核对写职责 / 读取许可撤回）</summary><div className="ppr-actions"><Hint text="仅核对从当前可信观察得到写职责已撤回；不产生授权，仍可按当前读许可核原结果。"><button className="button" disabled={!c.currentAuthority[c.phase==='publish'?'publisher':'author']} onClick={()=>send('observeWrite',{value:false})}>本次写职责撤回（保读取）</button></Hint><Hint text="当前读取许可撤回，原数据不清除，也不从界面恢复授权。"><button className="button" onClick={()=>send('observeRead',{value:false})}>当前读取许可撤回</button></Hint></div></details>
  <Hint text="查看当前工序、定义、政策、完整基版集合和既存审核证据。查阅只表示本轮阅读，不生成校验报告、批准或正式清单。"><button className="button" onClick={()=>send('viewSource')}>{c.sourceRead?'重新查看本轮原件':'查看来源与原审核依据'}</button></Hint>
  {c.unknown&&<div className="ppr-warning"><h3>原办理结果未知</h3><p>{c.unknown.note} 保留原请求号和原意图，由原办理岗位核原回执。</p><details><summary>查看原尝试定位</summary><OriginalFacts value={c.unknown}/><pre>{JSON.stringify(c.unknown,null,2)}</pre></details><Hint text={c.unknown.kind==='sealed_local_attempt'?'只读取模块独立冻结的当次原结果，不按今天表单、权限或源再执行。仍须今天读许可。':'旧未知没有可信原结果包，只保原定位待原服务，不假查到成功或重发。'}><button className="button" onClick={()=>send('queryOriginal')}>{c.unknown.kind==='sealed_local_attempt'?'读取这次冻结原结果':'保留原未知定位（无原包）'}</button></Hint></div>}
@@ -135,7 +162,7 @@ export function ParameterProfilesView({state,dispatch,onCreateRoute=null,onCreat
  {c.draft&&c.phase==='revise'&&c.form.expectedVersion!==c.draft.version&&<section className="surface ppr-concurrency"><h2>原稿已变化，先核对差异</h2><p>本次输入依据第{c.form.expectedVersion}版，当前草稿已到第{c.draft.version}版。输入保留，不自动覆盖新稿。</p><ul>{c.form.body.members.map(m=>{const next=c.draft.body.members.find(x=>x.clientLineKey===m.clientLineKey);return next&&next.required!==m.required?<li key={m.clientLineKey}>{definitions.find(d=>d.id===m.definitionId)?.name}：本次输入为{m.required?'必填':'可选'}，当前稿为{next.required?'必填':'可选'}。请工程编制岗核原修改，再以准确版本重新编制。</li>:null;})}</ul></section>}
  {latestBase?.id!==originalBase?.id&&<section className="surface ppr-concurrency"><h2>同码正式版本出现变化</h2><p>原依据为第{originalBase?.revisionNo||'无'}版，当前已出现第{latestBase?.revisionNo}版。本稿仍固定原基版，不能自动换基版、加序号或继续借原批准。</p></section>}
  <section className="surface ppr-editor"><header><h2>{editable?'工序参数明细':'已审参数明细'}</h2><p>{editable?'此处确定应填写哪些参数，不填写实际生产时的温度或速度。':'发布从原已审正文取值，不再上传另一套成员或修改必填标志。'}</p></header>
- <div className="ppr-form-grid"><label>工序类型<select disabled={!editable} value={c.form.body.operationTypeId} onChange={e=>send('header',{key:'operationTypeId',value:e.target.value})}><option value={c.sources.operationType.id}>挤压</option></select></label><label>清单码<input disabled={!editable} maxLength={128} value={c.form.body.profileCode} onChange={e=>send('header',{key:'profileCode',value:e.target.value})}/></label><label>基底正式版本<select disabled={!editable} value={c.form.body.baseProfileRevisionId||''} onChange={e=>send('header',{key:'baseProfileRevisionId',value:e.target.value||null})}><option value="">初版：基版明确为空</option>{c.sources.formalSeries.map(p=><option key={p.id} value={p.id}>原正式第{p.revisionNo}版</option>)}</select></label><label>必填政策固定修订<select disabled={!editable} value={c.form.body.requiredPolicyRevisionId} onChange={e=>send('header',{key:'requiredPolicyRevisionId',value:e.target.value})}>{Object.values(policies).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>业务日期<input type="date" disabled={!!c.unknown} value={c.form.businessDate} onChange={e=>send('form',{key:'businessDate',value:e.target.value})}/></label><label>本次原因<textarea disabled={!!c.unknown} maxLength={4000} rows={2} value={c.form.reason} onChange={e=>send('form',{key:'reason',value:e.target.value})}/></label></div>
+ <div className="ppr-form-grid"><label>工序类型<select disabled={!editable} value={c.form.body.operationTypeId} onChange={e=>send('header',{key:'operationTypeId',value:e.target.value})}><option value={c.sources.operationType.id}>挤压</option></select></label><label>清单码<input disabled={!editable} maxLength={128} value={bizText(c.form.body.profileCode)} onChange={e=>send('header',{key:'profileCode',value:e.target.value})}/></label><label>基底正式版本<select disabled={!editable} value={c.form.body.baseProfileRevisionId||''} onChange={e=>send('header',{key:'baseProfileRevisionId',value:e.target.value||null})}><option value="">初版：基版明确为空</option>{c.sources.formalSeries.map(p=><option key={p.id} value={p.id}>原正式第{p.revisionNo}版</option>)}</select></label><label>必填政策固定修订<select disabled={!editable} value={c.form.body.requiredPolicyRevisionId} onChange={e=>send('header',{key:'requiredPolicyRevisionId',value:e.target.value})}>{Object.values(policies).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>业务日期<input type="date" disabled={!!c.unknown} value={c.form.businessDate} onChange={e=>send('form',{key:'businessDate',value:e.target.value})}/></label><label>本次原因<textarea disabled={!!c.unknown} maxLength={4000} rows={2} value={c.form.reason} onChange={e=>send('form',{key:'reason',value:e.target.value})}/></label></div>
  <p className="inline-note">{policy?.name||'当前政策未知'}。默认必填是定义原值；“可选”是明确的否值，不是空值。政策修订更换后，仍需对应指定来源，不能靠换标签获准。</p>
  <div className="ppr-table-scroll" role="region" aria-label="清单全部成员" tabIndex={0}><table><thead><tr><th>参数名称</th><th>类型 / 单位</th><th>定义默认必填</th><th>本清单必填</th><th>显示顺序</th><th>草稿行标识</th>{editable&&<th>调整</th>}</tr></thead><tbody>{c.form.body.members.map((m,i)=>{const d=definitions.find(x=>x.id===m.definitionId);return <tr key={i}><td><select aria-label={`第${i+1}项固定定义`} disabled={!editable} value={m.definitionId} onChange={e=>send('member',{index:i,key:'definitionId',value:e.target.value})}>{definitions.map(def=><option key={def.id} value={def.id}>{def.name}{def.scope!=='route_step'?'（非工序定义）':''}</option>)}</select><small>采用固定原修订；不自动跟最新版本</small></td><td>{d?.type} / {d?.unit}</td><td>{d?.defaultRequired?'是，默认必填':'否，默认可选'}</td><td><select disabled={!editable} aria-label={`第${i+1}项是否必填`} value={String(m.required)} onChange={e=>send('member',{index:i,key:'required',value:e.target.value==='true'})}><option value="true">是，必填</option><option value="false">否，可选</option></select></td><td><input disabled={!editable} aria-label={`第${i+1}项显示顺序`} inputMode="numeric" value={m.sortNo} onChange={e=>send('member',{index:i,key:'sortNo',value:e.target.value})}/></td><td>{editable?<input aria-label={`第${i+1}项稳定行键`} maxLength={256} value={m.clientLineKey} onChange={e=>send('member',{index:i,key:'clientLineKey',value:e.target.value})}/>:m.clientLineKey}</td>{editable&&<td><Hint text="仅从本次编辑正文移除该成员，原保存修订和原正式成员不改变。"><button className="button" onClick={()=>send('remove',{index:i})}>移除此项</button></Hint></td>}</tr>;})}</tbody></table></div>
  {!c.form.body.members.length&&<p className="ppr-warning">当前结构为空清单。是否可通过专用校验由受信检查器及所选政策决定；空数组不是全行业豁免。</p>}
@@ -153,7 +180,7 @@ export function ParameterProfilesView({state,dispatch,onCreateRoute=null,onCreat
  {state.panel&&<Dialog title={title} close={close}>
  {state.panel.kind==='source'&&<ProfileSources c={c}/>}
  {state.panel.kind==='source'&&<div className="ppr-actions"><Hint text="仅记本轮阅读，返回后还须核当前条件；不会生成批准、校验报告或变更任何来源。"><button className="button primary" onClick={()=>send('read')}>已查阅，返回本次办理</button></Hint></div>}
- {state.panel.kind==='confirm'&&<><h3>{PHASE[c.phase]}：{c.form.body.profileCode}</h3><p>{preview(c).formalEffect}</p><dl className="ppr-facts"><div><dt>成员数</dt><dd>{c.form.body.members.length}项，含{c.form.body.members.filter(m=>!m.required).length}项明确可选</dd></div><div><dt>业务日期</dt><dd>{c.form.businessDate}</dd></div><div><dt>本次原因</dt><dd>{c.form.reason}</dd></div><div><dt>独立批准</dt><dd>{c.phase==='publish'?'只消费本稿既存完整审核绑定':'不产生本稿批准'}</dd></div></dl>{warnings.map(x=><p key={x} className="ppr-warning">{x}</p>)}<p>草稿版和批准绑定是两个受控对象；正式清单序号只是固定出生顺序，不是可编辑版本号。</p><label className="ppr-check"><input type="checkbox" checked={c.ack} onChange={e=>send('ack',{value:e.target.checked})}/>我已核对本次对象、成员原值及实际效力；此勾选不是批准。</label><div className="ppr-actions"><button className="button" onClick={close}>返回核对</button><button className="button primary" disabled={!c.ack} onClick={()=>send('submit')}>{c.phase==='publish'?'按原批准发布固定清单':'保存这份草稿正文'}</button><DesignTool title="参数清单未知结果检查"><Hint text="使用同一准确请求办理一次，只按原请求号查结果；原请求号原请求与原结果独立封存，查询不重执行。"><button className="button" disabled={!c.ack} onClick={()=>send('submitUnknown')}>办理一次，原回执未知</button></Hint></DesignTool></div><details><summary>查看本次内容核对标识</summary><pre>{frame(c)}</pre></details></>}
+ {state.panel.kind==='confirm'&&<><h3>{PHASE[c.phase]}：{bizText(c.form.body.profileCode)}</h3><p>{preview(c).formalEffect}</p><dl className="ppr-facts"><div><dt>成员数</dt><dd>{c.form.body.members.length}项，含{c.form.body.members.filter(m=>!m.required).length}项明确可选</dd></div><div><dt>业务日期</dt><dd>{c.form.businessDate}</dd></div><div><dt>本次原因</dt><dd>{c.form.reason}</dd></div><div><dt>独立批准</dt><dd>{c.phase==='publish'?'只消费本稿既存完整审核绑定':'不产生本稿批准'}</dd></div></dl>{warnings.map(x=><p key={x} className="ppr-warning">{x}</p>)}<p>草稿版和批准绑定是两个受控对象；正式清单序号只是固定出生顺序，不是可编辑版本号。</p><label className="ppr-check"><input type="checkbox" checked={c.ack} onChange={e=>send('ack',{value:e.target.checked})}/>我已核对本次对象、成员原值及实际效力；此勾选不是批准。</label><div className="ppr-actions"><button className="button" onClick={close}>返回核对</button><button className="button primary" disabled={!c.ack} onClick={()=>send('submit')}>{c.phase==='publish'?'按原批准发布固定清单':'保存这份草稿正文'}</button><DesignTool title="参数清单未知结果检查"><Hint text="使用同一准确请求办理一次，只按原请求号查结果；原请求号原请求与原结果独立封存，查询不重执行。"><button className="button" disabled={!c.ack} onClick={()=>send('submitUnknown')}>办理一次，原回执未知</button></Hint></DesignTool></div><details><summary>查看本次内容核对标识</summary><pre>{frame(c)}</pre></details></>}
  {(state.panel.kind==='result'||state.panel.kind==='history')&&<ProfileResult entry={state.panel.kind==='history'?c.history[state.panel.index]:last}/>}
  </Dialog>}
  </div>;

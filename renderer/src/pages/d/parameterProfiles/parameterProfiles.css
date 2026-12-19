@@ -98,15 +98,10 @@
 .ppr-compact .ppr-review th,.ppr-compact .ppr-review td{padding:5px 7px;font-size:11.5px;line-height:1.45}
 .ppr-compact .ppr-review th{background:#f5f8fd;font-size:11px}
 /* 三步定位条 */
-.ppr-stage-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 10px;border:1px solid #dce4f0;border-radius:8px;background:#f8fafd;font-size:11.5px;color:#5f7192}
+.ppr-stage-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;padding:4px 10px;border:1px solid #dce4f0;border-radius:8px;background:#f8fafd;font-size:11px;line-height:1.5;color:#5f7192}
 .ppr-stage-title{font-weight:600;color:#27489c}
-.ppr-stage-strip ol{display:flex;list-style:none;margin:0;padding:0;gap:4px;flex-wrap:wrap}
-.ppr-stage-strip li{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border:1px solid #dce4f0;border-radius:999px;background:#fff;font-size:11px;color:#5f7192}
-.ppr-stage-no{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#e8eefb;color:#27489c;font-size:10px}
-.ppr-stage-strip li.is-done{background:#e8eefb;border-color:#cfdcf2;color:#27489c}
-.ppr-stage-strip li.is-on{background:#27489c;border-color:#27489c;color:#fff;font-weight:600}
-.ppr-stage-strip li.is-on .ppr-stage-no{background:#fff;color:#27489c}
-.ppr-stage-note{margin-left:auto;font-size:10.5px;color:#5f7192}
+.ppr-stage-list{color:#46597a}
+.ppr-stage-note{display:none}
 /* 参数集（定义库）第一入口：真实来源计数 + 空态 */
 .ppr-lib{padding:12px;border:1px solid #cfdcf2;border-radius:8px;background:#fff;display:grid;gap:8px}
 .ppr-lib-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -164,3 +159,24 @@
   .ppr-compact .ppr-layout{grid-template-columns:minmax(0,1fr)}
   .ppr-compact .ppr-queue{position:static}
 }
+
+
+/* P11 · 工序参数清单：页头边界 / 演示进度 / 任务重排（主线·异常·其它）/ 抽屉技术明细折叠 */
+.ppr-compact .ppr-boundary{margin:0;padding:5px 10px;border:1px solid #cfdcf2;border-radius:8px;background:#e8eefb;color:#27489c;font-size:11.5px;line-height:1.5}
+.ppr-compact .ppr-demo-note{margin:2px 0 6px;padding:4px 8px;border-left:3px solid #27489c;background:#e8eefb;color:#14213d;font-size:11px;line-height:1.45}
+.ppr-compact .ppr-task-main{max-height:none;overflow:visible}
+.ppr-compact .ppr-main-step strong{display:flex;align-items:center;gap:6px}
+.ppr-compact .ppr-step-no{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#e8eefb;color:#27489c;font-size:10px;flex-shrink:0}
+.ppr-compact .ppr-main-step.is-pending{background:#f8fafd;color:#5f7192;border-style:dashed}
+.ppr-compact .ppr-task-anomaly{margin:8px 0 0;padding:6px 0 0;border-top:1px solid #dce4f0}
+.ppr-compact .ppr-task-anomaly h3{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:11.5px;color:#27489c}
+.ppr-compact .ppr-task-anomaly h3 span{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#27489c;color:#fff;font-size:10px}
+.ppr-compact .ppr-anomaly-task{border-left:3px solid #27489c}
+.ppr-compact .ppr-task-other{margin-top:8px;padding-top:6px;border-top:1px solid #dce4f0}
+.ppr-compact .ppr-task-other summary{font-size:11.5px;color:#27489c;cursor:pointer}
+.ppr-compact .ppr-task-other .ppr-task-list{margin-top:6px;max-height:260px}
+.ppr-compact .ppr-drawer-dev{margin:6px 0 0;border:1px solid #cfdcf2;border-radius:8px;background:#f8fafd;padding:4px 8px}
+.ppr-compact .ppr-drawer-dev summary{font-size:11px;font-weight:600;color:#27489c}
+.ppr-drawer .ppr-drawer-dev{margin:8px 0 0;border:1px solid #cfdcf2;border-radius:8px;background:#f8fafd;padding:6px 10px}
+.ppr-drawer .ppr-drawer-dev summary{font-size:12px;font-weight:600;color:#27489c;cursor:pointer}
+@media(max-width:650px){.ppr-compact .ppr-task-anomaly .ppr-task-list{grid-template-columns:minmax(0,1fr)}}
