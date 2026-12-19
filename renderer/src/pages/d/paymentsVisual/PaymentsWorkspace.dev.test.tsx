@@ -5,6 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import PaymentsWorkspace from './PaymentsWorkspace';
+import { readFileSync as readViewSrc } from 'node:fs';
+import { dirname as dirViewSrc, join as joinViewSrc } from 'node:path';
+import { fileURLToPath as fileViewSrc } from 'node:url';
+const VIEW_SRC = readViewSrc(joinViewSrc(dirViewSrc(fileViewSrc(import.meta.url)), 'PaymentsWorkspaceView.tsx'), 'utf-8');
 import PaymentsWorkspaceView, {
   accountStatusText,
   COMPARE_PAGE_SIZE,
@@ -16,6 +20,7 @@ import PaymentsWorkspaceView, {
   legacyFlowStatusText,
   PAYMENT_GROUPS,
   PAYMENT_NODE_STEPS,
+  PAYMENT_BOUNDARY,
   PAYMENT_STEPS,
   PAYMENT_TOTAL_IDENTITIES,
   type PaymentsViewProps,
@@ -250,32 +255,42 @@ function makeProps(overrides: Partial<PaymentsViewProps> = {}): PaymentsViewProp
 }
 
 describe('N45 实际收付与承兑票据（FIN-04）', () => {
-  it('默认首屏：读取态 + 顶部节点条当前高亮 2/3 + 三个页签 + 无禁词', () => {
+  it('P42：首屏不再渲染自指子链路节点条，边界句在页；页头相邻段链接与三页签保留；无禁词', () => {
     const html = renderToStaticMarkup(<PaymentsWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('当前节点 2/3');
-    expect(html).toContain('正在读取收付底数、资金计划与老库对照…');
-    expect(html).toContain('① 收付登记（明细 / 登记 / 老库流水）');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('aria-current="step"');
+    expect(html).not.toContain('当前节点 2/3');
+    expect(html).toContain('data-testid="pay-boundary"');
+    expect(PAYMENT_BOUNDARY).toContain('不发送银行指令');
+    expect(html).toContain('正在读取收付登记、资金计划与历史流水…');
+    expect(html).toContain('① 收付登记（明细 / 登记 / 历史流水）');
     expect(html).toContain('② 承兑票据（台账 / 背书 / 兑付）');
     expect(html).toContain('③ 资金计划（期间预览 / 对比 / 账户）');
     expect(html).not.toMatch(/临时|测试|演示|示例|mock|Mock/);
   });
 
-  it('节点条：前/后只读链接指向 N44 与 N46，当前节点为不可点 span', () => {
+  it('P42：子链路常量保留（自指 route 仍在常量里）但不渲染；可见正文无 FIN/N4/新表/老库/表名', () => {
     const html = renderToStaticMarkup(<PaymentsWorkspaceView {...makeProps()} />);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/invoicing"[^>]*data-role="prev"/);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/finance"[^>]*data-role="next"/);
-    expect(html).not.toMatch(/<a\b[^>]*data-role="current"/);
-    expect(html).toContain('data-role="current"');
+    expect(PAYMENT_NODE_STEPS).toHaveLength(3);
+    expect(PAYMENT_NODE_STEPS.filter((s) => s.state === 'current')).toHaveLength(1);
+    expect(PAYMENT_NODE_STEPS[1].route).toBe('/page/payments');
+    expect(html).not.toContain('data-role="current"');
+    expect(html).not.toMatch(/href="#\/page\/payments"/);
+    expect(html).toContain('href="#/page/invoicing"');
+    expect(html).toContain('href="#/page/finance"');
     expect(html).toContain('税票登记与期间审核');
     expect(html).toContain('资金与债务核销');
-    expect(PAYMENT_NODE_STEPS.filter((s) => s.state === 'current')).toHaveLength(1);
+    expect(VIEW_SRC).not.toContain('<NodeStepper');
+    const txt = html.replace(/<[^>]+>/g, ' ');
+    for (const w of ['FIN-04', 'N45', 'FIN-02', 'N44', 'FIN-03', 'N46', '新表', '老库', 'hkhl', 'orderPayDet', 'temp_yfkqc', 'pubBankAccount', 'bank_account', 'fund_plan']) {
+      expect(txt).not.toContain(w);
+    }
+    expect(VIEW_SRC).toContain('DesignTool');
   });
 
   it('收付登记页签：真实计数 0 / 老库 1,601（收 1,353 付 248）/ 26 表全 0 空态 / 登记表单禁用', () => {
     const html = renderToStaticMarkup(<PaymentsWorkspaceView {...makeProps()} />);
-    expect(html).toContain('payment 共 0 条');
+    expect(html).toContain('收付款共 0 条');
     expect(html).toContain('已用核销 0');
     expect(html).toContain('结算单 2 张 / 明细 16 行');
     expect(html).toContain('共 1,601 条 · 收 1,353 / 付 248 · 经办 3 人 · 最近期间 2026-10');
@@ -286,8 +301,7 @@ describe('N45 实际收付与承兑票据（FIN-04）', () => {
     expect(html).toContain('164,462.07');
     expect(html).toContain('徐沁琳');
     expect(html).toContain('待处理');
-    expect(html).toContain('暂无收付款记录（payment / payment_use_scope / payment_bank_event 等 26 张新表全 0');
-    expect(html).toContain('payment / payment_use_scope / payment_bank_event 等 26 张新表全 0');
+    expect(html).toContain('暂无收付款记录（当前暂无登记记录');
     expect(html).toContain('登记实际收付');
     expect(html).toContain('只登记已经发生的收付，不向银行发送转账指令');
     expect(html).toContain('财务出纳');
@@ -305,15 +319,14 @@ describe('N45 实际收付与承兑票据（FIN-04）', () => {
   it('承兑票据页签：台账空态、5 步路线、登记/背书/兑付禁用、老库承兑 457 行只读对照', () => {
     const html = renderToStaticMarkup(<PaymentsWorkspaceView {...makeProps({ tab: 'bills' })} />);
     expect(html).toContain('承兑票据台账');
-    expect(html).toContain('新票据表 0 · 老库承兑明细 457 行仅作历史对照');
-    expect(html).toContain('暂无票据台账（票据新表 0 行；老库 hkhlHonourDet 457 行仅作历史对照');
+    expect(html).toContain('当前票据 0 · 历史承兑明细 457 行仅作历史对照');
+    expect(html).toContain('暂无票据台账（当前票据 0 行；历史承兑明细 457 行仅作历史对照');
     expect(html).toContain('收票');
     expect(html).toContain('核验持有');
     expect(html).toContain('背书');
     expect(html).toContain('换开');
     expect(html).toContain('到期兑付与准入');
     expect(html).toContain('bills 组 8 个身份');
-    expect(html).toContain('D-52');
     expect(html).toMatch(/disabled=""[^>]*>＋ 登记票据|disabled=""[^>]*title="[^"]*"[^>]*>＋ 登记票据/);
     expect(html).toContain('＋ 登记票据');
     expect(html).not.toMatch(/临时|测试|演示|示例|mock|Mock/);
@@ -325,15 +338,15 @@ describe('N45 实际收付与承兑票据（FIN-04）', () => {
     expect(html).toContain('期初应付 9,330,880.44');
     expect(html).toContain('期末应付预估 9,330,880.44');
     expect(html).toContain('844 行 · 136 户 · 合计 63,731,776.00 元（≈ 6,373.18 万）');
-    expect(html).toContain('暂无资金计划（fund_plan / fund_plan_line / fund_plan_revision 等 12 张新表全 0');
+    expect(html).toContain('暂无资金计划（当前暂无登记记录');
     expect(html).toContain('客户余额对比（fundPlanCompare）');
     expect(html).toContain('共 90 户 · 每页 10 户 · 第 1/9 页');
     expect(html).toContain('XD001');
     expect(html).toContain('3,315.45');
     expect(html).toContain('-259,976.98');
     expect(html).toContain('调整额无业务含义');
-    expect(html).toContain('老库银行账户只读对照（账户与现金保管）');
-    expect(html).toContain('共 10 个账户 · 新表 bank_account 0 行');
+    expect(html).toContain('历史银行账户只读对照（账户与现金保管）');
+    expect(html).toContain('共 10 个账户 · 当前账户登记 0 行');
     expect(html).toContain('期初账号');
     expect(html).toContain('张家港农商行凤凰支行');
     expect(html).toContain('原值 1（启用）');
@@ -358,9 +371,9 @@ describe('N45 实际收付与承兑票据（FIN-04）', () => {
     expect(PAYMENT_TOTAL_IDENTITIES).toBe(31);
     for (const g of PAYMENT_GROUPS) expect(drawerHtml).toContain(g.name);
     for (const s of PAYMENT_STEPS) expect(drawerHtml).toContain(s.label);
-    expect(drawerHtml).toContain('hkhlHonourDet：457 条');
-    expect(drawerHtml).toContain('orderPayDet：8,531 条');
-    expect(drawerHtml).toContain('pubBankAccount：10 个');
+    expect(drawerHtml).toContain('承兑明细：457 条');
+    expect(drawerHtml).toContain('历史订单付款：8,531 条');
+    expect(drawerHtml).toContain('历史银行账户：10 个');
     expect(drawerHtml).toContain('关闭');
   });
 

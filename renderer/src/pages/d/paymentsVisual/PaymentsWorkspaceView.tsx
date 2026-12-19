@@ -1,5 +1,6 @@
 import React from 'react';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import Pager from '../../../components/visualShared/Pager';
 import type {
   FundPlanCompareResponse,
@@ -23,6 +24,9 @@ export const PAYMENT_NODE_STEPS: NodeStepperStep[] = [
   { no: 3, label: '核销资金与债务', hint: 'FIN-03 · N46', state: 'todo', route: '/page/finance' },
 ];
 
+// P42：3 节点子链路（节点2 route=/page/payments 自指本页假链接、节点1/3 相邻段换名、hint 全为 FIN-0x · N4x 域号）整条不画；
+// R35 无 /page/payments 行；导出常量保留供测试。
+export const PAYMENT_BOUNDARY = '本页办理真实收付登记、承兑票据与资金计划；不发送银行指令，收付登记、承兑票据、资金计划分见下方三页签。';
 export const PAYMENT_ROLES = ['财务出纳', '复核岗', '会计', '资金管理岗'] as const;
 
 export const PAYMENT_GROUPS: Array<{ key: string; name: string; scope: string; count: number }> = [
@@ -38,7 +42,7 @@ export const PAYMENT_STEPS: Array<{ no: number; label: string; owner: string; de
   { no: 1, label: '核原始事实', owner: '出纳 / 资金核验岗', desc: '核真实资金已发生、账户主体、方向币种、稳定外部源与证据；未知银行结果不当成功。' },
   { no: 2, label: '准备登记', owner: '出纳', desc: '受准核验 / 必要复核岗：真实提交仍需当前身份、目的、账户与批准；本地查阅不代签。' },
   { no: 3, label: '核必要批准', owner: '受准核验 / 必要复核岗', desc: '按政策与授权核对本次收付的批准依据；缺批准不登记。' },
-  { no: 4, label: '登记实际资金', owner: '获权出纳', desc: '形成 payment 与受准成功行摘要；只记录已发生，不发起银行转账。' },
+  { no: 4, label: '登记实际资金', owner: '获权出纳', desc: '形成收付登记与受准成功行摘要；只记录已发生，不发起银行转账。' },
   { no: 5, label: '核对并交接', owner: '出纳 → 结算会计', desc: '原金额、可核额、稳定行与未完项分看；待对方真实受领，不因提醒完成交接。' },
   { no: 6, label: '必要时纠正', owner: '获权纠正岗', desc: '分清元信息修订、真实退款或银行撤回；保原事实与用途，不直接改原金额。' },
 ];
@@ -178,16 +182,12 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
 
   return (
     <div className="pay-page compact-stack">
-      <NodeStepper
-        steps={PAYMENT_NODE_STEPS}
-        goal="税票与期间审核 → 实际收付与承兑票据 → 资金与债务核销"
-        currentHint="本页办理实际收付、承兑票据与资金计划：先看收付登记与老库流水，再看票据台账，最后看资金计划与账户真底数"
-      />
+      <p className="pay-boundary" data-testid="pay-boundary">{PAYMENT_BOUNDARY}</p>
 
       <header className="compact-surface compact-stack pay-head">
         <div className="compact-head">
           <div className="pay-title">
-            <p className="pay-kicker">财务与资金 · FIN-04 · N45</p>
+            <p className="pay-kicker">财务与资金 · 实际收付与承兑票据</p>
             <h1>实际收付与承兑票据</h1>
           </div>
           <div className="compact-row pay-head-actions">
@@ -210,20 +210,20 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
           <div className="pay-stat">
             <small>收付款</small>
             <strong>{formatNumber(paymentsCount)}</strong>
-            <span>payment 表 · 新表全 0</span>
+            <span>付款登记 · 暂无记录</span>
           </div>
           <div className="pay-stat">
             <small>票据</small>
             <strong>0</strong>
-            <span>票据台账未建 · 老库承兑 {formatNumber(legacyHonours)} 行</span>
+            <span>票据台账未建 · 历史承兑记录 {formatNumber(legacyHonours)} 行</span>
           </div>
           <div className="pay-stat">
             <small>资金计划</small>
             <strong>{formatNumber(planCount)}</strong>
-            <span>fund_plan 表 · 期间 {preview?.period ?? '—'}</span>
+            <span>资金计划 · 期间 {preview?.period ?? '—'}</span>
           </div>
           <div className="pay-stat">
-            <small>老库资金流水</small>
+            <small>历史资金流水</small>
             <strong>{formatNumber(flowTotal)}</strong>
             <span>
               收 {formatNumber(flowStats?.receive)} · 付 {formatNumber(flowStats?.pay)}（只读对照）
@@ -241,18 +241,18 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
         </div>
 
         <p className="compact-muted">
-          真实口径来自收付底数（page/payment-allocation-reality）、资金计划真底（page/fund-plan-preview-reality）、期间预览（fundPlan/preview）与客户余额对比（page/fundPlanCompare）；老库资金流水、银行账户与结算底数仅作只读对照。payment / fund_plan / bank_account 等 26 张新表当前 0 行，服务端无收付款与资金计划写端点，原合成案例已移除。
+          收付登记、资金计划与客户余额对比按现有数据如实展示；历史资金流水、银行账户与结算底数仅作只读对照。收付款、票据与资金计划当前暂无登记记录，办理动作尚未开放，原合成案例已移除。
         </p>
         {loading ? (
           <p className="compact-muted" role="status">
-            正在读取收付底数、资金计划与老库对照…
+            正在读取收付登记、资金计划与历史流水…
           </p>
         ) : null}
       </header>
 
       <div className="compact-tabs pay-tabs" role="tablist" aria-label="实际收付与承兑票据分区">
         <button type="button" role="tab" aria-selected={tab === 'money'} onClick={() => onTabChange('money')}>
-          ① 收付登记（明细 / 登记 / 老库流水）
+          ① 收付登记（明细 / 登记 / 历史流水）
         </button>
         <button type="button" role="tab" aria-selected={tab === 'bills'} onClick={() => onTabChange('bills')}>
           ② 承兑票据（台账 / 背书 / 兑付）
@@ -279,7 +279,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
               <div className="compact-head">
                 <h3>收付款明细</h3>
                 <span className="compact-count">
-                  {reality ? `payment 共 ${formatNumber(paymentsCount)} 条 · 已用核销 ${formatNumber(reality.summary.uses)} · 银行事件 ${formatNumber(reality.summary.bankEvents)}` : '读取中…'}
+                  {reality ? `收付款共 ${formatNumber(paymentsCount)} 条 · 已用核销 ${formatNumber(reality.summary.uses)} · 银行事件 ${formatNumber(reality.summary.bankEvents)}` : '读取中…'}
                 </span>
               </div>
               <div className="compact-row pay-filters">
@@ -308,19 +308,19 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                   <tbody>
                     <tr>
                       <td colSpan={8} className="pay-empty-cell">
-                        暂无收付款记录（payment / payment_use_scope / payment_bank_event 等 26 张新表全 0；原主区的合成对照案例已移除）
+                        暂无收付款记录（当前暂无登记记录；原主区的合成对照案例已移除）
                       </td>
                     </tr>
                   </tbody>
                 </table>
               </div>
               <p className="compact-muted">
-                老库对照只读：回款 hkhl {formatNumber(legacyReceipts)} / 承兑 hkhlHonourDet {formatNumber(legacyHonours)} / 订单付款 orderPayDet{' '}
-                {formatNumber(legacyPayRows)} / 预付款 844 / 银行账户 {formatNumber(bankCount)}。下方「老库收付流水只读对照」可逐页查看真实流水，不冒充新 payment 台账。
+                历史对照只读：回款 {formatNumber(legacyReceipts)} / 承兑 {formatNumber(legacyHonours)} / 订单付款{' '}
+                {formatNumber(legacyPayRows)} / 预付款 844 / 银行账户 {formatNumber(bankCount)}。下方「历史收付流水只读对照」可逐页查看，不冒充本次收付登记。
               </p>
               <p className="compact-muted">
-                已有结算底数（page/payment-allocation-reality）：结算单 {formatNumber(reality?.summary.settleHeaders)} 张 / 明细{' '}
-                {formatNumber(reality?.summary.settleLines)} 行；新 payment 0 条，故结算单暂无已登记收款可核销。
+                已有结算底数：结算单 {formatNumber(reality?.summary.settleHeaders)} 张 / 明细{' '}
+                {formatNumber(reality?.summary.settleLines)} 行；当前收付登记 0 条，故结算单暂无已登记收款可核销。
               </p>
             </section>
 
@@ -355,7 +355,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                 <label className="pay-field">
                   <span>银行账户</span>
                   <select disabled>
-                    <option>选择账户（老库 {formatNumber(bankCount)} 个，只读）</option>
+                    <option>选择账户（历史账户 {formatNumber(bankCount)} 个，只读）</option>
                   </select>
                 </label>
                 <label className="pay-field">
@@ -376,14 +376,14 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                 </button>
               </div>
               <p className="compact-muted">
-                只登记已经发生的收付，不向银行发送转账指令；未知银行结果不当成功。服务端当前无收付款写端点（payment 登记 / 纠正另立卡），本页不保存草稿、不伪造状态。
+                只登记已经发生的收付，不向银行发送转账指令；未知银行结果不当成功。收付款登记与纠正当前尚未开放，本页不保存草稿、不伪造状态。
               </p>
             </section>
           </div>
 
-          <section className="compact-surface compact-stack" aria-label="老库收付流水只读对照">
+          <section className="compact-surface compact-stack" aria-label="历史收付流水只读对照">
             <div className="compact-head">
-              <h3>老库收付流水只读对照</h3>
+              <h3>历史收付流水只读对照</h3>
               <span className="compact-count">
                 {flow
                   ? `共 ${formatNumber(flowTotal)} 条 · 收 ${formatNumber(flow.stats.receive)} / 付 ${formatNumber(flow.stats.pay)} · 经办 ${formatNumber(flow.stats.handlers)} 人 · 最近期间 ${flow.stats.latestPeriod || '—'}`
@@ -415,7 +415,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                   value={flowKeyword}
                   onChange={(e) => onFlowKeywordChange(e.target.value)}
                   placeholder="客户码 / 经办人 / 摘要"
-                  aria-label="老库流水关键字"
+                  aria-label="历史流水关键字"
                 />
               </label>
               {flowDirection !== 'all' || flowKeyword ? (
@@ -469,10 +469,10 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                     <tr>
                       <td colSpan={8} className="pay-empty-cell">
                         {flowLoading
-                          ? '正在读取老库收付流水…'
+                          ? '正在读取历史收付流水…'
                           : flow
-                            ? '没有符合条件的流水（老库资金流水只读对照，不写入新台账）'
-                            : '正在读取老库收付流水…'}
+                            ? '没有符合条件的流水（历史资金流水只读对照，不写入当前台账）'
+                            : '正在读取历史收付流水…'}
                       </td>
                     </tr>
                   )}
@@ -487,11 +487,11 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                 total={flowTotal}
                 unit="条"
                 size={FLOW_PAGE_SIZE}
-                label="老库流水分页"
+                label="历史流水分页"
               />
             ) : null}
             <p className="compact-muted">
-              数据来自现有系统资金流水（hkhl）只读对照：方向按 accType 原值（1 = 收 / 0 = 付），汇率实测全为 1；原审核值 00 无字典只按原值显示，页面状态取本地流转状态（当前全为待处理）。新 payment 表 0 行，历史流水不冒充新登记收付。
+              数据来自历史资金流水只读对照：方向按原值（1 = 收 / 0 = 付），汇率实测全为 1；原审核值 00 无字典只按原值显示，页面状态取本地流转状态（当前全为待处理）。当前收付登记 0 行，历史流水不冒充新登记收付。
             </p>
           </section>
         </>
@@ -502,7 +502,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
           <section className="compact-surface compact-stack" aria-label="承兑票据台账">
             <div className="compact-head">
               <h3>承兑票据台账</h3>
-              <span className="compact-count">新票据表 0 · 老库承兑明细 {formatNumber(legacyHonours)} 行仅作历史对照</span>
+              <span className="compact-count">当前票据 0 · 历史承兑明细 {formatNumber(legacyHonours)} 行仅作历史对照</span>
             </div>
             <div className="compact-row pay-filters">
               <span className="pay-filter-label">类型</span>
@@ -536,7 +536,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                 <tbody>
                   <tr>
                     <td colSpan={7} className="pay-empty-cell">
-                      暂无票据台账（票据新表 0 行；老库 hkhlHonourDet {formatNumber(legacyHonours)} 行仅作历史对照，尚未迁成票据台账）
+                      暂无票据台账（当前票据 0 行；历史承兑明细 {formatNumber(legacyHonours)} 行仅作历史对照，尚未迁成票据台账）
                     </td>
                   </tr>
                 </tbody>
@@ -551,7 +551,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
               </button>
             </div>
             <p className="compact-muted">
-              票据台账、背书 / 贴现 / 兑付与 N46 供应商跨币核销口径需一并确定（D-52）。票面不是银行现金；背书不自动清债，换开父子不双计，到期观察不等准入。
+              票据台账、背书 / 贴现 / 兑付与供应商跨币核销口径需一并确定。票面不是银行现金；背书不自动清债，换开父子不双计，到期观察不等准入。
             </p>
           </section>
 
@@ -592,7 +592,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                 <span className="compact-count">bills 组 8 个身份</span>
               </div>
               <p className="compact-muted">
-                收票 · 核验期初持有 · 核验已有保管 · 背书 · 取消背书 · 换开 · 到期观察 · 到期用途核对（共 8 个身份，见口径抽屉）。当前票据新表 0 行、无写端点，全部动作禁用并保留口径，不伪造在库、背书或兑付状态。
+                收票 · 核验期初持有 · 核验已有保管 · 背书 · 取消背书 · 换开 · 到期观察 · 到期用途核对（共 8 个身份，见口径抽屉）。当前票据 0 行、办理尚未开放，全部动作禁用并保留口径，不伪造在库、背书或兑付状态。
               </p>
             </section>
           </div>
@@ -606,7 +606,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
               <div className="compact-head">
                 <h3>资金计划</h3>
                 <span className="compact-count">
-                  {preview ? `期间 ${preview.period} · fund_plan 共 ${formatNumber(planCount)} 条` : '读取中…'}
+                  {preview ? `期间 ${preview.period} · 资金计划共 ${formatNumber(planCount)} 条` : '读取中…'}
                 </span>
               </div>
               <div className="compact-row pay-summary-row" aria-label="期间资金计划预览">
@@ -630,7 +630,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                   <tbody>
                     <tr>
                       <td colSpan={5} className="pay-empty-cell">
-                        暂无资金计划（fund_plan / fund_plan_line / fund_plan_revision 等 12 张新表全 0；当前只有上方的期间真口径预览，尚无已编制计划）
+                        暂无资金计划（当前暂无登记记录；当前只有上方的期间预览，尚无已编制计划）
                       </td>
                     </tr>
                   </tbody>
@@ -650,23 +650,23 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
             </section>
 
             <div className="compact-stack pay-right-col">
-              <section className="compact-surface compact-stack" aria-label="资金计划真底数">
+              <section className="compact-surface compact-stack" aria-label="资金计划现有底数">
                 <div className="compact-head">
-                  <h3>资金计划真底数</h3>
-                  <span className="compact-count">fund-plan-preview-reality</span>
+                  <h3>资金计划现有底数</h3>
+                  <span className="compact-count">期间预览与客户余额</span>
                 </div>
                 <dl className="pay-facts">
-                  <dt>新表</dt>
+                  <dt>现有登记</dt>
                   <dd>
                     计划 {formatNumber(planCount)} · 分配 {formatNumber(planReality?.summary.allocations ?? null)} · 收付{' '}
                     {formatNumber(planReality?.summary.payments ?? null)}
                   </dd>
-                  <dt>老库客户余额</dt>
+                  <dt>历史客户余额</dt>
                   <dd>
                     {formatNumber(ledgerRows)} 行 · {formatNumber(ledgerCustomers)} 户 · 合计 {formatMoney(Number(ledgerTotal))} 元（≈ {formatWan(ledgerTotal)}）
                   </dd>
                   <dt>来源</dt>
-                  <dd>老库 temp_yfkqc 月度快照，只读对照；不冒充资金计划或资金流水。</dd>
+                  <dd>历史月度快照，只读对照；不冒充资金计划或资金流水。</dd>
                 </dl>
                 <p className="compact-muted">
                   资金计划 12 表全 0、无主数据；预测 / 批准 / 发布 / 匹配 / 净余关开规则待业务确认，actions 组 14 个身份保留在口径抽屉。
@@ -759,15 +759,15 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
               />
             ) : null}
             <p className="compact-muted">
-              口径：{compare?.caliber || 'adjustment = unsettledBalance - (openingBalance - paidInPeriod)'}（正数 = 少付，负数 = 多付）。注意：老库 yfkqcye 的未结算余额 90 行全为 0、已开票全空，因此调整额无业务含义，仅作对照；真实余额台账为老库 temp_yfkqc {formatNumber(ledgerRows)} 行（{formatNumber(ledgerCustomers)} 户 / {formatWan(ledgerTotal)}）。
+              口径：调整额 = 未结算余额 −（期初余额 − 本期已付）（正数 = 少付，负数 = 多付）。注意：历史应付款期初的未结算余额 90 行全为 0、已开票全空，因此调整额无业务含义，仅作对照；余额台账为历史月度快照 {formatNumber(ledgerRows)} 行（{formatNumber(ledgerCustomers)} 户 / {formatWan(ledgerTotal)}）。
             </p>
           </section>
 
-          <section className="compact-surface compact-stack" aria-label="老库银行账户只读对照">
+          <section className="compact-surface compact-stack" aria-label="历史银行账户只读对照">
             <div className="compact-head">
-              <h3>老库银行账户只读对照（账户与现金保管）</h3>
+              <h3>历史银行账户只读对照（账户与现金保管）</h3>
               <span className="compact-count">
-                {accounts ? `共 ${formatNumber(accounts.total)} 个账户 · 新表 bank_account 0 行` : '读取中…'}
+                {accounts ? `共 ${formatNumber(accounts.total)} 个账户 · 当前账户登记 0 行` : '读取中…'}
               </span>
             </div>
             <div className="pay-table-scroll">
@@ -795,7 +795,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                   ) : (
                     <tr>
                       <td colSpan={5} className="pay-empty-cell">
-                        {accounts ? '暂无老库银行账户记录' : '正在读取老库银行账户…'}
+                        {accounts ? '暂无历史银行账户记录' : '正在读取历史银行账户…'}
                       </td>
                     </tr>
                   )}
@@ -804,7 +804,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
             </div>
             <p className="compact-muted">
               {accounts?.note ||
-                '老库 pubBankAccount 只读对照：state 无字典只按 1 / 0 显示原值，不猜启用或停用；新 bank_account 表 0 行，账户资格与现金保管交接写端点未建。'}
+                '历史银行账户只读对照：状态字段当前没有字典，只按 1 / 0 显示原值，不猜启用或停用；当前账户登记 0 行，账户资格与现金保管交接尚未开放。'}
             </p>
           </section>
         </>
@@ -820,28 +820,29 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
           </header>
           <div className="compact-stack">
             <section>
-              <h4>真实来源与当前计数</h4>
+              <DesignTool title="实际收付页技术核查说明"><p>域编号 FIN-04 / N45、原 3 节点子链路（FIN-02 · N44 税票与期间审核、FIN-04 · N45 登记实际收付与票据、FIN-03 · N46 核销资金与债务）及其节点 2 自指链接已停渲染；原实现清单口径（26 张新表全 0、收付底数/资金计划真底/期间预览/客户余额对比端点、hkhl / hkhlHonourDet / orderPayDet / temp_yfkqc / pubBankAccount / yfkqcye 表名）移入本核查区，客户可见统一为业务说法。</p></DesignTool>
+<h4>现有数据与当前计数</h4>
               <ul className="pay-list">
                 <li>
-                  收付底数（GET /api/tnet/page/payment-allocation-reality）：payment {formatNumber(paymentsCount)} / 已用核销{' '}
+                  收付登记：收付款 {formatNumber(paymentsCount)} / 已用核销{' '}
                   {formatNumber(reality?.summary.uses)} / 银行事件 {formatNumber(reality?.summary.bankEvents)}；结算单{' '}
                   {formatNumber(reality?.summary.settleHeaders)} 张 / 明细 {formatNumber(reality?.summary.settleLines)} 行。
                 </li>
                 <li>
-                  资金计划真底（GET /api/tnet/page/fund-plan-preview-reality）：计划 {formatNumber(planCount)} / 分配{' '}
-                  {formatNumber(planReality?.summary.allocations ?? null)}；老库客户余额 {formatNumber(ledgerRows)} 行 /{' '}
+                  资金计划：计划 {formatNumber(planCount)} / 分配{' '}
+                  {formatNumber(planReality?.summary.allocations ?? null)}；历史客户余额 {formatNumber(ledgerRows)} 行 /{' '}
                   {formatNumber(ledgerCustomers)} 户 / {formatMoney(Number(ledgerTotal))} 元。
                 </li>
                 <li>
-                  期间预览（GET /api/tnet/fundPlan/preview）：{preview?.period ?? '—'} 期初应付 {formatMoney(preview?.openingPayable ?? null)}，计划收{' '}
+                  期间预览：{preview?.period ?? '—'} 期初应付 {formatMoney(preview?.openingPayable ?? null)}，计划收{' '}
                   {formatMoney(preview?.plannedIn ?? null)}，计划付 {formatMoney(preview?.plannedOut ?? null)}，期末应付预估{' '}
                   {formatMoney(preview?.closingPayableEstimate ?? null)}。
                 </li>
                 <li>
-                  客户余额对比（GET /api/tnet/page/fundPlanCompare）：{formatNumber(compare?.total ?? null)} 户；注意未结算余额全 0、已开票全空，调整额无业务含义。
+                  客户余额对比：{formatNumber(compare?.total ?? null)} 户；注意未结算余额全 0、已开票全空，调整额无业务含义。
                 </li>
                 <li>
-                  写端点现状：payment / payment_use_scope / payment_bank_event / fund_plan* / bank_account* 等 26 张新表全 0，服务端无收付款、票据、资金计划与账户写端点；登记 / 纠正 / 票据 / 计划落库另立卡。
+                  办理边界：收付款、票据、资金计划与账户当前暂无登记记录，办理动作尚未开放；登记、纠正、票据与计划正式办理待后续开放。
                 </li>
               </ul>
             </section>
@@ -880,12 +881,12 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
             </section>
 
             <section>
-              <h4>老库只读对照底数</h4>
+              <h4>历史只读对照底数</h4>
               <ul className="pay-list">
-                <li>资金流水 hkhl：{formatNumber(flowTotal)} 条（本页可逐页查看）；回款承兑明细 hkhlHonourDet：{formatNumber(legacyHonours)} 条。</li>
-                <li>订单付款明细 orderPayDet：{formatNumber(legacyPayRows)} 条；预付款快照 temp_yfkqc：{formatNumber(ledgerRows)} 行 / {formatNumber(ledgerCustomers)} 户。</li>
-                <li>银行账户 pubBankAccount：{formatNumber(bankCount)} 个（本页可查看）；应付款期初 yfkqcye：90 条（仅作客户余额对比来源）。</li>
-                <li>老库数据只读对照，不改老库、不冒充新表业务数据。</li>
+                <li>历史资金流水：{formatNumber(flowTotal)} 条（本页可逐页查看）；承兑明细：{formatNumber(legacyHonours)} 条。</li>
+                <li>历史订单付款：{formatNumber(legacyPayRows)} 条；预付款快照：{formatNumber(ledgerRows)} 行 / {formatNumber(ledgerCustomers)} 户。</li>
+                <li>历史银行账户：{formatNumber(bankCount)} 个（本页可查看）；应付款期初：90 条（仅作客户余额对比来源）。</li>
+                <li>历史数据只读对照，不改历史记录、不冒充当前业务登记。</li>
               </ul>
             </section>
 
