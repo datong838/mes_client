@@ -1,5 +1,5 @@
 // useEnergySummary.ts —— N26 · ENE-01 表计与读数
-// 只读接真端点 /api/tnet/page/energy-summary（能源计量台账：energy_meter 1 条 LEGACY 占位、
+// 只读接真端点 /api/tnet/page/energy-summary（能源计量台账：表计 1 条历史迁移占位、
 // 绑定 0、在用表 0）、/api/tnet/energy/usage-drafts（0 条）与 /api/tnet/energy-sharing/shares（0 条）。
 // 只读，不写任何业务状态。
 import { useEffect, useState } from 'react';
@@ -29,9 +29,9 @@ const EMPTY: EnergySummaryState = {
 };
 
 export function describeEnergySummary(s: EnergySummaryState): string {
-  if (s.loading) return '正在核能源计量台账真数据…';
+  if (s.loading) return '正在核对能源计量台账记录…';
   if (s.error) return `能源计量台账读取失败：${s.error}`;
-  return `能源计量台账：表计 ${s.meters} 条（LEGACY 占位 ${s.legacyMeters} 条）、绑定 ${s.bindings} 条、在用表 ${s.activeMeters} 条；`
+  return `能源计量台账：表计 ${s.meters} 条（历史迁移占位 ${s.legacyMeters} 条）、绑定 ${s.bindings} 条、在用表 ${s.activeMeters} 条；`
     + `用量草稿 ${s.usageDrafts} 条、分摊 ${s.shares} 条。`;
 }
 
