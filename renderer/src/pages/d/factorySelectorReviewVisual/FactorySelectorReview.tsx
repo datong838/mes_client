@@ -4,7 +4,6 @@ import './factorySelectorReview.css';
 
 // F26/P2：工厂改读真库 site（1 家：XIDE-01 旭德铝制品）——不再写死三工厂。
 // site 表无「位置/业务范围」列 → 如实显示「未取得」，不编东区/西区。
-import {useEffect,useState} from 'react';
 const API='/api/tnet/page/org-catalog';
 function useFactories(){
   const [list,setList]=useState([]);

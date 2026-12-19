@@ -25,6 +25,7 @@ describe("preload bridge", () => {
   });
 
   it("rejects when the main process rejects the IPC call", async () => {
+    vi.resetModules();
     invoke.mockReset();
     invoke.mockRejectedValueOnce(new Error("no handler"));
     await import("./preload.js");
@@ -34,6 +35,7 @@ describe("preload bridge", () => {
   });
 
   it("is idempotent: repeated calls reuse the same bridge shape", async () => {
+    vi.resetModules();
     invoke.mockReset();
     invoke.mockResolvedValue("http://localhost:5173/");
     await import("./preload.js");

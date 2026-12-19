@@ -127,9 +127,9 @@ describe('MenuFilterService', () => {
   it('正常路径：校验并过滤', () => {
     const service = new MenuFilterService();
     const result = service.filter(menu, { userId: 'u1', roles: ['auditor'] });
-    expect(result.map((n) => n.id)).toEqual(['dashboard', 'iam', 'tnet']);
-    const iam = result.find((n) => n.id === 'iam');
-    expect(iam?.children?.map((n) => n.id)).toEqual(['iam.roles']);
+    // 自持语义（与 filterMenuByRoles 直调用例一致）：父节点 roles 不含 auditor 即隐藏，
+    // 即使子节点含 auditor（iam.roles/tnet.audit）也不穿透保留父级。
+    expect(result.map((n) => n.id)).toEqual(['dashboard']);
   });
 
   it('参数非法：上下文非法抛错', () => {
