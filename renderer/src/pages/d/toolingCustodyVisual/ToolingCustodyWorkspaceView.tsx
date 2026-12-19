@@ -1,7 +1,6 @@
 // 模具借还与位置交接（N21 / MOLD-02）纯展示视图。
 // 数据全部由容器从真实端点读取后传入；本组件不发请求、不落库、不编默认值。
 import React from 'react';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
 import Pager from '../../../components/visualShared/Pager';
 import type {
   CustodyHandoffRecord,
@@ -42,11 +41,8 @@ export interface ToolingCustodyViewProps {
 
 export const CUSTODY_LEGACY_PAGE_SIZE = 20;
 
-export const CUSTODY_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '核模具定义与验收', hint: '定义 · 试模验收 · 技术资格', state: 'done', route: '/page/tooling' },
-  { no: 2, label: '核借还与现场交接', hint: '筹备 → 发出 → 本人受领 → 位置', state: 'current', route: '/page/tooling-custody' },
-  { no: 3, label: '核使用维修与复用', hint: '资格 · 占用 · 寿命 · 维护', state: 'todo', route: '/page/tooling-lifecycle' },
-];
+// P21 · MOLD-02 借还、位置与实际交接：子链路整条不画（R8/R11 + E15/E16 自指+跨域换名；R35 共性方案 §3 未单列本页，按单页方案 §2.1 整条删净，页内三页签承接）。页头一句话只读范围。
+export const CUSTODY_BOUNDARY = '本页只读核对模具借还与位置交接底数；保管任务、发出与受领、位置与纠正在各对应页签办理。';
 
 export const CUSTODY_ROLES = ['筹备岗', '发出经手人', '受领本人', '管理员（只读）'] as const;
 
@@ -190,16 +186,12 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
 
   return (
     <div className="tcp-page compact-stack">
-      <NodeStepper
-        steps={CUSTODY_NODE_STEPS}
-        goal="模具定义与技术验收 → 借还与位置交接 → 使用、维修与受控复用"
-        currentHint="本页办理模具借还与位置交接：先把筹备建单、发出与受领两条实际腿、当前位置与老库只读对照分清"
-      />
+      <p className="ui-hint tcp-boundary" data-testid="custody-boundary" role="status">{CUSTODY_BOUNDARY}</p>
 
       <header className="compact-surface compact-stack tcp-head">
         <div className="compact-head">
           <div className="tcp-title">
-            <p className="tcp-kicker">模具与工装 · MOLD-02 · N21</p>
+            <p className="tcp-kicker">模具与工装 · 借还、位置与实际交接</p>
             <h1>模具借还与位置交接</h1>
           </div>
           <div className="compact-row tcp-head-actions">
@@ -221,7 +213,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
             <span>模具主档 · 验收记录 {acceptances === null ? '—' : formatNumber(acceptances)} 条</span>
           </div>
           <div className="tcp-stat">
-            <small>老库进出</small>
+            <small>历史进出</small>
             <strong>{custody ? formatNumber(legacyTotal) : '—'}</strong>
             <span>
               {summary
@@ -243,10 +235,10 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
           </div>
         </div>
         <p className="compact-muted">
-          保管交接表（transfer / event / control）当前 {handovers && moldHandoffs ? formatNumber(taskTotal) : '—'} 条，库里全 0；老库进出{' '}
+          保管交接表当前 {handovers && moldHandoffs ? formatNumber(taskTotal) : '—'} 条，现有数据没有保管交接记录；历史进出记录{' '}
           {custody ? formatNumber(legacyTotal) : '—'} 条
           {summary ? `（${formatNumber(summary.molds)} 副模具 / ${formatNumber(summary.linkedCustomers)} 家客户 / 费用 ${formatMoney(summary.amountTotal)} 元 / 未回厂 ${summary.openCount} 条）` : ''}
-          是带金额、客户设变、质量返修的外发加工进出记录，缺交接人字段，不是两条腿交接事实（只读参考，不冒充）。需 MOLD-01 验收授资格后由筹备岗建单。
+          是带金额、客户设变、质量返修的外发加工进出记录，缺交接人字段，不是两条腿交接事实（只读参考，不冒充）。需模具定义与验收完成后由筹备岗建单。
         </p>
       </header>
 
@@ -258,7 +250,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
           ② 发出与受领（两条实际腿）
         </button>
         <button type="button" role="tab" aria-selected={tab === 'records'} onClick={() => onTabChange('records')}>
-          ③ 位置与纠正（当前位置 / 老库只读对照）
+          ③ 位置与纠正（当前位置与历史对照）
         </button>
       </div>
 
@@ -304,9 +296,9 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
             ) : taskTotal === 0 ? (
               <div className="tcp-empty">
                 <p>
-                  暂无保管交接任务：保管控制在库里 0 条（transfer / event / control 全 0）；已读交接单{' '}
-                  {handovers ? formatNumber(handovers.total) : '—'} 条（tooling/handovers）+ 模具交接{' '}
-                  {moldHandoffs ? formatNumber(moldHandoffs.total) : '—'} 条（mold/handoff/list）。需 MOLD-01 验收授资格后由筹备岗建单。
+                  暂无保管交接任务：现有数据没有保管交接记录；已读交接单{' '}
+                  {handovers ? formatNumber(handovers.total) : '—'} 条 + 模具交接{' '}
+                  {moldHandoffs ? formatNumber(moldHandoffs.total) : '—'} 条。需模具定义与验收完成后由筹备岗建单。
                 </p>
                 <button type="button" className="button" onClick={onReload} disabled={loading}>
                   刷新
@@ -356,7 +348,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
               <label className="tcp-field">
                 模具
                 <select disabled aria-label="模具">
-                  <option>暂无可用模具（MOLD-01 验收 0 条）</option>
+                  <option>暂无可用模具（验收记录 0 条）</option>
                 </select>
               </label>
               <label className="tcp-field">
@@ -404,7 +396,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
                 去发出与受领
               </button>
               <button type="button" className="button" onClick={() => onTabChange('records')}>
-                看位置与老库对照
+                看位置与历史对照
               </button>
             </div>
           </aside>
@@ -525,12 +517,12 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
               </div>
               <div>
                 <dt>下一节点</dt>
-                <dd>使用、维修与受控复用（MOLD-03）另办</dd>
+                <dd>使用、维修与受控复用另办</dd>
               </div>
             </dl>
             <div className="compact-row tcp-jump-row">
               <a className="tcp-link" href="#/page/tooling-lifecycle">
-                去 MOLD-03 使用与维修
+                去使用与维修
               </a>
             </div>
           </aside>
@@ -564,7 +556,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
                 </button>
               </div>
               <div className="tcp-empty">
-                <p>暂无位置记录（保管控制 0 条；MOLD-01 验收后建立当前位置、保管经手人与版本）。</p>
+                <p>暂无位置记录（保管控制 0 条；模具定义与验收完成后建立当前位置、保管经手人与版本）。</p>
               </div>
               <p className="compact-muted">
                 当前位置来自保管控制表（control / head / version），只由发出与受领两条实际腿写入，本页不手工填位置。
@@ -607,15 +599,15 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
             </section>
           </div>
 
-          <section className="compact-surface compact-stack" aria-label="老库进出只读对照">
+          <section className="compact-surface compact-stack" aria-label="历史进出只读参考">
             <div className="compact-head">
-              <h3>老库进出（只读对照）</h3>
+              <h3>历史进出（只读参考）</h3>
               <span className="compact-count">
                 共 {custody ? formatNumber(legacyTotal) : '—'} 条 · 本页 {items.length} 条
               </span>
             </div>
             {summary ? (
-              <div className="tcp-summary-strip" aria-label="老库进出汇总">
+              <div className="tcp-summary-strip" aria-label="历史进出汇总">
                 <span className="tcp-summary-chip">模具 {formatNumber(summary.molds)} 副</span>
                 <span className="tcp-summary-chip">客户 {formatNumber(summary.linkedCustomers)} 家</span>
                 <span className="tcp-summary-chip">外协 {formatNumber(summary.parties)} 家</span>
@@ -647,7 +639,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
                   className="tcp-select"
                   value={legacyCustomer}
                   onChange={(e) => onLegacyCustomerChange(e.target.value)}
-                  aria-label="按客户筛选老库进出"
+                  aria-label="按客户筛选历史进出"
                 >
                   <option value="">全部客户</option>
                   {(custody?.customerOptions ?? []).map((opt) => (
@@ -671,7 +663,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
                   className="tcp-input"
                   defaultValue={legacyKeyword}
                   placeholder="单据号 / 模具 / 品名 / 客户 / 外协 / 原因"
-                  aria-label="搜索老库进出"
+                  aria-label="搜索历史进出"
                 />
                 <button type="submit" className="button">
                   查询
@@ -698,10 +690,10 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
               <div className="tcp-empty">
                 <p>
                   {loading && !custody
-                    ? '正在读取老库进出…'
+                    ? '正在读取历史进出…'
                     : hasLegacyFilter
-                      ? `当前筛选下老库进出 0 条（全量 ${custody ? formatNumber(summary?.total ?? 0) : '—'} 条）；可清除筛选查看全部。`
-                      : '尚未读到老库进出记录：请点「刷新」重新读取。'}
+                      ? `当前筛选下历史进出 0 条（全量 ${custody ? formatNumber(summary?.total ?? 0) : '—'} 条）；可清除筛选查看全部。`
+                      : '尚未读到历史进出记录：请点「刷新」重新读取。'}
                 </p>
                 {hasLegacyFilter ? (
                   <button
@@ -718,7 +710,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
                 ) : null}
               </div>
             ) : (
-              <div className="tcp-table-scroll" role="region" aria-label="老库进出只读对照" tabIndex={0}>
+              <div className="tcp-table-scroll" role="region" aria-label="历史进出只读参考" tabIndex={0}>
                 <table className="compact-dense tcp-legacy-table" data-no-pager>
                   <thead>
                     <tr>
@@ -768,7 +760,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
               </div>
             )}
             <p className="compact-muted">
-              老库进出记录来自历史外发加工台账，缺「交接人」字段，只有外协单位与接收人代码；原制单人与原接收人只作参考，不直接当作保管交接任务。原因按文本归类（含「客户」→ 客户设变；含 不良/断裂/磨损/维修/返修 → 质量返修；其余 → 其他变更），方向值域无字典，不用于判出入。
+              历史进出记录来自历史外发加工台账，缺「交接人」字段，只有外协单位与接收人代码；原制单人与原接收人只作参考，不直接当作保管交接任务。原因按文本归类（含「客户」→ 客户设变；含 不良/断裂/磨损/维修/返修 → 质量返修；其余 → 其他变更），方向值域无字典，不用于判出入。
             </p>
             {custody && legacyTotal > CUSTODY_LEGACY_PAGE_SIZE ? (
               <Pager
@@ -778,7 +770,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
                 total={legacyTotal}
                 unit="条"
                 size={CUSTODY_LEGACY_PAGE_SIZE}
-                label="老库进出分页"
+                label="历史进出分页"
               />
             ) : null}
             {selected ? (
@@ -837,7 +829,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
                   </div>
                 </dl>
                 <p className="compact-muted">
-                  原制单人与原接收人只作历史参考，不构成两条腿交接事实；单据来源 {selected.source || '老库进出'}。
+                  原制单人与原接收人只作历史参考，不构成两条腿交接事实；单据来源 {selected.source || '历史进出'}。
                 </p>
               </div>
             ) : null}
@@ -864,7 +856,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
               <p className="compact-muted">来源：page/mold-trial-summary（模具主档与验收/使用/寿命/保养计数）。</p>
             </section>
             <section>
-              <h4>老库进出（只读参考）</h4>
+              <h4>历史进出记录（只读参考）</h4>
               <ul className="tcp-list">
                 <li>共 {custody ? formatNumber(summary?.total ?? 0) : '—'} 条 / {summary ? formatNumber(summary.molds) : '—'} 副模具 / {summary ? formatNumber(summary.linkedCustomers) : '—'} 家客户 / {summary ? formatNumber(summary.parties) : '—'} 家外协</li>
                 <li>费用合计 {summary ? formatMoney(summary.amountTotal) : '—'} 元；客户设变 {summary ? formatNumber(summary.customerCount) : '—'} 条 / {summary ? formatMoney(summary.customerAmount) : '—'} 元；质量返修 {summary ? formatNumber(summary.qualityCount) : '—'} 条 / {summary ? formatMoney(summary.qualityAmount) : '—'} 元；未回厂 {summary ? formatNumber(summary.openCount) : '—'} 条</li>
@@ -872,15 +864,15 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
                 <li>原因前列：{reasonTop.length > 0 ? reasonTop.map((r) => `${r.reason} ${r.count}`).join('、') : '—'}</li>
               </ul>
               <p className="compact-muted">
-                老库进出缺交接人字段，只有外协单位与接收人代码；方向值域无字典，不用于判出入；原因按文本归类，客户按 模具代码 → 型材号 → 客户编码 对应。仅作历史参考，不直接当交接任务。
+                历史进出记录缺交接人字段，只有外协单位与接收人代码；方向值域无字典，不用于判出入；原因按文本归类，客户按 模具代码 → 型材号 → 客户编码 对应。仅作历史参考，不直接当交接任务。
               </p>
             </section>
             <section>
               <h4>保管交接口径</h4>
               <ul className="tcp-list">
-                <li>交接单（tooling/handovers）：{handovers ? formatNumber(handovers.total) : '—'} 条；模具交接（mold/handoff/list）：{moldHandoffs ? formatNumber(moldHandoffs.total) : '—'} 条；新登记待接收：{custody ? formatNumber(pendingCount) : '—'} 条。</li>
-                <li>保管控制 / 事件 / 交接表当前 0 行；需 MOLD-01 验收授技术资格后由筹备岗建单。</li>
-                <li>两套语义分开：老库进出是外发加工记录（带金额、客户设变、返修），保管交接是位置与两条实际腿（发出经手人登记、接收本人确认）。</li>
+                <li>交接单：{handovers ? formatNumber(handovers.total) : '—'} 条；模具交接：{moldHandoffs ? formatNumber(moldHandoffs.total) : '—'} 条；新登记待接收：{custody ? formatNumber(pendingCount) : '—'} 条。</li>
+                <li>现有数据没有保管交接记录；需模具定义与验收完成后由筹备岗建单。</li>
+                <li>两套语义分开：历史进出是外发加工记录（带金额、客户设变、返修），保管交接是位置与两条实际腿（发出经手人登记、接收本人确认）。</li>
                 <li>本人受领确认由服务端强制本人办理，角色切换、AI 或管理员不能代签；交接时限无真源，留空待业务确认。</li>
               </ul>
             </section>
@@ -929,7 +921,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
             <section>
               <h4>流程边界</h4>
               <p className="compact-muted">
-                本页只读老库进出与保管交接计数，筹备、发出、受领、纠正与核对由筹备岗、发出经手人、接收本人、纠正核对岗在服务端校验后办理；使用、归还与维修在 MOLD-03（使用、维修与受控复用）另办，本页只读对照。
+                本页只读历史进出与保管交接计数，筹备、发出、受领、纠正与核对由筹备岗、发出经手人、接收本人、纠正核对岗在服务端校验后办理；使用、归还与维修在使用、维修与受控复用页另办，本页只读对照。
               </p>
               <div className="compact-row tcp-jump-row">
                 <a className="tcp-link" href="#/page/tooling">

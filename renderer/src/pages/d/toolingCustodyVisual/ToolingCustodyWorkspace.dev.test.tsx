@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import ToolingCustodyWorkspace from './ToolingCustodyWorkspace';
 import ToolingCustodyWorkspaceView, {
-  CUSTODY_NODE_STEPS,
+  CUSTODY_BOUNDARY,
   combinedTaskTotal,
   countHandoffStatuses,
   legacyCsv,
@@ -199,15 +199,18 @@ function makeProps(overrides: Partial<ToolingCustodyViewProps> = {}): ToolingCus
 }
 
 describe('N21 模具借还与位置交接页面（MOLD-02）', () => {
-  it('默认首屏：读取态 + 顶部节点条当前高亮 + 三个页签 + 无禁词', () => {
+  it('P21 首屏：子链路整条不画（含自指+跨域假链接全删）+ 页头只读范围句 + 三个页签 + 无禁词', () => {
     const html = renderToStaticMarkup(<ToolingCustodyWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('当前节点 2/3');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('当前节点 2/3');
+    expect(html).not.toContain('子链路');
+    expect(html).not.toContain('只读跳转');
+    expect(html).toContain('data-testid="custody-boundary"');
+    expect(html).toContain(CUSTODY_BOUNDARY);
     expect(html).toContain('正在读取保管交接任务');
     expect(html).toContain('① 保管任务（筹备 / 新建）');
     expect(html).toContain('② 发出与受领（两条实际腿）');
-    expect(html).toContain('③ 位置与纠正（当前位置 / 老库只读对照）');
+    expect(html).toContain('③ 位置与纠正（当前位置与历史对照）');
     expect(html).not.toMatch(/临时|测试|演示|示例|mock|Mock/);
   });
 
@@ -219,8 +222,8 @@ describe('N21 模具借还与位置交接页面（MOLD-02）', () => {
     expect(html).toContain('138 副模具');
     expect(html).toContain('56,880.00');
     expect(html).toContain('暂无保管交接任务');
-    expect(html).toContain('mold/handoff/list');
-    expect(html).toContain('tooling/handovers');
+    expect(html).toContain('模具交接');
+    expect(html).toContain('交接单');
     expect(html).toContain('筹备岗');
     expect(html).toContain('存草稿');
     expect(html).toContain('提交筹备');
@@ -246,15 +249,38 @@ describe('N21 模具借还与位置交接页面（MOLD-02）', () => {
     expect(records).not.toContain('bjdh');
   });
 
-  it('顶部节点条：前置与后置为只读链接、当前节点为 span 高亮、无死链', () => {
+  it('子链路去重（R8/R11 + E15/E16）：源码与渲染均无 CUSTODY_NODE_STEPS/NodeStepper，页头保留跨页只读链接', () => {
+    const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'ToolingCustodyWorkspaceView.tsx'), 'utf-8');
+    expect(src).not.toContain('CUSTODY_NODE_STEPS');
+    expect(src).not.toContain('NodeStepper');
     const html = renderToStaticMarkup(<ToolingCustodyWorkspaceView {...makeProps()} />);
-    expect(CUSTODY_NODE_STEPS.map((s) => s.state)).toEqual(['done', 'current', 'todo']);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/tooling"[^>]*data-role="prev"/);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/tooling-lifecycle"[^>]*data-role="next"/);
-    expect(html).toMatch(/<span class="node-step is-current" aria-current="step" data-role="current" data-readonly="true"/);
-    expect(html).not.toMatch(/<a\b[^>]*data-role="current"/);
-    const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
-    expect((nav.match(/<a\b/g) || []).length).toBe(2);
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('data-role="current"');
+    expect(html).not.toContain('其余节点为只读跳转');
+    // 页头仍有两个跨页链接（前/后一段）
+    expect(html).toContain('href="#/page/tooling"');
+    expect(html).toContain('href="#/page/tooling-lifecycle"');
+  });
+
+  it('口径业务化：正文无 MOLD-02/N21/老库/只读对照// / /LEGACY/库里全 0；真数保留', () => {
+    const tasks = renderToStaticMarkup(<ToolingCustodyWorkspaceView {...makeProps()} />);
+    const records = renderToStaticMarkup(<ToolingCustodyWorkspaceView {...makeProps({ tab: 'records' })} />);
+    const legs = renderToStaticMarkup(<ToolingCustodyWorkspaceView {...makeProps({ tab: 'legs' })} />);
+    const all = tasks + records + legs;
+    for (const w of ['MOLD-02', 'MOLD-01', 'MOLD-03', 'N21', '老库', '只读对照', '/ /', 'LEGACY', '库里全 0', '库里 0 条']) {
+      expect(all).not.toContain(w);
+    }
+    // 业务话与真数
+    expect(tasks).toContain('模具与工装 · 借还、位置与实际交接');
+    expect(tasks).toContain('历史进出记录');
+    expect(tasks).toContain('169');
+    expect(tasks).toContain('138 副模具');
+    expect(tasks).toContain('56,880.00');
+    expect(records).toContain('历史进出（只读参考）');
+    expect(tasks).toContain('现有数据没有保管交接记录');
+    // 筛选空态（传给独立渲染）
+    const emptyRecords = renderToStaticMarkup(<ToolingCustodyWorkspaceView {...makeProps({ tab: 'records', custody: { ...CUSTODY, items: [], total: 0 }, legacyFilter: 'quality' })} />);
+    expect(emptyRecords).toContain('当前筛选下历史进出 0 条');
   });
 
   it('发出与受领页签：五步流程、两条实际腿表格空态、动作禁用与本人确认规则', () => {
@@ -291,7 +317,7 @@ describe('N21 模具借还与位置交接页面（MOLD-02）', () => {
         })}
       />,
     );
-    expect(empty).toContain('当前筛选下老库进出 0 条');
+    expect(empty).toContain('当前筛选下历史进出 0 条');
     expect(empty).toContain('清除筛选');
     expect(empty).toContain('全量 169 条');
   });
@@ -301,7 +327,7 @@ describe('N21 模具借还与位置交接页面（MOLD-02）', () => {
     expect(html).toContain('compact-drawer');
     expect(html).toContain('模具主档与验收');
     expect(html).toContain('10,924 副（模具主档）');
-    expect(html).toContain('老库进出（只读参考）');
+    expect(html).toContain('历史进出记录（只读参考）');
     expect(html).toContain('客户设变 38');
     expect(html).toContain('保管交接口径');
     expect(html).toContain('两套语义分开');
