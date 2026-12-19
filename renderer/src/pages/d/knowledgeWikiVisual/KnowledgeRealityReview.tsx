@@ -16,17 +16,17 @@ export default function KnowledgeRealityReview() {
     <section
       className="kw-reality-review"
       data-testid="knowledge-reality-review"
-      aria-label="岗位知识库真口径核对"
+      aria-label="岗位知识库当前记录"
     >
       <div className="ui-panel-head">
-        <h3>岗位知识库真口径（只读核对）</h3>
+        <h3>岗位知识库当前记录（只读查看）</h3>
       </div>
       {loading ? (
-        <p className="kw-reality-note">正在读取岗位知识库真口径…</p>
+        <p className="kw-reality-note">正在读取当前记录…</p>
       ) : error ? (
-        <p className="kw-reality-empty">读取失败：{error}</p>
+        <p className="kw-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : !summary && scopeTotal === null ? (
-        <p className="kw-reality-empty">岗位知识库真口径暂不可用。</p>
+        <p className="kw-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : (
         <>
           <div className="kw-reality-grid">
@@ -58,13 +58,10 @@ export default function KnowledgeRealityReview() {
             ))}
           </div>
           {available === false ? (
-            <p className="kw-reality-empty">知识库现无数据（{reason || 'kb_article 0 行'}）；页面按真口径只读显示，不补 0 不编数。</p>
+            <p className="kw-reality-empty">知识库现无数据（{reason || '暂无记录'}）；页面按当前记录只读显示，不补 0 不编数。</p>
           ) : null}
           {note ? <p className="kw-reality-note">{note}</p> : null}
-          <p className="kw-reality-foot">
-            来源：GET /api/tnet/page/knowledge-reality · /api/tnet/page/wiki-drafts · /api/tnet/page/knowledgeScope ·
-            只读核对，不写任何业务状态。
-          </p>
+          <p className="kw-reality-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。</p>
         </>
       )}
     </section>

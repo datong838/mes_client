@@ -30,11 +30,11 @@ describe('N16 顶部节点条（余量四节点，当前=余量核对）', () =>
   });
 });
 
-describe('N16 余量处理明细真口径核对区（读真端点，不拿合成案例当余量结果）', () => {
+describe('N16 余量处理明细当前记录核对区（读真端点，不拿合成案例当余量结果）', () => {
   it('渲染真口径核对面板并给出加载口径', () => {
     const html = renderToStaticMarkup(<ProductionRemainderWorkspace />);
     expect(html).toContain('data-testid="remainder-reality-review"');
-    expect(html).toContain('余量处理明细真口径');
+    expect(html).toContain('余量处理明细当前记录');
     expect(html).toContain('正在核对余量处理明细口径');
   });
 

@@ -722,9 +722,9 @@ export default function ExpensesView(props: ExpensesViewProps) {
               </p>
             </section>
 
-            <section className="compact-surface compact-stack" aria-label="费用命令与写端点状态">
+            <section className="compact-surface compact-stack" aria-label="费用办理与开放状态">
               <div className="compact-head">
-                <h3>费用命令与写端点状态</h3>
+                <h3>费用办理与开放状态</h3>
                 <span className="compact-count">7 个 handler 未挂 HTTP · 2 个无服务端实现</span>
               </div>
               <div className="exw-table-scroll">
@@ -785,7 +785,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
               <div className="exw-form-grid">
                 <label className="exw-field">
                   <span>草稿 / 修订号</span>
-                  <input type="text" disabled placeholder="提交后由服务端生成" aria-label="草稿修订号" />
+                  <input type="text" disabled placeholder="提交后自动生成" aria-label="草稿修订号" />
                 </label>
                 <label className="exw-field">
                   <span>批准说明</span>

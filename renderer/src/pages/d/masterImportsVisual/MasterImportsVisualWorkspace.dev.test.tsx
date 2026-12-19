@@ -44,7 +44,7 @@ describe('N58 ADM-02 主资料与受控导入（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="master-imports-reality-review"');
-    expect(REVIEW_SRC).toContain('主资料与受控导入真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('主资料与受控导入当前记录（只读查看）');
     for (const label of ['法人真行', '场地真行', '暂存来源', '法人', '场地', '往来单位', '员工', '标签模板', '受控导入模板', '清单版', '清单项', '期初批次', '导入草稿', '退役申请']) {
       expect(REVIEW_SRC).toContain(label);
     }

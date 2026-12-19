@@ -44,7 +44,7 @@ describe('N54 DOC-03 报表模板与受控输出（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="reporting-reality-review"');
-    expect(REVIEW_SRC).toContain('报表模板与受控输出真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('报表模板与受控输出当前记录（只读查看）');
     for (const label of ['报表模板', '受控输出', '报表定义', '数据集', '数据快照', '受控状态', '执行绑定', '工资单']) {
       expect(REVIEW_SRC).toContain(label);
     }

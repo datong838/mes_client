@@ -43,7 +43,7 @@ describe('N53 DOC-02 岗位知识库（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="knowledge-reality-review"');
-    expect(REVIEW_SRC).toContain('岗位知识库真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('岗位知识库当前记录（只读查看）');
     for (const label of ['知识库文章', '文章修订', '已发布', 'Wiki 草稿', '可检索文件']) {
       expect(REVIEW_SRC).toContain(label);
     }

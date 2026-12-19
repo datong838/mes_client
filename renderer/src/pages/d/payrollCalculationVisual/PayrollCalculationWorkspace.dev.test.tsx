@@ -43,7 +43,7 @@ describe('N50 HR-02 工资与提成草算（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="payroll-reality-review"');
-    expect(REVIEW_SRC).toContain('工资与提成真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('工资与提成当前记录（只读查看）');
     for (const label of ['工资批次', '工资行', '工资调整', '工资单', '员工', '日工时', '工资检查', '工资偏差']) {
       expect(REVIEW_SRC).toContain(label);
     }

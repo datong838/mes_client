@@ -30,17 +30,17 @@ export default function MasterImportsRealityReview() {
     <section
       className="mi-reality-review"
       data-testid="master-imports-reality-review"
-      aria-label="主资料与受控导入真口径核对"
+      aria-label="主资料与受控导入当前记录"
     >
       <div className="ui-panel-head">
-        <h3>主资料与受控导入真口径（只读核对）</h3>
+        <h3>主资料与受控导入当前记录（只读查看）</h3>
       </div>
       {loading ? (
-        <p className="mi-reality-note">正在读取主资料与受控导入真口径…</p>
+        <p className="mi-reality-note">正在读取当前记录…</p>
       ) : error ? (
-        <p className="mi-reality-empty">读取失败：{error}</p>
+        <p className="mi-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : !summary ? (
-        <p className="mi-reality-empty">主资料与受控导入真口径暂不可用。</p>
+        <p className="mi-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : (
         <>
           <div className="mi-reality-grid">
@@ -64,9 +64,7 @@ export default function MasterImportsRealityReview() {
             ))}
           </div>
           {evidence ? <p className="mi-reality-note">{evidence}</p> : null}
-          <p className="mi-reality-foot">
-            来源：GET /api/tnet/page/masterImports · /api/tnet/page/master-imports-board · 只读核对，不写任何业务状态。
-          </p>
+          <p className="mi-reality-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。</p>
         </>
       )}
     </section>

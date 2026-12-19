@@ -231,7 +231,7 @@ describe('N03 报价编制与审价页面（SAL-02）', () => {
     expect(draftView).toContain('保存草稿');
     expect(draftView).toContain('送审价');
     expect(draftView).toContain('发布');
-    expect(draftView).toContain('正式报价单、明细与版本记录尚未落库（0 张）');
+    expect(draftView).toContain('正式报价单、明细与版本记录尚未生成（0 张）');
     expect(draftView).toContain('disabled');
 
     const adoptionView = renderToStaticMarkup(<QuotationWorkspaceView {...makeProps({ tab: 'adoption' })} />);

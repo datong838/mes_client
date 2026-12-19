@@ -44,7 +44,7 @@ describe('N56 ADM-02 规则参数编制（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="rule-governance-review"');
-    expect(REVIEW_SRC).toContain('规则参数编制真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('规则参数编制当前记录（只读查看）');
     for (const label of ['规则草稿', '规则对比', '规则定义', '规则版本', '规则绑定', '标签模板版本', '访问策略', '信用策略', '切割策略', '提成策略', '工程参数', '导入模板']) {
       expect(REVIEW_SRC).toContain(label);
     }

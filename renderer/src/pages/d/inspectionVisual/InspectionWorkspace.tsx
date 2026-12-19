@@ -65,7 +65,7 @@ function Fact({ label, children }) {
 }
 const observationName=id=>id==='first-observation'?'首次测量原值':id==='retest-observation'?'复测原值':id;
 // H5：观察编号不再造 OBS-2026-01/02；用明示'本机'的逻辑名，不冒充真实观察号。
-const observationCode=id=>id==='first-observation'?'本机首测':id==='retest-observation'?'本机复测':id;
+const observationCode=id=>id==='first-observation'?'本页首测':id==='retest-observation'?'本页复测':id;
 const businessText=text=>(text||'').replaceAll('采样视图','采样岗').replaceAll('本包只示范一次初始尝试；已有尝试不换 key 重做。','本任务已有测量尝试，请核对原尝试记录。').replaceAll('本包该分支尚无可提交原观察，不能制造结果。','尚无可提交的原观察，请先核对实际测量记录。').replaceAll('当前选择已记录，本包不重复出生同一结果集。','当前选择已记录，不能重复提交同一结果记录。').replaceAll('试算采样登记：collection、piece、requirement/use分别留身份，未启动测量。','实样采样已登记，样件及采样用途分别留存；尚未开始测量。').replaceAll('记录合成既有实际开始及受控人工派工依据；没有发送仪器指令。','实际开始及原人工派工依据已登记。').replaceAll('逐件实际效果已在当前记录；完成/失败与物理消耗、实际身份分轴。','逐件效果已登记；测量结果、物理状态及人员身份分别保留。').replaceAll('试算新结果集与选择映射已登记；消费判定解释另层，未放行库存。','本次结果及原值选择已登记；质量用途放行仍需另办。').replaceAll('本案例非负十进制原值','非负十进制原值').replaceAll('总体 incomplete 简化成齐全 rejected','资料未齐直接登记为整体不通过').replaceAll('执行 key','执行编号').replaceAll('原attempt','原测量尝试').replaceAll('逐件outcome','逐件效果').replaceAll('sampleUse','采样用途').replaceAll('collection','采样集合');
 const tabs = [["sample", "样件与保管"], ["attempt", "实际尝试"], ["values", "原观察与选择"], ["history", "结果与历史"]];
 const guideDone=["方法、当时校准和人员可核；缺项保留。","采样集合、实样和采样用途各有记录编号。","原测量、逐件物理状态及实际操作者与报告人可追。","每项采样用途在本次结果中只选一条；未选原观察保留。","结果版本与原值、选择关系可追；判定和放行另办。"];

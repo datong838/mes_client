@@ -56,10 +56,10 @@ const STATUS_VALUES: ReadonlyArray<EngineeringTaskRouteItem['status']> = [
 ];
 
 const STATUS_LABELS: Record<EngineeringTaskRouteItem['status'], string> = {
-  '02': '02（原值·无字典）',
-  '04': '04（原值·无字典）',
-  '05': '05（原值·无字典）',
-  '06': '06（原值·无字典）',
+  '02': '状态未明（代码 02）',
+  '04': '状态未明（代码 04）',
+  '05': '状态未明（代码 05）',
+  '06': '状态未明（代码 06）',
 };
 
 const DEFAULT_PAGE_SIZE = 20;

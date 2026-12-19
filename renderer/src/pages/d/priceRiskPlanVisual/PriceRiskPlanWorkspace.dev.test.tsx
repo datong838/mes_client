@@ -43,7 +43,7 @@ describe('N64 MGT-03 价格敞口套保与资金计划（增量改造）', () =>
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="price-risk-plan-reality-review"');
-    expect(REVIEW_SRC).toContain('价格敞口套保与资金计划真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('价格敞口套保与资金计划当前记录（只读查看）');
     for (const label of ['产品价', '审核通过价', '销售价', '价格风险计划', '资金计划']) {
       expect(REVIEW_SRC).toContain(label);
     }

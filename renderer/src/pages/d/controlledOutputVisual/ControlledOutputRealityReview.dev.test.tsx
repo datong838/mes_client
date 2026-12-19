@@ -36,8 +36,8 @@ describe('N65 DOC-03 模板与受控输出真口径底数核对区（增量）',
 
   it('面板声明 testid 与只读来源说明', () => {
     expect(REVIEW_SRC).toContain('data-testid="controlled-output-reality-review"');
-    expect(REVIEW_SRC).toContain('模板与受控输出真口径底数（只读核对）');
-    expect(REVIEW_SRC).toContain('只读核对，不写任何业务状态');
+    expect(REVIEW_SRC).toContain('模板与受控输出当前记录（只读查看）');
+    expect(REVIEW_SRC).toContain('以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。');
   });
 
   it('面板覆盖五个底数标签且无禁词', () => {
@@ -56,7 +56,7 @@ describe('N65 DOC-03 模板与受控输出真口径底数核对区（增量）',
   it('SSR 首屏渲染出核对区且处于加载态', () => {
     const html = renderToStaticMarkup(<ControlledOutputRealityReview />);
     expect(html).toContain('data-testid="controlled-output-reality-review"');
-    expect(html).toContain('模板与受控输出真口径底数（只读核对）');
+    expect(html).toContain('模板与受控输出当前记录（只读查看）');
     expect(html).toContain('正在读取报工与产出底数');
   });
 });

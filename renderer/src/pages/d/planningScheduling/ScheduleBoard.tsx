@@ -474,7 +474,7 @@ export default function ScheduleBoard({ onOpenGuide }: { onOpenGuide?: () => voi
   };
   const publishDraft=async(item)=>{
     const dates=Array.isArray(item.planDates)&&item.planDates.length?item.planDates.join('、'):'—';
-    if(!window.confirm(`确认把草案 ${item.id} 发布为正式排期？\n发布后：状态 approved→dispatched；同事务生成派工单/派工明细/事件与资源预约（schedule_assignment），并写入正式排期快照（排程台读模型）；发布后禁止退回、删除或重复发布，修改走新修订版本。\n操作人取服务端登录会话（不采信浏览器填写的姓名）。`))return;
+    if(!window.confirm(`确认把草案 ${item.id} 发布为正式排期？\n发布后：状态由已批准转为已派工；同时生成派工单、派工明细、事件与资源预约，并写入正式排期快照（排程台读模型）；发布后禁止退回、删除或重复发布，修改走新修订版本。\n操作人取当前登录人员（不采信浏览器填写的姓名）。`))return;
     setDraftError('');setDraftMsg('');
     try{
       const r=await publishScheduleDraft(item.id,{note:''});
@@ -778,7 +778,7 @@ export default function ScheduleBoard({ onOpenGuide }: { onOpenGuide?: () => voi
         </div>
         <p className="sb-crew-window">当班窗口 {crew.window} · 每人可用 {crew.capability} 小时 · 当班合计 {crewHours} 小时</p>
         <div className="sb-crew-list">{crewTable(crew.members,crew.capability,'crew')}</div>
-        <p className="sb-chart-title"><strong>口径说明</strong><span>「作业统计（近90天）」列：工时取 statWorkerDaily 近 90 天（出勤天数 · 累计工时 · 日均分钟，与排产候选页/派工页同口径）；件数取老库 produceFinishDetails 近 90 天（合格=qaState 0，不合格=qaState 1 返工 + 2 报废，悬停看拆分），仅 workers 写明单人的记录，多人合并报工未分摊不计（近90天全厂 6,406 行 / 约 510 万件）。无记录显示「—」/「无记录」，不编评级；设备级技能库内无来源，不编。名单取排程接口返回的本班成员，共 {crew.members.length} 人；在册但当日无报工的车间操作工见「未报工人员」页签（{unreported.length} 人）。</span></p>
+        <p className="sb-chart-title"><strong>口径说明</strong><span>「作业统计（近90天）」列：工时取 statWorkerDaily 近 90 天（出勤天数 · 累计工时 · 日均分钟，与排产候选页/派工页同口径）；件数取历史记录produceFinishDetails 近 90 天（合格=qaState 0，不合格=qaState 1 返工 + 2 报废，悬停看拆分），仅 workers 写明单人的记录，多人合并报工未分摊不计（近90天全厂 6,406 行 / 约 510 万件）。无记录显示「—」/「无记录」，不编评级；设备级技能现有记录无来源，不编。名单取排程数据返回的本班成员，共 {crew.members.length} 人；在册但当日无报工的车间操作工见「未报工人员」页签（{unreported.length} 人）。</span></p>
         <p className="sb-crew-hint"><strong>顶岗提示：</strong>{crew.hint}</p>
       </>:<>
         <div className="sb-chip-row" role="group" aria-label="按班组筛人">
@@ -788,7 +788,7 @@ export default function ScheduleBoard({ onOpenGuide }: { onOpenGuide?: () => voi
             const able=allMembers.filter(member=>member.skills[id]==='会'||(crewAssist&&member.skills[id]==='需带教')).length;
             return <button type="button" key={id} className="sb-chip" aria-pressed={crewMachine===id} onClick={()=>setCrewMachine(crewMachine===id?'全部':id)}>{id}<strong>{able} 人</strong></button>;
           })}
-          <label className="sb-assist-toggle" title="库内没有「需带教」评级，这里的口径是「当日在本班组有报工」"><input type="checkbox" checked={crewAssist} onChange={event=>setCrewAssist(event.target.checked)}/>含当日有报工</label>
+          <label className="sb-assist-toggle" title="现有记录没有「需带教」评级，这里的口径是「当日在本班组有报工」"><input type="checkbox" checked={crewAssist} onChange={event=>setCrewAssist(event.target.checked)}/>含当日有报工</label>
         </div>
         <div className="sb-workshop-total" role="group" aria-label={crewMachine==='全部'?'全部班组小计':`${crewMachine} 的人员小计`}>
           <div className="sb-workshop-cell"><span>班组 / 人数</span><strong>{qualifiedShifts} 班 · {qualifiedMembers.length} 人</strong><small>白班 {qualifiedDay} 人 · 中班 {qualifiedMembers.length-qualifiedDay} 人</small></div>
@@ -1115,7 +1115,7 @@ export default function ScheduleBoard({ onOpenGuide }: { onOpenGuide?: () => voi
         </div>}
         {adoption&&adoption.state==='adopted'&&<div className="sb-adoption is-adopted" role="status">
           <strong>已采纳 · {adoption.by} · {adoption.time}</strong>
-          <p>已写入排程草案 {draftId}：基线排班（{result?.planDates&&result.planDates.length>1?`${result.planDates.length} 天 ${result.planDates.join('、')}`:((mode==='future'&&fd)||boardDate||'—')} · {result?.model?`模型 ${result.model} · `:''}{result?.changes?.length??result?.detail?.rows?.length??0} 条 AI 调整已逐条校验并套用）+ 未改动任务 → 整合成完整排期，独立存为这份草案（结构与基线一致，可用当日总览/按车间看/按班组师傅查看）。采纳只生成草案，不写派工、不改动基线排班。后续：提交评审 → 评审通过 → 发布为正式排期（服务端同事务生成派工单、派工任务与资源预约并锁定草案），均需人工逐级确认。</p>
+          <p>已保存排程草案 {draftId}：基线排班（{result?.planDates&&result.planDates.length>1?`${result.planDates.length} 天 ${result.planDates.join('、')}`:((mode==='future'&&fd)||boardDate||'—')} · {result?.model?`模型 ${result.model} · `:''}{result?.changes?.length??result?.detail?.rows?.length??0} 条 AI 调整已逐条校验并套用）+ 未改动任务 → 整合成完整排期，独立存为这份草案（结构与基线一致，可用当日总览/按车间看/按班组师傅查看）。采纳只生成草案，不写派工、不改动基线排班。后续：提交评审 → 评审通过 → 发布为正式排期（系统同步生成派工单、派工任务与资源预约并锁定草案），均需人工逐级确认。</p>
           <div className="sb-adoption-actions">
             <button type="button" className="sb-view-draft" onClick={()=>openDraft({id:draftId,title:template?template.title:'排程方案',headline:result?.headline||'',planDate:(result?.planDates&&result.planDates[0])||(mode==='future'&&fd)||boardDate||'',planDates:Array.isArray(result?.planDates)?result.planDates:[],changeCount:result?.changes?.length??0,hasMergedPlan:true})}>查看整合排期（3 视图）</button>
             {!notified
@@ -1140,7 +1140,7 @@ export default function ScheduleBoard({ onOpenGuide }: { onOpenGuide?: () => voi
       {drafts.length>0&&<section className="sb-drafts" id="schedule-drafts" aria-label="排程草案">
         <div className="sb-section-head">
           <h3>排程草案</h3>
-          <span>共 {drafts.length} 条 · {draftsSource==='server'?'已存服务端，其他人也能看到':draftsSource==='local'?'存于浏览器本地（服务端不可用）':'存于服务端'} · 每条草案独立保存「基线 + AI 调整」整合后的完整排期 · 草案→提交评审→评审通过→发布为正式排期，每步记录操作人与时间 · 发布即同事务生成派工单、派工任务与资源预约，草案随后锁定</span>
+          <span>共 {drafts.length} 条 · {draftsSource==='server'?'已存入系统，其他人也能看到':draftsSource==='local'?'仅存于本页（系统暂不可用）':'已存入系统'} · 每条草案独立保存「基线 + AI 调整」整合后的完整排期 · 草案→提交评审→评审通过→发布为正式排期，每步记录操作人与时间 · 发布即同步生成派工单、派工任务与资源预约，草案随后锁定</span>
         </div>
         {draftError&&<p className="sb-warn-box" role="alert"><strong>操作失败</strong>{draftError}</p>}
         {draftMsg&&!draftError&&<p className="sb-release-note" role="status">{draftMsg}</p>}
@@ -1168,7 +1168,7 @@ export default function ScheduleBoard({ onOpenGuide }: { onOpenGuide?: () => voi
                     <button type="button" className="sb-draft-act" onClick={()=>moveDraft(item,'approved','同意，按此发布正式排期')} title="评审通过（状态 reviewing → approved，通过后才可发布为正式排期）">评审通过</button>
                     <button type="button" className="sb-draft-act is-return" onClick={()=>moveDraft(item,'draft','评审退回')} title="退回修改（状态 reviewing → draft）">退回</button>
                   </>}
-                  {item.status==='approved'&&<button type="button" className="sb-draft-act is-publish" onClick={()=>publishDraft(item)} title="发布为正式排期：approved→dispatched，同事务生成派工单/明细/事件与资源预约并写正式排期快照；操作人取服务端会话；发布后锁定禁止退回/删除/重复发布">{item.published?'补发正式派工（旧快照→dispatched）':'发布为正式排期'}</button>}
+                  {item.status==='approved'&&<button type="button" className="sb-draft-act is-publish" onClick={()=>publishDraft(item)} title="发布为正式排期：状态由已批准转为已派工，同时生成派工单/明细/事件与资源预约并写正式排期快照；操作人取服务端会话；发布后锁定禁止退回/删除/重复发布">{item.published?'补发正式派工（旧快照→dispatched）':'发布为正式排期'}</button>}
                   {item.status==='approved'&&<button type="button" className="sb-draft-act is-return" onClick={()=>moveDraft(item,'draft','退回修改')} title="退回修改（状态 approved → draft；发布前可退回）">退回</button>}
                   {item.status==='dispatched'&&<span className="sb-draft-none" title="已发布锁定：禁止退回、删除、重复发布；修改须走新修订版本">已锁定</span>}
                   {item.status==='draft'&&<button type="button" className="sb-del-draft" onClick={()=>removeDraft(item)} title="删除这条草案（基线排班不受影响；已提交/已发布不可删）">删除</button>}

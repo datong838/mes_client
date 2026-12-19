@@ -313,7 +313,7 @@ describe('N48 FIN-05 费用域真口径核对区', () => {
 
   it('面板存在并声明只读核对与 testid', () => {
     expect(REVIEW_SRC).toContain('data-testid="expenses-reality-review"');
-    expect(REVIEW_SRC).toContain('费用域真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('费用域当前记录（只读查看）');
     expect(REVIEW_SRC).not.toContain('DRILL-');
     for (const w of BANNED) expect(REVIEW_SRC).not.toContain(w);
   });

@@ -43,7 +43,7 @@ describe('N52 DOC-01 文件与审阅（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="document-reality-review"');
-    expect(REVIEW_SRC).toContain('文件与审阅真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('文件与审阅当前记录（只读查看）');
     for (const label of ['文档（新库）', '非占位文档', '修订', '已发布', '老库文件', '待审', '已审', '审阅任务']) {
       expect(REVIEW_SRC).toContain(label);
     }

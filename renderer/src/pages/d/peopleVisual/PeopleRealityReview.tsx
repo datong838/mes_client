@@ -100,17 +100,17 @@ export default function PeopleRealityReview() {
     <section
       className="pq-reality-review"
       data-testid="people-reality-review"
-      aria-label="人员任职与资格真口径核对"
+      aria-label="人员任职与资格当前记录"
     >
       <div className="ui-panel-head">
-        <h3>人员任职与资格真口径（只读核对）</h3>
+        <h3>人员任职与资格当前记录（只读查看）</h3>
       </div>
       {loading ? (
         <p className="pq-reality-note">正在读取人员任职与资格真实口径…</p>
       ) : error ? (
-        <p className="pq-reality-empty">读取失败：{error}</p>
+        <p className="pq-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : !summary ? (
-        <p className="pq-reality-empty">人员任职与资格真口径暂不可用。</p>
+        <p className="pq-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : (
         <>
           <div className="pq-reality-grid">
@@ -123,9 +123,7 @@ export default function PeopleRealityReview() {
           </div>
           {reason ? <p className="pq-reality-note">{reason}</p> : null}
           {note ? <p className="pq-reality-note">{note}</p> : null}
-          <p className="pq-reality-foot">
-            来源：GET /api/tnet/page/people-reality · 只读核对，不写任何业务状态。
-          </p>
+          <p className="pq-reality-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。</p>
         </>
       )}
     </section>

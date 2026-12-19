@@ -29,17 +29,17 @@ export default function RuleGovernanceReview() {
     <section
       className="adm-reality-review"
       data-testid="rule-governance-review"
-      aria-label="规则参数编制真口径核对"
+      aria-label="规则参数编制当前记录"
     >
       <div className="ui-panel-head">
-        <h3>规则参数编制真口径（只读核对）</h3>
+        <h3>规则参数编制当前记录（只读查看）</h3>
       </div>
       {loading ? (
-        <p className="adm-reality-note">正在读取规则参数编制真口径…</p>
+        <p className="adm-reality-note">正在读取当前记录…</p>
       ) : error ? (
-        <p className="adm-reality-empty">读取失败：{error}</p>
+        <p className="adm-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : !summary ? (
-        <p className="adm-reality-empty">规则参数编制真口径暂不可用。</p>
+        <p className="adm-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : (
         <>
           <div className="adm-reality-grid">
@@ -60,10 +60,7 @@ export default function RuleGovernanceReview() {
           </div>
           {comparisonNote ? <p className="adm-reality-note">{comparisonNote}</p> : null}
           {note ? <p className="adm-reality-note">{note}</p> : null}
-          <p className="adm-reality-foot">
-            来源：GET /api/tnet/page/ruleDrafts · /api/tnet/page/ruleComparison ·
-            /api/tnet/page/config-governance-summary · 只读核对，不写任何业务状态。
-          </p>
+          <p className="adm-reality-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。</p>
         </>
       )}
     </section>

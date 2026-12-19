@@ -31,17 +31,17 @@ export default function ManagementOverviewRealityReview() {
     <section
       className="mo-reality-review"
       data-testid="management-overview-reality-review"
-      aria-label="经营指标与风险解释真口径核对"
+      aria-label="经营指标与风险解释当前记录"
     >
       <div className="ui-panel-head">
-        <h3>经营指标与风险解释真口径（只读核对）</h3>
+        <h3>经营指标与风险解释当前记录（只读查看）</h3>
       </div>
       {loading ? (
-        <p className="mo-reality-note">正在读取经营指标真口径…</p>
+        <p className="mo-reality-note">正在读取当前记录…</p>
       ) : error ? (
-        <p className="mo-reality-empty">读取失败：{error}</p>
+        <p className="mo-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : !facts || !entries.length ? (
-        <p className="mo-reality-empty">经营指标真口径暂不可用。</p>
+        <p className="mo-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : (
         <>
           <div className="mo-reality-grid">
@@ -67,9 +67,7 @@ export default function ManagementOverviewRealityReview() {
                 ))}
             </ul>
           ) : null}
-          <p className="mo-reality-foot">
-            来源：GET /api/tnet/page/management-overview-reality · 只读核对，不写任何业务状态。
-          </p>
+          <p className="mo-reality-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。</p>
         </>
       )}
     </section>

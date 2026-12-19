@@ -25,15 +25,15 @@ export default function ConversionSettlementRealityReview() {
     <section
       className="conv-settle-review"
       data-testid="conversion-settlement-reality-review"
-      aria-label="废铝换棒与委外差异结算真口径核对"
+      aria-label="废铝换棒与委外差异结算当前记录"
     >
       <div className="ui-panel-head">
-        <h3>废铝换棒与委外差异结算真口径（只读核对）</h3>
+        <h3>废铝换棒与委外差异结算当前记录（只读查看）</h3>
       </div>
       {loading ? (
         <p className="conv-settle-note">正在读取换棒单与材料流水底数…</p>
       ) : error ? (
-        <p className="conv-settle-empty">读取失败：{error}</p>
+        <p className="conv-settle-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : (
         <>
           <div className="conv-settle-grid">
@@ -66,10 +66,7 @@ export default function ConversionSettlementRealityReview() {
             换棒单 0 条：铝废料物料（pubclxx 类别 40）0 条，换棒单从新建起算；上面铝棒出库累计与材料出库/入库/领料三张单据是真实业务量，委外差异结算仍无承接表。
           </p>
           {note ? <p className="conv-settle-note">{note}</p> : null}
-          <p className="conv-settle-foot">
-            来源：GET /api/tnet/page/aluminiumExchange · /api/tnet/page/material-outbound-list ·
-            /api/tnet/page/material-inbound-list · /api/tnet/material-requisition/list · 只读核对，不写任何业务状态。
-          </p>
+          <p className="conv-settle-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。</p>
         </>
       )}
     </section>

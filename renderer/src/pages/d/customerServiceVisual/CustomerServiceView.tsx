@@ -605,7 +605,7 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
               <div className="csw-form-grid">
                 <label className="csw-field">
                   <span>需求号</span>
-                  <input type="text" disabled placeholder="提交后由服务端生成" />
+                  <input type="text" disabled placeholder="提交后自动生成" />
                 </label>
                 <label className="csw-field">
                   <span>功能范围</span>

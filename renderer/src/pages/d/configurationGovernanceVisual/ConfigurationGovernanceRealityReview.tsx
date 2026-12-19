@@ -32,17 +32,17 @@ export default function ConfigurationGovernanceRealityReview() {
     <section
       className="cg-reality-review"
       data-testid="configuration-governance-reality-review"
-      aria-label="校验审批与能力治理真口径核对"
+      aria-label="校验审批与能力治理当前记录"
     >
       <div className="ui-panel-head">
-        <h3>校验审批与能力治理真口径（只读核对）</h3>
+        <h3>校验审批与能力治理当前记录（只读查看）</h3>
       </div>
       {loading ? (
-        <p className="cg-reality-note">正在读取校验审批与能力治理真口径…</p>
+        <p className="cg-reality-note">正在读取当前记录…</p>
       ) : error ? (
-        <p className="cg-reality-empty">读取失败：{error}</p>
+        <p className="cg-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : !summary ? (
-        <p className="cg-reality-empty">校验审批与能力治理真口径暂不可用。</p>
+        <p className="cg-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : (
         <>
           <div className="cg-reality-grid">
@@ -69,10 +69,7 @@ export default function ConfigurationGovernanceRealityReview() {
             </ul>
           ) : null}
           {note ? <p className="cg-reality-note">{note}</p> : null}
-          <p className="cg-reality-foot">
-            来源：GET /api/tnet/page/configurationGovernance · /api/tnet/page/config-governance-summary ·
-            只读核对，不写任何业务状态。
-          </p>
+          <p className="cg-reality-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。</p>
         </>
       )}
     </section>

@@ -41,7 +41,7 @@ describe('N62 MGT-01 经营指标与风险解释（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖 9 项指标标签', () => {
     expect(REVIEW_SRC).toContain('data-testid="management-overview-reality-review"');
-    expect(REVIEW_SRC).toContain('经营指标与风险解释真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('经营指标与风险解释当前记录（只读查看）');
     for (const label of ['客户未发量', '完工产量', '质量待处置', '库存', '客户往来余额', '成本', '能源', '停机', '风险吨']) {
       expect(REVIEW_SRC).toContain(label);
     }

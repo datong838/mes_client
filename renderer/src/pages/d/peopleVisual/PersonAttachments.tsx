@@ -136,7 +136,7 @@ export default function PersonAttachments() {
           <div><dt>上传</dt><dd>{current.by} · {current.at}</dd></div>
         </dl>
 
-        <div className="pa-preview" aria-label="文件预览占位">
+        <div className="pa-preview" aria-label="文件预览区域">
           <FileText size={22} />
           <span>{current.name}</span>
           <em>预览走内容存储原件，不复制进业务表</em>

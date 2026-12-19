@@ -41,7 +41,7 @@ describe('N59 ADM-02 终端设备与内部通知（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="terminal-governance-reality-review"');
-    expect(REVIEW_SRC).toContain('终端设备与内部通知真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('终端设备与内部通知当前记录（只读查看）');
     for (const label of ['终端身份', '终端实例', '设备来源身份', '设备绑定', '仪表绑定', '表计', '真表计', '内部通知', '账号', '设备台账', '待核设备']) {
       expect(REVIEW_SRC).toContain(label);
     }

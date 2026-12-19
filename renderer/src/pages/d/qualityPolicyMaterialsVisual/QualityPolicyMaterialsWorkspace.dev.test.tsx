@@ -42,7 +42,7 @@ describe('N57 ADM-02 质量完整材料编制（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="quality-policy-reality-review"');
-    expect(REVIEW_SRC).toContain('质量完整材料编制真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('质量完整材料编制当前记录（只读查看）');
     for (const label of ['质量政策材料', '义务定义', '能力画像', '画像采纳', '发布者键', 'Schema 版', '计划项', '豁免依据', '证据策略', '计划版', '质量特性', '法人', '厂区', '工序类型', '部门']) {
       expect(REVIEW_SRC).toContain(label);
     }

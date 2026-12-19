@@ -15,17 +15,17 @@ export default function DocumentRealityReview() {
     <section
       className="doc-reality-review"
       data-testid="document-reality-review"
-      aria-label="文件与审阅真口径核对"
+      aria-label="文件与审阅当前记录"
     >
       <div className="ui-panel-head">
-        <h3>文件与审阅真口径（只读核对）</h3>
+        <h3>文件与审阅当前记录（只读查看）</h3>
       </div>
       {loading ? (
-        <p className="doc-reality-note">正在读取文件与审阅真口径…</p>
+        <p className="doc-reality-note">正在读取当前记录…</p>
       ) : error ? (
-        <p className="doc-reality-empty">读取失败：{error}</p>
+        <p className="doc-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : !revision && !journey ? (
-        <p className="doc-reality-empty">文件与审阅真口径暂不可用。</p>
+        <p className="doc-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : (
         <>
           <div className="doc-reality-grid">
@@ -64,10 +64,7 @@ export default function DocumentRealityReview() {
           </div>
           {reason ? <p className="doc-reality-note">{reason}</p> : null}
           {note ? <p className="doc-reality-note">{note}</p> : null}
-          <p className="doc-reality-foot">
-            来源：GET /api/tnet/page/document-revision-reality · /api/tnet/page/document-journey-summary ·
-            /api/tnet/page/knowledgeTask · 只读核对，不写任何业务状态。
-          </p>
+          <p className="doc-reality-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。</p>
         </>
       )}
     </section>

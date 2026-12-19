@@ -23,18 +23,18 @@ export default function ExpensesRealityReview() {
     <section
       className="exw-reality-review"
       data-testid="expenses-reality-review"
-      aria-label="费用域真口径核对"
+      aria-label="费用域当前记录"
     >
       <div className="ui-panel-head">
-        <h3>费用域真口径（只读核对）</h3>
+        <h3>费用域当前记录（只读查看）</h3>
       </div>
 
       {loading ? (
-        <p className="exw-reality-note">正在读取费用域真口径…</p>
+        <p className="exw-reality-note">正在读取当前记录…</p>
       ) : error ? (
-        <p className="exw-reality-empty">读取失败：{error}</p>
+        <p className="exw-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : !summary ? (
-        <p className="exw-reality-empty">费用域真口径暂不可用。</p>
+        <p className="exw-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : (
         <>
           <div className="exw-reality-grid">
@@ -58,9 +58,7 @@ export default function ExpensesRealityReview() {
             </div>
           </div>
           {note ? <p className="exw-reality-note">{note}</p> : null}
-          <p className="exw-reality-foot">
-            来源：GET /api/tnet/page/expenses-summary · 只读核对，不写任何业务状态。
-          </p>
+          <p className="exw-reality-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。</p>
         </>
       )}
     </section>

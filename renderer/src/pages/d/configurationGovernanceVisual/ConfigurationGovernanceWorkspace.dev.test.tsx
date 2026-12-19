@@ -42,7 +42,7 @@ describe('N60 ADM-03 校验审批与能力治理（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="configuration-governance-reality-review"');
-    expect(REVIEW_SRC).toContain('校验审批与能力治理真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('校验审批与能力治理当前记录（只读查看）');
     for (const label of ['派生违规', '规则定义', '规则版本', '规则绑定', '标签模板版本', '访问策略', '信用策略', '切割策略', '提成策略', '工程参数', '导入模板']) {
       expect(REVIEW_SRC).toContain(label);
     }

@@ -25,15 +25,15 @@ export default function ControlledOutputRealityReview() {
     <section
       className="cout-reality-review"
       data-testid="controlled-output-reality-review"
-      aria-label="模板与受控输出真口径底数核对"
+      aria-label="模板与受控输出当前记录"
     >
       <div className="ui-panel-head">
-        <h3>模板与受控输出真口径底数（只读核对）</h3>
+        <h3>模板与受控输出当前记录（只读查看）</h3>
       </div>
       {loading ? (
         <p className="cout-reality-note">正在读取报工与产出底数…</p>
       ) : error ? (
-        <p className="cout-reality-empty">读取失败：{error}</p>
+        <p className="cout-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : (
         <>
           <div className="cout-reality-grid">
@@ -75,10 +75,7 @@ export default function ControlledOutputRealityReview() {
           <p className="cout-reality-note">
             受控输出域 report_* 20 表全 0：没有报表模板、数据集、公式程序与输出作业；上面是报工与产出侧的真实底数，不是本页受控输出记录。
           </p>
-          <p className="cout-reality-foot">
-            来源：GET /api/tnet/page/reportPreview · /api/tnet/page/reportColumnsDraft · /api/tnet/page/outputHistory ·
-            /api/tnet/output/jobs · /api/tnet/page/report-correction-reality-summary · 只读核对，不写任何业务状态。
-          </p>
+          <p className="cout-reality-foot">以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。</p>
         </>
       )}
     </section>

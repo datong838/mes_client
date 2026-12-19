@@ -43,7 +43,7 @@ describe('N55 ADM-01 账号与权限（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="account-access-reality-review"');
-    expect(REVIEW_SRC).toContain('账号与权限真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('账号与权限当前记录（只读查看）');
     for (const label of ['账号', '启用账号', '禁用账号', '角色绑定', '权限', '员工', '角色版', '角色规则', '派任', '范围版', '范围选择器', '委托', '紧急授权', '所有权复核']) {
       expect(REVIEW_SRC).toContain(label);
     }

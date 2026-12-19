@@ -385,7 +385,7 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
               <div className="qcs-form-grid">
                 <label className="qcs-field">
                   <span>客户</span>
-                  <input type="text" disabled placeholder="选择客户（来源待接）" />
+                  <input type="text" disabled placeholder="选择客户（客户来源待补）" />
                 </label>
                 <label className="qcs-field">
                   <span>诉求类型</span>
@@ -422,9 +422,9 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
               </p>
             </section>
 
-            <section className="compact-surface compact-stack" aria-label="待接端点与服务端读回">
+            <section className="compact-surface compact-stack" aria-label="待接入数据与读取结果">
               <div className="compact-head">
-                <h3>待接端点与服务端读回</h3>
+                <h3>待接入数据与读取结果</h3>
                 <span className="compact-count">读 1 已接 · 写 6 待接</span>
               </div>
               <dl className="qcs-facts">

@@ -31,7 +31,7 @@ describe('N49 HR-01 任职与资格（增量改造）', () => {
 
   it('核对面板存在，声明只读核对与 testid', () => {
     expect(REVIEW_SRC).toContain('data-testid="people-reality-review"');
-    expect(REVIEW_SRC).toContain('人员任职与资格真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('人员任职与资格当前记录（只读查看）');
     expect(REVIEW_SRC).toContain('只读核对');
     expect(REVIEW_SRC).not.toContain('DRILL-');
     for (const w of BANNED) expect(REVIEW_SRC).not.toContain(w);

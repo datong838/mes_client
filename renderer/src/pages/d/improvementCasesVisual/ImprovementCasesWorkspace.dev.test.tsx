@@ -42,7 +42,7 @@ describe('N63 MGT-02 跨部门决策与改进闭环（增量改造）', () => {
 
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="improvement-cases-reality-review"');
-    expect(REVIEW_SRC).toContain('跨部门决策与改进闭环真口径（只读核对）');
+    expect(REVIEW_SRC).toContain('跨部门决策与改进闭环当前记录（只读查看）');
     for (const label of ['跟进台账', '改进事件', '事项', '计划修订', '措施', '措施结果', '责任接收', '验证', '指标对比', '领域结果关联', '车次台账']) {
       expect(REVIEW_SRC).toContain(label);
     }

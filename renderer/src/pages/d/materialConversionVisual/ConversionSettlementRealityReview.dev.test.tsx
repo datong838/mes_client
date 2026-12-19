@@ -32,8 +32,8 @@ describe('N69 X-01 BUY-04 废铝换棒与委外差异结算交割真口径核对
 
   it('面板声明 testid 与只读来源说明', () => {
     expect(REVIEW_SRC).toContain('data-testid="conversion-settlement-reality-review"');
-    expect(REVIEW_SRC).toContain('废铝换棒与委外差异结算真口径（只读核对）');
-    expect(REVIEW_SRC).toContain('只读核对，不写任何业务状态');
+    expect(REVIEW_SRC).toContain('废铝换棒与委外差异结算当前记录（只读查看）');
+    expect(REVIEW_SRC).toContain('以上数据取自本页现有业务记录，仅供核对，不会修改任何数据。');
   });
 
   it('面板覆盖六个底数标签且无禁词', () => {
@@ -52,7 +52,7 @@ describe('N69 X-01 BUY-04 废铝换棒与委外差异结算交割真口径核对
   it('SSR 首屏渲染出核对区且处于加载态', () => {
     const html = renderToStaticMarkup(<ConversionSettlementRealityReview />);
     expect(html).toContain('data-testid="conversion-settlement-reality-review"');
-    expect(html).toContain('废铝换棒与委外差异结算真口径（只读核对）');
+    expect(html).toContain('废铝换棒与委外差异结算当前记录（只读查看）');
     expect(html).toContain('正在读取换棒单与材料流水底数');
   });
 

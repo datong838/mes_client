@@ -52,7 +52,7 @@ export default function LifecycleFactCard({read, active, start, nextLabel, verif
       <div className="lifecycle-scan-view" aria-hidden="true"><span className="lifecycle-scan-frame"><i/><i/><i/><i/></span><span className="lifecycle-scan-bars"/><small>{event.resourceId}</small></div>
       <div className="lifecycle-scan-body">
         <p className="lifecycle-scan-head">车间端核对设备对象<span>示意交互 · 未接真实扫码枪</span></p>
-        <div className="lifecycle-scan-actions"><button type="button" className="button" onClick={()=>setScan({ok:true,code:event.resourceId})}>示意扫码读取本机</button><button type="button" className="button" onClick={()=>setScan({ok:false,code:'EQ-OTHER-02'})}>示意扫到别的设备</button></div>
+        <div className="lifecycle-scan-actions"><button type="button" className="button" onClick={()=>setScan({ok:true,code:event.resourceId})}>示意扫码读取本页</button><button type="button" className="button" onClick={()=>setScan({ok:false,code:'EQ-OTHER-02'})}>示意扫到别的设备</button></div>
         {scan&&<p className={scan.ok?'lifecycle-scan-ok':'lifecycle-scan-err'} role="status">{scan.ok?('已扫到 '+scan.code+' · 与本次清空对象一致'):('扫到 '+scan.code+'，不是本次对象；不能清空别的设备，请核对机台编号后重扫。')}</p>}
         <p className="lifecycle-scan-tip">扫码只用于现场确认对象，登记仍以原件与证据为准；办公室端不出现此入口。</p>
       </div>

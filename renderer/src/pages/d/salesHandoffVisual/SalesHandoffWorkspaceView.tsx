@@ -189,7 +189,7 @@ export default function SalesHandoffWorkspaceView(props: SalesHandoffViewProps) 
           {risk
             ? '三项指标来自客户订单明细与销售发货单的实时聚合；交接单来自历史订单头（原制单人只作参考，不等于承接责任岗）。'
             : '正在读取履约风险指标…'}
-          交接流转记录当前 0 条：发起、接收、退回与完成待服务端落库后在本页办理。
+          交接流转记录当前 0 条：发起、接收、退回与完成待正式交接记录生成后在本页办理。
         </p>
       </header>
 
@@ -457,7 +457,7 @@ export default function SalesHandoffWorkspaceView(props: SalesHandoffViewProps) 
                   </div>
                   <div>
                     <dt>完成凭据</dt>
-                    <dd>—（待流转记录落库后登记）</dd>
+                    <dd>—（待正式交接记录生成后登记）</dd>
                   </div>
                   <div>
                     <dt>交接时限</dt>
@@ -476,18 +476,18 @@ export default function SalesHandoffWorkspaceView(props: SalesHandoffViewProps) 
                   <span>退回发起岗补正</span>
                 </div>
                 <div className="shp-actions">
-                  <button type="button" className="button" disabled title="交接流转记录尚未落库，暂不能发起退回">
+                  <button type="button" className="button" disabled title="交接流转记录尚未生成，暂不能发起退回">
                     退回
                   </button>
-                  <button type="button" className="button" disabled title="交接流转记录尚未落库，暂不能登记接收">
+                  <button type="button" className="button" disabled title="交接流转记录尚未生成，暂不能登记接收">
                     接收
                   </button>
-                  <button type="button" className="button primary" disabled title="交接流转记录尚未落库，暂不能完成交接">
+                  <button type="button" className="button primary" disabled title="交接流转记录尚未生成，暂不能完成交接">
                     完成交接
                   </button>
                 </div>
                 <p className="shp-note">
-                  交接流转记录当前 0 条：接收、退回与完成需要服务端校验、回执与落库，暂不能在本页办理；办理后状态与凭据会回到本页读回。
+                  交接流转记录当前 0 条：接收、退回与完成需要完整核对、回执与正式记录，暂不能在本页办理；办理后状态与凭据会回到本页读回。
                 </p>
                 <div className="compact-row shp-jump-row">
                   <button type="button" className="button" onClick={() => onRelationOrderChange(selected.id)}>
@@ -565,7 +565,7 @@ export default function SalesHandoffWorkspaceView(props: SalesHandoffViewProps) 
             </table>
           </div>
           <p className="shp-note">
-            六环节状态分别来自客户工程确认、工程包 / BOM、质量隔离、计划排程、发运与结算各域的原来源；本卡只接交接单与风险指标两端点，各域按订单聚合的来源未接，状态显式标「待接来源」，不以示意状态冒充。
+            六环节状态分别来自客户工程确认、工程包 / BOM、质量隔离、计划排程、发运与结算各域的原来源；本卡只接交接单与风险指标两类来源，各域按订单聚合的来源未接，状态显式标「待接来源」，不以示意状态冒充。
           </p>
           <div className="compact-row shp-jump-row">
             <a className="shp-link" href="#/page/customer-engineering">
@@ -644,13 +644,13 @@ export default function SalesHandoffWorkspaceView(props: SalesHandoffViewProps) 
                 <p className="compact-muted">尚未选交接单。</p>
               )}
               <p className="compact-muted">
-                历史事件：暂无交接流转历史（发起、接收、退回、完成记录 0 条；待服务端状态机落库后读回）。
+                历史事件：暂无交接流转历史（发起、接收、退回、完成记录 0 条；待正式流转记录生成后读回）。
               </p>
             </section>
             <section>
               <h4>流程边界</h4>
               <p className="compact-muted">
-                本页读履约风险与交接单；接收、退回、完成与完成凭据由交接责任岗在服务端校验后办理，办理结果回本页读回。客户工程确认、质量、计划、发运与结算分别在各自工作区办理，本页只读对照。
+                本页读履约风险与交接单；接收、退回、完成与完成凭据由交接责任岗完整核对后办理，办理结果回本页读回。客户工程确认、质量、计划、发运与结算分别在各自工作区办理，本页只读对照。
               </p>
             </section>
           </div>

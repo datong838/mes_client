@@ -277,7 +277,7 @@ export function QuotationWorkspaceView({
           <div className="qw-stat">
             <small>待审价</small>
             <strong>0</strong>
-            <span>正式报价 0 张（待落库）</span>
+            <span>正式报价 0 张（尚未生成正式记录）</span>
           </div>
         </div>
         <p className="compact-muted">
@@ -375,7 +375,7 @@ export function QuotationWorkspaceView({
             {visibleOrders.length === 0 ? (
               <div className="qw-empty">
                 {publishedEmpty ? (
-                  <p>已发布 0 张：正式报价单尚未落库，发布后才会出现在这里；可清除筛选查看历史台账。</p>
+                  <p>已发布 0 张：正式报价单尚未生成，发布后才会出现在这里；可清除筛选查看历史台账。</p>
                 ) : (
                   <p>
                     没有符合条件的报价单：当前筛选下 0 张{orders.length ? `（全部 ${orders.length} 张）` : ''}。
@@ -441,7 +441,7 @@ export function QuotationWorkspaceView({
               </div>
             )}
             <p className="compact-muted">
-              来源：报价台账接口实时读取；点选一行，右侧读取该单明细（含工艺路线与议价备注）。行金额（加工价）不能跨单加总：不同物料的计量单位不一致。
+              来源：报价台账当前记录；点选一行，右侧读取该单明细（含工艺路线与议价备注）。行金额（加工价）不能跨单加总：不同物料的计量单位不一致。
             </p>
           </section>
 
@@ -565,7 +565,7 @@ export function QuotationWorkspaceView({
           <section className="compact-surface compact-stack qw-draft-form" aria-label="报价编制草稿">
             <div className="compact-head">
               <h3>新建报价草稿</h3>
-              <span className="compact-count">草稿预览 · 未落库</span>
+              <span className="compact-count">草稿预览 · 尚未生成正式记录</span>
             </div>
             <ol className="qw-flow" aria-label="报价办理流程">
               <li className="is-current">草稿</li>
@@ -599,7 +599,7 @@ export function QuotationWorkspaceView({
               <div className="qw-empty">
                 <p>
                   尚未添加明细行：点「添加明细」录入物料规格、数量、单价、税标、工艺路线与议价备注。
-                  正式报价单、明细与版本记录尚未落库（0 张），本区只做编制口径预览，不写入数据库。
+                  正式报价单、明细与版本记录尚未生成（0 张），本区只做编制预览，不会写入任何数据。
                 </p>
               </div>
             ) : (
@@ -712,15 +712,15 @@ export function QuotationWorkspaceView({
 
             <div className="compact-action-bar">
               <span className="compact-action-note">
-                正式报价单、明细与版本记录尚未落库（0 张）：保存草稿、送审价、发布待正式实体卡落地后启用；保存草稿不等于发布，改价生成新版本。
+                正式报价单、明细与版本记录尚未生成（0 张）：保存草稿、送审价、发布待正式报价生成后启用；保存草稿不等于发布，改价生成新版本。
               </span>
-              <button type="button" className="button" disabled title="正式报价单尚未落库，暂不能保存草稿">
+              <button type="button" className="button" disabled title="正式报价单尚未生成，暂不能保存草稿">
                 保存草稿
               </button>
-              <button type="button" className="button" disabled title="正式报价单尚未落库，暂不能送审价">
+              <button type="button" className="button" disabled title="正式报价单尚未生成，暂不能送审价">
                 送审价
               </button>
-              <button type="button" className="button primary" disabled title="正式报价单尚未落库，暂不能发布">
+              <button type="button" className="button primary" disabled title="正式报价单尚未生成，暂不能发布">
                 发布
               </button>
             </div>
@@ -810,14 +810,14 @@ export function QuotationWorkspaceView({
                   <td colSpan={6} className="qw-empty-cell">
                     {adoptionFilter === 'all'
                       ? '暂无客户采纳记录：需先发布正式报价（当前已发布 0 张）。发布后客户采纳与转订单结果会在这里读回。'
-                      : '当前筛选下 0 条：正式报价尚未发布，客户采纳与转订单记录待正式实体落库后产生。'}
+                      : '当前筛选下 0 条：正式报价尚未发布，客户采纳与转订单记录待正式报价生成后产生。'}
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p className="compact-muted">
-            客户采纳与转订单是 SAL-03 订单与批次交付的输入：发布后产出报价单编号、发布版本与订单来源引用；采纳与转订单表尚未落库（另立卡）。
+            客户采纳与转订单是 SAL-03 订单与批次交付的输入：发布后产出报价单编号、发布版本与订单来源引用；采纳与转订单表尚未生成（另立卡）。
           </p>
         </section>
       ) : null}
@@ -873,8 +873,8 @@ export function QuotationWorkspaceView({
             <section>
               <h4>流程边界</h4>
               <p>
-                历史销售价台账为只读对照；正式报价单、报价明细与版本记录尚未落库（0 张）。
-                草稿 → 同稿固定 → 独立审价（7 项门）→ 发布 → 客户采纳 / 转订单，待正式实体落库后在同一页面办理；时限无真源不编。
+                历史销售价台账为只读对照；正式报价单、报价明细与版本记录尚未生成（0 张）。
+                草稿 → 同稿固定 → 独立审价（7 项门）→ 发布 → 客户采纳 / 转订单，待正式报价生成后在同一页面办理；时限无真源不编。
               </p>
             </section>
           </div>

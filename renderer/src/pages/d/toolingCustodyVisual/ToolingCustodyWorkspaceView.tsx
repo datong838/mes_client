@@ -592,7 +592,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
                 </label>
                 <label className="tcp-field tcp-wide">
                   依据
-                  <input type="text" value="" placeholder="纠正依据（待落库后填写）" readOnly disabled aria-label="依据" />
+                  <input type="text" value="" placeholder="纠正依据（正式记录开放后填写）" readOnly disabled aria-label="依据" />
                 </label>
               </div>
               <div className="tcp-actions">

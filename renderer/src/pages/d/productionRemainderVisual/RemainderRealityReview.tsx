@@ -17,13 +17,13 @@ export default function RemainderRealityReview() {
       ]
     : [];
   return (
-    <section className="remain-reality" data-testid="remainder-reality-review" aria-label="余量处理明细真口径">
+    <section className="remain-reality" data-testid="remainder-reality-review" aria-label="余量处理明细当前记录">
       <div className="ui-panel-head">
-        <h3>余量处理明细真口径</h3>
+        <h3>余量处理明细当前记录</h3>
       </div>
       <p className="remain-reality-note">{describeRemainderReality(s)}</p>
       {s.error ? (
-        <p className="remain-reality-empty">余量处理明细读取失败：{s.error}，请检查服务是否可用后重试。</p>
+        <p className="remain-reality-empty">当前记录暂时读不到，请稍后再试。</p>
       ) : rows.length === 0 ? (
         <p className="remain-reality-empty">
           {s.loading ? '正在核对余量处理明细…' : '现有数据没有已派工作业可处理，本页不展示此类条目。'}
