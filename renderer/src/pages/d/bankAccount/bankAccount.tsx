@@ -66,7 +66,7 @@ export const BANK_ACCOUNT_BASE_PATH = '/api/tnet/bank-account';
  */
 export const BANK_ACCOUNT_WRITE_AVAILABLE = false;
 export const BANK_ACCOUNT_WRITE_UNAVAILABLE =
-  '后端当前只提供银行账户查询接口，新增（404 未映射）与激活（501 未实现）都不可用（来源缺失）——本页只读。';
+  '当前仅支持查看银行账户，新增与激活暂未开放，本页只读。';
 
 export function createBankAccountApi(http: HttpClientLike): BankAccountApi {
   return {

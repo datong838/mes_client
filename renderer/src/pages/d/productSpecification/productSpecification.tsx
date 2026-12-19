@@ -248,7 +248,7 @@ const emptyParam = (): SpecificationParam => ({ key: '', label: '', value: '', u
  */
 export const SPEC_WRITE_AVAILABLE = false;
 export const SPEC_WRITE_UNAVAILABLE =
-  '后端当前只提供规格查询接口，未提供创建接口（来源缺失）——编制表单暂不可提交，清单只读。';
+  '当前仅支持查看规格，编制提交暂未开放，清单只读。';
 
 export function ProductSpecificationPage(props: ProductSpecificationPageProps): React.ReactElement {
   const http = useMemo(() => props.http ?? createFetchHttpClient(), [props.http]);

@@ -1168,7 +1168,7 @@ export default function ScheduleBoard({ onOpenGuide }: { onOpenGuide?: () => voi
                     <button type="button" className="sb-draft-act" onClick={()=>moveDraft(item,'approved','同意，按此发布正式排期')} title="评审通过（状态 reviewing → approved，通过后才可发布为正式排期）">评审通过</button>
                     <button type="button" className="sb-draft-act is-return" onClick={()=>moveDraft(item,'draft','评审退回')} title="退回修改（状态 reviewing → draft）">退回</button>
                   </>}
-                  {item.status==='approved'&&<button type="button" className="sb-draft-act is-publish" onClick={()=>publishDraft(item)} title="发布为正式排期：状态由已批准转为已派工，同时生成派工单/明细/事件与资源预约并写正式排期快照；操作人取服务端会话；发布后锁定禁止退回/删除/重复发布">{item.published?'补发正式派工（旧快照→dispatched）':'发布为正式排期'}</button>}
+                  {item.status==='approved'&&<button type="button" className="sb-draft-act is-publish" onClick={()=>publishDraft(item)} title="发布为正式排期：状态由已批准转为已派工，同时生成派工单/明细/事件与资源预约并写正式排期快照；操作人按当前登录人记录；发布后不可退回、删除或重复发布">{item.published?'补发正式派工（旧快照→dispatched）':'发布为正式排期'}</button>}
                   {item.status==='approved'&&<button type="button" className="sb-draft-act is-return" onClick={()=>moveDraft(item,'draft','退回修改')} title="退回修改（状态 approved → draft；发布前可退回）">退回</button>}
                   {item.status==='dispatched'&&<span className="sb-draft-none" title="已发布锁定：禁止退回、删除、重复发布；修改须走新修订版本">已锁定</span>}
                   {item.status==='draft'&&<button type="button" className="sb-del-draft" onClick={()=>removeDraft(item)} title="删除这条草案（基线排班不受影响；已提交/已发布不可删）">删除</button>}

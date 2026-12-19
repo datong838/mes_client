@@ -85,7 +85,7 @@ export const API_BASE = '/api/tnet/page/design-states';
  */
 export const DESIGN_STATES_WRITE_AVAILABLE = false;
 export const DESIGN_STATES_WRITE_UNAVAILABLE =
-  '后端当前只提供设计状态查询接口，未提供创建接口（来源缺失）——新建表单暂不可提交。';
+  '当前仅支持查看设计状态，新建暂未开放。';
 
 export const ALLOWED_STATUSES: readonly DesignStateStatus[] = [
   'draft',

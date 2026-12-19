@@ -25,7 +25,7 @@ export default function ManagementMetrics({onBack}){
        id, no: code, name,
        value: factValue(x),
        scope: x?.note ? x.note.slice(0, 42) + (x.note.length > 42 ? '…' : '') : '未取得',
-       asOf: '库内无统计截止时间字段',
+       asOf: '截至时间未标注（现有记录未提供）',
        trend: '无历史期可对比',
        source: x?.note || '未取得',
        owner: '责任岗（不写具体人）',

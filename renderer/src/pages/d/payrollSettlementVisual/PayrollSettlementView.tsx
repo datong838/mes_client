@@ -572,7 +572,7 @@ export default function PayrollSettlementView(props: PayrollViewProps) {
                 <span className="compact-count">写端点存在 · 无 calculated 对象</span>
               </div>
               <div className="compact-row psv-actions">
-                <button type="button" className="button primary" disabled title="需先有已草算工资单（N50 草算落库）">
+                <button type="button" className="button primary" disabled title="需先有已草算工资单">
                   批准发布
                 </button>
                 <button type="button" className="button" disabled title="当前无已草算批次可退回">

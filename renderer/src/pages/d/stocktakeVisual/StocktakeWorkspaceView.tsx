@@ -477,10 +477,10 @@ export default function StocktakeWorkspaceView(props: StocktakeViewProps) {
                 </label>
               </div>
               <div className="compact-row stp-form-actions">
-                <button type="button" className="button" disabled title="写端点未接线落库，本页不保存草稿">
+                <button type="button" className="button" disabled title="该办理尚未开放，本页不保存草稿">
                   存草稿
                 </button>
-                <button type="button" className="button primary" disabled title="写端点未接线落库，本页不伪造开盘状态">
+                <button type="button" className="button primary" disabled title="该办理尚未开放，本页不生成开盘状态">
                   开盘固定截点
                 </button>
               </div>
@@ -533,13 +533,13 @@ export default function StocktakeWorkspaceView(props: StocktakeViewProps) {
                 全部库位
               </span>
               <span className="stp-spacer" />
-              <button type="button" className="button" disabled title="需先开盘固定截点，写端点落库另立卡">
+              <button type="button" className="button" disabled title="须先开盘固定截点，开盘办理尚未开放">
                 登记初盘
               </button>
-              <button type="button" className="button" disabled title="发现须完整 absence / 归组认可，写端点落库另立卡">
+              <button type="button" className="button" disabled title="盘点发现须有完整无库存确认与归组认可，办理尚未开放">
                 登记新发现
               </button>
-              <button type="button" className="button" disabled title="复盘引用前序观察追加记录，写端点落库另立卡">
+              <button type="button" className="button" disabled title="复盘须引用前序观察追加记录，办理尚未开放">
                 追加复盘
               </button>
             </div>
@@ -733,10 +733,10 @@ export default function StocktakeWorkspaceView(props: StocktakeViewProps) {
                 <dd>过账岗在同截点 / 复核 / 观察下重核 targets、hold、质量、期间与全部移动后整批调整。</dd>
               </dl>
               <div className="compact-row stp-form-actions">
-                <button type="button" className="button" disabled title="当前无待复核盘点单，写端点落库另立卡">
+                <button type="button" className="button" disabled title="当前没有待复核盘点单">
                   退回
                 </button>
-                <button type="button" className="button primary" disabled title="当前无待过账盘点单，写端点落库另立卡">
+                <button type="button" className="button primary" disabled title="当前没有待过账盘点单">
                   整批过账
                 </button>
               </div>

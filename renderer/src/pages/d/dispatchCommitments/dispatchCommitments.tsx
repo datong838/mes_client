@@ -129,7 +129,7 @@ export const API_BASE = '/api/tnet/dispatch-commitments';
  */
 export const COMMITMENT_WRITE_AVAILABLE = false;
 export const COMMITMENT_WRITE_UNAVAILABLE =
-  '后端当前只提供承诺查询接口，未提供创建接口（来源缺失）——登记表单暂不可提交，清单只读。';
+  '当前仅支持查看承诺，登记暂未开放，清单只读。';
 
 export async function fetchCommitments(client: TypedHttpClient): Promise<ApiResult<DispatchCommitment[]>> {
   try {

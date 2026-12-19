@@ -155,7 +155,7 @@ export const PAYABLE_IMPORT_ENDPOINT = '/api/tnet/payable/import';
  */
 export const PAYABLE_WRITE_AVAILABLE = false;
 export const PAYABLE_WRITE_UNAVAILABLE =
-  '后端当前只提供应付款查询接口，未提供导入写入接口（来源缺失）——导入表单暂不可提交。';
+  '当前仅支持查看应付款，导入暂未开放。';
 
 export async function postPayableImport(
   client: HttpClient,

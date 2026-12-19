@@ -51,7 +51,7 @@ export default function QualityScopeReview() {
           ) : null}
           {s.finishTotal > 0 ? (
             <p className="qs-scope-foot">
-              库内真实质量状态（完工明细 {s.finishTotal.toLocaleString('zh-CN')} 行）：正常 {s.qaNormal.toLocaleString('zh-CN')} / 返工 {s.qaRework.toLocaleString('zh-CN')} / 报废 {s.qaScrap.toLocaleString('zh-CN')}
+              现有记录中的质量状态（完工明细 {s.finishTotal.toLocaleString('zh-CN')} 行）：正常 {s.qaNormal.toLocaleString('zh-CN')} / 返工 {s.qaRework.toLocaleString('zh-CN')} / 报废 {s.qaScrap.toLocaleString('zh-CN')}
             </p>
           ) : null}
         </>

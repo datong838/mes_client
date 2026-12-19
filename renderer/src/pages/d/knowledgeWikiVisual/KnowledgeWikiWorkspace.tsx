@@ -15,13 +15,13 @@ import KnowledgeRealityReview from './KnowledgeRealityReview';
 // N53 · DOC-02 岗位知识库：四节点定位条（岗位知识库 → 资料编写 → 发布与停用 → 阅读与确认）。
 // 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
 export const KW_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '维护岗位知识库', hint: '本页：知识库文章 0、修订 0、草稿 0（真无源）', state: 'current' },
-  { no: 2, label: '资料编写', hint: '提取候选与编写；knowledgeScope 22 份待审文件是真底数', state: 'todo' },
-  { no: 3, label: '发布与停用', hint: '发布与停用；kb_article 0 行', state: 'todo' },
+  { no: 1, label: '维护岗位知识库', hint: '本页：知识文章 0 条、文章修订 0 条、草稿 0 条（暂无来源）', state: 'current' },
+  { no: 2, label: '资料编写', hint: '提取候选与编写；现有文件 22 份（待审 18 / 已审 4）', state: 'todo' },
+  { no: 3, label: '发布与停用', hint: '发布与停用；知识文章 0 条', state: 'todo' },
   { no: 4, label: '阅读与确认', hint: '阅读确认与权限；kb_acl_binding 0 行', state: 'todo' },
 ];
 export const KW_STEPPER_GOAL = '维护岗位知识库 → 资料编写 → 发布与停用 → 阅读与确认';
-export const KW_STEPPER_HINT = '本页真口径：知识库 0 数据（kb_article 0 行、kb_article_revision 0 行、wiki 草稿 0）；真底数是 knowledgeScope 22 份文件（待审 18 / 已审 4），本页只做只读核对。';
+export const KW_STEPPER_HINT = '本页当前记录：知识库暂无数据（知识文章 0 条、文章修订 0 条、草稿 0 条）；现有文件 22 份（待审 18 / 已审 4），本页只做只读查看。';
 /* ===== 知识库目录（KB-D01~D11 / KB-R01~25 / KB-C03）=====
  字段兼容 W-L1 重组：文章可能只有 {title,points}，也可能带 code/category/owner/version/status/sourcePage。
  兜底：无 category 归 policy；无 status 归 approved；无 version 归 v1；无 sourcePage 不渲染链接。 */

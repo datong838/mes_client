@@ -381,10 +381,10 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
               </label>
             </div>
             <div className="tcp-actions">
-              <button type="button" className="button" disabled title="保管交接表尚未落库，暂不能存草稿">
+              <button type="button" className="button" disabled title="保管交接记录尚未开放，暂不能存草稿">
                 存草稿
               </button>
-              <button type="button" className="button primary" disabled title="保管交接表尚未落库，暂不能提交筹备">
+              <button type="button" className="button primary" disabled title="保管交接记录尚未开放，暂不能提交筹备">
                 提交筹备
               </button>
             </div>
@@ -465,10 +465,10 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
               </table>
             </div>
             <div className="tcp-actions">
-              <button type="button" className="button" disabled title="保管交接表尚未落库，暂不能登记实际发出">
+              <button type="button" className="button" disabled title="保管交接记录尚未开放，暂不能登记实际发出">
                 登记实际发出
               </button>
-              <button type="button" className="button primary" disabled title="保管交接表尚未落库，暂不能确认本人受领">
+              <button type="button" className="button primary" disabled title="保管交接记录尚未开放，暂不能确认本人受领">
                 本人受领确认
               </button>
               <span className="tcp-action-rule">规则：角色切换、AI 或管理员不能替本人确认</span>
@@ -596,7 +596,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
                 </label>
               </div>
               <div className="tcp-actions">
-                <button type="button" className="button primary" disabled title="保管交接表尚未落库，暂不能提交纠正">
+                <button type="button" className="button primary" disabled title="保管交接记录尚未开放，暂不能提交纠正">
                   提交纠正
                 </button>
                 <span className="tcp-action-rule">纠正追加 custody_corrected / custody_reconciled，不重演运输</span>

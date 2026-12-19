@@ -45,7 +45,7 @@ export const DESIGN_OVERVIEW_API_BASE = '/api/tnet/page/designOverview';
  */
 export const DESIGN_OVERVIEW_WRITE_AVAILABLE = false;
 export const DESIGN_OVERVIEW_WRITE_UNAVAILABLE =
-  '后端当前只提供设计总览查询接口，未提供创建接口（来源缺失）——新建表单暂不可提交。';
+  '当前仅支持查看设计总览，新建暂未开放。';
 
 export const DESIGN_OVERVIEW_STATUSES: readonly DesignOverviewStatus[] = [
   'draft',

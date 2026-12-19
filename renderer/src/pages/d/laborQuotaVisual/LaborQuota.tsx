@@ -138,7 +138,7 @@ export default function LaborQuota() {
         </div>
 
         <div className="js-actions">
-          <button type="button" className="js-btn is-primary" disabled={!QUOTAS.length} title={QUOTAS.length?'':'没有定额条目，也没有定额写入端点，不能起草'} onClick={() => setMsg(`已起草 ${current.target} 的定额调整草稿（${current.ver} → V${Number(current.ver.slice(1)) + 1}），发布后仅影响生效日之后的工资期。`)}>起草调整</button>
+          <button type="button" className="js-btn is-primary" disabled={!QUOTAS.length} title={QUOTAS.length?'':'当前没有定额条目，暂不能起草'} onClick={() => setMsg(`已起草 ${current.target} 的定额调整草稿（${current.ver} → V${Number(current.ver.slice(1)) + 1}），发布后仅影响生效日之后的工资期。`)}>起草调整</button>
           <button type="button" className="js-btn" disabled={!QUOTAS.length || current.type === '最高'} title={current.type === '最高' ? '最高定额是政策级参数，随薪酬政策整体发布，不单独停用' : '停用后该对象回落到上级定额'}>停用</button>
         </div>
         <p className="rp-muted">{current.type === '最高' ? '「停用」不可用：上限是政策参数，随薪酬政策整体发布。' : '停用后该对象回落到上级定额；已算过的工资期不重算。'}</p>

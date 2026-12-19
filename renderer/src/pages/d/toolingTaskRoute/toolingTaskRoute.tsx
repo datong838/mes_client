@@ -66,7 +66,7 @@ export const TOOLING_TASK_ROUTE_PATH = '/api/tnet/tooling-task-route';
  */
 export const TOOLING_TASK_WRITE_AVAILABLE = false;
 export const TOOLING_TASK_WRITE_UNAVAILABLE =
-  '后端当前只提供模具资料/借还查询接口，未提供建单接口（来源缺失）——新建表单暂不可提交，清单只读。';
+  '当前仅支持查看模具资料与借还，新建暂未开放，清单只读。';
 
 export const TASK_KIND_LABEL: Record<ToolingTaskKind, string> = {
   borrow: '借用',

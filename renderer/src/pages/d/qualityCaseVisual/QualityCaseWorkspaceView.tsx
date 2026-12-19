@@ -409,10 +409,10 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
                 </label>
               </div>
               <div className="compact-row qcs-form-actions">
-                <button type="button" className="button" disabled title="写端点未挂 HTTP、未落库，本页不保存草稿">
+                <button type="button" className="button" disabled title="该办理尚未开放，本页不保存草稿">
                   存草稿
                 </button>
-                <button type="button" className="button primary" disabled title="正式登记须检查报告与独立批准，写端点未落库">
+                <button type="button" className="button primary" disabled title="正式登记须有检查报告与独立批准，登记尚未开放">
                   提交登记
                 </button>
               </div>
@@ -457,10 +457,10 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
             </div>
             <div className="compact-row qcs-filters">
               <span className="qcs-filter-label">调查与措施</span>
-              <button type="button" className="button" disabled title="需先正式登记客诉案件，写端点未落库">
+              <button type="button" className="button" disabled title="须先正式登记客诉案件，登记尚未开放">
                 保存调查结论
               </button>
-              <button type="button" className="button" disabled title="措施计划登记须案件已正式登记，写端点未落库">
+              <button type="button" className="button" disabled title="措施计划登记须案件已正式登记，该登记尚未开放">
                 添加措施
               </button>
             </div>
@@ -577,10 +577,10 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
                 </label>
               </div>
               <div className="compact-row qcs-form-actions">
-                <button type="button" className="button" disabled title="独立复验须独立于措施执行人，写端点未落库">
+                <button type="button" className="button" disabled title="独立复验须由措施执行人以外的人办理，办理尚未开放">
                   保存复验
                 </button>
-                <button type="button" className="button primary" disabled title="关案前须核齐 5 项，写端点未落库">
+                <button type="button" className="button primary" disabled title="关案前须核齐 5 项，关案尚未开放">
                   提交关案批准
                 </button>
               </div>

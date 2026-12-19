@@ -392,7 +392,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                   type="button"
                   className="button primary"
                   disabled
-                  title="expense.createDraft 等 7 个 handler 未挂 HTTP，费用单新建入口禁用"
+                  title="费用单新建等办理尚未开放，入口暂不可用"
                 >
                   ＋ 新建费用单
                 </button>
@@ -508,7 +508,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                   type="button"
                   className="button"
                   disabled
-                  title="mold.recordMaintenanceExpense 无服务端实现，模具费用办理禁用"
+                  title="模具费用办理尚未开放，按钮暂不可用"
                 >
                   办理模具费用
                 </button>
@@ -516,7 +516,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                   type="button"
                   className="button"
                   disabled
-                  title="interest.calculateDaily 无服务端实现，逐日利息草算禁用"
+                  title="逐日利息草算尚未开放，按钮暂不可用"
                 >
                   保存逐日利息草算
                 </button>
@@ -575,7 +575,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                   type="button"
                   className="button"
                   disabled
-                  title="expense.createDraft handler 未挂 HTTP，存草稿禁用"
+                  title="存草稿尚未开放"
                 >
                   存草稿
                 </button>
@@ -583,7 +583,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                   type="button"
                   className="button primary"
                   disabled
-                  title="expense.createDraft / approvePost 未挂 HTTP，提交批准禁用"
+                  title="提交批准尚未开放"
                 >
                   提交批准
                 </button>
@@ -797,7 +797,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                   type="button"
                   className="button primary"
                   disabled
-                  title="expense.approvePost handler 未挂 HTTP，提交批准禁用"
+                  title="提交批准尚未开放"
                 >
                   提交批准
                 </button>
@@ -805,7 +805,7 @@ export default function ExpensesView(props: ExpensesViewProps) {
                   type="button"
                   className="button"
                   disabled
-                  title="expense.approvePost handler 未挂 HTTP，退回草稿禁用"
+                  title="退回草稿尚未开放"
                 >
                   退回草稿
                 </button>

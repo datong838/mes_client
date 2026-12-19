@@ -287,7 +287,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                 <span className="pay-chip is-active">全部方向</span>
                 <span className="pay-chip">全部币种</span>
                 <span className="pay-spacer" />
-                <button type="button" className="button" disabled title="登记写端点未落库，本页不保存或登记收付">
+                <button type="button" className="button" disabled title="收付登记尚未开放，本页不保存或登记收付">
                   ＋ 登记实际收付
                 </button>
               </div>
@@ -368,10 +368,10 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                 </label>
               </div>
               <div className="compact-row pay-form-actions">
-                <button type="button" className="button" disabled title="写端点未落库，本页不保存草稿">
+                <button type="button" className="button" disabled title="该办理尚未开放，本页不保存草稿">
                   存草稿
                 </button>
-                <button type="button" className="button primary" disabled title="写端点未落库，本页不伪造登记结果">
+                <button type="button" className="button primary" disabled title="该办理尚未开放，本页不生成登记结果">
                   登记
                 </button>
               </div>
@@ -459,7 +459,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                         <td className="pay-num">{formatMoney(it.amount)}</td>
                         <td>{(it.occurredOn || '').slice(0, 10) || '—'}</td>
                         <td>{it.handler || '—'}</td>
-                        <td title="老库 auditState 无字典，按原值显示">{it.auditStateRaw || '—'}</td>
+                        <td title="原系统状态暂无名称对照，按代码显示">{it.auditStateRaw || '—'}</td>
                         <td>
                           <span className="pay-badge">{legacyFlowStatusText(it.status)}</span>
                         </td>
@@ -516,7 +516,7 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
               <span className="pay-chip">贴现</span>
               <span className="pay-chip">兑付</span>
               <span className="pay-spacer" />
-              <button type="button" className="button" disabled title="票据台账写端点未建，本页不登记票据">
+              <button type="button" className="button" disabled title="票据台账尚未开放，本页不登记票据">
                 ＋ 登记票据
               </button>
             </div>
@@ -543,10 +543,10 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
               </table>
             </div>
             <div className="compact-row pay-form-actions">
-              <button type="button" className="button" disabled title="票据台账未建，背书写端点未接线">
+              <button type="button" className="button" disabled title="票据台账尚未开放，背书暂不可办理">
                 背书
               </button>
-              <button type="button" className="button" disabled title="票据台账未建，兑付登记写端点未接线">
+              <button type="button" className="button" disabled title="票据台账尚未开放，兑付登记暂不可办理">
                 兑付
               </button>
             </div>
@@ -637,10 +637,10 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
                 </table>
               </div>
               <div className="compact-row pay-form-actions">
-                <button type="button" className="button" disabled title="资金计划写端点未建，本页不保存草稿">
+                <button type="button" className="button" disabled title="资金计划尚未开放，本页不保存草稿">
                   编制计划
                 </button>
-                <button type="button" className="button primary" disabled title="资金计划写端点未建，本页不伪造审批或发布状态">
+                <button type="button" className="button primary" disabled title="资金计划尚未开放，本页不生成审批或发布状态">
                   提交审批
                 </button>
               </div>

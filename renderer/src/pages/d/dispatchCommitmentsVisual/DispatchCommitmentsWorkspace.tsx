@@ -216,7 +216,7 @@ export default function DispatchCommitmentsWorkspace(){
                 <button type="button" className="button" onClick={()=>returnPlan(plan)}>退回草案</button>
               </>}
               {plan.status==='approved'&&<>
-                <button type="button" className="button primary" onClick={()=>publishPlan(plan)} title="发布为正式排期：服务端同事务生成派工单、派工任务、派工事件与资源预约，写正式排期快照并锁定草案；操作人取服务端会话。发布后不可退回、删除或重复发布">发布为正式排期（生成派工与资源预约）</button>
+                <button type="button" className="button primary" onClick={()=>publishPlan(plan)} title="发布为正式排期：发布后同时生成派工单、派工任务、派工事件与资源预约，并写正式排期快照、锁定草案；操作人按当前登录人记录；发布后不可退回、删除或重复发布">发布为正式排期（生成派工与资源预约）</button>
                 <button type="button" className="button" onClick={()=>returnPlan(plan)}>退回补充</button>
               </>}
               {plan.status==='dispatched'&&<span className="dispatch-plan-done">已生成 {plan.published?.dispatchItemCount??tasks.length} 条派工任务{(plan.published?.dispatchOrders||[]).length>0?` · 派工单 ${plan.published.dispatchOrders.map(o=>o.dispatchNo).join('、')}`:''}{plan.published?.assignmentCount!=null?` · 资源预约 ${plan.published.assignmentCount} 条`:''} · 等班组长接单</span>}

@@ -55,7 +55,7 @@ tabs={[
           { title: '对账开票', owner: '财务' },
           { title: '收付款', owner: '财务', state: 'current' },
         ]}
-    subtitle="客户信用额度与账期；生效额度 = 原额度 + 调整额（服务端已算好，页面不重复计算）。"
+    subtitle="客户信用额度与账期；生效额度 = 原额度 + 调整额（系统自动计算）。"
     path="/api/tnet/customer-credit"
     listKey="items"
     columns={[

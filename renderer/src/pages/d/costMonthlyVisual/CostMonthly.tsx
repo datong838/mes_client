@@ -15,7 +15,7 @@ import './costMonthly.css';
 // 金额显式置 null，页面渲染为「—」并标注「源系统无成本核算结果」，绝不填占位金额。
 const ITEM_DEFS = [
   {id: 'MAT_MAIN', name: '主料 · 铝棒', link: '#material-consumption',
-   base: '材料成本取 clpdbnr：单价 × 回损量，按会计期间 kjqj 汇总'},
+   base: '材料成本按盘点明细的单价 × 回损量、按会计期间汇总'},
   {id: 'MAT_AUX', name: '辅料 · 粉与包装', link: '#aux-material',
    base: '源系统无按科目的成本核算结果，暂不可得'},
   {id: 'LABOR', name: '直接人工', link: '#payroll-calculation',
@@ -91,7 +91,7 @@ export default function CostMonthly() {
 
     <div className="inline-note" role="status">
       <span>
-        数据源：材料成本取 <b>clpdbnr</b>（单价 × 回损，按会计期间）· 工时取 <b>statWorkerMonthly</b> · 完工产出取 <b>produceFinishDetails.quantity</b>。
+        数据来源：材料成本按盘点明细的单价 × 回损量、按会计期间汇总；工时按月度工时统计；完工产出按完工明细的数量。源资料没有统一单位，未做单位换算。
         <b>期间不重叠</b>：成本仅 2024-07/08 两期有数，材料出库自 2024-09 起 —— 同期的「投入」不可得，故不计算单耗与单吨成本。
         直接人工 / 能源 / 委外加工 / 制造费用在源系统无成本核算结果，金额显示为 —，不填占位值。
       </span>
@@ -137,7 +137,7 @@ export default function CostMonthly() {
         <div className="rp-block">
           <p className="rp-block-head"><strong>这一项怎么来的</strong><small>逐笔可核</small></p>
           <ul className="rp-facts" style={{border: 0, padding: 0}}>
-            {isNum(current?.amount) ? <div><dt>材料成本</dt><dd>{yuan(current.amount)}<small className="cm-f">　clpdbnr：单价 × 回损量，按会计期间汇总</small></dd></div> : <div><dt>逐项构成</dt><dd>—<small className="cm-f">　{NO_SOURCE}，不拆分</small></dd></div>}
+            {isNum(current?.amount) ? <div><dt>材料成本</dt><dd>{yuan(current.amount)}<small className="cm-f">　盘点明细：单价 × 回损量，按会计期间汇总</small></dd></div> : <div><dt>逐项构成</dt><dd>—<small className="cm-f">　{NO_SOURCE}，不拆分</small></dd></div>}
           </ul>
         </div>
 

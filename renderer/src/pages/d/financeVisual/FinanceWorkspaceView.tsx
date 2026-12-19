@@ -407,7 +407,7 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
                 <button type="button" className="button" disabled title="无真实原款与债务行，预检无对象可校验">
                   预检
                 </button>
-                <button type="button" className="button primary" disabled title="核销写端点未落库，本页不伪造分配结果">
+                <button type="button" className="button primary" disabled title="核销办理尚未开放，本页不生成分配结果">
                   提交核销
                 </button>
               </div>
@@ -547,13 +547,13 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
               <section className="compact-surface compact-stack" aria-label="核销与反核销动作">
                 <div className="compact-head">
                   <h3>核销与反核销</h3>
-                  <span className="compact-count">2 个人工主身份 · 写端点未落库</span>
+                  <span className="compact-count">2 个人工主身份 · 该办理尚未开放</span>
                 </div>
                 <div className="compact-row fvw-form-actions">
-                  <button type="button" className="button primary" disabled title="核销写端点未落库，本页不伪造分配结果">
+                  <button type="button" className="button primary" disabled title="核销办理尚未开放，本页不生成分配结果">
                     提交核销
                   </button>
-                  <button type="button" className="button" disabled title="无反核销写端点，本页不伪造撤销结果">
+                  <button type="button" className="button" disabled title="反核销办理尚未开放，本页不生成撤销结果">
                     有界反核销
                   </button>
                   <button type="button" className="button" disabled title="无原款用途事件，补证入口禁用">

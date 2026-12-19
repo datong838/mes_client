@@ -267,8 +267,8 @@ describe('N21 模具借还与位置交接页面（MOLD-02）', () => {
     expect(html).toContain('（暂无）尚无可办理的保管交接任务');
     expect(html).toContain('登记实际发出');
     expect(html).toContain('本人受领确认');
-    expect(html).toMatch(/<button[^>]*disabled[^>]*title="保管交接表尚未落库，暂不能登记实际发出"[^>]*>登记实际发出<\/button>/);
-    expect(html).toMatch(/<button[^>]*disabled[^>]*title="保管交接表尚未落库，暂不能确认本人受领"[^>]*>本人受领确认<\/button>/);
+    expect(html).toMatch(/<button[^>]*disabled[^>]*title="保管交接记录尚未开放，暂不能登记实际发出"[^>]*>登记实际发出<\/button>/);
+    expect(html).toMatch(/<button[^>]*disabled[^>]*title="保管交接记录尚未开放，暂不能确认本人受领"[^>]*>本人受领确认<\/button>/);
     expect(html).toContain('角色切换、AI 或管理员不能替本人确认');
     expect(html).toContain('交接时限');
     expect(html).toContain('无真源，留空待业务确认');

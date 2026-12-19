@@ -12,13 +12,13 @@ import DocumentRealityReview from './DocumentRealityReview';
 // N52 · DOC-01 文件与审阅：四节点定位条（文件与修订 → 上传检疫 → 独立审阅 → 发布与受控读取）。
 // 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
 export const DOC_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '文件与修订', hint: '本页：document 2 行（非占位 1）、document_revision 1 行、已发布 0', state: 'current' },
+  { no: 1, label: '文件与修订', hint: '本页：文件记录 2 条（有效 1）、文件版本 1 条、已发布 0', state: 'current' },
   { no: 2, label: '上传检疫', hint: '上传与检疫；老库 docFileDetails 22 行（待审 18 / 已审 4）', state: 'todo' },
-  { no: 3, label: '独立审阅', hint: 'knowledgeTask 18 条待审在；ai_review_audit 3 行', state: 'todo' },
+  { no: 3, label: '独立审阅', hint: '知识待审任务 18 条待审；审查记录 3 条', state: 'todo' },
   { no: 4, label: '发布与受控读取', hint: '发布/权限/受控读全 0', state: 'todo' },
 ];
 export const DOC_STEPPER_GOAL = '文件与修订 → 上传检疫 → 独立审阅 → 发布与受控读取';
-export const DOC_STEPPER_HINT = '本页真口径：老库文件 22 份（待审 18 / 已审 4）、knowledgeTask 18 条待审在是真的；document 2 行都是 draft（1 行 LEGACY 锚点）、已发布 0、权限/受控读 0，本页只做只读核对。';
+export const DOC_STEPPER_HINT = '本页当前记录：现有文件 22 份（待审 18 / 已审 4）、知识待审任务 18 条待审；文件记录 2 条都是草稿（1 条为历史默认记录）、已发布 0、权限/受控读 0，本页只做只读查看。';
 function ReadableFileDetails(){
  const [show,setShow]=useState(false);
  return <div className="docrev-file-view"><table><thead><tr><th>文件</th><th>修订</th><th>类型与大小</th></tr></thead><tbody><tr><td>岗位操作规程</td><td>第2次修订 · 已发布</td><td>PDF · 1024字节</td></tr></tbody></table><button type="button" className="docrev-file-detail-toggle" aria-expanded={show} onClick={()=>setShow(v=>!v)}>{show?'收起文件信息':'查看文件信息'}</button>{show&&<section className="docrev-file-detail" aria-label="岗位操作规程文件信息"><h3>岗位操作规程</h3><dl><div><dt>文件版本</dt><dd>第2次修订 · 已发布</dd></div><div><dt>文件格式</dt><dd>PDF · 1024字节</dd></div></dl><p>当前显示文件信息。文件正文须在读取许可登记并确认送达后查阅；此处尚未接入文件送达。</p></section>}</div>;

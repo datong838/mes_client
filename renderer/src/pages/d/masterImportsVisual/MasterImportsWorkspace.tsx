@@ -19,12 +19,12 @@ import MasterImportsRealityReview from './MasterImportsRealityReview';
 // 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
 export const MI_NODE_STEPS: NodeStepperStep[] = [
   { no: 1, label: '主资料', hint: '本页：法人 1、场地 1、标签模板 53；主资料口径来自 master-imports-board', state: 'current' },
-  { no: 2, label: '受控导入', hint: '受控导入模板 0、导入草稿 0（五动作无写入服务）', state: 'todo' },
+  { no: 2, label: '受控导入', hint: '受控导入模板 0、导入草稿 0（五项动作暂未开放办理）', state: 'todo' },
   { no: 3, label: '期初批次', hint: '期初批次 0；新库无写入端点', state: 'todo' },
   { no: 4, label: '退役', hint: '退役申请 0；draft/retirement 写端点空体校验 400', state: 'todo' },
 ];
 export const MI_STEPPER_GOAL = '主资料 → 受控导入 → 期初批次 → 退役';
-export const MI_STEPPER_HINT = '本页真口径：法人 1、场地 1、标签模板 53 是真台账；受控导入模板 0、导入草稿 0、期初批次 0、退役申请 0（五动作无写入服务），本页只做只读核对。';
+export const MI_STEPPER_HINT = '本页实际数据：法人 1、场地 1、标签模板 53 是现有台账；受控导入模板 0、导入草稿 0、期初批次 0、退役申请 0（五项动作暂未开放办理），本页仅供查看。';
 import {AiWorkspaceReview} from '../../../components/chainNav/AiReviewLink';
 import './masterImports.css';
 
@@ -228,14 +228,14 @@ export default function MasterImportsWorkspace() {
               + `商业伙伴 ${board.summary.partners} 个、员工 ${board.summary.employees} 人、标签模板版本 ${board.summary.labelTemplates} 个；`
               + `受控导入模板 ${board.summary.importTemplates} 个、导入目标清单 ${board.summary.manifestRevisions} 个。`}
           </strong>
-          <p>本页只读真库：正式法人/场地按库内字段展示，草稿、导入批次、期初批次与退役执行只显示已存在的记录，缺什么就写明缺什么。</p>
+          <p>本页仅查看现有业务数据：正式法人/场地按现有记录展示，草稿、导入批次、期初批次与退役执行只显示已存在的记录，缺什么就写明缺什么。</p>
         </section>
       )}
 
       <Todo
         dense
         title="当前待办与主资料事项"
-        note="本页只读真库；下面每行的数字都取自端点 real count，不是页面预设。"
+        note="本页仅查看现有业务数据；下面每行的数字都取自现有记录，不是页面预设。"
         rows={todoRows}
         value={group}
         onChange={(v: string) => setGroup(v)}
@@ -325,7 +325,7 @@ export default function MasterImportsWorkspace() {
                   )}
                 </table>
               </div>
-              <p>以上是正式身份的当前值，按库内版本读；本页不改写，也不产生草稿。</p>
+              <p>以上是正式身份的当前值，按现有记录读；本页不改写，也不产生草稿。</p>
             </>
           )}
 
@@ -403,7 +403,7 @@ export default function MasterImportsWorkspace() {
             <h2>当前原记录</h2>
             <p>
               {board
-                ? `导入草稿 ${board.summary.importDrafts} 条 · 退役申请 ${board.summary.retirements} 条 · 期初批次 ${board.summary.openingBatches} 批（全部取自真库）`
+                ? `导入草稿 ${board.summary.importDrafts} 条 · 退役申请 ${board.summary.retirements} 条 · 期初批次 ${board.summary.openingBatches} 批（全部取自现有业务数据）`
                 : '正在读取真库…'}
             </p>
           </section>

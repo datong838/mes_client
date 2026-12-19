@@ -19,7 +19,7 @@ export const QS_NODE_STEPS: NodeStepperStep[] = [
   { no: 4, label: '观察与尝试', hint: '检验观察 0、测量尝试 0；真实质量状态在完工明细 307,199 行', state: 'todo' },
 ];
 export const QS_STEPPER_GOAL = '免检范围 → 免检依据 → 件质量 → 观察与尝试';
-export const QS_STEPPER_HINT = '本页真口径：可用供应商 187 家、物料 6,496 个是真的；免检依据 0、件质量 0、观察 0、尝试 0，库内真实质量状态在完工明细 307,199 行（正常 277,620 / 返工 3,509 / 报废 26,070）。';
+export const QS_STEPPER_HINT = '本页实际数据：可用供应商 187 家、物料 6,496 个是真的；免检依据 0、件质量 0、观察 0、尝试 0，现有记录中的质量状态在完工明细 307,199 行（正常 277,620 / 返工 3,509 / 报废 26,070）。';
 const fmtN=v=>Number(v||0).toLocaleString('zh-CN');
 const EMPTY_SUMMARY={exemptionRevisions:0,exemptionUses:0,observations:0,attempts:0,dispositions:0,suppliers:0,items:0,finishTotal:0,qaNormal:0,qaRework:0,qaScrap:0};
 export default function QualityScopeWorkspace(){
@@ -35,8 +35,8 @@ export default function QualityScopeWorkspace(){
  const visible=records;
  const active=visible.find(item=>item.id===selected)||visible[0];
  const emptyText=kind==='免检范围'
-  ?`免检范围还没有一条真实记录：免检基础版本 ${fmtN(summary.exemptionRevisions)} 条、使用 ${fmtN(summary.exemptionUses)} 条（quality_exemption_basis_revision / _use 全 0）。可用供应商 ${fmtN(summary.suppliers)} 家、物料 ${fmtN(summary.items)} 个是真的，先填草稿再由质量岗核准。`
-  :`件质量记录还没有一条真实记录：检验观察 ${fmtN(summary.observations)} 条、测量尝试 ${fmtN(summary.attempts)} 条（quality_observation / quality_measurement_attempt 全 0）。库内真实质量状态在完工明细 ${fmtN(summary.finishTotal)} 行：正常 ${fmtN(summary.qaNormal)} / 返工 ${fmtN(summary.qaRework)} / 报废 ${fmtN(summary.qaScrap)}。`;
+  ?`免检范围还没有一条真实记录：免检基础版本 ${fmtN(summary.exemptionRevisions)} 条、使用 ${fmtN(summary.exemptionUses)} 条（当前均无记录）。可用供应商 ${fmtN(summary.suppliers)} 家、物料 ${fmtN(summary.items)} 个是真的，先填草稿再由质量岗核准。`
+  :`件质量记录还没有一条真实记录：检验观察 ${fmtN(summary.observations)} 条、测量尝试 ${fmtN(summary.attempts)} 条（当前均无记录）。现有记录中的质量状态在完工明细 ${fmtN(summary.finishTotal)} 行：正常 ${fmtN(summary.qaNormal)} / 返工 ${fmtN(summary.qaRework)} / 报废 ${fmtN(summary.qaScrap)}。`;
  return <main className="collab-page quality-scope"><NodeStepper steps={QS_NODE_STEPS} goal={QS_STEPPER_GOAL} currentHint={QS_STEPPER_HINT} /><QualityScopeReview /><header className="collab-heading"><div><p>质量工作台 / 范围与质量记录</p><h1>免检与件质量</h1><span>查看适用范围、生产单和单件质量资料。当前可查资料。</span></div><a href="#quality" className="collab-back">返回质量处置</a></header>
  {kind==='免检范围'&&<details className="quality-scope-create"><summary>填写免检范围</summary><ScopeDraft/></details>}
  <div className="quality-scope-tabs" role="group" aria-label="查看质量资料">{['免检范围','件质量记录'].map(name=><button type="button" key={name} aria-pressed={kind===name} onClick={()=>{setKind(name);setQuery('')}}>{name}</button>)}</div><div className="collab-columns"><section className="collab-list"><header><div><h2>{kind}</h2><p>选择一条记录查看详细资料</p></div><label>查找资料<input value={query} onChange={event=>setQuery(event.target.value)} placeholder="搜索编号、客户、产品或供应商"/></label></header><div className="collab-items quality-scope-items">{visible.map(item=><button className="collab-item" type="button" key={item.id} aria-pressed={active?.id===item.id} onClick={()=>setSelected(item.id)}><span className="collab-item-top"><strong>{item.name}</strong><em>{item.state}</em></span><span>{item.customer} · {item.product}</span><small>{item.scope}</small></button>)}{!visible.length&&<div className="collab-empty" role="status"><p>{loading?'读取中…':error?`读取失败：${error}`:emptyText}</p>{query.trim()&&<button type="button" className="quality-scope-clear" onClick={()=>setQuery('')}>清除搜索</button>}</div>}</div></section>

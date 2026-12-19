@@ -112,7 +112,7 @@ export default function OperationLog() {
             </select>
           </label>
           <label className="ol-select">来源
-            <select value={ALL} disabled title="现有系统 czrz 未记录来源（人工/AI/接口），故不可筛选">
+            <select value={ALL} disabled title="原系统操作日志没有记录来源，无法按来源筛选">
               <option value={ALL}>{ALL}</option>
             </select>
           </label>

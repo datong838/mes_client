@@ -547,7 +547,7 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
                   type="button"
                   className="button"
                   disabled
-                  title="需求与报价表未建，新建升级需求入口禁用"
+                  title="升级需求办理尚未开放，新建入口暂不可用"
                 >
                   ＋ 新建升级需求
                 </button>
@@ -625,7 +625,7 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
                   type="button"
                   className="button"
                   disabled
-                  title="需求写端点未建，本页不保存本地草稿"
+                  title="需求办理尚未开放，本页不保存草稿"
                 >
                   保存需求草稿
                 </button>
@@ -633,7 +633,7 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
                   type="button"
                   className="button primary"
                   disabled
-                  title="报价版本与写端点未建，本页不伪造确认回执"
+                  title="报价版本尚未开放，本页不生成确认回执"
                 >
                   确认报价意向
                 </button>
@@ -785,7 +785,7 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
                   type="button"
                   className="button"
                   disabled
-                  title="充值表与写端点未建，本地备注不是充值意图单或支付请求"
+                  title="充值记录尚未开放，本地备注不作为充值申请"
                 >
                   保存充值备注
                 </button>
@@ -793,7 +793,7 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
                   type="button"
                   className="button primary"
                   disabled
-                  title="到账 / 退款原单写端点未建，本页不伪造到账结果"
+                  title="到账/退款办理尚未开放，本页不生成到账结果"
                 >
                   核到账 / 退款原单
                 </button>

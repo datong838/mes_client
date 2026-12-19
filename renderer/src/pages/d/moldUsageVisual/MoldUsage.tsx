@@ -49,15 +49,15 @@ export default function MoldUsage() {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return <main className="mud-page">
-    <header className="mud-header"><div><p>模具管理 / 使用与寿命</p><h1>模具使用与维护提醒</h1><span>按模具查看累计使用次数、最近使用时间与状态码。共 {total.toLocaleString()} 条使用记录。</span></div><a href="#tooling-journey">返回模具跟进</a></header>
-    <div className="mud-notice">使用次数为现有数据原值；维护参考值现有数据没有（实测全为 0），故不显示百分比与剩余次数；状态码按原值展示，现有数据未提供字典。</div>
+    <header className="mud-header"><div><p>模具管理 / 使用与寿命</p><h1>模具使用与维护提醒</h1><span>按模具查看累计使用次数、最近使用时间与状态。共 {total.toLocaleString()} 条使用记录。</span></div><a href="#tooling-journey">返回模具跟进</a></header>
+    <div className="mud-notice">使用次数取自现有使用记录；维护参考值尚未录入，因此不显示剩余次数；模具状态现有资料没有名称对照，暂按代码显示。</div>
     <div className="mud-layout">
       <section className="mud-card">
         <h2>选择模具</h2>
         <p>第 {page} / {pageCount} 页 · 本页 {rows.length} 条。按模具号或产品码在当前页内筛选。</p>
         <label className="mud-task-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="模具号 / 产品码 / 流水号" /></label>
         <div className="mud-list">{rows.map((item) => <button type="button" key={item.id} aria-pressed={selected === item.id} onClick={() => setSelected(item.id)}>
-          <span><strong>{dash(item.moldName)}</strong><small>{dash(item.moldCode)}</small></span><em>状态码 {dash(item.statusRaw)}</em>
+          <span><strong>{dash(item.moldName)}</strong><small>{dash(item.moldCode)}</small></span><em>状态未明（代码 {dash(item.statusRaw)}）</em>
         </button>)}</div>
         <div className="mud-pager" style={{ display: 'flex', gap: 8, marginTop: 12 }}>
           <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>上一页</button>
@@ -67,7 +67,7 @@ export default function MoldUsage() {
         {error && <p>读取失败：{error}</p>}
       </section>
       {mold && <section className="mud-card mud-detail" aria-live="polite">
-        <div className="mud-title"><div><p>{dash(mold.moldCode)}</p><h2>{dash(mold.moldName)}</h2></div><span>状态码 {dash(mold.statusRaw)}</span></div>
+        <div className="mud-title"><div><p>{dash(mold.moldCode)}</p><h2>{dash(mold.moldName)}</h2></div><span>状态未明（代码 {dash(mold.statusRaw)}）</span></div>
         <div className="mud-stats">
           <div><span>累计使用</span><strong>{mold.usageCount == null ? '来源缺失' : `${Number(mold.usageCount).toLocaleString()} 次`}</strong></div>
           <div><span>维护参考值</span><strong>来源缺失</strong></div>

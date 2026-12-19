@@ -81,7 +81,7 @@ export const JOB_API_BASE = '/api/tnet/job-system';
  */
 export const JOB_WRITE_AVAILABLE = false;
 export const JOB_WRITE_UNAVAILABLE =
-  '后端当前只提供职务查询接口，未提供创建接口（来源缺失）——新增表单暂不可提交。';
+  '当前仅支持查看职务，新增暂未开放。';
 const CODE_PATTERN = /^[A-Z][A-Z0-9_-]{1,31}$/;
 const NAME_MAX = 64;
 const DESC_MAX = 256;

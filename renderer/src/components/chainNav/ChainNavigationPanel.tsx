@@ -140,7 +140,7 @@ function ChainTrack({ nodes, currentAnchor, flagText, isLink }) {
           data-href={node.href}
           title={current
             ? `${node.domainShort} · ${node.title} · ${isLink ? '本域衔接段' : '本页所在段'}\n高亮＝当前位置，不需跳转`
-            : `${node.domainShort} · ${node.title}\n${node.scope} · 去 ${node.href}`}
+            : `${node.domainShort} · ${node.title}\n${node.scope} · 点击前往`}
           role="listitem">
           <span className="bcn-chain-top">
             <span className="bcn-chain-domain">{node.domainShort}</span>

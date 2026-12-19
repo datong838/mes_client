@@ -18,7 +18,7 @@ export const IC_NODE_STEPS: NodeStepperStep[] = [
   { no: 4, label: '关闭闭环', hint: '责任接收 0、闭环跟进台账 0', state: 'todo' },
 ];
 export const IC_STEPPER_GOAL = '改进事项 → 计划 → 措施与验证 → 关闭闭环';
-export const IC_STEPPER_HINT = '本页真口径：改进九张表在现有数据全 0、车次台账 transport_trip 0 行（真无源）；岗位 81 与模块表在册，本页只做只读核对。';function ImpRealSummary(){
+export const IC_STEPPER_HINT = '本页实际数据：九类改进记录均无数据、车次台账 0 条（暂无来源）；岗位 81 与模块表在册，本页仅供查看。';function ImpRealSummary(){
  const real=useImprovementSummary();
  return <section className="surface improve-panel" role="status" aria-label="现有数据改进事项口径">
   <h2>现有数据改进事项口径</h2><p>{describeImprovement(real)}</p>

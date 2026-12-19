@@ -256,7 +256,7 @@ export default function ResultDraftPreview(){
         </>}
       </section>
       {original&&<section className="qvalue-card"><h2>真实原件回看</h2><JsonPages value={original} title="展开完整原件与回执 · 全字段分页"/></section>}
-      <details className="qvalue-controls"><summary>本次LOCAL范围与接口观察</summary><p>页面版本 {view.revision} / 来源观察 {String(view.sourceRevision)}。字段保留不缓存资格；原编装命令带两项观察，规范准备动作另带当前页面版本与完整编装依据摘要。</p><JsonPages value={view.boundary??{sourceGuardAndBodyAdoptionComplete:false}} title="查看后端明确边界"/></details>
+      <details className="qvalue-controls"><summary>本次LOCAL范围与接口观察</summary><p>页面版本 {view.revision} / 来源观察 {String(view.sourceRevision)}。字段保留不缓存资格；原编装命令带两项观察，规范准备动作另带当前页面版本与完整编装依据摘要。</p><JsonPages value={view.boundary??{sourceGuardAndBodyAdoptionComplete:false}} title="查看本页可查看范围"/></details>
     </>}
   </main>;
 }

@@ -49,7 +49,7 @@ export default function PersonAttachments() {
   const isPh = v => !v || String(v).startsWith('LEGACY');
   const FILES = (Array.isArray(real?.contracts) ? real.contracts : []).map((k, i) => ({
     id: 'K' + i, emp: k.employeeCode, kind: '合同',
-    name: '劳动合同 ' + (isPh(k.contractNo) ? '（合同号未取得·迁移占位）' : k.contractNo), ref: isPh(k.contractNo) ? '未取得' : k.contractNo,
+    name: '劳动合同 ' + (isPh(k.contractNo) ? '（合同号未取得）' : k.contractNo), ref: isPh(k.contractNo) ? '未取得' : k.contractNo,
     from: k.startsOn || '未取得', to: k.endsOn || '未取得',
     size: '未取得', by: '未指定经办岗', at: k.startsOn || '未取得',
   }));

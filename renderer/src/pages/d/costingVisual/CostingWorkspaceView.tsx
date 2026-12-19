@@ -442,7 +442,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                     type="button"
                     className="button"
                     disabled
-                    title="成本核算主流程写端点未建，本页不新建核算版本"
+                    title="成本核算正式流程尚未开放，本页不新建核算版本"
                   >
                     ＋ 新建核算版本
                   </button>
@@ -450,7 +450,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                     type="button"
                     className="button"
                     disabled
-                    title="五源与期初口径未定、写端点未建，本页不冻结草算"
+                    title="期初来源与口径未定，本页不能冻结草算"
                   >
                     冻结完整草算
                   </button>
@@ -458,7 +458,7 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
                     type="button"
                     className="button primary"
                     disabled
-                    title="无冻结版本与独立批准，写端点未建，本页不发布"
+                    title="没有冻结版本与独立批准，本页不能发布"
                   >
                     独立复核后发布
                   </button>
@@ -521,13 +521,13 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
               </table>
             </div>
             <div className="compact-row cst-form-actions">
-              <button type="button" className="button" disabled title="成本核算主流程写端点未建">
+              <button type="button" className="button" disabled title="成本核算正式流程尚未开放">
                 新建核算版本
               </button>
-              <button type="button" className="button" disabled title="无可选冻结版本，写端点未建">
+              <button type="button" className="button" disabled title="没有可选的冻结版本">
                 冻结所选版本
               </button>
-              <button type="button" className="button" disabled title="无独立批准与当前发布记录，写端点未建">
+              <button type="button" className="button" disabled title="没有独立批准与当前发布记录">
                 发布所选版本
               </button>
               <span className="cst-spacer" />

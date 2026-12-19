@@ -42,7 +42,7 @@ export function describeTerminalGovernance(s: TerminalGovernanceSummary): string
   return `现有数据：终端身份 ${fmt(s.terminalIdentities)} 个、终端实例 ${fmt(s.terminalInstances)} 个、`
     + `设备来源身份 ${fmt(s.sourceDeviceIdentities)} 个、设备绑定 ${fmt(s.sourceDeviceBindings)} 条、`
     + `能源表计真表 ${fmt(s.metersReal)} 台 / 仪表绑定 ${fmt(s.meterBindings)} 条、内部通知 ${fmt(s.businessNotices)} 条`
-    + `（energy_meter 另有 ${fmt(s.metersAnchor)} 行 LEGACY_DEFAULT 迁移占位，不是表计）；`
+    + `（能源表计另有 ${fmt(s.metersAnchor)} 条历史迁移记录，不是真实表计）；`
     + `现有设备台账 ${fmt(s.legacyDevices)} 台（待核设备 ${fmt(s.legacyDevicesTemp)} 台）、`
     + `可登录账号 ${fmt(s.accounts)} 个。`;
 }
