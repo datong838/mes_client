@@ -37,7 +37,7 @@ const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 
 /** 口径一句话：数字全从端点取。 */
 export function describeAccountAccess(s: AccountAccessSummary): string {
-  if (s.loading) return '正在核对库里账号与权限记录…';
+  if (s.loading) return '正在核对账号与权限记录…';
   if (s.error) return `账号与权限记录读取失败：${s.error}`;
   const actions = s.roleRevisions + s.roleRules + s.roleAssignments + s.scopeRevisions
     + s.scopeSelectors + s.delegations + s.emergencyGrants + s.ownershipReviews;
@@ -46,7 +46,7 @@ export function describeAccountAccess(s: AccountAccessSummary): string {
     + `而角色修订 ${fmt(s.roleRevisions)}、角色规则 ${fmt(s.roleRules)}、派任 ${fmt(s.roleAssignments)}、`
     + `范围修订 ${fmt(s.scopeRevisions)}、范围选择器 ${fmt(s.scopeSelectors)}、委托 ${fmt(s.delegations)}、`
     + `紧急授权 ${fmt(s.emergencyGrants)}、账号归属复核 ${fmt(s.ownershipReviews)} —— `
-    + `合计 ${fmt(actions)} 条权限治理动作。`;
+    + `合计 ${fmt(actions)} 条权限治理记录（治理类均为 0，说明尚未建立，不是已办理）。`;
 }
 
 export function useAccountAccessSummary(): AccountAccessSummary {

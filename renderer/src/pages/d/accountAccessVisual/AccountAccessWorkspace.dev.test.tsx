@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import AccountAccessWorkspace, { AC_NODE_STEPS, AC_STEPPER_GOAL } from './AccountAccessWorkspace';
+import AccountAccessWorkspace, { AC_NODE_STEPS, AC_STEPPER_GOAL, AC_BOUNDARY } from './AccountAccessWorkspace';
 import AccountAccessRealityReview from './AccountAccessRealityReview';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -16,18 +16,32 @@ const HOOK_SRC = readSource('useAccountAccessReality.ts');
 const CSS_SRC = readSource('accountAccess.css');
 const BANNED = ['临时', '测试', '演示', '示例', 'mock', 'Mock', 'DRILL-'];
 
-describe('N55 ADM-01 账号与权限（增量改造）', () => {
-  it('四节点定位条定义完整且当前第 1 节点', () => {
+describe('P36 死节点子链路清除与真值口径业务化（账号与权限）', () => {
+  it('常量导出保留供测试；首屏不再渲染子链路节点条，边界句在页', () => {
     expect(AC_NODE_STEPS.length).toBe(4);
     expect(AC_NODE_STEPS[0].state).toBe('current');
     expect(AC_NODE_STEPS.map((s) => s.label)).toEqual(['账号与角色', '角色规则', '权限与范围', '授权与委托']);
     expect(AC_STEPPER_GOAL).toContain('账号与角色');
-  });
-
-  it('入口已挂 NodeStepper 与 AccountAccessRealityReview', () => {
-    expect(ENTRY_SRC).toContain('NodeStepper steps={AC_NODE_STEPS}');
+    const html = renderToStaticMarkup(React.createElement(AccountAccessWorkspace));
+    expect(html).not.toContain('node-stepper');
+    expect(html).toContain('data-testid="ac-boundary"');
+    expect(AC_BOUNDARY).toContain('办理权限草稿');
+    expect(AC_BOUNDARY).toContain('写动作尚未开放');
+    expect(ENTRY_SRC).not.toContain('<NodeStepper steps={AC_NODE_STEPS}');
     expect(ENTRY_SRC).toContain('<AccountAccessRealityReview />');
     expect(ENTRY_SRC).toContain("from './AccountAccessRealityReview'");
+  });
+
+  it('正文无一次都没生效/办理流程演练/只做只读核对/真口径与 // 裸值', () => {
+    const html = renderToStaticMarkup(React.createElement(AccountAccessWorkspace));
+    const txt = html.replace(/<[^>]+>/g, ' ');
+    for (const w of ['一次都没生效', '一次都没落库', '办理流程演练', '只做只读核对', '本页真口径', '用户账号 / /']) {
+      expect(txt).not.toContain(w);
+    }
+    expect(ENTRY_SRC).toContain('尚未建立');
+    expect(ENTRY_SRC).toContain('均有现有数据');
+    expect(ENTRY_SRC).not.toContain('一次都没生效');
+    // 常量 hint 仍含「一次都没落库」（不渲染，保留供引用）
   });
 
   it('hook 接两个真实只读端点（含 accounts，无写请求）', () => {
@@ -59,6 +73,7 @@ describe('N55 ADM-01 账号与权限（增量改造）', () => {
   it('渲染输出含节点条与核对区（SSR 首屏）', () => {
     const html = renderToStaticMarkup(React.createElement(AccountAccessWorkspace));
     expect(html).toContain('account-access-reality-review');
-    expect(html).toContain('node-stepper');
+    expect(html).not.toContain('node-stepper');
+    expect(html).toContain('ac-boundary');
   });
 });
