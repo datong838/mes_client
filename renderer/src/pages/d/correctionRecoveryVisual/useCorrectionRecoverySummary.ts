@@ -46,13 +46,13 @@ const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 
 /** 页面口径一句话：数字全从端点取，不写死。 */
 export function describeCorrectionRecovery(s: CorrectionRecoverySummary): string {
-  if (s.loading) return '正在核对库里更正与恢复记录…';
+  if (s.loading) return '正在核对现有更正与恢复记录…';
   if (s.error) return `更正与恢复记录读取失败：${s.error}`;
   const actions = s.correctionPlans + s.correctionApplications + s.correctionScopes
     + s.correctionPayloads + s.correctionBindings + s.engineeringPlans + s.engineeringTargets
     + s.stockAdjustments + s.payrollAdjustments + s.laborCorrections + s.physicalCorrections
     + s.laborCostEvents + s.allocationReversals;
-  return `现有数据：更正计划 ${fmt(s.correctionPlans)}、更正应用 ${fmt(s.correctionApplications)}、`
+  return `按现有数据如实展示：更正计划 ${fmt(s.correctionPlans)}、更正应用 ${fmt(s.correctionApplications)}、`
     + `更正范围 ${fmt(s.correctionScopes)}、领域绑定 ${fmt(s.correctionBindings)}、`
     + `工程变更计划 ${fmt(s.engineeringPlans)}、盘点差异调整 ${fmt(s.stockAdjustments)}、`
     + `工资调整 ${fmt(s.payrollAdjustments)}、报工更正 ${fmt(s.laborCorrections)}、`

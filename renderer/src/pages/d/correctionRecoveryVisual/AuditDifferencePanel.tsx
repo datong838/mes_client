@@ -5,13 +5,15 @@ import React from 'react';
 import { useCorrectionJourney, describeCorrectionJourney } from './useCorrectionJourney';
 
 const nfmt = (v: number) => Number(v || 0).toLocaleString('zh-CN');
+// P10：状态列只做展示映射，不改原始状态字段值（OPEN → 待处理）。
+const stateLabel = (v: string) => (v === 'OPEN' ? '待处理' : v === 'CLOSED' ? '已关闭' : v);
 
 export default function AuditDifferencePanel() {
   const w = useCorrectionJourney();
   return (
-    <section className="crec-audit-panel" data-testid="audit-difference-panel" aria-label="审计差异真对象">
+    <section className="crec-audit-panel" data-testid="audit-difference-panel" aria-label="审计差异对象">
       <header className="ui-panel-head">
-        <h3>审计差异对象（排产项目计划 vs 完工，只读）</h3>
+        <h3>审计差异对象（排产项目计划与完工，只读）</h3>
         <span>{nfmt(w.total)} 项</span>
       </header>
       <p className="recovery-note" role="status">{describeCorrectionJourney(w)}</p>
@@ -26,15 +28,15 @@ export default function AuditDifferencePanel() {
                 <td>{nfmt(i.plannedQty)}</td>
                 <td>{nfmt(i.actualQty)}</td>
                 <td>{nfmt(i.diffQty)}</td>
-                <td>{i.status || '未标注'}</td>
+                <td>{stateLabel(i.status) || '未标注'}</td>
               </tr>
             ))}
           </tbody>
         </table>
       ) : (
-        <p className="recovery-note">{w.loading ? '正在读取审计差异…' : w.error ? `读取未完成：${w.error}` : '当前无差异记录。correction-journey 为空时不补造差异。'}</p>
+        <p className="recovery-note">{w.loading ? '正在读取审计差异…' : w.error ? `读取未完成：${w.error}` : '当前无差异记录；没有差异数据时不补造差异。'}</p>
       )}
-      <p className="ui-hint">差异原因与负责人现有数据没有，留空不猜；跟进更正属新能力，本页不生成更正单、不改状态链。</p>
+      <p className="ui-hint">差异原因与负责人暂无数据来源，留空不猜；本页不生成更正单，也不改动任何单据状态。</p>
     </section>
   );
 }

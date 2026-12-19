@@ -37,7 +37,7 @@ export function describeCorrectionJourney(s: CorrectionJourneyState): string {
   const short = s.items.filter((i) => Number(i.diffQty) > 0).length;
   const over = s.items.filter((i) => Number(i.diffQty) < 0).length;
   return `排产项目差异 ${Number(s.total || 0).toLocaleString('zh-CN')} 项（本页前 ${s.items.length} 项：欠产 ${short} / 超产 ${over}）；`
-    + '差异不等于已更正，更正契约表仍为 0，本页只做审计发现核对。';
+    + '差异不等于已更正，更正与恢复记录尚未建立，本页只做审计发现核对。';
 }
 
 export function useCorrectionJourney(pageSize = 20): CorrectionJourneyState {
