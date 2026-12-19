@@ -9,7 +9,6 @@ import StocktakeWorkspaceView, {
   OPENING_PAGE_SIZE,
   openingBatchMissing,
   STOCKTAKE_ACTIONS,
-  STOCKTAKE_NODE_STEPS,
   STOCKTAKE_ROUTE_STEPS,
   STOCKTAKE_STATUS_FILTERS,
   stocktakeStatusText,
@@ -165,11 +164,11 @@ function makeProps(overrides: Partial<StocktakeViewProps> = {}): StocktakeViewPr
 }
 
 describe('N30 截点盘点与差异（WH-03）', () => {
-  it('默认首屏：读取态 + 顶部节点条当前高亮 + 三个页签 + 无禁词', () => {
+  it('默认首屏：读取态 + 无重复节点条 + 三个可点页签 + 无禁词', () => {
     const html = renderToStaticMarkup(<StocktakeWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('当前节点 1/3');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('本页办理动作');
+    expect(html).not.toContain('子链路');
     expect(html).toContain('正在读取盘点单、差额与期初参考…');
     expect(html).toContain('① 盘点单（筹备 / 开盘）');
     expect(html).toContain('② 初盘与复盘（登记 / 发现 / 追加）');
@@ -180,10 +179,12 @@ describe('N30 截点盘点与差异（WH-03）', () => {
   it('真实数据渲染：盘点单 0 / 期初参考 3,235 / 差异 0 / 待复盘 0；空态、筛选与 8 动作禁用', () => {
     const html = renderToStaticMarkup(<StocktakeWorkspaceView {...makeProps()} />);
     expect(html).toContain('3,235');
-    expect(html).toContain('opening-stocktake 只读 · 不混入盘点流程');
+    expect(html).toContain('期初库存参考 · 只读，不混入盘点流程');
     expect(html).toContain('暂无盘点单（stock_count 仅 1 条 LEGACY 占位锚点、其余 12 张盘点表 0');
-    expect(html).toContain('stocktakes total 0');
-    expect(html).toContain('stocktake-variance total 0');
+    expect(html).toContain('现有盘点单记录');
+    expect(html).toContain('现有差异记录');
+    expect(html).toContain('期初参考量 3,235 条，先固定范围再开盘；本页数据来自真实盘点记录，期初库存参考只读、不混入盘点办理。');
+    expect(html).not.toMatch(/WH-03|N30|真口径|真数据样板/);
     expect(html).toContain('盘点筹备岗');
     expect(html).toContain('独立审核岗');
     expect(html).toContain('存草稿');
@@ -199,20 +200,20 @@ describe('N30 截点盘点与差异（WH-03）', () => {
     expect(html).not.toMatch(/临时|测试|演示|示例|mock|Mock/);
   });
 
-  it('顶部节点条：当前节点高亮、前后节点只读且无死链', () => {
-    expect(STOCKTAKE_NODE_STEPS.map((s) => s.label)).toEqual(['盘点单', '初盘与复盘', '差异过账']);
+  it('子链路去重：不再渲染与 3 页签换名重复的灰节点（页签即唯一办理阶段）', () => {
+    const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'StocktakeWorkspaceView.tsx'), 'utf-8');
+    expect(src).not.toContain('STOCKTAKE_NODE_STEPS');
+    expect(src).not.toContain('NodeStepper');
     const html = renderToStaticMarkup(<StocktakeWorkspaceView {...makeProps()} />);
-    expect(html).toContain('data-role="current"');
-    expect(html).toContain('data-node-step="1"');
-    expect(html).toContain('<strong>盘点单</strong>');
-    expect(html).toContain('<strong>初盘与复盘</strong>');
-    expect(html).toContain('<strong>差异过账</strong>');
-    expect(html).toContain('当前节点 1/3');
-    // 当前节点无 route 的下一节点渲染为 span，不生成只读链接
-    expect(html).not.toMatch(/<a\b[^>]*data-role="next"/);
-    expect(html).not.toMatch(/<a\b[^>]*data-role="current"/);
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toContain('data-node-step');
+    expect(html).not.toContain('当前节点 1/3');
+    // 三个页签照常存在且可点；保留跨页只读链接
+    expect((html.match(/role="tab"/g) ?? []).length).toBe(3);
     expect(html).toContain('href="#/page/inventory"');
     expect(html).toContain('href="#/page/opening-stocktake"');
+    expect(html).not.toContain('WH-03');
+    expect(html).not.toContain('N30');
   });
 
   it('初盘与复盘页签：六步流程、9 列明细占位、规则与三按钮禁用', () => {

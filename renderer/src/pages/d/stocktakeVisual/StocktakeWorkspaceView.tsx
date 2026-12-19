@@ -1,5 +1,4 @@
 import React from 'react';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
 import Pager from '../../../components/visualShared/Pager';
 import type {
   OpeningStocktakeResponse,
@@ -15,12 +14,6 @@ export type StocktakeTab = 'ledger' | 'count' | 'variance';
 export const STOCKTAKE_PAGE_SIZE = 20;
 export const STOCKTAKE_VARIANCE_PAGE_SIZE = 20;
 export const OPENING_PAGE_SIZE = 20;
-
-export const STOCKTAKE_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '盘点单', hint: '筹备 / 开盘', state: 'current', route: '/page/stocktake' },
-  { no: 2, label: '初盘与复盘', hint: '登记 / 发现 / 追加', state: 'todo' },
-  { no: 3, label: '差异过账', hint: '复核 / 批准 / 过账', state: 'todo' },
-];
 
 export const STOCKTAKE_ROLES = [
   '盘点筹备岗',
@@ -263,16 +256,10 @@ export default function StocktakeWorkspaceView(props: StocktakeViewProps) {
 
   return (
     <div className="stp-page compact-stack">
-      <NodeStepper
-        steps={STOCKTAKE_NODE_STEPS}
-        goal="盘点单（筹备 / 开盘）→ 初盘与复盘（登记 / 发现 / 追加）→ 差异过账（复核 / 批准 / 过账）"
-        currentHint="本页办理截点盘点与差异：先看盘点单筹备与开盘口径，再看初盘与复盘登记，最后看差异复核与整批过账"
-      />
-
       <header className="compact-surface compact-stack stp-head">
         <div className="compact-head">
           <div className="stp-title">
-            <p className="stp-kicker">物料与仓储 · WH-03 · N30</p>
+            <p className="stp-kicker">物料与仓储</p>
             <h1>截点盘点与差异</h1>
           </div>
           <div className="compact-row stp-head-actions">
@@ -295,22 +282,22 @@ export default function StocktakeWorkspaceView(props: StocktakeViewProps) {
           <div className="stp-stat">
             <small>盘点单</small>
             <strong>{formatNumber(ledgerAllCount)}</strong>
-            <span>stocktakes total {formatNumber(stocktakeTotal)}</span>
+            <span>现有盘点单记录</span>
           </div>
           <div className="stp-stat">
             <small>期初参考</small>
             <strong>{formatNumber(openingRows)}</strong>
-            <span>opening-stocktake 只读 · 不混入盘点流程</span>
+            <span>期初库存参考 · 只读，不混入盘点流程</span>
           </div>
           <div className="stp-stat">
             <small>差异</small>
             <strong>{formatNumber(varianceTotal)}</strong>
-            <span>stocktake-variance total {formatNumber(varianceTotal)}</span>
+            <span>现有差异记录</span>
           </div>
           <div className="stp-stat">
             <small>待复盘</small>
             <strong>{formatNumber(pendingRecount)}</strong>
-            <span>服务端 counted 待独立复核</span>
+            <span>已计数待独立复核</span>
           </div>
         </div>
 
@@ -324,8 +311,7 @@ export default function StocktakeWorkspaceView(props: StocktakeViewProps) {
         </div>
 
         <p className="compact-muted">
-          盘点相关表（stock_count 之外 12 张）当前 0 行，stock_count 仅 1 条 LEGACY 占位；stocktakes 与 stocktake-variance
-          均返回 0 条。期初库存参考来自 opening-stocktake {formatNumber(openingRows)} 行，只读且不混入盘点办理；原合成对照案例已移除，本页数字全部来自真实端点。
+          期初参考量 {formatNumber(openingRows)} 条，先固定范围再开盘；本页数据来自真实盘点记录，期初库存参考只读、不混入盘点办理。
         </p>
         {loading && !stocktakes ? (
           <p className="compact-muted" role="status">
