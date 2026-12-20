@@ -10,6 +10,7 @@ import JourneyDownstream from './visualShared/JourneyDownstream.js';
 import { journeyStuck } from './visualShared/journeyStuck.js';
 import { journeyDownstream } from './visualShared/journeyDownstreamMap.js';
 import { VISUAL_ROUTES } from '../lib/visualRouteIndex.js';
+import { ledgerIndexOf } from './chainNav/ledgerChainData.js';
 import { VisualIcon, VISUAL_ICON_BY_LABEL } from './AppShellIcons.js';
 
 /**
@@ -386,7 +387,9 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
   // 用 useLayoutEffect 在首次 paint 前写入，避免视觉稿页闪一帧旧样式。
   React.useLayoutEffect(() => {
     const r = pageRouteOf(path);
-    document.documentElement.dataset.pageKind = VISUAL_ROUTES.has(r) || r === 'overview' ? 'prefixed-style' : 'common-style';
+    // 账表合并页 6 路由也走前缀样式体系：否则 app.css 的 body 13px/1.55 会把主链三段式撑高，
+    // 与同节点的库存作业主节点页（prefixed-style）呈现不同风格。
+    document.documentElement.dataset.pageKind = VISUAL_ROUTES.has(r) || r === 'overview' || ledgerIndexOf(r) >= 0 ? 'prefixed-style' : 'common-style';
   }, [path]);
   // 视觉稿口径（App.jsx 顶栏）：面包屑 = 本页所属「导航域」的显示名（如「计划与排程」「质量与处置」），
   // 不是页名也不是分组名。域名从侧栏 NAV_ITEMS 反查（域首页条目优先）。

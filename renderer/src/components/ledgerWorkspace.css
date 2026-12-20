@@ -1,29 +1,41 @@
 /* 仓储账表合并页分段条（G-WH-1 方向 A）
-   形态复用全站 .compact-tabs（与库存作业页 ① 库存批次 ② 移位 ③ 领退 ④ 库存账 同款），
-   只补本合并页的间距与窄屏处理：窄屏改为单行横滑，不换行堆高、不撑破页面。 */
+   形态与库存作业页「① 库存批次 ② 移位 ③ 领退 ④ 库存账」一致：
+   序号 + 名称 + 一句话说明的页内 tab（.compact-tabs），不是跨页按钮组。 */
 .ledger-workspace {
   min-width: 0;
 }
 
 .ledger-tabs {
-  margin: 0 0 10px;
+  margin: 10px 0 6px;
   gap: 4px;
 }
 
 .ledger-tabs > button {
-  white-space: nowrap;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
 }
 
-@media (max-width: 760px) {
-  .ledger-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
-    scrollbar-width: thin;
-  }
+.ledger-tabs > button small {
+  color: inherit;
+  opacity: 0.82;
+  font-size: 11px;
+  line-height: 1.35;
+}
 
+.ledger-step-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #46597a;
+}
+
+@media (max-width: 520px) {
   .ledger-tabs > button {
-    flex: 0 0 auto;
+    flex: 1 1 100%;
+    border-radius: 6px;
+    border-bottom: 1px solid transparent;
   }
 }

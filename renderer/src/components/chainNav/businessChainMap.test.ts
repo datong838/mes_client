@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { flowDefinitions, workspaceShortTitles } from './businessChainMap';
 import { buildChainNavigation } from './businessChainNavigation';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
 
 // N70 · X-02 / ADM-01 补登：链路归属修正
 // customer-service（企业服务与模型额度）与 account-access（账号与权限）职责域不同，
@@ -30,5 +35,44 @@ describe('N70 链路归属修正（customer-service 独立段 SVC-01）', () => 
     const a = (buildChainNavigation('account-access', 'account-access') as any).locator.anchor;
     const c = (buildChainNavigation('customer-service', 'customer-service') as any).locator.anchor;
     expect(a).not.toBe(c);
+  });
+});
+
+// G-WH-1 方向 A · 用户 2026-12-20 复审：同一工作区段两页（库存作业主节点 / 现场领料与材料出库）
+// 不能共用「批次库位维度预约领退与移位」的前后步；账表页改读库存账表链，主链样式仍与全站一致。
+describe('账表页入口与前后步（库存账表链）', () => {
+  const TITLES = ['材料入库台账', '物料收发统计', '物料收发平衡', '现场领料与材料出库', '现场用料', '盘点差异'];
+
+  it('物料收发平衡：当前是第 3/6 本，前一步统计、后一步领料', () => {
+    const nav = buildChainNavigation('flow-balance', 'warehouse') as any;
+    expect(nav.ledger).toEqual({ index: 2, total: 6, label: '物料收发平衡' });
+    expect(nav.steps.map((s: any) => s.title)).toEqual(TITLES);
+    expect(nav.currentIndex).toBe(2);
+    expect(nav.triplet.trigger.title).toBe('前序 · 物料收发统计');
+    expect(nav.triplet.action.title).toBe('物料收发平衡');
+    expect(nav.triplet.outcome.title).toBe('下一环节 · 现场领料与材料出库');
+  });
+
+  it('现场领料与材料出库：入口是平衡、完成后是用料，不再借库存作业节点', () => {
+    const nav = buildChainNavigation('shop-material-pick', 'warehouse') as any;
+    expect(nav.ledger.index).toBe(3);
+    expect(nav.triplet.action.title).toBe('现场领料与材料出库');
+    expect(nav.triplet.trigger.title).toBe('前序 · 物料收发平衡');
+    expect(nav.triplet.outcome.title).toBe('下一环节 · 现场用料');
+    expect(nav.notes[0].text).toContain('左侧「库存账表」');
+    expect(nav.notes[1].text).toContain('现场用料');
+  });
+
+  it('库存作业主节点页不受影响，仍是原工作区段前后步', () => {
+    const nav = buildChainNavigation('inventory', 'warehouse') as any;
+    expect(nav.ledger).toBeNull();
+    expect(nav.triplet.action.title).toBe('批次库位维度预约领退与移位');
+  });
+
+  it('账表页与视觉页同走 prefixed-style（否则 app.css 的 body 13px 会把主链三段式撑高）', () => {
+    const app = readFileSync(join(HERE, '..', '..', 'App.tsx'), 'utf-8');
+    const shell = readFileSync(join(HERE, '..', 'AppShell.tsx'), 'utf-8');
+    expect(app).toContain('VISUAL_ROUTES.has(route) || ledgerIndexOf(route) >= 0');
+    expect(shell).toContain('VISUAL_ROUTES.has(r) || r === \'overview\' || ledgerIndexOf(r) >= 0');
   });
 });

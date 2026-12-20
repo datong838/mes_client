@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { InventoryPage } from '../pages/d/inventory/inventory.js';
 import { MaterialFlowPage } from '../pages/d/materialStats/materialStats.js';
 import { ProductFlowBalancePage } from '../pages/d/productFlowBalance/productFlowBalance.js';
@@ -8,7 +8,12 @@ import {
 } from '../pages/d/stocktakeVariance/stocktakeVariance.js';
 import { ShopMaterialPickDraftPage } from '../pages/h/shopMaterialPickDraft/shopMaterialPickDraft.js';
 import { ShopMaterialUseLivePage } from '../pages/h/shopMaterialUse/shopMaterialUse.js';
+import { LEDGER_SEGMENTS as SEGMENTS, ledgerIndexOf } from './chainNav/ledgerChainData.js';
+import { setLedgerActive } from './chainNav/ledgerActiveStore.js';
 import './ledgerWorkspace.css';
+
+export { LEDGER_SEGMENTS } from './chainNav/ledgerChainData.js';
+export type { LedgerSegment } from './chainNav/ledgerChainData.js';
 
 /**
  * 仓储账表合并页（G-WH-1 方向 A，用户 2026-12-20 拍板）
@@ -22,22 +27,7 @@ import './ledgerWorkspace.css';
  *     避免同一主链节点下出现多套互不一致的页内导航；
  *   · 主链路面板（顶部业务链定位）不动，仍由 AppShell 按路由装配。
  */
-export interface LedgerSegment {
-  /** 该分段对应的旧路由（也是合并页内分段的键） */
-  path: string;
-  /** 分段显示名（以路由注册名为准） */
-  label: string;
-}
-
-/** 库存链顺序：收 → 存（统计 / 平衡）→ 领 → 用 → 盘 */
-export const LEDGER_SEGMENTS: readonly LedgerSegment[] = [
-  { path: '/stock/receipts', label: '材料入库台账' },
-  { path: '/stock/material-flow', label: '物料收发统计' },
-  { path: '/stock/flow-balance', label: '物料收发平衡' },
-  { path: '/more/shop-material-pick', label: '现场领料与材料出库' },
-  { path: '/more/shop-material-use', label: '现场用料' },
-  { path: '/more/stocktake-variance', label: '盘点差异' },
-];
+const SEG_MARKS = ['①', '②', '③', '④', '⑤', '⑥'];
 
 export interface LedgerWorkspaceProps {
   /** 路由决定的初始分段（旧路由 path） */
@@ -45,18 +35,30 @@ export interface LedgerWorkspaceProps {
 }
 
 export function LedgerWorkspace({ initial }: LedgerWorkspaceProps): React.ReactElement {
-  const start = LEDGER_SEGMENTS.some((s) => s.path === initial) ? initial : LEDGER_SEGMENTS[0].path;
+  const start = ledgerIndexOf(initial) >= 0 ? initial : SEGMENTS[0].path;
   const [state, setState] = useState<{ route: string; active: string }>({ route: initial, active: start });
   // 路由切换（如从别页链接跳到另一本账表路由）时回到该路由对应分段；分段切换只改 state 不改路由。
   if (state.route !== initial) {
     setState({ route: initial, active: start });
   }
   const active = state.route === initial ? state.active : start;
+  // tab 不跳路由，但顶部主链三段式要跟着当前分段走（同一条库存账表链）。
+  useEffect(() => { setLedgerActive(active); }, [active]);
+  useEffect(() => () => setLedgerActive(null), []);
+  const activeIdx = ledgerIndexOf(active);
+  const prevSeg = activeIdx > 0 ? SEGMENTS[activeIdx - 1] : null;
+  const nextSeg = activeIdx >= 0 && activeIdx < SEGMENTS.length - 1 ? SEGMENTS[activeIdx + 1] : null;
+  const entryNote = prevSeg
+    ? `本页从左侧「库存账表」或上一段「${prevSeg.label}」进入`
+    : '本页从左侧「库存账表」进入';
+  const exitNote = nextSeg
+    ? `完成后到「${nextSeg.label}」`
+    : `本链已到末段，可回到「${SEGMENTS[0].label}」`;
 
   return (
     <div className="ledger-workspace" data-ledger-active={active}>
       <div className="compact-tabs ledger-tabs" role="tablist" aria-label="仓储账表分段">
-        {LEDGER_SEGMENTS.map((seg) => (
+        {SEGMENTS.map((seg, index) => (
           <button
             key={seg.path}
             type="button"
@@ -64,10 +66,12 @@ export function LedgerWorkspace({ initial }: LedgerWorkspaceProps): React.ReactE
             aria-selected={active === seg.path}
             onClick={() => setState({ route: initial, active: seg.path })}
           >
-            <strong>{seg.label}</strong>
+            <strong>{SEG_MARKS[index] ?? `${index + 1}`} {seg.label}</strong>
+            <small>{seg.note}</small>
           </button>
         ))}
       </div>
+      <p className="ledger-step-note">{entryNote}；{exitNote}。</p>
       <div role="tabpanel" aria-label="仓储账表内容">
         {active === '/stock/receipts' && <InventoryPage embedded />}
         {active === '/stock/material-flow' && <MaterialFlowPage embedded />}

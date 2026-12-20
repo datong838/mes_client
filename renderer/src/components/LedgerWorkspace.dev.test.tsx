@@ -31,6 +31,8 @@ describe('G-WH-1 方向 A · 仓储账表合并页', () => {
       '/more/shop-material-use',
       '/more/stocktake-variance',
     ]);
+    // 每个分段都有小字说明，供页内 tab 与主链三段式共用（不各写一套）
+    expect(LEDGER_SEGMENTS.every((s) => s.note.length > 0)).toBe(true);
   });
 
   it('渲染 6 个分段按钮（role=tab，仅当前分段选中），不再渲染旧跨页页签条与各页自写库存链', () => {
@@ -40,6 +42,11 @@ describe('G-WH-1 方向 A · 仓储账表合并页', () => {
     expect((html.match(/aria-selected="true"/g) ?? []).length).toBe(1);
     expect(html).toContain('aria-label="仓储账表内容"');
     expect(html).toContain('材料入库台账');
+    // 与库存作业页同款：序号 + 名称 + 一句话说明的页内 tab，不是按钮组
+    expect(html).toContain('① 材料入库台账');
+    expect(html).toContain('谁送的、进了哪个仓、多少量多少钱');
+    expect(html).toContain('class="ledger-step-note"');
+    expect(html).toContain('本页从左侧「库存账表」进入；完成后到「物料收发统计」。');
     // 旧跨页页签条（.workspace-sections 锚点）与各页自写的「库存链」小链已撤，页内只留一条分段条
     expect(html).not.toContain('workspace-sections');
     expect(html).not.toContain('journey-hint');

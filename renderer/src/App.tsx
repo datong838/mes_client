@@ -2,6 +2,7 @@ import React from 'react';
 import { RouterProvider } from './router.js';
 import { TaskJourneyProvider } from './components/visualShared/TaskJourney.js';
 import { VISUAL_ROUTES } from './lib/visualRouteIndex.js';
+import { ledgerIndexOf } from './components/chainNav/ledgerChainData.js';
 import { installBusinessCopy } from './lib/businessCopy.js';
 
 // 样式作用域首帧兜底（2026-12-07）：app.css 的旧系统通用规则现在只在
@@ -11,7 +12,9 @@ import { installBusinessCopy } from './lib/businessCopy.js';
 if (typeof document !== 'undefined' && !document.documentElement.dataset.pageKind) {
   const seg = (window.location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
   const route = seg[seg.length - 1] || 'workbench';
-  document.documentElement.dataset.pageKind = VISUAL_ROUTES.has(route) ? 'prefixed-style' : 'common-style';
+  // 账表合并页 6 路由也走前缀样式体系：否则吃 app.css 的 body 13px/1.55，
+  // 顶部主链三段式被撑高，全站主链风格在这一页看起来就「变了」。
+  document.documentElement.dataset.pageKind = VISUAL_ROUTES.has(route) || ledgerIndexOf(route) >= 0 ? 'prefixed-style' : 'common-style';
 }
 
 export interface AppProps {

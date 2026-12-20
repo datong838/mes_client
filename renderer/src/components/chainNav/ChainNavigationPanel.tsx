@@ -1,6 +1,8 @@
 // @ts-nocheck — 视觉稿原样移植（七十六节）：类型放宽，行为以视觉稿为准
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { buildChainNavigation } from './businessChainNavigation.js';
+import { subscribeLedgerActive, getLedgerActive, getLedgerActiveServer } from './ledgerActiveStore.js';
+import { ledgerIndexOf, ledgerTripletFor } from './ledgerChainData.js';
 import './businessChainNavigation.css';
 
 // 视觉交互稿：两组组件各自独立成卡，靠标题、外框、底色与节点形状区分，不靠说明文字教学。
@@ -190,7 +192,21 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
     track.scrollLeft += ownRect.left - trackRect.left - (trackRect.width - ownRect.width) / 2;
   }, [route, parentRoute]);
 
-  const { locator, triplet, steps, currentIndex } = nav;
+  // 账表页内 tab 切换只改内容、不改路由；主链三段式跟着当前分段走，
+  // 否则用户点了「现场领料与材料出库」tab，主链还停在进入时的那本账表。
+  const ledgerActivePath = useSyncExternalStore(subscribeLedgerActive, getLedgerActive, getLedgerActiveServer);
+  const ledgerActiveIdx = nav.ledger && ledgerActivePath ? ledgerIndexOf(ledgerActivePath) : -1;
+  const ledgerIdxNow = ledgerActiveIdx >= 0 ? ledgerActiveIdx : (nav.ledger?.index ?? -1);
+  const currentIndex = ledgerActiveIdx >= 0 ? ledgerActiveIdx : nav.currentIndex;
+  const steps = ledgerActiveIdx >= 0
+    ? nav.steps.map((step, index) => ({
+        ...step,
+        isOwn: index === ledgerActiveIdx,
+        state: index < ledgerActiveIdx ? '前序环节' : index === ledgerActiveIdx ? '本页办理' : '后续待办'
+      }))
+    : nav.steps;
+  const triplet = ledgerActiveIdx >= 0 ? ledgerTripletFor(ledgerActiveIdx) : nav.triplet;
+  const { locator } = nav;
   const current = steps[currentIndex] || null;
   const prev = currentIndex > 0 ? steps[currentIndex - 1] : null;
   const next = currentIndex >= 0 && currentIndex < steps.length - 1 ? steps[currentIndex + 1] : null;
@@ -218,20 +234,26 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
         : locator.trunk.inTrunk
           ? `左侧「${nav.domain.name}」域 · 主干第 ${locator.trunk.position} 段`
           : `左侧「${nav.domain.name}」域 · 横向衔接主干 · 最近第 ${locator.trunk.position} 段`)
-    : (chainAnchorVisible
-      ? `左侧「${nav.domain.name}」域 · 本页所在段 · 业务链第 ${locator.position} 段`
-      : `左侧「${standalone ? '我的工作' : nav.domain.name}」域`);
+    : (nav.ledger
+      ? `左侧「${nav.domain.name}」域 · 库存账表第 ${ledgerIdxNow + 1}/${nav.ledger.total} 本 · 业务链第 ${locator.position} 段`
+      : chainAnchorVisible
+        ? `左侧「${nav.domain.name}」域 · 本页所在段 · 业务链第 ${locator.position} 段`
+        : `左侧「${standalone ? '我的工作' : nav.domain.name}」域`);
   // 上下游随视角一起切换：全局主干视图读主干的上下游，本页所在链视图读该链的上下游。
   const anchorAt = shownNodes.findIndex(node => node.pageId === shownAnchor);
   const anchorTitle = anchorAt >= 0 ? shownNodes[anchorAt].title : locator.chain.name;
   const upTitle = anchorAt > 0 ? shownNodes[anchorAt - 1].title : '本链起点';
   const downTitle = anchorAt >= 0 && anchorAt < shownNodes.length - 1 ? shownNodes[anchorAt + 1].title : '本链终点';
   // chain 视图下能亮锚的两种：页签页 + 已登记页面级锚的专项页（R36）。
-  const footText = trackView === 'trunk' && isLinkAnchor
-    ? `最近衔接段 ${anchorTitle} ｜ 上游 ${upTitle} ｜ 下游 ${downTitle}`
-    : trackView === 'chain' && !chainAnchorVisible
-      ? `可点上方节点进入对应工作区段`
-      : `${trackView === 'trunk' ? '本域主干段' : '本页所在段'} ${anchorTitle} ｜ 上游 ${upTitle} ｜ 下游 ${downTitle}`;
+  // 账表页（G-WH-1 方向 A）：顶部工作区段节点照旧显示，但「入口/完成后」读账表链，
+  // 回答用户复审「同一节点两页同款主链，到底从哪点进来、完成后去哪」。
+  const footText = nav.ledger && trackView === 'chain'
+    ? `本页所在段 ${anchorTitle}（库存账表第 ${ledgerIdxNow + 1}/${nav.ledger.total} 本：${steps[ledgerIdxNow]?.title || nav.ledger.label}）｜ 入口 ${ledgerIdxNow > 0 ? `上一段「${steps[ledgerIdxNow - 1].title}」或左侧「库存账表」` : '左侧「库存账表」'} ｜ 完成后 ${ledgerIdxNow < steps.length - 1 ? `「${steps[ledgerIdxNow + 1].title}」` : '回到「材料入库台账」'}`
+    : trackView === 'trunk' && isLinkAnchor
+      ? `最近衔接段 ${anchorTitle} ｜ 上游 ${upTitle} ｜ 下游 ${downTitle}`
+      : trackView === 'chain' && !chainAnchorVisible
+        ? `可点上方节点进入对应工作区段`
+        : `${trackView === 'trunk' ? '本域主干段' : '本页所在段'} ${anchorTitle} ｜ 上游 ${upTitle} ｜ 下游 ${downTitle}`;
 
   const locatorSub = !(isTab || mergedMain)
     ? '主干段＝工作区段 · 点击去对应工作区段'

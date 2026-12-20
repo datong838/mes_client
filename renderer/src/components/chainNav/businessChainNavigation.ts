@@ -4,6 +4,7 @@
 import { chainLocator } from './businessChainMap.js';
 import { navigation, domainPaths } from './workspaceFlowData.js';
 import { workspaceDutyBriefs } from './workspaceDutyBriefs.js';
+import { LEDGER_SEGMENTS, ledgerIndexOf, ledgerTripletFor } from './ledgerChainData.js';
 
 /**
  * 职责说明里可能混入接口编码（如 `mold.accept`、`demand.importPreview 等`）。
@@ -72,12 +73,31 @@ export function buildChainNavigation(route, parentRoute) {
   // 本域页签与业务链工作区段是同一组页面（如销售、模具、仓储、人事）：
   // 两套 6 节点会重复且页签顺序/标题与业务链不一致，统一收敛为一条主链路（业务链顺序与名称），
   // 不再并列渲染 A/B 两张卡；上一步/下一步、三段式沿用同一条链，不再出现「同名不同义」。
-  const stepsMatchChain = !!tabSteps
+  let stepsMatchChain = !!tabSteps
     && tabSteps.length === chainSteps.length
     && tabSteps.length > 0
     && tabSteps.every(step => step.pageId && new Set(tabSteps.map(s => s.pageId)).size === tabSteps.length)
     && tabSteps.every(step => chainSteps.some(node => node.pageId === step.pageId));
-  const steps = stepsMatchChain ? chainSteps : (tabSteps || chainSteps);
+  let steps = stepsMatchChain ? chainSteps : (tabSteps || chainSteps);
+
+  // 2026-12-20 用户复审：同一工作区段有两页（库存作业主节点 / 现场领料与材料出库），
+  // 账表页不能借库存作业节点的前后步。六本账表合并为一页后，主链三段式与本页入口/去向
+  // 统一改读「库存账表链」；顶部工作区段节点仍按原锚显示，不动 ChainNavigationPanel 样式。
+  const ledgerIdx = ledgerIndexOf(route);
+  if (ledgerIdx >= 0) {
+    steps = LEDGER_SEGMENTS.map((seg, index) => ({
+      position: index + 1,
+      route: seg.path,
+      href: `#${seg.path}`,
+      pageId: seg.path,
+      title: seg.label,
+      detail: seg.note,
+      boundary: seg.note,
+      handoff: index < LEDGER_SEGMENTS.length - 1 ? `进入${LEDGER_SEGMENTS[index + 1].label}` : '本链末',
+      layer: '库存账表链'
+    }));
+    stepsMatchChain = true;
+  }
 
   // 三类页面共用一条规则：只有本域页签（含域首页别名）才渲染页级流程；
   // 域内专项页与独立办理页没有页签序列，绝不把某个页签伪装成「本页办理」。
@@ -100,11 +120,12 @@ export function buildChainNavigation(route, parentRoute) {
   const anchoredOnPage = locator.anchorKind === 'page';
   const anchoredSpecial = pageKind === 'domain-special' && anchoredOnPage && anchorStep >= 0;
   const hasCurrentStep = pageKind === 'tab' || anchoredSpecial;
-  const currentIndex = !hasCurrentStep ? -1
-    : stepsMatchChain ? (anchorStep >= 0 ? anchorStep : Math.min(chainIndex, steps.length - 1))
-      : exactIndex >= 0 ? exactIndex
-        : anchorStep >= 0 ? anchorStep
-          : Math.min(chainIndex, steps.length - 1);
+  const currentIndex = ledgerIdx >= 0 ? ledgerIdx
+    : !hasCurrentStep ? -1
+      : stepsMatchChain ? (anchorStep >= 0 ? anchorStep : Math.min(chainIndex, steps.length - 1))
+        : exactIndex >= 0 ? exactIndex
+          : anchorStep >= 0 ? anchorStep
+            : Math.min(chainIndex, steps.length - 1);
   const current = currentIndex >= 0 ? steps[currentIndex] : null;
   const before = currentIndex > 0 ? steps[currentIndex - 1] : null;
   const after = currentIndex >= 0 && currentIndex < steps.length - 1 ? steps[currentIndex + 1] : null;
@@ -144,13 +165,20 @@ export function buildChainNavigation(route, parentRoute) {
     exactIndex,
     fromTabs,
     stepsMatchChain,
-    sourceLabel: fromTabs ? pathDef.label : locator.chain.name,
+    sourceLabel: ledgerIdx >= 0 ? '库存账表链' : (fromTabs ? pathDef.label : locator.chain.name),
     steps: stepsWithState,
     currentIndex,
     currentLabel: hasCurrentStep ? current?.title || domain.name : '专项办理页',
     ownCount: current ? 1 : 0,
-    triplet: { trigger, action, outcome },
-    notes: [
+    // Panel 用这两项把「本页所在段」写成账表链口径，同时保留顶部工作区段节点不改。
+    ledger: ledgerIdx >= 0
+      ? { index: ledgerIdx, total: LEDGER_SEGMENTS.length, label: steps[ledgerIdx]?.title || '' }
+      : null,
+    triplet: ledgerIdx >= 0 ? ledgerTripletFor(ledgerIdx) : { trigger, action, outcome },
+    notes: ledgerIdx >= 0 ? [
+      { label: '入口', text: ledgerIdx > 0 ? `左侧「库存账表」或上一段「${steps[ledgerIdx - 1].title}」` : '左侧「库存账表」' },
+      { label: '完成后', text: after ? `进入「${after.title}」` : '可回到「材料入库台账」' }
+    ] : [
       { label: '分支与阻断', text: current?.boundary || firstSentence(domain.description) },
       { label: '下一责任', text: after ? `${after.title} · ${after.handoff || firstSentence(after.detail)}` : locator.next ? `${locator.next.title} · ${locator.next.handoff}` : locator.chain.desc }
     ]
