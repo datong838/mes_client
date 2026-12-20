@@ -548,7 +548,14 @@ tbody td[colSpan] {
 }
 
 .route-index__search input {
-  min-width: 320px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+@media (max-width: 480px) {
+  .route-index__search { flex-wrap: wrap; }
+  .route-index__search label { flex: 1 1 100%; }
+  .route-index__list li { flex-wrap: wrap; }
 }
 
 .route-index__group {
@@ -1286,6 +1293,121 @@ tbody td[colSpan] {
   }
 }
 
+/* ---- 紧凑变体（2026-12-20 仓储域全域治理方案 §5B：整页紧凑化）----
+ * 逐块目标（对松弛根因二的四处固定高度）：
+ *   流程条 94→54px（journey-strip compact 同款）；页头两行+hint→标题与说明同行；
+ *   状态行横排一行；区块标题 68→40px；表格行 76→34px；区块间距 20→12px。
+ * scoped 在 .proto-page.dense（页面显式开启 dense 才生效，不动全局默认）；
+ * 特异性比 prototype.css 的 .journey-strip / .section-heading 高一级，稳压。
+ * 先在现场用料页 + 材料入库台账页验证 1440/390，未确认不推广。 */
+.proto-page.dense {
+  max-width: 1360px;
+}
+
+.proto-page.dense > .workspace-sections {
+  margin-bottom: 12px;
+}
+
+.proto-page.dense .journey-strip {
+  min-height: 54px;
+  padding: 9px 14px;
+  margin: 0 0 12px;
+}
+
+.proto-page.dense .journey-label {
+  padding-right: 14px;
+  line-height: 1.4;
+}
+
+.proto-page.dense .journey-label strong {
+  font-size: 13px;
+}
+
+.proto-page.dense .journey-label small {
+  font-size: 11px;
+}
+
+.proto-page.dense .journey-steps {
+  gap: 10px;
+}
+
+.proto-page.dense .journey-step small {
+  margin-top: 3px;
+  margin-left: 0;
+  min-height: 0;
+}
+
+.proto-page.dense .step-circle {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+
+/* 页头：eyebrow 与标题同行，说明放标题右侧同一行（1 行口径）；窄屏折回常规两行 */
+.proto-page.dense .page-heading {
+  padding-bottom: 8px;
+}
+
+.proto-page.dense .title-row {
+  gap: 14px;
+  margin-bottom: 0;
+}
+
+.proto-page.dense .title-row .subtle.proto-hint {
+  max-width: none;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  flex: 1;
+  min-width: 0;
+}
+
+.proto-page.dense .status-line {
+  margin-bottom: 12px;
+}
+
+/* 区块标题 68→40px */
+.proto-page.dense .section-heading {
+  min-height: 40px;
+  padding: 10px 14px;
+}
+
+.proto-page.dense .section-heading h2 {
+  font-size: 15px;
+}
+
+.proto-page.dense .proto-lead {
+  margin: -4px 14px 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* 表格行 76→34px（排程 .compact-dense 同款口径；排除表头行，表头仍 56px 一档降为 34px 基线） */
+.proto-page.dense td,
+.proto-page.dense th {
+  padding-top: 7px;
+  padding-bottom: 7px;
+  line-height: 1.5;
+}
+
+.proto-page.dense tbody tr {
+  height: 34px;
+}
+
+.proto-page.dense th {
+  height: 34px;
+  font-size: 12px;
+}
+
+/* 区块间距 20→12px */
+.proto-page.dense .proto-section {
+  margin: 0 0 12px;
+}
+
+.proto-page.dense .proto-section[data-bleed='false'] > :last-child {
+  margin-bottom: 12px;
+}
+
 /* 跨岗协同看板：按状态横排分列（视觉稿的看板形态，原组件只有类名没有布局） */
 .w-collaboration__board {
   display: grid;
@@ -1372,3 +1494,15 @@ tbody td[colSpan] {
   margin-right: 0;
 }
 
+
+/* X17 · 订单主线穿透页（/trace/order）窄屏：5 步条可横滚、页签可横滚（390 不被裁） */
+@media (max-width: 600px) {
+  .ot-page .journey-strip { display: block; padding: 10px 12px; min-height: 0; }
+  .ot-page .journey-steps { display: flex; gap: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .ot-page .journey-step { flex: 0 0 auto; min-width: 92px; white-space: nowrap; }
+  .ot-page .workspace-sections { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .ot-page .workspace-sections a { flex: 0 0 auto; white-space: nowrap; }
+  .ot-page .ot-empty-hint { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+  .ot-page .ot-page__search { flex-wrap: wrap; }
+  .ot-page .ot-page__hint { padding-bottom: 0; }
+}

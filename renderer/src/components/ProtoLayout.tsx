@@ -56,13 +56,20 @@ export interface ProtoPageProps {
   status?: React.ReactNode;
   /** 提示条 */
   notice?: React.ReactNode;
+  /**
+   * 紧凑变体（2026-12-20 方案 §5B：整页紧凑化，对标排程页信息密度）。
+   * 默认关闭；开启后 .proto-page 加 dense 类，pages.css 里按 .proto-page.dense
+   * scoped 压低流程条/页头/区块标题/表格行/间距（逐块目标见方案 §5B.2）。
+   * 先在现场用料页 + 材料入库台账页两页验证，未得用户确认不推广（共享组件先一页验证规矩）。
+   */
+  dense?: boolean;
   children: React.ReactNode;
 }
 
 export function ProtoPage(props: ProtoPageProps): React.ReactElement {
-  const { eyebrow, title, hint, tabs, steps, stepLabel, status, notice, children } = props;
+  const { eyebrow, title, hint, tabs, steps, stepLabel, status, notice, dense, children } = props;
   return (
-    <div className="proto-page">
+    <div className={`proto-page${dense ? ' dense' : ''}`}>
       {tabs && tabs.length > 0 && (
         <nav className="workspace-sections" aria-label="步骤页面">
           {tabs.map((t) => (
@@ -157,6 +164,8 @@ export interface ProtoSectionProps {
   aside?: React.ReactNode;
   /** 内容是否贴边（表格类默认贴边，文字类传 padded） */
   bleed?: boolean;
+  /** 附加类名（如左列表/右明细分栏时给卡片打标记，不传则无影响） */
+  className?: string;
   children: React.ReactNode;
 }
 
@@ -165,9 +174,9 @@ export interface ProtoSectionProps {
  * 表格类内容默认贴边（视觉稿表格就是撑满卡片），文字类用 bleed={false} 给 18px 内边距。
  */
 export function ProtoSection(props: ProtoSectionProps): React.ReactElement {
-  const { title, meta, lead, aside, bleed = true, children } = props;
+  const { title, meta, lead, aside, bleed = true, className, children } = props;
   return (
-    <section className="surface proto-section" data-bleed={bleed ? 'true' : 'false'}>
+    <section className={`surface proto-section${className ? ` ${className}` : ''}`} data-bleed={bleed ? 'true' : 'false'}>
       <div className="section-heading">
         <h2>{title}</h2>
         {meta && <span>{meta}</span>}

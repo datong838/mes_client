@@ -1,0 +1,44 @@
+/* 材料入库台账：左列表 + 右明细同屏（对齐「变更影响与生命周期」olife-split 好例子）。
+   改前点「查看」明细落在表格下方、要下翻；改后点左侧任一单，右侧立即出明细，默认选第一条。
+   作用域仅限本页 .inventory-receipts，不影响全站。 */
+.inventory-receipts .inv-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin-top: 12px;
+}
+.inventory-receipts .inv-split > .proto-section { min-width: 0; max-width: 100%; }
+
+/* 全站 tbody td 有 height:1px 的兜底，本页两个表都需要正常行高 */
+.inventory-receipts .inv-split table tbody td { height: auto !important; }
+
+/* 左侧列表：整行可点，选中态用蓝色系（禁绿） */
+.inventory-receipts .inv-list tbody tr { cursor: pointer; }
+.inventory-receipts .inv-list tbody tr:hover td { background: #f5f8fe; }
+.inventory-receipts .inv-list tbody tr.is-active td { background: #eef2ff; }
+.inventory-receipts .inv-list tbody tr.is-active td:first-child { box-shadow: inset 3px 0 #27489c; }
+.inventory-receipts .inv-list .link { background: none; border: 0; padding: 0; cursor: pointer; color: #27489c; font-weight: 600; font: inherit; }
+.inventory-receipts .inv-list .link[aria-pressed="true"] { color: #1a3480; }
+
+/* 右侧明细：单据抬头 + 明细表 */
+.inventory-receipts .inv-detail .inv-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  padding: 10px 14px;
+  margin: 0;
+  border-bottom: 1px solid #e1e8f4;
+}
+.inventory-receipts .inv-detail .inv-detail-facts > div { min-width: 0; }
+.inventory-receipts .inv-detail .inv-detail-facts dt { font-size: 12px; color: #64748b; }
+.inventory-receipts .inv-detail .inv-detail-facts dd { margin: 3px 0 0; font-size: 13px; font-weight: 600; color: #263b55; overflow-wrap: anywhere; }
+.inventory-receipts .inv-detail .table-scroll { max-height: 520px; overflow: auto; }
+.inventory-receipts .inv-empty { padding: 28px 14px; text-align: center; color: #64748b; font-size: 13px; }
+.inventory-receipts .inv-detail-foot { padding: 10px 14px; border-top: 1px solid #e1e8f4; }
+
+/* 窄屏折为上下，右侧明细跟在列表下方 */
+@media (max-width: 1000px) {
+  .inventory-receipts .inv-split { grid-template-columns: minmax(0, 1fr); }
+  .inventory-receipts .inv-detail .table-scroll { max-height: none; }
+}

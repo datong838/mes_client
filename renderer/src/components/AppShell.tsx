@@ -100,6 +100,11 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/page/equipment-task-route', 'equipment'],
   ['/page/expense-preview', 'finance'],
   ['/page/finance-task-route', 'finance'],
+  // X12 · 文件与知识域 4 个专项/草稿页归 document-review 域（此前未映射→parentRoute=自身→workbench→显订单主干链）
+  ['/page/document-revision-draft', 'document-review'],
+  ['/page/knowledge-article-draft', 'document-review'],
+  ['/page/knowledge-scope', 'document-review'],
+  ['/page/knowledge-task', 'document-review'],
   ['/page/fund-plan-preview', 'reports'],
   ['/page/improvement-journey', 'reports'],
   ['/page/maintenance-journey', 'equipment'],
@@ -140,6 +145,37 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/page/transport-preview', 'warehouse'],
   ['/page/warehouse-journey', 'warehouse'],
   ['/page/warehouse-task-route', 'warehouse'],
+  // ── 2026-12-20 仓储域全域治理方案 §6：D 层散页挂段（此前未映射→落 workbench 显订单主干链，属挂错）──
+  // 收货族 → WH-01 暂收实收段
+  ['/page/receiving', 'warehouse'],
+  ['/page/warehouse-receiving', 'warehouse'],
+  // 领料/用料族 → WH-02 库存作业段（领料是"预约→实发"的出库端）
+  ['/more/shop-material-pick', 'warehouse'],
+  ['/more/shop-material-use', 'warehouse'],
+  ['/page/shop-material-pick-draft', 'warehouse'],
+  ['/page/shop-material-use', 'warehouse'],
+  ['/page/material-requisition', 'warehouse'],
+  ['/page/inventory-reservation', 'warehouse'],
+  // 盘点族 → WH-03 盘点段
+  ['/page/blind-stocktake', 'warehouse'],
+  ['/page/opening-stocktake', 'warehouse'],
+  // 发货/运输族 → WH-04 / WH-05 段
+  ['/page/shipping-pick', 'warehouse'],
+  ['/page/transport-handoff', 'warehouse'],
+  ['/page/opening-shipment', 'warehouse'],
+  // 账表散页 → 对应段（只读查询层）
+  ['/page/material-inbound', 'warehouse'],
+  ['/page/material-outbound', 'warehouse'],
+  ['/page/material-stats', 'warehouse'],
+  ['/page/stock-ledger', 'warehouse'],
+  ['/page/theoretical-stock', 'warehouse'],
+  ['/page/material-consumption', 'warehouse'],
+  ['/page/material-variance', 'warehouse'],
+  ['/page/material-calendar', 'warehouse'],
+  ['/page/material-substitution', 'warehouse'],
+  // 辅料族 → WH-02 领退段
+  ['/page/aux-material', 'warehouse'],
+  // 注意：D30–D32（order-transfer / spot-balance / quick-stats）为 G-WH-2 边界待判页，等拍板，不映射。
   ['/planning', 'planning'],
   ['/production', 'production'],
   ['/equipment/tooling', 'tooling'],
@@ -153,6 +189,11 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/system', 'account-access'],
   ['/x/aux-material', 'warehouse'],
 ];
+
+function isMobileWorkRoute(path: string): boolean {
+  const seg = path.split('/').filter(Boolean);
+  return seg[0] === 'page' && /^mobile-/.test(seg[1] || '');
+}
 
 function visualDomainOf(path: string): string {
   if (path === '/' || path === '/workbench') return 'workbench';
@@ -282,6 +323,12 @@ export interface AppShellProps {
  * 视觉口径见 docs/产品视觉交互设计 的 app-shell / sidebar / topbar。
  */
 export function AppShell({ path, title, children }: AppShellProps): React.ReactElement {
+  // R06：浏览器标签标题随当前路由取中文业务名（路由 title 已为业务名），不再停在全站占位「MRP-MES」
+  React.useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const businessTitle = String(title || '').trim();
+    if (businessTitle) document.title = businessTitle + ' · 铝棒制造执行'; 
+  }, [title, path]);
   const [expanded, setExpanded] = React.useState(false);
   const [login, setLogin] = React.useState<LoginState>(() => readLogin());
   // 经营主体名改读后端（AUTH_MODE=off 时 /api/auth/whoami 免 token 返回 tenantName），
@@ -480,6 +527,7 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
           <BusinessChainNavigation
             route={pageRouteOf(path)}
             parentRoute={visualDomainOf(path)}
+            mobileWork={isMobileWorkRoute(path)}
           />
         )}
         {!isLoginPage && path !== '/overview' && chainNavMode === 'none' && PAGE_KIND_LABEL[pageKind] && (

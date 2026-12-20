@@ -400,8 +400,9 @@ export const ShopMaterialUseLivePage: React.FC = () => {
   return (
     <div>
       <ProtoPage
-        eyebrow="WH-02 / 现场用料与批次追溯"
+        eyebrow="现场用料与批次追溯"
         title="现场用料"
+        dense
         hint={
           <>
             材料出库明细出库明细按物料汇总：领用重量与出库次数共 {total} 个物料。

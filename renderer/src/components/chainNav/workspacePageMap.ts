@@ -92,9 +92,38 @@ export const domainTabWorkspaces={
  warehouse:[
   ['warehouse','WH-01'],
   ['inventory','WH-02'],
+  // 2026-12-20 锚定补登记（R36：散页/账表页不得落域默认段）。
+  // 散页/账表页以 exact 条目登记页面级锚（pageIdFor 只做精确匹配，不影响段入口代表页：
+  // representativeTabByPageId 取先登记者，WH-02 代表页仍是 inventory）。
+  // receipts（材料入库台账 /stock/receipts）挂 WH-02：链定位显示前序=暂收实收、后续=盘点。
+  ['receipts','WH-02'],
   ['stocktake','WH-03'],
   ['shipping','WH-04'],
-  ['transport-delivery','WH-05']
+  ['transport-delivery','WH-05'],
+  // 2026-12-20 仓储域全域治理方案 §6 D 层散页挂段（此前未映射→落 workbench 显订单主干链，属挂错）：
+  // 收货族 → WH-01；领料/用料/辅料/账表族 → WH-02；盘点族 → WH-03；发货/运输族 → WH-04/05。
+  ['receiving','WH-01'],
+  ['warehouse-receiving','WH-01'],
+  ['shop-material-pick','WH-02'],
+  ['shop-material-use','WH-02'],
+  ['shop-material-pick-draft','WH-02'],
+  ['material-requisition','WH-02'],
+  ['inventory-reservation','WH-02'],
+  ['aux-material','WH-02'],
+  ['blind-stocktake','WH-03'],
+  ['opening-stocktake','WH-03'],
+  ['shipping-pick','WH-04'],
+  ['opening-shipment','WH-04'],
+  ['transport-handoff','WH-05'],
+  ['material-inbound','WH-02'],
+  ['material-outbound','WH-02'],
+  ['material-stats','WH-02'],
+  ['stock-ledger','WH-02'],
+  ['theoretical-stock','WH-02'],
+  ['material-consumption','WH-02'],
+  ['material-variance','WH-02'],
+  ['material-calendar','WH-02'],
+  ['material-substitution','WH-02']
  ]
 };
 

@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
 import {useWorkbenchFacts} from '../shared/useWorkbenchFacts';
+import './inventorySplit.css';
 
 /**
  * D.page.inventory —— 材料入库台账
@@ -235,6 +236,23 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
   const [detailLoading, setDetailLoading] = useState<string | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
 
+  const openDetail = useCallback(
+    async (receiptNo: string): Promise<void> => {
+      if (!receiptNo) return;
+      setDetailLoading(receiptNo);
+      setDetailError(null);
+      try {
+        setDetail(await api.detail(receiptNo));
+      } catch (err) {
+        setDetail(null);
+        setDetailError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setDetailLoading(null);
+      }
+    },
+    [api],
+  );
+
   const load = useCallback(
     async (targetPage: number, filter: { view: ReceiptView; keyword: string }): Promise<void> => {
       setLoading(true);
@@ -247,6 +265,10 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
           keyword: filter.keyword || undefined,
         });
         setData(res);
+        // 列表—明细同屏：加载后默认选中本页第一条，右侧立即出明细（不必先点一次）。
+        const first = res.items[0]?.receiptNo;
+        if (first) void openDetail(first);
+        else { setDetail(null); setDetailError(null); }
       } catch (err) {
         setData(null);
         setError(err instanceof Error ? err.message : String(err));
@@ -254,7 +276,7 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
         setLoading(false);
       }
     },
-    [api],
+    [api, openDetail],
   );
 
   useEffect(() => {
@@ -273,27 +295,18 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
     setApplied({ view: key, keyword: applied.keyword });
   };
 
-  const openDetail = async (receiptNo: string): Promise<void> => {
-    setDetailLoading(receiptNo);
-    setDetailError(null);
-    try {
-      setDetail(await api.detail(receiptNo));
-    } catch (err) {
-      setDetail(null);
-      setDetailError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setDetailLoading(null);
-    }
-  };
-
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
   const sm = data?.summary;
+
+  // 2026-12-20 导航收敛：本页不向 ProtoPage 传 steps/stepLabel，页内只留一层页签条；
+  // 前后关系（收货→检验→入库→领用→盘点）由顶部业务链定位承接（E35-13：两种"可点"不混）。
 
   return (
     <div className="inventory-receipts">
       <ProtoPage
-        eyebrow="WH-01 / 材料入库与暂收"
+        eyebrow="材料入库与暂收"
         title="材料入库台账"
+        dense
         hint={
           <>
             库存链的入库端：谁送的、进了哪个仓、多少量多少钱。
@@ -305,14 +318,6 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
           { label: '物料收发统计', path: '/stock/material-flow' },
           { label: '物料收发平衡', path: '/stock/flow-balance' },
           { label: '现场领料与材料出库', path: '/more/shop-material-pick' },
-        ]}
-        stepLabel={{ title: '库存链', note: '暂收 → 检验 → 入库上架 → 领用出库 → 盘点' }}
-        steps={[
-          { title: '收货暂收', owner: '仓库 / 收货', state: 'done' },
-          { title: '检验待检', owner: '质量', state: 'done' },
-          { title: '入库上架', owner: '仓库', state: 'current' },
-          { title: '领用出库', owner: '车间 / 仓储' },
-          { title: '盘点差异', owner: '仓储 / 财务' },
         ]}
       >
 
@@ -388,179 +393,147 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
         </div>
       )}
 
-      {data && (
-        <ProtoSection
-          title={`${VIEWS.find((v) => v.key === applied.view)?.label ?? '入库单'}${applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}`}
-          meta={data ? `${data.total} 张` : ''}
-          lead={
-            <>
-              暂收是「我收到了」，不是「我认了」——点数、外观、检验之后才算入库上架。
-              金额口径：单头 / 行金额差 &lt;0.04%，可比；状态只标现有数据原码 <code>01</code>，不猜成「已入库」。
-              <br />
-              <strong>「退货」一列恒为「—」不是缺数据</strong>：现有入库明细（<code>入库明细</code>）没有退货标志字段，
-              入库来源（<code>入库来源</code>）1 万行里只有 <code>01</code> 一个值，即历史上没有退货入库单；
-              本系统新录入的入库单才有退货标记，录入后会正常显示徽章。
-            </>
-          }
-          aside={
-            <>
-              <small>下一步</small>
-              <strong>看出库那一半</strong>
-              <p>入库和出库两页合起来才是完整收发；净变动与结存看物料收发统计。</p>
-              <a className="button" href="#/stock/material-flow">看物料收发统计</a>
-            </>
-          }
-        >
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>入库单号</th>
-                  <th>入库日</th>
-                  <th>供应商</th>
-                  <th>仓库</th>
-                  <th>经手人</th>
-                  <th className="number">行数</th>
-                  <th className="number">数量</th>
-                  <th className="number">金额</th>
-                  <th>状态</th>
-                  <th>退货</th>
-                  <th>明细</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.items.length > 0 ? (
-                  data.items.map((r) => (
-                    <tr key={r.receiptNo}>
-                      <td>{r.receiptNo}</td>
-                      <td>{r.inDate || '—'}</td>
-                      <td>{supplierLabel(r)}</td>
-                      <td>{r.warehouse || '—'}</td>
-                      <td>{r.handler || '—'}</td>
-                      <td className="number">{r.lineCount}</td>
-                      <td className="number">{qtyText(r.qty)}</td>
-                      <td className="number">{moneyText(r.amount)}</td>
-                      <td>{statusLabel(r.statusRaw)}</td>
-                      <td>
-                        {r.isReturn ? (
-                          <span className="badge">
-                            <i className="dot" />
-                            退货
-                          </span>
-                        ) : (
-                          '—'
-                        )}
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          onClick={() => void openDetail(r.receiptNo)}
-                          disabled={detailLoading === r.receiptNo}
-                        >
-                          {detailLoading === r.receiptNo ? '…' : '查看'}
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={11} className="subtle">
-                      该筛选下没有入库单
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="pager" role="group" aria-label="入库单分页">
-            <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-              上一页
-            </button>
-            <span className="pager-page">
-              第 {page} / {totalPages} 页
-            </span>
-            <button
-              type="button"
-              className="pager-step"
-              disabled={page >= totalPages}
-              onClick={() => setPage(page + 1)}
-            >
-              下一页
-            </button>
-            <span className="pager-meta">
-              共 {data.total} 张 · 每页 {PAGE_SIZE} 张
-            </span>
-          </div>
-        </ProtoSection>
-      )}
-
       {detailError && (
         <div className="notice" role="alert">
           明细读取失败：{detailError}
         </div>
       )}
 
-      {detail && (
-        <ProtoSection
-          title={`入库单 ${detail.receiptNo} 明细`}
-          bleed={false}
-          meta={`${detail.total} 行`}
-        >
-          <div className="status-line">
-            <span>
-              <i className="dot" />
-              入库 {detail.inDate || '—'} · 仓库 {detail.warehouse || '—'}
-            </span>
-            <span>
-              <i className="dot" />
-              经手人 {detail.handler || '—'}
-            </span>
-            <span>
-              <i className="dot green" />
-              金额 {moneyText(detail.headAmount)}
-            </span>
-            <span>
-              <button type="button" className="ghost" onClick={() => setDetail(null)}>
-                关闭明细
-              </button>
-            </span>
-          </div>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>物料代码</th>
-                  <th className="number">数量</th>
-                  <th className="number">单价</th>
-                  <th className="number">金额</th>
-                  <th className="number">单件重</th>
-                </tr>
-              </thead>
-              <tbody>
-                {detail.items.length > 0 ? (
-                  detail.items.map((l) => (
-                    <tr key={`${l.materialCode}-${l.amount}-${l.quantity}`}>
-                      <td>{l.materialCode}</td>
-                      <td className="number">{l.quantity.toFixed(2)}</td>
-                      <td className="number">{l.unitPrice.toFixed(2)}</td>
-                      <td className="number">{l.amount.toFixed(2)}</td>
-                      <td className="number">{l.pieceWeight ? l.pieceWeight.toFixed(2) : '—'}</td>
-                    </tr>
-                  ))
-                ) : (
+      <div className="inv-split">
+        {data && (
+          <ProtoSection
+            className="inv-list"
+            title={`${VIEWS.find((v) => v.key === applied.view)?.label ?? '入库单'}${applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}`}
+            meta={`${data.total} 张 · 点单据看明细`}
+          >            <div className="table-scroll">
+              <table>
+                <thead>
                   <tr>
-                    <td colSpan={5} className="subtle">
-                      这张单没有明细行
-                    </td>
+                    <th>入库单号</th>
+                    <th>入库日</th>
+                    <th>供应商</th>
+                    <th className="number">行数</th>
+                    <th className="number">金额</th>
+                    <th>状态</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          {detail.note && <p className="subtle">{detail.note}</p>}
+                </thead>
+                <tbody>
+                  {data.items.length > 0 ? (
+                    data.items.map((r) => (
+                      <tr
+                        key={r.receiptNo}
+                        className={detail?.receiptNo === r.receiptNo ? 'is-active' : undefined}
+                        onClick={() => void openDetail(r.receiptNo)}
+                      >
+                        <td>
+                          <button
+                            type="button"
+                            className="link"
+                            aria-pressed={detail?.receiptNo === r.receiptNo}
+                            disabled={detailLoading === r.receiptNo}
+                            onClick={(e) => { e.stopPropagation(); void openDetail(r.receiptNo); }}
+                          >
+                            {r.receiptNo}
+                          </button>
+                        </td>
+                        <td>{r.inDate || '—'}</td>
+                        <td>{supplierLabel(r)}</td>
+                        <td className="number">{r.lineCount}</td>
+                        <td className="number">{moneyText(r.amount)}</td>
+                        <td>{statusLabel(r.statusRaw)}</td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={6} className="subtle">
+                        该筛选下没有入库单
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="pager" role="group" aria-label="入库单分页">
+              <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                上一页
+              </button>
+              <span className="pager-page">
+                第 {page} / {totalPages} 页
+              </span>
+              <button
+                type="button"
+                className="pager-step"
+                disabled={page >= totalPages}
+                onClick={() => setPage(page + 1)}
+              >
+                下一页
+              </button>
+              <span className="pager-meta">
+                共 {data.total} 张 · 每页 {PAGE_SIZE} 张
+              </span>
+            </div>
+          </ProtoSection>
+        )}
+
+        <ProtoSection
+          className="inv-detail"
+          title={detail ? `入库单 ${detail.receiptNo} 明细` : '入库单明细'}
+          bleed={false}
+          meta={detail ? `${detail.total} 行` : ''}
+        >
+          {!detail ? (
+            <p className="inv-empty" role="status">
+              {detailLoading ? '正在读取明细…' : '点左侧任一入库单，这里显示它的明细'}
+            </p>
+          ) : (
+            <>
+              <dl className="inv-detail-facts">
+                <div><dt>入库日</dt><dd>{detail.inDate || '—'}</dd></div>
+                <div><dt>仓库</dt><dd>{detail.warehouse || '—'}</dd></div>
+                <div><dt>经手人</dt><dd>{detail.handler || '—'}</dd></div>
+                <div><dt>金额</dt><dd>{moneyText(detail.headAmount)}</dd></div>
+              </dl>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>物料代码</th>
+                      <th className="number">数量</th>
+                      <th className="number">单价</th>
+                      <th className="number">金额</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {detail.items.length > 0 ? (
+                      detail.items.map((l) => (
+                        <tr key={`${l.materialCode}-${l.amount}-${l.quantity}`}>
+                          <td>{l.materialCode}</td>
+                          <td className="number">{l.quantity.toFixed(2)}</td>
+                          <td className="number">{l.unitPrice.toFixed(2)}</td>
+                          <td className="number">{l.amount.toFixed(2)}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="subtle">
+                          这张单没有明细行
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              {detail.note && <p className="subtle">{detail.note}</p>}
+              <div className="inv-detail-foot">
+                <small>下一步</small>
+                <p>入库和出库合起来才是完整收发；净变动与结存看物料收发统计。</p>
+                <a className="button" href="#/stock/material-flow">看物料收发统计</a>
+              </div>
+            </>
+          )}
         </ProtoSection>
-      )}
+      </div>
 
       <ProtoSection title="口径说明" bleed={false} meta="口径说明">
         <table className="wrap-cells">
@@ -587,7 +560,7 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
             </tr>
             <tr>
               <td>状态不硬翻</td>
-              <td>入库状态码只有 `01`，现有数据没有字典，标成「01（已记账）」而不是猜成"已入库"。</td>
+              <td>历史入库状态统一、无细分字典，暂按原状态显示，不擅自判定为「已入库」。</td>
             </tr>
             <tr>
               <td>与出库页的分工</td>

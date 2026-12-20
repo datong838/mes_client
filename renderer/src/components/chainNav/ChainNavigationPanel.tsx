@@ -154,7 +154,7 @@ function ChainTrack({ nodes, currentAnchor, flagText, isLink }) {
   </div>;
 }
 
-export function BusinessChainNavigation({ route, parentRoute }) {
+export function BusinessChainNavigation({ route, parentRoute, mobileWork = false }) {
   const groupsFrameRef = useChainBlockFrame(route, parentRoute);
   // 页面自身已有「返回我的工作」时，卡内不再重复提供；没有时由卡补入口。
   const [pageOwnsBack,setPageOwnsBack]=useState(true);
@@ -195,29 +195,35 @@ export function BusinessChainNavigation({ route, parentRoute }) {
   const prev = currentIndex > 0 ? steps[currentIndex - 1] : null;
   const next = currentIndex >= 0 && currentIndex < steps.length - 1 ? steps[currentIndex + 1] : null;
   const shownNodes = trackView === 'trunk' ? locator.trunk.nodes : locator.nodes;
-  // 本页所在链视图：只有页签页才高亮本页段；专项办理页不占段位，不高亮、不假装。
-  // 全局主干视图：本页段在骨干上高亮本页段，否则高亮最近衔接段并标「衔接段」。
-  const shownAnchor = trackView === 'trunk' ? locator.trunk.anchor : (isTab ? locator.anchor : null);
+  // 本页所在链视图：页签页高亮本页段；专项办理页此前一律不高亮（不假装）。
+  // 2026-12-20 R36 修正：专项页若已登记页面级锚（pageIdFor 命中，anchorKind=page），
+  // 同样高亮真实所在段——用户要求"当前页一定要定位到主链某个节点，能看到前后关系"。
+  // 未登记的散页仍不亮（域默认段没有页面级依据，保持不假装）。
+  const anchorIsPage = locator.anchorKind === 'page';
+  const shownAnchor = trackView === 'trunk' ? locator.trunk.anchor : (isTab || anchorIsPage ? locator.anchor : null);
   // 专项办理页即使借主干定位，也只能标「衔接段」，不能把域默认段说成本页段。
   const isLinkAnchor = trackView === 'trunk' && (!isTab || !locator.trunk.inTrunk);
   const flagText = trackView === 'chain' ? '本段' : (isLinkAnchor ? '衔接段' : '本段');
+  // chain 视图下能亮锚的两种：页签页 + 已登记页面级锚的专项页（R36）。
+  const chainAnchorVisible = isTab || anchorIsPage;
   const positionText = trackView === 'trunk'
     ? (!isTab
         ? `左侧「${standalone ? '我的工作' : nav.domain.name}」域 · 衔接第 ${locator.trunk.position} 段`
         : locator.trunk.inTrunk
           ? `左侧「${nav.domain.name}」域 · 主干第 ${locator.trunk.position} 段`
           : `左侧「${nav.domain.name}」域 · 横向衔接主干 · 最近第 ${locator.trunk.position} 段`)
-    : (isTab
-        ? `左侧「${nav.domain.name}」域 · 本页所在段 · 业务链第 ${locator.position} 段`
-        : `左侧「${standalone ? '我的工作' : nav.domain.name}」域`);
+    : (chainAnchorVisible
+      ? `左侧「${nav.domain.name}」域 · 本页所在段 · 业务链第 ${locator.position} 段`
+      : `左侧「${standalone ? '我的工作' : nav.domain.name}」域`);
   // 上下游随视角一起切换：全局主干视图读主干的上下游，本页所在链视图读该链的上下游。
   const anchorAt = shownNodes.findIndex(node => node.pageId === shownAnchor);
   const anchorTitle = anchorAt >= 0 ? shownNodes[anchorAt].title : locator.chain.name;
   const upTitle = anchorAt > 0 ? shownNodes[anchorAt - 1].title : '本链起点';
   const downTitle = anchorAt >= 0 && anchorAt < shownNodes.length - 1 ? shownNodes[anchorAt + 1].title : '本链终点';
+  // chain 视图下能亮锚的两种：页签页 + 已登记页面级锚的专项页（R36）。
   const footText = trackView === 'trunk' && isLinkAnchor
     ? `最近衔接段 ${anchorTitle} ｜ 上游 ${upTitle} ｜ 下游 ${downTitle}`
-    : trackView === 'chain' && !isTab
+    : trackView === 'chain' && !chainAnchorVisible
       ? `可点上方节点进入对应工作区段`
       : `${trackView === 'trunk' ? '本域主干段' : '本页所在段'} ${anchorTitle} ｜ 上游 ${upTitle} ｜ 下游 ${downTitle}`;
 
@@ -262,7 +268,7 @@ export function BusinessChainNavigation({ route, parentRoute }) {
 
   const trackBlock = <ChainTrack nodes={shownNodes} currentAnchor={shownAnchor} flagText={flagText} isLink={isLinkAnchor} />;
 
-  return <div className="bcn-groups" ref={groupsFrameRef} data-chain-segment={segmentText || undefined}>
+  return <div className="bcn-groups" ref={groupsFrameRef} data-mobile-page={mobileWork ? "1" : undefined} data-chain-segment={segmentText || undefined}>
     {isTab && mergedMain ? <section className="bcn-locator-card bcn-main-card is-merged" aria-label="主链路 · 业务链定位与段位">
       <div className="bcn-locator-bar">
         <div className="bcn-locator-heading">

@@ -90,10 +90,13 @@
  * 若被这条 flex-column 规则命中，指标卡会变成纵向堆叠（2026-12-03 实测踩过）。
  * 2026-12-06 再踩同款：[class*='metric'] 属性选择器不认词边界，把视觉稿的
  * .role-home-id-metrics（横排指标容器）也撞成 column。加 :not([class*='role-home-'])
- * 排除视觉稿体系类名（role-home 前缀的布局以 roleTaskHome.css 为准）。 */
+ * 排除视觉稿体系类名（role-home 前缀的布局以 roleTaskHome.css 为准）。
+ * 2026-12-20 第四次同类误伤：[class*='stat'] 命中 .status-line（stat 是 status 子串），
+ * 把横排状态行压成竖排；pages.css:984 的横排覆盖特异性同为 (0,2,0) 且先加载，被本条压过。
+ * 从源头排除 .status-line，让 pages.css 的横排规则生效——全站状态行恢复横排。 */
 :where(html[data-page-kind='common-style']) [class*='kpi']:not(.live-kpis):not([class*='role-home-']),
 :where(html[data-page-kind='common-style']) [class*='metric']:not([class*='role-home-']),
-:where(html[data-page-kind='common-style']) [class*='stat']:not([class*='role-home-']) {
+:where(html[data-page-kind='common-style']) [class*='stat']:not([class*='role-home-']):not(.status-line) {
   display: flex;
   flex-direction: column;
   gap: 2px;
