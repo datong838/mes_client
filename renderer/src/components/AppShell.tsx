@@ -45,19 +45,44 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/page/subcontracting', 'procurement'],
   ['/page/material-conversion', 'procurement'],
   ['/page/warehouse', 'warehouse'],
+  // 连字符盲区补登记：仓储域（warehouse-xxx）
+  ['/page/warehouse-selector', 'warehouse'],
+  ['/page/warehouse-mobile', 'warehouse'],
   ['/page/inventory', 'warehouse'],
   ['/page/stocktake', 'warehouse'],
   ['/page/shipping', 'warehouse'],
   ['/page/transport-delivery', 'warehouse'],
+  // 2026-12-20 自查：生产日历/安排生产需求按业务归计划与排程（需求转排产与日历工具），排在 production 前优先命中
+  ['/page/production-calendar', 'planning'],
+  ['/page/production-allocation', 'planning'],
   ['/page/production', 'production'],
+  // 连字符盲区补登记：生产域（production-xxx）；生产日历/安排生产需求按业务归计划与排程
+  ['/page/production-shortage', 'production'],
   ['/page/reporting', 'production'],
   ['/page/actual-observation', 'production'],
   ['/page/inspection-standards', 'quality'],
   ['/page/inspection', 'quality'],
+  // 2026-12-20 自查保序：quality-policy-materials（质量政策资料）归配置与终端，须排在 /page/quality 短前缀之前，否则被连字符规则截胡成质量域
+  ['/page/quality-policy-materials', 'configuration'],
   ['/page/quality', 'quality'],
+  // 2026-12-20 自查补漏（连字符盲区）：前缀匹配 startsWith(`${prefix}/) 命中不了 `quality-xxx`/`inspection-xxx`
+  // 这类同词根连字符页名，26 条散页因此落空。质量域 9 页补登记：
+  ['/page/quality-standards', 'quality'],
+  ['/page/quality-exception', 'quality'],
+  ['/page/quality-disposition', 'quality'],
+  ['/page/quality-exemption', 'quality'],
+  ['/page/inspection-measurement', 'quality'],
+  ['/page/inspection-retest', 'quality'],
+  ['/page/inspection-samples', 'quality'],
+  ['/page/incoming-inspection', 'quality'],
   ['/page/quality-scope', 'quality'],
   ['/page/quality-case', 'quality'],
   ['/page/equipment', 'equipment'],
+  // 连字符盲区补登记：设备域 5 页
+  ['/page/equipment-fault', 'equipment'],
+  ['/page/equipment-availability', 'equipment'],
+  ['/page/equipment-maintenance', 'equipment'],
+  ['/page/equipment-repair', 'equipment'],
   ['/page/equipment-maintenance', 'equipment'],
   ['/page/equipment-qualification', 'equipment'],
   ['/page/energy-metering', 'equipment'],
@@ -65,13 +90,18 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/page/tooling', 'tooling'],
   ['/page/tooling-custody', 'tooling'],
   ['/page/tooling-lifecycle', 'tooling'],
+  // 2026-12-20 自查：people-review-walkthrough（从人员资料到工资核对）按业务归资金与核销（工资核对端），排在 people 前优先命中
+  ['/page/people-review-walkthrough', 'finance'],
   ['/page/people', 'people'],
+  // 连字符盲区补登记：人事域（people-qualifications）；people-review-walkthrough=从人员资料到工资核对，归资金（工资核对端）
+  ['/page/people-qualifications', 'people'],
+
   ['/page/payroll-calculation', 'people'],
   ['/page/payroll-settlement', 'people'],
   ['/page/document-review', 'document-review'],
   ['/page/knowledge-wiki', 'document-review'],
   ['/page/rule-drafts', 'configuration'],
-  ['/page/quality-policy-materials', 'configuration'],
+
   ['/page/master-imports', 'configuration'],
   // 2026-12-07 补齐：视觉稿 parentRoute 把库位主数据归「配置与终端」域。
   ['/page/location-master', 'configuration'],
@@ -88,7 +118,9 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/page/complaint-journey', 'quality'],
   ['/page/correction-journey', 'production'],
   ['/page/cost-comparison', 'finance'],
+
   ['/page/customer-demand', 'customer-demand'],
+  // 连字符盲区补登记：客户域（customer-demand-draft）
   ['/page/cutting-preview', 'product-specification'],
   ['/page/device-sync', 'equipment'],
   ['/page/document-journey', 'document-review'],
@@ -179,6 +211,8 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/page/aux-material', 'warehouse'],
   // 注意：D30–D32（order-transfer / spot-balance / quick-stats）为 G-WH-2 边界待判页，等拍板，不映射。
   ['/planning', 'planning'],
+  // 连字符盲区补登记：计划域（生产准备看板按业务归计划与排程）
+  ['/page/planning-readiness', 'planning'],
   ['/production', 'production'],
   ['/equipment/tooling', 'tooling'],
   ['/equipment', 'equipment'],
@@ -199,7 +233,12 @@ function isMobileWorkRoute(path: string): boolean {
 
 function visualDomainOf(path: string): string {
   if (path === '/' || path === '/workbench') return 'workbench';
-  const hit = VISUAL_DOMAIN.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`));
+  // 2026-12-20 自查根修：前缀匹配补连字符词根（`prefix-xxx` 与 `prefix/xxx` 同域）。
+  // 逐页自查发现 26 条散页因 startsWith(`${prefix}/`) 命中不了连字符页名而落空（quality-exception-journey 等），
+  // 逐条补前缀永远追不完（quality-exception 又冒出 quality-exception-journey）；
+  // 统一扩成「前缀+斜杠 或 前缀+连字符」都算命中。注意更具体的前缀（quality-policy-materials→configuration）排在更短前缀前，靠数组顺序保优。
+  const hit = VISUAL_DOMAIN.find(([prefix]) =>
+    path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}-`));
   // 视觉稿口径（App.jsx 711 行）：未命中映射表时 parentRoute = route 自身，
   // 而非 workbench——bcn 据此找所在链，找不到再自身兜底。
   return hit ? hit[1] : pageRouteOf(path);
@@ -383,6 +422,10 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
     equipment: '/page/equipment',
     people: '/page/people',
     'document-review': '/page/document-review',
+    // 2026-12-20 自查补漏：reports / configuration 两域此前漏登记，已挂这两域的散页
+    // （management-overview、operations-board、master-imports 等 15 页）域回退落空 → 左侧无选中（R38 违规）。
+    reports: '/page/reports',
+    configuration: '/page/master-imports',
   };
   const active = NAV_ITEMS.find((n) => n.path === path)
     ?? (path === '/' ? NAV_ITEMS.find((n) => n.path === '/workbench') : undefined)
