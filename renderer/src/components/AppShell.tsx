@@ -366,8 +366,30 @@ export function AppShell({ path, title, children }: AppShellProps): React.ReactE
     };
   }, []);
   // 根路径 `/` 的落地判断（经营/管理角色默认落到总览）：非总览路径仍按原口径高亮「我的工作」。
+  // 2026-12-20 用户要求：主链节点页（#inventory / #stocktake / #shipping …）点开后左侧域菜单必须有选中，
+  // 不能只高亮精确等于 path 的菜单项；对不在 NAV_ITEMS 的主链节点页，按所属域回退到左侧「域」菜单项。
+  // 域首页在 NAV_ITEMS 中的条目路径：/page/<domainId>；个别域首页路径与 id 不同（质量→inspection-standards）。
+  const DOMAIN_HOME_NAV: Record<string, string> = {
+    warehouse: '/page/warehouse',
+    production: '/page/production',
+    planning: '/page/planning',
+    procurement: '/page/procurement',
+    'customer-demand': '/page/customer-demand',
+    'product-specification': '/page/product-specification',
+    quality: '/page/inspection-standards',
+    finance: '/page/period-close',
+    tooling: '/page/tooling',
+    equipment: '/page/equipment',
+    people: '/page/people',
+    'document-review': '/page/document-review',
+  };
   const active = NAV_ITEMS.find((n) => n.path === path)
-    ?? (path === '/' ? NAV_ITEMS.find((n) => n.path === '/workbench') : undefined);
+    ?? (path === '/' ? NAV_ITEMS.find((n) => n.path === '/workbench') : undefined)
+    ?? (() => {
+      const dom = visualDomainOf(path);
+      const navPath = DOMAIN_HOME_NAV[dom];
+      return navPath ? NAV_ITEMS.find((n) => n.path === navPath) : undefined;
+    })();
   const groups = GROUP_ORDER.map((g) => [g, NAV_ITEMS.filter((n) => n.group === g)] as const).filter(
     ([, items]) => items.length > 0,
   );
