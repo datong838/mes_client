@@ -200,6 +200,12 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
   // 同样高亮真实所在段——用户要求"当前页一定要定位到主链某个节点，能看到前后关系"。
   // 未登记的散页仍不亮（域默认段没有页面级依据，保持不假装）。
   const anchorIsPage = locator.anchorKind === 'page';
+  // 同段同卡（2026-12-20 用户复审「同一节点两页主链风格为什么不同」）：
+  // 域页签页走合并主链卡；已登记页面级锚的挂段专项页同属该段，也走同一张合并卡
+  // （当前办理 / 三段式 / 上一步下一步），不再另摆一张「专项办理页」卡。
+  // 未登记锚（只是域默认段）与独立办理页维持原兜底，不把域默认段伪装成本页所在段。
+  const mergedMain = (isTab && nav.stepsMatchChain)
+    || (nav.pageKind === 'domain-special' && anchorIsPage && currentIndex >= 0);
   const shownAnchor = trackView === 'trunk' ? locator.trunk.anchor : (isTab || anchorIsPage ? locator.anchor : null);
   // 专项办理页即使借主干定位，也只能标「衔接段」，不能把域默认段说成本页段。
   const isLinkAnchor = trackView === 'trunk' && (!isTab || !locator.trunk.inTrunk);
@@ -227,7 +233,7 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
       ? `可点上方节点进入对应工作区段`
       : `${trackView === 'trunk' ? '本域主干段' : '本页所在段'} ${anchorTitle} ｜ 上游 ${upTitle} ｜ 下游 ${downTitle}`;
 
-  const locatorSub = !isTab
+  const locatorSub = !(isTab || mergedMain)
     ? '主干段＝工作区段 · 点击去对应工作区段'
     : (singleView || trackView === 'trunk' ? '主干段＝跨工作区主干 · 点击去对应工作区' : '主干段＝工作区段 · 点击去该段页面');
 
@@ -237,7 +243,6 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
     { key: 'outcome', tag: '结果', label: '达成结果', value: triplet.outcome, href: next?.href || null, navText: next ? '下一步 →' : '本链末' }
   ];
 
-  const mergedMain = isTab && nav.stepsMatchChain;
   const chainOwnAt = locator.nodes.findIndex(node => node.pageId === locator.anchor);
   const segmentText = chainOwnAt >= 0 ? `第 ${chainOwnAt + 1} 段 · ${locator.nodes[chainOwnAt].title}` : '';
 
@@ -269,7 +274,7 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
   const trackBlock = <ChainTrack nodes={shownNodes} currentAnchor={shownAnchor} flagText={flagText} isLink={isLinkAnchor} />;
 
   return <div className="bcn-groups" ref={groupsFrameRef} data-mobile-page={mobileWork ? "1" : undefined} data-chain-segment={segmentText || undefined}>
-    {isTab && mergedMain ? <section className="bcn-locator-card bcn-main-card is-merged" aria-label="主链路 · 业务链定位与段位">
+    {mergedMain ? <section className="bcn-locator-card bcn-main-card is-merged" aria-label="主链路 · 业务链定位与段位">
       <div className="bcn-locator-bar">
         <div className="bcn-locator-heading">
           <span className="bcn-main-badge">主链路</span>
@@ -286,7 +291,9 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
           <span className="bcn-current-tag">当前办理</span>
           <strong>{current?.title || nav.domain.name}</strong>
           <span className="bcn-current-detail">{current?.detail || ''}</span>
-          <span className="bcn-current-boundary">{current?.boundary || ''}</span>
+          {current?.boundary && current.boundary !== current?.detail && (
+            <span className="bcn-current-boundary">{current.boundary}</span>
+          )}
           <div className="bcn-flow-actions">{prevNextButtons}</div>
         </div>
         {tripletBlock}
@@ -325,7 +332,9 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
           <span className="bcn-current-tag">当前办理</span>
           <strong>{current?.title || nav.domain.name}</strong>
           <span className="bcn-current-detail">{current?.detail || ''}</span>
-          <span className="bcn-current-boundary">{current?.boundary || ''}</span>
+          {current?.boundary && current.boundary !== current?.detail && (
+            <span className="bcn-current-boundary">{current.boundary}</span>
+          )}
         </div>
         {tripletBlock}
       </div>
@@ -340,7 +349,7 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
         : <a className="bcn-nav-btn is-primary" href={nav.entryHref} title={`进入${nav.domain.name}办理流程`}>{`进入${nav.domain.name}办理流程 →`}</a>}
     </section>}
 
-    {!(isTab && mergedMain) && <section className="bcn-locator-card" aria-label="主链路 · 业务链定位与工作区段">
+    {!mergedMain && <section className="bcn-locator-card" aria-label="主链路 · 业务链定位与工作区段">
       <div className="bcn-locator-bar">
         <div className="bcn-locator-heading">
           <span className="bcn-main-badge">主链路</span>

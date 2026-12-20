@@ -93,8 +93,14 @@ export function buildChainNavigation(route, parentRoute) {
   const anchorStep = steps.findIndex(step => step.pageId === locator.anchor
     || (!step.pageId && step.route === anchorRoute));
   const chainIndex = Math.max(0, locator.nodes.indexOf(anchorNode));
-  // 只有页签页有「本页办理」；专项办理页没有当前步，数据层也不制造假高亮。
-  const currentIndex = pageKind !== 'tab' ? -1
+  // 本页是否挂到了链上某段（anchorKind==='page' 为页面级登记；'domain' 只是域默认段，不算）。
+  // 2026-12-20：已登记锚的挂段散页（domain-special）与域页签页同属该段，统一给「当前步」；
+  // 散页必须在本域页签序列里真的找到对应步（anchorStep>=0）才给，不拿别段顶数；
+  // 未登记散页与独立办理页（standalone）仍无当前步，不制造假高亮。
+  const anchoredOnPage = locator.anchorKind === 'page';
+  const anchoredSpecial = pageKind === 'domain-special' && anchoredOnPage && anchorStep >= 0;
+  const hasCurrentStep = pageKind === 'tab' || anchoredSpecial;
+  const currentIndex = !hasCurrentStep ? -1
     : stepsMatchChain ? (anchorStep >= 0 ? anchorStep : Math.min(chainIndex, steps.length - 1))
       : exactIndex >= 0 ? exactIndex
         : anchorStep >= 0 ? anchorStep
@@ -141,7 +147,7 @@ export function buildChainNavigation(route, parentRoute) {
     sourceLabel: fromTabs ? pathDef.label : locator.chain.name,
     steps: stepsWithState,
     currentIndex,
-    currentLabel: pageKind === 'tab' ? current?.title || domain.name : '专项办理页',
+    currentLabel: hasCurrentStep ? current?.title || domain.name : '专项办理页',
     ownCount: current ? 1 : 0,
     triplet: { trigger, action, outcome },
     notes: [
