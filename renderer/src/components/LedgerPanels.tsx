@@ -103,13 +103,11 @@ export function LedgerAccountSection({ children }: { children?: React.ReactNode 
             </button>
           </p>
           <LedgerTabs
-            active={active ?? ''}
+            active={active ?? SEGMENTS[0].path}
             onSelect={(p) => setActive(p)}
             label="本节点账表分段"
           />
-          {active ? <LedgerPanels active={active} /> : (
-            <p className="ledger-step-note">先点选上面任意一本账查看。</p>
-          )}
+          {active ? <LedgerPanels active={active} /> : <LedgerPanels active={SEGMENTS[0].path} />}
         </>
       )}
     </section>

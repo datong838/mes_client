@@ -51,7 +51,10 @@ export function LedgerWorkspace({ initial }: LedgerWorkspaceProps): React.ReactE
         active={active}
         onSelect={(p) => setState({ route: initial, active: p })}
       />
-      <p className="ledger-step-note">{entryNote}；{exitNote}。</p>
+      <p className="ledger-step-note">
+        {entryNote}；{exitNote}。
+        <a className="button" href="#/page/inventory">回库存作业页（① 批次 ② 移位 ③ 领退 ④ 库存账）→</a>
+      </p>
       <LedgerPanels active={active} />
     </div>
   );
