@@ -31,9 +31,11 @@ describe('左侧域菜单选中态', () => {
     expect(navActive(renderToStaticMarkup(<AppShell path="/page/equipment-task-route"><div /></AppShell>))).toEqual(['设备与资源']);
   });
 
-  it('已有精确菜单项不被打乱（我的工作 / 总览 / 库存账表）', () => {
+  it('已有精确菜单项不被打乱（我的工作 / 总览）；账表路由按方案 A 统一归物料与仓储', () => {
     expect(navActive(renderToStaticMarkup(<AppShell path="/workbench"><div /></AppShell>))).toEqual(['我的工作']);
     expect(navActive(renderToStaticMarkup(<AppShell path="/overview"><div /></AppShell>))).toEqual(['全站总览']);
-    expect(navActive(renderToStaticMarkup(<AppShell path="/stock/flow-balance"><div /></AppShell>))).toEqual(['库存账表']);
+    // 2026-12-20 方案 A：删「库存账表」菜单项后，6 条账表路由全部按域回退高亮「物料与仓储」
+    expect(navActive(renderToStaticMarkup(<AppShell path="/stock/flow-balance"><div /></AppShell>))).toEqual(['物料与仓储']);
+    expect(navActive(renderToStaticMarkup(<AppShell path="/stock/receipts"><div /></AppShell>))).toEqual(['物料与仓储']);
   });
 });

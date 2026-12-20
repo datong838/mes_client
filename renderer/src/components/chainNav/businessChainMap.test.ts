@@ -59,7 +59,7 @@ describe('账表页入口与前后步（库存账表链）', () => {
     expect(nav.triplet.action.title).toBe('现场领料与材料出库');
     expect(nav.triplet.trigger.title).toBe('前序 · 物料收发平衡');
     expect(nav.triplet.outcome.title).toBe('下一环节 · 现场用料');
-    expect(nav.notes[0].text).toContain('左侧「库存账表」');
+    expect(nav.notes[0].text).toContain('物料与仓储');
     expect(nav.notes[1].text).toContain('现场用料');
   });
 

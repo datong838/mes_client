@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { buildChainNavigation } from './businessChainNavigation.js';
 import { subscribeLedgerActive, getLedgerActive, getLedgerActiveServer } from './ledgerActiveStore.js';
-import { ledgerIndexOf, ledgerTripletFor } from './ledgerChainData.js';
+import { ledgerIndexOf, ledgerTripletFor, LEDGER_SEGMENTS } from './ledgerChainData.js';
 import './businessChainNavigation.css';
 
 // 视觉交互稿：两组组件各自独立成卡，靠标题、外框、底色与节点形状区分，不靠说明文字教学。
@@ -194,16 +194,36 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
 
   // 账表页内 tab 切换只改内容、不改路由；主链三段式跟着当前分段走，
   // 否则用户点了「现场领料与材料出库」tab，主链还停在进入时的那本账表。
+  // 2026-12-20 ④=本节点账表：库存作业页（nav.ledger 不存在）在 ④ 段选了某本账时同样跟随；
+  // 限定本页锚为账表链所属段（WH-02）才生效，其它页不受影响。
   const ledgerActivePath = useSyncExternalStore(subscribeLedgerActive, getLedgerActive, getLedgerActiveServer);
-  const ledgerActiveIdx = nav.ledger && ledgerActivePath ? ledgerIndexOf(ledgerActivePath) : -1;
+  const ledgerFollowFromNode = ledgerActivePath != null && !nav.ledger && nav.locator?.anchor === 'WH-02';
+  const ledgerActiveIdx = (nav.ledger || ledgerFollowFromNode) && ledgerActivePath ? ledgerIndexOf(ledgerActivePath) : -1;
   const ledgerIdxNow = ledgerActiveIdx >= 0 ? ledgerActiveIdx : (nav.ledger?.index ?? -1);
   const currentIndex = ledgerActiveIdx >= 0 ? ledgerActiveIdx : nav.currentIndex;
+  // 跟随账表时，steps 必须是账表链本身的 6 步：账表路由（nav.ledger）装配层已换成账表链；
+  // 库存作业页 ④ 段跟随时 nav.steps 还是工作区段序列，这里同样换成账表链，否则索引错位。
+  const ledgerFollowSteps = ledgerActiveIdx >= 0 && !nav.ledger
+    ? LEDGER_SEGMENTS.map((seg, index) => ({
+        position: index + 1,
+        route: seg.path,
+        href: `#${seg.path}`,
+        pageId: seg.path,
+        title: seg.label,
+        detail: seg.note,
+        boundary: seg.note,
+        handoff: index < LEDGER_SEGMENTS.length - 1 ? `进入${LEDGER_SEGMENTS[index + 1].label}` : '本链末',
+        layer: '库存账表链',
+        isOwn: index === ledgerActiveIdx,
+        state: index < ledgerActiveIdx ? '前序环节' : index === ledgerActiveIdx ? '本页办理' : '后续待办',
+      }))
+    : null;
   const steps = ledgerActiveIdx >= 0
-    ? nav.steps.map((step, index) => ({
+    ? (ledgerFollowSteps ?? nav.steps.map((step, index) => ({
         ...step,
         isOwn: index === ledgerActiveIdx,
         state: index < ledgerActiveIdx ? '前序环节' : index === ledgerActiveIdx ? '本页办理' : '后续待办'
-      }))
+      })))
     : nav.steps;
   const triplet = ledgerActiveIdx >= 0 ? ledgerTripletFor(ledgerActiveIdx) : nav.triplet;
   const { locator } = nav;
@@ -248,7 +268,7 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
   // 账表页（G-WH-1 方向 A）：顶部工作区段节点照旧显示，但「入口/完成后」读账表链，
   // 回答用户复审「同一节点两页同款主链，到底从哪点进来、完成后去哪」。
   const footText = nav.ledger && trackView === 'chain'
-    ? `本页所在段 ${anchorTitle}（库存账表第 ${ledgerIdxNow + 1}/${nav.ledger.total} 本：${steps[ledgerIdxNow]?.title || nav.ledger.label}）｜ 入口 ${ledgerIdxNow > 0 ? `上一段「${steps[ledgerIdxNow - 1].title}」或左侧「库存账表」` : '左侧「库存账表」'} ｜ 完成后 ${ledgerIdxNow < steps.length - 1 ? `「${steps[ledgerIdxNow + 1].title}」` : '回到「材料入库台账」'}`
+    ? `本页所在段 ${anchorTitle}（库存账表第 ${ledgerIdxNow + 1}/${nav.ledger.total} 本：${steps[ledgerIdxNow]?.title || nav.ledger.label}）｜ 入口 ${ledgerIdxNow > 0 ? `上一段「${steps[ledgerIdxNow - 1].title}」或库存作业页 ④ 库存账` : '库存作业页 ④ 库存账'} ｜ 完成后 ${ledgerIdxNow < steps.length - 1 ? `「${steps[ledgerIdxNow + 1].title}」` : '回到「材料入库台账」'}`
     : trackView === 'trunk' && isLinkAnchor
       ? `最近衔接段 ${anchorTitle} ｜ 上游 ${upTitle} ｜ 下游 ${downTitle}`
       : trackView === 'chain' && !chainAnchorVisible

@@ -262,7 +262,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/page/work-order-summary', short: '作业令', label: '作业令汇总', group: '业务办理' },
   { path: '/page/order-calendar', short: '日历', label: '订单日历', group: '业务办理' },
   { path: '/page/order-transfer', short: '调拨', label: '调拨订单', group: '业务办理' },
-  { path: '/stock/flow-balance', short: '库存账', label: '库存账表', group: '业务办理' },
+  // 2026-12-20 方案 A：删「库存账表」菜单项。6 本账已并入「物料与仓储」域的账表合并页，
+  // 且 6 条账表路由统一按域回退高亮「物料与仓储」；账表入口改由库存作业页 ④ 库存账 段承接。
   { path: '/page/unstarted-demand', short: '未产', label: '未产订单余量', group: '业务办理' },
   { path: '/stock/theoretical', short: '理论库存', label: '理论订单库存', group: '业务办理' },
   { path: '/page/material-consumption', short: '材料差异', label: '材料差异明细', group: '业务办理' },

@@ -39,3 +39,17 @@
     border-bottom: 1px solid transparent;
   }
 }
+
+/* 库存作业页 ④ 库存账 段（本节点账表，2026-12-20 用户拍板「④ = 本节点账表」）
+   二级账表条与账表合并页同一形态；窄屏 6 段换行。 */
+.ledger-account {
+  margin-top: 6px;
+}
+
+.ledger-sub-tabs {
+  margin: 6px 0 4px;
+}
+
+.ledger-account .button {
+  margin-left: 8px;
+}

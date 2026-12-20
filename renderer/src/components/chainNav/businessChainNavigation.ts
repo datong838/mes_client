@@ -176,7 +176,7 @@ export function buildChainNavigation(route, parentRoute) {
       : null,
     triplet: ledgerIdx >= 0 ? ledgerTripletFor(ledgerIdx) : { trigger, action, outcome },
     notes: ledgerIdx >= 0 ? [
-      { label: '入口', text: ledgerIdx > 0 ? `左侧「库存账表」或上一段「${steps[ledgerIdx - 1].title}」` : '左侧「库存账表」' },
+      { label: '入口', text: ledgerIdx > 0 ? `左侧「物料与仓储」域或上一段「${steps[ledgerIdx - 1].title}」` : '左侧「物料与仓储」域（库存作业页 ④ 库存账）' },
       { label: '完成后', text: after ? `进入「${after.title}」` : '可回到「材料入库台账」' }
     ] : [
       { label: '分支与阻断', text: current?.boundary || firstSentence(domain.description) },

@@ -46,7 +46,7 @@ describe('G-WH-1 方向 A · 仓储账表合并页', () => {
     expect(html).toContain('① 材料入库台账');
     expect(html).toContain('谁送的、进了哪个仓、多少量多少钱');
     expect(html).toContain('class="ledger-step-note"');
-    expect(html).toContain('本页从左侧「库存账表」进入；完成后到「物料收发统计」。');
+    expect(html).toContain('本页从库存作业页 ④ 库存账 进入；完成后到「物料收发统计」。');
     // 旧跨页页签条（.workspace-sections 锚点）与各页自写的「库存链」小链已撤，页内只留一条分段条
     expect(html).not.toContain('workspace-sections');
     expect(html).not.toContain('journey-hint');

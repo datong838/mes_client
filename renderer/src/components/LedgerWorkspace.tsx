@@ -1,15 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { InventoryPage } from '../pages/d/inventory/inventory.js';
-import { MaterialFlowPage } from '../pages/d/materialStats/materialStats.js';
-import { ProductFlowBalancePage } from '../pages/d/productFlowBalance/productFlowBalance.js';
-import {
-  StocktakeVariancePage,
-  createHttpStocktakeVarianceApi,
-} from '../pages/d/stocktakeVariance/stocktakeVariance.js';
-import { ShopMaterialPickDraftPage } from '../pages/h/shopMaterialPickDraft/shopMaterialPickDraft.js';
-import { ShopMaterialUseLivePage } from '../pages/h/shopMaterialUse/shopMaterialUse.js';
 import { LEDGER_SEGMENTS as SEGMENTS, ledgerIndexOf } from './chainNav/ledgerChainData.js';
 import { setLedgerActive } from './chainNav/ledgerActiveStore.js';
+import { LedgerTabs, LedgerPanels } from './LedgerPanels.js';
 import './ledgerWorkspace.css';
 
 export { LEDGER_SEGMENTS } from './chainNav/ledgerChainData.js';
@@ -27,8 +19,6 @@ export type { LedgerSegment } from './chainNav/ledgerChainData.js';
  *     避免同一主链节点下出现多套互不一致的页内导航；
  *   · 主链路面板（顶部业务链定位）不动，仍由 AppShell 按路由装配。
  */
-const SEG_MARKS = ['①', '②', '③', '④', '⑤', '⑥'];
-
 export interface LedgerWorkspaceProps {
   /** 路由决定的初始分段（旧路由 path） */
   initial: string;
@@ -49,39 +39,20 @@ export function LedgerWorkspace({ initial }: LedgerWorkspaceProps): React.ReactE
   const prevSeg = activeIdx > 0 ? SEGMENTS[activeIdx - 1] : null;
   const nextSeg = activeIdx >= 0 && activeIdx < SEGMENTS.length - 1 ? SEGMENTS[activeIdx + 1] : null;
   const entryNote = prevSeg
-    ? `本页从左侧「库存账表」或上一段「${prevSeg.label}」进入`
-    : '本页从左侧「库存账表」进入';
+    ? `本页从库存作业页 ④ 库存账 或上一段「${prevSeg.label}」进入`
+    : '本页从库存作业页 ④ 库存账 进入';
   const exitNote = nextSeg
     ? `完成后到「${nextSeg.label}」`
     : `本链已到末段，可回到「${SEGMENTS[0].label}」`;
 
   return (
     <div className="ledger-workspace" data-ledger-active={active}>
-      <div className="compact-tabs ledger-tabs" role="tablist" aria-label="仓储账表分段">
-        {SEGMENTS.map((seg, index) => (
-          <button
-            key={seg.path}
-            type="button"
-            role="tab"
-            aria-selected={active === seg.path}
-            onClick={() => setState({ route: initial, active: seg.path })}
-          >
-            <strong>{SEG_MARKS[index] ?? `${index + 1}`} {seg.label}</strong>
-            <small>{seg.note}</small>
-          </button>
-        ))}
-      </div>
+      <LedgerTabs
+        active={active}
+        onSelect={(p) => setState({ route: initial, active: p })}
+      />
       <p className="ledger-step-note">{entryNote}；{exitNote}。</p>
-      <div role="tabpanel" aria-label="仓储账表内容">
-        {active === '/stock/receipts' && <InventoryPage embedded />}
-        {active === '/stock/material-flow' && <MaterialFlowPage embedded />}
-        {active === '/stock/flow-balance' && <ProductFlowBalancePage embedded />}
-        {active === '/more/shop-material-pick' && <ShopMaterialPickDraftPage embedded />}
-        {active === '/more/shop-material-use' && <ShopMaterialUseLivePage embedded />}
-        {active === '/more/stocktake-variance' && (
-          <StocktakeVariancePage embedded api={createHttpStocktakeVarianceApi('')} />
-        )}
-      </div>
+      <LedgerPanels active={active} />
     </div>
   );
 }

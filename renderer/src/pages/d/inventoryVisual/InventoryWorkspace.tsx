@@ -2,6 +2,7 @@
 import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import '../../../components/visualShared/workspaceSourceSwitch.css';
 import {useInventorySummary,describeInventory} from '../shared/useTodaySummaries';
+import {LedgerAccountSection} from '../../../components/LedgerPanels';
 function IvRealSummary(){const real=useInventorySummary();return <section className="ui-hint" role="status"><strong>现有记录可查到库存实物与历史出库；库存账仍在建设，暂无账面数量可承接。</strong><br/><span>余料退库与库存调整在库里没有发生过真实业务动作：办理区只讲规则边界与责任分工，不写入任何库存或单据。</span><details className="inventory-data-note"><summary>数据说明</summary><p>{describeInventory(real)}</p></details></section>;}
 import SameOrderMaterialReturn from './SameOrderMaterialReturn';
 import {readProductionPlanIntake} from '../productionSourcesVisual/productionPlanIntake';
@@ -186,6 +187,6 @@ export default function InventoryWorkspace({initialStep='batch'}={}){
   {step==='move'&&<IndependentInventoryWorkspace presetAction="move" />}
   {step==='issue'&&<nav className="business-work-areas inventory-business-areas" aria-label="库存办理区"><button type="button" aria-pressed={mode==='same-order'} onClick={()=>setMode('same-order')}>生产单余料退库<small>按生产单核余料与退库</small></button><button type="button" aria-pressed={mode==='independent'} onClick={()=>setMode('independent')}>库存移位、领退与定义<small>按真实库位与预约办理移位、领退、保管接力</small></button></nav>}
   {step==='issue'&&(mode==='same-order'?<SameOrderMaterialReturn key={order} order={order}/>:<IndependentInventoryWorkspace presetAction="issue" />)}
-  {step==='account'&&<IvRealSummary />}
+  {step==='account'&&<LedgerAccountSection><IvRealSummary /></LedgerAccountSection>}
  </>;
 }
