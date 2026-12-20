@@ -367,7 +367,7 @@ interface LiveRow {
   lastUsedAt: string;
 }
 
-export const ShopMaterialUseLivePage: React.FC = () => {
+export const ShopMaterialUseLivePage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const [rows, setRows] = React.useState<LiveRow[]>([]);
   const [total, setTotal] = React.useState(0);
   const [page, setPage] = React.useState(1);
@@ -409,19 +409,11 @@ export const ShopMaterialUseLivePage: React.FC = () => {
             用料看的是「实际领走多少」——一支料一个批次，批次决定追溯。
           </>
         }
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '现场用料（本步骤）', path: '/more/shop-material-use', current: true },
           { label: '现场领料', path: '/more/shop-material-pick' },
           { label: '物料收发统计', path: '/stock/material-flow' },
           { label: '收发平衡', path: '/stock/flow-balance' },
-        ]}
-        stepLabel={{ title: '库存链', note: '收 → 存 → 领 → 用料 → 退；用料记实际领走' }}
-        steps={[
-          { title: '收货暂收', owner: '收货岗', state: 'done' },
-          { title: '库存分状态', owner: '仓库', state: 'done' },
-          { title: '领料出库', owner: '车间 / 仓库', state: 'done' },
-          { title: '现场用料', owner: '车间', state: 'current' },
-          { title: '余料退库', owner: '车间 → 质量 / 仓库' },
         ]}
         status={
           <ProtoStatus

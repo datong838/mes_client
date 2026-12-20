@@ -274,6 +274,8 @@ export interface ShopMaterialPickDraftPageProps {
   initialDraftId?: string;
   /** API base url */
   baseUrl?: string;
+  /** 在仓储账表合并页内渲染：账表分段条由合并页统一给出，本组件不再渲染旧跨页页签与自写库存链 */
+  embedded?: boolean;
 }
 
 // baseUrl 必须为空串：请求路径本身已含 /api/tnet，再拼一次会变成 /api/api/... →
@@ -385,19 +387,11 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
             余料退库退回哪张单，就改哪张单的实际耗用。
           </>
         }
-        tabs={[
+        tabs={props.embedded ? undefined : [
           { label: '领料出库（本步骤）', path: '/more/shop-material-pick', current: true },
           { label: '现场用料', path: '/more/shop-material-use' },
           { label: '材料入库', path: '/stock/receipts' },
           { label: '收发平衡', path: '/stock/flow-balance' },
-        ]}
-        stepLabel={{ title: '库存链', note: '收 → 存 → 领 → 退 → 发；退料是把成本搬回去' }}
-        steps={[
-          { title: '收货暂收', owner: '收货岗', state: 'done' },
-          { title: '库存分状态', owner: '仓库', state: 'done' },
-          { title: '领料出库', owner: '车间 / 仓库', state: 'current' },
-          { title: '余料退库', owner: '车间 → 质量 / 仓库' },
-          { title: '发货出库', owner: '发运岗' },
         ]}
         status={
           <ProtoStatus
@@ -424,6 +418,7 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
             台账读取失败：{ledgerError}
           </div>
         )}
+        <div className="table-scroll">
         <table data-testid="ledger-table">
           <thead>
             <tr>
@@ -462,6 +457,7 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
             )}
           </tbody>
         </table>
+        </div>
 
         <div className="pager" role="group" aria-label="领料单分页">
           <button type="button" className="pager-step" disabled={page <= 1} onClick={() => setPage(page - 1)}>
@@ -548,6 +544,7 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
           </button>
         </div>
 
+        <div className="table-scroll">
         <table className="line-table" data-testid="line-table">
           <thead>
             <tr>
@@ -576,6 +573,7 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
             )}
           </tbody>
         </table>
+        </div>
 
         <div className="toolbar">
           <button type="button" data-testid="btn-submit" disabled={submitting} onClick={() => void handleSubmit()}>

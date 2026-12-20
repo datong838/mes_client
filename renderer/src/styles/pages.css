@@ -1362,6 +1362,19 @@ tbody td[colSpan] {
   min-width: 0;
 }
 
+/* 窄屏（≤760px）：标题与说明改上下两行。
+   2026-12-20 实测补：dense 把说明设成 flex:1 + min-width:0 后，窄屏标题占满一行、说明被挤成几像素宽的竖条
+   （现场领料与材料出库页 390 宽实测），说明必须整行落到标题下一行，不能被压成窄列。 */
+@media (max-width: 760px) {
+  .proto-page.dense .title-row {
+    align-items: flex-start;
+  }
+
+  .proto-page.dense .title-row .subtle.proto-hint {
+    flex: 1 1 100%;
+  }
+}
+
 .proto-page.dense .status-line {
   margin-bottom: 12px;
 }

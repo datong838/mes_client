@@ -151,9 +151,11 @@ export function createHttpBalanceApi(baseUrl = ''): BalanceApi {
 
 export interface ProductFlowBalancePageProps {
   api?: BalanceApi;
+  /** 在仓储账表合并页内渲染：账表分段条由合并页统一给出，本组件不再渲染旧跨页页签与自写库存链 */
+  embedded?: boolean;
 }
 
-export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ api }) => {
+export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ api, embedded = false }) => {
   const activeApi = useMemo<BalanceApi>(() => api ?? createHttpBalanceApi(''), [api]);
   const [data, setData] = useState<BalancePage | null>(null);
   const [loading, setLoading] = useState(false);
@@ -190,19 +192,11 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
             入库明细见「材料入库台账」，出库见「现场领料与材料出库」。
           </>
         }
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '材料入库台账', path: '/stock/receipts' },
           { label: '物料收发统计', path: '/stock/material-flow' },
           { label: '物料收发平衡（本步骤）', path: '/stock/flow-balance', current: true },
           { label: '现场领料与材料出库', path: '/more/shop-material-pick' },
-        ]}
-        stepLabel={{ title: '库存链', note: '暂收 → 检验 → 入库上架 → 领用出库 → 盘点' }}
-        steps={[
-          { title: '收货暂收', owner: '仓库 / 收货', state: 'done' },
-          { title: '检验待检', owner: '质量', state: 'done' },
-          { title: '入库上架', owner: '仓库', state: 'done' },
-          { title: '领用出库', owner: '车间 / 仓储', state: 'done' },
-          { title: '结存与盘点', owner: '仓储 / 财务', state: 'current' },
         ]}
       >
 
@@ -240,6 +234,7 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
           </div>
 
           <ProtoSection title="平衡校验" bleed={false} meta="期初 + 入库 − 出库 = 期末">
+            <div className="table-scroll">
             <table>
               <thead>
                 <tr>
@@ -285,6 +280,7 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
                 </tr>
               </tbody>
             </table>
+            </div>
           </ProtoSection>
 
           <ProtoSection
@@ -343,6 +339,7 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
           </ProtoSection>
 
           <ProtoSection title="口径说明" bleed={false}>
+            <div className="table-scroll">
             <table className="wrap-cells">
               <thead>
                 <tr>
@@ -372,6 +369,7 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
                 </tr>
               </tbody>
             </table>
+            </div>
             {data.note && <p className="subtle">{data.note}</p>}
           </ProtoSection>
         </>

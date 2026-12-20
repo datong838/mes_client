@@ -192,6 +192,8 @@ export function buildQuery(
 
 export interface MaterialFlowPageProps {
   http?: HttpClientLike;
+  /** 在仓储账表合并页内渲染：账表分段条由合并页统一给出，本组件不再渲染旧跨页页签与自写库存链 */
+  embedded?: boolean;
 }
 
 export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactElement {
@@ -260,19 +262,11 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
             {periodLabel(summary?.periodFrom ?? '')} ~ {periodLabel(summary?.periodTo ?? '')}。
           </>
         }
-        tabs={[
+        tabs={props.embedded ? undefined : [
           { label: '物料收发（本步骤）', path: '/stock/material-flow', current: true },
           { label: '材料入库台账', path: '/stock/receipts' },
           { label: '物料收发平衡', path: '/stock/flow-balance' },
           { label: '现场领料', path: '/more/shop-material-pick' },
-        ]}
-        stepLabel={{ title: '库存链', note: '入库 → 领用出库 → 净变动 → 结存 → 盘点' }}
-        steps={[
-          { title: '采购入库', owner: '仓库 / 收货', state: 'done' },
-          { title: '领用出库', owner: '车间 / 仓储', state: 'done' },
-          { title: '物料净变动', owner: '物料核算', state: 'current' },
-          { title: '结存核对', owner: '仓库' },
-          { title: '盘点差异', owner: '仓储 / 财务' },
         ]}
         status={
           <ProtoStatus

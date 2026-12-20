@@ -120,6 +120,8 @@ export interface StocktakeVariancePageProps {
   initialKeyword?: string;
   initialStatus?: StocktakeVarianceStatus | 'ALL';
   pageSize?: number;
+  /** 在仓储账表合并页内渲染：账表分段条由合并页统一给出，本组件不再渲染旧跨页页签与自写库存链 */
+  embedded?: boolean;
 }
 
 /** 路由注入的 api 缺少 list 时的回退实现（模块级常量：引用稳定，避免 load 依赖变化引发死循环） */
@@ -193,19 +195,11 @@ export function StocktakeVariancePage(props: StocktakeVariancePageProps): JSX.El
         eyebrow="WH-05 / 盘点差异与后续责任"
         title="盘点差异"
         hint={<>账上与实物对不上的部分，按盘点单与 SKU 列出。差异的正负与状态都照现有数据原值显示，不替业务判断。</>}
-        tabs={[
+        tabs={props.embedded ? undefined : [
           { label: '材料入库台账', path: '/stock/receipts' },
           { label: '物料收发统计', path: '/stock/material-flow' },
           { label: '物料收发平衡', path: '/stock/flow-balance' },
           { label: '盘点差异（本步骤）', path: '/more/stocktake-variance', current: true },
-        ]}
-        stepLabel={{ title: '库存链', note: '暂收 → 检验 → 入库上架 → 领用出库 → 盘点' }}
-        steps={[
-          { title: '收货暂收', owner: '仓库 / 收货', state: 'done' },
-          { title: '检验待检', owner: '质量', state: 'done' },
-          { title: '入库上架', owner: '仓库', state: 'done' },
-          { title: '领用出库', owner: '车间 / 仓储', state: 'done' },
-          { title: '盘点差异', owner: '仓储 / 财务', state: 'current' },
         ]}
       >
         <ProtoSection title="按盘点单 / SKU 查询" bleed={false} meta="盘点差异台账">

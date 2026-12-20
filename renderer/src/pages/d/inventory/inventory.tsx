@@ -214,6 +214,8 @@ const PAGE_SIZE = 20;
 
 export interface InventoryPageProps {
   api?: ReceiptApi;
+  /** 在仓储账表合并页内渲染：账表分段条由合并页统一给出，本组件不再渲染旧跨页页签 */
+  embedded?: boolean;
 }
 
 export function InventoryPage(props: InventoryPageProps): React.ReactElement {
@@ -298,8 +300,9 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
   const sm = data?.summary;
 
-  // 2026-12-20 导航收敛：本页不向 ProtoPage 传 steps/stepLabel，页内只留一层页签条；
-  // 前后关系（收货→检验→入库→领用→盘点）由顶部业务链定位承接（E35-13：两种"可点"不混）。
+  // 2026-12-20 账表合并（G-WH-1 方向 A）：六本账表并入一页，页内分段条由 LedgerWorkspace 统一渲染；
+  // 本页只在独立渲染时（embedded 未传）才保留旧跨页页签，合并页内不再各写一套。
+  const embedded = Boolean(props.embedded);
 
   return (
     <div className="inventory-receipts">
@@ -310,10 +313,10 @@ export function InventoryPage(props: InventoryPageProps): React.ReactElement {
         hint={
           <>
             库存链的入库端：谁送的、进了哪个仓、多少量多少钱。
-            出库那一半在「现场领料与材料出库」，两页合起来才是完整收发。
+            出库那一半在「现场领料与材料出库」，两本账合起来才是完整收发。
           </>
         }
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '材料入库台账（本步骤）', path: '/stock/receipts', current: true },
           { label: '物料收发统计', path: '/stock/material-flow' },
           { label: '物料收发平衡', path: '/stock/flow-balance' },

@@ -1,6 +1,7 @@
 import React from 'react';
 import { AppShell } from './components/AppShell.js';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary.js';
+import { LedgerWorkspace } from './components/LedgerWorkspace.js';
 import { SystemOverview } from './components/SystemOverview.js';
 import { RoleHome } from './pages/d/roleHome/roleHome.js';
 import { SiteMapPage } from './pages/overview/SiteMapPage.js';
@@ -9,8 +10,6 @@ import { GENERATED_ROUTES } from './routes/generated.js';
 import { DOMAIN_ROUTES } from './routes/domains.js';
 import { GENERATED_CLIENT_ROUTES } from './routes/generatedClient.js';
 import { RouteIndexPage } from './pages/routeIndex/routeIndex.js';
-import { ShopMaterialUseLivePage } from './pages/h/shopMaterialUse/shopMaterialUse.js';
-import { ShopMaterialPickDraftPage } from './pages/h/shopMaterialPickDraft/shopMaterialPickDraft.js';
 import { ShiftHandoffLivePage } from './pages/h/shiftHandoff/shiftHandoff.js';
 import { ShiftTaskProgressLivePage } from './pages/h/shiftTaskProgress/shiftTaskProgress.js';
 import { PurchaseJourneyPage, createHttpPurchaseJourneyApi } from './pages/d/purchaseJourney/purchaseJourney.js';
@@ -36,14 +35,11 @@ import { DocumentJourney, createHttpDocumentJourneyApi } from './pages/w/documen
 import { ProductVersionComparison, createHttpProductVersionComparisonApi } from './pages/d/productVersionComparison/productVersionComparison.js';
 import { ReviewRoleBrowse, createHttpReviewRoleBrowseApi } from './pages/w/reviewRoleBrowse/reviewRoleBrowse.js';
 import { MoldLifePage, createHttpMoldLifeApi } from './pages/d/moldLife/moldLife.js';
-import { StocktakeVariancePage, createHttpStocktakeVarianceApi } from './pages/d/stocktakeVariance/stocktakeVariance.js';
 import { OrderJourneyPage, createHttpOrderJourneyApi } from './pages/d/orderJourney/orderJourney.js';
 import { ToolingPage, createHttpToolingApi } from './pages/d/tooling/tooling.js';
 import { EngineeringTaskRoutePage } from './pages/d/engineeringTaskRoute/engineeringTaskRoute.js';
 import { DesignVersions } from './pages/d/designVersions/designVersions.js';
 import { CustomerEngineeringPage } from './pages/d/customerEngineering/customerEngineering.js';
-import { InventoryPage } from './pages/d/inventory/inventory.js';
-import { ProductFlowBalancePage } from './pages/d/productFlowBalance/productFlowBalance.js';
 import { ReportColumnsDraft } from './pages/d/reportColumnsDraft/reportColumnsDraft.js';
 import { ReviewFinanceWalkthrough, createHttpReviewFinanceWalkthroughApi } from './pages/w/reviewFinanceWalkthrough/reviewFinanceWalkthrough.js';
 import { OrderOutcomePage } from './pages/d/orderOutcome/orderOutcome.js';
@@ -65,7 +61,6 @@ import { CustomerCreditPage } from './pages/d/customerCredit/customerCredit.js';
 import { PeriodReopenPage } from './pages/d/periodReopen/periodReopen.js';
 import { ToolingJourneyPage } from './pages/d/toolingJourney/toolingJourney.js';
 import { MoldCustodyPage } from './pages/d/moldCustody/moldCustody.js';
-import { MaterialFlowPage } from './pages/d/materialStats/materialStats.js';
 import { ShippingLedgerPage } from './pages/d/shipping/shipping.js';
 import { EquipmentAvailabilityPage } from './pages/d/equipmentAvailability/equipmentAvailability.js';
 import { QuotationPage } from './pages/d/quotation/quotation.js';
@@ -404,7 +399,7 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '材料入库台账',
     render: () => (
       <PageShell title="材料入库台账">
-        <InventoryPage />
+        <LedgerWorkspace initial="/stock/receipts" />
       </PageShell>
     ),
   },
@@ -422,7 +417,7 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '物料收发统计',
     render: () => (
       <PageShell title="物料收发统计">
-        <MaterialFlowPage />
+        <LedgerWorkspace initial="/stock/material-flow" />
       </PageShell>
     ),
   },
@@ -431,7 +426,7 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '物料收发平衡',
     render: () => (
       <PageShell title="物料收发平衡">
-        <ProductFlowBalancePage />
+        <LedgerWorkspace initial="/stock/flow-balance" />
       </PageShell>
     ),
   },
@@ -694,7 +689,7 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '盘点差异',
     render: () => (
       <PageShell title="盘点差异">
-        <StocktakeVariancePage api={createHttpStocktakeVarianceApi('')} />
+        <LedgerWorkspace initial="/more/stocktake-variance" />
       </PageShell>
     ),
   },
@@ -721,7 +716,7 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '现场用料',
     render: () => (
       <PageShell title="现场用料">
-        <ShopMaterialUseLivePage />
+        <LedgerWorkspace initial="/more/shop-material-use" />
       </PageShell>
     ),
   },
@@ -730,7 +725,7 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '现场领料与材料出库',
     render: () => (
       <PageShell title="现场领料与材料出库">
-        <ShopMaterialPickDraftPage />
+        <LedgerWorkspace initial="/more/shop-material-pick" />
       </PageShell>
     ),
   },
