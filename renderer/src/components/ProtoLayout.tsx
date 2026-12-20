@@ -2,6 +2,92 @@ import React from 'react';
 import { stripDomainCode } from '../lib/businessTerms.js';
 
 /**
+ * 跨页页签名称统一表（2026-12-20 用户发现：同一页面在不同页的页签里叫不同名字，
+ * 如 /stock/receipts 一会儿「材料入库」一会儿「材料入库台账」——48 个目标页存在此问题）。
+ * 规则：以路由注册名 / 页面实际标题为准；未收录的 path 保持页面原写 label。
+ * 同时统一剥掉「（本步骤）」后缀——选中态已由 aria-current 表达，无需文字重复提示。
+ */
+const CANONICAL_TAB_NAMES: Record<string, string> = {
+  '/stock/receipts': '材料入库台账',
+  '/stock/material-flow': '物料收发统计',
+  '/stock/flow-balance': '物料收发平衡',
+  '/stock/report-columns': '报表字段清单',
+  '/more/shop-material-pick': '现场领料与材料出库',
+  '/more/shop-material-use': '现场用料',
+  '/more/shift-task-progress': '班组产出与工时',
+  '/more/mold-records': '模具处置台账',
+  '/production/output-history': '生产日报生成记录',
+  '/production/actual-observation': '现场观察与班次交接',
+  '/production/shortage-review': '生产备料缺口',
+  '/production/task-preparation': '备产（待开工订单）',
+  '/order/batch-planning': '订单分批排产',
+  '/order/delivery-risk': '交付风险池',
+  '/order/link-audit': '订单链路走查',
+  '/page/sales-risk-overview': '订单履约风险指标',
+  '/page/sales-task-route': '从客户需求到销售订单',
+  '/page/schedule-review': '查看排程候选方案',
+  '/page/settlement-source': '多来源结算资料核对',
+  '/page/spec-entry': '物料尺寸规格录入',
+  '/page/spot-balance': '在制结存与现货估值',
+  '/page/warehouse-task-route': '仓储任务路由',
+  '/page/admin-task-route': '账号、资料与终端管理任务路由',
+  '/page/complaint-measures': '客户问题与改进措施',
+  '/page/configuration-governance': '校验审批与能力治理',
+  '/page/customer-service': '企业服务概览',
+  '/page/employee-qualification': '员工任职与岗位资格',
+  '/page/mold-retirement': '模具退役与再评估',
+  '/page/people-qualifications': '人员任职与资格',
+  '/page/planning-readiness': '生产准备看板',
+  '/page/production-task-route': '生产任务与现场报工',
+  '/page/resource-load': '设备日程与负荷',
+  '/page/review-factory-walkthrough': '工厂走查',
+  '/page/review-production-index': '生产执行记录审核',
+  '/trace/order': '订单主线穿透',
+  '/master/version-comparison': '产品版本对照',
+  '/purchase/supplier-comparison': '同物料多供应商比价',
+  '/system/role-browse': '用户与权限浏览',
+  '/engineering/customer-products': '客户产品工程档案',
+  '/finance/customer-credit': '客户结算与授信',
+  '/finance/hedge-closing': '锁价平仓',
+  '/finance/invoicing': '税票登记与期间审核',
+  '/finance/payroll-settlement': '工资结算',
+};
+
+/** 规范化页签显示名：剥「（本步骤）」+ 统一标准名（未收录的剥后缀保原名） */
+export function normalizeTabLabel(label: string, path: string): string {
+  const base = label.replace(/（本步骤）\s*$/, '');
+  return CANONICAL_TAB_NAMES[path] ?? base;
+}
+
+/**
+ * 仓储账表族页签统一链序（2026-12-20 用户发现：同组按钮在不同页顺序各排各的）。
+ * 业务序跟库存链一致：收（入库台账）→ 存（收发统计/收发平衡）→ 领（领料/用料）→ 盘（盘点差异）。
+ * 只对仓储账表族的 path 生效：组内按此序排，组外 tab 原样附后；纯仓储外的页面不受影响。
+ */
+const WAREHOUSE_LEDGER_ORDER: Record<string, number> = {
+  '/stock/receipts': 10,
+  '/stock/material-flow': 20,
+  '/stock/flow-balance': 21,
+  '/more/shop-material-pick': 30,
+  '/more/shop-material-use': 31,
+  '/more/stocktake-variance': 40,
+};
+
+/** 仓储账表族页签排序：组内含 ≥2 个账表族 path 才重排（防止误伤只带 1 个互链的页面） */
+function sortTabsForLedgerGroup(tabs: ProtoTab[]): ProtoTab[] {
+  const inGroup = tabs.filter(t => WAREHOUSE_LEDGER_ORDER[t.path] !== undefined);
+  if (inGroup.length < 2) return tabs;
+  return [...tabs].sort((a, b) => {
+    const oa = WAREHOUSE_LEDGER_ORDER[a.path];
+    const ob = WAREHOUSE_LEDGER_ORDER[b.path];
+    if (oa !== undefined && ob !== undefined) return oa - ob;
+    if (oa !== undefined) return -1;
+    if (ob !== undefined) return 1;
+    return 0;
+  });
+}
+
+/**
  * ProtoPage / ProtoSection —— 视觉稿版式适配组件（2026-12-04）
  *
  * 背景：`styles/prototype.css` 与视觉稿 `交互原型/src/styles.css` 是逐字节相同的同一份文件，
@@ -73,7 +159,8 @@ export interface ProtoPageProps {
 }
 
 export function ProtoPage(props: ProtoPageProps): React.ReactElement {
-  const { eyebrow, title, hint, tabs, steps, stepLabel, status, notice, dense = true, stepsAsHint = true, children } = props;
+  const { eyebrow, title, hint, tabs: rawTabs, steps, stepLabel, status, notice, dense = true, stepsAsHint = true, children } = props;
+  const tabs = rawTabs ? sortTabsForLedgerGroup(rawTabs) : rawTabs;
   return (
     <div className={`proto-page${dense ? ' dense' : ''}`}>
       {tabs && tabs.length > 0 && (
@@ -84,7 +171,7 @@ export function ProtoPage(props: ProtoPageProps): React.ReactElement {
               href={`#${t.path}`}
               aria-current={t.current ? 'page' : undefined}
             >
-              {t.label}
+              {normalizeTabLabel(t.label, t.path)}
             </a>
           ))}
         </nav>
@@ -99,7 +186,7 @@ export function ProtoPage(props: ProtoPageProps): React.ReactElement {
               <span className={`journey-hint-step${s.state === 'current' ? ' is-current' : ''}${
                 s.state === 'done' ? ' is-done' : ''
               }`}>
-                {s.title}{s.state === 'current' ? '（本步）' : ''}
+                {s.title}
               </span>
             </React.Fragment>
           ))}
