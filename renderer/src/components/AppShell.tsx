@@ -159,6 +159,7 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   // 盘点族 → WH-03 盘点段
   ['/page/blind-stocktake', 'warehouse'],
   ['/page/opening-stocktake', 'warehouse'],
+  ['/more/stocktake-variance', 'warehouse'],
   // 发货/运输族 → WH-04 / WH-05 段
   ['/page/shipping-pick', 'warehouse'],
   ['/page/transport-handoff', 'warehouse'],

@@ -111,6 +111,7 @@ export const domainTabWorkspaces={
   ['inventory-reservation','WH-02'],
   ['aux-material','WH-02'],
   ['blind-stocktake','WH-03'],
+  ['stocktake-variance','WH-03'],
   ['opening-stocktake','WH-03'],
   ['shipping-pick','WH-04'],
   ['opening-shipment','WH-04'],
