@@ -58,16 +58,22 @@ export interface ProtoPageProps {
   notice?: React.ReactNode;
   /**
    * 紧凑变体（2026-12-20 方案 §5B：整页紧凑化，对标排程页信息密度）。
-   * 默认关闭；开启后 .proto-page 加 dense 类，pages.css 里按 .proto-page.dense
-   * scoped 压低流程条/页头/区块标题/表格行/间距（逐块目标见方案 §5B.2）。
-   * 先在现场用料页 + 材料入库台账页两页验证，未得用户确认不推广（共享组件先一页验证规矩）。
+   * 2026-12-20 用户拍板全局整改后：**默认开启**（全站 152 页共用 ProtoPage，
+   * 松弛根因就是共享层固定高度，逐页 opt-in 会漏页）；个别确实要宽松的页传 dense={false}。
+   * pages.css 里按 .proto-page.dense scoped 压低流程条/页头/区块标题/表格行/间距。
    */
   dense?: boolean;
+  /**
+   * 步骤条以「极小单行指示」呈现（2026-12-20）：各域"××链"步骤条只是指示当前位置，
+   * 不该占 94px 整行卡片（顶部已有主链路框承载前后关系）。默认开启；
+   * 需要完整步骤卡片的页传 stepsAsHint={false}。
+   */
+  stepsAsHint?: boolean;
   children: React.ReactNode;
 }
 
 export function ProtoPage(props: ProtoPageProps): React.ReactElement {
-  const { eyebrow, title, hint, tabs, steps, stepLabel, status, notice, dense, children } = props;
+  const { eyebrow, title, hint, tabs, steps, stepLabel, status, notice, dense = true, stepsAsHint = true, children } = props;
   return (
     <div className={`proto-page${dense ? ' dense' : ''}`}>
       {tabs && tabs.length > 0 && (
@@ -84,7 +90,21 @@ export function ProtoPage(props: ProtoPageProps): React.ReactElement {
         </nav>
       )}
 
-      {steps && steps.length > 0 && (
+      {steps && steps.length > 0 && (stepsAsHint ? (
+        <nav className="journey-hint" aria-label={stepLabel?.title ?? '本条业务链'}>
+          <strong>{stepLabel?.title ?? '本条业务链'}</strong>
+          {steps.map((s, i) => (
+            <React.Fragment key={`${i}-${s.title}`}>
+              {i > 0 && <span className="journey-hint-sep" aria-hidden="true">›</span>}
+              <span className={`journey-hint-step${s.state === 'current' ? ' is-current' : ''}${
+                s.state === 'done' ? ' is-done' : ''
+              }`}>
+                {s.title}{s.state === 'current' ? '（本步）' : ''}
+              </span>
+            </React.Fragment>
+          ))}
+        </nav>
+      ) : (
         <div className="journey-strip">
           <div className="journey-label">
             <strong>{stepLabel?.title ?? '本条业务链'}</strong>
@@ -107,7 +127,7 @@ export function ProtoPage(props: ProtoPageProps): React.ReactElement {
             ))}
           </div>
         </div>
-      )}
+      ))}
 
       <header className="page-heading">
         <div className="title-row">

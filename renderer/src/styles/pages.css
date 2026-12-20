@@ -1408,6 +1408,49 @@ tbody td[colSpan] {
   margin-bottom: 12px;
 }
 
+/* 步骤条极小指示形态（2026-12-20）：库存链这类纯指示步骤压成一行，
+   不再占 94px 整行卡片。与顶部主链路框语义不重复——这里只标"我在本链哪一步"。
+   1440：单行平铺；窄屏：横滚不折行、不溢出。 */
+.journey-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-height: 30px;
+  padding: 5px 12px;
+  margin: 0 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #f9fbff;
+  font-size: 12px;
+  color: #546380;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+.journey-hint > strong {
+  flex: 0 0 auto;
+  color: #354b68;
+  font-weight: 600;
+  padding-right: 8px;
+  border-right: 1px solid var(--line);
+}
+.journey-hint-sep {
+  flex: 0 0 auto;
+  color: #aebbd0;
+}
+.journey-hint-step {
+  flex: 0 0 auto;
+  color: #8a9ab5;
+}
+.journey-hint-step.is-done {
+  color: #526583;
+}
+.journey-hint-step.is-current {
+  color: var(--blue);
+  font-weight: 600;
+}
+
 /* 跨岗协同看板：按状态横排分列（视觉稿的看板形态，原组件只有类名没有布局） */
 .w-collaboration__board {
   display: grid;

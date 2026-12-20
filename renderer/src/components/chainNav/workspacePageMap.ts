@@ -118,6 +118,12 @@ export const domainTabWorkspaces={
   ['transport-handoff','WH-05'],
   ['material-inbound','WH-02'],
   ['material-outbound','WH-02'],
+  // 2026-12-20 账表族两页漏登记（用户实测"4 个账表按钮有的有主链节点有的没有"）：
+  // /stock/material-flow→route material-flow、/stock/flow-balance→route flow-balance，
+  // 此前只登记了 /page/material-stats 的 material-stats，这两页落默认域→主链无高亮。
+  // 挂 WH-02 领退段（与材料入库台账 receipts 同段），插在代表页之后不抢 WH-02 代表页。
+  ['material-flow','WH-02'],
+  ['flow-balance','WH-02'],
   ['material-stats','WH-02'],
   ['stock-ledger','WH-02'],
   ['theoretical-stock','WH-02'],
