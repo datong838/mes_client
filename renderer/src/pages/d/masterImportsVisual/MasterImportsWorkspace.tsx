@@ -226,7 +226,7 @@ export default function MasterImportsWorkspace() {
         {error ? `主资料口径读取失败：${error}` : board ? board.evidence : '正在读取现有主资料口径…'}
       </p>
 
-      <header className="imports-heading">
+      <div className="doc-chain-links mi-chain-links"><a href="#/page/account-access">← 上一环节：账号、角色与权限</a><a href="#/page/configuration-governance">下一环节：规则与验证能力管理 →</a></div><header className="imports-heading">
         <div>
           <p className="imports-eyebrow">平台治理 · 主资料与受控导入</p>
           <h1>主资料变更与批次治理</h1>

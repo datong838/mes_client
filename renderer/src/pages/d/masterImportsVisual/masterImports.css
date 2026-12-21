@@ -43,3 +43,7 @@
 .mi-step-tabs > button{flex-wrap:wrap;gap:0 6px;text-align:left;max-width:100%;white-space:normal}
 .mi-step-tabs > button small{color:inherit;opacity:.82;font-size:11px;line-height:1.35}
 @media(max-width:520px){.mi-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}}
+.mi-chain-links{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 4px;font-size:11.5px}
+.mi-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}
+.mi-chain-links a:hover{text-decoration:underline}
+@media(max-width:820px){.mi-chain-links a{white-space:normal}}

@@ -102,3 +102,8 @@
 .outui-workspace .co-step-tabs button[aria-selected="true"] small{color:#27489c;opacity:1}
 .outui-workspace .co-step-tabs button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:760px){.outui-workspace .co-step-tabs button{flex:1 1 100%;justify-content:flex-start;border-radius:6px;border-bottom:1px solid transparent}}
+/* 2026-12-21 第二十七轮：上下游入口（平台链 DOC-03） */
+.co-chain-links{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 4px;font-size:11.5px}
+.co-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}
+.co-chain-links a:hover{text-decoration:underline}
+@media(max-width:820px){.co-chain-links a{white-space:normal}}

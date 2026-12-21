@@ -1,5 +1,5 @@
 import React from 'react';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
 import Pager from '../../../components/visualShared/Pager';
 import type { AiStatusResponse, CustomerServiceOverviewResponse } from './customerServiceApi';
 
@@ -212,19 +212,20 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
 
   return (
     <div className="csw-page compact-stack">
-      <NodeStepper
-        steps={CUSTOMER_SERVICE_NODE_STEPS}
-        goal="任务消息 → 企业服务与模型额度 → 废铝换棒与委外差异结算交接"
-        currentHint="本页看企业服务合同 / 四类费用、升级需求与报价版本、模型额度账户与用量充值；三族真源均未建表，页面如实空态并保留真实相邻口径对照。"
-      />
+      <p className="csw-boundary" data-testid="csw-boundary">
+        本页查看企业服务合同与费用、升级需求与报价版本、模型额度账户与用量；各项费用与权限分别核对。
+      </p>
 
       <header className="compact-surface compact-stack csw-head">
         <div className="compact-head">
           <div className="csw-title">
-            <p className="csw-kicker">企业服务与平台治理 · ADM-01 · N68</p>
+            <p className="csw-kicker">平台治理 · 企业服务与模型额度</p>
             <h1>企业服务与模型额度</h1>
           </div>
           <div className="compact-row csw-head-actions">
+            <a className="csw-link" href="#/page/configuration-governance">
+              ← 上一环节：规则与验证能力管理
+            </a>
             <a className="csw-link" href="#/page/messages">
               任务消息
             </a>
@@ -388,7 +389,7 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
             <section className="compact-surface compact-stack" aria-label="四类费用">
               <div className="compact-head">
                 <h3>四类费用，分别看清</h3>
-                <span className="compact-count">四项金额统一「待定」· 不引用本地数值</span>
+                <span className="compact-count">四项金额统一「待定」· 待业务确认</span>
               </div>
               <div className="csw-table-scroll">
                 <table className="compact-dense csw-fee-table" data-no-pager>
@@ -413,7 +414,7 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
                 </table>
               </div>
               <p className="compact-muted">
-                金额与口径待业务确认，不引用本地 COMMERCIAL 数值，不把任何本地金额当已确认口径；AI 模型额度由客户自行订阅 / 充值，与安装、维护、升级分开。
+                金额与口径待业务确认，不把任何金额当已确认口径；AI 模型额度由客户自行订阅或充值，与安装、维护、升级分开。
               </p>
             </section>
           </div>
@@ -494,7 +495,7 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
               ) : null}
               <p className="compact-muted">
                 {overview?.note ||
-                  '现有数据没有客服工单表；monthlyTickets 用该客户累计订单数代替，responseMinutes / satisfaction 无数据源恒 0。'}
+                  '客服工单暂无记录；月工单数用该客户累计订单数代替，响应时长与满意度暂无记录。'}
               </p>
               <p className="compact-muted">
                 来源 page/customerService/overview：仅作相邻对照，不是合同、交付或模型额度数据。
@@ -504,7 +505,7 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
             <section className="compact-surface compact-stack" aria-label="企业服务口径边界">
               <div className="compact-head">
                 <h3>企业服务口径边界</h3>
-                <span className="compact-count">三族真源未建 · 空态写缺哪张表</span>
+                <span className="compact-count">三类数据暂缺 · 空态说明缺哪类数据</span>
               </div>
               <dl className="csw-facts">
                 <dt>合同 / 交付</dt>
@@ -512,9 +513,9 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
                 <dt>升级 / 报价</dt>
                 <dd>无表（0 行）：报价须版本化、限时，金额待定。</dd>
                 <dt>模型额度</dt>
-                <dd>无表（0 行）：客户额度账户另行建账，不用 AI 审查计费充当。</dd>
+                <dd>暂无记录：客户额度账户与 AI 审查计费分开核对。</dd>
                 <dt>售后 / 退回</dt>
-                <dd>不属本页主题，本页不再取用其摘要，另页 / 另卡处理。</dd>
+                <dd>不属本页主题，售后与退回到另页处理。</dd>
               </dl>
             </section>
           </div>
@@ -589,7 +590,7 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
                 <dt>限时</dt>
                 <dd>报价超过有效期须重新确认；确认意向带版本与截止时间。</dd>
                 <dt>金额</dt>
-                <dd>按功能范围评估，金额待业务确认；不写死、不引用本地数值。</dd>
+                <dd>按功能范围评估，金额待业务确认。</dd>
                 <dt>验收</dt>
                 <dd>发布 / 部署评审 → 实际部署证据 → 客户按原条件验收；验收后进入维护归属。</dd>
               </dl>
@@ -835,7 +836,7 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
                 <li>
                   企业服务合同、交付验收、已购模块、升级需求、报价版本、模型额度账户、用量账单、充值 / 退款原单：本库均无表（0 行），页面按真实空态展示。
                 </li>
-                <li>售后与退回摘要（GET page/customer-service-summary）为售后口径，不属本页主题，本页不再取用（另页 / 另卡处理）。</li>
+                <li>售后与退回摘要不属本页主题，售后与退回到另页处理。</li>
               </ul>
             </section>
 
@@ -870,7 +871,7 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
                   </li>
                 ))}
               </ul>
-              <p className="compact-muted">金额与口径待业务确认，不引用本地 COMMERCIAL 数值。</p>
+              <p className="compact-muted">金额与口径待业务确认。</p>
             </section>
 
             <section>
@@ -890,10 +891,10 @@ export default function CustomerServiceView(props: CustomerServiceViewProps) {
             <section>
               <h4>相邻口径与未知回执</h4>
               <ul className="csw-list">
-                <li>客户维保概览的 monthlyTickets 是累计订单数代替，不是客服工单；响应与满意度无数据源恒 0，不能当服务承诺。</li>
+                <li>客户维保概览的月工单数是累计订单数代替，不是客服工单；响应与满意度暂无记录，不能当服务承诺。</li>
                 <li>ai_quota / ai_usage / ai_review_audit 为 AI 审查计费的库内真实行，不是客户模型额度账户。</li>
-                <li>余额、用量、报价任一缺失时不推断、不填 0：空态写「未建表 / 0 行」并说明去哪建。</li>
-                <li>跨页口径：售后与退回另页处理；任务消息（N67）可提醒「报价待确认 / 交付待验收 / 余额不足」，提醒不代确认、收款或充值。</li>
+                <li>余额、用量、报价任一缺失时不推断、不填 0：空态说明缺哪类数据。</li>
+                <li>跨页口径：售后与退回另页处理；任务消息可提醒「报价待确认 / 交付待验收 / 余额不足」，提醒不代确认、收款或充值。</li>
               </ul>
             </section>
           </div>
