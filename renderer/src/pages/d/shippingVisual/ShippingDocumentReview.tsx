@@ -8,6 +8,7 @@ const nfmt = (v: number) => Number(v || 0).toLocaleString('zh-CN');
 
 export default function ShippingDocumentReview() {
   const w = useShippingDocuments();
+  const [expanded, setExpanded] = React.useState(false); // 2026-12-21 紧凑化：两表默认各显示前 8 行
   return (
     <section className="ship-doc-review" data-testid="shipping-document-review" aria-label="待核发货对象">
       <header className="ui-panel-head">
@@ -22,7 +23,7 @@ export default function ShippingDocumentReview() {
             <table className="ship-doc-table">
               <thead><tr><th>发货单</th><th>客户</th><th>车牌</th><th>数量</th><th>行数</th></tr></thead>
               <tbody>
-                {w.deliveries.map((d) => (
+                {(expanded ? w.deliveries : w.deliveries.slice(0, 8)).map((d) => (
                   <tr key={d.docNo}>
                     <td>{d.docNo || '来源缺失'}</td>
                     <td>{d.customerName || d.customerCode || '来源缺失'}</td>
@@ -43,7 +44,7 @@ export default function ShippingDocumentReview() {
             <table className="ship-doc-table">
               <thead><tr><th>通知单</th><th>客户</th><th>通知量</th><th>实发量</th><th>待发量</th></tr></thead>
               <tbody>
-                {w.notices.map((t) => (
+                {(expanded ? w.notices : w.notices.slice(0, 8)).map((t) => (
                   <tr key={t.docNo}>
                     <td>{t.docNo || '来源缺失'}</td>
                     <td>{t.customerName || '来源缺失'}</td>
@@ -59,6 +60,11 @@ export default function ShippingDocumentReview() {
           )}
         </div>
       </div>
+      {Math.max(w.deliveries.length, w.notices.length) > 8 && (
+        <button type="button" className="link ship-doc-toggle" onClick={() => setExpanded((v) => !v)}>
+          {expanded ? '收起（默认显示前 8 行）' : `展开全部（发货 ${w.deliveries.length} / 通知 ${w.notices.length} 行）▾`}
+        </button>
+      )}
       <details className="ship-doc-truth">
         <summary>数据说明</summary>
         <p className="ship-review-note" role="status">{describeShippingDocuments(w)}</p>
