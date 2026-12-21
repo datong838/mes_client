@@ -20,6 +20,7 @@ import {
   type PeopleResponse,
 } from './payrollSettlementApi';
 import PayrollSettlementView, {
+  PAYSLIP_PAGE_SIZE,
   PEOPLE_PAGE_SIZE,
   type DutyStatusFilter,
   type PayrollTab,
@@ -27,6 +28,19 @@ import PayrollSettlementView, {
 import './payrollSettlementWorkspace.css';
 
 const DEFAULT_ERROR = '暂时无法读取工资数据，请稍后重试；若持续失败，请联系管理员检查人事薪资服务。';
+
+export interface SettlementIntent {
+  employee: string;
+  run: string;
+}
+
+/** 承接上一环节带过来的当前对象：`?employee=<员工码>`（人事档案）或 `?run=<工资单编号>`（工资草算）。 */
+export function readSettlementIntent(hash?: string): SettlementIntent {
+  const raw = typeof hash === 'string' ? hash : typeof window !== 'undefined' ? window.location.hash : '';
+  const query = raw.split('?')[1] || '';
+  const params = new URLSearchParams(query);
+  return { employee: (params.get('employee') || '').trim(), run: (params.get('run') || '').trim() };
+}
 
 export default function PayrollSettlementWorkspace() {
   const [tab, setTab] = useState<PayrollTab>('duty');
@@ -36,6 +50,8 @@ export default function PayrollSettlementWorkspace() {
   const [summary, setSummary] = useState<PayrollSummaryResponse | null>(null);
   const [settlement, setSettlement] = useState<PayrollSettlementResponse | null>(null);
   const [payslips, setPayslips] = useState<PayslipsResponse | null>(null);
+  const [payslipPage, setPayslipPage] = useState(1);
+  const [personPayslips, setPersonPayslips] = useState<PayslipsResponse | null>(null);
   const [appeals, setAppeals] = useState<PayrollAppealsResponse | null>(null);
   const [drafts, setDrafts] = useState<PayrollDraftsResponse | null>(null);
   const [adjustments, setAdjustments] = useState<PayrollAdjustmentsResponse | null>(null);
@@ -47,19 +63,22 @@ export default function PayrollSettlementWorkspace() {
   const [peopleKeyword, setPeopleKeyword] = useState('');
   const [peopleLoading, setPeopleLoading] = useState(true);
   const [selectedPersonId, setSelectedPersonId] = useState('');
+  const [focusedRun, setFocusedRun] = useState(() => readSettlementIntent().run);
+  const [intent, setIntent] = useState<SettlementIntent>(() => readSettlementIntent());
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const baseSeq = useRef(0);
   const dutySeq = useRef(0);
   const peopleSeq = useRef(0);
+  const payslipSeq = useRef(0);
+  const personPayslipSeq = useRef(0);
 
   const loadBase = useCallback(async () => {
     const seq = ++baseSeq.current;
     setLoading(true);
     try {
-      const [summaryRes, payslipsRes, appealsRes, draftsRes, adjustmentsRes, checksRes, varianceRes] = await Promise.all([
+      const [summaryRes, appealsRes, draftsRes, adjustmentsRes, checksRes, varianceRes] = await Promise.all([
         fetchPayrollSummary(),
-        fetchPayslips({ page: 1, pageSize: 20 }),
         fetchAppeals({ page: 1, pageSize: 20 }),
         fetchPayrollDrafts({ page: 1, pageSize: 20 }),
         fetchPayrollAdjustments({ page: 1, pageSize: 20 }),
@@ -68,7 +87,6 @@ export default function PayrollSettlementWorkspace() {
       ]);
       if (seq !== baseSeq.current) return;
       setSummary(summaryRes);
-      setPayslips(payslipsRes);
       setAppeals(appealsRes);
       setDrafts(draftsRes);
       setAdjustments(adjustmentsRes);
@@ -100,6 +118,35 @@ export default function PayrollSettlementWorkspace() {
     }
   }, []);
 
+  const loadPayslips = useCallback(async (page: number) => {
+    const seq = ++payslipSeq.current;
+    try {
+      const res = await fetchPayslips({ page, pageSize: PAYSLIP_PAGE_SIZE });
+      if (seq !== payslipSeq.current) return;
+      setPayslips(res);
+      setError(null);
+    } catch (err) {
+      if (seq !== payslipSeq.current) return;
+      setError((err as Error)?.message || DEFAULT_ERROR);
+    }
+  }, []);
+
+  const loadPersonPayslips = useCallback(async (employeeCode: string) => {
+    const seq = ++personPayslipSeq.current;
+    if (!employeeCode) {
+      setPersonPayslips(null);
+      return;
+    }
+    try {
+      const res = await fetchPayslips({ page: 1, pageSize: 20, employeeCode });
+      if (seq !== personPayslipSeq.current) return;
+      setPersonPayslips(res);
+    } catch {
+      if (seq !== personPayslipSeq.current) return;
+      setPersonPayslips({ items: [], total: 0, page: 1, pageSize: 20 });
+    }
+  }, []);
+
   const loadPeople = useCallback(async (page: number, keyword: string) => {
     const seq = ++peopleSeq.current;
     setPeopleLoading(true);
@@ -124,14 +171,38 @@ export default function PayrollSettlementWorkspace() {
   useEffect(() => {
     void loadBase();
     void loadDuty('');
+    void loadPayslips(1);
     void loadPeople(1, '');
-  }, [loadBase, loadDuty, loadPeople]);
+  }, [loadBase, loadDuty, loadPayslips, loadPeople]);
+
+  useEffect(() => {
+    const onHash = () => setIntent(readSettlementIntent());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    if (intent.employee) {
+      setTab('duty');
+      setPeopleKeyword(intent.employee);
+      setPeoplePage(1);
+      setSelectedPersonId(intent.employee);
+      void loadPeople(1, intent.employee);
+      void loadPersonPayslips(intent.employee);
+    }
+    if (intent.run) {
+      setTab('duty');
+      setFocusedRun(intent.run);
+    }
+  }, [intent.employee, intent.run, loadPeople, loadPersonPayslips]);
 
   const reloadAll = useCallback(() => {
     void loadBase();
     void loadDuty(statusFilter);
+    void loadPayslips(payslipPage);
     void loadPeople(peoplePage, peopleKeyword);
-  }, [loadBase, loadDuty, loadPeople, statusFilter, peoplePage, peopleKeyword]);
+    if (selectedPersonId) void loadPersonPayslips(selectedPersonId);
+  }, [loadBase, loadDuty, loadPayslips, loadPeople, loadPersonPayslips, statusFilter, payslipPage, peoplePage, peopleKeyword, selectedPersonId]);
 
   const handleStatusFilterChange = useCallback(
     (value: DutyStatusFilter) => {
@@ -139,6 +210,23 @@ export default function PayrollSettlementWorkspace() {
       void loadDuty(value);
     },
     [loadDuty],
+  );
+
+  const handlePayslipPageChange = useCallback(
+    (page: number) => {
+      setPayslipPage(page);
+      void loadPayslips(page);
+    },
+    [loadPayslips],
+  );
+
+  const handleSelectPerson = useCallback(
+    (id: string) => {
+      setSelectedPersonId(id);
+      setPersonPayslips(null);
+      void loadPersonPayslips(id);
+    },
+    [loadPersonPayslips],
   );
 
   const handlePeoplePageChange = useCallback(
@@ -176,6 +264,9 @@ export default function PayrollSettlementWorkspace() {
       statusFilter={statusFilter}
       onStatusFilterChange={handleStatusFilterChange}
       payslips={payslips}
+      payslipPage={payslipPage}
+      onPayslipPageChange={handlePayslipPageChange}
+      personPayslips={personPayslips}
       appeals={appeals}
       drafts={drafts}
       adjustments={adjustments}
@@ -190,7 +281,9 @@ export default function PayrollSettlementWorkspace() {
       onPeopleClear={handlePeopleClear}
       peopleLoading={peopleLoading}
       selectedPersonId={selectedPersonId}
-      onSelectPerson={setSelectedPersonId}
+      onSelectPerson={handleSelectPerson}
+      focusedRun={focusedRun}
+      onFocusRun={setFocusedRun}
       drawerOpen={drawerOpen}
       onDrawerOpenChange={setDrawerOpen}
     />

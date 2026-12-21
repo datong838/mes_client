@@ -44,3 +44,12 @@
 .pay-statement-readonly p{margin:0;font-size:12px;line-height:1.6;color:var(--ink)}
 .pay-statement-readonly .button{justify-self:start;text-decoration:none}
 @media(max-width:520px){.pay-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}}
+
+/* 第二十四轮：页名与上下游入口；口径由现有工资单/工资条派生 */
+.pay-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 6px}
+.pay-kicker{margin:0;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.3px}
+.pay-head h1{margin:2px 0 0;font-size:18px;font-weight:650;line-height:1.35;color:var(--ink)}
+.pay-head-actions{gap:8px;align-items:center;flex-wrap:wrap}
+.pay-link{color:var(--blue,#27489c);font-size:12px;font-weight:600;text-decoration:none;padding:3px 6px;border-radius:5px}
+.pay-link:hover{background:var(--blue-soft,#e8eefb);text-decoration:underline}
+.pay-step-note a{color:var(--blue,#27489c);font-weight:600}

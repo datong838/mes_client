@@ -230,6 +230,30 @@ button.psv-chip:hover {
   font-size: 11px;
   overflow-wrap: anywhere;
 }
+/* 当前承接的工资单：一行说明 + 去工资条 */
+.psv-run-focus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 5px 8px;
+  border: 1px solid #cfdcf2;
+  border-radius: 6px;
+  background: #e8eefb;
+  color: #1d3468;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.psv-run-focus .button {
+  min-height: 24px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.psv-page .psv-table-scroll tbody tr.psv-run-row {
+  cursor: pointer;
+}
 
 /* 密集表：紧凑基线由 compact.css 提供，这里补业务单元格与最小宽 */
 .psv-page .psv-table-scroll table {

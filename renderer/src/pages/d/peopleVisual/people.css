@@ -52,3 +52,12 @@
 .pq-step-tabs > button small{color:inherit;opacity:.82;font-size:11px;line-height:1.35}
 .pq-step-note{margin:0 0 8px;padding:4px 8px;font-size:12px;line-height:1.5}
 @media(max-width:520px){.pq-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}}
+
+/* 第二十四轮：单排 7 项人事任务页签；第二排旧任务导航已合并；办理口径与边界默认折叠 */
+.pq-step-tabs > button{flex-wrap:wrap;gap:0 6px;text-align:left}
+.pq-exception-fold{margin:10px 0 0;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pq-exception-fold>summary{cursor:pointer;padding:8px 12px;font-size:12px;font-weight:600;color:var(--blue,#27489c)}
+.pq-exception-fold .pq-exception{margin:0;padding:0 12px 10px}
+.people-review aside a.button{display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--blue) 60%,var(--ink));border-radius:8px;color:var(--white);min-height:44px;padding:10px 12px;font-weight:600;text-decoration:none;text-align:center}
+.people-review aside a.button:hover{text-decoration:none}
+.people-task-summary{margin-top:0}

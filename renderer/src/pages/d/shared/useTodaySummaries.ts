@@ -126,9 +126,8 @@ export function usePayrollSummary() {
   }), PR_EMPTY);
 }
 export function describePayroll(s: PayrollSummary): string {
-  return `现有数据：工资批次 ${fmtNum(s.runs)} 个（历史占位）、工资行 ${fmtNum(s.lines)} 行、`
-    + `调整 ${fmtNum(s.adjustments)} 条、工资单 ${fmtNum(s.statements)} 份；`
-    + `而在册员工 ${fmtNum(s.employees)} 人、日工时 ${fmtNum(s.laborDays)} 行 —— 工时数据量大，工资尚未核算。`;
+  return `现有数据：历史迁移工资批次 ${fmtNum(s.runs)} 条、工资行 ${fmtNum(s.lines)} 行、`
+    + `工资调整 ${fmtNum(s.adjustments)} 条；在册员工 ${fmtNum(s.employees)} 人、日工时 ${fmtNum(s.laborDays)} 行。`;
 }
 
 // ── 现场观察（复用质量域端点）─────────────────────────────────
