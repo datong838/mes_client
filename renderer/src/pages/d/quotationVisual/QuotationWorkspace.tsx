@@ -24,6 +24,16 @@ import {
 const EMPTY_DRAFT: DraftQuote = { customerCode: '', lines: [] };
 
 /** 从地址栏 ?tab= 读取报价页签（只认三个合法页签，其它回落报价台账）。 */
+function customerFromHash(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const hash = window.location.hash || '';
+    const q = hash.indexOf('?');
+    if (q < 0) return '';
+    return new URLSearchParams(hash.slice(q + 1)).get('customer') || '';
+  } catch { return ''; }
+}
+
 function tabFromHash(): QuotationTab {
   if (typeof window === 'undefined') return 'ledger';
   try {
@@ -78,7 +88,7 @@ export default function QuotationWorkspace() {
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<QuotationFilters>({
     status: 'all',
-    customerCode: '',
+    customerCode: customerFromHash(), // 2026-12-21 承接：从需求行带 ?customer= 进来按客户筛报价
     keyword: '',
   });
   const [selectedNo, setSelectedNo] = useState('');
