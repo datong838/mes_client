@@ -118,7 +118,7 @@ function Fact({ label, children }) {
 function OrderRegister(){
  const [page,setPage]=useState(1);
  const [keyword,setKeyword]=useState('');
- const PAGE=20; // F26/P5：全站统一每页 20 条（与 TableAutoPager 口径一致）
+ const PAGE=12; // 2026-12-21 紧凑化：每页 20→12（20 条×640px 过长）；分页容量与 TableAutoPager 口径说明见下
  // 2026-12-10 Q22：分页/筛选/排序全部下推后端；页面只渲染当前页。
  const [sort,setSort]=useDurableState('sales.order.register.sort.v1',{key:'due',dir:'asc'});
  const sortToApi = sort.key==='no' ? 'order' : sort.key==='open' ? 'pending' : 'due';
@@ -200,7 +200,7 @@ export default function SalesOrdersWorkspace() {
   if (materializationSourceOpen) return <><button className="button secondary" onClick={() => { setMaterializationSourceOpen(false); setCompleteOrderDraftOpen(false); }}>返回原订单任务工作区</button><button className="button secondary" onClick={() => setConfirmationPreparationOpen(true)}>准备订单确认与分批候选</button><OrderMaterializationWorkspace onOpenDraft={() => { setDraftReturnToLifecycle(false); setMaterializationSourceOpen(false); setCompleteOrderDraftOpen(true); }} /></>;
   if (completeOrderDraftOpen) return <><a className="button secondary" href="#workbench">返回岗位工作台</a><button className="button secondary" onClick={() => { setCompleteOrderDraftOpen(false); if (draftReturnToLifecycle) setLocalOrderLifecycleOpen(true); setDraftReturnToLifecycle(false); }}>{draftReturnToLifecycle ? "返回订单与分批办理" : "返回原订单任务工作区"}</button><button className="button secondary" onClick={() => { setDraftReturnToLifecycle(false); setMaterializationSourceOpen(true); }}>查看同稿订单物化来源</button><OrderDraftWorkspace /></>;
   return <div className="sorder-workspace sorder-compact"><div className="sorder-main">
-    <header className="sorder-heading"><div><small>销售工作台 · 订单与批次交付</small><h1>订单与批次交付</h1><p className="ui-hint">本页只读核对现有订单底数与在制订单清单，不再单列办理步骤；订单确认与分批交付的办理入口在下方「其他订单办理入口」。确认交付承诺不代表已经完成生产或发货。</p><div style={{marginLeft:'auto'}}><SendToStats className="link" page="订单与分批交付" source="客户订单" label="全部未交订单 · 按客户" /><button type="button" className="button secondary sorder-drawer-btn" onClick={() => setDrawerOpen(true)}>口径与来源</button></div></div></header>
+    <header className="sorder-heading"><div><small>销售工作台 · 订单与批次交付</small><h1>订单与批次交付</h1><p className="ui-hint">本页只读核对现有订单底数与在制订单清单；订单确认与分批交付当前尚未开放正式办理（现有订单均为迁移草稿快照，尚未有确认与交付批次记录），本地准备与候选分批在下方「其他订单办理入口」。确认交付承诺不代表已经完成生产或发货。</p><div style={{marginLeft:'auto'}}><SendToStats className="link" page="订单与分批交付" source="客户订单" label="全部未交订单 · 按客户" /><button type="button" className="button secondary sorder-drawer-btn" onClick={() => setDrawerOpen(true)}>口径与来源</button></div></div></header>
     <RealBoundary />
     <OrderRegister />
     <details className="surface sorder-other"><summary>其他订单办理入口</summary><p>分别核对所选资料与办理条件，再进入对应步骤。</p><div className="sorder-other-grid"><article><h2>从草稿到分批确认</h2><p>沿已收草稿核对、独立审核、形成订单并确认交付批次。</p><button className="button secondary" onClick={() => setLocalOrderLifecycleOpen(true)}>办理订单与分批</button></article><article><h2>核对形成订单的资料</h2><p>查看已收草稿的订单行、引用和需补齐的资料。</p><button className="button secondary" onClick={() => setMaterializationSourceOpen(true)}>核对订单资料</button></article><article><h2>编制或修改订单草稿</h2><p>根据客户原件填写完整订单行，保存后交后续办理。</p><button className="button secondary" onClick={() => { setDraftReturnToLifecycle(false); setCompleteOrderDraftOpen(true); }}>进入订单草稿</button></article></div></details>
