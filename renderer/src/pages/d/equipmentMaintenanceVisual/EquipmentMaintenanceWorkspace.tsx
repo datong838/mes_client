@@ -1,5 +1,7 @@
 // @ts-nocheck — 视觉稿移植（九十节）
 import ContextHint from '../../../components/visualShared/ContextHint';
+import {InPageStepBar} from '../../../components/visualShared/InPageStepBar';
+import {AiPageBlock} from '../../../components/chainNav/AiPageBlock';
 import { DesignTool } from '../../../components/visualShared/DesignReviewTools';
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef, useId } from "react";
 // phosphor-icons 内联替换（视觉稿移植）
@@ -21,7 +23,7 @@ import MaintenancePlanReview from './MaintenancePlanReview';
 // N24 · EQ-02 报障、维修与备件：四节点定位条（报障 → 维修派工 → 备件 → 完成）。
 // 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
 export const MT_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '报障', hint: '本页：设备 101 台在册；维修工单 1 行全是占位', state: 'current' },
+  { no: 1, label: '报障', hint: '本页：设备 101 台在册；维修工单 0 条', state: 'current' },
   { no: 2, label: '维修派工', hint: '维修事件/控制/完成/派工；新库全 0', state: 'todo' },
   { no: 3, label: '备件', hint: '备件主数据与领用；新库备件 0', state: 'todo' },
   { no: 4, label: '完成', hint: '维修完成与停机记录；新库全 0', state: 'todo' },
@@ -52,7 +54,7 @@ function MaintRealNote(){
   const eq=(real.equipments||[]).map(e=>e.code).join('、');
   return <section className="surface" role="status" aria-label="现有数据设备维修口径"><h2>现有数据设备维修口径</h2>
     {real.error?<p>设备维修口径读取失败；本页不展示任何本地维修案例。</p>:<>
-      <p>{`现有数据设备 ${fmt(x.equipments)} 台（真实设备编号：${eq||'未取得'}）；现有数据没有真实维修工单（占位行 ${fmt(x.orders)} 条，属历史迁移），本页不预置本地维修案例。`}</p>
+      <p>{`现有数据设备 ${fmt(x.equipments)} 台（真实设备编号：${eq||'未取得'}）；现有数据没有真实维修工单（另有历史迁移记录 ${fmt(x.orders)} 条，不是维修工单），本页不预置本地维修案例。`}</p>
       <p>{`维修事件 ${fmt(x.events)}、控制 ${fmt(x.controls)}、完工 ${fmt(x.completions)}、承责 ${fmt(x.assignments)}、备件使用 ${fmt(x.partUses)}、停机 ${fmt(x.downtimes)}、模具维修 ${fmt(x.moldOrders)}、备件主数据 ${fmt(x.parts)}。`}</p>
       <p>没有原工单就没有可办理的报障、本人承责与完工；本页只核对流程口径，不生成维修事实。</p></>}
   </section>;
@@ -121,6 +123,16 @@ function MaintenanceHistoryInput({record: h}) {
 }
 export default function EquipmentMaintenanceWorkspace() {
   const [state, dispatch] = useWorkspaceReducer("equipment.maintenance.workspace.v1", maintenanceReducer, initialMaintenanceState), [tab, setTab] = useWorkspaceState("equipment.maintenance.tab.v1", "report");
+  // R21：页顶 4 段步骤条改为受控——1 报障 / 2 维修派工 / 3 备件 / 4 完成 分别落到对应工作面，当前页签反向决定高亮段。
+  const MT_STEP_TAB = ["report", "responsibility", "work", "completion"];
+  const MT_TAB_STEP = { report: 0, responsibility: 1, work: 2, completion: 3 };
+  const [mtStep, setMtStep] = useState(0);
+  useEffect(() => { const k = MT_TAB_STEP[tab]; if (k != null) setMtStep(k); }, [tab]);
+  const pickMtStep = (i) => {
+    setMtStep(i);
+    setTab(MT_STEP_TAB[i]);
+    requestAnimationFrame(() => document.querySelector(".maint-tabs")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  };
   const [panel, setPanel] = useState(null), [action, setAction] = useState("report"), [step, setStep] = useState(0);
   const [taskSearch, setTaskSearch] = useWorkspaceState('equipment-maintenance-search','');
   const close = useCallback(() => setPanel(null), []);
@@ -138,7 +150,7 @@ export default function EquipmentMaintenanceWorkspace() {
     setPanel("action");
   }}>{actions[a].label}</button></Hint>;
   const timeNote = <p className="inline-note">经营日取当前办理日；时刻须含时区。计划窗口不复制为实际。现场日级/未知观察保原精度，不能据报障时刻补停机区间。</p>;
-  return <><p className="maint-boundary" data-testid="maint-boundary">{MT_BOUNDARY}</p><MaintenancePlanReview /><div className="maint-workspace"><div className="maint-main" inert={Boolean(panel)}>
+  return <><InPageStepBar steps={MT_NODE_STEPS} label="本页办理环节" active={mtStep} onSelect={pickMtStep}/><p className="maint-boundary" data-testid="maint-boundary">{MT_BOUNDARY}</p><MaintenancePlanReview /><div className="maint-workspace"><div className="maint-main" inert={Boolean(panel)}>
  <header className="maint-heading"><div><small>设备与资源 · 报障、维修与备件</small><h1>维修工单与备件</h1><p className="ui-hint">报障、本人承责、实际维修、材料和完工各自记实；复验与恢复另有责任。</p></div><span className="maint-demo">只读核对</span></header>
  <MaintRealNote/>
  <section className="pw-summary maint-summary" aria-label="当前维修概况"><div><span>当前工单</span><strong>{tasks.length ? task.code : "未取得"}</strong><small>{tasks.length ? task.title : "现有数据没有维修工单"}</small></div><div className="is-info"><span>停机与领料</span><strong>{tasks.length ? "按原工单核对" : "未取得"}</strong><small>{tasks.length ? "领料行数按原备件记录" : "无工单即无停机与领料"}</small></div><div><span>责任岗</span><strong>{roles.find((r) => r.id === c.role)?.name || "责任待核"}</strong><small>本人承责与设备资格分别核</small></div><div className="is-warn"><span>当前状态</span><strong>{tasks.length ? status(c).replace("原完工未知 · 查原key", "完工结果待确认") : "未取得"}</strong><small>完修不等于复机</small></div></section>
@@ -181,5 +193,6 @@ export default function EquipmentMaintenanceWorkspace() {
  {panel === "handoff" && <><h3>本次维修原件与下一责任</h3><dl className="maint-source"><dt>原维修工单</dt><dd>{c.order?`${c.order.id} · 第${c.order.version}版`:"尚无维修工单"}</dd><dt>原完工记录</dt><dd>{c.unknown?`待查原提交 ${c.unknown.key}`:c.completion?`${c.completion.id} · ${labels[c.completion.result]} · ${c.completion.at}`:"尚无本次完工记录"}</dd><dt>当前办理状态</dt><dd>{completionStatus}</dd><dt>设备技术资格</dt><dd>{labels[c.qualification]}；实际占用另核</dd></dl><p>{c.unknown?"先按原提交编号查询回执，再核复验依据。":!c.sourceComplete?"当前依据未齐，先核本单原件。":c.order?.state==="awaiting_acceptance"&&c.completion?"独立复验岗须按同一完工记录核安全与功能检查，再由有权岗位核有限恢复的范围和有效期。":c.order?.state==="accepted"||c.order?.state==="closed"?"独立验收记录按原工单核对。资格恢复、停机结束和实际占用分别核证。":"有本次完工记录和可读的同一依据后，独立复验岗再接续。"} </p><p>复验工作区目前使用独立案例。本面板供核对原件，尚无本工单的同一原件交接。</p><button className="button secondary" onClick={close}>返回当前维修记录</button></>}
  {panel === "boundary" && <><p>本包15准确身份，13个equipment484 B/R，材料与纠正两动作准确integration465。正常/草稿/拒绝邀约/部分完工/停止/退回重开/材料安装损耗拆出与误记/已验收结案/缺源/UNKNOWN有有限合成路径。</p><p>未实现完整Schema校验、运行锁/ACL、全部外修人员/多件/真0件和unknown原量、全部下游反向处置、真实批准、EQ03复验恢复和六端验收。所有核对资料不等真实posted。</p></>}
  </Detail>}
+ <AiPageBlock ws="maintenanceOrderReview" group="equipment" role="维修责任岗" summary="先让 AI 核维修工单与备件"/>
  </div></>;
 }

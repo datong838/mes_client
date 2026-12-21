@@ -45,7 +45,7 @@ const EMPTY: DeviceLedgerState = {
 export function describeDeviceLedger(s: DeviceLedgerState): string {
   if (s.loading) return '正在核对设备台账记录…';
   if (s.error) return `设备台账读取失败：${s.error}`;
-  return `设备台账 ${s.total} 台（状态全 启用中）；设备准备口径 ${s.equipments} 台（含产能 ${s.equipmentsWithCapacity} 台）、`
+  return `设备台账 ${s.total} 台（状态全 启用中）；设备主数据 ${s.equipments} 台（含产能 ${s.equipmentsWithCapacity} 台）、`
     + `资源 ${s.resources}、投用 ${s.commissionings}、验收 ${s.acceptances}。`;
 }
 

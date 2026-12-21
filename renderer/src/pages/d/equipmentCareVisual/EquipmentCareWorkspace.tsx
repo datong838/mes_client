@@ -1,5 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十节）
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {InPageStepBar} from '../../../components/visualShared/InPageStepBar';
 // phosphor-icons 内联替换（视觉稿移植）
 const ArrowRight=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>;
 const ArrowLeft=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg>;
@@ -20,7 +21,7 @@ import DeviceLedgerReview from './DeviceLedgerReview';
 // N23 · EQ-01 设备定义、能力与投用：四节点定位条（设备定义 → 能力与容量 → 投用 → 维修保养）。
 // 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
 export const EQ_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '设备定义', hint: '本页：设备台账 102 台、设备主数据 102 台（capacity_per_hour 全空）', state: 'current' },
+  { no: 1, label: '设备定义', hint: '本页：设备台账 100 台、设备主数据 101 台（产能已配置 0 台）', state: 'current' },
   { no: 2, label: '能力与容量', hint: '资源化、容量版本、日历与容量池；新库全 0', state: 'todo' },
   { no: 3, label: '投用', hint: '投用与验收记录；新库投用 0、验收 0', state: 'todo' },
   { no: 4, label: '维修保养', hint: '停机与保养执行；新库停机 0、保养 0', state: 'todo' },
@@ -48,8 +49,7 @@ function CareRealNote(){
   const eq=(real.equipments||[]).map(e=>e.code).join('、');
   return <section className="surface" role="status" aria-label="现有数据设备准备口径"><h2>现有数据设备准备口径</h2>
     {real.error?<p>设备准备口径读取失败；本页不展示任何本地准备案例。</p>:<>
-      <p>{`现有设备台账 ${fmt(x.equipments)} 台（真实设备编号：${eq||'未取得'}），其中小时产能已配置 ${fmt(x.equipmentsWithCapacity)} 台。`}</p>
-      <p>{`生产资源 ${fmt(x.resources)}、容量版本 ${fmt(x.capacityRevisions)}、日历版本 ${fmt(x.calendarRevisions)}、容量池 ${fmt(x.capacityPools)}、现实保留项 ${fmt(x.liveHolds)}、实际状态 ${fmt(x.actualStates)}、设备资格 ${fmt(x.qualificationControls)}、投用 ${fmt(x.commissionings)}、验收 ${fmt(x.acceptances)}。`}</p>
+      <p>{`现有设备主数据 ${fmt(x.equipments)} 台（真实设备编号：${eq||'未取得'}），其中小时产能已配置 ${fmt(x.equipmentsWithCapacity)} 台；资源、容量、日历、资格、投用与验收记录均为 0。`}</p>
       <p>没有资源化、容量、日历、资格与投用原记录，就没有可办理的准备任务；本页只核对流程口径，不生成设备事实。</p></>}
   </section>;
 }
@@ -135,6 +135,18 @@ function calendarDisplay(value){
 export default function EquipmentCareWorkspace() {
   const [state, dispatch] = useWorkspaceReducer("equipment.care.workspace.v1", equipmentCareReducer, initialEquipmentCareState);
   const [tab, setTab] = useWorkspaceState("equipment.care.tab.v1", "definition");
+  // R21：页顶 4 段步骤条改为受控——第 1/2/3 段落到本页对应工作面（设备身份与定义 / 资源与容量日历 / 投用与资格限制），
+  // 第 4 段「维修保养」交下游报障维修页；当前页签反向决定高亮段，不再出现「点了段页面不动」。
+  const CARE_STEP_TAB = ["definition", "resource", "technical"];
+  const CARE_TAB_STEP = { definition: 0, resource: 1, capacity: 1, calendar: 1, technical: 2 };
+  const [careStep, setCareStep] = useState(0);
+  useEffect(() => { const k = CARE_TAB_STEP[tab]; if (k != null) setCareStep(k); }, [tab]);
+  const pickCareStep = (i) => {
+    if (i === 3) { window.location.hash = "#/page/equipment-maintenance"; return; }
+    setCareStep(i);
+    setTab(CARE_STEP_TAB[i]);
+    requestAnimationFrame(() => document.querySelector(".care-tabs")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  };
   const [panel, setPanel] = useState(null), [action, setAction] = useState("create"), [step, setStep] = useState(0), [equipmentSearch, setEquipmentSearch] = useState("");
   const close = useCallback(() => setPanel(null), []);
   useLayoutEffect(() => {
@@ -151,7 +163,7 @@ export default function EquipmentCareWorkspace() {
     setPanel("step");
   };
   const input = (label, key, disabled = false) => <label className="care-field">{label}<input value={c.form[key]} disabled={locked || disabled} onChange={(e) => edit({ [key]: e.target.value })} /></label>;
-  return <><p className="care-boundary" data-testid="care-boundary">{EQ_BOUNDARY}</p><DeviceLedgerReview /><div className="care-workspace"><div className="care-main" inert={Boolean(panel)}>
+  return <><InPageStepBar steps={EQ_NODE_STEPS} label="本页办理环节" active={careStep} onSelect={pickCareStep}/><p className="care-boundary" data-testid="care-boundary">{EQ_BOUNDARY}</p><DeviceLedgerReview /><div className="care-workspace"><div className="care-main" inert={Boolean(panel)}>
  <header className="care-heading"><div><small>设备与资源 · 设备定义、能力与投用</small><h1>设备能力与预防维护准备</h1><p className="ui-state">{tasks.length ? `当前：设备 ${task.code} · 能力与预防维护准备待办理` : "当前：现有数据没有设备准备记录 · 只读核对流程口径"}</p><div className="ui-panel-head"><span className="ui-badge" data-tone="warning">{tasks.length ? "待办理" : "未取得"}</span><span>{tasks.length ? `共 ${tasks.length} 条 · 按单号分别打开` : "现有数据 无记录准备任务"}</span></div></div><span className="care-demo">只读核对</span></header>
  <CareRealNote/><section className="pw-summary care-summary" aria-label="当前设备准备概况"><div><span>当前设备</span><strong>{c.equipment?.id || (tasks.length ? task.code : "未取得")}</strong><small>{c.form.name || (tasks.length ? "名称待填写" : "现有数据没有设备准备任务")}</small></div><div className="is-info"><span>产能 / 容量</span><strong>{c.form.rate ? c.form.rate + " kg/h" : "未取得"}</strong><small>{c.form.capacity ? "共享容量 " + c.form.capacity : "小时产能均未配置"}</small></div><div><span>责任岗</span><strong>{roles.find((r) => r.id === c.role)?.name || "责任待核"}</strong><small>定义、资源与投用分别办理</small></div><div className="is-warn"><span>当前状态</span><strong>{queueStatus(c)}</strong><small>投用不等于已复机</small></div></section><Queue title="当前待办设备准备任务" note="选择一条任务查看其定义、资源、容量日历与投用依据。" rows={careTodoRows} count={careTodoRows.length?undefined:"现有数据 无记录准备任务"} value={c.id} onChange={(id) => dispatch({ type: "select", id })} columns={["任务号", "设备事项", "产能 / 容量", "责任岗", "状态"]} footer="设备定义、生产资源、容量日历与投用各自成事实；投用记录不等于设备已可开工。"  fold/>
  <section className="care-review" aria-label="设备与日历明细"><div className="care-review-head"><div><small>设备 / 资源与计划</small><h2>设备与日历</h2><p>当前资料 · 当前设备任务</p></div><span>{queueStatus(c)}</span></div><div className="care-review-grid"><div className="care-review-scroll"><table><thead><tr><th>设备编号</th><th>设备名称</th><th>日历时段</th><th>日历状态</th><th>保养计划</th><th>实际占用</th></tr></thead><tbody><tr><td><button type="button" onClick={()=>setPanel('source')}>{c.equipment?.id||(tasks.length?task.code:'未取得')}</button></td><td>{c.form.name||(tasks.length?'待填写':'未取得')}</td><td>{c.calendar?`${calendarDisplay(c.calendar.from)} 至 ${calendarDisplay(c.calendar.until)}`:`${calendarDisplay(c.form.from)} 至 ${calendarDisplay(c.form.until)}（待核）`}</td><td>{c.unknown?'结果待核':c.calendar?'已有日历记录':'尚未登记'}</td><td>待核对</td><td>待核对</td></tr></tbody></table></div><aside><small>当前设备</small><strong>{c.form.name||'名称待填写'}</strong><p>日历安排与保养执行、实际占用分别核对。</p><div className="care-review-draft"><strong>当前填写的容量</strong><span>工作容量：{c.form.workCapacity||'待填写'}（原单位）</span><span>预留容量：{c.form.holdCapacity||'待填写'}（原单位）</span><small>仅为页面填写，不代表现场可用量。</small></div><button type="button" onClick={()=>{setTab('definition');requestAnimationFrame(()=>document.querySelector('.care-tabs')?.scrollIntoView({behavior:'smooth',block:'start'}));}}>查看设备资料</button><button type="button" onClick={()=>{setTab('calendar');requestAnimationFrame(()=>document.querySelector('.care-tabs')?.scrollIntoView({behavior:'smooth',block:'start'}));}}>查看工作日历</button></aside></div><p className="care-review-note">未取得保养计划时保留待核；当前填写不代表实际保养或设备空闲。</p></section>

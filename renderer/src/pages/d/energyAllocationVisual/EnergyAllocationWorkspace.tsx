@@ -1,5 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十节）
 import { createPortal } from "react-dom";
+import {InPageStepBar} from '../../../components/visualShared/InPageStepBar';
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef, useId } from "react";
 // phosphor-icons 内联替换（视觉稿移植）
 const ArrowRight=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>;
@@ -19,10 +20,10 @@ import { type NodeStepperStep } from '../../../components/visualShared/NodeStepp
 // N27 · ENE-02 能源分摊与估值：四节点定位条（表计读数 → 边界 → 分摊 → 估值交接）。
 // 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
 export const ENA_NODE_STEPS: NodeStepperStep[] = [
-  { no: 1, label: '表计读数', hint: '本页含 ENE-01 上游入口；表计 1 条 LEGACY 占位、读数 0', state: 'current' },
+  { no: 1, label: '表计读数', hint: '上游表计与读数：表计 1 条、读数 0', state: 'current' },
   { no: 2, label: '边界', hint: '能源边界与边界版；新库边界 0 条', state: 'todo' },
-  { no: 3, label: '分摊', hint: '分摊运行与分摊行；新库 run 0、line 0', state: 'todo' },
-  { no: 4, label: '估值交接', hint: '估值与费用；新库 charges 0', state: 'todo' },
+  { no: 3, label: '分摊', hint: '分摊运行与分摊行；各 0 条', state: 'todo' },
+  { no: 4, label: '估值交接', hint: '估值与费用；0 条', state: 'todo' },
 ];
 export const ENA_STEPPER_GOAL = '表计读数 → 边界 → 分摊 → 估值交接';
 export const ENA_STEPPER_HINT = '本页真口径：设备 102 台在册、能源计量台账未建立（表计 1 条 LEGACY 占位）、边界/分摊/费用全 0（allocationAvailable=false），本页只做只读核对。';
@@ -128,6 +129,17 @@ export default function EnergyAllocationWorkspace() {
   // 2026-12-11 Q76：真库没有能源边界与分摊运行 → 本页只作口径对照，并先给真底数。
   const reality = useEnergyQualificationReality();
   const [state, dispatch] = useWorkspaceReducer("energy.allocation.workspace.v1", allocationReducer, initialAllocationState), [tab, setTab] = useWorkspaceState("energy.allocation.tab.v1", "allocation");
+  // R21：页顶 4 段步骤条改为受控——第 1 段「表计读数」回上游表计与读数页取来源，第 2/3/4 段落到 边界 / 分摊 / 估值 工作面；页签反向决定高亮段。
+  const ENA_STEP_TAB = [null, "boundary", "allocation", "economic"];
+  const ENA_TAB_STEP = { boundary: 1, allocation: 2, economic: 3 };
+  const [enaStep, setEnaStep] = useState(2);
+  useEffect(() => { const k = ENA_TAB_STEP[tab]; if (k != null) setEnaStep(k); }, [tab]);
+  const pickEnaStep = (i) => {
+    if (i === 0) { window.location.hash = "#/page/energy-metering"; return; }
+    setEnaStep(i);
+    setTab(ENA_STEP_TAB[i]);
+    requestAnimationFrame(() => document.querySelector(".ealloc-tabs")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  };
   const [panel, setPanel] = useState(null), [action, setAction] = useState("allocate"), [step, setStep] = useState(0), [previewTarget, setPreviewTarget] = useState(null);
   const close = useCallback(() => setPanel(null), []);
   useLayoutEffect(() => {
@@ -147,7 +159,7 @@ export default function EnergyAllocationWorkspace() {
     const own = c.run ? lineNet(c, "A") : null;
     return <><p className="ealloc-boundary" data-testid="ealloc-boundary">{ENA_BOUNDARY}</p><div className="ealloc-workspace"><header className="ealloc-heading"><div><small>设备与资源 · 能源分摊与估值 · 受限展示</small><h1>本部门能源用量</h1></div></header><p className="ui-hint">只读本范围，不返回全源预算、其他目标、费用或金额；遮蔽不等同于 0 或未录入事实。</p>{rolePicker}<section className="surface ealloc-editor"><h2>本部门已分摊用量</h2><Fact label="本部门用量">{own ? `${own.netQuantity} kWh` : "尚无已提交份额"}</Fact><p className="ealloc-note">当前仅展示本部门用量，其他部门及金额未显示。</p><Hint text="该视图只展示本部门已提交量，不提供正式动作；切换办理角色不等真实授权。"><button className="button secondary" disabled>仅查看</button></Hint><p>本次案例</p></section></div></>;
   }
-  return <><p className="ealloc-boundary" data-testid="ealloc-boundary">{ENA_BOUNDARY}</p><div className="ealloc-workspace"><div className="ealloc-main" inert={Boolean(panel)}><header className="ealloc-heading"><div><small>设备与资源 · 能源分摊与估值</small><h1>能源分摊与估值</h1></div><span className="ealloc-demo">业务工作区 · 业务资料</span></header>
+  return <><InPageStepBar steps={ENA_NODE_STEPS} label="本页办理环节" active={enaStep} onSelect={pickEnaStep}/><p className="ealloc-boundary" data-testid="ealloc-boundary">{ENA_BOUNDARY}</p><div className="ealloc-workspace"><div className="ealloc-main" inert={Boolean(panel)}><header className="ealloc-heading"><div><small>设备与资源 · 能源分摊与估值</small><h1>能源分摊与估值</h1></div><span className="ealloc-demo">业务工作区 · 业务资料</span></header>
   <p className="ui-hint">能源分摊异常与成本交接 · 原物理量、分量、份额、未分摊及净估值各自有账。</p>
   <p className="ealloc-reality" role="status">{reality.loading?'正在核对是否有能源边界与分摊运行记录…':reality.error?`能源分摊底数读取失败：${reality.error}，不显示替代情形。`:reality.allocationReason}</p><section className="pw-summary ealloc-summary" aria-label="当前分摊概况"><div><span>当前任务</span><strong>{task.code}</strong><small>{task.title}</small></div><div className="is-info"><span>来源用量 / 金额</span><strong>{c.run ? `${c.run.sourceQuantity} kWh` : "60 kWh"}</strong><small>{c.run ? (c.run.sourceAmount === null ? "原金额未确认 · 非 0" : `${c.run.sourceAmount} CNY`) : "分摊量与金额分开"}</small></div><div><span>责任岗</span><strong>{roles.find((r) => r.id === c.role)?.name || "责任待核"}</strong><small>分摊与资金责任分开</small></div><div className="is-warn"><span>当前状态</span><strong>{c.unknown ? "结果待核" : c.run ? "已登记" : "尚未登记"}</strong><small>本页不产生付款</small></div></section><Queue title="当前待办能源分摊" note="选择一条任务查看其用量、边界与费用依据。" rows={allocTodoRows} value={c.id} onChange={(id) => dispatch({ type: "select", id })} columns={["任务号", "分摊事项", "用量 / 金额", "责任岗", "状态"]} footer="用量、比例与成本分轴：比例是分摊依据，金额是已确认费用根，估值面额不另算一份成本。"  fold/><section className="ealloc-review" aria-label="当前能源分摊任务"><div className="ealloc-review-head"><div><small>本次案例</small><h2>当前能源分摊任务</h2><p>选择任务并查看用量和费用。</p></div><button type="button" className="button primary" onClick={()=>{const details=document.querySelector('.ealloc-work-details');if(details){details.open=true;requestAnimationFrame(()=>details.scrollIntoView({behavior:'smooth',block:'start'}));}}}>查看分摊任务</button></div><dl><div><dt>任务</dt><dd>{task.title}</dd></div><div><dt>可承接物理用量</dt><dd>{c.sourceComplete?`${boundaryPreview(c).quantity} kWh`:"资料待核"}</dd></div><div><dt>分摊状态</dt><dd>{c.unknown?'结果待核':c.run?'已登记':'尚未登记'}</dd></div><div><dt>登记用量</dt><dd>{c.run?`${c.run.sourceQuantity} kWh`:c.unknown?'待核对':'尚无记录'}</dd></div></dl>{P.valid&&<div className="ealloc-review-plan"><div className="ealloc-review-plan-head"><h3>分摊计划预览</h3><span>用于核对</span></div><div className="ealloc-review-plan-scroll"><table><thead><tr><th>部门</th><th>用量（千瓦时）</th><th>参考金额（元）</th></tr></thead><tbody>{P.lines.map(line=><tr key={line.key}><td>{line.key==='A'?`接收部门 A（按实际部门）`:line.key==='B'?`接收部门 B（按实际部门）`:`部门 ${line.key}`}</td><td>{line.quantity}</td><td>{line.amount===null?'待确认':line.amount}</td></tr>)}<tr><td>暂未分摊</td><td>{P.unallocated}</td><td>{P.unallocatedAmount===null?'待确认':P.unallocatedAmount}</td></tr></tbody></table></div><small>本表仅显示本次计划，不含其他已占用用量；随本页填写变化，当前记录状态见上方。</small></div>}</section><details className="ealloc-work-details"><summary>查看并编辑分摊明细</summary><div className="ealloc-toolbar">{rolePicker}<p><Info size={17} />切角色/读资料不授执行权，不触发仪器、付款、退款或第二次耗量。</p></div>
  <section className="ui-panel"><p className="ui-state">办理全程与岗位职责：先看完整路线与每步责任，再逐环节办理；原量、费用、估值与纠正分别核对。</p><section className="surface ealloc-route"><Hint text="办前先读互斥源→真实费用与估值→完整T/目标计划→一次正式承接→原份额纠正，知道每一步条件和后继。"><button className="ealloc-route-heading" onClick={() => setPanel("journey")}><ListChecks size={23} /><span><strong>办理前先看完整路线</strong><small>前提 · 责任 · 本步效力 · 后继边界</small></span></button></Hint><div className="ealloc-route-steps">{route.map((r, i) => <Hint key={r.title} text={`${r.before} ${r.boundary}`}><button onClick={() => {

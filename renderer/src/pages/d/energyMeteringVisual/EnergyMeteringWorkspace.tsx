@@ -126,6 +126,8 @@ export default function EnergyMeteringWorkspace() {
     ? text(decimal(c.usage.quantity) - decimal(c.netConsumed))
     : null;
   if (!c) {
+    // R21：空态没有可办理的计量任务，页顶 4 段条点不动、且与紧邻的台账汇总卡（表计/绑定/在用表/用量草稿/分摊）口径重复，
+    // 空态不再渲染；有任务时的正常态保留页内 5 页签办理导航。
     return <><p className="emeter-boundary" data-testid="emeter-boundary">{ENE_BOUNDARY}</p><EnergySummaryReview /><div className="emeter-workspace"><div className="emeter-main"><header className="emeter-heading"><div><small>设备与资源 · 表计与读数</small><h1>表计读数与用量确认</h1><p>表计、读数与用量资料</p></div><span className="emeter-demo">计量任务</span></header><section className="surface emeter-queue"><h2>具体计量任务</h2><p role="status">现有数据没有计量任务：能源表计只有 1 条历史迁移记录（不是真实表计），抄表与用量记录均为 0 条。本页保留办理骨架，不预置演练案例与计量编号。</p><p>有真实读数与用量来源后，本页按原表计、观察与确认流程办理。</p></section></div></div></>;
   }
   return <><p className="emeter-boundary" data-testid="emeter-boundary">{ENE_BOUNDARY}</p><EnergySummaryReview /><div className="emeter-workspace"><div className="emeter-main" inert={Boolean(panel)}><header className="emeter-heading"><div><small>设备与资源 · 表计与读数</small><h1>表计读数与用量确认</h1><p>表计、读数与用量资料</p></div><span className="emeter-demo">计量任务</span></header>

@@ -7,7 +7,7 @@ export default function EnergySummaryReview() {
   const s = useEnergySummary();
   const cells: { k: string; v: number }[] = [
     { k: '表计', v: s.meters },
-    { k: '历史迁移占位', v: s.legacyMeters },
+    { k: '历史迁移记录', v: s.legacyMeters },
     { k: '绑定', v: s.bindings },
     { k: '在用表', v: s.activeMeters },
     { k: '用量草稿', v: s.usageDrafts },

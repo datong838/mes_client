@@ -20,7 +20,9 @@ describe('P34 子链路去重与资格空态业务化（复验页）', () => {
     expect(html).toContain('data-testid="qual-boundary"');
     expect(EQ3_BOUNDARY).toContain('不产生验收、恢复或停机记录');
     expect(ENTRY_SRC).not.toContain('<NodeStepper');
-    expect(EQ3_NODE_STEPS.map(s => s.label)).toEqual(['复验', '验收', '投用', '资格恢复']);
+    // R21：原 4 段（复验/验收/投用/资格恢复）与页内工作面不是一套口径，改为与 4 个工作面一一对应；页内第二排页签已删
+    expect(EQ3_NODE_STEPS.map(s => s.label)).toEqual(['实际检查与双类验收', '有限范围与停机结束', '当前效力与限制', '原结果与测试映射']);
+    expect(html).not.toContain('qual-tabs');
     expect(EQ3_STEPPER_HINT).toContain('102 台');
   });
 
@@ -36,6 +38,7 @@ describe('P34 子链路去重与资格空态业务化（复验页）', () => {
 
   it('页内四段、AI 核对入口与真底数保留', () => {
     const html = renderToStaticMarkup(<EquipmentQualificationWorkspace />);
+    expect((html.match(/role="tablist"/g) || []).length).toBe(1);
     expect(html).toContain('设备复验与资格恢复');
     expect(html).toContain('实际检查与双类验收');
     expect(html).toContain('有限范围与停机结束');
