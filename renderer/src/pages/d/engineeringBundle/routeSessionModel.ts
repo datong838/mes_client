@@ -6,7 +6,7 @@ import {captureEngineeringSessionReadMask} from './localEngineeringPassiveStateF
 import {captureEngineeringPassiveState} from './localEngineeringPassiveStateFence';
 import {captureSpecEngineeringSourceFence} from '../productSpecification/specDraftSessionModel';
 import {readSpecEngineeringSource} from '../productSpecification/specDraftSessionModel';
-import {initialDrafts,routePayload,contentHash,stable} from './draftModel';
+import {initialDrafts,routePayload,contentHash,stable,operations} from './draftModel';
 
 // Independent, app-lifetime synthetic author. UUIDs identify explicit local source
 // records, never approval, Scope, a production writer or another module's facts.
@@ -26,11 +26,12 @@ export function setRouteAuthority(s,patch){const o=owner(s);if(!o)return denied(
 function canRead(s){const a=observeAuthority(s);return !!(s.reader&&a?.reader&&linkedSpecReadable(owner(s)));}
 function actionFrame(s){return stable(Object.fromEntries(['owner','bodyText','businessDate','reason','mode','delivery','draft','unknown','reader','author','source','read','ack','authorityRevision'].map(k=>[k,s[k]??null])));}
 function assertOwner(s){const o=owner(s);if(!o)throw new Error('本地作者会话已结束，不能恢复或重放旧结果。');return o;}
-export function initialRouteSession(){
+export function initialRouteSession(seed){
  const aliases=new Map(),sources=[];
  const resolve=alias=>{if(!aliases.has(alias)){const id=uid();aliases.set(alias,id);sources.push({alias,id,origin:'本次本地源；未连接正式MES',state:'synthetic_reference'});}return aliases.get(alias);};
  const convert=v=>Array.isArray(v)?v.map(convert):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,convert(x)])):typeof v==='string'&&v.startsWith('DEMO-')?resolve(v):v;
- const body=convert(routePayload(initialDrafts())),draftBody=convert(routePayload({...initialDrafts(),specKind:'draft'})),id=uid();
+ const base=seed||routePayload(initialDrafts());
+ const body=convert(base),draftBody=convert(seed?{...base,specRevision:undefined,specDraft:{id:'DEMO-SPEC-DRAFT-T2',expectedVersion:'2'}}:routePayload({...initialDrafts(),specKind:'draft'})),id=uid();
  owners.set(id,{head:null,pending:null,originals:new Map(),locators:new Map(),authority:{reader:true,author:true,revision:0},delivered:new Set(),sequence:0,tenantId:uid(),actorId:uid(),requestRevisions:{create:uid(),revise:uid()},sources:freeze(clone(sources)),baseline:freeze(clone(body)),specs:freeze({formal:clone(body.specRevision),draft:clone(draftBody.specDraft)})});
  return {owner:id,bodyText:JSON.stringify(body,null,2),businessDate:'2026-10-27',reason:'按当前规格和完整工序图编制路线草稿',read:false,ack:false,reader:true,author:true,authorityRevision:0,source:'current',mode:'create',delivery:'known',draft:null,history:[],unknown:null,selected:null,error:'',notice:'',busy:false};
 }
@@ -203,9 +204,10 @@ export function readRouteProfilePublicationSource(session,profileRevisionId){
 export function routeEditingSources(s){
  const o=owner(s);if(o?.profileCatalogue)return canRead(s)?clone(o.profileCatalogue):[];if(!o||!canRead(s))return [];
  const aliases=new Map(o.sources.map(x=>[x.id,x.alias]));
- const operations={'DEMO-OP-EXTRUSION':'挤压','DEMO-OP-AGING':'时效'};
+ const localNames={'DEMO-OP-EXTRUSION':'挤压','DEMO-OP-AGING':'时效'};
+ const opName=id=>{const alias=aliases.get(id);if(localNames[alias])return localNames[alias];if(operations[alias]?.name)return operations[alias].name;if(operations[id]?.name)return operations[id].name;const real=Object.values(operations).find(o=>o.id===id);return real?.name||'工序名称待核';};
  const names={'DEMO-PARAM-TEMPERATURE':'温度（摄氏度）','DEMO-PARAM-INSTRUCTION':'作业说明','DEMO-PARAM-INSPECTION':'是否要求检查'};
- const seen=new Set();return o.baseline.steps.filter(x=>{if(seen.has(x.operationType.id))return false;seen.add(x.operationType.id);return true;}).map(x=>({name:operations[aliases.get(x.operationType.id)]||'工序名称待核',template:clone(x),parameters:x.parameters.map(p=>({definitionId:p.definitionId,definitionRevisionId:p.definitionRevisionId,label:names[aliases.get(p.definitionId)]||'参数业务名称待核'}))}));
+ const seen=new Set();return o.baseline.steps.filter(x=>{if(seen.has(x.operationType.id))return false;seen.add(x.operationType.id);return true;}).map(x=>({name:opName(x.operationType.id),template:clone(x),parameters:x.parameters.map(p=>({definitionId:p.definitionId,definitionRevisionId:p.definitionRevisionId,label:names[aliases.get(p.definitionId)]||'参数业务名称待核'}))}));
 }
 
 

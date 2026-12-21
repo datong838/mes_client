@@ -146,4 +146,12 @@ describe('N08 · ENG-01 产品规格与参数编制（P01 收敛）', () => {
     const appended = CSS.slice(CSS.indexOf('N08 · ENG-01'));
     expect(appended).not.toMatch(/green/i);
   });
+
+  it('第二十五轮：页头带上下游入口（上游客户工程确认、下一环节路线与用料编制）', () => {
+    const html = renderToStaticMarkup(<ProductSpecificationWorkspace />);
+    expect(html).toContain('href="#/page/customer-engineering"');
+    expect(html).toContain('href="#/page/engineering-bundle"');
+    expect(html).toContain('← 上游依据：客户工程确认协同');
+    expect(html).toContain('下一环节：路线与用料编制 →');
+  });
 });

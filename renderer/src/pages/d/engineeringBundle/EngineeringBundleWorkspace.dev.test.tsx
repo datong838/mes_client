@@ -23,7 +23,7 @@ import EngineeringBundleWorkspace, {
   ENGINEERING_BUNDLE_ROUTE_STAGES,
   EngineeringBundleDrawer,
 } from './EngineeringBundleWorkspace';
-import { initialDrafts } from './draftModel';
+import { initialDrafts, routePayload, registerOperations } from './draftModel';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = readFileSync(join(HERE, 'EngineeringBundleWorkspace.tsx'), 'utf-8');
@@ -127,5 +127,41 @@ describe('N09 · ENG-02 路线与用料编制', () => {
     expect(CSS).toContain('#cfdcf2');
     const appended = CSS.slice(CSS.indexOf('N09 · ENG-02'));
     expect(appended).not.toMatch(/green/i);
+  });
+
+  it('第二十五轮：页签在标题下方、五个页签在各子页可见、上下游入口与路线草稿同源', () => {
+    const html = renderToStaticMarkup(<EngineeringBundleWorkspace />);
+    const hi = html.indexOf('eb-heading');
+    const ti = html.indexOf('eb-tabs');
+    expect(hi).toBeGreaterThan(0);
+    expect(ti).toBeGreaterThan(hi);
+    expect(html).toContain('href="#/page/product-specification"');
+    expect(html).toContain('href="#/page/engineering-change"');
+    expect(html).toContain('← 上一环节：产品规格与参数编制');
+    expect(html).toContain('下一环节：工程变更与适用范围 →');
+    // 路线草稿与保存记录 / 工序类型编制 两个子页也保留同一排页签（不再只有「返回」按钮）
+    expect(SRC).toContain('{tabsBar}<RouteDraftSession');
+    expect(SRC).toContain('{tabsBar}<OperationTypeDraftSession');
+    expect(SRC).not.toContain('eb-subbar');
+    // 路线草稿会话承接当前真实路线（与「工艺路线」页签同一笔路线，不再用独立 MY-ROUTE-027 草稿）
+    expect(SRC).toContain('initialRouteSession(routePayload(s))');
+    // 不再使用已废弃的假工序代码
+    expect(MODEL).not.toContain("'extrusion'");
+    expect(MODEL).not.toContain("'aging'");
+  });
+
+  it('第二十五轮：工序类型未注册或用真实工序代码时，路线草稿载荷不崩溃且带真实名称', () => {
+    registerOperations([]);
+    expect(() => routePayload(initialDrafts())).not.toThrow();
+    registerOperations([
+      { id: 'uuid-op-00', code: '00', name: '铝挤' },
+      { id: 'uuid-op-37', code: '37', name: '时效' },
+    ]);
+    const d = initialDrafts();
+    expect(d.steps.map((x: { op: string }) => x.op)).toEqual(['00', '37']);
+    const payload = routePayload(d);
+    expect(payload.steps[0].operationType.id).toBe('uuid-op-00');
+    expect(payload.steps[1].parameters[0].numberValue).toBe('180');
+    registerOperations([]);
   });
 });

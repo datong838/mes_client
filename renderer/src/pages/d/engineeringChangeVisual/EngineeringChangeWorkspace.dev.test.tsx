@@ -219,4 +219,18 @@ describe('P12 · 口径与来源抽屉、真实请求与紧凑基线（保留）
     const appended = CSS.slice(CSS.indexOf('N11 · ENG-03'));
     expect(appended).not.toMatch(/green/i);
   });
+
+  it('第二十五轮：页名在页签之前、页头带上下游入口、现有数据摘要不再重复两句', () => {
+    const html = renderToStaticMarkup(<EngineeringChangeWorkspace />);
+    const hi = html.indexOf('change-page-heading');
+    const ti = html.indexOf('ec-step-tabs');
+    expect(hi).toBeGreaterThan(0);
+    expect(ti).toBeGreaterThan(hi);
+    expect(html).toContain('href="#/page/engineering-bundle"');
+    expect(html).toContain('href="#/page/production-sources"');
+    expect(html).toContain('← 上一环节：工艺路线与用料');
+    expect(html).toContain('下一环节：需求齐套与生产来源 →');
+    expect((html.match(/当前变更计划与变更目标均为 0 条/g) || []).length).toBe(0);
+    expect(html).toContain('当前没有可展示的变更条目，不补造变更记录。');
+  });
 });
