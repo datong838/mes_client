@@ -19,6 +19,7 @@ const nfmt = (v: number) => Number(v || 0).toLocaleString('zh-CN');
 
 export default function TransportShipmentList() {
   const [s, setS] = useState(EMPTY);
+  const [expanded, setExpanded] = useState(false); // 2026-12-21 紧凑化：默认只显示前 8 行，展开看全部
   useEffect(() => {
     let alive = true;
     fetch('/api/tnet/page/shipping?page=1&pageSize=20', { headers: { Accept: 'application/json' } })
@@ -37,10 +38,11 @@ export default function TransportShipmentList() {
       </header>
       <p className="trip-review-note">以下为可承接运输的真实发货单，本页只选其登记运输，不重复发货。</p>
       {s.rows.length > 0 ? (
+        <>
         <table className="td-shipment-table">
           <thead><tr><th>发货单</th><th>客户</th><th>车牌</th><th>数量</th><th>行数</th></tr></thead>
           <tbody>
-            {s.rows.map((r) => (
+            {(expanded ? s.rows : s.rows.slice(0, 8)).map((r) => (
               <tr key={r.docNo}>
                 <td>{r.docNo || '来源缺失'}</td>
                 <td>{r.customerName || '来源缺失'}</td>
@@ -51,6 +53,12 @@ export default function TransportShipmentList() {
             ))}
           </tbody>
         </table>
+        {s.rows.length > 8 && (
+          <button type="button" className="link td-shipment-toggle" onClick={() => setExpanded((v) => !v)}>
+            {expanded ? `收起（默认显示前 8 行）` : `展开全部 ${s.rows.length} 行发货单 ▾`}
+          </button>
+        )}
+        </>
       ) : (
         <p className="trip-review-note">{s.loading ? '正在核对现有发货单…' : s.error ? `读取未完成：${s.error}` : '当前无可核对发货单；没有发货记录时不补造。'}</p>
       )}
