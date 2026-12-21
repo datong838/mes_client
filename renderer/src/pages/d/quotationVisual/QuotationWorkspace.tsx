@@ -258,8 +258,10 @@ export default function QuotationWorkspace() {
   }, [orders, filters]);
 
   const handleNewQuote = useCallback(() => {
+    // 第十六轮：新建报价草稿默认带上当前客户筛选的客户（从需求行带 customer=03 来的场景：新建报价直接是这个客户）
+    setDraft((prev) => (prev.customerCode ? prev : { ...prev, customerCode: filters.customerCode || '' }));
     setTab('draft');
-  }, []);
+  }, [filters.customerCode]);
 
   return (
     <QuotationWorkspaceView
