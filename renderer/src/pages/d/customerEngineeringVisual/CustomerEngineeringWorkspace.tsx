@@ -13,6 +13,7 @@
 //   · 10 步角色链压成紧凑轨迹条；办理区与时间线并排为「左办理 · 右时间线」两栏；
 //   · 动作口径 / 办理路线 / 边界规则 / 岗位 / 时限边界收进右侧「口径与来源」抽屉，删掉页内平铺说明块。
 import React, {useEffect, useState} from 'react';
+import { setCurrentObject } from '../../../components/chainNav/currentObjectStore';
 import {AiPageBlock} from '../../../components/chainNav/AiPageBlock';
 import Pager from '../../../components/visualShared/Pager';
 import {useEngagementOverview, useEngagementTimeline, postEngagementAction, FALLBACK_ACTIONS} from './useEngagementChain';
@@ -107,11 +108,15 @@ export function CustomerEngineeringDrawer({onClose}: {onClose: () => void}) {
 
 export default function CustomerEngineeringWorkspace() {
   const [picked, setPicked] = useState<string>(() => { try { const q = new URLSearchParams((globalThis.location && globalThis.location.hash || '').split('?')[1] || ''); return q.get('docId') || ''; } catch { return ''; } });
+  // 2026-12-21 第十三轮：selected 在下方定义——当前对象写入放到其后的 useEffect（见下）
   const [page, setPage] = useState(1);
   const chain = useEngagementOverview(page, CUSTOMER_ENGINEERING_PAGE_SIZE);
   const pages = Math.max(1, Math.ceil((chain.total || 0) / CUSTOMER_ENGINEERING_PAGE_SIZE));
   const selected = chain.rows.find((r) => r.docId === picked) || chain.rows[0] || null;
   const chainDocId = selected?.docId || null;
+  // 2026-12-21 第十三轮：当前对象（客户工程资料号 docId）写入全站当前对象；targets 声明能接住本资料的页
+  // （SAL-01 需求池按 customer= 客户编码筛，SAL-05 的资料号与客户编码不同源 → 不列）；报价明细行各自有「去工程确认 →」。
+  useEffect(() => { if (selected?.docId) setCurrentObject({ page: '/page/customer-engineering', key: 'docId', value: selected.docId, targets: { '/page/quotation': 'docId' } }); }, [selected?.docId]);
   const timeline = useEngagementTimeline(chainDocId);
   const [acting, setActing] = useState(false);
   const [msg, setMsg] = useState('');

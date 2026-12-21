@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { setCurrentObject } from '../../../components/chainNav/currentObjectStore';
 import {
   fetchPriceMasterSummary,
   fetchQuotationLines,
@@ -86,12 +87,15 @@ export default function QuotationWorkspace() {
   const [customers, setCustomers] = useState<CustomerOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // 2026-12-21 第十三轮：从 SAL-05 客户工程确认带 ?docId= 进来 → 先在台账里按该物料码定位报价单并选中
+  const initialDocId = (() => { try { const q = new URLSearchParams((globalThis.location && globalThis.location.hash || '').split('?')[1] || ''); return q.get('docId') || ''; } catch { return ''; } })();
   const [filters, setFilters] = useState<QuotationFilters>({
     status: 'all',
     customerCode: customerFromHash(), // 2026-12-21 承接：从需求行带 ?customer= 进来按客户筛报价
-    keyword: '',
+    keyword: '', // docId 走下面「逐单拉明细找物料码」的自动定位；keyword 留给人工查找
   });
   const [selectedNo, setSelectedNo] = useState('');
+  const docAutoPicked = useRef(false);
   const [detail, setDetail] = useState<QuotationDetailResponse | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailFilter, setDetailFilter] = useState<DetailFilter>('all');
@@ -164,10 +168,51 @@ export default function QuotationWorkspace() {
     }
   }, [selectedNo, loadDetail]);
 
+  // 2026-12-21 第十三轮：?docId= 进来时，等台账加载后逐单拉明细找含该物料编码的报价单并选中（只做一次）
+  useEffect(() => {
+    if (!initialDocId || docAutoPicked.current || loading || !orders.length) return;
+    docAutoPicked.current = true;
+    let alive = true;
+    (async () => {
+      for (const o of orders) {
+        try {
+          const d = await fetchQuotationLines(o.orderNo);
+          if (!alive) return;
+          if ((d.items || []).some((l) => l.materialCode === initialDocId)) {
+            setSelectedNo(o.orderNo);
+            return;
+          }
+        } catch { /* 单张明细读失败不拦其它单 */ }
+      }
+      // 找不到：恢复全量台账（清掉 keyword），提示无对应报价单
+    })();
+    return () => { alive = false; };
+  }, [initialDocId, loading, orders]);
+
   const handleSelectOrder = useCallback((orderNo: string) => {
     setSelectedNo(orderNo);
     setDetailFilter('all');
   }, []);
+
+  // 2026-12-21 第十三轮：选中报价单时把「该单客户编码 + 明细物料编码」写入全站当前对象（页内/链导航通用）：
+  //   - 报价单 = 客户 + 多个物料（一行物料一个工程确认资料）；客户编码给 SAL-01/02 互相承接，物料编码给 SAL-05（docId）承接。
+  //   - 第十三轮口径：targets 用「第一个物料码」当 docId 样例（明细里每个物料码各自有「去工程确认 →」入口带自己的 docId）。
+  useEffect(() => {
+    if (!selectedNo) return;
+    const o = orders.find((x) => x.orderNo === selectedNo);
+    if (!o?.customerCode) return;
+    const firstMaterial = detail?.items?.find((l) => l.materialCode)?.materialCode || '';
+    // targets：SAL-01 需求按 customer（客户编码）可接；SAL-03 订单接口不支持客户筛选 → 不带；SAL-05 按物料码 docId 可接
+    const tags: Record<string, string> = { '/page/customer-demand': 'customer' };
+    if (firstMaterial) tags['/page/customer-engineering'] = 'docId';
+    setCurrentObject({
+      page: '/page/quotation',
+      key: 'customer',
+      value: o.customerCode,
+      valueByTarget: { '/page/customer-engineering': firstMaterial },
+      targets: tags,
+    });
+  }, [selectedNo, orders, detail]);
 
   const handleFiltersChange = useCallback((patch: Partial<QuotationFilters>) => {
     setFilters((prev) => ({ ...prev, ...patch }));

@@ -489,6 +489,19 @@ export function QuotationWorkspaceView({
                   </div>
                 </dl>
 
+                {/* 2026-12-21 第十三轮：承接入口——按本单客户去客户与需求池（?customer=，SAL-01 按客户筛需求行） */}
+                {(activeOrder?.customerCode || detail.customerCode) && (
+                  <p className="compact-row qw-handoff">
+                    <span>上下游承接：<strong>{activeOrder?.customerCode || detail.customerCode}</strong></span>
+                    <a
+                      className="qw-eng-link"
+                      href={`#/page/customer-demand?customer=${encodeURIComponent(activeOrder?.customerCode || detail.customerCode || '')}`}
+                      title="去客户与需求池，按本单客户看未发需求"
+                    >
+                      去客户与需求池 →</a>
+                  </p>
+                )}
+
                 <div className="compact-row qw-detail-tabs" role="group" aria-label="明细筛选">
                   <button
                     type="button"

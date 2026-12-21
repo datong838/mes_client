@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { buildChainNavigation } from './businessChainNavigation.js';
 import { subscribeLedgerActive, getLedgerActive, getLedgerActiveServer } from './ledgerActiveStore.js';
-import { subscribeCurrentObject, getCurrentObject, getCurrentObjectServer } from './currentObjectStore.js';
+import { subscribeCurrentObject, getCurrentObject, getCurrentObjectServer, paramForTarget, appendParam } from './currentObjectStore.js';
 import { ledgerIndexOf, ledgerTripletFor, LEDGER_SEGMENTS } from './ledgerChainData.js';
 import './businessChainNavigation.css';
 
@@ -124,10 +124,8 @@ function ChainTrack({ nodes, currentAnchor, flagText, isLink }) {
   // 2026-12-21：当前对象可带到别的节点（href 追加 query；下游页决定是否消费）
   const curObj = useSyncExternalStore(subscribeCurrentObject, getCurrentObject, getCurrentObjectServer);
   const withObj = (href) => {
-    if (!href || !curObj || !curObj.key || !curObj.value) return href;
-    if (!href.includes('#')) return href;
-    // 只带「本页对象」的键；本页（current）节点不渲染链接，自然不涉及
-    return href + (href.includes('?') ? '&' : '?') + `${encodeURIComponent(curObj.key)}=${encodeURIComponent(curObj.value)}`;
+    // 第十三轮：只对「能接住本对象」的目标页追加参数（targets 声明）；未声明 targets 时沿用旧口径（key 原样带）
+    return appendParam(href, paramForTarget(href, curObj));
   };
   useEffect(() => {
     const track = trackRef.current;

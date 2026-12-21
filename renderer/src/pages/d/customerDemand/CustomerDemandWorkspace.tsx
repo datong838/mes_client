@@ -177,7 +177,8 @@ function DemandList({selected,onSelect,onWork,onBasis,search,onSearch}) {
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState('');
   const [view,setView]=useState('all');
-  const [customer,setCustomer]=useState('');
+  // 2026-12-21 第十三轮：承接 ?customer=（如 SAL-02 报价「去客户与需求池 →」带客户编码来）——按该客户筛需求行
+  const [customer,setCustomer]=useState(()=>{ try { const q=new URLSearchParams((globalThis.location && globalThis.location.hash || '').split('?')[1]||''); return q.get('customer')||''; } catch { return ''; } });
   const [page,setPage]=useState(1);
 
   useEffect(()=>{
@@ -220,7 +221,9 @@ function DemandList({selected,onSelect,onWork,onBasis,search,onSearch}) {
   const pageNo=Math.min(page,pages);
   const current=rows.find(item=>item.id===selected)||rows[0];
   // 2026-12-21 当前对象带出：选中需求行的客户编码写入全站当前对象（链导航别的节点链接会带上 ?customer=）
-  useEffect(()=>{ if(current && (current as any).customerCode) setCurrentObject({ page:'/page/customer-demand', key:'customer', value:(current as any).customerCode }); }, [current && (current as any).customerCode]);
+  // 第十三轮：声明 targets——只有「客户」能接住的页才带参数：SAL-02 报价按 customer 筛（实测 14→3 单）。
+  // SAL-03 订单清单接口只能按订单号查、不支持客户筛选 → 不列入 targets（不向接不住的页面乱带参数）。
+  useEffect(()=>{ if(current && (current as any).customerCode) setCurrentObject({ page:'/page/customer-demand', key:'customer', value:(current as any).customerCode, targets:{ '/page/quotation':'customer' } }); }, [current && (current as any).customerCode]);
   const filtersOn=view!=='all'||customer!==''||!!search.trim();
   const resetFilters=()=>{setView('all');setCustomer('');onSearch('');setPage(1);};
   const viewBtns=[['all','全部'],['dispatched','已派工'],['planned','已排期'],['wip','在制未完'],['produced','已产未发'],['pending','未进车间'],['overdue','已逾期']];

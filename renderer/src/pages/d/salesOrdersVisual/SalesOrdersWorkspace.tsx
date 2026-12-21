@@ -118,10 +118,14 @@ function Fact({ label, children }) {
 function OrderRegister(){
  const [page,setPage]=useState(1);
  const [keyword,setKeyword]=useState('');
+ // 2026-12-21 第十三轮：承接上游带过来的客户名（?customerName=，如 SAL-01 需求 / SAL-02 报价链导航带客户来）
+ // 未交订单接口只能按订单号关键字查（服务端不支持按客户名筛）→ 这里只作「上游承接客户」提示展示，不冒充能筛
+ const [custFilter,setCustFilter]=useState<string>(()=>{ try { const q=new URLSearchParams((globalThis.location && globalThis.location.hash || '').split('?')[1]||''); return q.get('customerName')||''; } catch { return ''; } });
  const PAGE=12; // 2026-12-21 紧凑化：每页 20→12（20 条×640px 过长）；分页容量与 TableAutoPager 口径说明见下
  // 2026-12-10 Q22：分页/筛选/排序全部下推后端；页面只渲染当前页。
  const [sort,setSort]=useDurableState('sales.order.register.sort.v1',{key:'due',dir:'asc'});
  const sortToApi = sort.key==='no' ? 'order' : sort.key==='open' ? 'pending' : 'due';
+ // 说明：未交订单接口只能按订单号关键字查（keyword），按客户名筛服务端不支持 → ?customerName= 只作「承接提示」展示（表明从哪个客户来），不冒充能筛。
  const real = usePendingOrders(page, PAGE, keyword, sortToApi);
  const rows = real.rows;
  const total = real.total;
@@ -129,11 +133,12 @@ function OrderRegister(){
  const pageNo = Math.min(page, pages);
  const toggleSort=key=>{setSort(current=>current.key===key?{key,dir:current.dir==='asc'?'desc':'asc'}:{key,dir:'asc'});setPage(1);};
  const sortMark=key=>sort.key===key?(sort.dir==='asc'?'▲':'▼'):'';
- const resetFilters=()=>{setKeyword('');setPage(1);};
+ const resetFilters=()=>{setKeyword('');setCustFilter('');setPage(1);};
  return <section className="surface sorder-register" aria-label="在制订单清单">
   <header className="sorder-register-head"><div><h2>在制订单清单</h2><p>{real.loading?'正在读取未交订单…':real.error?('未交订单读取失败：'+real.error):('全库 '+total.toLocaleString('zh-CN')+' 单未交（订货量 − 已发量 > 0），来自现有客户订单行按订单号聚合。')}</p></div><span>{real.loading?'…':('共 '+total.toLocaleString('zh-CN')+' 单 · 本页 '+rows.length+' 单')}</span></header>
   <div className="sorder-register-filters"><label className="sorder-register-field">状态<select value="全部" disabled onChange={()=>{}}><option value="全部">全部状态（本清单=未交）</option></select></label>
-   <label className="sorder-register-field">查找<input value={keyword} onChange={event=>{setKeyword(event.target.value);setPage(1);}} placeholder="按订单号"/></label>
+   <label className="sorder-register-field">查找<input value={keyword} onChange={event=>{setKeyword(event.target.value);setCustFilter('');setPage(1);}} placeholder="按订单号"/></label>
+   {custFilter&&<p className="sorder-register-cust" role="status">来源承接客户：<strong>{custFilter}</strong>（未交订单清单只能按订单号查找，客户筛选在本清单未开放）<button type="button" className="sorder-register-reset" onClick={()=>{setCustFilter('');}}>清除提示</button></p>}
    {keyword.trim()&&<button type="button" className="sorder-register-reset" onClick={resetFilters}>清除筛选</button>}
   </div>
   <div className="sorder-table-wrap"><table data-no-pager><thead><tr><th><button type="button" className={`sorder-sort${sort.key==='no'?' is-on':''}`} aria-sort={sort.key==='no'?(sort.dir==='asc'?'ascending':'descending'):'none'} onClick={()=>toggleSort('no')}>订单号<span aria-hidden="true">{sortMark('no')}</span></button></th><th>客户</th><th>订货量 / 已发</th><th>批次</th><th><button type="button" className={`sorder-sort${sort.key==='due'?' is-on':''}`} aria-sort={sort.key==='due'?(sort.dir==='asc'?'ascending':'descending'):'none'} onClick={()=>toggleSort('due')}>最近交期<span aria-hidden="true">{sortMark('due')}</span></button></th><th><button type="button" className={`sorder-sort${sort.key==='open'?' is-on':''}`} aria-sort={sort.key==='open'?(sort.dir==='asc'?'ascending':'descending'):'none'} onClick={()=>toggleSort('open')}>未交量<span aria-hidden="true">{sortMark('open')}</span></button></th><th>状态</th></tr></thead>

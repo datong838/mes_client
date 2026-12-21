@@ -14,6 +14,13 @@ export interface CurrentObject {
   page: string; // 来源页（/page/xxx）
   key: string;  // 参数名（customer / docId / order / tab …）
   value: string;
+  /** 本对象「能接住」的页面（/page/xxx）→ 该页用的参数名（2026-12-21 第十三轮）。
+   *  问「上下游承接对象是不是同一笔数据」：不同下游页对同一笔对象的参数名可能不同
+   *  （客户编码在 SAL-02 是 customer=，在 SAL-03 是 customerName=）。只有列进 targets 的页面
+   *  才会被追加对应参数，避免向不认识该键的页面乱加 query。 */
+  targets?: Record<string, string>;
+  /** 个别目标页要用不同的值（如报价单：客户编码给 SAL-01/02，物料编码给 SAL-05 的 docId）。优先级高于 value。 */
+  valueByTarget?: Record<string, string>;
 }
 
 const STORAGE_KEY = 'mrp.currentObject.v1';
@@ -61,4 +68,33 @@ export function setCurrentObject(obj: CurrentObject | null): void {
 
 export function clearCurrentObject(): void {
   setCurrentObject(null);
+}
+
+/**
+ * 取「当前对象要带给某个下游页」的参数（第十三轮）。
+ * - 若当前对象声明了 targets，只有列进 targets 的页面才带（用该页自己的参数名）；
+ * - 未声明 targets 时保持旧行为：沿用 key（12 轮口径，向后兼容）。
+ * href 形如 `#/page/quotation` 或 `#quotation`（链导航节点 href 两种都可能）。
+ */
+export function paramForTarget(href: string, obj: CurrentObject | null): { key: string; value: string } | null {
+  if (!href || !obj || !obj.key || !obj.value) return null;
+  const hash = href.startsWith('#') ? href.slice(1) : href;
+  const path = hash.split('?')[0];
+  const norm = path.startsWith('/') ? path : `/page/${path}`;
+  if (norm === obj.page) return null;
+  const mapped = obj.targets ? obj.targets[norm] : undefined;
+  if (obj.targets) {
+    if (!mapped) return null;
+    const value = obj.valueByTarget?.[norm] || obj.value;
+    return { key: mapped, value };
+  }
+  const v = obj.valueByTarget?.[norm] || obj.value;
+  return { key: obj.key, value: v };
+}
+
+/** 给 href 追加 query 参数（已有 ? 用 & 连接；只追加在 # 之后的 hash 内）。 */
+export function appendParam(href: string, p: { key: string; value: string } | null): string {
+  if (!href || !p) return href;
+  if (!href.includes('#')) return href;
+  return href + (href.includes('?') ? '&' : '?') + `${encodeURIComponent(p.key)}=${encodeURIComponent(p.value)}`;
 }
