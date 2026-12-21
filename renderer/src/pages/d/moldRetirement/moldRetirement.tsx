@@ -57,6 +57,8 @@ export interface MoldRetirementApiClient {
 export interface MoldRetirementPageProps {
   apiClient: MoldRetirementApiClient;
   initialPageSize?: number;
+  /** F108 模具族合并页内嵌：撤掉旧跨页页签与自写模具链，避免同页两套分段 */
+  embedded?: boolean;
 }
 
 export type LoadState =
@@ -160,7 +162,7 @@ export async function fetchMoldRetirements(
  */
 export const MOLD_RE_EVALUATE_AVAILABLE = false;
 export const MOLD_RE_EVALUATE_UNAVAILABLE =
-  '当前只支持查看退役记录，暂未开放再评估办理（来源缺失）——本页只读，再评估需线下走工程结论。';
+  '当前只支持查看退役记录，再评估办理暂未开放——再评估按线下流程走工程结论。';
 
 /** service：提交再评估（幂等，requestId 由调用方生成） */
 export async function submitReEvaluation(
@@ -182,7 +184,7 @@ export function nextRequestId(): string {
 }
 
 export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactElement {
-  const { apiClient, initialPageSize = 20 } = props;
+  const { apiClient, initialPageSize = 20, embedded } = props;
   const [keyword, setKeyword] = useState('');
   const [status, setStatus] = useState<MoldRetirementQuery['status']>('ALL');
   const [page, setPage] = useState(1);
@@ -243,7 +245,7 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
   return (
     <div data-testid="mold-retirement-page">
       <ProtoPage
-        eyebrow="MD-05 / 模具退役与再评估"
+        eyebrow="模具退役与再评估"
         title="模具退役与再评估"
         hint={
           <>
@@ -251,14 +253,14 @@ export function MoldRetirementPage(props: MoldRetirementPageProps): React.ReactE
             退役不是终点——退役后还能再评估，看能不能降级用，这要有工程结论。
           </>
         }
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '退役再评估（本步骤）', path: '/page/mold-retirement', current: true },
           { label: '模具处置台账', path: '/more/mold-records' },
           { label: '模具寿命', path: '/more/mold-life' },
           { label: '模具台账', path: '/more/tooling' },
         ]}
-        stepLabel={{ title: '模具链', note: '建档 → 上机 → 维护 → 退役 → 再评估' }}
-        steps={[
+        stepLabel={embedded ? undefined : { title: '模具链', note: '建档 → 上机 → 维护 → 退役 → 再评估' }}
+        steps={embedded ? undefined : [
           { title: '建档定资格', owner: '模具岗', state: 'done' },
           { title: '上机累计', owner: '车间', state: 'done' },
           { title: '维护', owner: '维修', state: 'done' },

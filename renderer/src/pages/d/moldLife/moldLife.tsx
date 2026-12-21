@@ -19,6 +19,8 @@ export interface MoldLifeApi {
 
 export interface MoldLifePageProps {
   api?: MoldLifeApi;
+  /** F108 模具族合并页内嵌：撤掉旧跨页页签与自写模具链，避免同页两套分段 */
+  embedded?: boolean;
 }
 
 export type LoadState =
@@ -106,7 +108,7 @@ export function statusLabel(status: MoldLifeRecord['status']): string {
   }
 }
 
-export function MoldLifePage({ api }: MoldLifePageProps): React.ReactElement {
+export function MoldLifePage({ api, embedded }: MoldLifePageProps): React.ReactElement {
   const client = useMemo<MoldLifeApi>(() => api ?? createHttpMoldLifeApi(), [api]);
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
   const [reloadToken, setReloadToken] = useState(0);
@@ -144,7 +146,7 @@ export function MoldLifePage({ api }: MoldLifePageProps): React.ReactElement {
   return (
     <div data-testid="mold-life-page">
       <ProtoPage
-        eyebrow="MD-03 / 模具寿命与维修复验"
+        eyebrow="模具寿命与维修复验"
         title="模具使用与维护"
         hint={
           <>
@@ -152,14 +154,14 @@ export function MoldLifePage({ api }: MoldLifePageProps): React.ReactElement {
             修完只是返修完成，还要试模判定可用，才能回到可派用。
           </>
         }
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '模具寿命（本步骤）', path: '/more/mold-life', current: true },
           { label: '模具台账', path: '/more/tooling' },
           { label: '外发加工', path: '/more/mold-out' },
           { label: '处置台账', path: '/more/mold-records' },
         ]}
-        stepLabel={{ title: '模具链', note: '建档 → 试模验收 → 上机累计 → 维修复验 → 退役' }}
-        steps={[
+        stepLabel={embedded ? undefined : { title: '模具链', note: '建档 → 试模验收 → 上机累计 → 维修复验 → 退役' }}
+        steps={embedded ? undefined : [
           { title: '建档定资格', owner: '模具岗 / 工程', state: 'done' },
           { title: '试模验收', owner: '质量', state: 'done' },
           { title: '上机累计', owner: '车间', state: 'done' },

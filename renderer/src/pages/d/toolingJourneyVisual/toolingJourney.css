@@ -8,3 +8,6 @@
 .tooling-related details div{padding:0 10px 10px}
 .tooling-related a{min-height:44px;font-size:13px}
 }
+/* F108 模具跟进合并页：orderJourney.css 在窄屏把 .qj-table-wrap 横滚关成 visible，
+   空态表格撑破 body（514px）。仅在模具合并页作用域恢复容器内横滚，不影响其他 Journey 页。 */
+@media(max-width:768px){.mold-follow-workspace .qj-table-wrap{overflow-x:auto}}

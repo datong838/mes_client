@@ -45,6 +45,18 @@ import { ReviewFinanceWalkthrough, createHttpReviewFinanceWalkthroughApi } from 
 import { OrderOutcomePage } from './pages/d/orderOutcome/orderOutcome.js';
 import { OrderBatchPlanningPage } from './pages/d/orderBatchPlanning/orderBatchPlanning.js';
 import { ReviewOrderWalkthrough } from './pages/d/reviewOrderWalkthrough/reviewOrderWalkthrough.js';
+import { OrderDeliveryWorkspace } from './components/OrderDeliveryWorkspace.js';
+import { SubcontractLedgerWorkspace } from './components/SubcontractLedgerWorkspace.js';
+import { PurchaseFollowupWorkspace } from './components/PurchaseFollowupWorkspace.js';
+import { DocumentFollowWorkspace } from './components/DocumentFollowWorkspace.js';
+import { MoldFollowWorkspace } from './components/MoldFollowWorkspace.js';
+import { EquipmentFollowWorkspace } from './components/EquipmentFollowWorkspace.js';
+import { PriceRiskWorkspace } from './components/PriceRiskWorkspace.js';
+import { liveClient } from './lib/liveClient.js';
+import { SubcontractJourneyPage } from './pages/d/subcontractJourney/subcontractJourney.js';
+import { SubcontractReturnPage } from './pages/d/subcontractReturn/subcontractReturn.js';
+import { SubcontractDifferencePage } from './pages/d/subcontractDifference/subcontractDifference.js';
+import { SubcontractMaterialsPage } from './pages/d/subcontractMaterials/subcontractMaterials.js';
 import { DeliveryRiskDraftPage } from './pages/d/deliveryRiskDraft/deliveryRiskDraft.js';
 import { OrderChangePreviewPage } from './pages/d/orderChangePreview/orderChangePreview.js';
 import { CalendarPage } from './pages/d/calendar/calendar.js';
@@ -60,6 +72,8 @@ import { InvoicingPage } from './pages/d/invoicing/invoicing.js';
 import { CustomerCreditPage } from './pages/d/customerCredit/customerCredit.js';
 import { PeriodReopenPage } from './pages/d/periodReopen/periodReopen.js';
 import { ToolingJourneyPage } from './pages/d/toolingJourney/toolingJourney.js';
+import ToolingJourneyV from './pages/d/toolingJourneyVisual/ToolingJourney.js';
+import { MoldRetirementPage } from './pages/d/moldRetirement/moldRetirement.js';
 import { MoldCustodyPage } from './pages/d/moldCustody/moldCustody.js';
 import { ShippingLedgerPage } from './pages/d/shipping/shipping.js';
 import { EquipmentAvailabilityPage } from './pages/d/equipmentAvailability/equipmentAvailability.js';
@@ -223,42 +237,30 @@ export const routes: ReadonlyArray<RouteDefinition> = [
   // 全站总览 · 业务链路（2026-12-17）：由 docs/产品可视化/新MES全站业务链路地图.html 迁移进代码区，
   // 适合做高层/新人/跨部门协同/评审讲解入口，也是经营/管理角色（ROLE-25）的默认首页。
   { path: '/overview', title: '全站总览 · 业务链路', render: () => <SiteMapPage /> },
-  {
-    path: '/purchase/order-review',
-    title: '采购单评审',
+  // F102 · 采购族 4 页合并「采购跟进与评审」：4 段一页，点段不跳页、主链锚 BUY-02 不变。
+  // 各页 embedded 形式撤旧跨页页签与自写采购链；PurchaseJourneyPage 保留其真实 api 注入。
+  ...[
+    ['/purchase/order-review', '采购单评审'],
+    ['/purchase/supplier-comparison', '同物料多供应商比价'],
+    ['/purchase/delivery-followup', '采购交期跟进'],
+    ['/purchase/journeys', '采购到货跟进'],
+  ].map(([path, title]) => ({
+    path,
+    title,
     render: () => (
-      <PageShell title="采购单评审">
-        <PurchaseOrderReviewDraft />
+      <PageShell title={title}>
+        <PurchaseFollowupWorkspace
+          initial={path}
+          panels={{
+            '/purchase/supplier-comparison': <SupplierComparisonPage embedded http={liveClient as never} />,
+            '/purchase/order-review': <PurchaseOrderReviewDraft embedded api={liveClient as never} />,
+            '/purchase/journeys': <PurchaseJourneyPage embedded api={httpApis.purchaseJourney} />,
+            '/purchase/delivery-followup': <SupplierDeliveryFollowupWorkspace embedded http={liveClient as never} />,
+          }}
+        />
       </PageShell>
     ),
-  },
-  {
-    path: '/purchase/supplier-comparison',
-    title: '同物料多供应商比价',
-    render: () => (
-      <PageShell title="同物料多供应商比价">
-        <SupplierComparisonPage />
-      </PageShell>
-    ),
-  },
-  {
-    path: '/purchase/delivery-followup',
-    title: '采购交期跟进',
-    render: () => (
-      <PageShell title="采购交期跟进">
-        <SupplierDeliveryFollowupWorkspace />
-      </PageShell>
-    ),
-  },
-  {
-    path: '/purchase/journeys',
-    title: '采购到货跟进',
-    render: () => (
-      <PageShell title="采购到货跟进">
-        <PurchaseJourneyPage api={httpApis.purchaseJourney} />
-      </PageShell>
-    ),
-  },
+  })),
   {
     path: '/finance/task-route',
     title: '资金收付任务',
@@ -282,7 +284,14 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '设备保养旅程',
     render: () => (
       <PageShell title="设备保养旅程">
-        <MaintenanceJourney api={httpApis.maintenanceJourney} />
+        <EquipmentFollowWorkspace
+          initial="/equipment/maintenance-journey"
+          panels={{
+            '/equipment/ledger': <EquipmentAvailabilityPage />,
+            '/equipment/maintenance-journey': <MaintenanceJourney api={httpApis.maintenanceJourney} />,
+            '/equipment/task-route': <EquipmentTaskRoutePage api={httpApis.equipmentTaskRoute} />,
+          }}
+        />
       </PageShell>
     ),
   },
@@ -291,7 +300,14 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '设备台账与部门分布',
     render: () => (
       <PageShell title="设备台账与部门分布">
-        <EquipmentAvailabilityPage />
+        <EquipmentFollowWorkspace
+          initial="/equipment/ledger"
+          panels={{
+            '/equipment/ledger': <EquipmentAvailabilityPage />,
+            '/equipment/maintenance-journey': <MaintenanceJourney api={httpApis.maintenanceJourney} />,
+            '/equipment/task-route': <EquipmentTaskRoutePage api={httpApis.equipmentTaskRoute} />,
+          }}
+        />
       </PageShell>
     ),
   },
@@ -300,7 +316,14 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '设备任务路线',
     render: () => (
       <PageShell title="设备任务路线">
-        <EquipmentTaskRoutePage api={httpApis.equipmentTaskRoute} />
+        <EquipmentFollowWorkspace
+          initial="/equipment/task-route"
+          panels={{
+            '/equipment/ledger': <EquipmentAvailabilityPage />,
+            '/equipment/maintenance-journey': <MaintenanceJourney api={httpApis.maintenanceJourney} />,
+            '/equipment/task-route': <EquipmentTaskRoutePage api={httpApis.equipmentTaskRoute} />,
+          }}
+        />
       </PageShell>
     ),
   },
@@ -345,37 +368,40 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '锁价平仓',
     render: () => (
       <PageShell title="锁价平仓">
-        <HedgeClosingPage api={httpApis.hedgeClosing} />
+        <PriceRiskWorkspace
+          initial="/finance/hedge-closing"
+          panels={{
+            '/finance/aluminium-price': <AluminiumPricePage api={createHttpAluminiumPriceApi('')} />,
+            '/finance/hedge-closing': <HedgeClosingPage api={httpApis.hedgeClosing} />,
+            '/page/fund-plan-preview': <FundPlanPreview />,
+            '/page/period-reopen': <PeriodReopenPage />,
+          }}
+        />
       </PageShell>
     ),
   },
-  {
-    path: '/documents/task-route',
-    title: '文档任务派发',
+  // F106 · 文档族 3 页合并「文件与知识跟进」：3 段一页，点段不跳页、平台链 DOC 段锚稳定。
+  // 各页 embedded 形式撤旧跨页页签与自写文档链；DocumentJourney 保留其真实 api 注入。
+  ...[
+    ['/documents/task-route', '文档任务派发'],
+    ['/documents/journey', '文档旅程'],
+    ['/documents/knowledge', '知识文档清单'],
+  ].map(([path, title]) => ({
+    path,
+    title,
     render: () => (
-      <PageShell title="文档任务派发">
-        <DocumentTaskRoute api={httpApis.documentTaskRoute} />
+      <PageShell title={title}>
+        <DocumentFollowWorkspace
+          initial={path}
+          panels={{
+            '/documents/journey': <DocumentJourney embedded api={httpApis.documentJourney} />,
+            '/documents/knowledge': <WikiDraftPage embedded />,
+            '/documents/task-route': <DocumentTaskRoute embedded api={httpApis.documentTaskRoute} />,
+          }}
+        />
       </PageShell>
     ),
-  },
-  {
-    path: '/documents/journey',
-    title: '文档旅程',
-    render: () => (
-      <PageShell title="文档旅程">
-        <DocumentJourney api={httpApis.documentJourney} />
-      </PageShell>
-    ),
-  },
-  {
-    path: '/documents/knowledge',
-    title: '知识文档清单',
-    render: () => (
-      <PageShell title="知识文档清单">
-        <WikiDraftPage />
-      </PageShell>
-    ),
-  },
+  })),
   {
     path: '/master/version-comparison',
     title: '产品版本对照',
@@ -480,7 +506,16 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '订单交付结果',
     render: () => (
       <PageShell title="订单交付结果">
-        <OrderOutcomePage />
+        {/* B101 交付族合并：4 段一页（分批排产→交付结果→改单预览→链路走查），点段不跳页主链锚不变 */}
+        <OrderDeliveryWorkspace
+          initial="/order/outcome"
+          panels={{
+            '/order/outcome': <OrderOutcomePage />,
+            '/order/batch-planning': <OrderBatchPlanningPage />,
+            '/order/change-preview': <OrderChangePreviewPage initialOrderNo="2024070001" />,
+            '/order/link-audit': <ReviewOrderWalkthrough />,
+          }}
+        />
       </PageShell>
     ),
   },
@@ -489,7 +524,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '订单分批排产',
     render: () => (
       <PageShell title="订单分批排产">
-        <OrderBatchPlanningPage />
+        <OrderDeliveryWorkspace
+          initial="/order/batch-planning"
+          panels={{
+            '/order/outcome': <OrderOutcomePage />,
+            '/order/batch-planning': <OrderBatchPlanningPage />,
+            '/order/change-preview': <OrderChangePreviewPage initialOrderNo="2024070001" />,
+            '/order/link-audit': <ReviewOrderWalkthrough />,
+          }}
+        />
       </PageShell>
     ),
   },
@@ -498,7 +541,15 @@ export const routes: ReadonlyArray<RouteDefinition> = [
     title: '订单链路走查',
     render: () => (
       <PageShell title="订单链路走查">
-        <ReviewOrderWalkthrough />
+        <OrderDeliveryWorkspace
+          initial="/order/link-audit"
+          panels={{
+            '/order/outcome': <OrderOutcomePage />,
+            '/order/batch-planning': <OrderBatchPlanningPage />,
+            '/order/change-preview': <OrderChangePreviewPage initialOrderNo="2024070001" />,
+            '/order/link-audit': <ReviewOrderWalkthrough />,
+          }}
+        />
       </PageShell>
     ),
   },
@@ -518,16 +569,78 @@ export const routes: ReadonlyArray<RouteDefinition> = [
       <PageShell title="改单影响预览">
         {/* 2026-12-04：原默认单号 2026110831 在库里不存在，页面一进来就是错误态，
             换成库里真实存在的订单（2024070001）便于直接看数据 */}
-        <OrderChangePreviewPage initialOrderNo="2024070001" />
+        <OrderDeliveryWorkspace
+          initial="/order/change-preview"
+          panels={{
+            '/order/outcome': <OrderOutcomePage />,
+            '/order/batch-planning': <OrderBatchPlanningPage />,
+            '/order/change-preview': <OrderChangePreviewPage initialOrderNo="2024070001" />,
+            '/order/link-audit': <ReviewOrderWalkthrough />,
+          }}
+        />
       </PageShell>
     ),
   },
+  // F108 · 模具族 3 散页合并「模具跟进」：3 段一页（寿命/交接维护/退役再评估），点段不跳页、主链锚 MOLD-01 不变。
+  // 覆盖 domains/generatedClient 同路径（本数组在前、find 首个命中）；补齐三个路由缺失的对方面板，mold-life/mold-retirement 以 embedded 撤旧跨页页签与自写模具链。
+  ...[
+    ['/page/mold-life', '模具寿命与维修复验'],
+    ['/page/tooling-journey', '模具交接与维护跟进'],
+    ['/page/mold-retirement', '模具退役与再评估'],
+  ].map(([path, title]) => ({
+    path,
+    title,
+    render: () => (
+      <PageShell title={title}>
+        <MoldFollowWorkspace
+          initial={path}
+          panels={{
+            '/page/mold-life': <MoldLifePage embedded api={createHttpMoldLifeApi()} />,
+            '/page/tooling-journey': <ToolingJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+            '/page/mold-retirement': <MoldRetirementPage embedded {...({ client: liveClient, http: liveClient, api: liveClient, apiClient: liveClient, httpClient: liveClient, baseUrl: '', apiBaseUrl: '' } as unknown as Parameters<typeof MoldRetirementPage>[0])} />,
+          }}
+        />
+      </PageShell>
+    ),
+  })),
+  // F101 · 委外族 4 页合并「委外收发与回收」：4 段一页，点段不跳页、主链锚 BUY-03 不变。
+  // 覆盖 generatedClient 同路径（本数组在前、find 首个命中）；各页 embedded 形式撤旧跨页页签与自写委外链。
+  ...[
+    ['/page/subcontract-journey', '委外加工跟进'],
+    ['/page/subcontract-return', '委外加工回收'],
+    ['/page/subcontract-difference', '回收重量差异'],
+    ['/page/subcontract-materials', '辅料与在外保管'],
+  ].map(([path, title]) => ({
+    path,
+    title,
+    render: () => (
+      <PageShell title={title}>
+        <SubcontractLedgerWorkspace
+          initial={path}
+          panels={{
+            '/page/subcontract-journey': <SubcontractJourneyPage {...({ http: liveClient, client: liveClient, embedded: true } as unknown as Parameters<typeof SubcontractJourneyPage>[0])} />,
+            '/page/subcontract-return': <SubcontractReturnPage {...({ http: liveClient, client: liveClient, embedded: true } as unknown as Parameters<typeof SubcontractReturnPage>[0])} />,
+            '/page/subcontract-difference': <SubcontractDifferencePage {...({ client: liveClient, http: liveClient, embedded: true } as unknown as Parameters<typeof SubcontractDifferencePage>[0])} />,
+            '/page/subcontract-materials': <SubcontractMaterialsPage {...({ client: liveClient, http: liveClient, embedded: true } as unknown as Parameters<typeof SubcontractMaterialsPage>[0])} />,
+          }}
+        />
+      </PageShell>
+    ),
+  })),
   {
     path: '/finance/aluminium-price',
     title: '铝锭价格',
     render: () => (
       <PageShell title="铝锭价格">
-        <AluminiumPricePage api={createHttpAluminiumPriceApi('')} />
+        <PriceRiskWorkspace
+          initial="/finance/aluminium-price"
+          panels={{
+            '/finance/aluminium-price': <AluminiumPricePage api={createHttpAluminiumPriceApi('')} />,
+            '/finance/hedge-closing': <HedgeClosingPage api={httpApis.hedgeClosing} />,
+            '/page/fund-plan-preview': <FundPlanPreview />,
+            '/page/period-reopen': <PeriodReopenPage />,
+          }}
+        />
       </PageShell>
     ),
   },
@@ -815,7 +928,19 @@ export function RouterProvider({ initialPath }: RouterProviderProps): React.Reac
       return routeBase(resolveAliasPath(initialPath));
     }
     if (typeof window !== 'undefined' && typeof window.location !== 'undefined') {
-      return routeBase(resolveAliasPath(window.location.hash));
+      // 本原型是 hash 路由（#/page/xxx）。但用户/文档常把路由写成 pathname
+      // （/page/equipment-repair），此前 hash 为空时归一化到 '/' 落到「我的工作」。
+      // 兼容：hash 为空时，若 pathname 命中已注册路由则采用它，粘路径即可打开。
+      // hash 非空一律优先用 hash——保持现有导航行为与地址栏不变。
+      const viaHash = window.location.hash;
+      if (viaHash && viaHash.length > 1) {
+        return routeBase(resolveAliasPath(viaHash));
+      }
+      const viaPath = window.location.pathname;
+      if (viaPath && viaPath !== '/' && resolveRoute(viaPath)) {
+        return routeBase(resolveAliasPath(viaPath));
+      }
+      return routeBase(resolveAliasPath(viaHash || viaPath || '/'));
     }
     return '/';
   };
