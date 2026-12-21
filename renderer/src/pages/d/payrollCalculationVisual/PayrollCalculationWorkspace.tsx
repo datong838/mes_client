@@ -50,7 +50,7 @@ export default function PayrollCalculationWorkspace(){
    <div><p className="pay-kicker">人事与资格</p><h1>工资与提成草算</h1></div>
    <div className="compact-row pay-head-actions">
     <a className="pay-link" href="#/page/people">← 上一环节：人员任职与资格</a>
-    <a className="pay-link" href="#/page/payroll-settlement">下一环节：工资发布与清偿 →</a>
+    <a className="pay-link" href="#/page/payroll-settlement">下一环节：工资发布与清偿 →</a><a className="pay-link" href="#/page/costing">纠正来源：成本核算与用途链</a><a className="pay-link" href="#/page/period-close">纠正去向：期间结账与受控更正 →</a>
    </div>
   </header>
   <div className="compact-tabs pay-step-tabs" role="tablist" aria-label="本页办理步骤">{PAY_TABS.map(tab=><button key={tab.key} type="button" role="tab" aria-selected={activeTab===tab.key} onClick={()=>selectStep(tab)}><strong>{tab.label}</strong>{notes[tab.key]&&<small>{notes[tab.key]}</small>}</button>)}</div>

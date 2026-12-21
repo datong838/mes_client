@@ -249,6 +249,12 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
             <a className="cst-link" href="#/page/expenses">
               下一环节：费用与员工报销 →
             </a>
+            <a className="cst-link" href="#/page/stocktake">
+              纠正来源：截点盘点差异 →
+            </a>
+            <a className="cst-link" href="#/page/payroll-calculation">
+              纠正去向：工资来源与差异 →
+            </a>
             <button type="button" className="button" onClick={onReload}>
               刷新
             </button>

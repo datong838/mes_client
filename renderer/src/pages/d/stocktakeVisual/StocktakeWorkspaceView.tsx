@@ -264,7 +264,13 @@ export default function StocktakeWorkspaceView(props: StocktakeViewProps) {
           </div>
           <div className="compact-row stp-head-actions">
             <a className="stp-link" href="#/page/inventory">
-              库存作业与领退
+              ← 上一环节：库存作业与领退
+            </a>
+            <a className="stp-link" href="#/page/quality">
+              纠正上游：隔离品用途与处置
+            </a>
+            <a className="stp-link" href="#/page/costing">
+              纠正去向：成本核算与用途链 →
             </a>
             <a className="stp-link" href="#/page/opening-stocktake">
               期初库存（只读）
