@@ -244,10 +244,10 @@ export default function CostingWorkspaceView(props: CostingViewProps) {
           </div>
           <div className="compact-row cst-head-actions">
             <a className="cst-link" href="#/page/finance">
-              资金与债务核销
+              ← 上一环节：资金核销与双币对账
             </a>
             <a className="cst-link" href="#/page/expenses">
-              费用报销与用途控制
+              下一环节：费用与员工报销 →
             </a>
             <button type="button" className="button" onClick={onReload}>
               刷新

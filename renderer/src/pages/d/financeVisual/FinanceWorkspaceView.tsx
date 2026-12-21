@@ -184,10 +184,10 @@ export default function FinanceWorkspaceView(props: FinanceViewProps) {
           </div>
           <div className="compact-row fvw-head-actions">
             <a className="fvw-link" href="#/page/payments">
-              实际收付与票据
+              ← 上一环节：实际收付与承兑票据
             </a>
             <a className="fvw-link" href="#/page/costing">
-              成本核算与用途链
+              下一环节：成本核算与用途链 →
             </a>
             <button type="button" className="button" onClick={onReload}>
               刷新

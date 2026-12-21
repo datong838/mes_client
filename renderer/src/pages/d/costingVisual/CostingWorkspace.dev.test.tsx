@@ -228,8 +228,9 @@ describe('N47 成本核算与用途链（FIN-05）', () => {
     expect(html).not.toMatch(/href="#\/page\/costing"/);
     expect(html).toContain('href="#/page/finance"');
     expect(html).toContain('href="#/page/expenses"');
-    expect(html).toContain('资金与债务核销');
-    expect(html).toContain('费用报销与用途控制');
+    expect(html).toContain('资金核销与双币对账');
+    expect(html).toContain('← 上一环节：资金核销与双币对账');
+    expect(html).toContain('下一环节：费用与员工报销 →');
     for (const r of COSTING_ROLES) expect(html).toContain(r);
     const txt = html.replace(/<[^>]+>/g, ' ');
     for (const w of ['FIN-05', 'N47', 'FIN-03', 'N46', 'N48', '五源', '12 表全 0', 'cost_calculation', 'material_use_cost_reallocation', 'production_report', 'cost-comparison-reality', 'cost-monthly', 'costHistory', 'LEGACY', '锚点']) {

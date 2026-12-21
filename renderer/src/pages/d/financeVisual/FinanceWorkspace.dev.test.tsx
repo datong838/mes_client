@@ -171,8 +171,10 @@ describe('N46 资金与债务核销（FIN-03）', () => {
     expect(html).not.toMatch(/href="#\/page\/finance"/);
     expect(html).toContain('href="#/page/payments"');
     expect(html).toContain('href="#/page/costing"');
-    expect(html).toContain('实际收付与票据');
+    expect(html).toContain('实际收付与承兑票据');
     expect(html).toContain('成本核算与用途链');
+    expect(html).toContain('← 上一环节：实际收付与承兑票据');
+    expect(html).toContain('下一环节：成本核算与用途链 →');
     for (const r of FINANCE_ROLES) expect(html).toContain(r);
     const txt = html.replace(/<[^>]+>/g, ' ');
     for (const w of ['FIN-03', 'N46', 'FIN-04', 'N45', 'FIN-05', 'N47', '新表', '老库', 'payment_use_scope', 'credit_offset', 'debt_valuation_snapshot', 'trade_settlement', 'hkhl', 'yfkqcye']) {

@@ -191,11 +191,11 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
             <h1>实际收付与承兑票据</h1>
           </div>
           <div className="compact-row pay-head-actions">
-            <a className="pay-link" href="#/page/invoicing">
-              税票登记与期间审核
+            <a className="pay-link" href="#/page/sales-settlement">
+              ← 上一环节：结算来源与价税确认
             </a>
             <a className="pay-link" href="#/page/finance">
-              资金与债务核销
+              下一环节：资金与债务核销 →
             </a>
             <button type="button" className="button" onClick={onReload}>
               刷新

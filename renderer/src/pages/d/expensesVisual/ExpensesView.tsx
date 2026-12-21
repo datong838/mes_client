@@ -285,7 +285,10 @@ export default function ExpensesView(props: ExpensesViewProps) {
           </div>
           <div className="compact-row exw-head-actions">
             <a className="exw-link" href="#/page/costing">
-              成本核算与用途链
+              ← 上一环节：成本核算与用途链
+            </a>
+            <a className="exw-link" href="#/page/period-close">
+              下一环节：期间结账与受控更正 →
             </a>
             <button type="button" className="button" onClick={onReload}>
               刷新

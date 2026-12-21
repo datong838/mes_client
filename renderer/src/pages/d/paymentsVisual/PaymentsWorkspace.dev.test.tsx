@@ -276,9 +276,9 @@ describe('N45 实际收付与承兑票据（FIN-04）', () => {
     expect(PAYMENT_NODE_STEPS[1].route).toBe('/page/payments');
     expect(html).not.toContain('data-role="current"');
     expect(html).not.toMatch(/href="#\/page\/payments"/);
-    expect(html).toContain('href="#/page/invoicing"');
-    expect(html).toContain('href="#/page/finance"');
-    expect(html).toContain('税票登记与期间审核');
+    expect(html).toContain('href="#/page/sales-settlement"');
+    expect(html).toContain('href="#/page/finance"');expect(html).toContain('← 上一环节：结算来源与价税确认');expect(html).toContain('href="#/page/sales-settlement"');expect(html).toContain('下一环节：资金与债务核销 →');
+    expect(html).toContain('结算来源与价税确认');
     expect(html).toContain('资金与债务核销');
     expect(VIEW_SRC).not.toContain('<NodeStepper');
     const txt = html.replace(/<[^>]+>/g, ' ');

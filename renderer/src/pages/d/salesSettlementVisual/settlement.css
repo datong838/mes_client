@@ -101,3 +101,7 @@
 
 /* 2026-12-21 · FIN-01 来源表横向滚动容器（390 宽原溢出 955px） */
 .settlement-table-scroll{overflow-x:auto;max-width:100%}
+.sst-chain-links{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 4px;font-size:11.5px}
+.sst-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}
+.sst-chain-links a:hover{text-decoration:underline}
+@media(max-width:820px){.sst-chain-links a{white-space:normal}}
