@@ -20,7 +20,7 @@ import {labels, actionRules, actionWhys, route, rules, roles} from './engineerin
 import './customerEngineering.css';
 
 /** 每页条数：与全站统一口径一致每页 20 条（905 条共 46 页）；服务端按 page/pageSize 返回，不一次拉全量。 */
-export const CUSTOMER_ENGINEERING_PAGE_SIZE = 20;
+export const CUSTOMER_ENGINEERING_PAGE_SIZE = 12; // 2026-12-21 紧凑化：20 条/页 × 686px → 12 条/页
 
 const ROLE_NOTES: Record<string, string> = {
   sales: '登记客户回复、评价条件、采用决定、登记授权声明',

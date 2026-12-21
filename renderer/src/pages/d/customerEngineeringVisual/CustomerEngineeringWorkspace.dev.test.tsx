@@ -43,8 +43,8 @@ describe('N06 · SAL-05 客户工程确认', () => {
   });
 
 
-  it('列表口径：服务端分页 page/pageSize 每页 20 条并接共享 Pager，不再一次拉 pageSize=200', () => {
-    expect(CUSTOMER_ENGINEERING_PAGE_SIZE).toBe(20);
+  it('列表口径：服务端分页 page/pageSize 每页 12 条并接共享 Pager，不再一次拉 pageSize=200', () => {
+    expect(CUSTOMER_ENGINEERING_PAGE_SIZE).toBe(12);
     expect(SRC).toContain('useEngagementOverview(page, CUSTOMER_ENGINEERING_PAGE_SIZE)');
     expect(SRC).toContain('Math.ceil((chain.total || 0) / CUSTOMER_ENGINEERING_PAGE_SIZE)');
     expect(SRC).toContain('<Pager page={page} pages={pages} total={chain.total}');
