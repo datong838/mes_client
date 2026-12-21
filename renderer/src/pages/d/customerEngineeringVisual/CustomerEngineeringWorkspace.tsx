@@ -13,6 +13,7 @@
 //   · 10 步角色链压成紧凑轨迹条；办理区与时间线并排为「左办理 · 右时间线」两栏；
 //   · 动作口径 / 办理路线 / 边界规则 / 岗位 / 时限边界收进右侧「口径与来源」抽屉，删掉页内平铺说明块。
 import React, {useEffect, useState} from 'react';
+import {AiPageBlock} from '../../../components/chainNav/AiPageBlock';
 import Pager from '../../../components/visualShared/Pager';
 import {useEngagementOverview, useEngagementTimeline, postEngagementAction, FALLBACK_ACTIONS} from './useEngagementChain';
 import {labels, actionRules, actionWhys, route, rules, roles} from './engineeringFixtures';
@@ -105,7 +106,7 @@ export function CustomerEngineeringDrawer({onClose}: {onClose: () => void}) {
 }
 
 export default function CustomerEngineeringWorkspace() {
-  const [picked, setPicked] = useState<string>('');
+  const [picked, setPicked] = useState<string>(() => { try { const q = new URLSearchParams((globalThis.location && globalThis.location.hash || '').split('?')[1] || ''); return q.get('docId') || ''; } catch { return ''; } });
   const [page, setPage] = useState(1);
   const chain = useEngagementOverview(page, CUSTOMER_ENGINEERING_PAGE_SIZE);
   const pages = Math.max(1, Math.ceil((chain.total || 0) / CUSTOMER_ENGINEERING_PAGE_SIZE));
@@ -120,6 +121,38 @@ export default function CustomerEngineeringWorkspace() {
   const [formNote, setFormNote] = useState<string>('');
   const [formResp, setFormResp] = useState<string>('');
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // X07 · 从需求域「查看客户工程确认协同」带 ?docId= 进来：若该资料不在当前页，自动翻到它所在页并选中（看→办不落空）
+  // 2026-12-21 修复：原一次 fetch pageSize=2000 但接口硬上限 200 条 → 找不到后排页资料（如 XD-03-0005 在第 6 页）
+  // 改为按 200/页逐页循环查找，找到即翻到对应页选中。
+  const [docLocating, setDocLocating] = useState(false);
+  useEffect(() => {
+    if (!picked || docLocating) return;
+    if (chain.rows.some((r) => r.docId === picked)) return;
+    if (chain.loading || chain.total <= 0) return;
+    setDocLocating(true);
+    const PAGE_SIZE = 200;
+    const maxPages = Math.max(1, Math.ceil((chain.total || 0) / PAGE_SIZE));
+    // 用独立的 async 一次性跑完（不在 effect cleanup 里中断——chain 状态变化会让 effect 重跑，不能用 alive 掐断循环）
+    (async () => {
+      try {
+        for (let pno = 1; pno <= maxPages; pno += 1) {
+          const resp = await fetch(`/api/tnet/page/customerEngagement/list?page=${pno}&pageSize=${PAGE_SIZE}`, { headers: { Accept: 'application/json' } });
+          if (!resp.ok) continue;
+          const d = await resp.json();
+          const items: Array<{ docId?: string }> = Array.isArray(d?.items) ? d.items : [];
+          const idx = items.findIndex((x) => x.docId === picked);
+          if (idx >= 0) {
+            const globalIdx = (pno - 1) * PAGE_SIZE + idx;
+            setPage(Math.floor(globalIdx / CUSTOMER_ENGINEERING_PAGE_SIZE) + 1);
+            return;
+          }
+        }
+      } finally {
+        setDocLocating(false);
+      }
+    })().catch(() => {});
+  }, [picked, chain.rows, chain.loading, chain.total, docLocating]);
 
   // 换资料/翻页后收起上一条资料的办理表单与回执文案，避免张冠李戴
   useEffect(() => { setFormAction(''); setMsg(''); }, [chainDocId]);
@@ -323,6 +356,7 @@ export default function CustomerEngineeringWorkspace() {
       </div>
     </section>}
 
+    <AiPageBlock ws="customerEng" group="engineering" role="客户工程确认岗" summary="先让 AI 核客户工程确认"/>
     {drawerOpen ? <CustomerEngineeringDrawer onClose={() => setDrawerOpen(false)} /> : null}
   </div>;
 }
