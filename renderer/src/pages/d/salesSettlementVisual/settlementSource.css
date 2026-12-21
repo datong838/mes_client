@@ -1,0 +1,3 @@
+
+/* 2026-12-21 · FIN-01 来源表横向滚动容器（390 宽原溢出 955px） */
+.settlement-table-scroll{overflow-x:auto;max-width:100%}

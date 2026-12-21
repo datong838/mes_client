@@ -14,9 +14,9 @@ function KindCard({meta,onRows}){
  return <section className="surface settlement-section" data-testid={`source-kind-${meta.kind}`}><h2>{meta.label} · 现有数据 {fmtCount(data.total)} 行{data.loading?'（读取中…）':''}</h2>
   {data.error&&<p role="alert">来源读取失败：{data.error}</p>}
   <p className="ui-hint">{meta.note}</p>
-  <table className="settlement-table"><thead><tr><th>单据号</th><th>日期</th><th>往来方</th><th>物料</th><th>数量 / 单位</th><th>原单价</th><th>税率</th><th>金额 / 税额</th><th>行版本</th></tr></thead><tbody>
+  <div className="settlement-table-scroll">  <table className="settlement-table"><thead><tr><th>单据号</th><th>日期</th><th>往来方</th><th>物料</th><th>数量 / 单位</th><th>原单价</th><th>税率</th><th>金额 / 税额</th><th>行版本</th></tr></thead><tbody>
    {data.rows.map(r=><tr key={r.id}><td>{r.docNo||'—'}</td><td>{r.docDate||'—'}</td><td>{r.partnerName||r.partnerCode||'—'}</td><td>{r.itemName||r.itemCode||'—'}</td><td>{r.quantity??'—'} {r.uomName||r.uomCode||'(无单位)'}</td><td>{r.unitPrice??'—'}</td><td>{r.taxRate??'—'}</td><td>{r.amount??'—'} / {r.taxAmount??'—'}</td><td>{r.version}（{r.versionKind==='row_version'?'行版本':'内容哈希'}）</td></tr>)}
-  </tbody></table>
+  </tbody></table></div>
   <p className="ui-hint">只显示前 {data.rows.length} / {fmtCount(data.total)} 行；单位来源：{data.uomOrigin}；往来方：{data.partnerOrigin}。</p>
   <p className="ui-hint">已结算历史：现有数据暂无「某来源行已结多少」的已结回指数据，故本类不给可结余量、不给逐行净税。</p>
  </section>;
