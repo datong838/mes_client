@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { buildChainNavigation } from './businessChainNavigation.js';
 import { subscribeLedgerActive, getLedgerActive, getLedgerActiveServer } from './ledgerActiveStore.js';
+import { subscribeCurrentObject, getCurrentObject, getCurrentObjectServer } from './currentObjectStore.js';
 import { ledgerIndexOf, ledgerTripletFor, LEDGER_SEGMENTS } from './ledgerChainData.js';
 import './businessChainNavigation.css';
 
@@ -120,6 +121,14 @@ function useChainBlockFrame(route, parentRoute) {
 
 function ChainTrack({ nodes, currentAnchor, flagText, isLink }) {
   const trackRef = useRef(null);
+  // 2026-12-21：当前对象可带到别的节点（href 追加 query；下游页决定是否消费）
+  const curObj = useSyncExternalStore(subscribeCurrentObject, getCurrentObject, getCurrentObjectServer);
+  const withObj = (href) => {
+    if (!href || !curObj || !curObj.key || !curObj.value) return href;
+    if (!href.includes('#')) return href;
+    // 只带「本页对象」的键；本页（current）节点不渲染链接，自然不涉及
+    return href + (href.includes('?') ? '&' : '?') + `${encodeURIComponent(curObj.key)}=${encodeURIComponent(curObj.value)}`;
+  };
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
@@ -137,7 +146,7 @@ function ChainTrack({ nodes, currentAnchor, flagText, isLink }) {
       return <React.Fragment key={`${node.pageId}-${index}`}>
         <Tag
           className={`bcn-chain-node ${current ? 'is-current' : ''} ${node.relation === '前序' ? 'is-before' : ''} ${node.scope === '跨工作区' ? 'is-external' : ''} ${index === nodes.length - 1 ? 'is-last' : ''}`}
-          {...(current ? {} : { href: node.href })}
+          {...(current ? {} : { href: curObj ? withObj(node.href) : node.href })}
           data-page-id={node.pageId}
           data-href={node.href}
           title={current
@@ -172,6 +181,8 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
   },[route,parentRoute]);
   const nav = useMemo(() => buildChainNavigation(route, parentRoute), [route, parentRoute]);
   const [trackView, setTrackView] = useState('chain');
+  // B104 X16：移动页型链区默认单行（所在域·当前段·▸ 展开全景），点开才渲染完整链卡。
+  const [mobileChainOpen, setMobileChainOpen] = useState(false);
   const stepsRef = useRef(null);
   const isTab = nav.pageKind === 'tab';
   const standalone = nav.pageKind === 'standalone';
@@ -197,6 +208,8 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
   // 2026-12-20 ④=本节点账表：库存作业页（nav.ledger 不存在）在 ④ 段选了某本账时同样跟随；
   // 限定本页锚为账表链所属段（WH-02）才生效，其它页不受影响。
   const ledgerActivePath = useSyncExternalStore(subscribeLedgerActive, getLedgerActive, getLedgerActiveServer);
+  // 2026-12-21：当前对象（页面选中项）——别的节点 href 上可带过去（下游页自己决定是否消费）
+  const currentObject = useSyncExternalStore(subscribeCurrentObject, getCurrentObject, getCurrentObjectServer);
   const ledgerFollowFromNode = ledgerActivePath != null && !nav.ledger && nav.locator?.anchor === 'WH-02';
   const ledgerActiveIdx = (nav.ledger || ledgerFollowFromNode) && ledgerActivePath ? ledgerIndexOf(ledgerActivePath) : -1;
   const ledgerIdxNow = ledgerActiveIdx >= 0 ? ledgerActiveIdx : (nav.ledger?.index ?? -1);
@@ -315,7 +328,21 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
 
   const trackBlock = <ChainTrack nodes={shownNodes} currentAnchor={shownAnchor} flagText={flagText} isLink={isLinkAnchor} />;
 
-  return <div className="bcn-groups" ref={groupsFrameRef} data-mobile-page={mobileWork ? "1" : undefined} data-chain-segment={segmentText || undefined}>
+  // B104 X16：移动页单行当前段（默认收起；「展开全景」渲完整链卡）。
+  if (mobileWork && !mobileChainOpen) {
+    const mobileCurrent = current?.title || nav.domain.name;
+    // 域名与当前段同名时只显一次（避免「物料与仓储 · 物料与仓储」重复）。
+    const showDomain = mobileCurrent === nav.domain.name ? null : nav.domain.name;
+    return <div className="bcn-groups bcn-mobile-collapsed" ref={groupsFrameRef} data-mobile-page="1" data-chain-segment={segmentText || undefined} data-testid="bcn-mobile-collapsed">
+      <button type="button" className="bcn-mobile-line" onClick={() => setMobileChainOpen(true)} aria-expanded="false" title="展开完整业务链">
+        {showDomain && <span className="bcn-mobile-domain">{showDomain}</span>}
+        {showDomain && <span className="bcn-mobile-sep" aria-hidden="true">·</span>}
+        <strong className="bcn-mobile-current">{mobileCurrent}</strong>
+        <span className="bcn-mobile-expand" aria-hidden="true">▸ 展开全景</span>
+      </button>
+    </div>;
+  }
+  return <div className={"bcn-groups" + (mobileWork ? " bcn-mobile-expanded" : "")} ref={groupsFrameRef} data-mobile-page={mobileWork ? "1" : undefined} data-chain-segment={segmentText || undefined}>
     {mergedMain ? <section className="bcn-locator-card bcn-main-card is-merged" aria-label="主链路 · 业务链定位与段位">
       <div className="bcn-locator-bar">
         <div className="bcn-locator-heading">
@@ -405,6 +432,7 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
       {trackBlock}
       <div className="bcn-locator-foot">{footText}</div>
     </section>}
+    {mobileWork && <button type="button" className="bcn-mobile-collapse" onClick={() => setMobileChainOpen(false)} aria-expanded="true">收起链路 ▾</button>}
   </div>;
 }
 

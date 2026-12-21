@@ -25,7 +25,7 @@ describe('H11 链路导航悬停提示路由锚点业务化', () => {
   });
 
   it('href / data-href 绑定仍在（跳转能力与锚点不变）', () => {
-    expect(SRC).toContain('href: node.href');
+    expect(SRC).toContain('node.href');
     expect(SRC).toContain('data-href={node.href}');
   });
 

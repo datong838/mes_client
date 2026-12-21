@@ -1,4 +1,5 @@
 // @ts-nocheck — 视觉稿域级移植（八十三节）：行为以视觉稿为准
+import { setCurrentObject } from '../../../components/chainNav/currentObjectStore';
 import { createPortal } from 'react-dom';
 import DemandDraftWorkspace from "./DemandDraftWorkspace.jsx";
 import DemandImportWorkspace from "./DemandImportWorkspace.jsx";
@@ -218,6 +219,8 @@ function DemandList({selected,onSelect,onWork,onBasis,search,onSearch}) {
   const pages=Math.max(1,Math.ceil(total/PAGE));
   const pageNo=Math.min(page,pages);
   const current=rows.find(item=>item.id===selected)||rows[0];
+  // 2026-12-21 当前对象带出：选中需求行的客户编码写入全站当前对象（链导航别的节点链接会带上 ?customer=）
+  useEffect(()=>{ if(current && (current as any).customerCode) setCurrentObject({ page:'/page/customer-demand', key:'customer', value:(current as any).customerCode }); }, [current && (current as any).customerCode]);
   const filtersOn=view!=='all'||customer!==''||!!search.trim();
   const resetFilters=()=>{setView('all');setCustomer('');onSearch('');setPage(1);};
   const viewBtns=[['all','全部'],['dispatched','已派工'],['planned','已排期'],['wip','在制未完'],['produced','已产未发'],['pending','未进车间'],['overdue','已逾期']];
