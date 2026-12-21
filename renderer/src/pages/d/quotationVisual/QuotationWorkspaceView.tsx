@@ -370,8 +370,17 @@ export function QuotationWorkspaceView({
               <h3>报价单台账</h3>
               <span className="compact-count">
                 共 {visibleOrders.length} 张{hasFilter ? ` · 全部 ${orders.length} 张` : ''}
+                {hasFilter ? (
+                  <button type="button" className="button qw-clear-filter" onClick={clearFilters}>清除筛选</button>
+                ) : null}
               </span>
             </div>
+            {/* 第十六轮：客户筛选来自承接（?customer=）时给一条来源提示，用户知道当前只看谁、可一键回全部 */}
+            {filters.customerCode ? (
+              <p className="qw-filter-note" role="note">
+                当前按客户 {filters.customerCode} 筛选；切换「全部客户」或点右上「清除筛选」看全部台账。
+              </p>
+            ) : null}
 
             {visibleOrders.length === 0 ? (
               <div className="qw-empty">
