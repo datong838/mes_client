@@ -35,6 +35,8 @@ export interface LiveListProps<T> {
   note?: string;
   /** H06 §2.2：空态主语（业务名，如 设备/财务/库存明细），缺省「数据」仅兜底 */
   emptySubject?: string;
+  /** 2026-12-21 第三十一轮：卡片底部办理入口（链上下环节链接） */
+  chainLinks?: Array<{ href: string; label: string }>;
 }
 
 function useList<T>(path: string, listKey: string, totalKey: string, page: number, extra?: Record<string, string | number | undefined>) {
@@ -86,6 +88,7 @@ export function LiveList<T extends object>(props: LiveListProps<T>): React.React
     columns,
     note,
     emptySubject,
+    chainLinks,
   } = props;
   const [page, setPage] = React.useState(1);
   // H06 §2.2-①：切工作范围/查询条件变化 → 回第 1 页（防旧页码残留造成「有总数却是空表」错觉）
@@ -160,6 +163,13 @@ export function LiveList<T extends object>(props: LiveListProps<T>): React.React
           </div>
 
           <Pager page={page} pages={pages} onChange={setPage} total={total} size={PAGE_SIZE} label={`${title}分页`} />
+          {chainLinks?.length ? (
+            <div className="live-chain-links">
+              {chainLinks.map((l) => (
+                <a key={l.href} href={l.href}>{l.label}</a>
+              ))}
+            </div>
+          ) : null}
         </ProtoSection>
       </ProtoPage>
     </div>

@@ -38,7 +38,7 @@ const REVIEW_LABEL: Record<string, { text: string; tone: string }> = {
 
 export const CustomerCreditLivePage: React.FC = () => (
   <LiveList<CreditRow>
-    eyebrow="FIN-05 / 客户信用"
+    eyebrow="客户信用"
     title="客户信用"
     lead="生效额度 = 原额度 + 调整额（服务端算好）。额度是上限，不是欠款；超额度要审批，不是自动拒单。"
 tabs={[
@@ -74,7 +74,7 @@ tabs={[
         },
       },
     ]}
-    note="额度为现有系统信用档案原值；账期按原始码值展示（现有数据没有账期天数换算表）。"
+    note="额度为现有系统信用档案登记值；账期按原始值展示（现有数据没有账期天数换算表）。"
   />
 );
 
@@ -93,7 +93,7 @@ interface PayrollRow {
 
 export const PayrollVarianceLivePage: React.FC = () => (
   <LiveList<PayrollRow>
-    eyebrow="HR-05 / 工资偏差"
+    eyebrow="工资偏差"
     title="工资偏差"
     lead="应发与实发的差就是扣款合计。差得多的先看考勤与计件，再看一次性扣款——顺序错了会白查半天。"
 tabs={[
@@ -123,6 +123,10 @@ tabs={[
       { key: 'avg', title: '人均实发', align: 'right', render: (r) => num(r.avgNet, 2) },
     ]}
     note="口径：现有数据 worker 时薪与考勤无台账，无法做逐人偏差比对；此页只做工资单内部一致性汇总（应发 − 扣款 = 实发）。"
+    chainLinks={[
+      { href: '#/page/payroll-calculation', label: '← 上一环节：工资来源草算与差异' },
+      { href: '#/page/payroll-settlement', label: '下一环节：工资发布与清偿 →' },
+    ]}
   />
 );
 
@@ -139,7 +143,7 @@ interface SettlementRow {
 
 export const SettlementSourceLivePage: React.FC = () => (
   <LiveList<SettlementRow>
-    eyebrow="FIN-13 / 结算来源"
+    eyebrow="结算来源"
     title="结算来源"
     lead="每笔结算都要指回来源发货单。来源断了对账就只能靠猜，猜错就是错账。"
 tabs={[

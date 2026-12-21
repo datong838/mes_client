@@ -1567,3 +1567,8 @@ tbody td[colSpan] {
  * 窄屏无 .table-scroll 包裹会撑破 body。作用域限定在工程合并页内，给这些 section 自身横滚，
  * 不影响其他页的 section 表格（那些已有 .table-scroll）。 */
 .engineering-follow-workspace .proto-section { overflow-x: auto; }
+/* 2026-12-21 第三十一轮：LiveList 底部链路入口（旧域只读列表页共用） */
+.live-list .live-chain-links{display:flex;flex-wrap:wrap;gap:8px 14px;margin:10px 0 2px;font-size:12px;line-height:1.5}
+.live-list .live-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}
+.live-list .live-chain-links a:hover{text-decoration:underline}
+@media(max-width:600px){.live-list .live-chain-links a{white-space:normal}}

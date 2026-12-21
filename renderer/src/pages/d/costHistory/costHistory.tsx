@@ -236,6 +236,10 @@ export function CostHistoryPage(props: CostHistoryPageProps): React.ReactElement
         <h1 className="tnet-page__title">历史期间成本</h1>
         <p className="tnet-page__subtitle">查看指定历史期间的成本汇总与明细</p>
       </header>
+      <div className="tnet-chain-links" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 14px', margin: '0 0 10px', fontSize: 12 }}>
+        <a href="#/page/costing" style={{ color: '#27489c', textDecoration: 'none' }}>← 上一环节：成本核算与用途链</a>
+        <a href="#/page/cost-comparison" style={{ color: '#27489c', textDecoration: 'none' }}>下一环节：两期成本对比 →</a>
+      </div>
 
       <form className="tnet-cost-history__filter" onSubmit={onSubmit} data-testid="cost-history-filter">
         <label htmlFor="cost-history-period">期间</label>

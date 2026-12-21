@@ -34,11 +34,16 @@ interface TracePayload {
   notes?: string[];
 }
 
-const n = (v: number, d = 2): string => v.toLocaleString('zh-CN', { maximumFractionDigits: d });
+  const n = (v: number, d = 2): string => v.toLocaleString('zh-CN', { maximumFractionDigits: d });
+  const bizNote = (x: string): string => x
+    .replace('（实测 8,198 条可对上）', '（按同号关联的工单 8,198 张）')
+    .replace('（9,699 行）不计入', '（未带订单号的发货单 9,699 张不计入本单）')
+    .replace('（9,699 条）不计入', '（未带订单号的发货单 9,699 张不计入本单）')
+    .replace(new RegExp('\u5982\u5b9e\u8fd4\u56de\s*0', 'g'), '显示 0');
 
 export const OrderTracePage: React.FC = () => {
-  const [input, setInput] = React.useState('2025040314');
-  const [query, setQuery] = React.useState('2025040314');
+  const [input, setInput] = React.useState('');
+  const [query, setQuery] = React.useState('');
   const [data, setData] = React.useState<TracePayload | null>(null);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState('');
@@ -53,19 +58,17 @@ export const OrderTracePage: React.FC = () => {
     })
       .then(async (r) => {
         const body = (await r.json().catch(() => ({}))) as Record<string, unknown>;
-        if (!r.ok) throw new Error(String(body?.message ?? `HTTP ${r.status}`));
+        if (!r.ok) throw new Error('查询失败');
         // 2026-12-04：后端曾以 HTTP 200 返回 {code:'ORDER_NOT_FOUND'}（pageFail 被 return），
         // 前端只判 r.ok 就把错误体当 TracePayload → data.lines.count 直接 TypeError。
         const isObj = (v: unknown): boolean => typeof v === 'object' && v !== null && !Array.isArray(v);
         if (!(isObj(body.order) && isObj(body.lines) && isObj(body.production) && isObj(body.delivery) && isObj(body.settlement))) {
-          const code = typeof body.code === 'string' ? body.code : 'BAD_RESPONSE';
-          const msg = typeof body.message === 'string' ? body.message : '订单穿透接口返回结构异常';
-          throw new Error(`${msg}（${code}）`);
+          throw new Error(typeof body.code === 'string' && body.code === 'ORDER_NOT_FOUND' ? 'NOT_FOUND' : 'FAIL');
         }
         return body as unknown as TracePayload;
       })
       .then((b) => alive && setData(b))
-      .catch((e: Error) => alive && (setData(null), setError(e.message)))
+      .catch((e: Error) => alive && (setData(null), setError(e.message === 'NOT_FOUND' ? '未查到该订单号，请核对订单号后重试' : '系统暂时无法返回结果，请稍后再试')))
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
@@ -83,7 +86,7 @@ export const OrderTracePage: React.FC = () => {
         {
           key: 'order',
           title: '订单',
-          href: '#/planning/order-outcome',
+          href: '#/page/sales-orders',
           value: `${n(data.lines.count, 0)} 行`,
           sub: `订货 ${n(data.lines.qty, 2)} · 有价 ${n(data.lines.priced, 0)} 行`,
           ok: data.lines.count > 0,
@@ -91,7 +94,7 @@ export const OrderTracePage: React.FC = () => {
         {
           key: 'prod',
           title: '生产',
-          href: '#/x/shop-floor',
+          href: '#/page/reporting',
           value: `${n(data.production.orders, 0)} 张工单`,
           sub: `${n(data.production.operations, 0)} 道作业 · 计划 ${n(data.production.plannedQty, 2)}`,
           ok: data.production.orders > 0,
@@ -99,7 +102,7 @@ export const OrderTracePage: React.FC = () => {
         {
           key: 'delivery',
           title: '发货',
-          href: '#/stock/warehouse-journey',
+          href: '#/page/shipping',
           value: `${n(data.delivery.deliveries, 0)} 张发货单`,
           sub: `${n(data.delivery.lines, 0)} 行明细 · 计重 ${n(data.delivery.weightKg, 3)} kg`,
           ok: data.delivery.deliveries > 0,
@@ -107,7 +110,7 @@ export const OrderTracePage: React.FC = () => {
         {
           key: 'settle',
           title: '结算',
-          href: '#/finance/settlement-source',
+          href: '#/page/sales-settlement',
           value: `${n(data.settlement.count, 0)} 笔`,
           sub: data.settlement.count === 0 ? '结算数据还没有承接过来' : '已承接',
           ok: data.settlement.count > 0,
@@ -118,11 +121,11 @@ export const OrderTracePage: React.FC = () => {
   return (
     <div className="ot-page">
       <ProtoPage
-        eyebrow="TRACE-01 / 订单主线穿透"
+        eyebrow="订单查询"
         title="订单主线穿透"
         hint={
           <>
-            输入订单号，一次看全「订单 → 生产 → 发货 → 结算」。数字来自真实外键聚合，缺哪一环会直接标出来。
+            输入订单号后点「查询」，一次看全 订单 → 生产 → 发货 → 结算。四环数字按该订单号在当前业务记录里关联汇总，缺哪一环会在下图标出。
           </>
         }
         tabs={[
@@ -142,7 +145,6 @@ export const OrderTracePage: React.FC = () => {
           data ? (
             <ProtoStatus
               items={[
-                { label: '订单号', value: data.order.orderNo, tone: 'blue' },
                 { label: '状态', value: statusLabel(data.order.status) },
                 { label: '交期', value: data.order.dueOn || '—' },
                 { label: '问题提示', value: `${data.notes?.length ?? 0} 条`, tone: (data.notes?.length ?? 0) > 0 ? 'amber' : 'green' },
@@ -164,16 +166,17 @@ export const OrderTracePage: React.FC = () => {
           <input
             type="text"
             value={input}
-            placeholder="如 2025040314"
+            placeholder="请输入订单号"
             onChange={(e) => setInput(e.target.value)}
           />
         </label>
         <button type="submit" disabled={loading}>
-          {loading ? '查询中…' : '穿透'}
+          {loading ? '查询中…' : '查询'}
         </button>
-        <span className="ot-page__hint">输入格式：2025040314（26 行 / 1 工单 / 31 发货单）</span>
+        <span className="ot-page__hint">例如：输入一张销售订单的订单号</span>
       </form>
 
+      {!data && !error && !loading ? <p className="ot-empty-hint">输入订单号后点「查询」，一次看全 订单 → 生产 → 发货 → 结算。</p> : null}
       {data ? (
         <>
           <ProtoSection title="订单信息" bleed={false} meta="订单头">
@@ -184,7 +187,7 @@ export const OrderTracePage: React.FC = () => {
                 <span>
                   客户：
                   {data.order.customerMissing ? (
-                    <em className="ot-warn">未承接（占位客户）</em>
+                    <em className="ot-warn">客户信息待补</em>
                   ) : (
                     `${data.order.customerCode} · ${data.order.customerName}`
                   )}
@@ -201,7 +204,7 @@ export const OrderTracePage: React.FC = () => {
             title="主线节点"
             meta="订单 → 生产 → 发货 → 结算"
             bleed={false}
-            lead="节点值为 0 或「未承接」时，说明这一环没落地：没排产、没发货、没开票。看链条先找断点，再回头查单。"
+            lead="某一环为 0 或暂无记录，说明这一环还没发生或未关联；先看断在哪一环，再回到对应页面核对。"
           >
           <section className="ot-lanes">
             {stages.map((s, i) => (
@@ -222,9 +225,9 @@ export const OrderTracePage: React.FC = () => {
 
           <section className="ot-links">
             <span className="ot-links__label">相关主线：</span>
-            <a href="#/purchase/journeys">采购到货跟进</a>
-            <a href="#/stock/warehouse-task-route">仓储任务</a>
-            <a href="#/order/batch-planning">分批排产</a>
+            <a href="#/page/purchase-order">← 上一环节：采购单发布与催交</a>
+            <a href="#/page/sales-orders">订单与批次交付</a>
+            <a href="#/page/planning">冻结仿真与排程发布 →</a>
           </section>
 
           </ProtoSection>
@@ -233,7 +236,7 @@ export const OrderTracePage: React.FC = () => {
             <ProtoSection title="口径与问题提示" bleed={false} meta={`${data.notes.length} 条`}>
               <ul className="ot-notes">
                 {data.notes.map((x) => (
-                  <li key={x}>{x}</li>
+                  <li key={x}>{bizNote(x)}</li>
                 ))}
               </ul>
             </ProtoSection>
@@ -243,10 +246,10 @@ export const OrderTracePage: React.FC = () => {
 
         <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
-            <strong>穿透是靠外键连起来的。</strong> 每一环的数字都来自真实外键聚合。某一环为 0 不代表业务没做，可能是这单压根没建关联——那就是数据质量问题，要补单而不是改数。
+            <strong>各环数字按订单号在当前业务记录里直接关联汇总。</strong> 订单一环取订单行，生产取同号工单，发货取回指本单订单行的明细分装。某一环为 0 不代表业务没做，可能是这单还没关联到该环节；先核对业务单据是否齐全，不直接改数字。
           </p>
           <p>
-            <strong>「未承接（占位客户）」要单独处理。</strong> 这是历史导入留下的占位客户，说明订单没绑真实客户。发货、开票、收款都会因此挂错账。
+            <strong>「客户信息待补」要单独处理。</strong> 历史导入的订单可能尚未绑定真实客户，发货、开票、收款前需要先补齐客户。
           </p>
         </ProtoSection>
       </ProtoPage>

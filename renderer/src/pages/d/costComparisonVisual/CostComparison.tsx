@@ -18,15 +18,15 @@ const buildItems=(data)=>{
   {id:'material',name:'材料费用',prior:null,current:material,
    source:latest?`盘点明细 ${latest.period} · ${fmtN(latest.lines)} 行`:'无盘点明细',
    owner:'成本会计（未分配）',doc:latest?`盘点明细 ${latest.period}`:'无来源',status:latest?'旧口径':'来源缺失',tone:'wait',
-   reason:latest?'现有盘点明细按 price×hssl 汇总，是当前唯一有金额的成本材料；新库成本草算 0 版，尚无本期草算与参考方案。':'没有盘点明细，材料费用也无从计算。'},
+   reason:latest?'现有盘点明细按 price×hssl 汇总，是当前唯一有金额的成本材料；成本草算 0 版，尚无本期草算与参考方案。':'没有盘点明细，材料费用也无从计算。'},
   {id:'labor',name:'人工费用',prior:null,current:null,
    source:'工时记录（现有数据只有工时、无单价）',owner:'成本会计（未分配）',doc:'无来源',status:'来源缺失',tone:'stop',
    reason:'produceWorkers 只有工时没有单价，折算需业务提供工价，因此不计入金额，也不按 0 计。'},
   {id:'energy',name:'能源费用',prior:null,current:null,
-   source:'能源分摊（无单价表）',owner:'能源岗（未分配）',doc:'无来源',status:'来源缺失',tone:'stop',
-   reason:'现有数据没有能源单价表，分摊明细也无法建立，故不计入金额。'},
+   source:'能源分摊（暂无单价记录）',owner:'能源岗（未分配）',doc:'无来源',status:'来源缺失',tone:'stop',
+   reason:'现有数据没有能源单价记录，分摊明细也无法建立，故不计入金额。'},
   {id:'overhead',name:'制造费用',prior:null,current:null,
-   source:'费用归属（fund_plan / cost_source_allocation 无记录）',owner:'成本主管（未分配）',doc:'无来源',status:'来源缺失',tone:'stop',
+   source:'费用归属（暂无资金计划与成本来源分摊记录）',owner:'成本主管（未分配）',doc:'无来源',status:'来源缺失',tone:'stop',
    reason:'制造费用需要费用归属与分摊来源，当前两张表都无记录 行，不计入金额。'},
  ];
 };
@@ -46,7 +46,7 @@ export default function CostComparison(){
  const totalCurrent=calculable.reduce((sum,item)=>sum+item.current,0);
  const latest=data?.periods?.[0];
  return <main className="rv cost-comparison">
-  <header className="rv-top"><div><p className="rv-kicker">财务工作台 / 成本分析</p><h1>成本草算与参考方案对比</h1><p>本期草算与参考方案逐项对比，差额需有来源解释；草算未发布前不作为正式成本。</p></div><a className="rv-back" href="#finance-task-route">返回财务工作台</a></header>
+  <header className="rv-top"><div><p className="rv-kicker">财务工作台 / 成本分析</p><h1>成本草算与参考方案对比</h1><p>本期草算与参考方案逐项对比，差额需有来源解释；草算未发布前不作为正式成本。</p></div><a className="rv-back" href="#/page/costing">← 上一环节：成本核算与用途链</a></header>
 
   <div className="rv-stats" style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:10}}>
    <div className="rv-stat"><span>成本草算</span><strong>{loadErr?'读取失败':`${fmtN(data?.summary?.calculations)} 版`}</strong><small>{loadErr?loadErr:`上下文 ${fmtN(data?.summary?.contexts)} · 发布 ${fmtN(data?.summary?.publications)}`}</small></div>
@@ -103,7 +103,7 @@ export default function CostComparison(){
     </div>:<p className="rv-note" style={{marginTop:10}}>填写后可预览核对意见。</p>}
     <div className="rv-note warn" style={{marginTop:10}}><strong>缺项处理</strong> 来源未齐的项目保持待补，不按 0 计入合计；合计只在有来源的项目上给出。</div>
     <p className="rv-note" style={{marginTop:10}}>本页不发布成本、不修改来源资料、不生成凭证。</p>
-    <div className="rv-links"><a href="#cost-sources-demo">成本来源 →</a><a href="#cost-completeness-demo">来源完整性 →</a><a href="#cost-allocation-demo">费用归属 →</a><a href="#cost-history-demo">历史期间 →</a><a href="#period-review-demo">期间检查 →</a><a href="#costing">成本工作区 →</a></div>
+    <div className="rv-links"><a href="#/page/costing">成本来源 →</a><a href="#/page/cost-completeness">来源完整性 →</a><a href="#/page/expenses">费用归属 →</a><a href="#/finance/cost-history">历史期间 →</a><a href="#/page/period-close">期间检查 →</a><a href="#/page/costing">成本工作区 →</a></div>
    </section>
   </div>
  </main>;
