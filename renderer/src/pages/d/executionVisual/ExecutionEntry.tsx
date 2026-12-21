@@ -23,12 +23,13 @@ function ExRealSummary(){
 }
 
 export default function ExecutionEntry(){
+  const [shop01Stage]=useWorkspaceState('shop01.stage.tab.v1','start');
   const offer=useWorkspaceSnapshot('production.quality-rework.offer');
   const [mode,setMode]=useWorkspaceState('production.entry.mode','existing');
   return <>
    <p className="execution-boundary" data-testid="execution-boundary">{EXECUTION_BOUNDARY}</p>
    <ExRealSummary/>
-   <ShopFloorWorklist/>
+   {shop01Stage!=='route'&&<ShopFloorWorklist/>}
    {(offer||mode==='quality-rework')&&<div className="inventory-source-switch"><label>本次生产办理来源<select aria-label="本次生产办理来源" value={mode} onChange={e=>setMode(e.target.value)}>{offer&&<option value="quality-rework">本会话原质量决定 · 指定返工接手</option>}<option value="existing">生产单现场执行</option></select></label><small>返工按本次质量决定办理；生产单现场沿原安排、领料和接单记录办理。</small></div>}
    {mode==='quality-rework'?<ReworkDispositionIntake key={offer?.decisionId||'missing'} offer={offer}/>:<ExecutionWorkspace/>}
    <DesignTool title="现场执行页技术核查说明"><p>域编号 SHOP-01（现场执行）、SHOP-02（报工与纠正）、PLN-03（派工分解）只在设计核查区出现；工序作业 69,322 道、完工任务 643 组、生产工单 39,037 张、报工 290,635 条为真实数据口径；子链路 4 节点已整条移除。</p></DesignTool>
