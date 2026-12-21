@@ -180,7 +180,7 @@ describe('N30 截点盘点与差异（WH-03）', () => {
     const html = renderToStaticMarkup(<StocktakeWorkspaceView {...makeProps()} />);
     expect(html).toContain('3,235');
     expect(html).toContain('期初库存参考 · 只读，不混入盘点流程');
-    expect(html).toContain('暂无盘点单（stock_count 仅 1 条 LEGACY 占位锚点、其余 12 张盘点表 0');
+    expect(html).toContain('暂无盘点单；先由盘点筹备岗保存草稿并开盘固定截点，固定截点后才有逐行明细。');
     expect(html).toContain('现有盘点单记录');
     expect(html).toContain('现有差异记录');
     expect(html).toContain('期初参考量 3,235 条，先固定范围再开盘；本页数据来自真实盘点记录，期初库存参考只读、不混入盘点办理。');
@@ -243,13 +243,20 @@ describe('N30 截点盘点与差异（WH-03）', () => {
     expect(html).not.toContain('盘点单明细</h3><span class="compact-count">PD-');
   });
 
-  it('差异与过账页签 + 期初库存参考：真实 3,235 行、汇总口径、分页与空态', () => {
+  it('差异与过账页签：只留差异与复核批准，不再塞期初库存参考', () => {
     const html = renderToStaticMarkup(<StocktakeWorkspaceView {...makeProps({ tab: 'variance' })} />);
-    expect(html).toContain('暂无差异记录（stocktake-variance total 0）');
+    expect(html).toContain('暂无差异记录');
     expect(html).toContain('退回');
     expect(html).toContain('整批过账');
+    expect(html).not.toContain('期初行数');
+    expect(html).not.toContain('stp-opening');
+    expect(html).not.toContain('stocktake-variance total');
+  });
+
+  it('盘点单页签 + 期初库存参考（折叠）：真实 3,235 行、汇总口径、分页与空态', () => {
+    const html = renderToStaticMarkup(<StocktakeWorkspaceView {...makeProps({ tab: 'ledger' })} />);
     expect(html).toContain('期初库存参考');
-    expect(html).toContain('opening-stocktake 共 3,235 条');
+    expect(html).toContain('共 3,235 条 · 只读，不混入盘点流程（点开看期初明细）');
     expect(html).toContain('期初行数 3,235');
     expect(html).toContain('批次 1,037');
     expect(html).toContain('库位 46');
@@ -311,14 +318,14 @@ describe('N30 截点盘点与差异（WH-03）', () => {
   it('口径抽屉：来源计数、8 动作、6 步路线、未知/缺源、后继岗位与 8 身份边界', () => {
     const html = renderToStaticMarkup(<StocktakeWorkspaceView {...makeProps({ drawerOpen: true })} />);
     expect(html).toContain('口径与来源');
-    expect(html).toContain('真实来源与当前计数');
+    expect(html).toContain('当前记录与计数');
     expect(html).toContain('8 动作与边界');
     expect(html).toContain('6 步路线（责任岗与完成边界）');
     expect(html).toContain('未知回执与缺源');
     expect(html).toContain('后继岗位与不能越过的责任');
     expect(html).toContain('8 身份覆盖与保留边界');
-    expect(html).toContain('POST /api/tnet/stocktakes/draft');
-    expect(html).toContain('LEGACY 占位');
+    expect(html).toContain('盘点单保存、初盘登记与整批过账办理暂未开放');
+    expect(html).not.toMatch(/\/api\/|LEGACY|stock_count|GET |POST /);
     expect(html).not.toMatch(/临时|测试|演示|示例|mock|Mock/);
   });
 

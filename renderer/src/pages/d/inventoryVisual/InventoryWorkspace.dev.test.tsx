@@ -47,7 +47,7 @@ describe('P06 · R35 甲档 4 段页签（替代全死节点条）', () => {
     expect(ENTRY_SRC).toContain('presetAction="move"');
     expect(ENTRY_SRC).toContain('presetAction="issue"');
     const batchHtml = renderToStaticMarkup(<InventoryWorkspace />);
-    expect(batchHtml).toContain('data-testid="inventory-lot-review"');
+    expect(batchHtml).not.toContain('data-testid="inventory-lot-review"');
     expect(batchHtml).toContain('库存批次档案');
     const moveHtml = renderToStaticMarkup(<InventoryWorkspace initialStep="move" />);
     expect(moveHtml).toContain('当前库存任务');
@@ -61,21 +61,21 @@ describe('P06 · R35 甲档 4 段页签（替代全死节点条）', () => {
     const accHtml = renderToStaticMarkup(<InventoryWorkspace initialStep="account" />);
     expect(accHtml).toContain('数据说明');
     expect(accHtml).toContain('库存余额记录');
-    expect(accHtml).toContain('历史占位');
+    expect(accHtml).toContain('历史记录');
     expect(accHtml).toContain('预约 0');
   });
 });
 
 describe('P06 库存批次真数据核对区（真值下沉折叠、口径业务化）', () => {
-  it('渲染核对面板并给出加载口径', () => {
+  it('R23：页签①只留一份批次档案（重复的只读小表已删），给出批次口径', () => {
     const html = renderToStaticMarkup(<InventoryWorkspace />);
-    expect(html).toContain('data-testid="inventory-lot-review"');
-    expect(html).toContain('库存批次与库存账记录');
-    expect(html).toContain('正在核对现有库存批次');
+    expect(html).not.toContain('data-testid="inventory-lot-review"');
+    expect(html).toContain('库存批次档案');
+    expect(html).toContain('批次档案');
   });
 
   it('批次表占位说明：物料名未带出、只核批次事实、不造物料名', () => {
-    expect(PANEL_SRC).toContain('当前批次有真实批号与质量状态，物料名称尚未随批次带出，显示为占位；此处只核批次事实，不补造物料信息。');
+    expect(PANEL_SRC).toContain('当前批次有真实批号与质量状态，物料名称尚未随批次带出，显示为未关联；此处只核批次事实，不补造物料信息。');
     expect(PANEL_SRC).toContain('<details');
     expect(PANEL_SRC).toContain('<summary>数据说明</summary>');
     expect(PANEL_SRC).not.toContain('默认_item');
@@ -86,12 +86,12 @@ describe('P06 库存批次真数据核对区（真值下沉折叠、口径业务
     const hookFn = HOOK_SRC.slice(hookFnIdx, hookFnIdx + 600);
     expect(hookFn).toContain('当前系统内可查材料批次');
     expect(hookFn).toContain('库存余额记录');
-    expect(hookFn).toContain('历史占位');
+    expect(hookFn).toContain('历史记录');
     expect(hookFn).not.toMatch(/老库|真数据|LEGACY|inventory_balance/);
     const invFnIdx = SUMMARY_SRC.indexOf('export function describeInventory');
     const invFn = SUMMARY_SRC.slice(invFnIdx, invFnIdx + 500);
     expect(invFn).toContain('库存余额记录');
-    expect(invFn).toContain('历史占位');
+    expect(invFn).toContain('历史记录');
     expect(invFn).not.toMatch(/LEGACY|真口径/);
     const entryNoComments = stripComments(ENTRY_SRC);
     expect(entryNoComments).not.toMatch(/老库|真口径/);

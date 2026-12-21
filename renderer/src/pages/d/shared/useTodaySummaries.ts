@@ -108,9 +108,9 @@ export function useInventorySummary() {
   }), IV_EMPTY);
 }
 export function describeInventory(s: InventorySummary): string {
-  return `库存余额记录 ${fmtNum(s.balances)} 条（历史占位）、维度余额 ${fmtNum(s.dimensionBalances)} 条、预约 0 条；`
+  return `库存余额记录 ${fmtNum(s.balances)} 条（历史记录）、维度余额 ${fmtNum(s.dimensionBalances)} 条、预约 0 条；`
     + `库存实物与历史出库：材料批次 ${fmtNum(s.lots)} 个、历史出库单 ${fmtNum(s.legacyOutboundOrders)} 张`
-    + `（明细 ${fmtNum(s.legacyOutboundLines)} 行）—— 实物在、库存账在建。`;
+    + `（明细 ${fmtNum(s.legacyOutboundLines)} 行）—— 实物在、库存账暂无账面数量。`;
 }
 
 // ── 工资与提成 ───────────────────────────────────────────────

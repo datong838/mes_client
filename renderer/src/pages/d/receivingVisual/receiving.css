@@ -87,3 +87,10 @@
 .receiving-data-note>summary,.rc-ledger-data>summary,.rc-pending-data>summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--blue,#27489c)}
 .receiving-data-note p,.rc-ledger-data p,.rc-pending-data p{margin:5px 0 2px;font-size:12px;line-height:1.55;color:var(--ink)}
 .receiving-ai-boundary{margin:8px 0 4px;padding:5px 10px;border-left:3px solid var(--blue,#27489c);background:var(--blue-soft,#e8eefb);font-size:12px;line-height:1.5;color:var(--ink)}
+
+/* R23：办理全程与岗位职责卡折叠（默认收起，点开看 5 步路线） */
+.receiving-route-panel>summary.receiving-route-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;font-size:13px;color:#27489c;list-style:none}
+.receiving-route-panel>summary.receiving-route-summary::-webkit-details-marker{display:none}
+.receiving-route-panel>summary.receiving-route-summary::before{content:"▸";font-size:11px;color:#798cb0}
+.receiving-route-panel[open]>summary.receiving-route-summary::before{content:"▾"}
+.receiving-route-panel>summary.receiving-route-summary span{font-size:11px;color:#798cb0;font-weight:400}

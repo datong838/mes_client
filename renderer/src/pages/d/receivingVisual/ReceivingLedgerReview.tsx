@@ -10,7 +10,7 @@ export default function ReceivingLedgerReview() {
       <div className="ui-panel-head">
         <h3>收货与入库记录（只读核对）</h3>
       </div>
-      <p className="rc-ledger-note">已有真实收货记录可核；按入库单号、供应商与收货日期核对现有入库记录。</p>
+      <p className="rc-ledger-note">按入库单号、供应商与收货日期核对现有入库记录，核对口径见下方数据说明。</p>
       {s.error ? (
         <p className="rc-ledger-empty">收货记录读取失败：{s.error}，请检查服务是否可用后重试。</p>
       ) : s.rows.length === 0 ? (

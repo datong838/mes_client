@@ -3,7 +3,7 @@ import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import '../../../components/visualShared/workspaceSourceSwitch.css';
 import {useInventorySummary,describeInventory} from '../shared/useTodaySummaries';
 import {LedgerAccountSection} from '../../../components/LedgerPanels';
-function IvRealSummary(){const real=useInventorySummary();return <section className="ui-hint" role="status"><strong>现有记录可查到库存实物与历史出库；库存账仍在建设，暂无账面数量可承接。</strong><br/><span>余料退库与库存调整在库里没有发生过真实业务动作：办理区只讲规则边界与责任分工，不写入任何库存或单据。</span><details className="inventory-data-note"><summary>数据说明</summary><p>{describeInventory(real)}</p></details></section>;}
+function IvRealSummary(){const real=useInventorySummary();return <section className="ui-hint" role="status"><strong>现有记录可查到库存实物与历史出库；库存账暂无账面数量可承接。</strong><br/><span>余料退库与库存调整在现有记录里没有发生过真实业务动作：办理区只讲规则边界与责任分工，不写入任何库存或单据。</span><details className="inventory-data-note"><summary>数据说明</summary><p>{describeInventory(real)}</p></details></section>;}
 import SameOrderMaterialReturn from './SameOrderMaterialReturn';
 import {readProductionPlanIntake} from '../productionSourcesVisual/productionPlanIntake';
 import {useWorkspaceSnapshot,useWorkspaceState} from '../customerDemand/WorkspaceSession';
@@ -21,7 +21,6 @@ import {useWorkspaceReducer} from '../customerDemand/WorkspaceSession';
 import actionList from './actions.json';
 import {labels,codes,initial,reducer,candidates,totals,kg,validate} from './inventoryModel';
 import './inventory.css';
-import InventoryLotReview from './InventoryLotReview';
 // P06 · WH-02 库存作业与领退：4 段办理顺序页签（R35 甲档，方案《全站-办理顺序节点条可点化与呈现形态统一…》§3 第 29 行）。
 // 形态复用全局 .compact-tabs；序号 + 名称 + 括注，任意点、不强制顺序；各段落本页已有内容区，不写业务状态。
 export const INV_TABS = [
@@ -67,7 +66,7 @@ function IndependentInventoryWorkspace({presetAction}={}){const [s,dispatch]=use
  const toggle=id=>field('selected',s.selected.includes(id)?s.selected.filter(x=>x!==id):[...s.selected,id]);
  const submit=e=>{e.preventDefault();if(!normal){open(s.mode==='unknown'?'unknown':'missing');return;}if(!s.ack){field('error','请先查阅本次完整范围；勾选不是实际岗位授权或受领证据。');return;}if(master){if(!m.fields.code.trim()||!m.fields.name.trim()){field('error','仓库或库位编码、名称须完整填写。');return;}if(phase==='createDraft'&&m.saved){field('error','此草稿已有身份；请完整修订，不重复创建。');return;}if(phase!=='createDraft'&&!m.saved){field('error','先创建有身份的完整草稿。');return;}if(m.published){field('error','本例已发布，保原转换查结果；后续正式变更另开任务。');return;}if(phase==='publishDraft'){if(masterDirty){field('error','当前定义与已保存版本不同；先保存完整修订，再以新完整依赖/校验/批准复核。');return;}dispatch({type:'MASTER_PUBLISH',kind:masterKind});}else dispatch({type:'MASTER_SAVE',kind:masterKind});return;}const e2=validate(s);if(e2.length){field('error',e2.join(' '));return;}dispatch({type:'COMMIT'});};
  const title={route:'先看整件事办理路线',step:route[s.step]?.[0],source:'原库存批次、计量与来源',result:`${name} · 原结果`,history:'原流水与责任后继',unknown:'只查准确原尝试',missing:'完整性不足或原分支缺源',masterResult:`${masterKind==='warehouse'?'仓库':'库位'}定义结果`,handoff:'跨岗责任与原纠正',scope:'14准确身份及当前覆盖'}[s.panel];
- return <div className="inventory-workspace"><div className="inventory-heading"><div><small className="inventory-eyebrow">WH-02 / 库存作业与保管责任</small><h1>库存作业与领退</h1><p className="ui-hint">选真实成员办一件事；移位、受领、耗用、退库和质量分别有据。</p></div><DesignTool title="库存作业独立来源条件"><label className="inventory-case">独立展示案例<select value={s.mode} onChange={e=>{field('mode',e.target.value);field('panel',null);field('ack',false);}}><option value="normal">正常成员接力</option><option value="unknown">提交结果未知</option><option value="missing">完整来源未读全</option></select><small>切换不是原业务撤销或重试</small></label></DesignTool></div>
+ return <div className="inventory-workspace"><div className="inventory-heading"><div><small className="inventory-eyebrow">独立办理案例</small><h2>库存移位与领退办理</h2><p className="ui-hint">选真实成员办一件事；移位、受领、耗用、退库和质量分别有据。</p></div><DesignTool title="库存作业独立来源条件"><label className="inventory-case">独立展示案例<select value={s.mode} onChange={e=>{field('mode',e.target.value);field('panel',null);field('ack',false);}}><option value="normal">正常成员接力</option><option value="unknown">提交结果未知</option><option value="missing">完整来源未读全</option></select><small>切换不是原业务撤销或重试</small></label></DesignTool></div>
  <section className="surface inventory-route ui-panel"><div className="ui-panel-head"><h2><Path size={22}/>办理全程与岗位职责</h2><span>开始前，先看全程 · 5 段</span><button className="button" onClick={()=>open('route')}>完整路线 <ArrowRight size={16}/></button></div><div className="inventory-stages">{route.map((r,i)=><React.Fragment key={r[0]}><Tip text={`${r[0]}：${r[2]} 完成边界：${r[3]}`}><button className="inventory-stage" onClick={()=>{field('step',i);open('step');}}><small>0{i+1}</small><strong>{r[0]}</strong><span>{r[1]}</span></button></Tip>{i<4&&<CaretRight className="inventory-arrow" size={17}/>}</React.Fragment>)}</div></section>
  <p className="inventory-scroll-hint">库存数量与保管概况 · 左右滚动查看更多</p><div className="inventory-summary" role="region" aria-label="库存数量与保管概况" tabIndex={0}>{[['A位实物（千克 / 片）',`${t.source} kg / ${t.pieces}片`],['A位净预约（千克 / 片）',`${t.reserved} kg / ${t.reservedPieces}片`],['A位净可用量（可为负）',s.known?`${t.free} kg`:'可用数量待核'],['B位 / 隔离位（千克）',`${t.target} / ${t.isolated} kg`],['员工A / 员工B在手（千克）',`${t.custodyA} / ${t.custodyB} kg`]].map(([a,b])=><Tip key={a} text={normal?`${a}：${b}。分别按原库存腿/预约/真实custody归约，不重复计实物。`:`${a}：当前来源或结果待核，不能用正常案例数值代替。`}><button onClick={()=>open('source')}><span>{a}</span><strong>{!s.members.length?'未承接（库里无真实成员与预约记录）':normal?b:'原结果待核，正常案例仅作预览'}</strong></button></Tip>)}</div>
  {normal&&<><WarehousePicker/><InventoryMemberList members={s.members}/></>}<p className="ui-hint">暂收≠已入库：暂收区物料未完成验收前不计入可用库存，可用量按原库存腿、预约与实际受领分别核，未知不补 0。</p><p className="ui-hint">盘亏待核≠盘亏：来源未读全或结果待核时，差额只作待核，不按 0、第一条或 FIFO 结案。</p>
@@ -106,9 +105,9 @@ interface InventoryLot {lotNo: string; itemCode: string; itemName: string; quali
 interface LotGap {balanceRows: number; balanceNonZero: number; txnRows: number; txnLineRows: number}
 interface LotData {loading: boolean; error: string; total: number; matched: number; abnormal: number; items: number; lots: InventoryLot[]; gap: LotGap}
 const EMPTY_LOT_DATA: LotData = {loading: true, error: '', total: 0, matched: 0, abnormal: 0, items: 0, lots: [], gap: {balanceRows: 0, balanceNonZero: 0, txnRows: 0, txnLineRows: 0}};
-const QA_TEXT: {[k: string]: string} = {pending: '待检（迁移默认）', passed: '合格', failed: '不合格', available: '可用'};
+const QA_TEXT: {[k: string]: string} = {pending: '待检（历史数据默认）', passed: '合格', failed: '不合格', available: '可用'};
 const qaText = (v: string) => QA_TEXT[v] || v || '未记录';
-const itemText = (lot: InventoryLot) => lot.itemCode.startsWith('LEGACY_DEFAULT') ? '物料未关联（锚点）' : `${lot.itemName}`;
+const itemText = (lot: InventoryLot) => lot.itemCode.startsWith('LEGACY_DEFAULT') ? '物料未关联' : `${lot.itemName}`;
 const LOT_PAGE_SIZE = 50;
 
 function InventoryReview(){
@@ -138,10 +137,10 @@ function InventoryReview(){
  const pageCount=Math.max(1,Math.ceil(data.matched/LOT_PAGE_SIZE));
  const gap=data.gap;
  return <section className="inventory-review" aria-label="库存批次明细">
-  <div className="inventory-review-head"><div><small>仓储 / 库存</small><h1>库存批次档案</h1><p>批次档案 {data.total.toLocaleString('zh-CN')} 批 · {data.items.toLocaleString('zh-CN')} 个物料（现有物料批次）</p></div><span>只读查询</span></div>
+  <div className="inventory-review-head"><div><small>仓储 / 库存</small><h2>库存批次档案</h2><p>批次档案 {data.total.toLocaleString('zh-CN')} 批 · {data.items.toLocaleString('zh-CN')} 个物料（现有物料批次）</p></div><span>只读查询</span></div>
   <p className="inventory-review-note">库位与账面数量尚未承接；本页只列已承接的批次档案，不给数量填值。</p>
   <details className="inventory-data-note"><summary>数据说明</summary><p>库存余额记录 {gap.balanceRows} 条（非零 {gap.balanceNonZero} 条）、出入库流水 {gap.txnRows.toLocaleString('zh-CN')} 笔、流水明细 {gap.txnLineRows} 条；账面数量暂未承接，只作如实说明，不据此推算批次数量。</p></details>
-  <p className="inventory-lot-placeholder-note">当前批次有真实批号与质量状态，物料名称尚未随批次带出，显示为占位；此处只核批次事实，不补造物料信息。</p>
+  <p className="inventory-lot-placeholder-note">当前批次有真实批号与质量状态，物料名称尚未随批次带出，显示为未关联；此处只核批次事实，不补造物料信息。</p>
   <div className="inventory-review-search" role="search">
     <label>检索<input type="search" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}} placeholder="输入批次 / 物料编码 / 物料名称，如 20240708B、XD-01-0225" /></label>
     <div className="inventory-review-filters" role="group" aria-label="按质量状态筛选">
@@ -159,7 +158,7 @@ function InventoryReview(){
      </tr>)}</tbody></table>
      :<div className="inventory-review-empty" role="status">
        <strong>{data.loading?'读取中…':only==='只看异常'?'没有质量状态异常的批次':'没有匹配的批次'}</strong>
-       <p>{only==='只看异常'&&!query.trim()?'全部 '+data.total.toLocaleString('zh-CN')+' 批的质量状态都是「待检（迁移默认）」，这是当前真事实，不是筛选出错。':`「${query.trim()}」在批次档案里没有结果；批次号形如 20240708B，可只输后四位。`}</p>
+       <p>{only==='只看异常'&&!query.trim()?'全部 '+data.total.toLocaleString('zh-CN')+' 批的质量状态都是「待检（历史数据默认）」，这是当前记录的真实状态，不是筛选出错。':`「${query.trim()}」在批次档案里没有结果；批次号形如 20240708B，可只输后四位。`}</p>
        <button type="button" onClick={()=>{setQuery('');setOnly('全部');setPage(1);}}>清除条件，看全部 {data.total.toLocaleString('zh-CN')} 批</button>
      </div>}
     <p className="inventory-review-count">第 {page} / {pageCount} 页 · 当前显示 {lots.length} 批（每页 {LOT_PAGE_SIZE}）{data.matched>LOT_PAGE_SIZE&&<> <button type="button" className="link" disabled={page<=1} onClick={()=>setPage(p=>Math.max(1,p-1))}>上一页</button> <button type="button" className="link" disabled={page>=pageCount} onClick={()=>setPage(p=>Math.min(pageCount,p+1))}>下一页</button></>}</p>
@@ -180,9 +179,10 @@ export default function InventoryWorkspace({initialStep='batch'}={}){
  const[step,setStep]=useState(initialStep);
  const selectStep=tab=>{setStep(tab.key);if(tab.key==='issue')setMode('same-order');};
  return <>
+  <div className="compact-head inv-page-head"><div><small className="inventory-eyebrow">物料与仓储 / 库存</small><h1>库存作业与领退</h1></div><div className="compact-row inv-head-links"><a className="link" href="#/page/warehouse">← 上一环节：收货、实收与计价</a><a className="link" href="#/page/stocktake">下一环节：截点盘点与差异 →</a></div></div>
   <div className="compact-tabs inv-step-tabs" role="tablist" aria-label="本页办理步骤">{INV_TABS.map(tab=><button key={tab.key} type="button" role="tab" aria-selected={step===tab.key} onClick={()=>selectStep(tab)}><strong>{tab.label}</strong><small>{tab.note}</small></button>)}</div>
   <p className="ui-hint inv-step-note">当前可查到真实库存批次与历史出库记录；本页按批次核对实物，移位、领退与库存账分别按各自记录办理。</p>
-  {step==='batch'&&<><InventoryLotReview /><InventoryReview /></>}
+  {step==='batch'&&<InventoryReview />}
   {step==='move'&&<div className="inv-work-hint">按真实库位与预约办理移位，不改变货权与质量状态；下面可选择具体任务。</div>}
   {step==='move'&&<IndependentInventoryWorkspace presetAction="move" />}
   {step==='issue'&&<nav className="business-work-areas inventory-business-areas" aria-label="库存办理区"><button type="button" aria-pressed={mode==='same-order'} onClick={()=>setMode('same-order')}>生产单余料退库<small>按生产单核余料与退库</small></button><button type="button" aria-pressed={mode==='independent'} onClick={()=>setMode('independent')}>库存移位、领退与定义<small>按真实库位与预约办理移位、领退、保管接力</small></button></nav>}

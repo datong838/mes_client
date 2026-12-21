@@ -52,7 +52,7 @@ describe('P07 口径业务化：页头一句人话 + 数字下沉折叠数据说
 
   it('收货与入库核对面板：业务标题/说明 + 底数折叠进数据说明', () => {
     expect(PANEL_SRC).toContain('收货与入库记录（只读核对）');
-    expect(PANEL_SRC).toContain('已有真实收货记录可核');
+    expect(PANEL_SRC).toContain('按入库单号、供应商与收货日期核对现有入库记录');
     expect(PANEL_SRC).toContain('<summary>数据说明</summary>');
     expect(PANEL_SRC).not.toContain('真数据');
     const html = renderToStaticMarkup(<ReceivingWorkspace />);

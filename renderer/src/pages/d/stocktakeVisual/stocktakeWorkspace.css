@@ -544,3 +544,10 @@
     flex: 1 1 100%;
   }
 }
+
+/* R23：期初库存参考回到「① 盘点单」页签并默认折叠（summary 显示标题与条数，点开看明细） */
+.stp-page details.stp-opening > summary.stp-opening-toggle { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; cursor: pointer; list-style: none; font-size: 13px; color: #27489c; }
+.stp-page details.stp-opening > summary.stp-opening-toggle::-webkit-details-marker { display: none; }
+.stp-page details.stp-opening > summary.stp-opening-toggle::before { content: "▸"; font-size: 11px; color: #798cb0; }
+.stp-page details.stp-opening[open] > summary.stp-opening-toggle::before { content: "▾"; }
+.stp-page details.stp-opening > summary.stp-opening-toggle span { font-size: 11px; color: #798cb0; font-weight: 400; }

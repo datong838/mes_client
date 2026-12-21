@@ -11,7 +11,7 @@ export default function InventoryLotReview() {
         <h3>库存批次与库存账记录（只读核对）</h3>
       </div>
       <p className="inv-lot-note">按批次号、质量状态与创建日期核对现有材料批次；账面数量暂未承接。</p>
-      <p className="inventory-lot-placeholder-note">当前批次有真实批号与质量状态，物料名称尚未随批次带出，显示为占位；此处只核批次事实，不补造物料信息。</p>
+      <p className="inventory-lot-placeholder-note">当前批次有真实批号与质量状态，物料名称尚未随批次带出，显示为未关联；此处只核批次事实，不补造物料信息。</p>
       {s.error ? (
         <p className="inv-lot-empty">库存批次读取失败：{s.error}，请检查服务是否可用后重试。</p>
       ) : s.rows.length === 0 ? (

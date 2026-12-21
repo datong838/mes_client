@@ -105,3 +105,12 @@
 .inventory-member-list label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;min-width:0}
 .inventory-member-list select,.inventory-member-list input{max-width:100%;min-width:0;box-sizing:border-box}
 @media(max-width:520px){.inventory-member-list label{flex-direction:column;align-items:stretch}.inventory-member-list select,.inventory-member-list input{width:100%}}
+
+/* R23：页名 h1 提到页签上方（四页签统一页名）+ 上下游入口 */
+.inv-page-head{align-items:center;margin:2px 0 8px}
+.inv-page-head h1{font-size:22px}
+.inv-head-links{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12px}
+.inv-page-head+.inv-step-tabs{margin-top:4px}
+.inventory-review-head h2{margin:6px 0;font-size:21px}
+.inventory-heading h2{font-size:24px;margin:8px 0 12px}
+@media(max-width:760px){.inv-page-head h1{font-size:20px}.inv-head-links{gap:10px}}
