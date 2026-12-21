@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import {AiPageBlock} from '../../../components/chainNav/AiPageBlock';
 import type {
   CustomerOption,
   PriceMasterSummary,
@@ -539,6 +540,7 @@ export function QuotationWorkspaceView({
                             <td>{line.lineNo || '—'}</td>
                             <td>
                               <strong>{line.materialCode || '—'}</strong>
+                              {line.materialCode && <a className="qw-eng-link" href={`#/page/customer-engineering?docId=${encodeURIComponent(line.materialCode)}`} title="去客户工程确认协同按本物料核对">去工程确认 →</a>}
                               <small>{lineSpec(line) || '—'}</small>
                             </td>
                             <td className="qw-num">{formatMoney(line.fee)}</td>
@@ -880,6 +882,7 @@ export function QuotationWorkspaceView({
           </div>
         </aside>
       ) : null}
+      <AiPageBlock ws="quotationReview" group="customer-demand" role="报价编制岗" summary="先让 AI 核报价编制与审价"/>
     </div>
   );
 }
