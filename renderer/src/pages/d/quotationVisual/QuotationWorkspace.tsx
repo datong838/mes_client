@@ -229,14 +229,15 @@ export default function QuotationWorkspace() {
     const o = orders.find((x) => x.orderNo === selectedNo);
     if (!o?.customerCode) return;
     const firstMaterial = detail?.items?.find((l) => l.materialCode)?.materialCode || '';
-    // targets：SAL-01 需求按 customer（客户编码）可接；SAL-03 订单接口不支持客户筛选 → 不带；SAL-05 按物料码 docId 可接
-    const tags: Record<string, string> = { '/page/customer-demand': 'customer' };
+    // targets：SAL-01 需求按 customer（客户编码）可接；SAL-05 按物料码 docId 可接；
+    // SAL-03 订单接口不支持客户筛选 → 只带 customerName（客户名，页面仅示来源提示，不冒充筛选）
+    const tags: Record<string, string> = { '/page/customer-demand': 'customer', '/page/sales-orders': 'customerName' };
     if (firstMaterial) tags['/page/customer-engineering'] = 'docId';
     setCurrentObject({
       page: '/page/quotation',
       key: 'customer',
       value: o.customerCode,
-      valueByTarget: { '/page/customer-engineering': firstMaterial },
+      valueByTarget: { '/page/customer-engineering': firstMaterial, '/page/sales-orders': o.customerName || '' },
       targets: tags,
     });
   }, [selectedNo, orders, detail]);

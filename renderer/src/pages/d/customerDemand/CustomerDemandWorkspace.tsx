@@ -179,6 +179,10 @@ function DemandList({selected,onSelect,onWork,onBasis,search,onSearch}) {
   const [view,setView]=useState('all');
   // 2026-12-21 第十三轮：承接 ?customer=（如 SAL-02 报价「去客户与需求池 →」带客户编码来）——按该客户筛需求行
   const [customer,setCustomer]=useState(()=>{ try { const q=new URLSearchParams((globalThis.location && globalThis.location.hash || '').split('?')[1]||''); return q.get('customer')||''; } catch { return ''; } });
+  // 第十五轮：也承接 ?customerName=（客户名）——与 SAL-03 订单清单同一口径（客户名）；与客户编码同时存在时以编码为准
+  const [custName,setCustName]=useState<string>(()=>{ try { const q=new URLSearchParams((globalThis.location && globalThis.location.hash || '').split('?')[1]||''); return q.get('customerName')||''; } catch { return ''; } });
+  // 第十六轮：hash 变化同步承接参数（同组件从链导航带参进来，组件不重建）
+  useEffect(()=>{ const sync=()=>{ try { const q=new URLSearchParams((globalThis.location && globalThis.location.hash || '').split('?')[1]||''); const c=q.get('customer')||''; const n=q.get('customerName')||''; if(c) setCustomer(c); if(n) setCustName(n); } catch {} }; window.addEventListener('hashchange',sync); return ()=>window.removeEventListener('hashchange',sync); },[]);
   const [page,setPage]=useState(1);
 
   useEffect(()=>{
@@ -186,6 +190,7 @@ function DemandList({selected,onSelect,onWork,onBasis,search,onSearch}) {
     setLoading(true); setError('');
     const qs=new URLSearchParams({page:String(page),pageSize:String(PAGE),view});
     if(search.trim())qs.set('keyword',search.trim());
+    else if(custName.trim())qs.set('keyword',custName.trim());
     if(customer)qs.set('customer',customer);
     fetch('/api/tnet/production/demand-pool?'+qs.toString(),{headers:{Accept:'application/json'}})
       .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
@@ -215,7 +220,7 @@ function DemandList({selected,onSelect,onWork,onBasis,search,onSearch}) {
       .catch(e=>{ if(alive) setError(e.message||'加载失败'); })
       .finally(()=>{ if(alive) setLoading(false); });
     return ()=>{alive=false};
-  },[page,view,customer,search]);
+  },[page,view,customer,search,custName]);
 
   const pages=Math.max(1,Math.ceil(total/PAGE));
   const pageNo=Math.min(page,pages);
@@ -223,12 +228,14 @@ function DemandList({selected,onSelect,onWork,onBasis,search,onSearch}) {
   // 2026-12-21 当前对象带出：选中需求行的客户编码写入全站当前对象（链导航别的节点链接会带上 ?customer=）
   // 第十三轮：声明 targets——只有「客户」能接住的页才带参数：SAL-02 报价按 customer 筛（实测 14→3 单）。
   // SAL-03 订单清单接口只能按订单号查、不支持客户筛选 → 不列入 targets（不向接不住的页面乱带参数）。
-  useEffect(()=>{ if(current && (current as any).customerCode) setCurrentObject({ page:'/page/customer-demand', key:'customer', value:(current as any).customerCode, targets:{ '/page/quotation':'customer' } }); }, [current && (current as any).customerCode]);
-  const filtersOn=view!=='all'||customer!==''||!!search.trim();
-  const resetFilters=()=>{setView('all');setCustomer('');onSearch('');setPage(1);};
+  // 第十六轮：再加 valueByTarget 给 SAL-03 带 customerName（只示来源提示，不冒充筛选）；SAL-01 也按客户名承接。
+  useEffect(()=>{ if(current && (current as any).customerCode) setCurrentObject({ page:'/page/customer-demand', key:'customer', value:(current as any).customerCode, targets:{ '/page/quotation':'customer', '/page/sales-orders':'customerName' }, valueByTarget:{ '/page/sales-orders': ((current as any).customer||'') } }); }, [current && (current as any).customerCode]);
+  const filtersOn=view!=='all'||customer!==''||!!search.trim()||!!custName.trim();
+  const resetFilters=()=>{setView('all');setCustomer('');setCustName('');onSearch('');setPage(1);};
   const viewBtns=[['all','全部'],['dispatched','已派工'],['planned','已排期'],['wip','在制未完'],['produced','已产未发'],['pending','未进车间'],['overdue','已逾期']];
   return <section className="surface cdemand-examples"><header><div><h2>需求列表<em className="cdemand-legacy-tag" data-testid="demand-legacy-tag">已确认订单未发需求</em></h2><details className="cdemand-fold"><summary>口径说明（只列已确认客户订单里还有未发余量的行；与排期台同一口径）</summary><p>只列已确认客户订单（订单确认）里还有未发余量的行；交期在 60 天窗口内的未发需求。已发完、未确认、历史窗口外的不在列表。状态按排期、派工、车间在制实况判定（在制未完 / 已产未发 / 已派工 / 已排期 / 未进车间），与排期台的待排期订单同一口径。</p><p>行键与排期任务同键（khdd:wf#cx），点需求行可直接定位排期/派工。正式需求请到「本岗具体任务」起草需求单，独立批准后成立。</p></details></div><label>查找需求<input placeholder="产品代码、品名、订单号、客户订单号或客户" value={search} onChange={(e)=>onSearch(e.target.value)}/></label></header>
-    <details className="cdemand-fold cdemand-filter-fold" open><summary>筛选与查找（当前：{viewBtns.find(v=>v[0]===view)?.[1]||'全部'}{customer?(' · 客户 '+customer):''}{search.trim()?(' · 关键字 '+search.trim()):''}）</summary><div className="cdemand-filter-bar">
+    <details className="cdemand-fold cdemand-filter-fold" open><summary>筛选与查找（当前：{viewBtns.find(v=>v[0]===view)?.[1]||'全部'}{customer?(' · 客户 '+customer):''}{!customer&&custName.trim()?(' · 客户名 '+custName.trim()):''}{search.trim()?(' · 关键字 '+search.trim()):''}）</summary>
+      {!customer&&custName.trim()&&<p className="cdemand-cust-note">已承接上游客户名：<strong>{custName.trim()}</strong>（按客户名筛选需求行）<button type="button" className="cdemand-filter-reset" onClick={()=>{setCustName('');setPage(1);}}>清除</button></p>}<div className="cdemand-filter-bar">
       <div className="cdemand-task-filters" role="group" aria-label="按需求状态筛选">{viewBtns.map(v=><button type="button" key={v[0]} aria-pressed={view===v[0]} onClick={()=>{setView(v[0]);setPage(1);}}>{v[1]}</button>)}</div>
       <label className="cdemand-filter-field">客户<select value={customer} onChange={e=>{setCustomer(e.target.value);setPage(1);}}><option value="">全部客户</option>{customers.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
       {filtersOn&&<button type="button" className="cdemand-filter-reset" onClick={resetFilters}>清除筛选</button>}
