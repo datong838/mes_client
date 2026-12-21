@@ -178,6 +178,8 @@ const PAGE_SIZE = 20;
 
 export interface DesignVersionsProps {
   api?: PmVersionApi;
+  /** F110 工程族合并：在 EngineeringFollowWorkspace 内嵌时撤旧跨页页签与自写工程链 */
+  embedded?: boolean;
 }
 
 export function DesignVersions(props: DesignVersionsProps): React.ReactElement {
@@ -242,16 +244,16 @@ export function DesignVersions(props: DesignVersionsProps): React.ReactElement {
   return (
     <div className="design-versions">
       <ProtoPage
-        eyebrow="ENG-02 / 排模号与规格"
+        eyebrow="排模号与规格"
         title="排模号版本"
         hint={<>型材对应的排模号清单。每个型材都有一条 <code>正常排模号</code> 默认记录，其余是具体排模号；定尺与最优投产长度直接决定后面怎么切。</>}
-        tabs={[
+        tabs={props.embedded ? undefined : [
           { label: '客户产品工程档案', path: '/engineering/customer-products' },
           { label: '排模号版本（本步骤）', path: '/engineering/design-versions', current: true },
           { label: '工程任务路线', path: '/engineering/task-route' },
         ]}
-        stepLabel={{ title: '工程链', note: '产品定义 → 图纸参数 → 工艺路线 → 版本草稿 → 发布' }}
-        steps={[
+        stepLabel={props.embedded ? undefined : { title: '工程链', note: '产品定义 → 图纸参数 → 工艺路线 → 版本草稿 → 发布' }}
+        steps={props.embedded ? undefined : [
           { title: '产品定义', owner: '工程', state: 'done' },
           { title: '图纸与参数', owner: '工程', state: 'done' },
           { title: '排模与规格', owner: '工程', state: 'current' },

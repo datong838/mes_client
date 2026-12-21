@@ -213,6 +213,8 @@ const PAGE_SIZE = 20;
 
 export interface CustomerEngineeringPageProps {
   api?: EngApi;
+  /** F110 工程族合并：在 EngineeringFollowWorkspace 内嵌时撤旧跨页页签与自写工程链 */
+  embedded?: boolean;
 }
 
 export function CustomerEngineeringPage(props: CustomerEngineeringPageProps): React.ReactElement {
@@ -286,16 +288,16 @@ export function CustomerEngineeringPage(props: CustomerEngineeringPageProps): Re
   return (
     <div className="customer-engineering">
       <ProtoPage
-        eyebrow="ENG-01 / 客户产品工程档案"
+        eyebrow="客户产品工程档案"
         title="客户产品工程档案"
         hint={<>每个客户产品的工程底账：客户、客户料号、客户模具编号、规格与指定设备、图纸附件有没有。这是排模号和工艺路线的源头——<strong>客户认了哪一版，看这里</strong>。</>}
-        tabs={[
+        tabs={props.embedded ? undefined : [
           { label: '客户产品工程档案（本步骤）', path: '/engineering/customer-products', current: true },
           { label: '排模号版本', path: '/engineering/design-versions' },
           { label: '工程任务路线', path: '/engineering/task-route' },
         ]}
-        stepLabel={{ title: '工程链', note: '产品定义 → 图纸参数 → 工艺路线 → 版本草稿 → 发布' }}
-        steps={[
+        stepLabel={props.embedded ? undefined : { title: '工程链', note: '产品定义 → 图纸参数 → 工艺路线 → 版本草稿 → 发布' }}
+        steps={props.embedded ? undefined : [
           { title: '产品定义', owner: '工程', state: 'current' },
           { title: '图纸与参数', owner: '工程', state: 'done' },
           { title: '工艺路线', owner: '工艺', state: 'done' },

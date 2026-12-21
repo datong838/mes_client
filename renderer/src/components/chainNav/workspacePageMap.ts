@@ -78,7 +78,12 @@ export const domainTabWorkspaces={
   ['product-specification','ENG-01'],
   ['engineering-bundle','ENG-02'],
   ['engineering-parameters','ENG-02'],
-  ['engineering-change','ENG-03']
+  ['engineering-change','ENG-03'],
+  // F110 工程族 3 散页合并锚（/engineering/* 真实路由）——客户工程档案/排模号版本 ENG-01，工程任务路线 ENG-02
+  ['customer-products','ENG-01'],
+  ['engineering-task-route','ENG-01'],
+  ['design-versions','ENG-01'],
+  ['task-route','ENG-02']
  ],
  people:[
   ['people','HR-01'],

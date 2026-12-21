@@ -51,6 +51,7 @@ import { PurchaseFollowupWorkspace } from './components/PurchaseFollowupWorkspac
 import { DocumentFollowWorkspace } from './components/DocumentFollowWorkspace.js';
 import { MoldFollowWorkspace } from './components/MoldFollowWorkspace.js';
 import { PeopleFollowWorkspace } from './components/PeopleFollowWorkspace.js';
+import { EngineeringFollowWorkspace } from './components/EngineeringFollowWorkspace.js';
 import { EquipmentFollowWorkspace } from './components/EquipmentFollowWorkspace.js';
 import { PriceRiskWorkspace } from './components/PriceRiskWorkspace.js';
 import { liveClient } from './lib/liveClient.js';
@@ -468,33 +469,28 @@ export const routes: ReadonlyArray<RouteDefinition> = [
       </PageShell>
     ),
   },
-  {
-    path: '/engineering/customer-products',
-    title: '客户产品工程档案',
+  // F110 · 工程族 3 散页合并「工程跟进」：3 段一页（客户产品工程档案/工程任务路线/排模号版本），点段不跳页、主链锚 ENG-01 不变。
+  // 三页 embedded 撤旧跨页页签与自写工程链；/page/customer-engineering（销售域 SAL-05 A 层页签）不受影响。
+  ...[
+    ['/engineering/customer-products', '客户产品工程档案'],
+    ['/engineering/task-route', '工程任务路线'],
+    ['/engineering/design-versions', '排模号版本'],
+  ].map(([path, title]) => ({
+    path,
+    title,
     render: () => (
-      <PageShell title="客户产品工程档案">
-        <CustomerEngineeringPage />
+      <PageShell title={title}>
+        <EngineeringFollowWorkspace
+          initial={path}
+          panels={{
+            '/engineering/customer-products': <CustomerEngineeringPage embedded />,
+            '/engineering/task-route': <EngineeringTaskRoutePage embedded />,
+            '/engineering/design-versions': <DesignVersions embedded />,
+          }}
+        />
       </PageShell>
     ),
-  },
-  {
-    path: '/engineering/design-versions',
-    title: '排模号版本',
-    render: () => (
-      <PageShell title="排模号版本">
-        <DesignVersions />
-      </PageShell>
-    ),
-  },
-  {
-    path: '/engineering/task-route',
-    title: '工程任务路线',
-    render: () => (
-      <PageShell title="工程任务路线">
-        <EngineeringTaskRoutePage />
-      </PageShell>
-    ),
-  },
+  })),
   {
     path: '/finance/review-walkthrough',
     title: '资金流水审批',

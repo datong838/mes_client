@@ -55,11 +55,12 @@ const STATUS_VALUES: ReadonlyArray<EngineeringTaskRouteItem['status']> = [
   '06',
 ];
 
+// C1（B110 2026-12-21）：khddnr.zt 字典来自老系统 SQL 逆向（拍板总表），同码同义全站一处
 const STATUS_LABELS: Record<EngineeringTaskRouteItem['status'], string> = {
-  '02': '状态未明（代码 02）',
-  '04': '状态未明（代码 04）',
-  '05': '状态未明（代码 05）',
-  '06': '状态未明（代码 06）',
+  '02': '作废',
+  '04': '已交付',
+  '05': '已确认',
+  '06': '待发货',
 };
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -183,6 +184,8 @@ export async function fetchEngineeringTaskRoutes(
 export interface EngineeringTaskRoutePageProps {
   /** 不注入则用真服务客户端（baseUrl='' → 相对 /api，由 vite 代理/Electron 转发） */
   client?: ApiClientLike;
+  /** F110 工程族合并：在 EngineeringFollowWorkspace 内嵌时撤旧跨页页签与自写工程链 */
+  embedded?: boolean;
 }
 
 const defaultClient: ApiClientLike = createHttpEngineeringTaskRouteClient({ baseUrl: '' });
@@ -237,24 +240,24 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
   return (
     <div className="engineering-task-route-page" data-testid="engineering-task-route-page">
       <ProtoPage
-        eyebrow="ENG-03 / 工程任务路线"
+        eyebrow="工程任务路线"
         title="客户工程 / 产品规格 / 工艺用料"
         hint={
           <>
             数据口径：现有订单行（<code>客户订单行</code>）真实数据（条数见页内现算）；路线缺 <code>工艺路线</code>（仅 30%）时按产品代码 +
-            模号从工艺路线表（<code>生产路线图</code>）重建工序链；状态为现有数据 <code>状态</code> 原值（02/04/05/06，无字典不猜义）；
-            「mz」为现有数据数值原值（疑似单重，无字典）；
+            模号从工艺路线表（<code>生产路线图</code>）重建工序链；状态照现有记录显示（02/04/05/06，暂未配字典，不猜义）；
+            「mz」为现有记录数值（疑似单重，暂未配字典）；
             <strong>现有数据没有「更新时间」字段</strong>（lastUpdateDate 0/19,959 有值），所以这一列改看
-            <strong>计划交期 jhsj</strong>（19,959/19,959 有值）——空着不如给一个真有的时间。
+            <strong>计划交期</strong>（19,959/19,959 有值）——空着不如给一个真有的时间。
           </>
         }
-        tabs={[
+        tabs={props.embedded ? undefined : [
           { label: '客户产品工程档案', path: '/engineering/customer-products' },
           { label: '排模号版本', path: '/engineering/design-versions' },
           { label: '工程任务路线（本步骤）', path: '/engineering/task-route', current: true },
         ]}
-        stepLabel={{ title: '工程链', note: '产品定义 → 图纸参数 → 工艺路线 → 版本草稿 → 发布' }}
-        steps={[
+        stepLabel={props.embedded ? undefined : { title: '工程链', note: '产品定义 → 图纸参数 → 工艺路线 → 版本草稿 → 发布' }}
+        steps={props.embedded ? undefined : [
           { title: '产品定义', owner: '工程', state: 'done' },
           { title: '图纸与参数', owner: '工程', state: 'done' },
           { title: '工艺路线与用料', owner: '工艺', state: 'current' },
@@ -328,10 +331,10 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
               <th>任务号</th>
               <th>客户工程</th>
               <th>产品规格</th>
-              <th>mz（原值）</th>
+              <th>mz</th>
               <th>路线</th>
               <th>状态</th>
-              <th>计划交期（现有数据 jhsj）</th>
+              <th>计划交期</th>
             </tr>
           </thead>
           <tbody>
@@ -347,7 +350,7 @@ export function EngineeringTaskRoutePage(props: EngineeringTaskRoutePageProps): 
                   <td>{item.productSpec}</td>
                   <td>{item.processMaterial}</td>
                   <td>{item.routeName}</td>
-                  <td>{statusLabel(item.status)}</td>
+                  <td>{STATUS_LABELS[item.status] ?? `状态待核（原值 ${item.status}）`}</td>
                   <td>{item.dueDate || item.updatedAt || '—'}</td>
                 </tr>
               ))

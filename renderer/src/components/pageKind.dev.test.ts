@@ -16,7 +16,8 @@ const APPSHELL_SRC = readFileSync(join(RENDERER_ROOT, 'components/AppShell.tsx')
 
 describe('H01 §2.1 页型元数据（导航壳引入页型概念）', () => {
   it('移动端作业页（page/m/ 前缀与 mobile-* 路由）→ mobile', () => {
-    expect(resolvePageKind('/page/mobile-approvals')).toBe('mobile');
+    // B116 P5①：mobile-approvals（待我审阅）属个人工作类→workbench 页型（真移动作业页用 inspection/receiving 样例）
+    expect(resolvePageKind('/page/mobile-approvals')).toBe('workbench');
     expect(resolvePageKind('/page/mobile-inspection')).toBe('mobile');
     expect(resolvePageKind('/page/warehouse-mobile-receiving')).toBe('mobile');
   });
@@ -25,12 +26,23 @@ describe('H01 §2.1 页型元数据（导航壳引入页型概念）', () => {
     expect(resolvePageKind('/page/review-portal')).toBe('review');
     expect(resolvePageKind('/page/review-walkthrough')).toBe('review');
     expect(resolvePageKind('/page/people-review-walkthrough')).toBe('review');
+    expect(resolvePageKind('/page/sales-review-overview')).toBe('review');
   });
 
-  it('设计演示页（design-* / selector-review / preview 类）→ design', () => {
+  it('设计演示页（design-* / selector-review / preview 类）→ design；业务 -preview 页不误伤（B101）', () => {
     expect(resolvePageKind('/page/design-overview')).toBe('design');
     expect(resolvePageKind('/page/customer-selector-review')).toBe('design');
     expect(resolvePageKind('/page/engineering-change-preview')).toBe('design');
+    // B101 修正：#/order/change-preview 是业务页（改单影响预览·SAL-04 变更前置），挂全链
+    expect(resolvePageKind('/order/change-preview')).toBe('business');
+    // F110 修正：排模号版本是真实工程业务页，不是 design 演示页——从 design- 词根盲区排除
+    expect(resolvePageKind('/engineering/design-versions')).toBe('business');
+    expect(resolvePageKind('/page/design-versions')).toBe('business');
+  });
+
+  it('查询工具页（/trace/*）→ tool（不挂业务链，X17）', () => {
+    expect(resolvePageKind('/trace/order')).toBe('tool');
+    expect(resolvePageKind('/trace/order?x=1')).toBe('tool');
   });
 
   it('业务办理页 → business（默认，不误伤）', () => {
@@ -52,6 +64,7 @@ describe('H01 §2.1 页型元数据（导航壳引入页型概念）', () => {
     expect(chainNavModeFor('mobile')).toBe('compact');
     expect(chainNavModeFor('review')).toBe('none');
     expect(chainNavModeFor('design')).toBe('none');
+    expect(chainNavModeFor('tool')).toBe('none');
   });
 });
 

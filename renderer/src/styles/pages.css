@@ -1562,3 +1562,8 @@ tbody td[colSpan] {
   .ot-page .ot-page__search { flex-wrap: wrap; }
   .ot-page .ot-page__hint { padding-bottom: 0; }
 }
+
+/* F110 · 工程跟进合并页：排模号版本「规则说明」段有直接挂在 .proto-section 下的宽表（wrap-cells），
+ * 窄屏无 .table-scroll 包裹会撑破 body。作用域限定在工程合并页内，给这些 section 自身横滚，
+ * 不影响其他页的 section 表格（那些已有 .table-scroll）。 */
+.engineering-follow-workspace .proto-section { overflow-x: auto; }
