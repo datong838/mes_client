@@ -326,7 +326,7 @@ describe('N21 模具借还与位置交接页面（MOLD-02）', () => {
     const html = renderToStaticMarkup(<ToolingCustodyWorkspaceView {...makeProps({ drawerOpen: true })} />);
     expect(html).toContain('compact-drawer');
     expect(html).toContain('模具主档与验收');
-    expect(html).toContain('10,924 副（模具主档）');
+    expect(html).toContain('模具主档：10,924 副（状态全部待资格确认');
     expect(html).toContain('历史进出记录（只读参考）');
     expect(html).toContain('客户设变 38');
     expect(html).toContain('保管交接口径');

@@ -180,6 +180,8 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
   const legacyTotal = custody?.total ?? 0;
   const legacyPages = Math.max(1, Math.ceil(legacyTotal / CUSTODY_LEGACY_PAGE_SIZE));
   const moldTotal = trial ? formatNumber(trial.summary.molds) : '—';
+  // R22：模具主档（10,924）与老库台账（6,212）是两套口径，统计卡与抽屉统一叫「模具主档」并写明状态。
+  const allPending = Boolean(trial && trial.summary.byStatus.length === 1 && trial.summary.byStatus[0].status === 'pending_qualification');
   const acceptances = trial ? trial.summary.acceptances : null;
   const hasLegacyFilter = legacyFilter !== 'all' || legacyCustomer !== '' || legacyKeyword !== '';
   const reasonTop = custody?.reasonStats.slice(0, 5) ?? [];
@@ -208,9 +210,9 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
         </div>
         <div className="tcp-stats">
           <div className="tcp-stat">
-            <small>模具台账</small>
+            <small>模具主档</small>
             <strong>{moldTotal}</strong>
-            <span>模具主档 · 验收记录 {acceptances === null ? '—' : formatNumber(acceptances)} 条</span>
+            <span>{allPending ? '状态全部待资格确认' : '模具主档'} · 验收记录 {acceptances === null ? '—' : formatNumber(acceptances)} 条</span>
           </div>
           <div className="tcp-stat">
             <small>历史进出</small>
@@ -849,7 +851,7 @@ export default function ToolingCustodyWorkspaceView(props: ToolingCustodyViewPro
             <section>
               <h4>模具主档与验收</h4>
               <ul className="tcp-list">
-                <li>模具台账：{moldTotal} 副（模具主档）</li>
+                <li>模具主档：{moldTotal} 副（{allPending ? '状态全部待资格确认' : '状态见下'}；现有数据模具台账另见模具定义与验收页）</li>
                 <li>验收记录：{acceptances === null ? '—' : formatNumber(acceptances)} 条；使用 {trial ? formatNumber(trial.summary.uses) : '—'} 条、寿命事件 {trial ? formatNumber(trial.summary.lifeEvents) : '—'} 条、保养 {trial ? formatNumber(trial.summary.maintenances) : '—'} 条</li>
                 <li>主档状态：{trial && trial.summary.byStatus.length > 0 ? trial.summary.byStatus.map((s) => `${s.status} ${formatNumber(s.count)}`).join(' / ') : '—'}</li>
               </ul>

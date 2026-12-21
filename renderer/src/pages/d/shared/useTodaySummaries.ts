@@ -34,7 +34,7 @@ export function useToolingLifecycleSummary() {
   }), TL_EMPTY);
 }
 export function describeToolingLifecycle(s: ToolingLifecycleSummary): string {
-  return `现有数据：模具 ${fmtNum(s.molds)} 副（现有数据模具信息 ${fmtNum(s.legacyMoldInfo)} 条、使用记录 ${fmtNum(s.legacyUsage)} 条）；`
+  return `现有数据：模具主档 ${fmtNum(s.molds)} 副（现有数据模具信息 ${fmtNum(s.legacyMoldInfo)} 条、使用记录 ${fmtNum(s.legacyUsage)} 条）；`
     + `而模具验收 ${fmtNum(s.acceptances)} 条、保管控制 ${fmtNum(s.custodyControls)} 条 —— 模具在册，验收与领用保管没有记录。`;
 }
 
