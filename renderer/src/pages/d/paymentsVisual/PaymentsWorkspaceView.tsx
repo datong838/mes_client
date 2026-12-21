@@ -15,7 +15,7 @@ import type {
 export type PaymentsTab = 'money' | 'bills' | 'plans';
 export type FlowDirectionFilter = 'all' | 'receive' | 'pay';
 
-export const FLOW_PAGE_SIZE = 20;
+export const FLOW_PAGE_SIZE = 12; // 2026-12-21 紧凑化：20 条/页 × 644px → 12 条/页
 export const COMPARE_PAGE_SIZE = 10;
 
 export const PAYMENT_NODE_STEPS: NodeStepperStep[] = [

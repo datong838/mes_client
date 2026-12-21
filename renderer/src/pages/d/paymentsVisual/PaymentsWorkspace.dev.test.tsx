@@ -307,9 +307,9 @@ describe('N45 实际收付与承兑票据（FIN-04）', () => {
     expect(html).toContain('财务出纳');
     expect(html).toContain('复核岗');
     expect(html).toContain('资金管理岗');
-    // 老库流水分页：1601 / 20 = 81 页
-    expect(html).toContain('第 1 / 81 页');
-    expect(html).toContain('共 1601 条 · 每页 20 条');
+    // 老库流水分页：1601 / 12 = 134 页（2026-12-21 紧凑化：每页 20→12）
+    expect(html).toContain('第 1 / 134 页');
+    expect(html).toContain('共 1601 条 · 每页 12 条');
     // 26 张新表全 0 口径 + 原合成案例已移除
     expect(html).toContain('原合成案例已移除');
     expect(html).not.toMatch(/USD ?10,000|PVAL-2026-010|ATTEMPT-2026-026|F405-016|张计|李审|王发/);
