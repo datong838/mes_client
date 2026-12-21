@@ -21,7 +21,7 @@ export default function FundPlanCompare() {
   const current = plans.find(item=>item.id===selected);
   const row = fundTodos.find(item=>item.id===active)||fundTodos[0];
   return <main className="fpc-page">
-    <header className="fpc-header"><div><p>经营管理 / 资金计划</p><h1>查看资金计划调整</h1><span>分别查看原计划和拟调整草稿。</span></div><a href="#improvement-journey">返回经营改进跟进</a></header>
+    <header className="fpc-header"><div><p>经营管理 / 资金计划</p><h1>查看资金计划调整</h1><span>分别查看原计划和拟调整草稿。</span></div><a href="#/page/improvement-journey">← 上一环节：跨部门改进事项</a><a href="#/page/price-risk-plan">下一环节：价格敞口与资金计划 →</a></header>
     <div className="fpc-notice">本次查看只读计划口径；不提交计划、不发起付款，也不改变实际收付记录。</div>
     <section className="ms-summary"><div><span>资金计划</span><strong>{real.loading?'…':real.fundPlans} 个</strong><small>计划行 {real.loading?'…':real.fundPlanLines} 条</small></div><div><span>资金流水</span><strong>{real.loading?'…':real.cashMovements} 条</strong><small>付款 {real.loading?'…':real.payments} 笔</small></div><div><span>责任岗</span><strong>资金计划岗</strong><small>岗位固定，不写具体人</small></div><div><span>状态</span><strong>无计划可对照</strong><small>待办 {fundTodos.length} 条</small></div></section>
     <p className="fpc-notice">{describeFinance(real,'fund')}</p>

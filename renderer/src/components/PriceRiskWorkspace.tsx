@@ -68,11 +68,15 @@ export function PriceRiskWorkspace({ initial, panels }: PriceRiskWorkspaceProps)
           </button>
         ))}
       </div>
-      <p className="ledger-step-note">
-        {prevSeg ? `上一段「${prevSeg.label}」` : '本链起点'}
-        {nextSeg ? `；完成后到「${nextSeg.label}」` : '；本链已到末段'}
-        。前后关系看顶部主链路（资金链 FIN-07 价格风险段），本页不另画业务链。
-      </p>
+      <div className="ledger-chain-links">
+        <span className="ledger-chain-note">
+          {prevSeg ? `上一段「${prevSeg.label}」` : '本链起点'}
+          {nextSeg ? `；完成后到「${nextSeg.label}」` : '；本链已到末段'}
+          。前后关系看顶部主链路（资金链 FIN-07 价格风险段），本页不另画业务链。
+        </span>
+        <a href="#/page/price-risk-plan">本段办理入口：价格敞口与资金计划 →</a>
+        <a href="#/page/period-close">办理完成后：期间结账与受控更正 →</a>
+      </div>
       <div role="tabpanel" aria-label="价格风险内容">
         {panels[active] ?? null}
       </div>
