@@ -52,8 +52,15 @@ function tabFromHash(): QuotationTab {
 function writeTabToHash(tab: QuotationTab): void {
   if (typeof window === 'undefined' || !window.history?.replaceState) return;
   try {
-    const base = (window.location.hash || '').split('?')[0] || '#/page/quotation';
-    const target = `${base}?tab=${tab}`;
+    const hash = window.location.hash || '';
+    const base = hash.split('?')[0] || '#/page/quotation';
+    // 第十五轮：保留链导航带来的 ?customer= / ?docId=（原来只写 ?tab= 会把承接参数抹掉，刷新即失承接）
+    const keep = new URLSearchParams(hash.split('?')[1] || '');
+    const params = new URLSearchParams();
+    if (keep.get('customer')) params.set('customer', keep.get('customer') || '');
+    if (keep.get('docId')) params.set('docId', keep.get('docId') || '');
+    params.set('tab', tab);
+    const target = `${base}?${params.toString()}`;
     if (window.location.hash !== target) window.history.replaceState(null, '', target);
   } catch { /* 地址栏不可写时只切换页签 */ }
 }
@@ -79,8 +86,13 @@ export default function QuotationWorkspace() {
   }, []);
   // 第十四轮：hash 变化（同页内链导航跳到 ?docId= / ?customer= 时组件不重建）——读 hash 的派生状态要跟着变
   const [hashLoc, setHashLoc] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''));
+  // 第十五轮：?customer= 也要在 hash 变化时同步到 filters（同组件从别的页面链导航带客户来，组件不重建）
   useEffect(() => {
-    const sync = () => { setTabState(tabFromHash()); setHashLoc(window.location.hash); };
+    const sync = () => {
+      setTabState(tabFromHash());
+      setHashLoc(window.location.hash);
+      setFilters((prev) => ({ ...prev, customerCode: customerFromHash() }));
+    };
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
