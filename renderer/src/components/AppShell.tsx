@@ -362,7 +362,15 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/page/material-substitution', 'warehouse'],
   // 辅料族 → WH-02 领退段
   ['/page/aux-material', 'warehouse'],
-  // 注意：D30–D32（order-transfer / spot-balance / quick-stats）为 G-WH-2 边界待判页，等拍板，不映射。
+  // 注意：D30–D31（order-transfer / spot-balance）为 G-WH-2 边界待判页，等拍板，不映射。
+  // 2026-12-21 侧栏五问题方案（验收-协同与任务链路设计/方案/侧栏菜单治理）：
+  // order-transfer 与 spot-balance 再次命中（链定位落「我的工作」）——仍维持待判，不误当漏登记。
+  // D32 quick-stats 已按业务归 reports（B105）；本方案另补 3 个漏登记散页：
+  //   invoice-match → finance（发票×结算单核对，FIN-01/02 段族）；order-calendar → customer-demand（订单交期视角）；
+  //   unstarted-demand → planning（未进车间余量，PLN-04 余量族）。
+  ['/page/invoice-match', 'finance'],
+  ['/page/order-calendar', 'customer-demand'],
+  ['/page/unstarted-demand', 'planning'],
   ['/planning', 'planning'],
   // 连字符盲区补登记：计划域（生产准备看板按业务归计划与排程）
   ['/page/planning-readiness', 'planning'],
@@ -456,23 +464,27 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/page/order-transfer', short: '调拨', label: '调拨订单', group: '业务办理' },
   // 2026-12-20 方案 A：删「库存账表」菜单项。6 本账已并入「物料与仓储」域的账表合并页，
   // 且 6 条账表路由统一按域回退高亮「物料与仓储」；账表入口改由库存作业页 ④ 库存账 段承接。
+  // 2026-12-21 侧栏五问题方案 P2（方案 A：删重复入口）：material-consumption 与 quick-stats
+  // 各在「业务办理」与「汇总与商业」双挂双名（菜单名还不同指向同页）——删业务办理侧，
+  // 留汇总与商业侧（汇总类页归汇总组语义正确）；域回退已保证可达与高亮（WH-02 / MGT-01）。
   { path: '/page/unstarted-demand', short: '未产', label: '未产订单余量', group: '业务办理' },
-  { path: '/stock/theoretical', short: '理论库存', label: '理论订单库存', group: '业务办理' },
-  { path: '/page/material-consumption', short: '材料差异', label: '材料差异明细', group: '业务办理' },
+  // 2026-12-21 P3：菜单 label 与页头 h1 统一（页头是视觉稿口径）——理论订单库存→理论库存、材质统计→物料耗用。
+  { path: '/stock/theoretical', short: '理论库存', label: '理论库存', group: '业务办理' },
   { path: '/page/spot-balance', short: '现货', label: '现货平衡', group: '业务办理' },
   { path: '/page/material-outbound', short: '出库', label: '材料出库单', group: '业务办理' },
   { path: '/page/material-inbound', short: '入库', label: '材料入库单', group: '业务办理' },
-  { path: '/page/job-station', short: '岗位', label: '岗位档案', group: '资源与支撑' },
   { path: '/page/account-balance', short: '往来', label: '客户往来余额', group: '业务办理' },
-  { path: '/page/quick-stats', short: '流转', label: '产品流转平衡', group: '业务办理' },
-  { path: '/stock/material-consumption', short: '材质', label: '材质统计', group: '业务办理' },
+  { path: '/stock/material-consumption', short: '材质', label: '物料耗用', group: '业务办理' },
   { path: '/production/yield-exception', short: '成品率', label: '异常成品率', group: '业务办理' },
   { path: '/finance/sales-fee-settlement', short: '业务费', label: '业务费用结算', group: '业务办理' },
   { path: '/page/payable-import', short: '应付导入', label: '导入应付明细', group: '业务办理' },
-  { path: '/page/invoice-match', short: '对账', label: '客户对账单核对', group: '业务办理' },
+  // 2026-12-21 P3：label 改与页头一致（页头 h1=「发票与结算单核对」）；short「对账」保留。
+  { path: '/page/invoice-match', short: '对账', label: '发票与结算单核对', group: '业务办理' },
   { path: '/x/aux-material', short: '辅料', label: '辅料领用与入库', group: '业务办理' },
 
   // ── 资源与支撑 ──
+  // 2026-12-21 P4：岗位档案条目原插在业务办理注释块中间（纯源码整洁，无行为变化），移到本组。
+  { path: '/page/job-station', short: '岗位', label: '岗位档案', group: '资源与支撑' },
   { path: '/page/tooling', short: '模具', label: '模具与工装', group: '资源与支撑' },
   { path: '/page/equipment', short: '设备', label: '设备与资源', group: '资源与支撑' },
   { path: '/page/people', short: '人事', label: '人事与资格', group: '资源与支撑' },
