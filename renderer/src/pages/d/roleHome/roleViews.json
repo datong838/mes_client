@@ -675,7 +675,7 @@
         },
         {
           "id": "DOC-03",
-          "name": "数据集模板与受控输出",
+          "name": "数据模板与受控输出",
           "href": "#controlled-output"
         }
       ]
@@ -992,7 +992,7 @@
         },
         {
           "id": "OPS-56",
-          "name": "数据集模板与受控输出",
+          "name": "数据模板与受控输出",
           "href": "#controlled-output"
         },
         {

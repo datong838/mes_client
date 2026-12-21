@@ -24,10 +24,10 @@ export default function ReportingRealityReview() {
     <section
       className="rep-reality-review"
       data-testid="reporting-reality-review"
-      aria-label="报表模板与受控输出当前记录"
+      aria-label="数据模板与受控输出当前记录"
     >
       <div className="ui-panel-head">
-        <h3>报表模板与受控输出当前记录（只读查看）</h3>
+        <h3>数据模板与受控输出 · 报表侧当前记录（只读查看）</h3>
       </div>
       {loading ? (
         <p className="rep-reality-note">正在读取当前记录…</p>

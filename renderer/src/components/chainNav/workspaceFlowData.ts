@@ -192,6 +192,12 @@ export const domainPaths={
     "title": "校验审批与能力治理",
     "hint": "按准确职责校验、评估、独立审核与治理能力；质量内部阶段仅诊断，由原组合任务自动带过来。",
     "handoff": ""
+   },
+   {
+    "route": "account-access",
+    "title": "账号与权限",
+    "hint": "账号、角色派任与权限办理（ADM-01 段）。",
+    "handoff": ""
    }
   ]
  },
@@ -218,7 +224,7 @@ export const domainPaths={
    },
    {
     "route": "controlled-output",
-    "title": "模板与受控输出",
+    "title": "数据模板与受控输出",
     "hint": "报表生成、模板审核、下载和打印分别办理，目录名称不表示文件已生成。",
     "handoff": ""
    }
@@ -241,8 +247,14 @@ export const domainPaths={
    },
    {
     "route": "controlled-output",
-    "title": "报表模板与受控输出",
+    "title": "数据模板与受控输出",
     "hint": "先核数据集、模板和公式的原版及独立审核，再安排文件生成；文件备好、下载和实际打印分别办理。",
+    "handoff": ""
+   },
+   {
+    "route": "customer-service",
+    "title": "企业服务与模型额度",
+    "hint": "企业服务与模型额度的申请、配给与核对（SVC-01 段）。",
     "handoff": ""
    }
   ]

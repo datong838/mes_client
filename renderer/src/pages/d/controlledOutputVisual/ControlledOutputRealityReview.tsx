@@ -25,10 +25,10 @@ export default function ControlledOutputRealityReview() {
     <section
       className="cout-reality-review"
       data-testid="controlled-output-reality-review"
-      aria-label="模板与受控输出当前记录"
+      aria-label="数据模板与受控输出当前记录"
     >
       <div className="ui-panel-head">
-        <h3>模板与受控输出当前记录（只读查看）</h3>
+        <h3>数据模板与受控输出 · 输出侧当前记录（只读查看）</h3>
       </div>
       {loading ? (
         <p className="cout-reality-note">正在读取报工与产出底数…</p>

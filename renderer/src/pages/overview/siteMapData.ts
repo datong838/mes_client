@@ -114,7 +114,7 @@ n('configuration-governance','configuration-governance','校验审批与能力�
 /* —— M10 文件与经营线 —— */
 n('document-review','document-review','文件与审阅',['文件与审阅'],'M10',1810,1467,'below','support');
 n('knowledge-wiki','knowledge-wiki','岗位知识库',['岗位知识库'],'M10',1960,1467,'below','support');
-n('controlled-output','controlled-output','报表模板与受控输出',['报表模板与','受控输出'],'M10',2110,1467,'below','support');
+n('controlled-output','controlled-output','数据模板与受控输出',['数据模板与','受控输出'],'M10',2110,1467,'below','support');
 n('management-overview','management-overview','经营指标与风险解释',['经营指标与','风险解释'],'M10',2260,1467,'below','support');
 n('improvement-cases','improvement-cases','跨部门决策与改进闭环',['跨部门决策与','改进闭环'],'M10',2410,1467,'below','support');
 n('price-risk-plan','price-risk-plan','价格敞口套保与资金计划',['价格敞口套保','与资金计划'],'M10',2560,1467,'below','support');

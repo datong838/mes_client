@@ -339,7 +339,7 @@ export const workspaceDutyBriefs={
   "query": "document.detail"
  },
  "DOC-03": {
-  "name": "数据集模板与受控输出",
+  "name": "数据模板与受控输出",
   "role": "ROLE-23",
   "detail": "固定数据集/模板版、粒度、asOf、列与下载授权",
   "boundary": "发布模板不授数据权；打印未知先查作业；22族逐栏归U24",

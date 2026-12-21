@@ -279,7 +279,7 @@ export function ControlledOutputPage(props: ControlledOutputPageProps): JSX.Elem
   return (
     <div className="page-controlled-output" data-testid="page-controlled-output">
       <header className="page-header">
-        <h1>报表模板与受控输出</h1>
+        <h1>数据模板与受控输出</h1>
         <button type="button" onClick={() => void refresh()} disabled={loading}>
           刷新
         </button>

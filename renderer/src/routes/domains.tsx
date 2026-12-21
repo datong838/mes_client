@@ -175,6 +175,10 @@ import ProductionJourneyV from '../pages/d/productionJourneyVisual/ProductionJou
 import WarehouseJourneyV from '../pages/d/warehouseJourneyVisual/WarehouseJourney.js';
 import SettlementJourneyV from '../pages/d/settlementJourneyVisual/SettlementJourney.js';
 import MaintenanceJourneyV from '../pages/d/maintenanceJourneyVisual/MaintenanceJourney.js';
+import { EquipmentFollowWorkspace } from '../components/EquipmentFollowWorkspace.js';
+import { ProductionReadyWorkspace } from '../components/ProductionReadyWorkspace.js';
+import { MoldFollowWorkspace } from '../components/MoldFollowWorkspace.js';
+import { PriceRiskWorkspace } from '../components/PriceRiskWorkspace.js';
 import EnergyJourneyV from '../pages/d/energyJourneyVisual/EnergyJourney.js';
 import ToolingJourneyV from '../pages/d/toolingJourneyVisual/ToolingJourney.js';
 import DocumentJourneyV from '../pages/d/documentJourneyVisual/DocumentJourney.js';
@@ -961,7 +965,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/controlled-output',
-    title: '模板与受控输出',
+    title: '数据模板与受控输出',
     render: () => <ControlledOutputWorkspace />,
   },
   // ── 九十二节：汇总组收尾（视觉稿 customer-service）──
@@ -1194,7 +1198,15 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   {
     path: '/page/aluminium-price',
     title: '铝价行情',
-    render: () => <AluminiumPrice />,
+    render: () => <PriceRiskWorkspace
+      initial="/finance/aluminium-price"
+      panels={{
+            '/finance/aluminium-price': <AluminiumPrice />,
+            '/finance/hedge-closing': <HedgeClosing />,
+            '/page/fund-plan-preview': <FundPlanPreview />,
+            '/page/period-reopen': <PeriodReopen />,
+          }}
+    />,
   },
   {
     path: '/page/futures-book',
@@ -1207,7 +1219,15 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   {
     path: '/page/hedge-closing',
     title: '套保平仓',
-    render: () => <HedgeClosing />,
+    render: () => <PriceRiskWorkspace
+      initial="/finance/hedge-closing"
+      panels={{
+            '/finance/aluminium-price': <AluminiumPrice />,
+            '/finance/hedge-closing': <HedgeClosing />,
+            '/page/fund-plan-preview': <FundPlanPreview />,
+            '/page/period-reopen': <PeriodReopen />,
+          }}
+    />,
   },
   {
     path: '/page/customer-reconciliation',
@@ -1242,70 +1262,84 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   // ── 九十五节补：journey 散页 ──
   {
     path: '/page/order-journey',
-    title: 'order-journey',
+    title: '订单流程',
     render: () => <OrderJourneyV onOpen={() => {}} />,
   },
   {
     path: '/page/engineering-journey',
-    title: 'engineering-journey',
+    title: '从客户要求到生产准备',
     render: () => <EngineeringJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/purchase-journey',
-    title: 'purchase-journey',
+    title: '采购跟进',
     render: () => <PurchaseJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/quality-journey',
-    title: 'quality-journey',
+    title: '来料质量与处置跟进',
     render: () => <QualityJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/production-journey',
-    title: 'production-journey',
+    title: '生产任务跟进',
     render: () => <ProductionJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/warehouse-journey',
-    title: 'warehouse-journey',
+    title: '仓储物料跟进',
     render: () => <WarehouseJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/settlement-journey',
-    title: 'settlement-journey',
+    title: '结算跟进',
     render: () => <SettlementJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/maintenance-journey',
-    title: 'maintenance-journey',
-    render: () => <MaintenanceJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+    title: '设备维修与复验跟进',
+    render: () => <EquipmentFollowWorkspace
+      initial="/equipment/maintenance-journey"
+      panels={{
+            '/equipment/ledger': <EquipmentAvailability onBack={() => { window.history.back(); }} />,
+            '/equipment/maintenance-journey': <MaintenanceJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+            '/equipment/task-route': <EquipmentTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+          }}
+    />,
   },
   {
     path: '/page/energy-journey',
-    title: 'energy-journey',
+    title: '能源读数与用量跟进',
     render: () => <EnergyJourneyV onOpen={() => {}} />,
   },
   {
     path: '/page/tooling-journey',
-    title: 'tooling-journey',
-    render: () => <ToolingJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+    title: '模具交接与维护跟进',
+    render: () => <MoldFollowWorkspace
+      initial="/page/tooling-journey"
+      panels={{
+            '/page/mold-life': null,
+            '/page/tooling-journey': <ToolingJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+            '/page/mold-retirement': null,
+          }}
+    />,
   },
   {
     path: '/page/document-journey',
-    title: 'document-journey',
+    title: '文件与岗位知识跟进',
     render: () => <DocumentJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/subcontract-journey',
-    title: 'subcontract-journey',
+    title: '委外加工跟进',
     render: () => <><RealDataNote
       url="/api/tnet/page/subcontract-journey?pageSize=1"
-      pick={(d: any) => `委外单 ${d.total ?? 0} 张（迁移占位行已排除）${Number(d.totalQty || 0) > 0 ? `，合计数量 ${Number(d.totalQty).toLocaleString('zh-CN')}` : '，数量列现有数据全为 0/空，按 — 显示'}；`}
+      pick={(d: any) => `现有委外单 ${d.total ?? 0} 张${Number(d.totalQty || 0) > 0 ? `，合计数量 ${Number(d.totalQty).toLocaleString('zh-CN')}` : '，数量暂无来源，按 — 显示'}；`}
     /><SubcontractJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} /></>,
   },
   {
     path: '/page/people-journey',
-    title: 'people-journey',
+    title: '人员与薪资跟进',
     render: () => <PeopleJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1315,12 +1349,12 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/approval-center',
-    title: 'approval-center',
+    title: '审批中心',
     render: () => <ApprovalCenterV onOpen={() => {}} />,
   },
   {
     path: '/page/report-preview',
-    title: '报表预览',
+    title: '查看报表对照',
     render: () => <ReportPreviewV />,
   },
   // ── 2026-12-07 补齐：视觉稿有、本侧漏挂的 2 条路由 ──
@@ -1371,97 +1405,104 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   // ── 九十六节：最后 32 特殊页（task-route/journey 内联包装/preview/mobile/shop-floor）──
   {
     path: '/page/purchase-task-route',
-    title: 'purchase-task-route',
+    title: '采购任务与办理入口',
     render: () => <PurchaseTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/finance-task-route',
-    title: 'finance-task-route',
+    title: '资金财务任务与办理入口',
     render: () => <FinanceTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/quality-task-route',
-    title: 'quality-task-route',
+    title: '检验与质量处置',
     render: () => <QualityTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/warehouse-task-route',
-    title: 'warehouse-task-route',
+    title: '仓储任务与办理入口',
     render: () => <WarehouseTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/engineering-task-route',
-    title: 'engineering-task-route',
+    title: '工程任务路线',
     render: () => <EngineeringTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/people-task-route',
-    title: 'people-task-route',
+    title: '从人员资料到工资支付',
     render: () => <PeopleTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/document-task-route',
-    title: 'document-task-route',
+    title: '文件审阅、岗位知识与受控输出',
     render: () => <DocumentTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/equipment-task-route',
-    title: 'equipment-task-route',
-    render: () => <EquipmentTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+    title: '设备维护与现场数据',
+    render: () => <EquipmentFollowWorkspace
+      initial="/equipment/task-route"
+      panels={{
+            '/equipment/ledger': <EquipmentAvailability onBack={() => { window.history.back(); }} />,
+            '/equipment/maintenance-journey': <MaintenanceJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+            '/equipment/task-route': <EquipmentTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+          }}
+    />,
   },
   {
     path: '/page/management-task-route',
-    title: 'management-task-route',
+    title: '经营管理任务路线',
     render: () => <ManagementTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/tooling-task-route',
-    title: 'tooling-task-route',
+    title: '模具资料、借还与维护',
     render: () => <ToolingTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/admin-task-route',
-    title: 'admin-task-route',
+    title: '账号、资料与终端管理',
     render: () => <AdminTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/production-task-route',
-    title: 'production-task-route',
+    title: '生产任务与现场报工',
     render: () => <ProductionTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/equipment-fault-journey',
-    title: 'equipment-fault-journey',
+    title: '设备故障处理跟进',
     render: () => <EquipmentFaultJourney onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/quality-exception-journey',
-    title: 'quality-exception-journey',
+    title: '质量异常处理跟进',
     render: () => <QualityExceptionJourney onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/improvement-journey',
-    title: 'improvement-journey',
+    title: '经营风险与改进跟进',
     render: () => <ImprovementJourney2 onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/planning-journey',
-    title: 'planning-journey',
+    title: '生产需求与排程跟进',
     render: () => <PlanningJourney2 onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/correction-journey',
-    title: 'correction-journey',
+    title: '生产更正跟进',
     render: () => <CorrectionJourney2 onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/complaint-journey',
-    title: 'complaint-journey',
+    title: '客户问题跟进路线',
     render: () => <ComplaintJourney2 onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/order-preparation',
-    title: 'order-preparation',
+    title: '订单备料准备',
     render: () => <OrderPreparation onOpen={() => {}} />,
   },
   {
@@ -1486,12 +1527,12 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/sales-risk-overview',
-    title: 'sales-risk-overview',
+    title: '销售风险概览',
     render: () => <SalesRiskOverview onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/order-outcome',
-    title: 'order-outcome',
+    title: '订单交付结果',
     render: () => <OrderOutcome onOpen={() => {}} onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1516,7 +1557,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/shop-floor',
-    title: 'shop-floor',
+    title: '车间现场',
     render: () => <><RealDataNote
       url="/api/tnet/page/shop-floor?pageSize=1"
       pick={(d: any) => `现场工序任务 ${Number(d.total || 0).toLocaleString('zh-CN')} 条（状态：${(d.statuses || []).join('/') || '—'}）；`}
@@ -1524,12 +1565,12 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/rule-comparison',
-    title: 'rule-comparison',
+    title: '查看规则调整对照',
     render: () => <RuleComparison2 />,
   },
   {
     path: '/page/planning-comparison',
-    title: 'planning-comparison',
+    title: '比较生产排程方案',
     render: () => <PlanningComparison onOpen={() => {}} />,
   },
 
@@ -1556,72 +1597,72 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/quote-review',
-    title: 'quote-review',
+    title: '报价审价',
     render: () => <QuoteReview />,
   },
   {
     path: '/page/quote-adoption',
-    title: 'quote-adoption',
+    title: '报价采用',
     render: () => <QuoteAdoption onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/sales-review-overview',
-    title: 'sales-review-overview',
+    title: '销售评审概览',
     render: () => <SalesReviewOverview />,
   },
   {
     path: '/page/customer-demand-draft',
-    title: 'customer-demand-draft',
+    title: '客户需求草稿',
     render: () => <CustomerDemandDraft />,
   },
   {
     path: '/page/order-delivery-change-draft',
-    title: 'order-delivery-change-draft',
+    title: '订单交付变更草稿',
     render: () => <OrderDeliveryChangeDraft onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/sales-demand',
-    title: 'sales-demand',
+    title: '销售需求',
     render: () => <SalesDemand onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/customer-confirm',
-    title: 'customer-confirm',
+    title: '客户确认',
     render: () => <CustomerConfirm />,
   },
   {
     path: '/page/multi-window-draft',
-    title: 'multi-window-draft',
+    title: '多窗口草稿',
     render: () => <MultiWindowDraft onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/print-fallback',
-    title: 'print-fallback',
+    title: '生产日报补打',
     render: () => <PrintFallback />,
   },
   {
     path: '/page/scan-fallback',
-    title: 'scan-fallback',
+    title: '扫码失败手工输入单号',
     render: () => <ScanFallback onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/offline-queue',
-    title: 'offline-queue',
+    title: '查看弱网记录队列',
     render: () => <OfflineQueue />,
   },
   {
     path: '/page/endpoint-overview',
-    title: 'endpoint-overview',
+    title: '终端清单',
     render: () => <EndpointOverview />,
   },
   {
     path: '/page/shared-terminal',
-    title: 'shared-terminal',
+    title: '共享终端',
     render: () => <SharedTerminal />,
   },
   {
     path: '/page/session-expiry',
-    title: 'session-expiry',
+    title: '会话过期提醒',
     render: () => <SessionExpiry />,
   },
   {
@@ -1631,7 +1672,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/terminal-version',
-    title: 'terminal-version',
+    title: '终端版本管理',
     render: () => <TerminalVersion />,
   },
   {
@@ -1661,7 +1702,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/quantity-unit-review',
-    title: 'quantity-unit-review',
+    title: '数量单位核对',
     render: () => <QuantityUnitReview />,
   },
   {
@@ -1691,17 +1732,25 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/incoming-handoff-route',
-    title: 'incoming-handoff-route',
+    title: '收货交接安排',
     render: () => <IncomingHandoffRoute onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/task-preparation',
-    title: 'task-preparation',
-    render: () => <TaskPreparation onBack={() => { window.history.back(); }} />,
+    title: '生产任务准备情况',
+    render: () => <ProductionReadyWorkspace
+      initial="/page/task-preparation"
+      panels={{
+            '/page/shop-start-check': <ShopStartCheck />,
+            '/page/production-allocation': <ProductionAllocation onBack={() => { window.history.back(); }} />,
+            '/page/task-preparation': <TaskPreparation onBack={() => { window.history.back(); }} />,
+            '/page/production-shortage-review': <ProductionShortageReview />,
+          }}
+    />,
   },
   {
     path: '/page/task-handoff-timeline',
-    title: 'task-handoff-timeline',
+    title: '任务交接时间线',
     render: () => <TaskHandoffTimeline />,
   },
   {
@@ -1711,37 +1760,37 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/task-search',
-    title: 'task-search',
+    title: '跨域搜索',
     render: () => <TaskSearch />,
   },
   {
     path: '/page/bank-account',
-    title: 'bank-account',
+    title: '银行账户',
     render: () => <BankAccount onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/payment-allocation',
-    title: 'payment-allocation',
+    title: '付款分摊',
     render: () => <PaymentAllocation />,
   },
   {
     path: '/page/cash-handoff',
-    title: 'cash-handoff',
+    title: '现金交接',
     render: () => <CashHandoff onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/bill-tracking',
-    title: 'bill-tracking',
+    title: '承兑票据跟进',
     render: () => <BillTracking />,
   },
   {
     path: '/page/device-sync',
-    title: 'device-sync',
+    title: '设备同步',
     render: () => <DeviceSyncWorkspace />,
   },
   {
     path: '/page/delegation-review',
-    title: 'delegation-review',
+    title: '授权代办复核',
     render: () => <DelegationReview onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1751,23 +1800,31 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/shop-material-use',
-    title: 'shop-material-use',
+    title: '车间用料登记',
     render: () => <ShopMaterialUse onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/labor-entry',
-    title: 'labor-entry',
+    title: '工时登记',
     render: () => <LaborEntry />,
   },
   {
     path: '/page/report-amend',
-    title: 'report-amend',
+    title: '报表更正',
     render: () => <ReportAmend />,
   },
   {
     path: '/page/shop-start-check',
-    title: 'shop-start-check',
-    render: () => <ShopStartCheck />,
+    title: '开工前基线核对',
+    render: () => <ProductionReadyWorkspace
+      initial="/page/shop-start-check"
+      panels={{
+            '/page/shop-start-check': <ShopStartCheck />,
+            '/page/production-allocation': <ProductionAllocation onBack={() => { window.history.back(); }} />,
+            '/page/task-preparation': <TaskPreparation onBack={() => { window.history.back(); }} />,
+            '/page/production-shortage-review': <ProductionShortageReview />,
+          }}
+    />,
   },
   {
     path: '/page/mobile-inspection-draft',
@@ -1776,22 +1833,30 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/shop-material-pick-draft',
-    title: 'shop-material-pick-draft',
+    title: '车间领料草稿',
     render: () => <ShopMaterialPickDraft />,
   },
   {
     path: '/page/subcontract-cost-handoff',
-    title: 'subcontract-cost-handoff',
+    title: '委外成本交接',
     render: () => <SubcontractCostHandoff />,
   },
   {
     path: '/page/production-allocation',
-    title: 'production-allocation',
-    render: () => <ProductionAllocation onBack={() => { window.history.back(); }} />,
+    title: '安排生产需求',
+    render: () => <ProductionReadyWorkspace
+      initial="/page/production-allocation"
+      panels={{
+            '/page/shop-start-check': <ShopStartCheck />,
+            '/page/production-allocation': <ProductionAllocation onBack={() => { window.history.back(); }} />,
+            '/page/task-preparation': <TaskPreparation onBack={() => { window.history.back(); }} />,
+            '/page/production-shortage-review': <ProductionShortageReview />,
+          }}
+    />,
   },
   {
     path: '/page/quote-entry',
-    title: 'quote-entry',
+    title: '报价填写',
     render: () => <QuoteEntry onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1801,7 +1866,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/order-second-delivery',
-    title: 'order-second-delivery',
+    title: '二次发货',
     render: () => <OrderSecondDelivery />,
   },
   {
@@ -1811,37 +1876,37 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/terminal-capability-fallback',
-    title: 'terminal-capability-fallback',
+    title: '终端能力降级',
     render: () => <TerminalCapabilityFallback onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/purchase-table-interaction',
-    title: 'purchase-table-interaction',
+    title: '采购表格操作',
     render: () => <PurchaseTableInteraction />,
   },
   {
     path: '/page/purchase-step-form',
-    title: 'purchase-step-form',
+    title: '采购分步填写',
     render: () => <PurchaseStepForm onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/purchase-bulk-entry',
-    title: 'purchase-bulk-entry',
+    title: '采购批量录入',
     render: () => <PurchaseBulkEntry onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/product-version-comparison',
-    title: 'product-version-comparison',
+    title: '产品工艺版本对照',
     render: () => <ProductVersionComparison onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/order-change-handoff',
-    title: 'order-change-handoff',
+    title: '订单变更交接',
     render: () => <OrderChangeHandoff onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/purchase-delay-handoff',
-    title: 'purchase-delay-handoff',
+    title: '采购延期交接',
     render: () => <PurchaseDelayHandoff onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1851,7 +1916,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/interface-states',
-    title: 'interface-states',
+    title: '收货与报工终端状态',
     render: () => <InterfaceStates />,
   },
   {
@@ -1886,17 +1951,17 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/knowledge-task',
-    title: 'knowledge-task',
+    title: '来料任务知识参考',
     render: () => <KnowledgeTask />,
   },
   {
     path: '/page/order-assist-compare',
-    title: 'order-assist-compare',
+    title: '订单协同对照',
     render: () => <OrderAssistCompare onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/report-capability',
-    title: 'report-capability',
+    title: '报表能力查看',
     render: () => <ReportCapability />,
   },
   {
@@ -1906,37 +1971,37 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/terminal-sync-records',
-    title: 'terminal-sync-records',
+    title: '查看终端同步记录',
     render: () => <TerminalSyncRecords onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/cross-device-handoff',
-    title: 'cross-device-handoff',
+    title: '跨设备交接',
     render: () => <CrossDeviceHandoff />,
   },
   {
     path: '/page/shared-draft-handoff',
-    title: 'shared-draft-handoff',
+    title: '换人前核对草稿',
     render: () => <SharedDraftHandoff onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/sync-review',
-    title: 'sync-review',
+    title: '同步记录查看',
     render: () => <SyncReview />,
   },
   {
     path: '/page/delivery-risk-draft',
-    title: 'delivery-risk-draft',
+    title: '交付风险草稿',
     render: () => <DeliveryRiskDraft />,
   },
   {
     path: '/page/improvement-verification-draft',
-    title: 'improvement-verification-draft',
+    title: '措施验证草稿',
     render: () => <ImprovementVerificationDraft onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/management-delivery-risk',
-    title: 'management-delivery-risk',
+    title: '订单交付风险跟进',
     render: () => <ManagementDeliveryRisk />,
   },
   {
@@ -1946,22 +2011,22 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/aluminium-exposure',
-    title: 'aluminium-exposure',
+    title: '铝价敞口与覆盖',
     render: () => <AluminiumExposure />,
   },
   {
     path: '/page/purchase-rule-simulation',
-    title: 'purchase-rule-simulation',
+    title: '采购规则试算',
     render: () => <PurchaseRuleSimulation />,
   },
   {
     path: '/page/report-columns-draft',
-    title: 'report-columns-draft',
+    title: '报表列草稿',
     render: () => <ReportColumnsDraft onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/rule-review',
-    title: 'rule-review',
+    title: '数量提醒规则对照',
     render: () => <RuleReview />,
   },
   {
@@ -1971,17 +2036,24 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/report-output-review',
-    title: 'report-output-review',
+    title: '查看报表数据与输出状态',
     render: () => <ReportOutputReview />,
   },
   {
     path: '/page/equipment-availability',
-    title: 'equipment-availability',
-    render: () => <EquipmentAvailability onBack={() => { window.history.back(); }} />,
+    title: '设备台账与部门分布',
+    render: () => <EquipmentFollowWorkspace
+      initial="/equipment/ledger"
+      panels={{
+            '/equipment/ledger': <EquipmentAvailability onBack={() => { window.history.back(); }} />,
+            '/equipment/maintenance-journey': <MaintenanceJourneyV onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+            '/equipment/task-route': <EquipmentTaskRoute onOpen={() => {}} onBack={() => { window.history.back(); }} />,
+          }}
+    />,
   },
   {
     path: '/page/meter-reading',
-    title: 'meter-reading',
+    title: '我的计量待办',
     render: () => <MeterReading onBack={() => { window.history.back(); }} />,
   },
   {
@@ -1991,32 +2063,40 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/payroll-review',
-    title: 'payroll-review',
+    title: '工资复核',
     render: () => <PayrollReview />,
   },
   {
     path: '/page/period-reopen',
-    title: 'period-reopen',
-    render: () => <PeriodReopen />,
+    title: '期间重新打开',
+    render: () => <PriceRiskWorkspace
+      initial="/page/period-reopen"
+      panels={{
+            '/finance/aluminium-price': <AluminiumPrice />,
+            '/finance/hedge-closing': <HedgeClosing />,
+            '/page/fund-plan-preview': <FundPlanPreview />,
+            '/page/period-reopen': <PeriodReopen />,
+          }}
+    />,
   },
   {
     path: '/page/cost-completeness',
-    title: 'cost-completeness',
+    title: '成本完整性',
     render: () => <CostCompleteness onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/foreign-currency-match',
-    title: 'foreign-currency-match',
+    title: '外币匹配',
     render: () => <ForeignCurrencyMatch />,
   },
   {
     path: '/page/cash-forecast-review',
-    title: 'cash-forecast-review',
+    title: '现金预测复核',
     render: () => <CashForecastReview />,
   },
   {
     path: '/page/invoice-history',
-    title: 'invoice-history',
+    title: '发票历史',
     render: () => <InvoiceHistory />,
   },
   {
@@ -2026,12 +2106,12 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/settlement-sources',
-    title: 'settlement-sources',
+    title: '结算来源',
     render: () => <SettlementSources />,
   },
   {
     path: '/page/mold-usage',
-    title: 'mold-usage',
+    title: '模具使用与维护提醒',
     render: () => <MoldUsage />,
   },
   {
@@ -2041,7 +2121,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/transport-handoff',
-    title: 'transport-handoff',
+    title: '运输交接',
     render: () => <TransportHandoff />,
   },
   {
@@ -2051,62 +2131,70 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/inventory-reservation',
-    title: 'inventory-reservation',
+    title: '库存预留',
     render: () => <InventoryReservation onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/subcontract-quality',
-    title: 'subcontract-quality',
+    title: '委外质量',
     render: () => <SubcontractQuality />,
   },
   {
     path: '/page/subcontract-agreement',
-    title: 'subcontract-agreement',
+    title: '委外协议',
     render: () => <SubcontractAgreement onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/fund-plan-compare',
-    title: 'fund-plan-compare',
+    title: '资金计划对照',
     render: () => <FundPlanCompare />,
   },
   {
     path: '/page/management-metrics',
-    title: 'management-metrics',
+    title: '经营指标概览',
     render: () => <ManagementMetrics onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/improvement-verify',
-    title: 'improvement-verify',
+    title: '措施与验证',
     render: () => <ImprovementVerify />,
   },
   {
     path: '/page/shipping-pick',
-    title: 'shipping-pick',
+    title: '发货拣配',
     render: () => <ShippingPick onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/blind-stocktake',
-    title: 'blind-stocktake',
+    title: '盲盘任务',
     render: () => <BlindStocktake />,
   },
   {
     path: '/page/scheduling-conflict',
-    title: 'scheduling-conflict',
+    title: '排程冲突',
     render: () => <SchedulingConflict onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/production-shortage-review',
-    title: 'production-shortage-review',
-    render: () => <ProductionShortageReview />,
+    title: '查看生产准备缺口',
+    render: () => <ProductionReadyWorkspace
+      initial="/page/production-shortage-review"
+      panels={{
+            '/page/shop-start-check': <ShopStartCheck />,
+            '/page/production-allocation': <ProductionAllocation onBack={() => { window.history.back(); }} />,
+            '/page/task-preparation': <TaskPreparation onBack={() => { window.history.back(); }} />,
+            '/page/production-shortage-review': <ProductionShortageReview />,
+          }}
+    />,
   },
   {
     path: '/page/schedule-candidate-compare',
-    title: 'schedule-candidate-compare',
+    title: '查看排程候选方案',
     render: () => <ScheduleCandidateCompare onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/dispatch-read',
-    title: 'dispatch-read',
+    title: '派工安排与现场交接',
     render: () => <DispatchRead />,
   },
   {
@@ -2116,12 +2204,12 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/order-handoff',
-    title: 'order-handoff',
+    title: '订单交接',
     render: () => <OrderHandoff onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/order-settlement',
-    title: 'order-settlement',
+    title: '订单结算',
     render: () => <OrderSettlement />,
   },
   {
@@ -2166,12 +2254,12 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/order-assist',
-    title: 'order-assist',
+    title: '订单协同',
     render: () => <OrderAssist onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/output-history',
-    title: 'output-history',
+    title: '生产日报生成记录',
     render: () => <OutputHistory />,
   },
   {
@@ -2186,7 +2274,7 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/supplier-comparison',
-    title: 'supplier-comparison',
+    title: '供应商对比',
     render: () => <SupplierComparison />,
   },
   {
@@ -2196,27 +2284,27 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/cost-allocation',
-    title: 'cost-allocation',
+    title: '成本分摊',
     render: () => <CostAllocation onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/cost-history',
-    title: 'cost-history',
+    title: '成本历史',
     render: () => <CostHistory />,
   },
   {
     path: '/page/cost-sources',
-    title: 'cost-sources',
+    title: '成本来源',
     render: () => <CostSources onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/period-review',
-    title: 'period-review',
+    title: '期间复核',
     render: () => <PeriodReview />,
   },
   {
     path: '/page/cost-comparison',
-    title: 'cost-comparison',
+    title: '成本对比',
     render: () => <CostComparison />,
   },
   {
@@ -2226,232 +2314,240 @@ export const DOMAIN_ROUTES: DomainRoute[] = [
   },
   {
     path: '/page/rule-usage',
-    title: 'rule-usage',
+    title: '采购金额审核规则',
     render: () => <RuleUsage onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/knowledge-scope',
-    title: 'knowledge-scope',
+    title: '查看车间交班知识',
     render: () => <KnowledgeScope />,
   },
   {
     path: '/page/fund-plan-preview',
     title: '期间资金计划',
-    render: () => <FundPlanPreview />,
+    render: () => <PriceRiskWorkspace
+      initial="/page/fund-plan-preview"
+      panels={{
+            '/finance/aluminium-price': <AluminiumPrice />,
+            '/finance/hedge-closing': <HedgeClosing />,
+            '/page/fund-plan-preview': <FundPlanPreview />,
+            '/page/period-reopen': <PeriodReopen />,
+          }}
+    />,
   },
   {
     path: '/page/operations-board',
-    title: 'operations-board',
+    title: '经营与生产概览看板',
     render: () => <OperationsBoard />,
   },
   {
     path: '/page/purchase-quote-compare',
-    title: 'purchase-quote-compare',
+    title: '采购报价对照',
     render: () => <PurchaseQuoteCompare onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/purchase-order-draft',
-    title: 'purchase-order-draft',
+    title: '采购单草稿',
     render: () => <PurchaseOrderDraft />,
   },
   {
     path: '/page/purchase-approval',
-    title: 'purchase-approval',
+    title: '采购审批',
     render: () => <PurchaseApproval onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/supplier-delivery-followup-workspace',
-    title: 'supplier-delivery-followup-workspace',
+    title: '供应商交付跟进',
     render: () => <SupplierDeliveryFollowupWorkspace onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/purchase-order-review-draft',
-    title: 'purchase-order-review-draft',
+    title: '采购单审核草稿',
     render: () => <PurchaseOrderReviewDraft />,
   },
   {
     path: '/page/purchase-arrival-difference-workspace',
-    title: 'purchase-arrival-difference-workspace',
+    title: '采购到货差异核对',
     render: () => <PurchaseArrivalDifferenceWorkspace onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/purchase-request',
-    title: 'purchase-request',
+    title: '采购申请',
     render: () => <PurchaseRequest onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/purchase-delivery',
-    title: 'purchase-delivery',
+    title: '采购到货',
     render: () => <PurchaseDelivery />,
   },
   {
     path: '/page/quality-disposition-split',
-    title: 'quality-disposition-split',
+    title: '不合格批次分量查看',
     render: () => <QualityDispositionSplit onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/quality-exemption',
-    title: 'quality-exemption',
+    title: '查看免检范围',
     render: () => <QualityExemption />,
   },
   {
     path: '/page/inspection-measurement-review',
-    title: 'inspection-measurement-review',
+    title: '检验测量复核',
     render: () => <InspectionMeasurementReview />,
   },
   {
     path: '/page/quality-exception-followup',
-    title: 'quality-exception-followup',
+    title: '查看质量异常处理',
     render: () => <QualityExceptionFollowup onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/inspection-sampling-arrangement',
-    title: 'inspection-sampling-arrangement',
+    title: '安排来料采样',
     render: () => <InspectionSamplingArrangement />,
   },
   {
     path: '/page/complaint-verification-workspace',
-    title: 'complaint-verification-workspace',
+    title: '客户问题处理核实',
     render: () => <ComplaintVerificationWorkspace onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/incoming-inspection-queue',
-    title: 'incoming-inspection-queue',
+    title: '来料检验任务',
     render: () => <IncomingInspectionQueue />,
   },
   {
     path: '/page/nonconforming-disposition-draft',
-    title: 'nonconforming-disposition-draft',
+    title: '填写处置数量草稿',
     render: () => <NonconformingDispositionDraft onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/quality-standards',
-    title: 'quality-standards',
+    title: '来料检验标准查看',
     render: () => <QualityStandards onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/inspection-retest',
-    title: 'inspection-retest',
+    title: '查看初测与复测',
     render: () => <InspectionRetest />,
   },
   {
     path: '/page/inspection-samples',
-    title: 'inspection-samples',
+    title: '检验样品',
     render: () => <InspectionSamples onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/tax-comparison',
-    title: 'tax-comparison',
+    title: '税负对比',
     render: () => <TaxComparison />,
   },
   {
     path: '/page/expense-review',
-    title: 'expense-review',
+    title: '费用审核',
     render: () => <ExpenseReview />,
   },
   {
     path: '/page/engineering-impact-review',
-    title: 'engineering-impact-review',
+    title: '工程变更影响分析',
     render: () => <EngineeringImpactReview onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/engineering-review',
-    title: 'engineering-review',
+    title: '工程包资料查看',
     render: () => <EngineeringReview onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/material-substitution',
-    title: 'material-substitution',
+    title: '代用料登记',
     render: () => <MaterialSubstitution />,
   },
   {
     path: '/page/engineering-bom',
-    title: 'engineering-bom',
+    title: '产品工程资料',
     render: () => <EngineeringBom onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/drawing-spec',
-    title: 'drawing-spec',
+    title: '查看图纸与规格参数',
     render: () => <DrawingSpec />,
   },
   {
     path: '/page/mold-trial',
-    title: 'mold-trial',
+    title: '模具试模记录查看',
     render: () => <MoldTrial onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/mold-repair',
-    title: 'mold-repair',
+    title: '查看模具返修与资格',
     render: () => <MoldRepair />,
   },
   {
     path: '/page/mold-custody',
-    title: 'mold-custody',
+    title: '模具外发加工台账',
     render: () => <MoldCustody onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/equipment-maintenance-plan',
-    title: 'equipment-maintenance-plan',
+    title: '设备保养计划',
     render: () => <EquipmentMaintenancePlan onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/energy-sharing',
-    title: 'energy-sharing',
+    title: '能源分摊比例与成本',
     render: () => <EnergySharing onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/equipment-fault-draft',
-    title: 'equipment-fault-draft',
+    title: '现场报障登记',
     render: () => <EquipmentFaultDraft onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/energy-usage-draft',
-    title: 'energy-usage-draft',
+    title: '能源用量草稿',
     render: () => <EnergyUsageDraft onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/equipment-repair',
-    title: 'equipment-repair',
+    title: '设备维修与独立复验',
     render: () => <EquipmentRepair onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/meter-replacement',
-    title: 'meter-replacement',
+    title: '换表业务',
     render: () => <MeterReplacement onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/payroll-sources',
-    title: 'payroll-sources',
+    title: '工资来源',
     render: () => <PayrollSources onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/personnel-change',
-    title: 'personnel-change',
+    title: '人员变更',
     render: () => <PersonnelChange />,
   },
   {
     path: '/page/payroll-correction',
-    title: 'payroll-correction',
+    title: '工资更正',
     render: () => <PayrollCorrection />,
   },
   {
     path: '/page/payslip-appeal',
-    title: 'payslip-appeal',
+    title: '工资条申诉',
     render: () => <PayslipAppeal />,
   },
   {
     path: '/page/document-revision-draft',
-    title: 'document-revision-draft',
+    title: '文件修订草稿',
     render: () => <DocumentRevisionDraft />,
   },
   {
     path: '/page/knowledge-article-draft',
-    title: 'knowledge-article-draft',
+    title: '编写岗位知识草稿',
     render: () => <KnowledgeArticleDraft onBack={() => { window.history.back(); }} />,
   },
   {
     path: '/page/wiki-draft',
-    title: 'wiki-draft',
+    title: '编辑车间知识草稿',
     render: () => <WikiDraft />,
   },
 

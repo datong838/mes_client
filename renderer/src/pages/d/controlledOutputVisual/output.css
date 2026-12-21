@@ -79,3 +79,26 @@
 
 /* P19 · 页头只读范围边界句 */
 .co-boundary{margin:0 0 6px;padding:5px 10px;border:1px solid #cfdcf2;border-radius:8px;background:#e8eefb;color:#27489c;font-size:12px;line-height:1.5}
+
+/* N65b · D-R109-01 拍板落地：标题统一 + 一排 tab + 纵向紧凑化（2026-12-21） */
+.co-review-fold,.co-route-fold,.co-exceptions-fold{margin:10px 0;padding:0;border:1px solid #d8e2f0;border-radius:10px;background:#fff}
+.co-review-fold>summary,.co-route-fold>summary,.co-exceptions-fold>summary{display:flex;align-items:center;gap:10px;min-height:38px;padding:6px 14px;cursor:pointer;list-style:none;color:#27489c;font-weight:650;font-size:13px}
+.co-review-fold>summary::-webkit-details-marker,.co-route-fold>summary::-webkit-details-marker,.co-exceptions-fold>summary::-webkit-details-marker{display:none}
+.co-review-fold>summary::after,.co-route-fold>summary::after,.co-exceptions-fold>summary::after{content:'展开 ▾';margin-left:auto;font-size:10.5px;color:#9aa7bf;font-weight:400}
+.co-review-fold[open]>summary::after,.co-route-fold[open]>summary::after,.co-exceptions-fold[open]>summary::after{content:'收起 ▴'}
+.co-review-fold>summary>span,.co-route-fold>summary>span,.co-exceptions-fold>summary>span{color:#7186a8;font-size:11px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.co-review-fold-body{padding:4px 12px 12px}
+.co-route-fold .outui-route{margin:8px 0 12px}
+.co-exceptions-fold .pf-card,.co-exceptions-fold .platform-exceptions{margin:4px 0 10px}
+.co-boundary{margin:0 0 4px}
+@media(max-width:760px){.co-review-fold>summary,.co-route-fold>summary,.co-exceptions-fold>summary{min-height:34px;padding:5px 12px}.co-review-fold-body{padding:2px 8px 8px}}
+
+/* N65c · 对齐全站 .compact-tabs 范式（带序号+括注；与 compact.css 不冲突，仅补本页宽度与换行） */
+.outui-workspace .co-step-tabs{margin:10px 0 6px;gap:4px}
+.outui-workspace .co-step-tabs button{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;min-height:28px;padding:4px 10px;font-size:var(--compact-font,12px);line-height:1.4;max-width:100%;white-space:normal;text-align:left;background:transparent;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;color:var(--compact-muted,#5f7192);cursor:pointer}
+.outui-workspace .co-step-tabs button[aria-selected="true"]{border-color:var(--compact-accent-line,#cfdcf2);background:var(--compact-accent-bg,#e8eefb);color:var(--compact-accent,#27489c);font-weight:600}
+.outui-workspace .co-step-tabs button strong{font-weight:600;white-space:nowrap}
+.outui-workspace .co-step-tabs button small{font-size:11px;line-height:1.35;color:inherit;opacity:.82}
+.outui-workspace .co-step-tabs button[aria-selected="true"] small{color:#27489c;opacity:1}
+.outui-workspace .co-step-tabs button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:760px){.outui-workspace .co-step-tabs button{flex:1 1 100%;justify-content:flex-start;border-radius:6px;border-bottom:1px solid transparent}}
