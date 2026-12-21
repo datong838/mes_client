@@ -150,10 +150,10 @@ export default function SalesHandoffWorkspaceView(props: SalesHandoffViewProps) 
           </div>
           <div className="compact-row shp-head-actions">
             <a className="shp-link" href="#/page/sales-orders">
-              订单与批次交付
+              ← 上一环节：订单与批次交付
             </a>
             <a className="shp-link" href="#/page/customer-engineering">
-              客户工程确认协同
+              确认依据：客户工程确认协同
             </a>
             <a className="shp-link" href="#/page/collaboration">
               跨岗协同

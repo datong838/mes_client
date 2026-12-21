@@ -75,6 +75,7 @@ export function OrderLifecycleDrawer({ onClose }: { onClose: () => void }) {
 }
 
 export default function OrderLifecycleWorkspace() {
+  const [olStep, setOlStep] = React.useState(1);
   const real = useOrderLifecycleSummary();
   // 变更记录来自真端点（page/orderChangeScope，实测 4 条），不再写「0 条」。
   const changes = useOrderChangeRecords();
@@ -84,7 +85,7 @@ export default function OrderLifecycleWorkspace() {
   const lines = useOrderLines(activeNo);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   return <div className="olife-workspace olife-compact"><main className="olife-main">
-    <header className="olife-heading">
+    <div className="doc-chain-links ol-chain-links"><a href="#/page/sales-orders">← 上一环节：订单与批次交付</a><a href="#/page/engineering-change">下一环节：工程变更与适用范围 →</a></div><header className="olife-heading">
       <div>
         <small>销售与订单 / 范围变更与后续责任</small>
         <h1>变更影响与生命周期</h1>
@@ -97,6 +98,10 @@ export default function OrderLifecycleWorkspace() {
                 : changes.error ? `变更记录读取失败：${changes.error}`
                 : `已有变更记录 ${changes.total} 条。`)}
         </p>
+        <div className="compact-tabs ol-blocked-steps" role="tablist" aria-label="变更办理步骤">
+          {[['变更申请','申请须针对已确认订单，提交变更行与原因'],['影响评估','评估排期、派工、已交付与在制影响面'],['批准','评估完成后由另一独立岗位批准']].map((x,i)=><button key={i} type="button" role="tab" aria-selected={olStep===i+1} onClick={()=>setOlStep(i+1)}><strong>{i+1}. {x[0]}</strong><small>{x[1]}</small></button>)}
+        </div>
+        <p className="olife-note ol-blocked-note">变更申请、影响评估与批准当前尚未开放办理：对应的变更申请、评估记录、独立批准与执行回执都还没有落地单据，本页只读查看现有变更/关闭/重开记录与订单明细对照；办理前提见下方「口径与来源」。</p>
       </div>
       <div className="olife-head-actions"><button type="button" className="button secondary olife-drawer-btn" onClick={() => setDrawerOpen(true)}>口径与来源</button></div>
     </header>
