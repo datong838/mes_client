@@ -37,7 +37,10 @@ describe('P45 · 税票登记 4 段页签（R35 甲档）', () => {
   it('首屏渲染 4 个页签按钮（role=tab，默认① aria-selected）', () => {
     const html = renderToStaticMarkup(<InvoicingWorkspace />);
     expect(html).toMatch(/role="tablist"[^>]*aria-label="本页办理步骤"/);
-    const tabs = html.match(/<button[^>]*role="tab"/g) ?? [];
+    // 2026-12-21：全页 role=tab 不止本页办理步骤 4 个（invoice-tabs 也已补语义），
+    // 断言限定在「本页办理步骤」tablist 内的 4 个
+    const stepBlock = html.match(/role="tablist"[^>]*aria-label="本页办理步骤"[\s\S]*?<\/div>/)?.[0] ?? '';
+    const tabs = stepBlock.match(/<button[^>]*role="tab"/g) ?? [];
     expect(tabs).toHaveLength(4);
     const sel = html.match(/<button[^>]*aria-selected="true"[^>]*>[\s\S]*?<strong>([^<]+)<\/strong>/);
     expect(sel?.[1]).toBe('① 税票登记');
