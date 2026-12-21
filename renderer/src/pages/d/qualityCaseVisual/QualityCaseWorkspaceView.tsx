@@ -25,11 +25,12 @@ export const CASE_NODE_STEPS: NodeStepperStep[] = [
 // R35 无 /page/quality-case 行；常量保留导出供测试。
 export const CASE_BOUNDARY = '本页按客诉台账、调查与措施、效果验证三步办理；当前只能查看真实计数与说明，登记、调查、复验、关案等办理动作尚未开放，先按规则准备资料，开放后再正式登记。';
 // R35 甲档：4 段可点步骤条（序号+名称+括注），任意点、不强制顺序。1→客诉台账、2/3→调查与措施、4→效果验证。
+// R20：原 4 段步骤条里「2. 调查」「3. 措施」都落到同一个工作面（tab=measure），两段同时高亮且点哪段都一样；
+// 页面实际只有 3 块内容（台账 / 调查与措施 / 效果验证），与页头边界句一致 → 合并为 3 段单排页签，不再并列第二排页签。
 export const CASE_STEP_TABS = [
   { no: 1, id: 'ledger', label: '客诉登记', note: '台账 / 列表' },
-  { no: 2, id: 'measure', label: '调查', note: '调查结论' },
-  { no: 3, id: 'measure', label: '措施', note: '计划 / 证据' },
-  { no: 4, id: 'verify', label: '效果验证', note: '复验 / 关案' },
+  { no: 2, id: 'measure', label: '调查与措施', note: '计划 / 证据' },
+  { no: 3, id: 'verify', label: '效果验证', note: '复验 / 关案' },
 ] as const;
 export const CASE_ROLES = ['客诉接待', '调查责任岗', '独立复验岗', '关案批准岗'] as const;
 
@@ -258,9 +259,6 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
             <a className="qcs-link" href="#/page/quality-scope">
               上节点 · 免检与件质量
             </a>
-            <a className="qcs-link" href="#/page/procurement">
-              下节点 · 需求与报价核准
-            </a>
             <button type="button" className="button" onClick={onReload}>
               刷新
             </button>
@@ -313,18 +311,6 @@ export default function QualityCaseWorkspaceView(props: QualityCaseViewProps) {
           </p>
         ) : null}
       </header>
-
-      <div className="compact-tabs qcs-tabs" role="tablist" aria-label="客诉与整改验证分区">
-        <button type="button" role="tab" aria-selected={tab === 'ledger'} onClick={() => onTabChange('ledger')}>
-          ① 客诉台账（登记 / 列表）
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'measure'} onClick={() => onTabChange('measure')}>
-          ② 调查与措施（计划 / 证据）
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'verify'} onClick={() => onTabChange('verify')}>
-          ③ 效果验证（复验 / 关案）
-        </button>
-      </div>
 
       {error ? (
         <section className="compact-surface qcs-error" role="alert">

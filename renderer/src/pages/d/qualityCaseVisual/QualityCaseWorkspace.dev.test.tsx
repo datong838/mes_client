@@ -83,13 +83,11 @@ describe('QualityCaseWorkspaceView（N37 · 客诉调查与效果验证）', () 
     expect(CASE_BOUNDARY).toContain('办理动作尚未开放');
     expect(html).toContain('aria-label="本页办理步骤"');
     expect(html).toContain('compact-tabs qcs-step-tabs');
+    // R20：4 段（2 调查 / 3 措施同落 measure）合并为 3 段单排页签，与页面 3 块内容一致
     expect(html).toContain('1. 客诉登记');
-    expect(html).toContain('2. 调查');
-    expect(html).toContain('3. 措施');
-    expect(html).toContain('4. 效果验证');
-    expect(html).toContain('客诉台账（登记 / 列表）');
-    expect(html).toContain('调查与措施（计划 / 证据）');
-    expect(html).toContain('效果验证（复验 / 关案）');
+    expect(html).toContain('2. 调查与措施');
+    expect(html).toContain('3. 效果验证');
+    expect(html).not.toContain('① 客诉台账');
     expect(html).toContain('正在读取客诉与质量案件数据');
     expect(html).not.toMatch(/临时|测试|演示|示例|mock|Mock/);
   });
@@ -114,19 +112,20 @@ describe('QualityCaseWorkspaceView（N37 · 客诉调查与效果验证）', () 
     for (const r of CASE_ROLES) expect(html).toContain(r);
   });
 
-  it('R35 甲档 4 段步骤条：自指节点已清除、4 个 tab 可点、常量保留；1/3 段 3 页签与上/下节点链接在', () => {
+  it('R20 单排三段页签：与 3 块内容一一对应、只剩一排 tablist、不再指向无关下节点', () => {
     const html = renderToStaticMarkup(<QualityCaseWorkspaceView {...makeProps()} />);
     expect(CASE_NODE_STEPS.map((s) => s.label)).toEqual(['客诉登记', '调查', '措施', '效果验证']);
     expect(CASE_NODE_STEPS[0].route).toBe('/page/quality-case');
-    expect(CASE_STEP_TABS.map((t) => `${t.no}. ${t.label}`)).toEqual(['1. 客诉登记', '2. 调查', '3. 措施', '4. 效果验证']);
+    expect(CASE_STEP_TABS.map((t) => `${t.no}. ${t.label}`)).toEqual(['1. 客诉登记', '2. 调查与措施', '3. 效果验证']);
     expect(html).not.toContain('data-node-stepper');
     expect(html).not.toContain('aria-current="step"');
     expect(html).not.toContain('data-role="next"');
     expect(html).not.toContain('客诉登记 → 调查 → 措施 → 效果验证');
-    expect((html.match(/role="tab"/g) || []).length).toBe(7); // 4 步骤 + 3 页签
-    expect((html.match(/aria-selected="true"/g) || []).length).toBe(2); // 步骤条 1 段 + 页签 1 个
+    expect((html.match(/role="tablist"/g) || []).length).toBe(1);
+    expect((html.match(/role="tab"/g) || []).length).toBe(3);
+    expect((html.match(/aria-selected="true"/g) || []).length).toBe(1);
     expect(html).toContain('href="#/page/quality-scope"');
-    expect(html).toContain('href="#/page/procurement"');
+    expect(html).not.toContain('href="#/page/procurement"');
     expect(html).not.toContain('href="#/page/quality-case"');
     expect(html).not.toContain('QLT-04');
     expect(html).not.toContain('N37');

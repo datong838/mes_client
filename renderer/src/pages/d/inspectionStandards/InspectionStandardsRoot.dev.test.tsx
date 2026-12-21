@@ -54,7 +54,9 @@ describe('N33 检验项类型与标准真数据核对区（读真端点）', () 
     expect(ENTRY_SRC).toContain('useInspectionStandardSummary');
     expect(ENTRY_SRC).toContain('InspectionStandardsWorkspace');
     const html = renderToStaticMarkup(<InspectionStandardsRoot />);
-    expect(html).toContain('质量标准与批次任务');
+    // R20：第二排「质量标准与批次任务」按钮与 4 段步骤条重复，已并入步骤条 → 页面只剩一排 tablist
+    expect(html).not.toContain('质量标准与批次任务');
+    expect(html).not.toContain('aria-label="质量标准与批次任务"');
   });
 });
 
