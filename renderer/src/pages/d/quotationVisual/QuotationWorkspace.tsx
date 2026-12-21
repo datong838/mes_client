@@ -77,8 +77,10 @@ export default function QuotationWorkspace() {
     setTabState(next);
     writeTabToHash(next);
   }, []);
+  // 第十四轮：hash 变化（同页内链导航跳到 ?docId= / ?customer= 时组件不重建）——读 hash 的派生状态要跟着变
+  const [hashLoc, setHashLoc] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''));
   useEffect(() => {
-    const sync = () => setTabState(tabFromHash());
+    const sync = () => { setTabState(tabFromHash()); setHashLoc(window.location.hash); };
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
@@ -87,15 +89,15 @@ export default function QuotationWorkspace() {
   const [customers, setCustomers] = useState<CustomerOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  // 2026-12-21 第十三轮：从 SAL-05 客户工程确认带 ?docId= 进来 → 先在台账里按该物料码定位报价单并选中
-  const initialDocId = (() => { try { const q = new URLSearchParams((globalThis.location && globalThis.location.hash || '').split('?')[1] || ''); return q.get('docId') || ''; } catch { return ''; } })();
   const [filters, setFilters] = useState<QuotationFilters>({
     status: 'all',
     customerCode: customerFromHash(), // 2026-12-21 承接：从需求行带 ?customer= 进来按客户筛报价
     keyword: '', // docId 走下面「逐单拉明细找物料码」的自动定位；keyword 留给人工查找
   });
   const [selectedNo, setSelectedNo] = useState('');
-  const docAutoPicked = useRef(false);
+  // 记录「上次已按 docId 定位过的 docId」（state：变更要触发重渲染，否则链导航回台账时 selectedNo 仍停在上一单）
+  const [docPicked, setDocPicked] = useState('');
+  const pickedDocRef = useRef('');
   const [detail, setDetail] = useState<QuotationDetailResponse | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailFilter, setDetailFilter] = useState<DetailFilter>('all');
@@ -113,7 +115,10 @@ export default function QuotationWorkspace() {
       setOrders(items);
       setSummary(res.summary ?? null);
       setCustomers(res.customers ?? []);
-      setSelectedNo((prev) => prev || items[0]?.orderNo || '');
+      // 第十四轮：带 ?docId= 进来时不要先默认选中第一条（否则自动定位选中前会闪一下首单、URL 已变时还停错单）
+      let hasDocId = false;
+      try { hasDocId = !!new URLSearchParams((globalThis.location && globalThis.location.hash || '').split('?')[1] || '').get('docId'); } catch { hasDocId = false; }
+      if (!hasDocId) setSelectedNo((prev) => prev || items[0]?.orderNo || '');
     } catch {
       // 面向业务人员：不给堆栈/错误码原文，只说明后果与可执行动作。
       setError('暂时无法读取报价台账，请稍后重试；若持续失败，请联系管理员检查报价台账服务。');
@@ -168,26 +173,36 @@ export default function QuotationWorkspace() {
     }
   }, [selectedNo, loadDetail]);
 
-  // 2026-12-21 第十三轮：?docId= 进来时，等台账加载后逐单拉明细找含该物料编码的报价单并选中（只做一次）
+  // 2026-12-21 第十三轮 / 第十四轮修正：?docId=（供方物料码）→ 逐单拉明细找含该物料码的报价单并选中。
+  // 两个 bug 修正：① 改在 setState 回调里读 location.hash（不是渲染时闭包），链导航 hash 变了组件不重建也能读到；
+  // ② 循环加 alive 检查——严格模式下 effect 会重跑，第一轮 cleanup 置 alive=false 会掐断循环。
   useEffect(() => {
-    if (!initialDocId || docAutoPicked.current || loading || !orders.length) return;
-    docAutoPicked.current = true;
-    let alive = true;
+    if (loading || !orders.length) return;
+    let docId = '';
+    try { docId = new URLSearchParams((hashLoc || (typeof window !== 'undefined' ? window.location.hash : '') || '').split('?')[1] || '').get('docId') || ''; } catch { docId = ''; }
+    if (!docId) {
+      // 同一页面从别处转到「无 docId」= 链导航回台账 → 选中回到首个报价单，清定位标记
+      if (docPicked) { setDocPicked(''); if (orders[0]) setSelectedNo(orders[0].orderNo); }
+      return;
+    }
+    if (docPicked === docId) return;
+    // 去过重的 ref 与渲染同步守卫同时用：ref 防重复发请求，state 触发回台账时的重渲染
+    pickedDocRef.current = docId;
+    setDocPicked(docId);
+    // 不用「alive 一置 false 就掐断」：loadList 会重设 orders 使 effect 重跑并 cleanup，会把进行中的循环掐死。
+    // 只由 pickedDocRef（按 docId 去重）控制，循环跑完为止；组件卸载后 setState 无害。
     (async () => {
       for (const o of orders) {
         try {
           const d = await fetchQuotationLines(o.orderNo);
-          if (!alive) return;
-          if ((d.items || []).some((l) => l.materialCode === initialDocId)) {
-            setSelectedNo(o.orderNo);
+          if ((d.items || []).some((l) => l.materialCode === docId)) {
+            if (pickedDocRef.current === docId) setSelectedNo(o.orderNo);
             return;
           }
         } catch { /* 单张明细读失败不拦其它单 */ }
       }
-      // 找不到：恢复全量台账（清掉 keyword），提示无对应报价单
     })();
-    return () => { alive = false; };
-  }, [initialDocId, loading, orders]);
+  }, [loading, orders, hashLoc, docPicked]);
 
   const handleSelectOrder = useCallback((orderNo: string) => {
     setSelectedNo(orderNo);
