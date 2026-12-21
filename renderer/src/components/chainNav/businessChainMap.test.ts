@@ -76,3 +76,26 @@ describe('账表页入口与前后步（库存账表链）', () => {
     expect(shell).toContain('VISUAL_ROUTES.has(r) || r === \'overview\' || ledgerIndexOf(r) >= 0');
   });
 });
+
+// R19 · 规划链：主链路「PLN-02 冻结仿真与排程发布」节点应落到 /page/planning（生产单排程），
+// 不是同段散页 production-allocation（安排生产需求）。
+describe('R19 规划链 PLN-02 节点入口（代表页）', () => {
+  it('PLN-02 链节点 href = #planning', () => {
+    const nav = buildChainNavigation('production-sources', 'planning') as any;
+    const node = nav.locator.nodes.find((n: any) => n.pageId === 'PLN-02');
+    expect(node?.href).toBe('#planning');
+    expect(workspaceShortTitles['PLN-02']).toBe('冻结仿真与排程发布');
+  });
+
+  it('production-allocation 仍归 PLN-02 段（不丢锚）', () => {
+    const nav = buildChainNavigation('production-allocation', 'planning') as any;
+    expect(nav.locator.anchor).toBe('PLN-02');
+  });
+
+  it('规划域本域页签仍按办理顺序（来源 → 接收 → 排程 → 派工 → 余量）', () => {
+    const nav = buildChainNavigation('production-sources', 'planning') as any;
+    expect(nav.steps.map((s: any) => s.route)).toEqual([
+      'production-sources', 'production-plan-intake', 'planning', 'dispatch-commitments', 'production-remainder',
+    ]);
+  });
+});

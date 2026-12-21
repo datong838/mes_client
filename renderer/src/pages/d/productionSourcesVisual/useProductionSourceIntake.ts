@@ -64,7 +64,9 @@ export function useProductionSourceIntake(): SourceIntakeView {
         setS({
           loading: false, error: String(e?.message || e), status: 'unknown', confirmed: false,
           source: fallback, degraded: true,
-          note: '服务端读取失败，已降级为本地会话快照展示；不代表服务端已确认发布。',
+          note: fallback
+            ? '当前显示的是本页临时记录（不代表已确认发布）；请稍后重试。'
+            : '本页不显示已确认的生产单；请稍后重试，或回需求齐套与生产来源核对原发布回执。',
           validation: { passed: false, checks: [], issues: [String(e?.message || e)] },
           draft: null, release: null, operations: 0, sourceMappings: 0,
         });

@@ -63,13 +63,13 @@ export default function SameOrderStart({productionSource,order,releaseLedger}){
   {name:'登记实际开工',role:'有权现场记录岗',done:'生成原执行、准备阶段与完整实际占用；未知只查原编号。'},
   {name:'阶段与结束',role:'现场记录岗',done:'阶段变更、作业结束、逐项占用清空各自留原证据；结束不自动清占用。'}];
  return <main className="sources-workspace same-order-start"><header className="sources-heading"><div><p className="sources-eyebrow">本会话原安排 · 现场执行</p><h1>{receipt?'本单现场执行':'本单现场开工'}</h1><div className="ui-panel"><div className="ui-panel-head"><h2>现场能改什么、不能改什么</h2><span>—</span></div><div className="start-scope"><div><p className="start-scope-head">本页能改</p><ul><li>实际开工时刻与登记说明</li><li>作业阶段（准备 / 生产 / 停留）</li><li>作业结束与逐项占用清空</li></ul></div><div><p className="start-scope-head is-no">本页不能改</p><ul><li>计划数量、计划时段与资源预约</li><li>仓储实际领料量</li><li>产量、物料耗用与工资（由报工另办）</li></ul></div></div><DesignTool title="现场业务时点"><p>业务资料业务时点为11月2日，不代表真实未来作业或真实服务已发生。</p></DesignTool></div></div><DesignTool title="本单现场来源范围"><p>业务资料实际安排、领料与现场条件，不连接正式MES或设备。</p></DesignTool></header>
-  <nav className="stage-tabs" role="tablist" aria-label="现场执行两段">{[
-    {id:'start',name:'开工与登记',sub:'现场安排、六项准备、首次开工',meta:`${prep.filter(x=>x.ok).length}/6 项已核对`},
-    {id:'work',name:'本段作业',sub:'阶段、资源占用、实际结束',meta:'第 2—4 步'},
-    {id:'route',name:'路线与后续',sub:'五步分工、六步接力（只说明）',meta:'不产生办理'}, 
-  ].map(t=><button key={t.id} type="button" role="tab" aria-selected={tab===t.id} className="stage-tab"
+  <nav className="compact-tabs stage-tabs" role="tablist" aria-label="现场执行两段">{[
+    {id:'start',name:'开工与登记',meta:`${prep.filter(x=>x.ok).length}/6 项已核对`},
+    {id:'work',name:'本段作业',meta:'第 2—4 步'},
+    {id:'route',name:'路线与后续',meta:'不产生办理'},
+  ].map((t,i)=><button key={t.id} type="button" role="tab" aria-selected={tab===t.id} className="stage-tab"
     onClick={()=>{setTab(t.id);document.querySelector('.stage-tabs')?.scrollIntoView({block:'start',behavior:'smooth'});}}>
-    <strong>{t.name}</strong><span>{t.sub}</span><em>{t.meta}</em>
+    <strong>{i+1}. {t.name}</strong><small>{t.meta}</small>
   </button>)}</nav>
   <AiReviewPanel ws="shop01" group="production" role="现场记录岗" note="AI 只提示差异，不代登记开工、阶段、结束或清占用；采纳与否由现场责任岗决定。"/>
   {tab==='start'&&<><WorkbenchActionBar title={receipt?'处理本单剩余占用':'核现场条件并登记开工'} description={receipt?'本段已结束，但挤压机、模具和员工仍为本单占用；逐项核真实清空证据，结束不等于可给新作业。':'先核任务、派工资源片、工艺依据、人员资格、模具与材料现场条件，再登记实际开工。'} primary={{label:receipt?'去处理剩余占用':'去核对并登记开工',onClick:()=>receipt?goTab('work','production-lifecycle'):goStep({anchor:'production-start',tab:'start'})}} upstream={{label:'派工接收',href:'#dispatch-commitments'}} downstream={{label:'报工与纠正',href:'#reporting'}} note="本页只登记现场事实；计划、领料、报工、质量和工资分别由对应责任岗办理。"/><ExecutionStepper steps={steps} onStepClick={goStep} note="第 1—4 步都在本页办理；产出、耗料、质量与工资在报工、检验和结算工作区另办，不在本页顺手带过。"/><section id="production-start" className="surface start-review" aria-label="现场生产安排">

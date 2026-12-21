@@ -8,11 +8,12 @@
 export const domainTabWorkspaces={
  planning:[
   ['production-sources','PLN-01'],
-  // F107 复验修复：production-allocation 归 planning 域(AppShell VISUAL_DOMAIN)，段位锚须登记在 planning 域才会 special 消失；
-  // 原 B105 登记的 production 域 ['production-allocation','SHOP-01'] 因域不匹配不生效（页高亮=计划，链 natural 落 PLN-02）。
-  ['production-allocation','PLN-02'],
+  // 2026-12-21 R19：PLN-02「冻结仿真与排程」的代表页改回域首页 planning（生产单排程 / 冻结仿真与排程）；
+  // 此前 production-allocation（安排生产需求，属开工准备段）排在前面，链节点「冻结仿真与排程」点进去落在另一页。
+  // F107 复验修复保留：production-allocation 仍登记在 planning 域（段位锚 PLN-02 不丢），只是不再抢代表页。
   ['planning','PLN-02'],
   ['production-plan-intake','PLN-02'],
+  ['production-allocation','PLN-02'],
   ['dispatch-commitments','PLN-03'],
   ['production-remainder','PLN-04']
  ],

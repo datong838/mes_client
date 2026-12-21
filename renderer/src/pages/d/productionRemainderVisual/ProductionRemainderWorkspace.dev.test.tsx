@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import ProductionRemainderWorkspace, { PL_NODE_STEPS, PL_STEPPER_GOAL, PL_STEPPER_HINT, PL_BOUNDARY } from './ProductionRemainderWorkspace';
+import { InPageStepBar } from '../../../components/visualShared/InPageStepBar';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENTRY_SRC = readFileSync(join(HERE, 'ProductionRemainderWorkspace.tsx'), 'utf-8');
@@ -62,6 +63,22 @@ describe('N16 余量处理明细当前记录核对区（读真端点，不拿合
     const html = renderToStaticMarkup(<ProductionRemainderWorkspace />);
     expect(html).toContain('余量重排、关闭与重开');
     expect(html).toContain('查看余量办理');
+  });
+});
+
+describe('R19 步骤条与当前事项联动（不再只切自身高亮）', () => {
+  it('受控 active：选中段由页面传入（默认事项是关闭，亮第 3 段）', () => {
+    const steps = PL_NODE_STEPS.map((s, i) => ({ no: i + 1, label: s.label, hint: s.hint }));
+    const html = renderToStaticMarkup(<InPageStepBar steps={steps} active={2} />);
+    const sel = [...html.matchAll(/aria-selected="(true|false)"/g)].map(m => m[1]);
+    expect(sel).toEqual(['false', 'false', 'true', 'false']);
+  });
+
+  it('页面按事项动作/页签派生选中段，并接管点选', () => {
+    expect(ENTRY_SRC).toContain('active={activeStep}');
+    expect(ENTRY_SRC).toContain('onSelect={goStep}');
+    expect(ENTRY_SRC).toContain("const stepByAction={capture:0,change:1,close:2,reopen:2}");
+    expect(ENTRY_SRC).toContain("const activeStep=tab==='resources'?3:(stepByAction[t.action]??0)");
   });
 });
 

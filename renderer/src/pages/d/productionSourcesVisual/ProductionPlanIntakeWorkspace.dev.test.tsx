@@ -79,7 +79,7 @@ const DEGRADED_VIEW = {
   status: 'unknown',
   degraded: true,
   error: 'Failed to fetch',
-  note: '服务端读取失败，已降级为本地会话快照展示；不代表服务端已确认发布。',
+  note: '当前显示的是本页临时记录（不代表已确认发布）；请稍后重试。',
   validation: { passed: false, checks: [], issues: ['Failed to fetch'] },
 };
 
@@ -119,9 +119,9 @@ describe('B06 接收页服务端来源说明（ServerSourceNote）', () => {
 
   it('degraded：服务端失败降级本地快照，不冒充已确认', () => {
     const html = renderToStaticMarkup(<ServerSourceNote intakeView={DEGRADED_VIEW} />);
-    expect(html).toContain('获取失败：');
-    expect(html).toContain('读取失败，暂用本页记录');
-    expect(html).toContain('不代表服务端已确认发布');
+    expect(html).toContain('读取失败：');
+    expect(html).toContain('暂时无法核对');
+    expect(html).toContain('不代表已确认发布');
     expect(html).not.toContain('已确认（confirmed）');
   });
 });
@@ -143,7 +143,7 @@ describe('B06 接收页接线（源码约束）', () => {
     expect(HOOK_SRC.slice(catchIdx)).toContain('localRef.current');
     expect(snapIdx).toBeGreaterThan(0);
     expect(HOOK_SRC).toContain('degraded: true');
-    expect(HOOK_SRC).toContain('不代表服务端已确认发布');
+    expect(HOOK_SRC).toContain('不代表已确认发布');
   });
 
   it('首屏（未收到服务端返回）渲染在读取态，不直接断言已确认或无来源', () => {

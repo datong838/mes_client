@@ -153,12 +153,12 @@ export function ServerSourceNote({ intakeView }) {
   }
   const checks = intakeView.validation?.checks || [];
   const passed = checks.filter((c) => c.passed).length;
-  const statusText = intakeView.degraded ? '读取失败，暂用本页记录'
+  const statusText = intakeView.degraded ? '暂时无法核对'
     : intakeView.status === 'confirmed' ? '已确认'
       : intakeView.status === 'unreleased' ? '未发布'
         : '无已发布来源';
   return <p className="inline-note intake-server-source" data-testid="intake-server-source" role="status">
-    {intakeView.degraded ? '获取失败：' : '数据核对：'}<strong>{statusText}</strong>
+    {intakeView.degraded ? '读取失败：' : '数据核对：'}<strong>{statusText}</strong>
     {!intakeView.degraded && checks.length ? ` · 校验 ${passed}/${checks.length} 通过（${checks.map((c) => `${c.label}${c.passed ? '✓' : '✗'}`).join('；')}）` : ''}
     {intakeView.release ? ` · 生产单 ${intakeView.release.productionOrderNo || ''} · 来源映射 ${intakeView.sourceMappings} 条 · 工序 ${intakeView.operations} 道` : ''}
     {intakeView.note ? <><br/>{intakeView.note}</> : null}
@@ -236,15 +236,15 @@ export default function ProductionPlanIntakeWorkspace({ planning = false }) {
         <button type="button" className="button sources-drawer-btn" onClick={() => setDrawerOpen(true)}>口径与来源</button>
       </div>
     </header>
-    <p className="sources-intake-self" data-testid="intake-self-layer" role="status">{read.status === 'confirmed' ? `当前接收：生产单已确认，来源 ${read.rows.length} 条、工序 ${read.production?.operations?.length ?? 0} 道，逐项核对中` : '当前接收：生产单尚未确认，核对中'}；与排程草案不是同一张单，不互相套用（排程台与草案背景数字见「口径与来源」抽屉）。</p>
+    <p className="sources-intake-self" data-testid="intake-self-layer" role="status">{read.status === 'confirmed' ? `当前接收：生产单已确认，来源 ${read.rows.length} 条、工序 ${read.production?.operations?.length ?? 0} 道，逐项核对中` : productionSource.loading ? '当前接收：正在核对本批生产来源发布结果' : productionSource.degraded ? '当前接收：暂时读不到发布结果，接收尚未确认' : '当前接收：生产单尚未确认'}；与排程草案不是同一张单，不互相套用（排程台与草案背景数字见「口径与来源」抽屉）。</p>
     <ServerSourceNote intakeView={productionSource}/>
-    {planning && <nav className="planning-tabs" role="tablist" aria-label="排程三问">{[
-      { id: 'board', name: '排程台', sub: '默认看未来排期，历史报工仅参考', meta: boardMeta },
-      { id: 'order', name: '本单与工序', sub: '这张单是什么、工序到哪', meta: read.status === 'confirmed' ? '已确认' : '来源未齐' },
-      { id: 'prepare', name: '开工准备', sub: '六项备齐没有、能不能冻结', meta: '冻结 · 最近结果' },
-    ].map(t => <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="planning-tab"
+    {planning && <nav className="compact-tabs planning-tabs" role="tablist" aria-label="排程三问">{[
+      { id: 'board', name: '排程台', meta: boardMeta },
+      { id: 'order', name: '本单与工序', meta: read.status === 'confirmed' ? '已确认' : '来源未齐' },
+      { id: 'prepare', name: '开工准备', meta: '冻结 · 最近结果' },
+    ].map((t, i) => <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="planning-tab"
       onClick={() => { setTab(t.id); document.querySelector('.planning-tabs')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }}>
-      <strong>{t.name}</strong><span>{t.sub}</span><em>{t.meta}</em>
+      <strong>{i + 1}. {t.name}</strong><small>{t.meta}</small>
     </button>)}</nav>}
     {planning && tab === 'board' && <ScheduleBoard onOpenGuide={() => setDrawerOpen(true)} />}
     {planning && <p className="sources-tab-footnote" data-testid="planning-tab-footnote">排程台默认展示未来 7 天排期（每日按固定规则生成），历史报工 {scheduleLines.length} 个班组仅作参考；本单已确认工序 {read.status === 'confirmed' ? `${read.production?.operations?.length ?? 0} 道` : '未确认'}；开工准备用于冻结输入与查看最近结果。</p>}

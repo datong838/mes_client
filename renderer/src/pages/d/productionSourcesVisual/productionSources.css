@@ -145,3 +145,7 @@
 
 /* P32 · 来源页边界句与抽屉技术折叠 */
 .sources-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
+
+/* R19：本单派工接收是派工页内的一块（与「派工与资源承诺」同页），标题降为 h2，字号沿用原 h1 */
+.actual-handoff .sources-heading h2{font-size:28px;margin:4px 0 8px;line-height:1.35}
+@media(max-width:620px){.actual-handoff .sources-heading h2{font-size:23px}}
