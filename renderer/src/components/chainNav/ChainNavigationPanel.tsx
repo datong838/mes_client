@@ -208,6 +208,8 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
   const ledgerActivePath = useSyncExternalStore(subscribeLedgerActive, getLedgerActive, getLedgerActiveServer);
   // 2026-12-21：当前对象（页面选中项）——别的节点 href 上可带过去（下游页自己决定是否消费）
   const currentObject = useSyncExternalStore(subscribeCurrentObject, getCurrentObject, getCurrentObjectServer);
+  // 2026-12-21 第十八轮：上一步/下一步、三段式、页内步骤卡与链节点同一口径——当前对象可接住就带过去
+  const withObj = (href) => (href && currentObject ? appendParam(href, paramForTarget(href, currentObject)) : href);
   const ledgerFollowFromNode = ledgerActivePath != null && !nav.ledger && nav.locator?.anchor === 'WH-02';
   const ledgerActiveIdx = (nav.ledger || ledgerFollowFromNode) && ledgerActivePath ? ledgerIndexOf(ledgerActivePath) : -1;
   const ledgerIdxNow = ledgerActiveIdx >= 0 ? ledgerActiveIdx : (nav.ledger?.index ?? -1);
@@ -291,17 +293,17 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
     : (singleView || trackView === 'trunk' ? '主干段＝跨工作区主干 · 点击去对应工作区' : '主干段＝工作区段 · 点击去该段页面');
 
   const tripletItems = [
-    { key: 'trigger', tag: '事件', label: '触发事件', value: triplet.trigger, href: prev?.href || null, navText: prev ? '← 上一步' : '本域起点' },
+    { key: 'trigger', tag: '事件', label: '触发事件', value: triplet.trigger, href: prev?.href ? withObj(prev.href) : null, navText: prev ? '← 上一步' : '本域起点' },
     { key: 'action', tag: '业务', label: '业务办理', value: triplet.action, href: null, navText: '本步办理' },
-    { key: 'outcome', tag: '结果', label: '达成结果', value: triplet.outcome, href: next?.href || null, navText: next ? '下一步 →' : '本链末' }
+    { key: 'outcome', tag: '结果', label: '达成结果', value: triplet.outcome, href: next?.href ? withObj(next.href) : null, navText: next ? '下一步 →' : '本链末' }
   ];
 
   const chainOwnAt = locator.nodes.findIndex(node => node.pageId === locator.anchor);
   const segmentText = chainOwnAt >= 0 ? `第 ${chainOwnAt + 1} 段 · ${locator.nodes[chainOwnAt].title}` : '';
 
   const prevNextButtons = <>
-    {prev ? <a className="bcn-nav-btn" href={prev.href} title={`上一步：${prev.title}`}>← 上一步</a> : <span className="bcn-nav-btn is-disabled">← 上一步</span>}
-    {next ? <a className="bcn-nav-btn is-primary" href={next.href} title={`下一步：${next.title}`}>下一步 →</a> : <span className="bcn-nav-btn is-disabled">下一步 →</span>}
+    {prev ? <a className="bcn-nav-btn" href={withObj(prev.href)} title={`上一步：${prev.title}`}>← 上一步</a> : <span className="bcn-nav-btn is-disabled">← 上一步</span>}
+    {next ? <a className="bcn-nav-btn is-primary" href={withObj(next.href)} title={`下一步：${next.title}`}>下一步 →</a> : <span className="bcn-nav-btn is-disabled">下一步 →</span>}
   </>;
 
   const tripletBlock = <div className="bcn-triplet" role="group" aria-label="事件到业务三段式">
@@ -379,7 +381,7 @@ export function BusinessChainNavigation({ route, parentRoute, mobileWork = false
         <div className="bcn-steps" ref={stepsRef} role="list" aria-label={`${nav.sourceLabel} 办理步骤`}>
           {steps.map((step, index) => {
             const Tag = step.isOwn ? 'span' : 'a';
-            return <Tag key={`${step.route}-${index}`} {...(step.isOwn ? {} : { href: step.href })} data-route={step.route} data-href={step.href}
+            return <Tag key={`${step.route}-${index}`} {...(step.isOwn ? {} : { href: withObj(step.href) })} data-route={step.route} data-href={step.href}
               className={`bcn-step ${step.isOwn ? 'is-own' : ''} ${step.state === '前序环节' ? 'is-before' : ''} ${step.state === '后续待办' ? 'is-after' : ''}`}
               role="listitem" title={step.isOwn ? `${step.title} · 本页办理，不需跳转\n${step.detail}\n${step.boundary || ''}` : `${step.title}\n${step.detail}\n${step.boundary || ''}`}>
               <span className="bcn-step-top">

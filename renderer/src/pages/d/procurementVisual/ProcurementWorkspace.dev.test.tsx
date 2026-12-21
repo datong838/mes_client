@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import ProcurementWorkspace, { PROC_NODE_STEPS, PROC_STEPPER_GOAL, PROC_STEPPER_HINT } from './ProcurementWorkspace';
+import ProcurementWorkspace, { PROC_NODE_STEPS, PROC_STEPPER_GOAL, PROC_STEPPER_HINT, PROC_BOUNDARY, PROC_STEP_TABS } from './ProcurementWorkspace';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENTRY_SRC = readFileSync(join(HERE, 'ProcurementWorkspace.tsx'), 'utf-8');
@@ -21,11 +21,28 @@ describe('N38 顶部节点条（采购四节点，当前=需求申请）', () =>
     expect(PROC_STEPPER_HINT).toContain('4,069');
   });
 
-  it('首屏渲染节点条：当前节点 1/4、只读说明', () => {
+  it('P59 甲档：无死节点子链路，改 4 段可点步骤条 + 边界句，页内办理路线保留', () => {
     const html = renderToStaticMarkup(<ProcurementWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 1/4');
-    expect(html).toContain('aria-current="step"');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).toContain('buy-step-tabs');
+    expect(html).toContain('proc-boundary');
+    expect(html).toContain('buy-stages');
+    expect((html.match(/role="tab"/g) || []).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('P59 口径业务化：边界句 + 无开发词 + AI 定位句 + 台账状态中文映射', () => {
+    expect(PROC_BOUNDARY).toContain('四步');
+    expect(PROC_STEP_TABS.map((t) => t.label)).toEqual(['需求申请', '询价', '报价核准', '采购签发']);
+    expect(PROC_STEPPER_HINT).toContain('4,069');
+    const html = renderToStaticMarkup(<ProcurementWorkspace />);
+    const txt = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    for (const w of ['purchase.approveQuantity', 'supplier.reviewQuotation', 'AV458', '/result/businessResult', '原AV', '原命令', '新库', '老库', '真口径', '只做只读核对', 'BUY-2026-QTY-UNKNOWN', 'buy-mono']) {
+      expect(txt).not.toContain(w);
+    }
+    expect(txt).toContain('AI 核对助手');
+    expect(txt).toContain('不替你核准');
+    expect(PANEL_SRC).toContain('DRAFT');
+    expect(PANEL_SRC).toContain('草稿');
   });
 });
 
@@ -37,11 +54,13 @@ describe('N38 采购需求与报价真数据核对区（读真端点）', () => 
     expect(html).toContain('正在核对采购需求与报价真数据');
   });
 
-  it('保留原真口径与办理能力（useWorkbenchFacts + 四视图 + AI 对照）', () => {
+  it('保留原真口径与办理能力（useWorkbenchFacts + 四视图 + AI 对照），且页签只有一排', () => {
     expect(ENTRY_SRC).toContain('useWorkbenchFacts');
-    expect(ENTRY_SRC).toContain('buy-view-switch');
+    expect(ENTRY_SRC).not.toContain('buy-view-switch');
     const html = renderToStaticMarkup(<ProcurementWorkspace />);
+    expect((html.match(/role="tablist"/g) || []).length).toBe(1);
     expect(html).toContain('采购需求与报价');
+    expect(html).toContain('buy-pane-review');
   });
 });
 

@@ -3,6 +3,17 @@
 // 与 /api/tnet/procurement/lines（申请明细 9,209 行）。只读，不写任何业务状态。
 import { useEffect, useState } from 'react';
 
+export interface ProcurementRequestLine {
+  id: string;
+  materialCode: string;
+  materialName: string;
+  quantity: number;
+  receivedQty: number;
+  unit: string;
+  unitPrice: number;
+  remark: string;
+}
+
 export interface ProcurementRequestRow {
   id: string;
   requestNo: string;
@@ -11,6 +22,7 @@ export interface ProcurementRequestRow {
   status: string;
   createdAt: string;
   amount: number;
+  lines: ProcurementRequestLine[];
 }
 
 export interface ProcurementLinesRow {
@@ -75,6 +87,16 @@ export function useProcurementLedger(): ProcurementLedgerState {
             status: String(r?.status ?? ''),
             createdAt: String(r?.createdAt ?? ''),
             amount: Number(r?.amount ?? 0),
+            lines: (Array.isArray(r?.lines) ? r.lines : []).map((l: any) => ({
+              id: String(l?.id ?? ''),
+              materialCode: String(l?.materialCode ?? ''),
+              materialName: String(l?.materialName ?? ''),
+              quantity: Number(l?.quantity ?? 0),
+              receivedQty: Number(l?.receivedQty ?? 0),
+              unit: String(l?.unit ?? ''),
+              unitPrice: Number(l?.unitPrice ?? 0),
+              remark: String(l?.remark ?? ''),
+            })),
           })),
           lines: lns.map((r: any) => ({
             id: String(r?.id ?? ''),

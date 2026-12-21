@@ -43,3 +43,19 @@
 .proc-ledger-table th{color:var(--blue,#27489c);font-weight:650;background:var(--blue-soft,#e8eefb)}
 .proc-ledger-table tbody td{height:auto!important}
 @media(max-width:480px){.proc-ledger-review{padding:12px}.proc-ledger-table th,.proc-ledger-table td{padding:6px;font-size:11px}}
+
+/* P59 · R35 甲档：只读边界句 + 4 段可点步骤条 + AI 定位句 */
+.buy-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
+.buy-step-tabs{margin:12px 0 6px}
+.buy-step-tabs > button{flex-wrap:wrap;gap:0 6px;text-align:left;max-width:100%;white-space:normal}
+.buy-step-tabs > button small{color:inherit;opacity:.82;font-size:11px;line-height:1.35}
+@media(max-width:520px){.buy-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}}
+.buy-ai-note{display:flex;align-items:center;gap:8px;margin:10px 0 2px;padding:8px 12px;border:1px solid var(--blue-line,#cfdcf2);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
+.proc-ledger-toggle{padding:0;font-size:12px;white-space:nowrap}
+.proc-ledger-detail>td{padding:0 0 8px;background:#f7f9fe;white-space:normal;overflow:visible}
+.proc-ledger-lines{padding:8px 10px;border:1px solid var(--blue-line,#cfdcf2);border-radius:8px;background:#fff;overflow-x:auto}
+.proc-ledger-lines table{width:100%;min-width:420px;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.proc-ledger-lines th,.proc-ledger-lines td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:auto!important}
+.proc-ledger-lines th{color:#5c6f8f;font-weight:600;background:#f3f6fc}
+.proc-ledger-next{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;font-size:12px;color:#4d5f7e;flex-wrap:wrap}
+@media(max-width:640px){.proc-ledger-table th:nth-child(2),.proc-ledger-table td:nth-child(2),.proc-ledger-table th:nth-child(3),.proc-ledger-table td:nth-child(3),.proc-ledger-table th:nth-child(5),.proc-ledger-table td:nth-child(5){display:none}}

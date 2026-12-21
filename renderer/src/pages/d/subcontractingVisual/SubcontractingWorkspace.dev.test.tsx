@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import SubcontractingWorkspace, { SUB_NODE_STEPS, SUB_STEPPER_GOAL, SUB_STEPPER_HINT } from './SubcontractingWorkspace';
+import SubcontractingWorkspace, { SUB_NODE_STEPS, SUB_STEPPER_GOAL, SUB_STEPPER_HINT, SUB_BOUNDARY, SUB_STEP_TABS } from './SubcontractingWorkspace';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENTRY_SRC = readFileSync(join(HERE, 'SubcontractingWorkspace.tsx'), 'utf-8');
@@ -21,11 +21,24 @@ describe('N40 顶部节点条（委外四节点，当前=协议）', () => {
     expect(SUB_STEPPER_HINT).toContain('1,296');
   });
 
-  it('首屏渲染节点条：当前节点 1/4、只读说明', () => {
+  it('P56 甲档：无 NodeStepper，改 4 段可点步骤条 + 边界句', () => {
     const html = renderToStaticMarkup(<SubcontractingWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 1/4');
-    expect(html).toContain('aria-current="step"');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).toContain('subcontract-step-tabs');
+    expect(html).toContain('subcontract-boundary');
+    expect((html.match(/role="tab"/g) || []).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('P56 口径业务化：边界句 + 无违规词 + AI 折叠块', () => {
+    expect(SUB_BOUNDARY).toContain('六组');
+    expect(SUB_STEP_TABS.map((t) => t.label)).toEqual(['协议', '委托', '发出', '回收与结算']);
+    const html = renderToStaticMarkup(<SubcontractingWorkspace />);
+    const txt = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    for (const w of ['process_now', 'bind_processed', 'return_unprocessed', 'create_actual', 'bind_existing', 'native_only', 'inventoryTxnId', 'whole_current_unfulfilled', 'includedInPrice', 'DEMO非有效UUID', 'SHA-256', 'nativeResultInstancePointer', '准确原命令', 'unitPrice=NULL', 'NULL / 本次没有']) {
+      expect(txt).not.toContain(w);
+    }
+    expect(txt).toContain('AI 辅助核对');
+    expect(txt).toContain('委外跟单岗');
   });
 });
 
@@ -37,10 +50,12 @@ describe('N40 委外协议与交接真数据核对区（读真端点）', () => 
     expect(html).toContain('正在核对委外协议与交接真数据');
   });
 
-  it('保留原真口径与办理能力（useSubcontractBacklog + 五工作区）', () => {
+  it('保留原真口径与办理能力（useSubcontractBacklog + 五工作区），且页签只有一排', () => {
     expect(ENTRY_SRC).toContain('useSubcontractBacklog');
-    expect(ENTRY_SRC).toContain('subcontract-workspace-switch');
+    expect(ENTRY_SRC).not.toContain('subcontract-workspace-switch');
     const html = renderToStaticMarkup(<SubcontractingWorkspace />);
+    expect((html.match(/role="tablist"/g) || []).length).toBe(1);
+    expect((html.match(/role="tab"/g) || []).length).toBe(5);
     expect(html).toContain('委外协议、发出与分次回收');
   });
 });

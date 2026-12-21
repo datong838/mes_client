@@ -29,10 +29,10 @@ export const PROC_STEPPER_HINT = '本页展示当前可核对的采购底数，�
 // 常量保留导出供测试；只读范围一句边界话，真数不变；AI 折叠块加一句定位。
 export const PROC_BOUNDARY = '本页按采购四步办理：需求申请、询价、报价核准、采购签发；采购申请与明细为现有记录，询价、报价与采购单暂无记录，本页只读核对并办理数量与报价审核。';
 export const PROC_STEP_TABS = [
-  { no: 1, id: 'demand', label: '需求申请', note: '采购申请与申请明细' },
-  { no: 2, id: 'quote', label: '询价', note: '询价与来价资料' },
+  { no: 1, id: 'demand', label: '需求申请', note: '申请编制与申请草稿' },
+  { no: 2, id: 'quote', label: '询价', note: '来价资料与供应商报价' },
   { no: 3, id: 'approve', label: '报价核准', note: '数量核准与商业审核' },
-  { no: 4, id: 'issue', label: '采购签发', note: '采购编制与一次完整签发' },
+  { no: 4, id: 'issue', label: '采购签发', note: '采购跟进与未完责任' },
 ] as const;
 import './procurementTaskViews.css';
 import { DesignTool } from '../../../components/visualShared/DesignReviewTools';
@@ -72,7 +72,8 @@ export default function ProcurementWorkspace() {
 
   const [kind,setKind]=useWorkspaceState('BUY01.kind','request'); const [mode,setMode]=useWorkspaceState('BUY01.mode','normal'); const [panel,setPanel]=useState(null); const [step,setStep]=useState(0); const [query,setQuery]=useWorkspaceState('BUY01.query',''); const [qty,setQty]=useWorkspaceState('BUY01.qty','60'); const [due,setDue]=useWorkspaceState('BUY01.due','2026-10-30'); const [requestReason,setRequestReason]=useWorkspaceState('BUY01.reason','满足挤压生产需要；B行原用途依据仍待补齐。'); const [quoteReason,setQuoteReason]=useWorkspaceState('BUY01.quoteReason','核对v2原件、币税、计价单位和适用范围后记录决定。'); const reason=kind==='request'?requestReason:quoteReason, setReason=kind==='request'?setRequestReason:setQuoteReason; const [priceState,setPriceState]=useWorkspaceState('BUY01.priceState','pending'); const [price,setPrice]=useWorkspaceState('BUY01.price','18.500000'); const [decision,setDecision]=useWorkspaceState('BUY01.decision','approve'); const [ack,setAck]=useState(false); const [error,setError]=useState(''); const [results,setResults]=useWorkspaceState('BUY01.results',{}); const [looked,setLooked]=useWorkspaceState('BUY01.looked',false);
   const [requestLine,setRequestLine]=useState('A');
-  const [procStepNo,setProcStepNo]=useState(1);
+  const [procStepNo,setProcStepNo]=useState(3);
+  const viewOfStep={1:'author',2:'materials',3:'review',4:'followup'}[procStepNo]||'review';
   const close=React.useCallback(()=>setPanel(null),[]);
   const result=mode==='normal'?results[kind]:null; const isRequest=kind==='request';
   const selectCase=value=>{setMode(value);setPanel(null);setError('');setAck(false);setLooked(false);};
@@ -80,19 +81,14 @@ export default function ProcurementWorkspace() {
   const rows=[{id:'request',no:'（申请单未取得）',title:'核准生产用铝棒需求',sub:'两行申请 · A/B 行按单据量',owner:'有权数量核准岗',tag:results.request?'A行已核准 · B行待核':'A行可办理 · B行待补依据'}, {id:'quote',no:'（报价单未取得）',title:'审查供应商新来价 v2',sub:'当前许可 v1 / 最新来价 v2',owner:'有权商业审核岗',tag:results.quote?results.quote.label:'新修订待审'}];
   const visible=rows.filter(x=>`${x.no} ${x.title} ${x.sub} ${x.owner}`.toLowerCase().includes(query.trim().toLowerCase()));
   const submit=e=>{e.preventDefault();if(mode!=='normal'||result)return;if(!reason.trim()||!ack){setError('请填写本次原因，并确认已阅读本例范围。');return;}if(isRequest&&(!/^(?:[1-9][0-9]*|0)(?:\.[0-9]{1,6})?$/.test(qty)||Number(qty)<=0||Number(qty)>60||!due)){setError('本例A行可核准范围为大于0且不超过60 kg，最多六位小数；交期必填。');return;}if(isRequest&&priceState==='confirmed'&&!/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,6})?$/.test(price)){setError('参考核准价须为非负十进制，最多六位小数；0价仍须原政策证据，本例不提供0价许可。');return;}if(isRequest&&priceState==='confirmed'&&Number(price)===0){setError('本例未提供0价政策依据，不能核准为0价。可选择待定价。');return;}setResults(v=>({...v,[kind]:isRequest?{label:'A行已核准 · B行待核',quantity:qty,due,price:priceState==='confirmed'?price:null,reason}:{label:decision==='approve'?'v2获准 · 尚未采购采用':'v2拒绝 · 保留v1许可',decision,reason}}));setPanel('result');};
-  return <><p className="buy-boundary" data-testid="proc-boundary">{PROC_BOUNDARY}</p><div className="compact-tabs buy-step-tabs" role="tablist" aria-label="本页办理步骤">{PROC_STEP_TABS.map(t=><button key={t.no} type="button" role="tab" aria-selected={procStepNo===t.no} onClick={()=>{setProcStepNo(t.no);const i={approve:1,issue:3,quote:2,demand:0}[t.id];if(i!=null){setStep(i);const rid={demand:'buy-view-author',quote:'buy-view-materials',approve:'buy-view-review',issue:'buy-view-followup'}[t.id];if(rid){const el=document.getElementById(rid);if(el){el.checked=true;}}document.getElementById('buy-step-anchor')?.scrollIntoView?.({block:'nearest'});}}}><strong>{t.no}. {t.label}</strong><small>{t.note}</small></button>)}</div><DesignTool title="采购需求与报价页技术核查说明"><p>域编号 BUY-01；原 4 节点死子链路已停渲染，改为 4 段可点步骤条（点击定位页内办理路线对应环节）；办理抽屉的命令名已改业务动作名、身份串已删、结果改「办理记录在本岗台账」；台账状态码改中文；AI 折叠块加一句「只核来源、不代核准」定位；真数保留。</p></DesignTool><ProcurementLedgerReview /><div className="buy-workspace">
+  return <><p className="buy-boundary" data-testid="proc-boundary">{PROC_BOUNDARY}</p><DesignTool title="采购需求与报价页技术核查说明"><p>域编号 BUY-01；原 4 节点死子链路已停渲染，改为 4 段可点步骤条（点击定位页内办理路线对应环节）；办理抽屉的命令名已改业务动作名、身份串已删、结果改「办理记录在本岗台账」；台账状态码改中文；AI 折叠块加一句「只核来源、不代核准」定位；真数保留。</p></DesignTool><ProcurementLedgerReview /><div className="buy-workspace">
     <div className="buy-heading"><div><span className="buy-eyebrow">BUY-01 / 采购任务</span><h1>采购需求与报价</h1></div><p className="ui-hint">先核需求，再辨报价许可。把正式采购、实物收货与财务责任交给准确岗位。</p><DesignTool title="数量核准与商业审核验证"><div className="buy-review-tools"><div className="buy-case"><label htmlFor="buy-case">办理场景</label><select id="buy-case" value={mode} onChange={e=>selectCase(e.target.value)}>{Object.entries(modes).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select><small>切换案例不重置、撤销或重试原业务</small></div></div></DesignTool></div>
     <div style={{margin:'0 0 8px'}}><SendToStats className="link" page="采购需求与报价" source="库存" label="本月采购需求 · 未到货" /></div>
-    <fieldset className="buy-view-switch"><legend>采购任务视图</legend>
-      <input id="buy-view-review" type="radio" name="buy-task-view" defaultChecked/><label htmlFor="buy-view-review" role="tab" aria-selected="true">核准待办</label>
-      <input id="buy-view-author" type="radio" name="buy-task-view"/><label htmlFor="buy-view-author" role="tab" aria-selected="false">申请编制</label>
-      <input id="buy-view-materials" type="radio" name="buy-task-view"/><label htmlFor="buy-view-materials" role="tab" aria-selected="false">来价资料</label>
-      <input id="buy-view-followup" type="radio" name="buy-task-view"/><label htmlFor="buy-view-followup" role="tab" aria-selected="false">未完跟进</label>
-    </fieldset>
-    <section className="buy-pane buy-pane-followup" aria-label="未完跟进"><PurchaseTaskGuide/></section>
-    <section className="buy-pane buy-pane-materials" aria-label="来价资料"><QuotationMaterialsWorkspace/></section>
-    <section className="buy-pane buy-pane-author" aria-label="申请编制"><RequestDraftWorkspace/></section>
-    <section className="buy-pane buy-pane-review" aria-label="数量与报价核准">
+    <div className="compact-tabs buy-step-tabs" role="tablist" aria-label="本页办理步骤">{PROC_STEP_TABS.map(t=><button key={t.no} type="button" role="tab" aria-selected={procStepNo===t.no} onClick={()=>{setProcStepNo(t.no);const i={approve:1,issue:3,quote:2,demand:0}[t.id];if(i!=null)setStep(i);}}><strong>{t.no}. {t.label}</strong><small>{t.note}</small></button>)}</div>
+    <section className="buy-pane buy-pane-followup" aria-label="未完跟进" hidden={viewOfStep!=='followup'}><PurchaseTaskGuide/></section>
+    <section className="buy-pane buy-pane-materials" aria-label="来价资料" hidden={viewOfStep!=='materials'}><QuotationMaterialsWorkspace/></section>
+    <section className="buy-pane buy-pane-author" aria-label="申请编制" hidden={viewOfStep!=='author'}><RequestDraftWorkspace/></section>
+    <section className="buy-pane buy-pane-review" aria-label="数量与报价核准" hidden={viewOfStep!=='review'}>
     <p className="buy-footnote">业务资料 · 本页采购申请与供应商报价用于核对办理范围与责任，不代表已下单或已收货。</p>
     <details className="buy-route-fold"><summary>办理路线与跨岗责任</summary>
     <section className="surface buy-route"><div className="buy-section-head"><div><h2><Path size={23}/>开始前，先看完整办理路线</h2><p>不是每个环节都按固定审批顺序串行；以企业政策和当前任务为准。</p></div><button className="button" onClick={()=>{setStep(0);setPanel('route');}}>查看全程 <ArrowRight size={16}/></button></div><div className="buy-stages">{stages.map((s,i)=><React.Fragment key={s.name}><Tip text={`${s.name}：${s.input} 完成时：${s.output}`}><button className={`buy-stage ${i===(isRequest?1:2)?'buy-stage-active':''}`} onClick={()=>{setStep(i);setPanel('step');}}><small>0{i+1} · {i===2?'可并行环节':'责任接力'}</small><strong>{s.name}</strong><span>{s.owner}</span></button></Tip>{i<4&&<CaretRight className="buy-route-arrow" size={20}/>}</React.Fragment>)}</div></section>

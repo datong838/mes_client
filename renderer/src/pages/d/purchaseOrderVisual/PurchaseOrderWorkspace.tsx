@@ -56,21 +56,33 @@ export default function PurchaseOrderWorkspace(){
  const [stepsOpen,setStepsOpen]=useState(false);
  const arrival=useWorkspaceSnapshot('receiving.purchase-arrival-preparation.v1');
  const [s,dispatch]=useWorkspaceReducer('purchase-order.session.v1',reducer,initial);
+ // 承接：从采购需求页「带本申请单去编制采购单」或链导航带来的 ?orderNo=，直接载入同一张单
+ const orderNoFromHash=()=>{try{return (new URLSearchParams(location.hash.split('?')[1]||'').get('orderNo')||'').trim();}catch{return '';}};
+ const [hashLoc,setHashLoc]=useState(()=>typeof location!=='undefined'?location.hash:'');
+ useEffect(()=>{const sync=()=>setHashLoc(location.hash);window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync);},[]);
  // ── 真实数据载入（2026-12-08，数据契约卡 01 / 纪律 6）────────────────────────
- // 只读载入最近一张真实采购单：UI 结构不变，仅把演示 form 换成真库数据并置为只读。
+ // 只读载入真实采购单：有 ?orderNo= 时按该单号载入；否则载入最近一张真实采购单。UI 结构不变，仅把演示 form 换成真库数据并置为只读。
  // 存量单据本就不应在页面改，故 immutable 由 s.real 驱动（不改任何校验文案）。
  useEffect(()=>{let alive=true;(async()=>{
    try{
-     const listRes=await fetch('/api/tnet/page/purchase-orders?page=1&pageSize=20',{headers:{Accept:'application/json'}});
-     if(!listRes.ok)throw new Error('HTTP '+listRes.status);
-     const list=await listRes.json();
-     const items=Array.isArray(list?.items)?list.items:[];
-     // 优先选「有供应商且有已定价行」的最近一单，避免默认展示信息量最少的单；仍为真实单据
-     const first=items.find(x=>x.supplier&&x.pricedLines>0)||items[0];
-     if(!first)throw new Error('接口无数据');
-     const dRes=await fetch('/api/tnet/page/purchase-orders/'+encodeURIComponent(first.orderNo),{headers:{Accept:'application/json'}});
-     if(!dRes.ok)throw new Error('HTTP '+dRes.status);
-     const d=await dRes.json();
+     const wanted=orderNoFromHash();
+     let d=null;
+     if(wanted){
+       const wRes=await fetch('/api/tnet/page/purchase-orders/'+encodeURIComponent(wanted),{headers:{Accept:'application/json'}});
+       if(wRes.ok){const wd=await wRes.json();if(wd&&wd.orderNo)d=wd;}
+     }
+     if(!d){
+       const listRes=await fetch('/api/tnet/page/purchase-orders?page=1&pageSize=20',{headers:{Accept:'application/json'}});
+       if(!listRes.ok)throw new Error('HTTP '+listRes.status);
+       const list=await listRes.json();
+       const items=Array.isArray(list?.items)?list.items:[];
+       // 优先选「有供应商且有已定价行」的最近一单，避免默认展示信息量最少的单；仍为真实单据
+       const first=items.find(x=>x.supplier&&x.pricedLines>0)||items[0];
+       if(!first)throw new Error('接口无数据');
+       const dRes=await fetch('/api/tnet/page/purchase-orders/'+encodeURIComponent(first.orderNo),{headers:{Accept:'application/json'}});
+       if(!dRes.ok)throw new Error('HTTP '+dRes.status);
+       d=await dRes.json();
+     }
      if(!alive)return;
      const lines=(d.lines||[]).map((l,i)=>({
        key:'L'+String(i+1).padStart(2,'0'),
@@ -86,7 +98,7 @@ export default function PurchaseOrderWorkspace(){
      }));
      dispatch({type:'HYDRATE',meta:{orderNo:d.orderNo,status:d.status,orderedOn:d.orderedOn,supplier:d.supplier,supplierNote:d.supplierNote,lineCount:lines.length,pendingLines:(d.lines||[]).filter(l=>l.unitPrice===null).length,priceType:d.priceType,note:d.note},form:{supplier:{id:d.supplier||'',version:'1',name:d.supplier||'（无收货记录，供应商不可得）'},orderedOn:d.orderedOn||'',reason:'真实采购单 '+d.orderNo+'（'+d.status+'）',lines},selected:lines[0]?.key||'L01'});
    }catch(e){if(alive)dispatch({type:'HYDRATE_FAIL',message:(e&&e.message)||'加载失败'});}
- })();return()=>{alive=false;};},[dispatch]);
+ })();return()=>{alive=false;};},[dispatch,hashLoc]);
 useLayoutEffect(()=>{dispatch({type:'RESET_TRANSIENT'});},[dispatch]);const saving=useRef(false);const close=useCallback(()=>dispatch({type:'FIELD',key:'panel',value:null}),[dispatch]);
  const field=(key,value)=>dispatch({type:'FIELD',key,value});const open=panel=>field('panel',panel);const form=f=>dispatch({type:'FORM',form:f});const line=s.form.lines.find(l=>l.key===s.selected)||s.form.lines[0];const dirty=!!s.saved&&JSON.stringify(s.saved.snapshot)!==JSON.stringify(s.form);const normal=s.mode==='normal';const immutable=!!s.released||!normal||!!s.real;const updateLine=(key,value)=>form({...s.form,lines:s.form.lines.map(l=>l.key===line.key?{...l,[key]:value}:l)});
  const problems=s.real?[]:validate(s.form);const reportValid=s.report&&s.saved&&!dirty&&s.report.version===s.saved.version&&s.report.signature===JSON.stringify(s.form);
@@ -96,7 +108,7 @@ useLayoutEffect(()=>{dispatch({type:'RESET_TRANSIENT'});},[dispatch]);const savi
  const expectedArrival=s.released?JSON.stringify({id:s.released.id,version:s.released.version,supplier:s.released.supplier,lines:s.released.lines,snapshot:s.released.snapshot}):null;const arrivalResult=s.mode==='normal'&&expectedArrival&&arrival?.fingerprint===expectedArrival&&arrival.result?.preparation?.orderId===s.released?.id&&arrival.result?.preparation?.orderVersion===s.released?.version&&s.released.lines.filter(x=>x.lineId===arrival.result.preparation.lineId).length===1?arrival.result:null;
  const total=s.form.lines.reduce((n,l)=>n+lineKg(l),0n);
  const anchors=['po-anchor-demand','po-anchor-draft','po-anchor-price','po-anchor-release','po-anchor-follow'];
- const locate=i=>{close();setTimeout(()=>{const el=document.getElementById(anchors[i]);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('po-located');setTimeout(()=>el.classList.remove('po-located'),1800);},80);};
+ const locate=i=>{close();setTimeout(()=>{const el=document.getElementById(anchors[i]);if(!el)return;const fold=el.closest('details');if(fold&&!fold.open)fold.open=true;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('po-located');setTimeout(()=>el.classList.remove('po-located'),1800);},80);};
  const title={route:'开始前，先看完整路线',saved:s.saved?.version===1?'完整草稿已创建':'完整替代修订已保存',release:'本次完整签发复核',released:'采购承诺结果与交接',source:'逐份原需求与单位依据',quote:'现行许可与最新来价',history:'草稿完整修订历史',unknown:'查询原采购办理回执',missing:'补齐需求与来源资料',follow:'跟进、实收与商业责任',scope:'准确身份与本轮范围'}[s.panel];
  // 真实数据取不到时整页只留提示：不渲染任何版式内容，防止把占位单据当成真实采购单（2026-12-08）
  if(s.realError){return <div className="po-workspace"><div className="po-heading"><div><small className="po-eyebrow">BUY-02 / 采购单发布与跟进</small><h1>采购单编制与签发</h1></div></div><div className="inline-note po-warning" role="alert"><Warning size={22}/><span>真实数据未取到（{s.realError}）；本页不展示任何本地占位单据。请确认服务可用后重试。</span><button className="link" onClick={()=>location.reload()}>重新加载</button></div></div>;}
