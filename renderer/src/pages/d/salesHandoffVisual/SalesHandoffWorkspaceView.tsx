@@ -28,7 +28,7 @@ export interface SalesHandoffViewProps {
   onExport: () => void;
 }
 
-export const SAL_HANDOFF_PAGE_SIZE = 50;
+export const SAL_HANDOFF_PAGE_SIZE = 15; // 2026-12-21 紧凑化：50 条/页 × 1624px 过长，降到 15 条/页（约 490px）
 
 export const RELATION_STAGES = [
   { key: 'customer-engineering', label: '客户工程确认', owner: '工程岗' },
