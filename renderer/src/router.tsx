@@ -50,9 +50,12 @@ import { SubcontractLedgerWorkspace } from './components/SubcontractLedgerWorksp
 import { PurchaseFollowupWorkspace } from './components/PurchaseFollowupWorkspace.js';
 import { DocumentFollowWorkspace } from './components/DocumentFollowWorkspace.js';
 import { MoldFollowWorkspace } from './components/MoldFollowWorkspace.js';
+import { PeopleFollowWorkspace } from './components/PeopleFollowWorkspace.js';
 import { EquipmentFollowWorkspace } from './components/EquipmentFollowWorkspace.js';
 import { PriceRiskWorkspace } from './components/PriceRiskWorkspace.js';
 import { liveClient } from './lib/liveClient.js';
+import { PeopleQualificationsPage } from './pages/d/peopleQualifications/peopleQualifications.js';
+import { PersonnelHistoryPageView } from './pages/d/personnelHistory/personnelHistory.js';
 import { SubcontractJourneyPage } from './pages/d/subcontractJourney/subcontractJourney.js';
 import { SubcontractReturnPage } from './pages/d/subcontractReturn/subcontractReturn.js';
 import { SubcontractDifferencePage } from './pages/d/subcontractDifference/subcontractDifference.js';
@@ -581,6 +584,26 @@ export const routes: ReadonlyArray<RouteDefinition> = [
       </PageShell>
     ),
   },
+  // F109 · 人事族 2 散页合并「人事跟进」：2 段一页（任职与资格/岗位调动历史），点段不跳页、主链锚 HR-01 不变。
+  // 覆盖 generatedClient 同路径（本数组在前、find 首个命中）；两页 embedded 撤旧跨页页签与自写人事链。
+  ...[
+    ['/page/people-qualifications', '人员任职与资格'],
+    ['/page/personnel-history', '岗位调动历史'],
+  ].map(([path, title]) => ({
+    path,
+    title,
+    render: () => (
+      <PageShell title={title}>
+        <PeopleFollowWorkspace
+          initial={path}
+          panels={{
+            '/page/people-qualifications': <PeopleQualificationsPage embedded {...({ client: liveClient, http: liveClient, api: liveClient } as unknown as Parameters<typeof PeopleQualificationsPage>[0])} />,
+            '/page/personnel-history': <PersonnelHistoryPageView embedded {...({ client: liveClient } as unknown as Parameters<typeof PersonnelHistoryPageView>[0])} />,
+          }}
+        />
+      </PageShell>
+    ),
+  })),
   // F108 · 模具族 3 散页合并「模具跟进」：3 段一页（寿命/交接维护/退役再评估），点段不跳页、主链锚 MOLD-01 不变。
   // 覆盖 domains/generatedClient 同路径（本数组在前、find 首个命中）；补齐三个路由缺失的对方面板，mold-life/mold-retirement 以 embedded 撤旧跨页页签与自写模具链。
   ...[

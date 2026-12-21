@@ -158,6 +158,8 @@ export interface PeopleQualificationsPageProps {
   readonly api?: PeopleQualificationsApi;
   readonly client?: HttpClientLike;
   readonly http?: HttpClientLike;
+  /** F109 人事族合并：在 PeopleFollowWorkspace 内嵌时撤旧跨页页签与自写人事链 */
+  readonly embedded?: boolean;
 }
 
 /** 没有注入客户端时的兜底：相对路径 + 浏览器 fetch（开发走 vite 代理） */
@@ -226,7 +228,7 @@ export function PeopleQualificationsPage(props: PeopleQualificationsPageProps): 
   return (
     <div data-testid="people-qualifications-page">
       <ProtoPage
-        eyebrow="HR-06 / 人员任职与资格"
+        eyebrow="人员任职与资格"
         title="人员任职与资格"
         hint={
           <>
@@ -234,14 +236,14 @@ export function PeopleQualificationsPage(props: PeopleQualificationsPageProps): 
             学历为空的人标「未登记」——需要补录后才能作为工序准入凭证。
           </>
         }
-        tabs={[
+        tabs={props.embedded ? undefined : [
           { label: '任职资格（本步骤）', path: '/page/people-qualifications', current: true },
           { label: '岗位资格', path: '/page/employee-qualification' },
           { label: '任职历史', path: '/page/personnel-history' },
           { label: '薪资跟进', path: '/page/people-journey' },
         ]}
-        stepLabel={{ title: '人事链', note: '任职登记 → 资格登记 → 准入判定 → 派工 → 离岗' }}
-        steps={[
+        stepLabel={props.embedded ? undefined : { title: '人事链', note: '任职登记 → 资格登记 → 准入判定 → 派工 → 离岗' }}
+        steps={props.embedded ? undefined : [
           { title: '任职登记', owner: '人事', state: 'done' },
           { title: '资格登记', owner: '人事', state: 'current' },
           { title: '准入判定', owner: '车间 / 质量' },

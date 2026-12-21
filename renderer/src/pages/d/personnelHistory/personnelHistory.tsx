@@ -254,6 +254,8 @@ export async function fetchPersonnelHistory(
 
 export interface PersonnelHistoryPageProps {
   client: TypedHttpClient;
+  /** F109 人事族合并：在 PeopleFollowWorkspace 内嵌时撤旧跨页页签与自写人事链 */
+  embedded?: boolean;
 }
 
 const STATUS_LABEL: Record<NonNullable<PersonnelHistoryRecord['status']>, string> = {
@@ -320,7 +322,7 @@ export function PersonnelHistoryPageView(props: PersonnelHistoryPageProps): JSX.
   return (
     <div data-testid="personnel-history-page">
       <ProtoPage
-        eyebrow="HR-07 / 岗位调动历史"
+        eyebrow="岗位调动历史"
         title="任职与岗位资格"
         hint={
           <>
@@ -328,14 +330,14 @@ export function PersonnelHistoryPageView(props: PersonnelHistoryPageProps): JSX.
             这页没有「资格证书 + 有效期」这套表，要看资格准入去「岗位资格」页。
           </>
         }
-        tabs={[
+        tabs={props.embedded ? undefined : [
           { label: '任职历史（本步骤）', path: '/page/personnel-history', current: true },
           { label: '任职资格', path: '/page/people-qualifications' },
           { label: '岗位资格', path: '/page/employee-qualification' },
           { label: '薪资跟进', path: '/page/people-journey' },
         ]}
-        stepLabel={{ title: '人事链', note: '任职 → 资格 → 有效期 → 复审 → 离岗' }}
-        steps={[
+        stepLabel={props.embedded ? undefined : { title: '人事链', note: '任职 → 资格 → 有效期 → 复审 → 离岗' }}
+        steps={props.embedded ? undefined : [
           { title: '任职登记', owner: '人事', state: 'done' },
           { title: '资格取证', owner: '人事', state: 'done' },
           { title: '有效期管理', owner: '人事', state: 'current' },

@@ -8,6 +8,9 @@
 export const domainTabWorkspaces={
  planning:[
   ['production-sources','PLN-01'],
+  // F107 复验修复：production-allocation 归 planning 域(AppShell VISUAL_DOMAIN)，段位锚须登记在 planning 域才会 special 消失；
+  // 原 B105 登记的 production 域 ['production-allocation','SHOP-01'] 因域不匹配不生效（页高亮=计划，链 natural 落 PLN-02）。
+  ['production-allocation','PLN-02'],
   ['planning','PLN-02'],
   ['production-plan-intake','PLN-02'],
   ['dispatch-commitments','PLN-03'],
@@ -17,19 +20,45 @@ export const domainTabWorkspaces={
   ['master-imports','ADM-02'],
   ['rule-drafts','ADM-02'],
   ['quality-policy-materials','ADM-02'],
-  ['terminal-governance','ADM-02'],
-  ['configuration-governance','ADM-03']
+  // N102 R104：terminal-governance 归 ADM-01（账号与权限段——终端治理是账号权限的终端形态）
+  ['terminal-governance','ADM-01'],
+  ['configuration-governance','ADM-03'],
+  // N102：account-access 锚 ADM-01（账号与权限段）
+  ['account-access','ADM-01']
  ],
  reports:[
   ['management-overview','MGT-01'],
   ['improvement-cases','MGT-02'],
   ['price-risk-plan','MGT-03'],
-  ['controlled-output','DOC-03']
+  ['controlled-output','DOC-03'],
+  // B105 报表散页补锚（quick-stats=统计小助手归 MGT-01 经营总览）
+  ['quick-stats','MGT-01'],
+  // B107 X09 挂错链 6 页归位 improvement 链（P3 裁定逐页段位）
+  ['management-metrics','MGT-01'],
+  ['management-delivery-risk','MGT-02'],
+  ['delivery-risk-draft','MGT-02'],
+  // B113 复验补登：/order/delivery-risk（交付风险池）渲染 DeliveryRiskDraftPage，
+  // 与 delivery-risk-draft 同款同段（MGT-02 交付风险），hash 尾段 delivery-risk 单独登记。
+  ['delivery-risk','MGT-02'],
+  ['improvement-verification-draft','MGT-02'],
+  ['aluminium-exposure','MGT-03'],
+  ['fund-plan-compare','MGT-03']
  ],
  'document-review':[
   ['document-review','DOC-01'],
   ['knowledge-wiki','DOC-02'],
-  ['controlled-output','DOC-03']
+  ['controlled-output','DOC-03'],
+  // B111 X12 补 4 锚（P2 裁定 A：知识三页 DOC-02 岗位知识库段；修订草稿 DOC-01 文件修订与审阅段）
+  ['knowledge-task','DOC-02'],
+  ['knowledge-scope','DOC-02'],
+  ['knowledge-article-draft','DOC-02'],
+  ['document-revision-draft','DOC-01'],
+  // F106 文档族 3 页合并「文件与知识跟进」：/documents/ 3 路由尾段锚（文件旅程/任务路线 DOC-01，岗位知识 DOC-02）
+  ['journey','DOC-01'],
+  ['knowledge','DOC-02'],
+  ['task-route','DOC-01'],
+  // F112 V2：企业服务锚 SVC-01（platform 链 support 段）
+  ['customer-service','SVC-01']
  ],
  'customer-demand':[
   ['customer-demand','SAL-01'],
@@ -37,7 +66,13 @@ export const domainTabWorkspaces={
   ['sales-orders','SAL-03'],
   ['order-lifecycle','SAL-04'],
   ['customer-engineering','SAL-05'],
-  ['sales-handoff','SAL-06']
+  ['sales-handoff','SAL-06'],
+  // B113 复验发现补锚：/order/ 交付族 4 页合并后 hash 尾段（outcome/batch-planning/link-audit/change-preview）
+  // 未登记 → cur 落空。方案 §4：交付族锚 SAL-03（订单与分批交付段）。delivery-risk 挂 MGT-02（B107 已定）。
+  ['outcome','SAL-03'],
+  ['batch-planning','SAL-03'],
+  ['link-audit','SAL-03'],
+  ['change-preview','SAL-03']
  ],
  'product-specification':[
   ['product-specification','ENG-01'],
@@ -48,20 +83,47 @@ export const domainTabWorkspaces={
  people:[
   ['people','HR-01'],
   ['payroll-calculation','HR-02'],
-  ['payroll-settlement','HR-03']
+  ['payroll-settlement','HR-03'],
+  // B105 special 补锚（people-journey 归 HR-01；人事散页同段）
+  ['people-journey','HR-01'],
+  ['personnel-history','HR-01'],
+  // F109 复验修复：任职与资格路由实际为 people-qualifications（非 employee-qualification），未登记导致 cur=null+special=true；补登 HR-01。
+  ['people-qualifications','HR-01'],
+  ['employee-qualification','HR-01'],
+  ['personnel-change','HR-01'],
+  ['payroll-sources','HR-02'],
+  ['payroll-variance','HR-02'],
+  ['payroll-correction','HR-02']
  ],
  procurement:[
   ['procurement','BUY-01'],
   ['purchase-order','BUY-02'],
   ['subcontracting','BUY-03'],
-  ['material-conversion','BUY-03']
+  ['material-conversion','BUY-03'],
+  // F101 委外族 4 页合并「委外收发与回收」：4 条旧路由尾段锚 BUY-03（点段不跳页，主链锚不变）
+  ['subcontract-journey','BUY-03'],
+  ['subcontract-return','BUY-03'],
+  ['subcontract-difference','BUY-03'],
+  ['subcontract-materials','BUY-03'],
+  // F102 采购族 4 页合并「采购跟进与评审」：/purchase/ 4 条旧路由尾段锚 BUY-02
+  ['order-review','BUY-02'],
+  ['supplier-comparison','BUY-02'],
+  ['delivery-followup','BUY-02'],
+  ['journeys','BUY-02']
  ],
  quality:[
   ['inspection-standards','QLT-01'],
   ['inspection','QLT-02'],
   ['quality','QLT-03'],
   ['quality-scope','QLT-03'],
-  ['quality-case','QLT-04']
+  ['quality-case','QLT-04'],
+  // B105 special 补锚（§3：散页按业务段，quality-exception 族归 QLT-03 处置）
+  ['quality-exception-journey','QLT-03'],
+  ['quality-exception-followup','QLT-03'],
+  ['inspection-samples','QLT-02'],
+  ['incoming-inspection-queue','QLT-02'],
+  ['inspection-measurement-review','QLT-02'],
+  ['quality-disposition-split','QLT-03']
  ],
  finance:[
   ['sales-settlement','FIN-01'],
@@ -77,17 +139,48 @@ export const domainTabWorkspaces={
   ['equipment-maintenance','EQ-02'],
   ['equipment-qualification','EQ-03'],
   ['energy-metering','ENE-01'],
-  ['energy-allocation','ENE-02']
+  ['energy-allocation','ENE-02'],
+  // B103 设备族合并页散页段位（§4：台账/跟进/任务路线归 EQ-02 维修段，锚段后 special 消失）
+  ['ledger','EQ-02'],
+  ['maintenance-journey','EQ-02'],
+  ['task-route','EQ-02'],
+  ['equipment-availability','EQ-02'],
+  ['equipment-task-route','EQ-02'],
+  ['device-sync','EQ-02']
  ],
  production:[
   ['production','SHOP-01'],
   ['reporting','SHOP-02'],
-  ['actual-observation','SHOP-03']
+  ['actual-observation','SHOP-03'],
+  // B105 生产散页补锚（§1 归域后 cur 落段：开工/派工/报工归 SHOP-01/01/02）
+  ['shop-start-check','SHOP-01'],
+  ['production-allocation','SHOP-01'],
+  ['task-preparation','SHOP-01'],
+  ['production-shortage-review','SHOP-01'],
+  ['labor-entry','SHOP-02'],
+  ['dispatch-read','SHOP-01'],
+  ['correction-recovery','SHOP-02'],
+  ['shift-task-progress','SHOP-02'],
+  ['equipment-fault-draft','SHOP-01'],
+  ['rule-review','SHOP-02'],
+  // F112 V2：作业令汇总真锚 SHOP-01（方案 §2 作业令=生产单视图）
+  ['work-order-summary','SHOP-01']
  ],
  tooling:[
   ['tooling','MOLD-01'],
   ['tooling-custody','MOLD-02'],
-  ['tooling-lifecycle','MOLD-03']
+  ['tooling-lifecycle','MOLD-03'],
+  // B105 模具 3 散页补锚（mold-life/tooling-journey 归 MOLD-01 跟进段；mold-retirement 归 MOLD-03）
+  ['mold-life','MOLD-01'],
+  ['tooling-journey','MOLD-01'],
+  ['mold-retirement','MOLD-03'],
+  // B114 人查补锚：4 页模具散页按链定义归段——
+  // MOLD-01 模具身份试模验收与适配：试模记录、使用与维护提醒、返修与资格；
+  // MOLD-02 借还位置与返修交接：外发加工台账。
+  ['mold-trial','MOLD-01'],
+  ['mold-usage','MOLD-01'],
+  ['mold-repair','MOLD-01'],
+  ['mold-custody','MOLD-02']
  ],
  warehouse:[
   ['warehouse','WH-01'],
