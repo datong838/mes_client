@@ -218,3 +218,48 @@
 }
 /* 分段切换：.cdemand-layout 的 display:grid 会盖过 hidden 属性，导致「本岗具体任务」块在所有页签下重复出现；统一强制隐藏 */
 .cdemand-workspace [hidden]{display:none!important}
+
+/* X15 · 本岗具体任务按当前需求的办理重排：主线 3 步 / 异常命中 / 其它折叠 / 对象条 / AI 入口按钮 */
+.cdemand-task-layer{margin:6px 0}
+.cdemand-main-step{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cdemand-main-step-no{flex:0 0 18px;height:18px;border-radius:50%;background:var(--blue-soft,#e8eefb);color:var(--blue,#27489c);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.cdemand-main-step.is-current .cdemand-task{border-color:var(--blue,#27489c);background:var(--blue-soft,#e8eefb)}
+.cdemand-main-step-tag{font-size:11px;color:var(--blue,#27489c);font-weight:650}
+.cdemand-task-exc{margin:8px 0;padding:8px 10px;border:1px solid var(--blue-line,#cfdcf2);border-radius:8px;background:var(--blue-soft,#e8eefb)}
+.cdemand-task-other{margin:10px 0 0}
+.cdemand-task-other summary{cursor:pointer;font-size:12px;color:var(--ink,#27489c);font-weight:650}
+.cdemand-objectline{margin:0 0 6px;padding:6px 10px;border:1px solid var(--blue-line,#cfdcf2);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.cdemand-ai-entry{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.cdemand-ai-entry-note{font-size:11.5px;color:var(--muted,#7387a2)}
+@media(max-width:520px){.cdemand-objectline{font-size:11.5px}.cdemand-main-step{gap:4px}}
+/* B101 X15 抽屉化：三子页签撤除后的按需抽屉按钮行（ledger/history 两段改 Detail panel 按需打开） */
+.cdemand-drawer-row{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0 0;align-items:center}
+.cdemand-drawer-row .link{font-size:13px}
+
+/* X16 · 五项核对资料 = 当前需求行数据绑定（每行显示真实值 + 核对结果 + 操作；窄屏折标签） */
+.cdemand-five{display:grid;gap:6px;margin:8px 0}
+.cdemand-five-row{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line,#dce4f0);border-radius:8px;background:#fff}
+.cdemand-five-row[data-k]{border-left:3px solid var(--blue,#27489c)}
+.cdemand-five-k{font-size:12px;font-weight:650;color:var(--blue,#27489c);line-height:1.5}
+.cdemand-five-v{min-width:0}
+.cdemand-five-v strong{display:block;font-size:12px;line-height:1.5;color:#1b3350;overflow-wrap:anywhere}
+.cdemand-five-v small{display:block;margin-top:2px;font-size:11px;line-height:1.45;color:#64788f}
+.cdemand-five-s{white-space:nowrap}
+.cdemand-five-o{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;white-space:nowrap}
+.cdemand-five-s{display:none}
+.cdemand-five-badge{display:inline-flex;padding:2px 8px;border:1px solid var(--blue-line,#cfdcf2);border-radius:999px;background:var(--blue-soft,#e8eefb);color:var(--blue,#27489c);font-size:11px;font-weight:600;white-space:nowrap;vertical-align:middle}
+@media(max-width:900px){.cdemand-five-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.cdemand-five-k{grid-column:1/-1}.cdemand-five-o{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap}.cdemand-five-o button{white-space:normal}}
+
+/* X17 · 核对页签首块：当前客户需求数据（数据在前，5 项功能在后） */
+.cdemand-basis-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0}
+.cdemand-basis-grid>div{padding:8px 10px;border:1px solid var(--line,#dce4f0);border-radius:8px;background:var(--blue-soft,#e8eefb);min-width:0}
+.cdemand-basis-grid small{display:block;font-size:11px;color:var(--blue,#27489c);font-weight:600;margin-bottom:2px}
+.cdemand-basis-grid strong{display:block;font-size:12px;line-height:1.45;color:#1b3350;overflow-wrap:anywhere}
+.cdemand-basis-link{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.cdemand-basis-link span{color:var(--muted,#64788f)}
+@media(max-width:900px){.cdemand-basis-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.cdemand-basis-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* X17b · 窄屏：确认记录宽表在自身容器内横滚，不撑破页面 */
+.cdemand-workspace .ui-table-wrap{max-width:100%;overflow-x:auto}
+@media(max-width:520px){.cdemand-workspace .ui-table-wrap table{min-width:560px}}
