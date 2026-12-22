@@ -4,6 +4,9 @@ import React, {useEffect, useMemo, useState} from 'react';
 const Warning=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 2L14.5 13.5H1.5L8 2zM8 6.5v3.2M8 11.6v.1"/></svg>;;
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import '../../../components/visualShared/reportPage.css';
+// 2026-12-22 链入口样式（全站 .doc-chain-links 范式）——本页无独立 css 文件，懒建一份同款（与 orderTransfer.css 的 .ot-chain-links 同参）：
+// 不写进共享 reportPage.css，避免影响其余 10 个消费页；模块级不能碰 document（node 环境导入会炸），移到 useEffect 内惰性创建。
+const CHAIN_CSS = '.rp-chain-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px;font-size:11.5px}.rp-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}.rp-chain-links a:hover{text-decoration:underline}';
 import SendToStats from '../../../components/visualShared/SendToStats';
 
 // 现货平衡（当日）：铝棒一天的供需账。
@@ -22,6 +25,12 @@ export default function SpotBalance() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
+  useEffect(() => {
+    const el = document.createElement('style');
+    el.textContent = CHAIN_CSS;
+    document.head.append(el);
+    return () => el.remove();
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -72,6 +81,10 @@ export default function SpotBalance() {
   const fmt = (v) => (v === null || v === undefined ? '—' : v);
 
   return <div className="rp">
+    {/* 2026-12-22 G-WH-2 拍板归计划链（PLN-01 需求齐套段）：补页内前后环节入口（全站 .doc-chain-links 范式）。
+        上游=未产订单余量（PLN-04 同族数据源，需棒量的来源）；下游=采购需求与报价（BUY-01，缺口为负→明天要补的采购量）。
+        页内四条数据线链接（库存/在途/委外/未产余量）是取数来源口径，保留原样，不与此链入口重复。 */}
+    <div className="doc-chain-links rp-chain-links"><a href="#/page/unstarted-demand">← 上一环节：未产订单余量</a><a href="#/page/procurement">下一环节：采购需求与报价 →</a></div>
     <header className="rp-head">
       <div>
         <p className="eyebrow">PL-06 · 每日供需</p>

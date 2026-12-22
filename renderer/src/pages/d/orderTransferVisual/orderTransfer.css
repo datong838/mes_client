@@ -77,3 +77,8 @@
 @media(max-width:1240px){.ot-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.ot-sum{grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;width:100%}.ot-sum strong{font-size:16px}}
 @media(max-width:600px){.ot-head h1{font-size:21px}.ot-search{flex:1 0 100%}}
+
+/* 2026-12-22 链入口（全站 .doc-chain-links 范式，蓝系窄屏折行） */
+.ot-chain-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px;font-size:11.5px}
+.ot-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}
+.ot-chain-links a:hover{text-decoration:underline}

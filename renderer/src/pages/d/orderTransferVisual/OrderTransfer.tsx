@@ -7,7 +7,7 @@ import Pager from '../../../components/visualShared/Pager';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import './orderTransfer.css';
 
-// 调拨订单：订单改用库存或替代规格交付。它不修改原订单数量，只是多一条交付意图。
+// 订单替代交付（原菜单名「调拨订单」2026-12-22 更名）：订单改用库存或替代规格交付。它不修改原订单数量，只是多一条交付意图。
 // reserved 才占库存、shipped 才减库存（526 §4.11）。
 //
 // 数据来源（真实端点，无任何本地假数据）：
@@ -94,13 +94,16 @@ export default function OrderTransfer() {
   };
 
   return <div className="ot">
+    {/* 2026-12-22 G-WH-2 拍板归销售链（SAL-04 段）：补页内前后环节入口（全站 .doc-chain-links 范式）。
+        上游=订单与批次交付（SAL-03，原订单在这确认）；下游=发货拣配出库（WH-04，批准后的库存扣减在交付执行）。 */}
+    <div className="doc-chain-links ot-chain-links"><a href="#/page/sales-orders">← 上一环节：订单与批次交付</a><a href="#/page/shipping">下一环节：发货通知与拣配出库 →</a></div>
     <header className="ot-head">
       <div>
         <p className="eyebrow">SL-04 · 交付承诺</p>
-        <h1>调拨订单</h1>
+        <h1>订单替代交付</h1>
         <p className="ot-sub">订单不一定按原规格生产：可以改用库存或已发布的替代规格交付，差额单独算。本页只加一条交付意图，不改原订单数量；批准才占库存，发货才减库存。</p>
       </div>
-      <div className="ot-sum" role="group" aria-label="调拨概况">
+      <div className="ot-sum" role="group" aria-label="替代交付概况">
         <div><span>草稿</span><strong>{counts.draft}</strong><small>待批准，未占库存</small></div>
         <div><span>已批准</span><strong>{counts.approved}</strong><small>已 reserved</small></div>
         <div><span>已发货</span><strong>{counts.shipped}</strong><small>已扣减库存</small></div>
@@ -122,7 +125,7 @@ export default function OrderTransfer() {
         <div className="ot-scroll">
           <table className="ot-table">
             <colgroup><col style={{width: '16%'}} /><col style={{width: '13%'}} /><col style={{width: '13%'}} /><col style={{width: '26%'}} /><col style={{width: '12%'}} /><col style={{width: '12%'}} /><col style={{width: '8%'}} /></colgroup>
-            <thead><tr><th>调拨单</th><th>原订单</th><th>客户</th><th>原规格 → 替代</th><th>数量</th><th>来源</th><th>状态</th></tr></thead>
+            <thead><tr><th>替代交付单</th><th>原订单</th><th>客户</th><th>原规格 → 替代</th><th>数量</th><th>来源</th><th>状态</th></tr></thead>
             <tbody>{visible.map(r => <tr key={r.key} className={current && r.key === current.key ? 'is-selected' : ''}>
               <td><button type="button" className="ot-key" onClick={() => { setSelected(r.key); setConfirm(null); }}>{r.transferNo}</button></td>
               <td>{r.orderNo}</td>
@@ -133,15 +136,15 @@ export default function OrderTransfer() {
               <td><span className={`ot-badge is-${badgeOf(r.status)}`}>{STATUS_TEXT[r.status] || r.status}</span></td>
             </tr>)}</tbody>
           </table>
-          {loading && <p className="empty-state">正在读取调拨单…</p>}
+          {loading && <p className="empty-state">正在读取替代交付单…</p>}
           {!loading && err && <p className="empty-state">读取失败：{err}（未用本地假数据替代）</p>}
-          {!loading && !err && !visible.length && <p className="empty-state">当前筛选没有调拨单。</p>}
+          {!loading && !err && !visible.length && <p className="empty-state">当前筛选没有替代交付单。</p>}
         </div>
-        <Pager page={pageNo} pages={pages} total={filtered.length} size={PAGE} unit="张" label="调拨单分页" onChange={setPage} />
+        <Pager page={pageNo} pages={pages} total={filtered.length} size={PAGE} unit="张" label="替代交付单分页" onChange={setPage} />
       </section>
 
-      <aside className="ot-detail" aria-label="调拨单详情">
-        {!current && <p className="ot-muted">未选中调拨单。</p>}
+      <aside className="ot-detail" aria-label="替代交付单详情">
+        {!current && <p className="ot-muted">未选中替代交付单。</p>}
         {current && <>
         <header className="ot-detail-head">
           <div><small>{current.customerCode || '客户编码未提供'} · {String(current.createdAt || '').slice(0, 10) || '—'}</small><strong>{current.transferNo}</strong></div>
@@ -151,7 +154,7 @@ export default function OrderTransfer() {
           <div><dt>原订单</dt><dd>{current.orderNo}</dd></div>
           <div><dt>原规格</dt><dd>{current.fromSpec || '—'}</dd></div>
           <div><dt>替代规格</dt><dd>{current.toSpec || '—'}</dd></div>
-          <div><dt>调拨数量</dt><dd>{current.qty === null ? '—' : `${current.qty} ${current.uom || ''}`}</dd></div>
+          <div><dt>交付数量</dt><dd>{current.qty === null ? '—' : `${current.qty} ${current.uom || ''}`}</dd></div>
           <div><dt>可用库存</dt><dd>{current.stockAvailable === null ? '—（该规格无库存余额记录）' : `${current.stockAvailable} ${current.uom || ''}`}</dd></div>
           <div><dt>占库凭据</dt><dd>{current.reserveRef || '—'}</dd></div>
         </dl>
@@ -160,7 +163,7 @@ export default function OrderTransfer() {
           <p className="ot-block-head"><strong>{current.status === 'shipped' || current.status === 'cancelled' ? '单据已结束' : '准入校验'}</strong>
             <small>{current.status === 'shipped' ? '已扣减库存' : current.status === 'cancelled' ? '未占库存' : current.stockAvailable === null ? '库存未知' : '后端校验通过'}</small></p>
           {current.status === 'shipped' || current.status === 'cancelled'
-            ? <p className="ot-muted">该单已结束，校验结果只作历史参考；要重新交付请新建调拨单。</p>
+            ? <p className="ot-muted">该单已结束，校验结果只作历史参考；要重新交付请新建替代交付单。</p>
             : current.stockAvailable === null
               ? <ul className="ot-issues"><li><Warning size={14} />该规格在库存平衡表中没有余额记录，可用库存未知；批准时会再复核一次。</li></ul>
               : <p className="ot-ok"><CheckCircle size={14} />替代关系已发布、数量未超库存。</p>}
@@ -175,7 +178,7 @@ export default function OrderTransfer() {
             <button type="button" className="button primary ot-btn" disabled={busy} onClick={() => setConfirm({kind: 'ship'})}>确认发货</button>
             <button type="button" className="button ot-btn" disabled={busy} onClick={() => setConfirm({kind: 'cancel'})}>取消并释放</button>
           </>}
-          {(current.status === 'shipped' || current.status === 'cancelled') && <p className="ot-muted">该单已结束，不能再改；要重新交付请新建调拨单。</p>}
+          {(current.status === 'shipped' || current.status === 'cancelled') && <p className="ot-muted">该单已结束，不能再改；要重新交付请新建替代交付单。</p>}
         </div>
 
         {confirm && <div className="ot-confirm" role="alertdialog" aria-label="确认操作">
@@ -189,7 +192,7 @@ export default function OrderTransfer() {
           <summary>为什么不是改订单</summary>
           <ul>
             <li><strong>订单是承诺</strong><span>数量与规格是客户确认过的，改订单要走变更草稿与客户确认。</span></li>
-            <li><strong>调拨是交付方式</strong><span>同一张订单可以分多次、多种规格交付，各自留痕。</span></li>
+            <li><strong>替代交付是交付方式</strong><span>同一张订单可以分多次、多种规格交付，各自留痕。</span></li>
             <li><strong>差额单独算</strong><span>替代规格价差在该单结算时处理，不在本页改价。</span></li>
           </ul>
         </details>
@@ -197,7 +200,7 @@ export default function OrderTransfer() {
           <summary>这页不能干什么</summary>
           <ul>
             <li><strong>不改原订单</strong><span>数量、规格、交期都不在这里改。</span></li>
-            <li><strong>不跨客户调拨</strong><span>只服务同一订单的交付，不做客户间换货。</span></li>
+            <li><strong>不跨客户替代</strong><span>只服务同一订单的交付，不做客户间换货。</span></li>
             <li><strong>不直接扣账</strong><span>只有「确认发货」才减库存，批准只占用。</span></li>
           </ul>
         </details>

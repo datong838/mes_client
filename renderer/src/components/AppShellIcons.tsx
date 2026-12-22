@@ -116,6 +116,7 @@ export const VISUAL_ICON_BY_LABEL: Record<string, string> = {
   "操作日志": "Clock",
   "订单日历": "CalendarBlank",
   "调拨订单": "ArrowSquareOut",
+  "订单替代交付": "ArrowSquareOut",
   "库存账表": "Cube",
   "未产订单余量": "Tray",
   // 2026-12-21 P3：label 随侧栏改名同步（旧 label 保留键，兼容别处引用）

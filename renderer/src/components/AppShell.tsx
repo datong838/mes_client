@@ -362,12 +362,16 @@ const VISUAL_DOMAIN: Array<[prefix: string, domain: string]> = [
   ['/page/material-substitution', 'warehouse'],
   // 辅料族 → WH-02 领退段
   ['/page/aux-material', 'warehouse'],
-  // 注意：D30–D31（order-transfer / spot-balance）为 G-WH-2 边界待判页，等拍板，不映射。
+  // 2026-12-22 G-WH-2 拍板落地（用户「按你的建议」）：D30–D31 两页归域终版——
+  //   order-transfer → customer-demand（订单替代交付，原「调拨订单」更名；页眉 SL-04 交付承诺：改用库存/替代规格交付客户订单，是销售链分支，
+  //     物理扣减由仓储发货承接，决策归销售；段位锚 SAL-04 见 workspacePageMap）；
+  //   spot-balance → planning（页眉 PL-06 每日供需：回答「明天补多少」的供需决策，不是库存记账——
+  //     记账在仓储理论库存/库存账；段位锚 PLN-01）。
   // 2026-12-21 侧栏五问题方案（验收-协同与任务链路设计/方案/侧栏菜单治理）：
-  // order-transfer 与 spot-balance 再次命中（链定位落「我的工作」）——仍维持待判，不误当漏登记。
-  // D32 quick-stats 已按业务归 reports（B105）；本方案另补 3 个漏登记散页：
-  //   invoice-match → finance（发票×结算单核对，FIN-01/02 段族）；order-calendar → customer-demand（订单交期视角）；
-  //   unstarted-demand → planning（未进车间余量，PLN-04 余量族）。
+  //   invoice-match → finance（发票×结算单核对，FIN-02 段族）；order-calendar → customer-demand（订单交期视角，锚 SAL-03）；
+  //   unstarted-demand → planning（未进车间余量，锚 PLN-04）。D32 quick-stats 已按业务归 reports（B105）。
+  ['/page/order-transfer', 'customer-demand'],
+  ['/page/spot-balance', 'planning'],
   ['/page/invoice-match', 'finance'],
   ['/page/order-calendar', 'customer-demand'],
   ['/page/unstarted-demand', 'planning'],
@@ -461,7 +465,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/page/period-close', short: '资金', label: '资金与核销', group: '业务办理' },
   { path: '/page/work-order-summary', short: '作业令', label: '作业令汇总', group: '业务办理' },
   { path: '/page/order-calendar', short: '日历', label: '订单日历', group: '业务办理' },
-  { path: '/page/order-transfer', short: '调拨', label: '调拨订单', group: '业务办理' },
+  // 2026-12-22 更名：调拨订单→订单替代交付（页面办的是改用库存/替代规格交付客户订单，非物流库间调拨，防误解；short 改「替交」两字）。
+  { path: '/page/order-transfer', short: '替交', label: '订单替代交付', group: '业务办理' },
   // 2026-12-20 方案 A：删「库存账表」菜单项。6 本账已并入「物料与仓储」域的账表合并页，
   // 且 6 条账表路由统一按域回退高亮「物料与仓储」；账表入口改由库存作业页 ④ 库存账 段承接。
   // 2026-12-21 侧栏五问题方案 P2（方案 A：删重复入口）：material-consumption 与 quick-stats

@@ -15,7 +15,12 @@ export const domainTabWorkspaces={
   ['production-plan-intake','PLN-02'],
   ['production-allocation','PLN-02'],
   ['dispatch-commitments','PLN-03'],
-  ['production-remainder','PLN-04']
+  ['production-remainder','PLN-04'],
+  // 2026-12-22 G-WH-2 拍板落地：unstarted-demand（未产订单余量，PLN-04 余量族）与 spot-balance（现货平衡，页眉 PL-06 每日供需）
+  // 归计划域。未产余量锚 PLN-04（余量重排关闭重开——同族数据源）；现货平衡锚 PLN-01（需求齐套与生产来源——
+  // 缺口→明天要补的量，供需平衡属需求来源段；四条数据线下游链接库存/采购/委外/未产余量均为真实路由，已实测）。
+  ['unstarted-demand','PLN-04'],
+  ['spot-balance','PLN-01']
  ],
  configuration:[
   ['master-imports','ADM-02'],
@@ -73,7 +78,12 @@ export const domainTabWorkspaces={
   ['outcome','SAL-03'],
   ['batch-planning','SAL-03'],
   ['link-audit','SAL-03'],
-  ['change-preview','SAL-03']
+  ['change-preview','SAL-03'],
+  // 2026-12-22 G-WH-2 拍板落地：order-calendar（订单日历，订单交期视角）与 order-transfer（订单替代交付，原菜单名「调拨订单」2026-12-22 更名；页眉 SL-04 交付承诺）
+  // 归客户与需求域。日历是全链视图不占段位，锚 SAL-03（订单与批次交付——交期看板挂在交付段）；
+  // 替代交付锚 SAL-04（变更影响与生命周期——改用库存/替代规格交付属变更分支，与 order-lifecycle 同段不抢代表页）。
+  ['order-calendar','SAL-03'],
+  ['order-transfer','SAL-04']
  ],
  'product-specification':[
   ['product-specification','ENG-01'],
@@ -138,7 +148,10 @@ export const domainTabWorkspaces={
   ['finance','FIN-03'],
   ['costing','FIN-05'],
   ['expenses','FIN-05'],
-  ['period-close','FIN-06']
+  ['period-close','FIN-06'],
+  // 2026-12-22 侧栏治理收尾：invoice-match（发票与结算单核对——发票×结算单逐笔核对）锚 FIN-02（发票账款段）；
+  // order-calendar 相关说明见 customer-demand 域；unstarted-demand / spot-balance 见 planning 域。
+  ['invoice-match','FIN-02']
  ],
  equipment:[
   ['equipment','EQ-01'],
