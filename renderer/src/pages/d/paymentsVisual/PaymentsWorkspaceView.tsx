@@ -183,6 +183,12 @@ export default function PaymentsWorkspaceView(props: PaymentsViewProps) {
   return (
     <div className="pay-page compact-stack">
       <p className="pay-boundary" data-testid="pay-boundary">{PAYMENT_BOUNDARY}</p>
+      {/* 2026-12-22 前后承接对向链：客户应收台账在客户往来余额（FIN-02 段族只读台账），
+          核对上游在发票与结算单核对。链样式用本页已有内联范式（无独立链 css）。 */}
+      <div style={{display:'flex',flexWrap:'wrap',gap:10,margin:'0 0 6px',fontSize:11.5}}>
+        <a href="#/page/account-balance" style={{color:'#27489c',textDecoration:'none'}}>← 去客户往来余额台账</a>
+        <a href="#/page/invoice-match" style={{color:'#27489c',textDecoration:'none'}}>核对上游：发票与结算单核对 →</a>
+      </div>
 
       <header className="compact-surface compact-stack pay-head">
         <div className="compact-head">
