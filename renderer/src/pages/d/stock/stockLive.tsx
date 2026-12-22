@@ -96,6 +96,10 @@ tabs={[
           { title: '发货出库', owner: '仓库' },
         ]}
     subtitle="按物料汇总累计入库、累计出库与理论结存（入库 − 出库）。"
+    chainLinks={[
+      { href: '#/page/inventory', label: '← 去库存作业看实际占用' },
+      { href: '#/page/stocktake', label: '差异追查：去截点盘点 →' },
+    ]}
     path="/api/tnet/page/theoreticalStock"
     listKey="materials"
     totalKey="totalMaterials"

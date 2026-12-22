@@ -443,7 +443,7 @@ export interface NavItem {
 
 /** 侧栏导航：按视觉稿 App.jsx navigation 数组重排（2026-12-06 用户验收纠偏，七十四节）。
  *  口径与视觉稿完全一致：5 分组（我的/业务办理/资源与支撑/治理/汇总与商业），
- *  43 项导航（2026-12-21 侧栏治理后 43 项；2026-12-22 撤「现货平衡」菜单走链路入口后 42 项——见条目处注释），短名（收起态两字）取视觉稿 short 字段。
+ *  43→38 项导航（2026-12-22 撤 5 个看板/台账类菜单走链路入口：现货平衡/订单日历/理论库存/客户往来余额/异常成品率——见条目处注释），短名（收起态两字）取视觉稿 short 字段。
  *  映射原则：视觉稿 id → 业务路由表现有页面；4 个无路由项按视觉稿口径挂最近页面。 */
 export const NAV_ITEMS: readonly NavItem[] = [
   // ── 我的 ──
@@ -464,7 +464,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/page/inspection-standards', short: '质量', label: '质量与处置', group: '业务办理' },
   { path: '/page/period-close', short: '资金', label: '资金与核销', group: '业务办理' },
   { path: '/page/work-order-summary', short: '作业令', label: '作业令汇总', group: '业务办理' },
-  { path: '/page/order-calendar', short: '日历', label: '订单日历', group: '业务办理' },
+  // 2026-12-22 撤菜单（用户拍板：孤零零放域菜单不合适，链路里更顺当）：订单日历是交期看板（看了就走），
+  // 入口走业务链——订单与批次交付页「其他订单办理入口」第 5 卡 + 日历页页头对向链（去订单页看明细/改替交）。
+  // 路由/VISUAL_DOMAIN(customer-demand)/SAL-03 段锚全保留，左侧高亮回退「客户与需求」域。
   // 2026-12-22 更名：调拨订单→订单替代交付（页面办的是改用库存/替代规格交付客户订单，非物流库间调拨，防误解；short 改「替交」两字）。
   { path: '/page/order-transfer', short: '替交', label: '订单替代交付', group: '业务办理' },
   // 2026-12-20 方案 A：删「库存账表」菜单项。6 本账已并入「物料与仓储」域的账表合并页，
@@ -474,16 +476,22 @@ export const NAV_ITEMS: readonly NavItem[] = [
   // 留汇总与商业侧（汇总类页归汇总组语义正确）；域回退已保证可达与高亮（WH-02 / MGT-01）。
   { path: '/page/unstarted-demand', short: '未产', label: '未产订单余量', group: '业务办理' },
   // 2026-12-21 P3：菜单 label 与页头 h1 统一（页头是视觉稿口径）——理论订单库存→理论库存、材质统计→物料耗用。
-  { path: '/stock/theoretical', short: '理论库存', label: '理论库存', group: '业务办理' },
+  // 2026-12-22 撤菜单：理论库存是账表族推算看板（只读、差异追查线索），入口走业务链——
+  // live 页 chainLinks（去库存作业看实际占用/差异追查去截点盘点）。路由/域登记(warehouse)/WH-02 段锚全保留，
+  // 左侧高亮回退「物料与仓储」域；/page/theoretical-stock 视觉稿版路由同样可达。
   // 2026-12-22 撤菜单（用户拍板）：现货平衡不足以独立成菜单项——它是供需决策的每日一张表，不是可反复办理的域。
   // 入口走业务链：未产订单余量页头「拿着这些需棒量去看当日现货缺口 →」（对向链）+ 本页前后环节卡
   // （上一环节：未产订单余量 / 下一环节：采购需求与报价）。路由/VISUAL_DOMAIN(planning)/段位锚(PLN-01)全保留，
   // 左侧高亮回退到「计划与排程」域（DOMAIN_HOME_NAV.planning），可达性不损失。
   { path: '/page/material-outbound', short: '出库', label: '材料出库单', group: '业务办理' },
   { path: '/page/material-inbound', short: '入库', label: '材料入库单', group: '业务办理' },
-  { path: '/page/account-balance', short: '往来', label: '客户往来余额', group: '业务办理' },
+  // 2026-12-22 撤菜单：客户往来余额是只读台账（明确不产生核销/冲账动作），入口走业务链——
+  // 页头链（去发票与结算单核对/收款确认去实际收付），与 FIN-02 段前后节点互指。
+  // 路由/域登记(finance)/FIN-02 段锚全保留，左侧高亮回退「资金与核销」域。
   { path: '/stock/material-consumption', short: '材质', label: '物料耗用', group: '业务办理' },
-  { path: '/production/yield-exception', short: '成品率', label: '异常成品率', group: '业务办理' },
+  // 2026-12-22 撤菜单：异常成品率是按 pp 判级的监控看板，入口走业务链——报工页链行
+  // 「成品率对账：看异常成品率」+ 本页页头链（去报工核对投入产出/产出异常转检验复测）。
+  // 路由/域登记(production)/SHOP-02 段锚全保留，左侧高亮回退「生产执行」域；/page/yield-exception 视觉稿版同样可达。
   { path: '/finance/sales-fee-settlement', short: '业务费', label: '业务费用结算', group: '业务办理' },
   { path: '/page/payable-import', short: '应付导入', label: '导入应付明细', group: '业务办理' },
   // 2026-12-21 P3：label 改与页头一致（页头 h1=「发票与结算单核对」）；short「对账」保留。

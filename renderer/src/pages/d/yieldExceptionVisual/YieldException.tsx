@@ -5,6 +5,8 @@ const Warning=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 1
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import '../../../components/visualShared/reportPage.css';
 import SendToStats from '../../../components/visualShared/SendToStats';
+// 2026-12-22 前后承接链入口样式（全站 .doc-chain-links 范式，与现货平衡页同参）。
+const CHAIN_CSS = '.rp-chain-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px;font-size:11.5px}.rp-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}.rp-chain-links a:hover{text-decoration:underline}@media(max-width:820px){.rp-chain-links a{white-space:normal}}';
 
 // 异常成品率：实际 vs 标准，按百分点（pp）判。
 //   ±1pp 正常 / 1–2pp 预警 / >2pp 异常
@@ -35,6 +37,13 @@ export default function YieldException() {
   const [totalAll, setTotalAll] = useState(0);
   const [counts, setCounts] = useState({bad: 0, warn: 0, unknown: 0, pending: 0, normal: 0});
   const pages = Math.max(1, Math.ceil(total / PAGE));
+
+  useEffect(() => {
+    const el = document.createElement('style');
+    el.textContent = CHAIN_CSS;
+    document.head.append(el);
+    return () => el.remove();
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -141,6 +150,12 @@ export default function YieldException() {
   };
 
   return <div className="rp">
+    {/* 2026-12-22 前后承接（异常成品率锚 SHOP-02 报工与纠正段）：成品率来自报工的投入产出，
+        异常先核报工事实，产出质量异常转检验。与链导航前后节点自洽（上=现场执行 SHOP-01，下=采样 QLT-02）。 */}
+    <div className="doc-chain-links rp-chain-links">
+      <a href="#/page/reporting">← 去报工核对投入产出</a>
+      <a href="#/page/inspection">产出异常转检验复测 →</a>
+    </div>
     <header className="rp-head">
       <div>
         <p className="eyebrow">PR-07 · 成品率异常</p>

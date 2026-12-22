@@ -4,6 +4,9 @@ import React, {useEffect, useState} from 'react';
 const Warning=(p)=>p&&<svg width={p.size||20} height={p.size||20} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 2L14.5 13.5H1.5L8 2zM8 6.5v3.2M8 11.6v.1"/></svg>;;
 import {AXES, fetchCalendar, EMPTY_CALENDAR} from './calendarData';
 import './calendar.css';
+// 2026-12-22 前后承接链入口样式（全站 .doc-chain-links 范式，与现货平衡页同参）。
+// 模块级不能碰 document（node 环境导入会炸），在 useEffect 内惰性创建。
+const CHAIN_CSS = '.rp-chain-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px;font-size:11.5px}.rp-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}.rp-chain-links a:hover{text-decoration:underline}@media(max-width:820px){.rp-chain-links a{white-space:normal}}';
 
 // 一个组件渲染三个路由（订单/产量/材质），材质页内含「色质」子维度。
 export function CalendarPage({axis}) {
@@ -14,6 +17,12 @@ export function CalendarPage({axis}) {
   const [data, setData] = useState(EMPTY_CALENDAR);
   const [err, setErr] = useState('');
   const apiAxis = axis === 'material' ? sub : axis;
+  useEffect(() => {
+    const el = document.createElement('style');
+    el.textContent = CHAIN_CSS;
+    document.head.append(el);
+    return () => el.remove();
+  }, []);
   useEffect(() => {
     let alive = true; setErr('');
     fetchCalendar(apiAxis).then(d => { if (alive) setData(d); }).catch(e => { if (alive) { setData(EMPTY_CALENDAR); setErr(String(e?.message || e)); } });
@@ -34,6 +43,12 @@ export function CalendarPage({axis}) {
   const firstGap = (new Date(2026, 10, 1).getDay() + 6) % 7;  // 周日=0 → 周一为首列时补 6 格
 
   return <div className="cal">
+    {/* 2026-12-22 前后承接（订单日历锚 SAL-03 订单与批次交付段）：日历是交付段的交期看板，
+        与订单页互为同段视图。只给订单轴放链入口（产量/材质轴归各自生产段，不挂销售链）。 */}
+    {axis === 'order' && <div className="doc-chain-links rp-chain-links">
+      <a href="#/page/sales-orders">← 去订单页看明细与未交量</a>
+      <a href="#/page/order-transfer">改用库存或替代规格交付 →</a>
+    </div>}
     <header className="cal-head">
       <div>
         <p className="eyebrow">{cfg.eyebrow}</p>

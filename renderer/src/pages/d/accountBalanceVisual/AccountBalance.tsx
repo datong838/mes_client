@@ -18,6 +18,8 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {useWorkbenchFacts} from '../shared/useWorkbenchFacts';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import '../../../components/visualShared/reportPage.css';
+// 2026-12-22 前后承接链入口样式（全站 .doc-chain-links 范式，与现货平衡页同参）。
+const CHAIN_CSS = '.rp-chain-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px;font-size:11.5px}.rp-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}.rp-chain-links a:hover{text-decoration:underline}@media(max-width:820px){.rp-chain-links a{white-space:normal}}';
 
 const API = '/api/tnet/page/account-balance';
 const PAGE_SIZE = 20;
@@ -67,6 +69,13 @@ export default function AccountBalance() {
   }, [view, page, kwApplied, dir]);
 
   useEffect(() => { load(); }, [load]);
+  // 2026-12-22 前后承接链样式惰性注入（模块级不碰 document）
+  useEffect(() => {
+    const el = document.createElement('style');
+    el.textContent = CHAIN_CSS;
+    document.head.append(el);
+    return () => el.remove();
+  }, []);
   // 条件变了回第 1 页，否则会停在越界页码上显示空表
   useEffect(() => { setPage(1); }, [view, kwApplied, dir]);
 
@@ -82,6 +91,12 @@ export default function AccountBalance() {
   };
 
   return <div className="rp">
+    {/* 2026-12-22 前后承接（往来余额锚 FIN-02 发票账款段，台账只读）：票核对去发票与结算单核对，
+        催收与收款确认去实际收付。与链导航前后节点自洽（上=结算来源 FIN-01，下=实际收付 FIN-04）。 */}
+    <div className="doc-chain-links rp-chain-links">
+      <a href="#/page/invoice-match">← 去发票与结算单核对</a>
+      <a href="#/page/payments">收款确认去实际收付 →</a>
+    </div>
     <header className="rp-head">
       <div>
         <p className="eyebrow">往来余额</p>

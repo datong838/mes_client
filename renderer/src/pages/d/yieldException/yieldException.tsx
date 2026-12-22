@@ -279,8 +279,24 @@ export function YieldExceptionPage(props: YieldExceptionPageProps): React.ReactE
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / (data?.pageSize ?? 20)));
 
+  // 2026-12-22 前后承接链样式（全站 .doc-chain-links 范式；本页无独立 css，惰性注入）：
+  // 成品率来自报工的投入产出（SHOP-02），异常先核报工事实，产出质量异常转检验（QLT-02）。
+  useEffect(() => {
+    const el = document.createElement('style');
+    el.textContent =
+      '.yield-exception-page .doc-chain-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px;font-size:11.5px}' +
+      '.yield-exception-page .doc-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}' +
+      '.yield-exception-page .doc-chain-links a:hover{text-decoration:underline}';
+    document.head.append(el);
+    return () => el.remove();
+  }, []);
+
   return (
     <div className="yield-exception-page" data-testid="yield-exception-page">
+      <div className="doc-chain-links">
+        <a href="#/page/reporting">← 去报工核对投入产出</a>
+        <a href="#/page/inspection">产出异常转检验复测 →</a>
+      </div>
       <header className="yield-exception-page__header">
         <h1>异常成品率</h1>
         <span className="yield-exception-page__module">TNET / page</span>
