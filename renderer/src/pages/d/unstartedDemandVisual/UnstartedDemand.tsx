@@ -6,6 +6,9 @@ import Pager from '../../../components/visualShared/Pager';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import '../../../components/visualShared/reportPage.css';
 import SendToStats from '../../../components/visualShared/SendToStats';
+// 2026-12-22 前后承接链入口样式（全站 .doc-chain-links 范式，与现货平衡页同参）。
+// 模块级不能碰 document（node 环境导入会炸），在 useEffect 内惰性创建。
+const CHAIN_CSS = '.rp-chain-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px;font-size:11.5px}.rp-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}.rp-chain-links a:hover{text-decoration:underline}@media(max-width:820px){.rp-chain-links a{white-space:normal}}';
 
 // 未产订单余量：已接单但还没投产的量，按两个口径看——
 //   型材口径：还欠多少支、多少吨（客户要的）
@@ -28,6 +31,13 @@ export default function UnstartedDemand() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
+
+  useEffect(() => {
+    const el = document.createElement('style');
+    el.textContent = CHAIN_CSS;
+    document.head.append(el);
+    return () => el.remove();
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -154,6 +164,10 @@ export default function UnstartedDemand() {
   }, [rows]);
 
   return <div className="rp">
+    {/* 2026-12-22 前后承接：本页「未产需棒」是现货平衡（当日）的扣减项。
+        入口常驻页头之前，按型材/按棒量两个口径视图都能直接点到；
+        与现货平衡页「← 上一环节：未产订单余量」互为对向。 */}
+    <div className="doc-chain-links rp-chain-links"><a href="#/page/spot-balance">拿着这些需棒量去看当日现货缺口 →</a></div>
     <header className="rp-head">
       <div>
         <p className="eyebrow">PL-02 · 计划与备料</p>
@@ -268,10 +282,7 @@ export default function UnstartedDemand() {
           </dl>
           <div className="rp-block">
             <p className="rp-block-head"><strong>这些数怎么用</strong><small>备料</small></p>
-            <p className="rp-formula">棒量合计 <b>{billetAll.toFixed(1)} 吨</b> − 在途 − 安全库存 = 建议采购量。在途与库存要看 <b>#spot-balance</b> 与库存页，不能只看本页。</p>
-            {/* 2026-12-22 前后承接：本页是「未产需棒」的来源，下游现货平衡把需棒与库存/在途/在外合成当日缺口。
-                原文提到 #spot-balance 是死文本，换成可点入口（与现货平衡页「上一环节」互为对向）。 */}
-            <p className="rp-formula" style={{borderLeftColor:'#a9c4ea'}}><a className="rp-link" href="#/page/spot-balance">拿着这些需棒量去看当日现货缺口 →</a></p>
+            <p className="rp-formula">棒量合计 <b>{billetAll === null ? '—（缺单支重与标准成品率，无法折算）' : `${billetAll.toFixed(1)} 吨`}</b> − 在途 − 安全库存 = 建议采购量。在途与库存要看<b>现货平衡（当日）</b>与库存页，不能只看本页。</p>
           </div>
         </>}
 

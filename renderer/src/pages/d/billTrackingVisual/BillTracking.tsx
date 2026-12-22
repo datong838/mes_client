@@ -17,7 +17,7 @@ import {useBillTracking} from './useBillTracking';
 const money = (value) => Number(value || 0).toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const pct = (value) => `${Number(value || 0).toFixed(1)}%`;
 
-const buildStages = (s, cur) => [
+const buildStages = (s, cur, cashFlowDocsText) => [
   {id:'holding',label:'票据持有',status: s.issued ? `${s.issued} 张未结清` : '待读取',tone:'done',title:'核对持有与保管',
    detail:'票据由企业持有并登记入票据柜，保管人、票面要素与账户资料需逐项核对。',
    facts:[
@@ -42,7 +42,7 @@ const buildStages = (s, cur) => [
      ['贴现银行', '来源缺失（现有数据没有贴现台账）'],
      ['贴现息', '未计算'],
      ['预计到账', '未确定'],
-     ['当前进度', `现有数据 ${F('cashFlowDocs')} 张资金流水对应的票据无一条贴现记录`],
+     ['当前进度', `现有数据 ${cashFlowDocsText} 张资金流水对应的票据无一条贴现记录`],
      ['本期事项', '贴现须另建台账后才能登记']],
    next:'如需贴现，先取得贴现报价再比较资金成本。'},
   {id:'endorse',label:'背书',status:'现有数据没有记录',tone:'',title:'核对背书链条',
@@ -70,7 +70,6 @@ export default function BillTracking() {
   // P10/F33：业务数字一律现算（workbench-facts），取不到显示「—」。
   const wfFacts = useWorkbenchFacts();
   const F = (k: string): string => { const v = wfFacts.facts?.[k]; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
-  const L = (k: string): string => { const lk = wfFacts.facts?.legacyKinds; const v = lk && typeof lk === 'object' ? lk[k] : undefined; return typeof v === 'number' ? v.toLocaleString('zh-CN') : '—'; };
 
   const {summary, rows, loading, error} = useBillTracking();
   const [selected,setSelected]=useState('holding');
@@ -78,7 +77,7 @@ export default function BillTracking() {
   const [note,setNote]=useState('');
   const [preview,setPreview]=useState(false);
   const cur = rows[0] || null;
-  const stages = buildStages(summary, cur);
+  const stages = buildStages(summary, cur, F('cashFlowDocs'));
   const current = stages.find(item=>item.id===selected) || stages[0];
   const valid = note.trim().length>1;
   const sourceNote = loading ? '正在读取现有数据票据…' : error ? `现有数据票据读取失败：${error}` : '';
