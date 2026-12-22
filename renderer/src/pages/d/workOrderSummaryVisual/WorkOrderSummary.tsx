@@ -116,6 +116,12 @@ export default function WorkOrderSummary() {
   }
 
   return <div className="wo">
+    {/* 2026-12-22 前后承接（锚 SHOP-01 现场执行段）：作业令来自现场执行与报工，
+        进度异常去报工核对，质量待检去检验任务。与链导航前后节点自洽（下=SHOP-02 报工）。 */}
+    <div className="doc-chain-links wo-chain-links" style={{display:'flex',flexWrap:'wrap',gap:10,margin:'0 0 6px',fontSize:11.5}}>
+      <a href="#/page/production" style={{color:'#27489c',textDecoration:'none'}}>← 去现场执行看任务</a>
+      <a href="#/page/reporting" style={{color:'#27489c',textDecoration:'none'}}>进度异常去报工核对 →</a>
+    </div>
     <p className="wo-note" style={{margin:"0 0 12px",padding:"10px 12px",border:"1px solid #d9b44a",borderRadius:8,background:"#fff8e1",fontSize:13,lineHeight:1.6}} role="note">
       数据来自报工明细（共 {meta?.total ?? rows.length} 张作业令{(meta?.total ?? 0) === rows.length ? '，已全部加载' : `，本页显示前 ${rows.length} 张`}）：作业令、产品、完成量、支数、车间（中文名）、质检码为真值。
       <b>订单、客户、交期、欠料、状态五列现有数据没有来源</b>（报工行订单号两列 {F('productionReports')} 行全为空），显示「{MUTED}」，不作为业务依据。

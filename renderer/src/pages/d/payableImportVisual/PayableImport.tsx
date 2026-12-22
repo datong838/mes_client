@@ -5,6 +5,8 @@ import Pager from '../../../components/visualShared/Pager';
 import '../../../components/visualShared/reportPage.css';
 import '../jobSystemVisual/jobSystem.css';
 import './payableImport.css';
+// 2026-12-22 前后承接链样式（全站 .doc-chain-links 范式；useEffect 惰性注入——本文件无 React.useEffect 导入，用 React.useEffect）。
+const CHAIN_CSS = '.rp .doc-chain-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px;font-size:11.5px}.rp .doc-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}.rp .doc-chain-links a:hover{text-decoration:underline}';
 
 // 应付明细导入：外部（财务系统/供应商账单）给过来的明细，先校验再入库。
 // 三种错必须分开处理，混在一起就会「反正有错，全跳过」：
@@ -38,8 +40,18 @@ export default function PayableImport() {
   const shown = rows.slice((Math.min(page, pages) - 1) * PAGE_SIZE, Math.min(page, pages) * PAGE_SIZE);
   const current = rows.find(r => r.no === selected) || rows[0];
   const blocked = hard.length > 0;
+  React.useEffect(() => {
+    const el = document.createElement('style');
+    el.textContent = CHAIN_CSS;
+    document.head.append(el);
+    return () => el.remove();
+  }, []);
+
   if (!rows.length) {
     return <div className="rp">
+      {/* 2026-12-22 前后承接（锚 FIN-02 发票账款段）：上游=发票与结算单核对（同段族互查），
+          导入核对通过转实际收付。空态也留链——用户从这页能找到上下游。 */}
+      <div className="doc-chain-links"><a href="#/page/invoice-match">← 去发票与结算单核对</a><a href="#/page/payments">核对通过转实际收付 →</a></div>
       <header className="rp-head"><div>
         <p className="eyebrow">FN-06 · 外部明细</p>
         <h1>导入应付款明细</h1>
@@ -52,6 +64,8 @@ export default function PayableImport() {
   }
 
   return <div className="rp">
+    {/* 2026-12-22 前后承接（锚 FIN-02 发票账款段）：导入明细先校验再入库，核对完转实际收付。 */}
+    <div className="doc-chain-links"><a href="#/page/invoice-match">← 去发票与结算单核对</a><a href="#/page/payments">核对通过转实际收付 →</a></div>
 
     <header className="rp-head">
       <div>

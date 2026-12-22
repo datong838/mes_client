@@ -272,6 +272,17 @@ export function AuxMaterialPage(props: AuxMaterialPageProps): React.ReactElement
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitOk, setSubmitOk] = useState<string | null>(null);
 
+  // 2026-12-22 前后承接链样式（全站 .doc-chain-links 范式；本页无独立 css，惰性注入）。
+  useEffect(() => {
+    const el = document.createElement('style');
+    el.textContent =
+      '.aux-material-page .doc-chain-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px;font-size:11.5px}' +
+      '.aux-material-page .doc-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}' +
+      '.aux-material-page .doc-chain-links a:hover{text-decoration:underline}';
+    document.head.append(el);
+    return () => el.remove();
+  }, []);
+
   useEffect(() => {
     try {
       const http = props.http ?? resolveDefaultHttpClient();
@@ -376,6 +387,12 @@ export function AuxMaterialPage(props: AuxMaterialPageProps): React.ReactElement
 
   return (
     <div className="aux-material-page" data-testid="aux-material-page">
+      {/* 2026-12-22 前后承接（锚 WH-02 领退段）：收发台账与链导航前后节点自洽
+          （上=暂收实收 WH-01，下=截点盘点 WH-03）；领用差异查物料耗用。 */}
+      <div className="doc-chain-links">
+        <a href="#/page/receiving">← 去暂收实收</a>
+        <a href="#/page/stocktake">月底盘料去截点盘点 →</a>
+      </div>
       <ProtoPage
         eyebrow="辅料领用与入库"
         title="辅料领用与入库"

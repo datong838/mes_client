@@ -2,6 +2,12 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
 
+// 2026-12-22 前后承接链样式（全站 .doc-chain-links 范式；本页无独立 css，useEffect 内惰性注入）。
+const CHAIN_CSS =
+  '.page-invoice-match .doc-chain-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px;font-size:11.5px}' +
+  '.page-invoice-match .doc-chain-links a{color:#27489c;text-decoration:none;white-space:nowrap}' +
+  '.page-invoice-match .doc-chain-links a:hover{text-decoration:underline}';
+
 /**
  * D.page.invoiceMatch —— 发票与结算单核对页面
  *
@@ -143,6 +149,14 @@ export function InvoiceMatchPage({ api, initialPeriod }: InvoiceMatchPageProps):
     }
   }, [api, period]);
 
+  // 链样式惰性注入（模块级不碰 document）
+  useEffect(() => {
+    const el = document.createElement('style');
+    el.textContent = CHAIN_CSS;
+    document.head.append(el);
+    return () => el.remove();
+  }, []);
+
   useEffect(() => {
     void load();
   }, [load]);
@@ -196,6 +210,12 @@ export function InvoiceMatchPage({ api, initialPeriod }: InvoiceMatchPageProps):
 
   return (
     <div className="page-invoice-match" data-testid="page-invoice-match">
+      {/* 2026-12-22 前后承接（锚 FIN-02 发票账款段）：上游结算来源（FIN-01），核对完转实际收付（FIN-04）。
+          与链导航前后节点自洽；应付导入（同段族）走 tabs 已有入口。 */}
+      <div className="doc-chain-links">
+        <a href="#/page/sales-settlement">← 去结算来源与价税确认</a>
+        <a href="#/page/payments">核对无误转实际收付 →</a>
+      </div>
       <ProtoPage
         eyebrow="发票与结算单核对"
         title="发票与结算单核对"
