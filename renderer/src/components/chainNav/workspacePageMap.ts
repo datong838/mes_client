@@ -151,7 +151,15 @@ export const domainTabWorkspaces={
   ['period-close','FIN-06'],
   // 2026-12-22 侧栏治理收尾：invoice-match（发票与结算单核对——发票×结算单逐笔核对）锚 FIN-02（发票账款段）；
   // order-calendar 相关说明见 customer-demand 域；unstarted-demand / spot-balance 见 planning 域。
-  ['invoice-match','FIN-02']
+  ['invoice-match','FIN-02'],
+  // 2026-12-22 孤页复扫（业务办理组 15 散页审计）：财务 3 散页已挂 finance 域但无段位锚 → 链导航只显示
+  // 「专项办理页」卡、不高亮本段。按业务段补锚（纯登记，不动业务）：
+  //   account-balance（客户往来余额）：应收账款台账，看各客户还欠多少 → FIN-02（发票账款与期间审核，与 invoicing 同段）；
+  //   payable-import（导入应付明细）：外部导入的发票/账单先核对再入账 → FIN-02（发票账款段，与 invoice-match 同段族）；
+  //   sales-fee-settlement（业务费用结算）：费用结算来源单（外部费用先有来源单再结算）→ FIN-01（结算来源与价税确认）。
+  ['account-balance','FIN-02'],
+  ['payable-import','FIN-02'],
+  ['sales-fee-settlement','FIN-01']
  ],
  equipment:[
   ['equipment','EQ-01'],
@@ -183,7 +191,11 @@ export const domainTabWorkspaces={
   ['equipment-fault-draft','SHOP-01'],
   ['rule-review','SHOP-02'],
   // F112 V2：作业令汇总真锚 SHOP-01（方案 §2 作业令=生产单视图）
-  ['work-order-summary','SHOP-01']
+  ['work-order-summary','SHOP-01'],
+  // 2026-12-22 孤页复扫（业务办理组 15 散页审计）：异常成品率 live 路由 /production/yield-exception
+  // 尾段 yield-exception 漏登记（锚表无此条目）→ 落域默认段。成品率=报工产出/投入的比值，
+  // 异常处置要看投入与产出的执行事实 → SHOP-02（人工自动报工与纠正，与 reporting 同段族）。
+  ['yield-exception','SHOP-02']
  ],
  tooling:[
   ['tooling','MOLD-01'],
@@ -242,7 +254,11 @@ export const domainTabWorkspaces={
   ['material-consumption','WH-02'],
   ['material-variance','WH-02'],
   ['material-calendar','WH-02'],
-  ['material-substitution','WH-02']
+  ['material-substitution','WH-02'],
+  // 2026-12-22 孤页复扫（业务办理组 15 散页审计）：理论库存 live 路由 /stock/theoretical 尾段 theoretical
+  // 漏登记（锚表此前只登记视觉稿版 theoretical-stock）→ pageIdFor 未命中 → 落域默认段、
+  // 链导航只显示「专项办理页」卡。账表族惯例补锚 WH-02（同 material-consumption 尾段处理）。
+  ['theoretical','WH-02']
  ]
 };
 
