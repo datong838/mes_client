@@ -443,7 +443,7 @@ export interface NavItem {
 
 /** 侧栏导航：按视觉稿 App.jsx navigation 数组重排（2026-12-06 用户验收纠偏，七十四节）。
  *  口径与视觉稿完全一致：5 分组（我的/业务办理/资源与支撑/治理/汇总与商业），
- *  43 项导航（2026-12-21 侧栏治理后：原 47 项 - 库存账表 - 材料差异明细 - 产品流转平衡 - 空项），短名（收起态两字）取视觉稿 short 字段。
+ *  43 项导航（2026-12-21 侧栏治理后 43 项；2026-12-22 撤「现货平衡」菜单走链路入口后 42 项——见条目处注释），短名（收起态两字）取视觉稿 short 字段。
  *  映射原则：视觉稿 id → 业务路由表现有页面；4 个无路由项按视觉稿口径挂最近页面。 */
 export const NAV_ITEMS: readonly NavItem[] = [
   // ── 我的 ──
@@ -475,7 +475,10 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/page/unstarted-demand', short: '未产', label: '未产订单余量', group: '业务办理' },
   // 2026-12-21 P3：菜单 label 与页头 h1 统一（页头是视觉稿口径）——理论订单库存→理论库存、材质统计→物料耗用。
   { path: '/stock/theoretical', short: '理论库存', label: '理论库存', group: '业务办理' },
-  { path: '/page/spot-balance', short: '现货', label: '现货平衡', group: '业务办理' },
+  // 2026-12-22 撤菜单（用户拍板）：现货平衡不足以独立成菜单项——它是供需决策的每日一张表，不是可反复办理的域。
+  // 入口走业务链：未产订单余量页头「拿着这些需棒量去看当日现货缺口 →」（对向链）+ 本页前后环节卡
+  // （上一环节：未产订单余量 / 下一环节：采购需求与报价）。路由/VISUAL_DOMAIN(planning)/段位锚(PLN-01)全保留，
+  // 左侧高亮回退到「计划与排程」域（DOMAIN_HOME_NAV.planning），可达性不损失。
   { path: '/page/material-outbound', short: '出库', label: '材料出库单', group: '业务办理' },
   { path: '/page/material-inbound', short: '入库', label: '材料入库单', group: '业务办理' },
   { path: '/page/account-balance', short: '往来', label: '客户往来余额', group: '业务办理' },
