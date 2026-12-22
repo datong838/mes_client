@@ -282,7 +282,7 @@ export default function UnstartedDemand() {
           </dl>
           <div className="rp-block">
             <p className="rp-block-head"><strong>这些数怎么用</strong><small>备料</small></p>
-            <p className="rp-formula">棒量合计 <b>{billetAll === null ? '—（缺单支重与标准成品率，无法折算）' : `${billetAll.toFixed(1)} 吨`}</b> − 在途 − 安全库存 = 建议采购量。在途与库存要看<b>现货平衡（当日）</b>与库存页，不能只看本页。</p>
+            <p className="rp-formula">棒量合计 <b>{billetAll === null ? '—（缺单支重与标准成品率，无法折算）' : `${billetAll.toFixed(1)} 吨`}</b> − 在途 − 安全库存 = 建议采购量。在途与库存要看 <a className="rp-link" href="#/page/spot-balance">现货平衡（当日）→</a> 与库存页，不能只看本页。</p>
           </div>
         </>}
 
