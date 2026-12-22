@@ -269,6 +269,9 @@ export default function UnstartedDemand() {
           <div className="rp-block">
             <p className="rp-block-head"><strong>这些数怎么用</strong><small>备料</small></p>
             <p className="rp-formula">棒量合计 <b>{billetAll.toFixed(1)} 吨</b> − 在途 − 安全库存 = 建议采购量。在途与库存要看 <b>#spot-balance</b> 与库存页，不能只看本页。</p>
+            {/* 2026-12-22 前后承接：本页是「未产需棒」的来源，下游现货平衡把需棒与库存/在途/在外合成当日缺口。
+                原文提到 #spot-balance 是死文本，换成可点入口（与现货平衡页「上一环节」互为对向）。 */}
+            <p className="rp-formula" style={{borderLeftColor:'#a9c4ea'}}><a className="rp-link" href="#/page/spot-balance">拿着这些需棒量去看当日现货缺口 →</a></p>
           </div>
         </>}
 
