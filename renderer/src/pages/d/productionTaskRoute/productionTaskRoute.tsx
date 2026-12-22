@@ -313,7 +313,7 @@ export function ProductionTaskRoute(props: ProductionTaskRouteProps): JSX.Elemen
   return (
     <div data-testid="production-task-route">
       <ProtoPage
-        eyebrow="PROD-04 / 生产任务与现场报工"
+        eyebrow="生产任务与现场报工"
         title="生产任务与现场报工"
         hint={
           <>

@@ -23,5 +23,5 @@ export default function ReviewWalkthrough(){const [query,setQuery]=useState(''),
  <nav className="rw-categories" aria-label="业务路线类型">{['全部','业务流程','工作界面'].map(name=><button type="button" key={name} aria-pressed={category===name} onClick={()=>setCategory(name)}>{name}</button>)}</nav><div className="rw-search"><label>查找业务路线<input value={query} onChange={event=>setQuery(event.target.value)} placeholder="输入订单、质量、设备等关键词" /></label><span aria-live="polite">显示 {visible.length} 条路线</span>{query&&<button type="button" onClick={()=>setQuery('')}>清除搜索</button>}</div>
  {visible.length===0&&<div className="rw-empty" role="status"><strong>没有找到相关路线</strong><p>试试其他业务关键词，或调整路线类型。</p></div>}
  <section className="rw-grid">{visible.map(item=><article key={item.id}><small>{item.id} / 业务路线</small><h3>{item.title}</h3><p>{item.desc}</p><a href={item.href}>{item.link} <span aria-hidden="true">→</span></a></article>)}</section>
- <p className="rw-foot">页面使用业务资料，用于界面预览，不代表真实业务数据或线上办理结果。</p>
+ <p className="rw-foot">本目录仅作界面预览；跳转后请在目标页面重新选择单据。</p>
  </main>}

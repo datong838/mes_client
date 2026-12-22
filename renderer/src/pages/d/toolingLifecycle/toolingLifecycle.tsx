@@ -573,7 +573,7 @@ export function ToolingLifecyclePage(props: ToolingLifecyclePageProps): React.Re
     React.createElement(
       ProtoPage,
       {
-        eyebrow: 'MD-06 / 工装使用寿命与维护',
+        eyebrow: '工装使用寿命与维护',
         title: '工装使用寿命 · 维护 · 受控复用',
         hint:
           '共 ' +

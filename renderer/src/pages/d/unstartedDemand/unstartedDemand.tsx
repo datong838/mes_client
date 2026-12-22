@@ -165,7 +165,7 @@ export function UnstartedDemandPage(props: UnstartedDemandPageProps): React.Reac
     <div data-testid="page-unstarted-demand">
 
       <ProtoPage
-        eyebrow="PROD-08 / 未启动需求"
+        eyebrow="未启动需求"
         title="未启动需求"
         hint={
           <>

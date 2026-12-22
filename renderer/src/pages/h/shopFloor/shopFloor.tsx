@@ -317,7 +317,7 @@ export function ShopFloorPage(props: ShopFloorPageProps): JSX.Element {
   return (
     <div className="h-shop-floor" data-testid="h-shop-floor">
       <ProtoPage
-        eyebrow="PROD-11 / 本班工序卡"
+        eyebrow="本班工序卡"
         title="本班工序卡 · 生产任务"
         hint={
           <>

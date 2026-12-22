@@ -239,7 +239,7 @@ export function PurchaseDemandAllocation(props: PurchaseDemandAllocationProps): 
   return (
     <div className="page purchase-demand-allocation" data-testid="purchase-demand-allocation">
       <ProtoPage
-        eyebrow="PUR-01 / 采购需求分配"
+        eyebrow="采购需求分配"
         title="采购需求分配"
         hint={
           <>

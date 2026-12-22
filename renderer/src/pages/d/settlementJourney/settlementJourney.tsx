@@ -356,7 +356,7 @@ export function SettlementJourney({ http, initialQuery }: SettlementJourneyProps
   return (
     <div className="settlement-journey" data-testid="settlement-journey">
       <ProtoPage
-        eyebrow="FN-03 / 销售结算与收款跟进"
+        eyebrow="销售结算与收款跟进"
         title="销售结算与收款跟进"
         hint={
           <>

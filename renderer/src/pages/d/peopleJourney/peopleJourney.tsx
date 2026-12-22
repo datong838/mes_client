@@ -209,7 +209,7 @@ export function PeopleJourneyPage(props: PeopleJourneyPageProps): JSX.Element {
   return (
     <div data-testid="people-journey-page">
       <ProtoPage
-        eyebrow="HR-02 / 人员与薪资跟进"
+        eyebrow="人员与薪资跟进"
         title="人员与薪资跟进"
         hint={
           <>

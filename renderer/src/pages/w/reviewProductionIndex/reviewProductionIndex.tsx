@@ -308,7 +308,7 @@ export function ReviewProductionIndex(props: ReviewProductionIndexProps): JSX.El
   return (
     <div className="review-production-index" data-testid="review-production-index">
       <ProtoPage
-        eyebrow="REV-02 / 生产执行记录审核"
+        eyebrow="生产执行记录审核"
         title="生产执行记录审核"
         hint={
           <>

@@ -413,7 +413,7 @@ export function PurchaseTaskRoutePage(_props: PurchaseTaskRoutePageProps): React
   return (
     <section className={'purchase-task-route'} data-testid={'purchase-task-route-page'}>
       <ProtoPage
-        eyebrow="PUR-06 / 采购任务路由"
+        eyebrow="采购任务路由"
         title="采购任务路由"
         hint={
           <>

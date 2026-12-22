@@ -188,7 +188,7 @@ export function SpotBalancePage(props: SpotBalancePageProps): React.ReactElement
   return (
     <div className="spot-balance-page" data-testid="spot-balance-page">
       <ProtoPage
-        eyebrow="WH-11 / 在制结存与现货估值"
+        eyebrow="在制结存与现货估值"
         title="在制结存与现货估值"
         hint={
           <>

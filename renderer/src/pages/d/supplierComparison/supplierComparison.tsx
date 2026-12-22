@@ -143,10 +143,13 @@ function normalizeError(err: unknown): ApiErrorShape {
 const PAGE_SIZE = 20;
 
 export interface SupplierComparisonPageProps {
+  /** 合并页内渲染：撤掉旧跨页页签与自写采购链，段导航由合并页统一给出 */
+  embedded?: boolean;
   http?: HttpClientLike;
 }
 
 export function SupplierComparisonPage(props: SupplierComparisonPageProps): React.ReactElement {
+  const embedded = Boolean(props.embedded);
   const http = useMemo<HttpClientLike>(() => props.http ?? createDefaultHttp(''), [props.http]);
 
   const [rows, setRows] = useState<ComparisonRow[]>([]);
@@ -197,7 +200,7 @@ export function SupplierComparisonPage(props: SupplierComparisonPageProps): Reac
   return (
     <div className="supplier-comparison-page" data-testid="supplier-comparison-page">
       <ProtoPage
-        eyebrow="PUR-02 / 供应商来价与比价"
+        eyebrow="供应商来价与比价"
         title="同物料多供应商比价"
         hint={
           <>
@@ -210,14 +213,14 @@ export function SupplierComparisonPage(props: SupplierComparisonPageProps): Reac
             )}
           </>
         }
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '采购单评审', path: '/purchase/order-review' },
           { label: '同物料多供应商比价（本步骤）', path: '/purchase/supplier-comparison', current: true },
           { label: '采购交期跟进', path: '/purchase/delivery-followup' },
           { label: '采购到货跟进', path: '/purchase/journeys' },
         ]}
-        stepLabel={{ title: '采购链', note: '比价 → 评审批准 → 下单 → 交期跟进 → 到货' }}
-        steps={[
+        stepLabel={embedded ? undefined : { title: '采购链', note: '比价 → 评审批准 → 下单 → 交期跟进 → 到货' }}
+        steps={embedded ? undefined : [
           { title: '来价与比价', owner: '采购', state: 'current' },
           { title: '评审批准', owner: '采购 / 财务' },
           { title: '采购下单', owner: '采购' },

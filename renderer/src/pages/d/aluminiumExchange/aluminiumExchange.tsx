@@ -237,7 +237,7 @@ export function AluminiumExchangePage(props: AluminiumExchangePageProps): React.
     <div className="aluminium-exchange-page" data-testid="aluminium-exchange-page">
 
       <ProtoPage
-        eyebrow="SUB-07 / 废铝换棒"
+        eyebrow="废铝换棒"
         title="废铝换棒"
         hint={
           <>

@@ -201,7 +201,7 @@ export function DesignOverviewPage({ http }: DesignOverviewPageProps): JSX.Eleme
   return (
     <section data-testid="design-overview-page">
       <ProtoPage
-        eyebrow="ENG-00 / 设计总览"
+        eyebrow="设计总览"
         title="设计总览"
         hint={
           <>

@@ -484,7 +484,7 @@ export const ShiftHandoffLivePage: React.FC = () => {
   return (
     <div>
       <ProtoPage
-        eyebrow="PROD-08 / 班次交接与现场观察"
+        eyebrow="班次交接与现场观察"
         title="班次交接"
         hint={
           <>

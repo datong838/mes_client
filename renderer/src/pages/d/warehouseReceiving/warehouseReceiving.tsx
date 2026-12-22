@@ -161,7 +161,7 @@ export function WarehouseReceivingPage({ client, operator }: WarehouseReceivingP
   return (
     <div className="warehouse-receiving-page" data-testid="warehouse-receiving-page">
       <ProtoPage
-        eyebrow="WH-03 / 来料收货与检验准备"
+        eyebrow="来料收货与检验准备"
         title="来料收货与检验准备"
         hint={
           <>

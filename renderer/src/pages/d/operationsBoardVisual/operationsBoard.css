@@ -47,3 +47,10 @@
 .qj-handed{align-self:center;padding:8px 12px;border:1px solid var(--blue-line);border-radius:8px;background:var(--blue-soft);font-size:12px;font-weight:650;color:var(--ink)}
 .qj-actions a{display:inline-flex;align-items:center;min-height:38px;padding:9px 14px;border:1px solid var(--blue-line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:650;text-decoration:none}
 .qj-actions a.qj-primary{border-color:var(--blue);background:var(--blue);color:#fff}
+
+/* X10 · 390 窄屏收敛：链节点已由 X01 共享 ≤600 规则折行；看板自身再加一层兜底（节点类不限宽、横向滚动容器内不撑破页面） */
+@media (max-width:480px){
+  .bcn-chain-node, .bcn-chain-node.is-last { min-width:0; max-width:100%; }
+  .ops-board, .ops-board * { box-sizing:border-box; }
+  .ops-board { max-width:100%; overflow-x:hidden; }
+}

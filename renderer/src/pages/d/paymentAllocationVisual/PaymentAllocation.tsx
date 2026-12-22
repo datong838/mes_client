@@ -68,7 +68,7 @@ export default function PaymentAllocation(){
       <button type="button" className="rv-btn primary" disabled={!valid} onClick={()=>setPreview({total,rest})}>预览核销结果</button>
      </div>
     </div>
-    {!hasReceipt&&<p className="rv-note warn" style={{marginTop:10}}>库内 0 张收款单（payment 0 行），没有可分配金额；先在收款工作区登记实际收款，再回本页核销。</p>}
+    {!hasReceipt&&<p className="rv-note warn" style={{marginTop:10}}>现有数据 0 张收款单，没有可分配金额；先在收款工作区登记实际收款，再回本页核销。</p>}
     {anyInvalid&&<p className="rv-note warn" style={{marginTop:10}}>金额格式不正确，请填写大于 0 且最多两位小数的金额。</p>}
     {overRow&&<p className="rv-note warn" style={{marginTop:10}}>{overRow.id} 本次核销超过未核销余额 {money(overRow.pending)} 元，请调整。</p>}
     {preview?<div className="rv-outcome"><strong>核销结果 · 草稿未提交</strong>

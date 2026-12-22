@@ -291,7 +291,7 @@ export function SubcontractDirectPage(props: SubcontractDirectPageProps): JSX.El
   return (
     <div className="subcontract-direct-page" data-testid="subcontract-direct-page">
       <ProtoPage
-        eyebrow="SUB-05 / 供应商直交加工方"
+        eyebrow="供应商直交加工方"
         title="供应商直交加工方"
         hint={
           <>

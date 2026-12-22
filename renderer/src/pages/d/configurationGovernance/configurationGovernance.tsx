@@ -330,7 +330,7 @@ export function ConfigurationGovernancePage({ api }: ConfigurationGovernancePage
     <section data-testid="configuration-governance-page">
 
       <ProtoPage
-        eyebrow="SYS-05 / 规则与验证能力管理"
+        eyebrow="规则与验证能力管理"
         title="规则与验证能力管理"
         hint={
           <>

@@ -70,7 +70,7 @@ export function DevEntry(): React.ReactElement {
   /** 直接探测一条前端真实端点，把状态码写出来（证明链路，不看 UI 猜测）。 */
   async function probeEndpoint(): Promise<void> {
     if (!login.token) return;
-    const r = await fetch('/api/tnet/page/customerConfirm/list?page=1&pageSize=20', {
+    const r = await fetch('/api/tnet/page/qualityDocs/list?page=1&pageSize=20', {
       headers: { authorization: `Bearer ${login.token}` },
     });
     const text = await r.text();

@@ -11,9 +11,9 @@ import '../collaborationVisual/collaboration.css';
 const numFmt=v=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('zh-CN'):'—';
 export const records=[
  {id:'审批记录一',title:'采购单资料审核',document:'采购单（未编号）',sender:'采购岗',time:'—',state:'待审阅',summary:'核对供应商、物料、采购数量及交货要求。',details:[['供应商','以采购单原件为准'],['物料','以采购单原件为准'],['采购数量','以采购单原件为准']],href:'#purchase-order',action:'进入采购单工作区'},
- {id:'审批记录二',title:'销售报价资料审核',document:'报价单（未编号）',sender:'销售岗',time:'—',state:'待审阅',summary:'核对客户、产品规格及报价资料。',details:[['客户','以报价单原件为准'],['产品','以报价单原件为准'],['报价行','customer_quote 无，暂无报价单']],href:'#quotation',action:'进入报价工作区'},
- {id:'审批记录三',title:'检验处置资料审核',document:'检验记录（未编号）',sender:'检验岗',time:'—',state:'待审阅',summary:'查看检验记录和质量处置资料。',details:[['物料','以实际批次为准'],['收货批次','收货单数见下（现算）'],['处置资料','quality_disposition_decision 行数见下（现算）']],href:'#quality-journey',action:'查看来料质量跟进'},
- {id:'审批记录四',title:'图纸与规格资料查看',document:'图纸与规格（未编号）',sender:'产品工程岗',time:'—',state:'已查看',summary:'查阅产品的图纸公差与规格。',details:[['产品','以规格主数据为准'],['图纸版本','按实际版本'],['规格资料','customer_spec_revision 见规格工作区']],href:'#drawing-spec-demo',action:'查看图纸与规格'},
+ {id:'审批记录二',title:'销售报价资料审核',document:'报价单（未编号）',sender:'销售岗',time:'—',state:'待审阅',summary:'核对客户、产品规格及报价资料。',details:[['客户','以报价单原件为准'],['产品','以报价单原件为准'],['报价行','暂无报价单']],href:'#quotation',action:'进入报价工作区'},
+ {id:'审批记录三',title:'检验处置资料审核',document:'检验记录（未编号）',sender:'检验岗',time:'—',state:'待审阅',summary:'查看检验记录和质量处置资料。',details:[['物料','以实际批次为准'],['收货批次','收货单数见下（实时统计）'],['处置资料','处置记录数见下（实时统计）']],href:'#quality-journey',action:'查看来料质量跟进'},
+ {id:'审批记录四',title:'图纸与规格资料查看',document:'图纸与规格（未编号）',sender:'产品工程岗',time:'—',state:'已查看',summary:'查阅产品的图纸公差与规格。',details:[['产品','以规格主数据为准'],['图纸版本','按实际版本'],['规格资料','见规格工作区']],href:'#drawing-spec-demo',action:'查看图纸与规格'},
 ];
 export function useApprovalRecords(){
   const [recs,setRecs]=React.useState(records);
@@ -29,8 +29,8 @@ export function useApprovalRecords(){
       const n=k=>{const v=facts?.facts?.[k];return typeof v==='number'?v:null;};
       const receipts=n('receipts')!==null?n('receipts'):(recv?.summary?.receipts??null);
       setRecs(records.map(item=>{
-        if(item.id==='审批记录二')return {...item,details:[['客户','以报价单原件为准'],['产品','以报价单原件为准'],['报价行',`customer_quote ${n('customerQuotes')!==null?numFmt(n('customerQuotes')):'—'} 张（现算）`]]};
-        if(item.id==='审批记录三')return {...item,details:[['物料','以实际批次为准'],['收货批次',`${receipts!==null?numFmt(receipts):'—'} 张收货单可查（现算）`],['处置资料',`quality_disposition_decision ${n('qualityDispositions')!==null?numFmt(n('qualityDispositions')):'—'} 行（现算）`]]};
+        if(item.id==='审批记录二')return {...item,details:[['客户','以报价单原件为准'],['产品','以报价单原件为准'],['报价行',`${n('customerQuotes')!==null?numFmt(n('customerQuotes')):'—'} 张报价单（实时统计）`]]};
+        if(item.id==='审批记录三')return {...item,details:[['物料','以实际批次为准'],['收货批次',`${receipts!==null?numFmt(receipts):'—'} 张收货单可查（实时统计）`],['处置资料',`${n('qualityDispositions')!==null?numFmt(n('qualityDispositions')):'—'} 条处置记录（实时统计）`]]};
         return item;
       }));
     });

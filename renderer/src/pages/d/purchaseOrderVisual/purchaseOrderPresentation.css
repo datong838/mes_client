@@ -18,3 +18,17 @@
 .po-line-preview{margin:16px 0;padding:14px;border:1px solid #d8e5ec;border-radius:9px;background:#f7fafc}.po-line-preview summary{min-height:44px;display:flex;align-items:center;color:#27489c;font-weight:700;cursor:pointer}.po-line-preview summary::before{content:"▸";margin-right:8px}.po-line-preview[open] summary::before{content:"▾"}.po-line-preview dl{display:grid;gap:8px}.po-line-preview dl div{display:grid;grid-template-columns:minmax(100px,1fr) 2fr;gap:12px}.po-line-preview dt{color:#60748a}.po-line-preview dd{margin:0;overflow-wrap:anywhere}.po-line-preview p{color:#60748a;line-height:1.5}.po-line-preview summary:focus-visible{outline:3px solid #8db6ed;outline-offset:2px}@media(max-width:600px){.po-line-preview dl div{grid-template-columns:1fr;gap:4px}}
 .po-main-document>button,.po-main-document .po-main-edit{border:1px solid #9baee0;background:#f2f5ff;color:#405db5;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;font:inherit}.po-main-document>button:hover,.po-main-document .po-main-edit:hover{background:#e2eaff;border-color:#6982cd}.po-main-document>button:focus-visible,.po-main-document .po-main-edit:focus-visible{outline:3px solid #8da9ef;outline-offset:2px}
 .po-workspace .po-main-document>button{background:#f2f5ff;border-color:#9baee0;color:#405db5}.po-workspace .po-main-document>button:hover{background:#e2eaff;border-color:#6982cd}
+
+/* P58 · R35 甲档：只读边界句 + 4 段可点步骤条 + 政策编号折叠 + AI 块 */
+.po-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
+.po-step-tabs{margin:12px 0 6px}
+.po-step-tabs > button{flex-wrap:wrap;gap:0 6px;text-align:left;max-width:100%;white-space:normal}
+.po-step-tabs > button small{color:inherit;opacity:.82;font-size:11px;line-height:1.35}
+@media(max-width:520px){.po-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}}
+.po-ref-codes{margin:6px 0 0;border:1px solid #dbe4f0;border-radius:8px;padding:6px 10px;background:#f8fafd;font-size:11px;color:#5a6d86}
+.po-ref-codes summary{cursor:pointer;color:#3d5578;font-weight:600}
+.po-ref-codes p{margin:6px 0 0;line-height:1.6}
+.po-ai{margin:12px 0;padding:4px 16px 12px;border:1px solid var(--blue-line,#cfdcf2);border-radius:12px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c)}
+.po-ai summary{font-weight:700;color:var(--blue,#27489c);min-height:44px;display:flex;align-items:center;cursor:pointer}
+.po-ai ol{display:grid;gap:8px;margin:12px 0;padding-left:22px}
+.po-price-note{margin:8px 0 12px}

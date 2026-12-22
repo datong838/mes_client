@@ -249,7 +249,7 @@ export function PlanningReadinessPage({ client, initialLine }: PlanningReadiness
   return (
     <div data-testid="planning-readiness-page">
       <ProtoPage
-        eyebrow="PROD-01 / 生产准备看板"
+        eyebrow="生产准备看板"
         title="生产准备看板"
         hint={
           <>

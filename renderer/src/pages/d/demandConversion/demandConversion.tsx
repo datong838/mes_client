@@ -295,7 +295,7 @@ export function DemandConversionPage({ http }: DemandConversionPageProps): React
   return (
     <div data-testid="demand-conversion-page">
       <ProtoPage
-        eyebrow="SO-02 / 预测需求转订单"
+        eyebrow="预测需求转订单"
         title="预测需求转订单准备"
         hint={
           <>

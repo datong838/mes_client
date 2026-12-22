@@ -1,8 +1,8 @@
 import React from 'react';
 import { useRuleGovernance, type ConfigGovernanceSummary } from './useRuleGovernance';
 
-// N56 · ADM-02 规则参数编制 —— 真口径只读核对区。
-// 集中只读展示 ruleDrafts + ruleComparison + config-governance-summary 真数；
+// N56 · ADM-02 规则参数编制 —— 只读核对区。
+// 集中只读展示 ruleDrafts + ruleComparison + config-governance-summary 现有记录数；
 // 只读核对，不办理、不写任何业务状态（B08 纪律）。
 
 const fmt = (v: number | null | undefined): string =>
@@ -11,7 +11,7 @@ const fmt = (v: number | null | undefined): string =>
 const ROWS: Array<{ key: keyof ConfigGovernanceSummary; label: string }> = [
   { key: 'ruleDefinitions', label: '规则定义' },
   { key: 'ruleRevisions', label: '规则版本' },
-  { key: 'ruleBindings', label: '规则绑定' },
+  { key: 'ruleBindings', label: '规则生效绑定' },
   { key: 'labelRevisions', label: '标签模板版本' },
   { key: 'accessPolicies', label: '访问策略' },
   { key: 'creditPolicies', label: '信用策略' },

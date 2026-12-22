@@ -258,7 +258,7 @@ export function ProductionRemainderPageView(props: ProductionRemainderProps): JS
   return (
     <div data-testid="production-remainder-page">
       <ProtoPage
-        eyebrow="PROD-07 / 生产单余量"
+        eyebrow="生产单余量"
         title="生产单余量"
         hint={
           <>

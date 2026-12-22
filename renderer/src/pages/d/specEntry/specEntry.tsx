@@ -296,7 +296,7 @@ export function SpecEntryPage(props: SpecEntryPageProps): JSX.Element {
   return (
     <div data-testid="spec-entry-page">
       <ProtoPage
-        eyebrow="ENG-06 / 物料尺寸规格录入"
+        eyebrow="物料尺寸规格录入"
         title="物料尺寸规格录入"
         hint={
           <>
@@ -363,7 +363,7 @@ export function SpecEntryPage(props: SpecEntryPageProps): JSX.Element {
           <input
             value={tolerance}
             onChange={(e) => setTolerance(e.target.value)}
-            placeholder="现有数据 lenErrScope 原值，可空"
+            placeholder="长度公差，可空"
           />
         </label>
         <button type="submit" disabled={submitting} data-testid="submit-spec">

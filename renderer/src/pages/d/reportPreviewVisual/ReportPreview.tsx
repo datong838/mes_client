@@ -30,7 +30,7 @@ function reportsFor(facts){
       rows:lots.length?lots.map(l=>[String(l.lotNo),String(l.itemName||l.itemCode||'未关联'),String(l.qualityStatus)]):[]},
     quality:{name:'质量状态（完工明细）',period:'qaState 原值分布',
       columns:['状态','行数'],
-      // qaState 只有 0/1/2 三个值且老库无字典（order-flow.page.ts 已有同样结论）→ 只给原值计数，不编状态名。
+      // qaState 只有 0/1/2 三个值且现有数据无字典（order-flow.page.ts 已有同样结论）→ 只给原值计数，不编状态名。
       rows:facts?.qa?[['qaState=0',fmtN(facts.qa.normal)],['qaState=1',fmtN(facts.qa.rework)],['qaState=2',fmtN(facts.qa.scrap)],['合计',fmtN(facts.qa.total)]]:[]},
   };
 }

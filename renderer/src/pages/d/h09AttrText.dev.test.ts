@@ -49,9 +49,10 @@ describe('H09 属性文本原值术语清除', () => {
     });
   }
 
-  it('工程任务路线 4 项状态用「状态未明（代码 0X）」口径', () => {
+  it('工程任务路线 4 项状态用 C1 khdd zt 字典业务词（B110 落地后口径）', () => {
     const src = readFileSync(join(HERE, 'engineeringTaskRoute/engineeringTaskRoute.tsx'), 'utf-8');
-    for (const code of ['02', '04', '05', '06']) expect(src).toContain(`状态未明（代码 ${code}）`);
+    // B110（C1 字典落地）：khddnr.zt 四码改为字典业务词（作废/已交付/已确认/待发货）
+    for (const w of ['作废', '已交付', '已确认', '待发货']) expect(src).toContain(`'${w}'`);
     expect(src).not.toContain('原值·无字典');
   });
 

@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import RuleDraftsWorkspace, { ADM_NODE_STEPS, ADM_STEPPER_GOAL } from './RuleDraftsWorkspace';
+import RuleDraftsWorkspace, { ADM_NODE_STEPS, ADM_STEPPER_GOAL, RD_BOUNDARY, RD_STEP_TABS } from './RuleDraftsWorkspace';
 import RuleGovernanceReview from './RuleGovernanceReview';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -24,8 +24,10 @@ describe('N56 ADM-02 规则参数编制（增量改造）', () => {
     expect(ADM_STEPPER_GOAL).toContain('规则草稿');
   });
 
-  it('入口已挂 NodeStepper 与 RuleGovernanceReview', () => {
-    expect(ENTRY_SRC).toContain('NodeStepper steps={ADM_NODE_STEPS}');
+  it('入口已改为 4 段可点步骤条并挂 RuleGovernanceReview', () => {
+    expect(ENTRY_SRC).toContain('rd-step-tabs');
+    expect(ENTRY_SRC).toContain('RD_STEP_TABS');
+    expect(ENTRY_SRC).not.toContain('<NodeStepper');
     expect(ENTRY_SRC).toContain('<RuleGovernanceReview />');
     expect(ENTRY_SRC).toContain("from './RuleGovernanceReview'");
   });
@@ -45,7 +47,7 @@ describe('N56 ADM-02 规则参数编制（增量改造）', () => {
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="rule-governance-review"');
     expect(REVIEW_SRC).toContain('规则参数编制当前记录（只读查看）');
-    for (const label of ['规则草稿', '规则对比', '规则定义', '规则版本', '规则绑定', '标签模板版本', '访问策略', '信用策略', '切割策略', '提成策略', '工程参数', '导入模板']) {
+    for (const label of ['规则草稿', '规则对比', '规则定义', '规则版本', '规则生效绑定', '标签模板版本', '访问策略', '信用策略', '切割策略', '提成策略', '工程参数', '导入模板']) {
       expect(REVIEW_SRC).toContain(label);
     }
     expect(REVIEW_SRC).not.toContain('DRILL-');
@@ -57,9 +59,26 @@ describe('N56 ADM-02 规则参数编制（增量改造）', () => {
     expect(CSS_SRC).not.toMatch(/green|#16a34a|#2e7d32|#22c55e/i);
   });
 
-  it('渲染输出含节点条与核对区（SSR 首屏）', () => {
+  it('渲染输出含 4 段步骤条与核对区（SSR 首屏）', () => {
     const html = renderToStaticMarkup(React.createElement(RuleDraftsWorkspace));
     expect(html).toContain('rule-governance-review');
-    expect(html).toContain('node-stepper');
+    expect(html).toContain('rd-step-tabs');
+    expect(html).toContain('rd-boundary');
+    expect(html).not.toContain('node-stepper');
+    expect((html.match(/role="tab"/g) || []).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('P54 口径业务化：4 段步骤条 + 边界句 + 演示标注 + 无违规词（SSR 首屏）', () => {
+    expect(RD_BOUNDARY).toContain('只读核对');
+    expect(RD_BOUNDARY).toContain('草稿');
+    expect(RD_STEP_TABS.length).toBe(4);
+    expect(RD_STEP_TABS.map((t) => t.label)).toEqual(['规则草稿', '对比', '绑定', '生效治理']);
+    const html = renderToStaticMarkup(React.createElement(RuleDraftsWorkspace));
+    const txt = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    for (const w of ['ruleKey', 'ruleComparison', 'ruleBindings', '真口径', '只做只读核对', '没有任何规则真正生效']) {
+      expect(txt).not.toContain(w);
+    }
+    expect(txt).toContain('演示草稿');
+    expect(txt).toContain('规则草稿');
   });
 });

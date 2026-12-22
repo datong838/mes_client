@@ -263,7 +263,7 @@ export const PlanningJourney: React.FC<PlanningJourneyProps> = ({ apiClient, ini
   return (
     <div className="planning-journey" data-testid="planning-journey-page">
       <ProtoPage
-        eyebrow="PL-04 / 生产需求与排程跟进"
+        eyebrow="生产需求与排程跟进"
         title="生产需求与排程跟进"
         hint={
           <>

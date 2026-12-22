@@ -321,7 +321,7 @@ export function ExposureReviewPage(props: ExposureReviewPageProps): React.ReactE
   return (
     <div className="exposure-review-page" data-testid="exposure-review-page">
       <ProtoPage
-        eyebrow="FIN-11 / 铝材价格风险查看"
+        eyebrow="铝材价格风险查看"
         title="铝材价格风险查看"
         hint={
           <>
@@ -348,9 +348,9 @@ export function ExposureReviewPage(props: ExposureReviewPageProps): React.ReactE
               items={
                 isPositionMissing(state.data.items)
                   ? [
-                      { label: '总敞口', value: '不可算（无持仓）', tone: 'blue' },
+                      { label: '总敞口', value: '暂无持仓，暂不计算', tone: 'blue' },
                       // 没有持仓就谈不上「风险高低」：原样打 20 笔低风险 = 假装评估过
-                      { label: '风险评估', value: '不可评（无持仓）', tone: 'amber' },
+                      { label: '风险评估', value: '暂无持仓，暂不评估', tone: 'amber' },
                       { label: '交易日', value: `${state.data.items.length} 笔` },
                       {
                         // 敞口算不出来时，改展示真实可算的「本页最大绝对基差」

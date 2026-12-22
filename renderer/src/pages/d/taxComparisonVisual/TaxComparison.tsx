@@ -1,5 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十五节）
 import React, {useState} from 'react';
+import {AiPageBlock} from '../../../components/chainNav/AiPageBlock';
 import './taxComparison.css';
 import '../financeTaskRouteVisual/reviewShell.css';
 import {useFinanceReality,describeFinance} from '../shared/useFinanceReality';
@@ -34,7 +35,7 @@ export default function TaxComparison(){
    <section className="rv-card">
     <h2>本期待核对报价</h2>
     <p>先看待核对报价单，再选择查看口径。</p>
-    <div className="rv-todo">{todos.length===0&&<p className="rv-note" role="status">没有待核对的报价单：库里还没有报价记录，也就没有含税/不含税金额需要对。</p>}{todos.map(item=><button type="button" key={item.code} className="rv-todo-item" aria-pressed={false} onClick={()=>{setPreview(false);}}>
+    <div className="rv-todo">{todos.length===0&&<p className="rv-note" role="status">没有待核对的报价单：还没有报价记录，也就没有含税/不含税金额需要对。</p>}{todos.map(item=><button type="button" key={item.code} className="rv-todo-item" aria-pressed={false} onClick={()=>{setPreview(false);}}>
      <span className="rv-todo-line"><strong>{item.code}</strong><em className={'rv-tag '+(item.tone||'')}>{item.status}</em></span>
      <span className="rv-todo-meta"><span>{item.name}</span></span>
      <span className="rv-todo-meta"><b>{item.amount}</b></span>
@@ -63,8 +64,8 @@ export default function TaxComparison(){
     <dl className="rv-facts">
      <div><dt>计算式</dt><dd>{netValid?`¥ ${money(Number(net))} × ${Number(rate)}% ＝ ¥ ${money(tax)}`:'填入金额与税率后显示'}</dd></div>
      <div><dt>含税金额</dt><dd>{netValid?`¥ ${money(Number(net))} ＋ ¥ ${money(tax)} ＝ ¥ ${money(Number(net)+tax)}`:'填入金额与税率后显示'}</dd></div>
-     <div><dt>适用依据</dt><dd>本页无报价单引用（库里没有报价）· 增值税一般计税口径</dd></div>
-     <div><dt>所属期间</dt><dd>未指定</dd></div>
+     <div><dt>适用依据</dt><dd>本页无报价单引用（暂无报价）· 增值税一般计税口径</dd></div>
+     <div><dt>所属期间</dt><dd>待定</dd></div>
      <div><dt>责任岗</dt><dd>定价岗 · 税务复核岗</dd></div>
      <div><dt>当前状态</dt><dd>口径待核对</dd></div>
     </dl>
@@ -93,5 +94,6 @@ export default function TaxComparison(){
     <div className="rv-links"><a href="#quotation">报价工作区 →</a><a href="#finance-task-route">财务工作台 →</a></div>
    </section>
   </div>
+ <AiPageBlock ws="taxComparisonReview" group="finance" role="报价审价岗" summary="先让 AI 核报价价税构成"/>
  </main>;
 }

@@ -74,7 +74,7 @@ export default function CostMonthly() {
   return <div className="rp">
     <header className="rp-head">
       <div>
-        <p className="eyebrow">FIN-06 · 月度成本</p>
+        <p className="eyebrow">月度成本</p>
         <h1>成本月度汇总</h1>
         <p className="rp-sub">
           把成本页按工单算出来的钱，<b>按月合计一次</b>，回答三个问题：每吨成本多少、钱花在哪一项、和消耗/流转页对不对得上。
@@ -146,13 +146,13 @@ export default function CostMonthly() {
           <p className="rp-formula">
             ① 主料投入 {inputRow ? Math.round(inputRow.qty).toLocaleString('zh-CN') + ' ' + inputRow.uom : '—'} ↔ <a className="rp-link" href="#material-consumption">物料消耗</a> 的净耗；
             ② 完工产出 {outputRow ? Math.round(outputRow.qty).toLocaleString('zh-CN') + '（源表无单位）' : '—'} ↔ <a className="rp-link" href="#product-flow-balance">流转平衡</a>；
-            ③ 单吨成本需要「产出吨」；源表 quantity 无统一单位，故本页不计算，避免给出一个看似精确的错数。
+            ③ 单吨成本需要「产出吨」；原始数据里的数量没有统一单位，故本页不计算，避免给出一个看似精确的错数。
           </p>
           <p className="rp-muted">任一处不等，先查期间与是否含在制，再查计价版本——顺序反了会白找一天。</p>
         </div>
 
         <details className="rp-fold" open>
-          <summary>与成本页（FIN-05）是什么关系</summary>
+          <summary>与成本页是什么关系</summary>
           <ul>
             <li><strong>粒度不同</strong><span>那边按工单 / 材料原子算（按用途链原子算）；这边按月合计，是它的汇总视图。</span></li>
             <li><strong>同版本</strong><span>两边用同一标准成本版本；本页不另立单价。</span></li>

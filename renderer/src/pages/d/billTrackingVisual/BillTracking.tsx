@@ -55,7 +55,7 @@ const buildStages = (s, cur) => [
      ['本期事项', '背书须另办并留存被背书人确认']],
    next:'背书须经审批并留存被背书人确认记录。'},
   {id:'collection',label:'收款到账',status: s.settled ? `已结清 ${s.settled} 张` : '未记录',tone:'',title:'核对到账结果',
-   detail:'以银行回单登记到期收款，未取得回单前不确认资金到账。',
+   detail:'以银行回单登记到期收款，没有回单前不确认资金到账。',
    facts:[
      ['已结清张数', s.bills ? `${s.settled.toLocaleString('zh-CN')} 张` : '—'],
      ['未结清张数', s.bills ? `${s.issued.toLocaleString('zh-CN')} 张` : '—'],
@@ -109,7 +109,7 @@ export default function BillTracking() {
         <p>{current.detail}</p>
         <dl className="rv-facts">{current.facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         <div className="rv-exception">
-          <article className={current.id==='collection'?'stop':'warn'}><strong>本环节的例外处理方式</strong>{current.id==='discount'?'贴现办理成功不等于款项到账；须以银行受理回单为准，预计到账金额在报价确认前不写入计划。':current.id==='endorse'?'背书完成前票据仍在企业名下；被背书人未确认接收时，不视为已转让，也不减少原债务。':current.id==='collection'?'未取得银行回单前不确认资金到账，也不登记应收核销；本页的「已结清」是按付款日派生，不是回单状态。':current.id==='maturity'?'票面到期日与付款日是两项不同日期；现有数据只有付款日，到期日必须按票据原件核定，不代签逾期说明。':'持有中不等于已可兑付；票面金额不随保管、核对或观察记录而改变。'}</article>
+          <article className={current.id==='collection'?'stop':'warn'}><strong>本环节的例外处理方式</strong>{current.id==='discount'?'贴现办理成功不等于款项到账；须以银行受理回单为准，预计到账金额在报价确认前不计入计划。':current.id==='endorse'?'背书完成前票据仍在企业名下；被背书人未确认接收时，不视为已转让，也不减少原债务。':current.id==='collection'?'没有银行回单前不确认资金到账，也不登记应收核销；本页的「已结清」是按付款日派生，不是回单状态。':current.id==='maturity'?'票面到期日与付款日是两项不同日期；现有数据只有付款日，到期日必须按票据原件核定，不代签逾期说明。':'持有中不等于已可兑付；票面金额不随保管、核对或观察记录而改变。'}</article>
           <article><strong>下一责任</strong>{current.next}</article>
         </div>
         <div className="rv-form">
@@ -126,7 +126,7 @@ export default function BillTracking() {
           <p>拟处理方式：{method}</p>
           <p>跟进说明：{note.trim()}</p>
           <p>{method==='申请贴现'?'贴现申请提交后仍需银行受理与回单，草稿不代表资金到账。':method==='背书转让'?'背书需被背书人确认接收，草稿不代表票据已转让。':'草稿不改变票据状态与保管记录。'}</p>
-          <p>本次填写不改变票据状态、不发起兑付、不产生资金到账，也不写入应收核销。</p>
+          <p>本次填写不改变票据状态、不发起兑付、不产生资金到账，也不计入应收核销。</p>
         </div>:<p className="rv-note" style={{marginTop:10}}>{valid?'填写完成，可预览跟进草稿。':'填写跟进说明后可预览。'}</p>}
         <p className="rv-note" style={{marginTop:10}}>本页不办理票据、不发起转账、不改变票据状态；票面金额与到期日以票据原件为准。</p>
         <div className="rv-links"><a href="#payments">收付款工作区 →</a><a href="#foreign-currency-match-demo">外币核销对照 →</a><a href="#finance-task-route">财务工作台 →</a></div>

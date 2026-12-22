@@ -193,7 +193,7 @@ export const TaxComparisonPage: React.FC<TaxComparisonPageProps> = ({ api }) => 
   return (
     <div>
       <ProtoPage
-        eyebrow="QO-02 / 报价价税口径核对"
+        eyebrow="报价价税口径核对"
         title="报价加工价的价税口径核对"
         hint={
           <>

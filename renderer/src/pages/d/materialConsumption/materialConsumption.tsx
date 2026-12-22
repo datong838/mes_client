@@ -300,7 +300,7 @@ export function MaterialConsumptionPage(props: MaterialConsumptionPageProps): JS
   return (
     <div className="page-material-consumption" data-testid="page-material-consumption">
       <ProtoPage
-        eyebrow="WH-08 / 物料消耗统计"
+        eyebrow="物料消耗统计"
         title="物料消耗统计"
         hint={
           <>

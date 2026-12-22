@@ -1,0 +1,13 @@
+6811193
+commit 6811193aba727a71fa0a0953b2aab809c88faa1d
+Author: datong838 <datong838@users.noreply.github.com>
+Date:   Sat Dec 19 12:09:06 2026 +0800
+
+    fix(客户需求域): 示例块左右 margin 归零 + 强制隐藏 hidden 子块
+    
+    - .cdemand-examples 的 margin 由 12px 18px 20px 归零、窄屏由 10px 12px 16px
+      归零，配合 0b16550 的左右 padding 归零达成「上下齐边」（该页示例块原先
+      比相邻块多出左右外边距，导致视觉边界不齐）。
+    - 新增 .cdemand-workspace [hidden]{display:none!important}：.cdemand-layout 的
+      display:grid 会盖过 hidden 属性，导致「本岗具体任务」块在所有页签下重复出现，
+      统一强制隐藏。

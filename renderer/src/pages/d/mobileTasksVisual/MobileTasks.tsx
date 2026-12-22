@@ -23,7 +23,7 @@ export default function MobileTasks(){
  ...(handoff?[{no:'移动交接（未编号）',item:'来料检验后续',state:handoff.reply?'已核对':'待核对',tone:'info',owner:'交接岗（未分配）',stage:'移动接续',detail:handoff.note}]:[]),
  ...orders.map(o=>({no:o.orderNo,item:`工序卡 ${o.orderNo} · ${o.itemName||o.itemCode}`,state:'待办理',tone:'warning',owner:'班组长（未分配）',stage:'现场办理',detail:`计划量 ${fmtN(o.plannedQty)} · 状态 ${o.status}；移动端查看任务，进入工作区后重新选择对应单据。`})),
  ];
- return <TodoTable title="移动交接任务 · 待办" kicker="移动作业 / 交接任务" rows={rows} doc={[['终端','移动作业 · 窄屏变体'],['班组','按登录人所属班组（未指定）'],['待办来源','生产单 / 领用申请 / 采购单（现有数据）'],['待办',taskState.loading?'读取中…':taskState.error?`读取失败：${taskState.error}`:`${rows.length} 条（生产单 ${fmtN(taskState.summary?.productionOrders)} / 领用申请 ${fmtN(taskState.summary?.requisitions)} / 采购单 ${fmtN(taskState.summary?.purchaseOrders)}）`]]} hint="移动作业是桌面任务页的窄屏变体；离线草稿仅本机暂存，不伪造已上传。">
+ return <TodoTable title="移动交接任务 · 待办" kicker="移动作业 / 交接任务" rows={rows} doc={[['终端','移动作业 · 窄屏变体'],['班组','按登录人所属班组（未分配时显示 —）'],['待办来源','生产单 / 领用申请 / 采购单（现有数据）'],['待办',taskState.loading?'读取中…':taskState.error?`读取失败：${taskState.error}`:`${rows.length} 条（生产单 ${fmtN(taskState.summary?.productionOrders)} / 领用申请 ${fmtN(taskState.summary?.requisitions)} / 采购单 ${fmtN(taskState.summary?.purchaseOrders)}）`]]} hint="本页可查看与暂存草稿，正式办理在对应工作区完成。">
  {handoff&&<section className="surface handoff-review-card" aria-label="移动接续">
    <h2>来料检验后续 · 交接说明</h2>
    <p>交接说明：{handoff.note}</p>

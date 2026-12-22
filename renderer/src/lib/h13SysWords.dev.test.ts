@@ -55,10 +55,11 @@ describe('H13 运行痕迹与系统词外露清除', () => {
     });
   }
 
-  it('模具使用页：徽标改「状态未明（代码 …）」且保留状态码值', () => {
+  it('模具使用页：徽标用 C1 mjzt 字典业务词（B110 落地后口径）', () => {
     const src = readFileSync(join(RENDERER, 'pages/d/moldUsageVisual/MoldUsage.tsx'), 'utf-8');
-    expect(src).toContain('状态未明（代码 {dash(item.statusRaw)}）');
-    expect(src).toContain('状态未明（代码 {dash(mold.statusRaw)}）');
+    // B110（C1 字典落地）：状态徽标从「状态未明（代码 X）」改为 mjzt 字典业务词（共享库 domainStatusLabel）
+    expect(src).toContain('statusLabel(item.statusRaw)');
+    expect(src).toContain('statusLabel(mold.statusRaw)');
     expect(src).not.toContain('状态码 {dash(');
     expect(src).toContain('维护参考值尚未录入，因此不显示剩余次数');
   });

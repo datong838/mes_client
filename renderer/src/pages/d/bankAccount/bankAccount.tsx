@@ -248,7 +248,7 @@ export function BankAccountPage({ api }: BankAccountPageProps): JSX.Element {
   return (
     <div className="bank-account-page" data-testid="bank-account-page">
       <ProtoPage
-        eyebrow="FIN-09 / 银行账户与收付用途"
+        eyebrow="银行账户与收付用途"
         title="银行账户与收付用途"
         hint={
           <>

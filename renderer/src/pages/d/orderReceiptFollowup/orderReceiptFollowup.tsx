@@ -279,7 +279,7 @@ export function OrderReceiptFollowupPage(props: OrderReceiptFollowupPageProps): 
   return (
     <div>
       <ProtoPage
-        eyebrow="SO-10 / 交付回执跟进"
+        eyebrow="交付回执跟进"
         title="交付回执跟进 · 批次明细"
         hint={
           <>

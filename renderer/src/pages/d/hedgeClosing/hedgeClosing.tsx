@@ -179,7 +179,7 @@ export function HedgeClosingPage(props: HedgeClosingPageProps): React.ReactEleme
     <div className="page-hedge-closing" data-testid="page-hedge-closing">
 
       <ProtoPage
-        eyebrow="FIN-09 / 价格敞口与套保"
+        eyebrow="价格敞口与套保"
         title="铝价与套保平仓"
         hint={
           <>
@@ -187,20 +187,7 @@ export function HedgeClosingPage(props: HedgeClosingPageProps): React.ReactEleme
             现有系统无期货持仓台账（<code>未来明细</code> / <code>未来报表</code> 均 无记录），本页只给铝价行情与「自建」平仓登记。
           </>
         }
-        tabs={[
-          { label: '铝锭价格', path: '/finance/aluminium-price' },
-          { label: '铝价与套保平仓（本步骤）', path: '/finance/hedge-closing', current: true },
-          { label: '期间资金计划预览', path: '/finance/fund-plan-preview' },
-          { label: '会计期间台账', path: '/finance/periods' },
-        ]}
         stepLabel={{ title: '经营与关账', note: '铝价观察 → 敞口判断 → 锁价 → 资金计划 → 关账' }}
-        steps={[
-          { title: '现价观察', owner: '采购 / 经营', state: 'done' },
-          { title: '采销对比', owner: '经营', state: 'done' },
-          { title: '套保锁价', owner: '经营 / 财务', state: 'current' },
-          { title: '资金计划', owner: '财务' },
-          { title: '期间关账', owner: '财务' },
-        ]}
       >
         <ProtoSection title="行情工具栏" bleed={false} meta="铝价行情 + 自建平仓">
         <div className="toolbar">

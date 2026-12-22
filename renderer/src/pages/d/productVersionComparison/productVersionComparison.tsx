@@ -256,7 +256,7 @@ export function ProductVersionComparison(props: ProductVersionComparisonProps): 
   return (
     <section data-testid="product-version-comparison">
       <ProtoPage
-        eyebrow="ENG-02 / 产品工艺版本对照"
+        eyebrow="产品工艺版本对照"
         title="产品工艺版本对照"
         hint={
           <>

@@ -187,7 +187,7 @@ export function SettlementSourcePageView(props: SettlementSourcePageProps): Reac
   return (
     <div className="tnet-page tnet-settlement-source" data-testid="settlement-source-page">
       <ProtoPage
-        eyebrow="FIN-13 / 分批结算来源查看"
+        eyebrow="分批结算来源查看"
         title="分批结算来源查看"
         hint={
           <>

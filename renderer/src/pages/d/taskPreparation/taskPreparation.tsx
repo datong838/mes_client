@@ -196,7 +196,7 @@ export function TaskPreparationPage(props: TaskPreparationPageProps): JSX.Elemen
   return (
     <div className="task-prep-page" data-testid="task-preparation-page">
       <ProtoPage
-        eyebrow="PROD-02 / 备产与排程"
+        eyebrow="备产与排程"
         title="备产（待开工订单）"
         hint={
           <>

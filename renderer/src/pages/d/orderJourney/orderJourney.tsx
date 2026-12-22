@@ -240,7 +240,7 @@ export function OrderJourneyPage(props: OrderJourneyPageProps): React.ReactEleme
   return (
     <div data-testid="order-journey-page">
       <ProtoPage
-        eyebrow="SO-06 / 订单履约接力与批次明细"
+        eyebrow="订单履约接力与批次明细"
         title="订单旅程"
         hint={
           <>

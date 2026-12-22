@@ -33,7 +33,7 @@ const steps=[
   {
     id:'inventory',number:'04',name:'库存核对',state:'无记录',tone:'info',
     owner:'仓管',title:'批次库存用途记录',
-    facts:[['核对内容','库存状态 / 可用数量 / 来源单据'],['当前状态','库存余额只有 迁移占位'],['责任岗位','仓管核对 · 质量放行后更新']],
+    facts:[['核对内容','库存状态 / 可用数量 / 来源单据'],['当前状态','库存余额暂无有效记录'],['责任岗位','仓管核对 · 质量放行后更新']],
     records:[],
     boundary:'放行前可用数量保持 0；质量放行后才更新库存用途。',
     href:'#inventory',action:'查看库存工作区',
@@ -72,7 +72,7 @@ export default function QualityJourney({onOpen,onBack}){const real=useQualityCas
       <button type="button" onClick={()=>onBack?onBack():(window.location.hash='#workbench')}>返回我的工作</button>
     </header>
 
-    <section className="oj-order" aria-label="来料批次概况"><div><span>检验单</span><strong>{real?real.inspections:"—"}</strong><small>张（inspection）</small></div><div><span>检验结果</span><strong>{real?real.inspectionResults:"—"}</strong><small>行（inspection_result）</small></div><div><span>质量案件</span><strong>{real?real.cases:"—"}</strong><small>条质量案件</small></div><div><span>不合格记录</span><strong>{real?real.nonconformances:"—"}</strong><small>条（nonconformance）</small></div></section>
+    <section className="oj-order" aria-label="来料批次概况"><div><span>检验单</span><strong>{real?real.inspections:"—"}</strong><small>张</small></div><div><span>检验结果</span><strong>{real?real.inspectionResults:"—"}</strong><small>行</small></div><div><span>质量案件</span><strong>{real?real.cases:"—"}</strong><small>条质量案件</small></div><div><span>不合格记录</span><strong>{real?real.nonconformances:"—"}</strong><small>条</small></div></section>
 
     <section className="oj-journey" aria-label="批次办理环节">
       <header><div><h2>批次办理进度</h2><p>选择环节查看该环节的记录与明细</p></div><span>检验 → 仓储 → 质量 → 库存</span></header>

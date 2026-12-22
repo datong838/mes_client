@@ -495,12 +495,20 @@ export function toBusinessCopy(input: string): string {
   });
 
   // 6b) 中文语境里残留的孤立英文词：常见词翻中文，其余技术噪声直接去掉（单位保留）
+  // S-4（G003 2026-12-21）：单据行键形态 [a-z]{2,8}:[A-Za-z0-9#-]+ 先摘出（占位符），
+  // 孤立 token 清洗后再放回——行键保留（khdd:2024080018#1）、蛇形表名照删（equipment_acceptance）。
+  const docKeys: string[] = [];
+  s = s.replace(/[a-z]{2,8}:[A-Za-z0-9#-]+/g, (docKey) => {
+    docKeys.push(docKey);
+    return `\u0001${docKeys.length - 1}\u0001`;
+  });
   s = s.replace(/\b[a-z][a-z0-9]+\b/g, (token) => {
     if (LOWER_KEEP.has(token) || /^v\d+$/.test(token)) return token;
     if (token in LOWER_MAP) return LOWER_MAP[token];
     if (token in ENUM_LABELS) return ENUM_LABELS[token];
     return '';
   });
+  s = s.replace(/\u0001(\d+)\u0001/g, (_, i) => docKeys[Number(i)] ?? '');
   // 6c) H02 方案 3.2：数字状态码不在正文露出（400 → 未通过；写入 N 行 → 登记 N 条）
   s = s.replace(/内容校验\s*400/g, '内容校验未通过');
   s = s.replace(/校验\s*400(?![\d])/g, '校验未通过');
@@ -547,6 +555,8 @@ export function installBusinessCopy(scope: () => ParentNode | null = () => docum
   const cleanTextNode = (node: Text) => {
     const parent = node.parentElement;
     if (!parent || isExcludedParent(parent)) return;
+    // X05：带 data-copy-skip="1" 的祖先节点不做兜底净化（索引页标题/示例说明等，避免被剥成破折号）
+    if (parent.closest('[data-copy-skip="1"]')) return;
     const raw = node.nodeValue || '';
     if (!raw.trim()) return;
     if (!CJK.test(raw) && !/[a-z]/i.test(raw) && !/[\d]/.test(raw)) return;

@@ -99,7 +99,7 @@ export default function MaterialOutbound() {
       </div>
       <div className="rp-sum" role="group" aria-label="出库总览">
         <div><span>出库单数</span><strong>{(meta.total || 0).toLocaleString('zh-CN')}</strong><small>一行一单</small></div>
-        <div><span>金额合计</span><strong>{wan(meta.amountTotal)} 万</strong><small>元，含税原值</small></div>
+        <div><span>金额合计</span><strong>{wan(meta.amountTotal)} 万</strong><small>元，含税金额</small></div>
         <div><span>时间跨度</span><strong>{meta.from || '—'} ~ {meta.to || '—'}</strong><small>按领用日期</small></div>
         <div><span>退货单</span><strong>{meta.returnCount === null ? '—' : meta.returnCount}</strong><small>returnFlag ≠ 0</small></div>
       </div>
@@ -122,7 +122,7 @@ export default function MaterialOutbound() {
       )}
       <span className="rp-muted">
         {mode === 'detail'
-          ? `第 ${page} / ${pages} 页，每页 ${PAGE_SIZE} 条；类型与记账状态按 pubdmxx 字典翻译，无字典显示原码。`
+          ? `第 ${page} / ${pages} 页，每页 ${PAGE_SIZE} 条；类型与记账状态按现有字典翻译，无字典时显示原始代码。`
           : '按出库部门汇总；合计与总额一致（实测校验通过）。'}
       </span>
     </div>
@@ -207,7 +207,7 @@ export default function MaterialOutbound() {
               <p className="rp-block-head">口径说明</p>
               <p className="rp-muted">
                 出库单不含工单号、不含结算单号（现有字段实测为空），因此无法按工单核算材料成本，
-                也不做「出库 → 结算」核对。金额为单据原值，未按税率拆分。
+                也不做「出库 → 结算」核对。金额为单据记载金额，未按税率拆分。
               </p>
             </div>
           </>}

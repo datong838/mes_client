@@ -11,19 +11,19 @@ import {useFinanceReality,fmtN} from '../shared/useFinanceReality';
 const sources=[
  {id:'material',name:'材料费用',doc:'未产生',amount:'未产生',status:'无来源单据',tone:'wait',owner:'成本会计岗',
   detail:'按领料记录与库存计价汇总；本库没有领料成本记录，也没有计价结果。',
-  facts:[['来源单据','无（没有领料成本记录）'],['用量','无'],['计价','未确定'],['覆盖期间','未指定']],
+  facts:[['来源单据','无（没有领料成本记录）'],['用量','无'],['计价','未确定'],['覆盖期间','待定']],
   next:'要有领料单 + 库存计价口径，才能算出材料费用。'},
  {id:'labor',name:'人工费用',doc:'未产生',amount:'未产生',status:'只有工时',tone:'wait',owner:'成本会计岗',
   detail:'按报工工时与岗位计价汇总，与工资应付分开计算。工时是真的，计价没有。',
-  facts:[['工时来源','现有数据 statWorkerMonthly（条数见上方口径）'],['总工时','77,466,129 分钟'],['涉及人数','按端点现算（见上方口径卡）'],['覆盖期间','按工资期间统计']],
+  facts:[['工时来源','现有数据工时记录（条数见上方口径）'],['总工时','77,466,129 分钟'],['涉及人数','按现有工时记录统计（见上方口径卡）'],['覆盖期间','按工资期间统计']],
   next:'工时有了；缺岗位计价率与工资应付口径，才能把工时折成钱。'},
  {id:'energy',name:'能源费用',doc:'未产生',amount:'未产生',status:'无分摊',tone:'stop',owner:'能源岗',
   detail:'能源费用来自分摊单；本库分摊运行尚无记录，所以没有金额，缺项保持待补，不按 0 计入合计。',
-  facts:[['来源单据','无（energy_allocation_run 无记录）'],['用电量','无真实读数'],['分摊单价','未确认'],['覆盖期间','未指定']],
+  facts:[['来源单据','暂无（能源分摊暂无记录）'],['用电量','无真实读数'],['分摊单价','未确认'],['覆盖期间','待定']],
   next:'能源分摊先跑起来，成本这边才有能源费用。'},
  {id:'overhead',name:'制造费用',doc:'未产生',amount:'未产生',status:'无归属记录',tone:'wait',owner:'成本主管岗',
   detail:'模具维护与设备保养费用按产量分摊到生产单；本库没有模具保养与费用归属记录。',
-  facts:[['来源单据','无（mold_maintenance 无记录）'],['费用内容','无'],['分摊方式','按产量分摊（未执行）'],['覆盖期间','未指定']],
+  facts:[['来源单据','暂无（模具保养暂无记录）'],['费用内容','无'],['分摊方式','按产量分摊（未执行）'],['覆盖期间','待定']],
   next:'要有维护工单与费用归属，才能摊到生产单。'},
 ];
 const money=value=>value.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -47,8 +47,8 @@ export default function CostSources({onBack}){
   <header className="rv-top"><div><p className="rv-kicker">成本工作台 / 草算来源</p><h1>成本草算来源</h1><p>材料、人工、能源与制造费用分别核对；来源未齐时不汇总为正式成本。</p></div><button type="button" className="rv-back" onClick={()=>onBack?onBack():(window.location.hash='#cost-comparison')}>返回成本对比</button></header>
 
   <div className="rv-stats">
-   <div className="rv-stat"><span>成本计算</span><strong>{real.loading?'…':fmtN(real.costCalcs)} 次</strong><small>cost_calculation 实测行数</small></div>
-   <div className="rv-stat"><span>来源分摊</span><strong>{real.loading?'…':fmtN(real.costAllocs)} 条</strong><small>cost_source_allocation 实测行数</small></div>
+   <div className="rv-stat"><span>成本计算</span><strong>{real.loading?'…':fmtN(real.costCalcs)} 次</strong><small>成本核算记录</small></div>
+   <div className="rv-stat"><span>来源分摊</span><strong>{real.loading?'…':fmtN(real.costAllocs)} 条</strong><small>成本来源分摊记录</small></div>
    <div className="rv-stat"><span>可折人工工时</span><strong>{labor===null?'…':labor===false?'—':fmtN(labor.totalMinutes)} 分钟</strong><small>{labor&&labor.records?`${fmtN(labor.records)} 条 / ${fmtN(labor.workers)} 人（现有数据真数）`:'读取失败'}</small></div>
    <div className="rv-stat"><span>草算状态</span><strong>未发生</strong><small>没有成本计算，谈不上版本与发布</small></div>
   </div>
@@ -79,7 +79,7 @@ export default function CostSources({onBack}){
        // P10/F33：labor facts 的数字原誊写死 4,577/77,466,129/839，改为端点现算
        let shown=value;
        if(current.id==='labor'&&labor&&typeof labor==='object'){
-         if(label==='工时来源')shown=`现有数据 statWorkerMonthly ${Number(labor.records).toLocaleString('zh-CN')} 条`;
+         if(label==='工时来源')shown=`现有数据工时记录 ${Number(labor.records).toLocaleString('zh-CN')} 条`;
          if(label==='总工时')shown=`${Number(labor.totalMinutes).toLocaleString('zh-CN')} 分钟`;
          if(label==='涉及人数')shown=`${Number(labor.workers).toLocaleString('zh-CN')} 人`;
        }

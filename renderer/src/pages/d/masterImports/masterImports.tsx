@@ -271,7 +271,7 @@ export function MasterImportsPage(props: MasterImportsPageProps): React.ReactEle
     <section data-testid="page-master-imports">
 
       <ProtoPage
-        eyebrow="MD-00 / 主数据导入与退役"
+        eyebrow="主数据导入与退役"
         title="主数据导入与退役"
         hint={
           <>

@@ -118,22 +118,10 @@ export function MaintenanceJourney({ api: apiProp }: MaintenanceJourneyProps): R
   return (
     <div className="maintenance-journey" data-testid="maintenance-journey">
       <ProtoPage
-        eyebrow="EQ-05 / 保养任务旅程"
+        eyebrow="保养任务旅程"
         title="维保任务旅程"
         hint={<>把故障和观察说清楚：维修后双类验收、有限恢复。本步效力不代其它状态——登记了保养计划不代表这台机现在可用。</>}
-        tabs={[
-          { label: '设备台账与部门分布', path: '/equipment/ledger' },
-          { label: '设备任务路线', path: '/equipment/task-route' },
-          { label: '设备保养旅程（本步骤）', path: '/equipment/maintenance-journey', current: true },
-        ]}
         stepLabel={{ title: '设备链', note: '身份定义 → 容量池 → 资格 → 维护 → 现场数据' }}
-        steps={[
-          { title: '身份与定义', owner: '设备', state: 'done' },
-          { title: '容量与日历', owner: '设备 / 计划', state: 'done' },
-          { title: '投用与资格', owner: '设备 / 质量', state: 'done' },
-          { title: '维护与维修', owner: '设备', state: 'current' },
-          { title: '现场数据', owner: '车间' },
-        ]}
       >
         <div className="toolbar">
           <button type="button" onClick={() => void load()} disabled={state.kind === 'loading'}>

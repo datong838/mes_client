@@ -391,7 +391,7 @@ const ActualObservationInner: React.FC<ActualObservationPageProps> = ({ handler 
   return (
     <div className="page-actual-observation" data-testid="page-actual-observation">
       <ProtoPage
-        eyebrow="PROD-05 / 现场观察与交接"
+        eyebrow="现场观察与交接"
         title="现场观察与班次交接"
         hint={<>开工准入是六个条件的联合判定，不是单个状态位。<strong>能改的是事实（几点开、停多久、做多少），不能改的是依据（尺寸、标准、顺序）</strong>；首次开工原件是后面所有更正的基准。</>}
         tabs={[

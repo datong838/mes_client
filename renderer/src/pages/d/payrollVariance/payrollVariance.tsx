@@ -257,7 +257,7 @@ export function PayrollVariancePage(props: PayrollVariancePageProps): JSX.Elemen
   return (
     <div data-testid="payroll-variance-page">
       <ProtoPage
-        eyebrow="HR-05 / 工资草算差异核对"
+        eyebrow="工资草算差异核对"
         title="工资草算差异核对"
         hint={
           <>

@@ -373,7 +373,7 @@ export function FuturesBookPage({ client, pageSize = 20 }: FuturesBookPageProps)
   return (
     <section className="futures-book-page" data-testid="futures-book-page">
       <ProtoPage
-        eyebrow="FIN-10 / 期货交易台账"
+        eyebrow="期货交易台账"
         title="期货交易台账"
         hint={
           <>

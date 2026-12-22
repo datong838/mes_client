@@ -360,7 +360,7 @@ export function ToolingTaskRoutePage(props: ToolingTaskRouteProps): React.ReactE
   return (
     <div data-testid="tooling-task-route-page">
       <ProtoPage
-        eyebrow="MD-07 / 模具资料·借还·维护"
+        eyebrow="模具资料·借还·维护"
         title="模具资料、借还与维护"
         hint={
           <>

@@ -158,7 +158,7 @@ export function EmployeeQualificationPage({ client }: EmployeeQualificationPageP
   return (
     <div data-testid="employee-qualification-page">
       <ProtoPage
-        eyebrow="HR-05 / 员工任职与岗位资格"
+        eyebrow="员工任职与岗位资格"
         title="员工任职与岗位资格"
         hint={
           <>

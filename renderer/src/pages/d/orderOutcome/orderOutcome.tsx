@@ -347,7 +347,7 @@ export function OrderOutcomePage(props: OrderOutcomePageProps): React.ReactEleme
   return (
     <div className="order-outcome-page" data-testid="order-outcome-page">
       <ProtoPage
-        eyebrow="SO-05 / 订单与交付概览"
+        eyebrow="订单与交付概览"
         title="订单交付结果 · 批次明细"
         hint={
           <>
@@ -355,20 +355,7 @@ export function OrderOutcomePage(props: OrderOutcomePageProps): React.ReactEleme
             交付状态按发货数推导（现有数据没有状态字段）；客户名只给代号（无名称字典）；交付日期与单位现有数据没有来源，显示 -。
           </>
         }
-        tabs={[
-          { label: '订单交付结果（本步骤）', path: '/order/outcome', current: true },
-          { label: '订单分批排产', path: '/order/batch-planning' },
-          { label: '订单链路走查', path: '/order/link-audit' },
-          { label: '改单影响预览', path: '/order/change-preview' },
-        ]}
         stepLabel={{ title: '订单承诺链', note: '需求 → 报价 → 分批确认 → 履约 → 结算' }}
-        steps={[
-          { title: '需求确认', owner: '销售 / 客户', state: 'done' },
-          { title: '报价确认', owner: '销售 / 财务', state: 'done' },
-          { title: '分批确认', owner: '销售 / 计划', state: 'done' },
-          { title: '交付履约', owner: '计划 / 车间', state: 'current' },
-          { title: '结算关闭', owner: '财务' },
-        ]}
       >
         <ProtoSection title="按订单 / 批次查询" bleed={false} meta="khddnr 订单行">
       <form className="order-outcome-page__filters" onSubmit={onSubmit}>

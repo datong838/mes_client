@@ -401,3 +401,16 @@
     flex: 1 1 100%;
   }
 }
+
+/* X03 · R35 甲档：子链路拆除后的只读边界句（对齐 cg/tg 口径） */
+.csw-boundary {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--blue-line, #cfdcf2);
+  border-left: 3px solid var(--blue, #27489c);
+  border-radius: 8px;
+  background: var(--blue-soft, #e8eefb);
+  color: var(--ink, #27489c);
+  font-size: 12px;
+  line-height: 1.6;
+}

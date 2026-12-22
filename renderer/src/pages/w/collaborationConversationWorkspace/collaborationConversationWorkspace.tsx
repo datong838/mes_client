@@ -197,7 +197,7 @@ export function CollaborationConversationWorkspace(
   return (
     <div className="collaboration-conversation-workspace" data-testid="collaboration-conversation-workspace">
       <ProtoPage
-        eyebrow="SYS-10 / 协作对话"
+        eyebrow="协作对话"
         title="协作对话"
         hint={
           <>

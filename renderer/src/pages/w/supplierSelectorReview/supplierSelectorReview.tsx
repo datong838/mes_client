@@ -309,7 +309,7 @@ export function SupplierSelectorReview(props: SupplierSelectorReviewProps): Reac
   return (
     <div className="supplier-selector-review" data-testid="supplier-selector-review">
       <ProtoPage
-        eyebrow="PU-02 / 选择供应商"
+        eyebrow="选择供应商"
         title="选择供应商"
         hint={
           <>

@@ -176,7 +176,7 @@ export function SalesRiskOverview({ client }: SalesRiskOverviewProps): JSX.Eleme
   return (
     <div data-testid="sales-risk-overview">
       <ProtoPage
-        eyebrow="SO-05 / 订单履约风险指标"
+        eyebrow="订单履约风险指标"
         title="订单履约风险指标"
         hint={
           <>

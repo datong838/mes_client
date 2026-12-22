@@ -189,7 +189,7 @@ export function FinanceTaskRoutePage({ api }: FinanceTaskRoutePageProps): JSX.El
   return (
     <div className="finance-task-route-page" data-testid="finance-task-route-page">
       <ProtoPage
-        eyebrow="FIN-04 / 实际收付与核销"
+        eyebrow="实际收付与核销"
         title="资金收付与核销跟进"
         hint={<>跟踪资金收付任务，完成核销登记与跟进。<strong>确认已发生，再登记</strong>：先有银行动作（回单 / 流水），才有系统记录；本页不是指令银行付款的地方。</>}
         tabs={[

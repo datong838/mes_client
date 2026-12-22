@@ -129,7 +129,7 @@ export interface HandoffService {
  */
 export const CASH_HANDOFF_CREATE_AVAILABLE = false;
 export const CASH_HANDOFF_CREATE_UNAVAILABLE =
-  'Backend provides read-only handoff queries (no create endpoint), so this form cannot be submitted — source missing.';
+  '本页仅提供现金交接查询，登记功能尚未开放，表单暂不可提交。';
 
 export function createHandoffService(client: HttpClient): HandoffService {
   return {
@@ -281,7 +281,7 @@ export function MobileCashHandoff(props: MobileCashHandoffProps): JSX.Element {
   return (
     <section className="m-page m-mobile-cash-handoff" data-testid="mobile-cash-handoff">
       <header className="m-page__header">
-        <h1>Cash Handoff</h1>
+        <h1>现金交接</h1>
       </header>
 
       <form className="m-cash-handoff__form" onSubmit={onSubmit}>
@@ -291,7 +291,7 @@ export function MobileCashHandoff(props: MobileCashHandoffProps): JSX.Element {
           </p>
         )}
         <label className="m-field">
-          <span>Amount</span>
+          <span>金额</span>
           <input
             type="number"
             inputMode="decimal"
@@ -304,7 +304,7 @@ export function MobileCashHandoff(props: MobileCashHandoffProps): JSX.Element {
         </label>
 
         <label className="m-field">
-          <span>Note</span>
+          <span>备注</span>
           <textarea
             value={note}
             maxLength={200}
@@ -319,7 +319,7 @@ export function MobileCashHandoff(props: MobileCashHandoffProps): JSX.Element {
           data-testid="submit-button"
           title={CASH_HANDOFF_CREATE_AVAILABLE ? undefined : CASH_HANDOFF_CREATE_UNAVAILABLE}
         >
-          {submitting ? 'Submitting…' : CASH_HANDOFF_CREATE_AVAILABLE ? 'Hand off cash' : 'Hand off cash (unavailable)'}
+          {submitting ? '提交中…' : CASH_HANDOFF_CREATE_AVAILABLE ? '登记现金交接' : '登记现金交接（暂不可用）'}
         </button>
       </form>
 
@@ -330,10 +330,10 @@ export function MobileCashHandoff(props: MobileCashHandoffProps): JSX.Element {
       ) : null}
 
       <section className="m-cash-handoff__list">
-        <h2>Recent handoffs</h2>
-        {loading ? <p data-testid="loading">Loading…</p> : null}
+        <h2>最近交接记录</h2>
+        {loading ? <p data-testid="loading">加载中…</p> : null}
         {records.length === 0 && !loading ? (
-          <p data-testid="empty">No handoffs yet.</p>
+          <p data-testid="empty">暂无交接记录</p>
         ) : (
           <ul>
             {records.map((r) => (

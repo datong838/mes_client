@@ -141,7 +141,7 @@ export function ShopStartCheckPage(props: ShopStartCheckPageProps): React.ReactE
   return (
     <div className="start-check-page" data-testid="shop-start-check-page">
       <ProtoPage
-        eyebrow="PROD-01 / 开工前基线"
+        eyebrow="开工前基线"
         title="开工前基线核对"
         hint={
           <>

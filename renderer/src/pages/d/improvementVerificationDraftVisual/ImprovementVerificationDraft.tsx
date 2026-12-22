@@ -7,7 +7,7 @@ import './improvementVerificationDraft.css';
 const verifySubjects=[
  {id:'gj018',no:'GJ-2026-018',name:'来料标识核对',note:'措施对照已执行，效果待独立验证',amount:'措施',amountNote:'验证',owner:'仓储 周敏',status:'待验证',tone:'warn'},
  {id:'gj021',no:'GJ-2026-021',name:'排产与配车协调',note:'措施尚未执行完毕',amount:'措施',amountNote:'待执行',owner:'物流 吴敏',status:'待执行',tone:'info'},
- {id:'gj024',no:'GJ-2026-024',name:'缺料周核对机制',note:'验证资料已齐，待核对观察结果',amount:'验证',amountNote:'已填写草稿',owner:'计划 陈工',status:'待核对',tone:'info'},
+ {id:'gj024',no:'GJ-2026-024',name:'缺料周核对机制',note:'验证资料已齐，待核对观察结果',amount:'验证',amountNote:'已填写草稿',owner:'计划岗',status:'待核对',tone:'info'},
 ];
 
 export default function ImprovementVerificationDraft({onBack}){

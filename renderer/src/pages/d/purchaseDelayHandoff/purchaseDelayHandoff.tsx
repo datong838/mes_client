@@ -359,7 +359,7 @@ export const PurchaseDelayHandoffPage: React.FC<PurchaseDelayHandoffPageProps> =
   return (
     <div className="page-purchase-delay-handoff" data-testid="purchase-delay-handoff-page">
       <ProtoPage
-        eyebrow="PU-08 / 采购到货延迟交接"
+        eyebrow="采购到货延迟交接"
         title="采购到货延迟交接"
         hint={
           <>

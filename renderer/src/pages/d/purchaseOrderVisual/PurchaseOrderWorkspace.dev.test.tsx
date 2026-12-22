@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import PurchaseOrderWorkspace, { PO_NODE_STEPS, PO_STEPPER_GOAL, PO_STEPPER_HINT } from './PurchaseOrderWorkspace';
+import PurchaseOrderWorkspace, { PO_NODE_STEPS, PO_STEPPER_GOAL, PO_STEPPER_HINT, PO_BOUNDARY, PO_STEP_TABS } from './PurchaseOrderWorkspace';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENTRY_SRC = readFileSync(join(HERE, 'PurchaseOrderWorkspace.tsx'), 'utf-8');
@@ -21,11 +21,37 @@ describe('N39 顶部节点条（采购单四节点，当前=需求核准）', ()
     expect(PO_STEPPER_HINT).toContain('4,069');
   });
 
-  it('首屏渲染节点条：当前节点 1/4、只读说明', () => {
+  it('P58 甲档：无死节点子链路，改 4 段可点步骤条 + 边界句，页内 5 步路线保留', () => {
     const html = renderToStaticMarkup(<PurchaseOrderWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 1/4');
-    expect(html).toContain('aria-current="step"');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).toContain('po-step-tabs');
+    expect(html).toContain('po-boundary');
+    expect(html).toContain('po-stages');
+    expect((html.match(/role="tab"/g) || []).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('P58 口径业务化：边界句 + 无开发口径 + 缺价口径说明 + AI 折叠块', () => {
+    expect(PO_BOUNDARY).toContain('四步');
+    expect(PO_STEP_TABS.map((t) => t.label)).toEqual(['需求核准', '招标', '签发', '跟进']);
+    expect(PO_STEPPER_HINT).toContain('4,069');
+    const html = renderToStaticMarkup(<PurchaseOrderWorkspace />);
+    const txt = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    for (const w of ['actionIds', 'AV458', 'formalObjectsCreated', '/result/businessResult', 'clientAllocationKey', 'NULL（', '本地UI完整摘要', 'inventoryEffectCreated', 'supplierMessageSent', 'per_weight', 'priceEvidence', 'createDraft 创建', 'reviseDraft']) {
+      expect(txt).not.toContain(w);
+    }
+    // 政策编号只允许出现在折叠详情的 <details> 内，标题/正文不裸露
+    for (const w of ['QDEC-2026-01', 'QREV-2026-v1', 'COM-2026-v4', 'RLP-2026-v3', 'SCH-2026-v1', 'DOC-2026-v1', 'QUO-2026-008', 'DRP-2026-v2', 'RND-2026-v2', 'CONV-2026-v2', 'EVC-2026-v1']) {
+      const idx = html.indexOf(w);
+      if (idx >= 0) {
+        const before = html.slice(0, idx);
+        const lastDetails = before.lastIndexOf('<details');
+        const lastClose = before.lastIndexOf('</details>');
+        expect(lastDetails).toBeGreaterThan(lastClose);
+      }
+    }
+    expect(html).toContain('待定价行');
+    expect(html).toContain('AI 辅助核对');
+    expect(html).toContain('采购编制岗');
   });
 });
 

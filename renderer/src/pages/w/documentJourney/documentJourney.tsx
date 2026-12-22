@@ -44,6 +44,8 @@ export interface DocumentJourneyApi {
 }
 
 export interface DocumentJourneyProps {
+  /** 合并页内渲染：撤跨页页签与自写文档链，段导航由合并页统一给出 */
+  embedded?: boolean;
   api: DocumentJourneyApi;
   /** 可选的初始 fileId（等价于 docFileDetails 的 key） */
   documentId?: string;
@@ -89,6 +91,7 @@ export function statusLabel(status: 'pending' | 'active' | 'done' | 'failed'): s
 }
 
 export function DocumentJourney(props: DocumentJourneyProps): React.ReactElement {
+  const embedded = Boolean(props.embedded);
   const { api } = props;
   const [fileId, setFileId] = useState<string>(props.initialFileId ?? props.documentId ?? '');
   const [state, setState] = useState<LoadState>({ kind: 'idle' });
@@ -143,16 +146,16 @@ export function DocumentJourney(props: DocumentJourneyProps): React.ReactElement
   return (
     <div className="document-journey" data-testid="document-journey">
       <ProtoPage
-        eyebrow="DOC-02 / 文档流转轨迹"
+        eyebrow="文档流转轨迹"
         title="文档流转轨迹"
         hint={<>谁什么时候看过、改了哪一版、审阅人是谁——受控读取的轨迹在这里。四个页签是四个阶段，切页签只改变显示，不改读取范围。</>}
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '文档任务派发', path: '/documents/task-route' },
           { label: '文档旅程（本步骤）', path: '/documents/journey', current: true },
           { label: '知识文档清单', path: '/documents/knowledge' },
         ]}
-        stepLabel={{ title: '文档链', note: '上传检疫 → 修订审阅 → 权限治理 → 受控读取' }}
-        steps={[
+        stepLabel={embedded ? undefined : { title: '文档链', note: '上传检疫 → 修订审阅 → 权限治理 → 受控读取' }}
+        steps={embedded ? undefined : [
           { title: '上传与检疫', owner: '文档岗', state: 'done' },
           { title: '修订发布审阅', owner: '文档岗 / 审阅人', state: 'done' },
           { title: '权限治理', owner: '文档岗', state: 'done' },

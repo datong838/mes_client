@@ -63,7 +63,7 @@ export default function CustomerCreditReviewWorkspace(){
    </section>
    <section className="surface"><h2>占用构成</h2>
     <table><thead><tr><th>来源</th><th>数量</th><th>金额</th></tr></thead>
-     <tbody><tr><td colSpan={3}>没有在途订单占用可列：本系统订单全部是 draft 迁移快照，没有「在途」口径。</td></tr></tbody></table>
+     <tbody><tr><td colSpan={3}>没有在途订单占用可列：现有订单均为迁移草稿，暂无「在途」口径。</td></tr></tbody></table>
     <p className="credit-note">在途占用按订单金额计，发货后转未收款；两者不重复计。</p>
    </section>
   </div>

@@ -280,7 +280,7 @@ export function RuleDraftsPage(props: RuleDraftsPageProps): React.ReactElement {
   return (
     <div data-testid="rule-drafts-page">
       <ProtoPage
-        eyebrow="SYS-04 / 企业规则草稿"
+        eyebrow="企业规则草稿"
         title="企业规则草稿"
         hint={
           <>

@@ -334,7 +334,7 @@ export function PurchaseArrivalDifferenceWorkspace(
   return (
     <div className="purchase-arrival-difference-workspace" data-testid="purchase-arrival-difference-workspace">
       <ProtoPage
-        eyebrow="PUR-07 / 采购到货差异核对"
+        eyebrow="采购到货差异核对"
         title="采购到货差异核对"
         hint={
           <>

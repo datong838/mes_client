@@ -1,3 +1,4 @@
+// 旧副本 · 无运行时引用；活链以 inventoryVisual / reportingVisual 为准，改前请核对，勿改错文件。
 // @ts-nocheck — 视觉稿移植（八十五节）
 import {DesignTool} from '../../../components/visualShared/DesignReviewTools';
 import SameOrderReport from './SameOrderReport';

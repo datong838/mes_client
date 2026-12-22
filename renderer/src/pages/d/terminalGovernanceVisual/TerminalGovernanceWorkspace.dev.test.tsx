@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import TerminalGovernanceWorkspace, { TG_NODE_STEPS, TG_STEPPER_GOAL } from './TerminalGovernanceWorkspace';
+import TerminalGovernanceWorkspace, { TG_NODE_STEPS, TG_STEPPER_GOAL, TG_BOUNDARY, TG_STEP_TABS } from './TerminalGovernanceWorkspace';
 import TerminalGovernanceRealityReview from './TerminalGovernanceRealityReview';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -24,8 +24,10 @@ describe('N59 ADM-02 终端设备与内部通知（增量改造）', () => {
     expect(TG_STEPPER_GOAL).toContain('终端身份');
   });
 
-  it('入口已挂 NodeStepper 与 TerminalGovernanceRealityReview', () => {
-    expect(ENTRY_SRC).toContain('NodeStepper steps={TG_NODE_STEPS}');
+  it('入口已改为 4 段可点步骤条并挂 TerminalGovernanceRealityReview', () => {
+    expect(ENTRY_SRC).toContain('tg-step-tabs');
+    expect(ENTRY_SRC).toContain('TG_STEP_TABS');
+    expect(ENTRY_SRC).not.toContain('<NodeStepper');
     expect(ENTRY_SRC).toContain('<TerminalGovernanceRealityReview />');
     expect(ENTRY_SRC).toContain("from './TerminalGovernanceRealityReview'");
   });
@@ -42,7 +44,7 @@ describe('N59 ADM-02 终端设备与内部通知（增量改造）', () => {
   it('面板声明只读核对与 testid，覆盖真口径字段', () => {
     expect(REVIEW_SRC).toContain('data-testid="terminal-governance-reality-review"');
     expect(REVIEW_SRC).toContain('终端设备与内部通知当前记录（只读查看）');
-    for (const label of ['终端身份', '终端实例', '设备来源身份', '设备绑定', '仪表绑定', '表计', '真表计', '内部通知', '账号', '设备台账', '待核设备']) {
+    for (const label of ['终端身份', '终端实例', '设备来源身份', '设备绑定', '仪表绑定', '表计', '有效表计', '历史迁移记录', '内部通知', '账号', '设备台账', '待核设备']) {
       expect(REVIEW_SRC).toContain(label);
     }
     expect(REVIEW_SRC).not.toContain('DRILL-');
@@ -54,9 +56,28 @@ describe('N59 ADM-02 终端设备与内部通知（增量改造）', () => {
     expect(CSS_SRC).not.toMatch(/green|#16a34a|#2e7d32|#22c55e/i);
   });
 
-  it('渲染输出含节点条与核对区（SSR 首屏）', () => {
+  it('渲染输出含 4 段步骤条与核对区（SSR 首屏）', () => {
     const html = renderToStaticMarkup(React.createElement(TerminalGovernanceWorkspace));
     expect(html).toContain('terminal-governance-reality-review');
-    expect(html).toContain('node-stepper');
+    expect(html).toContain('tg-step-tabs');
+    expect(html).toContain('tg-boundary');
+    expect(html).not.toContain('node-stepper');
+    expect((html.match(/role="tab"/g) || []).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('P53 口径业务化：4 段步骤条 + 边界句 + 无违规词（SSR 首屏）', () => {
+    expect(TG_BOUNDARY).toContain('只读核对');
+    expect(TG_BOUNDARY).toContain('办理入口');
+    expect(TG_STEP_TABS.length).toBe(4);
+    expect(TG_STEP_TABS.map((t) => t.label)).toEqual(['终端身份', '设备来源', '绑定', '撤销与通知']);
+    const html = renderToStaticMarkup(React.createElement(TerminalGovernanceWorkspace));
+    for (const w of ['LEGACY', '六张治理真表全 0', '真底数', '真口径', '只做只读核对', '技术标识']) {
+      expect(html).not.toContain(w);
+    }
+    expect(html).toContain('终端身份');
+    expect(html).toContain('设备台账');
+    for (const w of ['terminal_identity', 'source_device_identity', 'source_device_binding', 'terminal_instance', 'business_notice']) {
+      expect(html).not.toContain(w);
+    }
   });
 });

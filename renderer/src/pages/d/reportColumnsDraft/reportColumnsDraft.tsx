@@ -173,7 +173,7 @@ export function ReportColumnsDraft(props: ReportColumnsDraftProps): React.ReactE
   return (
     <div data-testid="report-columns-draft">
       <ProtoPage
-        eyebrow="RPT-01 / 报表字段清单"
+        eyebrow="报表字段清单"
         title="报表字段清单"
         hint={
           <>

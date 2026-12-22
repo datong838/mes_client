@@ -197,7 +197,7 @@ export function InvoiceMatchPage({ api, initialPeriod }: InvoiceMatchPageProps):
   return (
     <div className="page-invoice-match" data-testid="page-invoice-match">
       <ProtoPage
-        eyebrow="FIN-07 / 发票与结算单核对"
+        eyebrow="发票与结算单核对"
         title="发票与结算单核对"
         hint={
           <>

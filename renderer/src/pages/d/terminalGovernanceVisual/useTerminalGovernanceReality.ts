@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
-// N59 · ADM-02 终端设备与内部通知 —— 真口径只读 hook（接 page/terminal-governance-summary）。
-// 只读，不写任何业务状态；六张治理真表全 0；设备台账 100 台（临时 82）、账号 466 个、
-// 表计 1 行 LEGACY 占位（不是真实表计）。
+// N59 · ADM-02 终端设备与内部通知 —— 只读核对 hook（接 page/terminal-governance-summary）。
+// 只读，不写任何业务状态；终端/设备来源/绑定/通知记录暂未登记；设备台账 100 台（待核 82）、账号 466 个、
+// 表计 1 条历史迁移记录（不计入有效表计）。
 
 export interface TerminalGovernanceSummary {
   terminalIdentities: number;

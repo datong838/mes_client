@@ -252,7 +252,7 @@ export function PlanningComparisonPage(props: PlanningComparisonPageProps): JSX.
   return (
     <div data-testid="planning-comparison-page">
       <ProtoPage
-        eyebrow="PROD-02 / 生产排程方案比较"
+        eyebrow="生产排程方案比较"
         title="生产排程方案比较"
         hint={
           <>

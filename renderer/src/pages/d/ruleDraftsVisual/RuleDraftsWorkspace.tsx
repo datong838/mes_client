@@ -3,18 +3,27 @@ import React,{useEffect,useId,useRef,useState} from 'react';import{DesignTool}fr
 import {AiWorkspaceReview} from '../../../components/chainNav/AiReviewLink';
 import InPageTabs from '../../../components/visualShared/InPageTabs';
 import OriginalFacts from '../../../components/visualShared/OriginalFacts';
-import NodeStepper, { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
+import { type NodeStepperStep } from '../../../components/visualShared/NodeStepper';
 import RuleGovernanceReview from './RuleGovernanceReview';
 // N56 · ADM-02 规则参数编制：四节点定位条（规则草稿 → 对比 → 绑定 → 生效治理）。
 // 只做定位与相邻只读跳转，不办理、不写任何业务状态（B08 纪律）。
 export const ADM_NODE_STEPS: NodeStepperStep[] = [
   { no: 1, label: '规则草稿', hint: '本页：规则草稿 0、对比 0；业务规则定义 1、版本 1、绑定 0', state: 'current' },
-  { no: 2, label: '对比', hint: '同 ruleKey 多版本对比；ruleComparison 0', state: 'todo' },
-  { no: 3, label: '绑定', hint: '规则绑定 0（没有任何规则真正生效）', state: 'todo' },
+  { no: 2, label: '对比', hint: '同一规则键的多版本对比；规则对比记录 0', state: 'todo' },
+  { no: 3, label: '绑定', hint: '规则生效绑定 0（尚无规则完成生效绑定）', state: 'todo' },
   { no: 4, label: '生效治理', hint: '生效与评估；标签模板版本 53、访问/信用/切割/提成策略全 0', state: 'todo' },
 ];
 export const ADM_STEPPER_GOAL = '规则草稿 → 对比 → 绑定 → 生效治理';
-export const ADM_STEPPER_HINT = '本页真口径：规则定义 1 条、版本 1 个、规则绑定 0（没有任何规则真正生效）、标签模板版本 53；规则草稿/对比/策略全 0，本页只做只读核对。';
+export const ADM_STEPPER_HINT = '本页展示当前可核对的规则草稿与定义底数，数字按现有记录如实列出：规则定义 1 条、版本 1 个、规则生效绑定 0（尚无规则完成生效绑定）、标签模板版本 53；规则草稿、对比与各类策略暂无记录。';
+// P54（R35 甲档：共性方案 §3 第 20 行 /page/rule-drafts 判甲档）：4 节点死子链路整条改可点 4 段步骤条；
+// 常量保留导出供测试；只读范围一句边界话，真数不变；演示清单标演示。
+export const RD_BOUNDARY = '本页只创建与完整修订规则草稿；校验、独立审核、发布与实际采用由对应治理流程分别办理，本页只读核对现有规则底数。';
+export const RD_STEP_TABS = [
+  { no: 1, id: 'draft', label: '规则草稿', note: '规则草稿与定义底数' },
+  { no: 2, id: 'compare', label: '对比', note: '同一规则键多版本对比' },
+  { no: 3, id: 'binding', label: '绑定', note: '规则生效绑定' },
+  { no: 4, id: 'governance', label: '生效治理', note: '标签模板与各类策略' },
+] as const;
 const RD_TODO=[{id:'credit',no:'（规则单未取得）',name:'客户信用额度草稿',note:'销售域 · 本法人额度与账期',amount:'额度与账期按规则参数',amountNote:'订单与债务去重占用',owner:'规则编制岗 · 销售',status:'待编制草稿',tone:'warn'},{id:'cutting',no:'（规则单未取得）',name:'切料与余料草稿',note:'制造域 · 头尾 allowance 与锯缝',amount:'头尾 allowance 按工艺参数',amountNote:'锯缝与余料下限按工艺参数 毫米',owner:'规则编制岗 · 制造',status:'待编制草稿',tone:'warn'},{id:'energyMeter',no:'（规则单未取得）',name:'表计与能源口径草稿',note:'设备域 · 倍率与换表分段',amount:'倍率 40',amountNote:'缺读拒算，原读数不被改写',owner:'规则编制岗 · 设备',status:'待编制草稿',tone:'warn'},{id:'demand',no:'（规则单未取得）',name:'预测备货授权草稿',note:'计划域 · 授权上限与有效期',amount:'数量与账期按规则参数',amountNote:'可分批转正，不是生产指令',owner:'规则编制岗 · 计划',status:'待编制草稿',tone:'warn'},{id:'priceTax',no:'（规则单未取得）',name:'价税与舍入口径草稿',note:'财务域 · 未税比例与合计方式',amount:'未税 13% · 金额四位',amountNote:'逐行后合计，缺价不补零',owner:'规则编制岗 · 财务',status:'待编制草稿',tone:'warn'},{id:'qualityObligation',no:'（规则单未取得）',name:'强制质量义务材料草稿',note:'质量域 · 非豁免义务一律禁止豁免',amount:'按材料清单',amountNote:'旧格式材料缺完整依据，另建修订',owner:'规则编制岗 · 质量',status:'待补齐依据',tone:'warn'},{id:'approvalDelegation',no:'（规则单未取得）',name:'审批代理与分权草稿',note:'治理域 · 代理范围与独立性',amount:'班次时长与金额按规则参数',amountNote:'代理不替实际受派',owner:'规则编制岗 · 治理',status:'待编制草稿',tone:'warn'},{id:'partitionCapacity',no:'（规则单未取得）',name:'分区容量维护规划草稿',note:'平台域 · 规划提前量与预算',amount:'提前量 · 阈值按规则参数',amountNote:'保存不执行建表',owner:'规则编制岗 · 平台',status:'待编制草稿',tone:'warn'}];
 const RD_EXCEPTIONS=[{title:'保存草稿 ≠ 规则生效',text:'本页只创建与完整修订草稿；校验、仿真、独立审核、发布与实际采用由原治理流程分别办理。',tone:'info'},{title:'空值不等于零，也不等于全权',text:'明确为空、缺来源与失败三者不同；不因某个维度为空就把范围解释成全部对象。',tone:'warn'},{title:'改内容后旧批准不再适用',text:'草稿内容与原读取稿不同则旧校验、试算与批准可用资格失效；原报告历史仍保留。',tone:'warn'},{title:'查阅来源不是批准',text:'查看本族定义、采纳与制度来源只是读取依据，不产生校验报告、独立批准或发布资格。',tone:'info'},{title:'原保存结果未知 ≠ 可重发',text:'保存后未收到回执时只按同一原请求号读取原回执，不重发创建、不换意图补交。',tone:'danger'},{title:'平台底线不可在表单里关闭',text:'固定算法、非豁免义务与独立批准义务按原合同保留，不能用本次草稿把底线关掉。',tone:'danger'}];
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -81,6 +90,7 @@ const route=[['选本族与指定定义','先核大类、固定能力采纳、�
 export default function RuleDraftsWorkspace(){const[state,dispatch]=useWorkspaceReducer('adm02-rule-drafts-v1',ruleReducer,initialRuleState);useEffect(()=>{dispatch({type:'mount'});},[dispatch]);return<RuleDraftsView state={state} dispatch={dispatch}/>;}
 function rdTodoRows(state){return RD_TODO.map(r=>{const av=entries.find(x=>x.family===r.id&&x.phase==='createDraft')?.av;const saved=av&&state.cases[av]?.history?.length;return {...r,status:saved?'草稿已保存，待校验送审':r.status,tone:saved?'done':r.tone};});}
 export function RuleDraftsView({state,dispatch}){
+ const[stepNo,setStepNo]=useState(1);
  const c=current(state),send=(type,x={})=>dispatch({type,...x}),[delivery,setDelivery]=useState('known'),[ruleSummary,setRuleSummary]=useState(false),[selectedChange,setSelectedChange]=useState(null);
  const [tab,setTab]=useState('compile');
  useEffect(()=>setDelivery('known'),[state.selected]);
@@ -92,9 +102,9 @@ export function RuleDraftsView({state,dispatch}){
  const e=entryOf(c),info=familyInfo[c.family],issue=validate(c);
  if(c.source.readAllowed===false)return<div className="rd-workspace"><h1>企业规则草稿</h1><p role="alert">今天无读取权，不能披露本稿、原请求或旧回执。原尝试继续保留，不重新保存。</p><DesignTool title="规则草稿读取条件"><button className="button" onClick={()=>send('readPermission',{value:true})}>恢复本例读取许可</button></DesignTool><button className="button" onClick={()=>send('queryOriginal')}>核原尝试读取许可</button>{c.error&&<p>{explainIssue(c.error)}</p>}</div>;
  const visible=families.filter(f=>(state.group==='all'||familyInfo[f][1]===state.group)&&[familyInfo[f][0],familyInfo[f][2]].join('').includes(state.query));const last=c.history.at(-1),changes=diffs(c.target?.body||c.published.body,c.payload).filter(x=>!structuralKeys.includes(x.path.split('/').at(-1)));
- return<><NodeStepper steps={ADM_NODE_STEPS} goal={ADM_STEPPER_GOAL} currentHint={ADM_STEPPER_HINT} /><RuleGovernanceReview /><div className="rd-workspace"><header className="rd-heading"><div><p className="rd-kicker">平台治理 · 受控规则编制子模块</p><h1>企业规则草稿</h1><p>本次案例 · 规则编制与查阅</p></div><span className="rd-tag">编制专属 · 保存不生效</span></header>
+ return<><p className="rd-boundary" data-testid="rd-boundary">{RD_BOUNDARY}</p><div className="compact-tabs rd-step-tabs" role="tablist" aria-label="本页办理步骤">{RD_STEP_TABS.map(t=><button key={t.no} type="button" role="tab" aria-selected={stepNo===t.no} onClick={()=>{setStepNo(t.no);if(t.id==='draft'||t.id==='governance')setTab(t.id==='draft'?'compile':'records');}}><strong>{t.no}. {t.label}</strong><small>{t.note}</small></button>)}</div><DesignTool title="规则草稿页技术核查说明"><p>域编号 ADM-02；原 4 节点死子链路（规则草稿/对比/绑定/生效治理，全无 route）已停渲染，改为 4 段可点步骤条；技术口径 ruleKey→规则键、ruleComparison→规则对比记录、ruleBindings→规则生效绑定、真口径/只做只读核对→按现有记录如实列出；规则草稿 8 项清单为本地演示草稿；数据取自 page/ruleDrafts、page/ruleComparison、page/config-governance-summary。</p></DesignTool><RuleGovernanceReview /><div className="rd-workspace"><header className="rd-heading"><div><p className="rd-kicker">平台治理 · 受控规则编制子模块</p><h1>企业规则草稿</h1><p>本次案例 · 规则编制与查阅</p></div><span className="rd-tag">编制专属 · 保存不生效</span></header>
   <p className="ui-hint">按业务族编制完整意图，保留原稿和正式规则，保存不代表生效。</p>
- <PlatformTodo dense title="当前待办与规则草稿" note="本页填写与切换只保存本页规则草稿，不改设备状态、不改读数、不发布文件、不下发任何业务指标。" rows={rdTodoRows(state)} value={c.family} onChange={value=>{const av=entries.find(x=>x.family===value&&x.phase==='createDraft')?.av;if(av)send('select',{key:av});}}/>
+ <PlatformTodo dense title="当前待办与规则草稿（演示草稿，不写业务数据）" note="以下 8 项为本地演示草稿，不写业务数据；本页填写与切换只保存本页规则草稿，不改设备状态、不改读数、不发布文件、不下发任何业务指标。" rows={rdTodoRows(state)} value={c.family} onChange={value=>{const av=entries.find(x=>x.family===value&&x.phase==='createDraft')?.av;if(av)send('select',{key:av});}}/>
  {c.source.authority&&c.source.complete&&c.source.profileEnabled&&!c.unknown&&<RuldAiHint info={info} mode={c.mode}/>}
  <section className="surface rd-route"><header className="rd-section-heading"><div><h2>先看整件事怎样办理</h2><p>本页只负责创建与完整修订草稿；校验、仿真、批准和发布另行接力。</p></div><Hint text="展开从选择准确能力到后续治理的整件事路线。收起只改变阅读，不完成治理或产生批准。"><button className="button" aria-expanded={state.routeOpen} onClick={()=>send('route')}>{state.routeOpen?'收起路线':'展开完整路线'}</button></Hint></header>{state.routeOpen&&<ol className="rd-route-list">{route.map(([a,b],i)=><li key={a}><span>{i+1}</span><div><strong>{a}</strong><p>{b}</p></div></li>)}</ol>}</section>
  <div className="rd-layout"><aside className="surface rd-queue"><h2>按业务进入编制</h2><label>责任领域<select value={state.group} onChange={e=>send('group',{value:e.target.value})}><option value="all">全部领域</option>{[...new Set(Object.values(familyInfo).map(x=>x[1]))].map(g=><option key={g}>{g}</option>)}</select></label><label>查找业务<input value={state.query} maxLength={80} onChange={e=>send('query',{value:e.target.value})} placeholder="如：信用、质量、发货"/></label><div className="rd-families">{visible.map(f=><div key={f} className={f===c.family?'rd-family rd-active':'rd-family'}><strong>{familyInfo[f][0]}</strong><div>{entries.filter(x=>x.family===f).map(x=><Hint key={x.av} text={`${x.phase==='createDraft'?'创建':'完整修订'}${familyInfo[f][0]}草稿。${familyInfo[f][3]} 不产生正式批准或发布。`}><button aria-label={familyInfo[f][0]+' · '+(x.phase==='createDraft'?'创建草稿':'修订原稿')+(state.cases[x.av].history.length?' · 已保存':'')} aria-pressed={state.selected===x.av} onClick={()=>send('select',{key:x.av})}>{x.phase==='createDraft'?'创建草稿':'修订原稿'}{state.cases[x.av].history.length?' · 已保存':''}</button></Hint>)}</div></div>)}</div>{!visible.length&&<div className="rd-empty" role="status"><p>没有找到匹配的业务规则。</p><button type="button" className="button" onClick={()=>{send('query',{value:''});send('group',{value:'all'});}}>清除条件，查看全部规则</button></div>}</aside>

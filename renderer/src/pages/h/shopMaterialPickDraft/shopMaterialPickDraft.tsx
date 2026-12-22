@@ -379,7 +379,7 @@ export function ShopMaterialPickDraftPage(props: ShopMaterialPickDraftPageProps)
   return (
     <div data-testid="shop-material-pick-draft-page">
       <ProtoPage
-        eyebrow="WH-03 / 领料出库与余料退库"
+        eyebrow="领料出库与余料退库"
         title="现场领料与材料出库"
         hint={
           <>

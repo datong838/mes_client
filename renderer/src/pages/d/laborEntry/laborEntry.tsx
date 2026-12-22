@@ -250,7 +250,7 @@ export const LaborEntryPage: React.FC<LaborEntryPageProps> = ({
   return (
     <div className="labor-entry-page" data-testid="labor-entry-page">
       <ProtoPage
-        eyebrow="HR-05 / 登记作业工时"
+        eyebrow="登记作业工时"
         title="登记作业工时"
         hint={
           <>

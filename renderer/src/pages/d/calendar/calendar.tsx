@@ -253,7 +253,7 @@ export function CalendarPage(props: CalendarPageProps): JSX.Element {
   return (
     <div data-testid="calendar-page">
       <ProtoPage
-        eyebrow="PROD-00 / 生产日历与排程事件"
+        eyebrow="生产日历与排程事件"
         title="材质与色质日历"
         hint={
           <>

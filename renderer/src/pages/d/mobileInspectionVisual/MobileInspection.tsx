@@ -41,11 +41,11 @@ export default function MobileInspection({onOpen}){
   const filled = ['name', 'value', 'unit'].filter((k) => (m[k] || '').trim()).length;
 
   const num = (v) => Number(v || 0).toLocaleString('zh-CN', {maximumFractionDigits: 3});
-  const qaText = (v) => `qaState 原值 ${v === null || v === undefined || v === '' ? '(空)' : v}`;
+  const qaText = (v) => `质检状态 ${v === null || v === undefined || v === '' ? '待核' : v}`;
 
   return <main className="mobile-tasks mobile-receiving">
     <header className="mobile-tasks-header">
-      <div><p>质量工作 / 检验任务</p><h1>{current ? '产出记录详情' : '检验任务'}</h1><span>{current ? '核对产出记录与原始状态 · 本库没有检验单' : '按报工产出记录核对 · 库里没有检验单，只有产出上的 qaState 原值'}</span></div>
+      <div><p>质量工作 / 检验任务</p><h1>{current ? '产出记录详情' : '检验任务'}</h1><span>{current ? '核对产出记录与原始状态' : '按已报工产出记录核对检验情况'}</span></div>
       {current ? <button type="button" onClick={()=>setSelected('')}>返回列表</button> : <a href="#workbench">返回工作台</a>}
     </header>
 
@@ -64,14 +64,14 @@ export default function MobileInspection({onOpen}){
         <dl>
           <div><dt>产出记录</dt><dd>{current.id}</dd></div>
           <div><dt>产线</dt><dd>{current.lineCode || '未记录'}</dd></div>
-          <div><dt>qaState</dt><dd>{current.qaState === '' || current.qaState === null ? '(空)' : current.qaState}</dd></div>
-          <div><dt>状态说明</dt><dd>qaState 枚举语义尚未确认（Q51 记录），本页不翻译成合格/不合格/待检</dd></div>
+          <div><dt>质检状态</dt><dd>{current.qaState === '' || current.qaState === null ? '待核' : current.qaState}</dd></div>
+          <div><dt>状态说明</dt><dd>状态含义尚未核定，先按原代码显示，不擅自对应合格/不合格/待检</dd></div>
         </dl>
-        <p>本库没有检验单表与检验结果表（inspection 仅有迁移占位、inspection_result 无记录），所以这里没有检验单号、检验员与判定结论。</p>
+        <p>检验单与检验结果暂未建立，所以这里没有检验单号、检验员与判定结论。</p>
       </details>
 
       <details className="mobile-inspection-record"><summary>填写测量记录 <span className="mobile-inspection-measure-status">{filled===0?'未填写':filled===3?'已填写 · 待核对':`填写中 ${filled}/3`}</span></summary>
-        <p>填写一条测量记录，仅在本页核对，不生成检验结果（本库没有可写入的检验结果表）。</p>
+        <p>填写一条测量记录，仅在本页核对，不生成检验结果。</p>
         <label className="mobile-receiving-note">测量项目<input value={m.name||''} onChange={(e)=>setMeasurements((p)=>({...p,[current.id]:{...p[current.id],name:e.target.value}}))} placeholder="例如：长度"/></label>
         <label className="mobile-receiving-note">测量值<input inputMode="decimal" value={m.value||''} onChange={(e)=>setMeasurements((p)=>({...p,[current.id]:{...p[current.id],value:e.target.value}}))} placeholder="请输入测量值"/></label>
         <label className="mobile-receiving-note">单位<input value={m.unit||''} onChange={(e)=>setMeasurements((p)=>({...p,[current.id]:{...p[current.id],unit:e.target.value}}))} placeholder="例如：毫米"/></label>
@@ -82,7 +82,7 @@ export default function MobileInspection({onOpen}){
             <div><dt>测量值</dt><dd>{(m.value||'').trim()||'未填写'}</dd></div>
             <div><dt>单位</dt><dd>{(m.unit||'').trim()||'未填写'}</dd></div>
           </dl>
-          <small>只核对填写内容，不生成检验判定，也不落库。</small>
+          <small>只核对填写内容，不生成检验判定，也不写入业务数据。</small>
         </div>
         <div className="mobile-inspection-measure-check" role="status"><strong>填写核对</strong>
           <p>{['name','value','unit'].every((k)=>(m[k]||'').trim())?'项目、测量值和单位已填写，请核对。':`待填写：${[!(m.name||'').trim()&&'测量项目',!(m.value||'').trim()&&'测量值',!(m.unit||'').trim()&&'单位'].filter(Boolean).join('、')}`}</p>
@@ -93,7 +93,7 @@ export default function MobileInspection({onOpen}){
 
       <section><h3>核对备注</h3>
         <label className="mobile-receiving-note">备注<input value={notes[current.id]||''} onChange={(e)=>setNotes((p)=>({...p,[current.id]:e.target.value}))} placeholder="例如：样品外观情况"/></label>
-        <p>备注只在本页保存，不写入产出记录。</p>
+        <p>备注仅在本页暂存，不写入产出记录。</p>
       </section>
 
       <div className="mobile-inspection-switch" aria-label="切换筛选内产出记录">
@@ -107,14 +107,14 @@ export default function MobileInspection({onOpen}){
       <section className="mobile-task-count">
         <div><span>库内产出记录</span><strong>{data ? num(total) : '…'}</strong></div>
         <div><span>本页显示</span><strong>{rows.length}</strong></div>
-        <div><span>当前筛选</span><strong>{filter==='全部'?'全部 qaState':`qaState=${filter}`}</strong></div>
+        <div><span>当前筛选</span><strong>{filter==='全部'?'全部质检状态':`质检状态 ${filter}`}</strong></div>
       </section>
-      <nav className="mobile-task-filters" aria-label="按 qaState 原值筛选">
-        {['全部','0','1','2'].map((name)=><button key={name} type="button" aria-pressed={filter===name} onClick={()=>setFilter(name)}>{name==='全部'?'全部':`qaState ${name}`}</button>)}
+      <nav className="mobile-task-filters" aria-label="按质检状态筛选">
+        {['全部','0','1','2'].map((name)=><button key={name} type="button" aria-pressed={filter===name} onClick={()=>setFilter(name)}>{name==='全部'?'全部':`质检状态 ${name}`}</button>)}
       </nav>
 
       <details className="mobile-inspection-record"><summary>按产出单号查找</summary>
-        <p>输入产出单号（reportNo）定位记录；本库没有批次号可查。</p>
+        <p>输入产出单号定位记录；批次号暂无可查。</p>
         <form onSubmit={(e)=>{e.preventDefault(); setFilter('全部'); setScanBatch(scanInput.trim());}}>
           <label className="mobile-receiving-note">产出单号<input value={scanInput} onChange={(e)=>setScanInput(e.target.value)} placeholder="例如 2026112106"/></label>
           <button type="submit">查找</button>
@@ -131,12 +131,12 @@ export default function MobileInspection({onOpen}){
           <span className="mobile-task-card-top"><strong>{item.productName || item.productCode}</strong><em>{qaText(item.qaState)}</em></span>
           <span className="mobile-task-document">{item.reportNo} · 产品 {item.productCode}</span>
           <span className="mobile-task-document">产出 {num(item.outputQty)} {item.unit} · {item.reportDate}</span>
-          <span className="mobile-task-document">备注{notes[item.id]?.trim() ? '已填' : '未填'} · 测量记录 {['name','value','unit'].filter((k)=>(measurements[item.id]?.[k]||'').trim()).length}/3 项</span>
+          <span className="mobile-task-document">备注{notes[item.id]?.trim() ? '已填' : '未填'} · 测量 {['name','value','unit'].filter((k)=>(measurements[item.id]?.[k]||'').trim()).length} / 3 项已填</span>
           <span className="mobile-task-footer"><small>产线 {item.lineCode || '—'} · 订单 {item.orderNo || '未挂'}</small><b>查看详情 ›</b></span>
         </button>)}
         {!visible.length && <div className="mobile-task-empty mobile-inspection-empty">
           <strong>没有符合条件的产出记录</strong>
-          <p>{error ? `产出记录读取失败：${error}` : '请检查产出单号或 qaState 筛选。'}</p>
+          <p>{error ? `产出记录读取失败：${error}` : '请检查产出单号或质检状态筛选。'}</p>
           <button type="button" onClick={()=>{setScanInput(''); setScanBatch(''); setFilter('全部');}}>清除筛选，查看全部</button>
         </div>}
       </section>

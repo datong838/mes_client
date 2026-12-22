@@ -108,7 +108,7 @@ export function ReviewRoleBrowse(props: ReviewRoleBrowseProps): React.ReactEleme
   return (
     <section data-testid="review-role-browse">
       <ProtoPage
-        eyebrow="SYS-01 / 用户与权限浏览"
+        eyebrow="用户与权限浏览"
         title="用户与权限浏览"
         hint={
           <>

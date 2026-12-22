@@ -20,7 +20,7 @@ export default function ReportColumnsDraft({onBack}){
  const toggle=id=>setChosen(chosenIds.includes(id)?chosenIds.filter(x=>x!==id):[...chosenIds,id]);
  const visible=columns.filter(item=>chosenIds.includes(item.id));
  return <main className="report-columns-draft-demo"><header className="rc-head"><div><p>文件与知识 / 报表配置</p><h1>生产日报列预览</h1><span>选择需要查看的栏目，预览对照记录。</span></div><button type="button" onClick={()=>onBack?onBack():window.location.hash='#document-journey'}>返回文件知识跟进</button></header>
- <p className="rc-note">{loading?'正在读取现有数据日报列字典…':error?`读取失败：${error}`:`现有数据日报列字典共 ${columns.length} 列，列清单与样例值均为真实数据`}；选择只改变预览，不生成或下载报表。</p>
+ <p className="rc-note">{loading?'正在读取现有数据日报列字典…':error?`读取失败：${error}`:`现有数据日报列字典共 ${columns.length} 列，列清单与样例值均为真实数据`}；选择只改变预览，不下载报表；正式办理在工作区完成。</p>
  <div className="rc-grid"><section className="rc-panel"><h2>选择显示栏目</h2><p>至少选择一列才能查看表格。</p>
  <div className="rc-options">{columns.map(item=><label key={item.id}><input type="checkbox" checked={chosenIds.includes(item.id)} onChange={()=>toggle(item.id)} /><span>{item.label}</span></label>)}</div>
  <p className="rc-selection" role="status">已选择 {visible.length} / {columns.length} 列</p>

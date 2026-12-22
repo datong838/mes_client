@@ -12,12 +12,12 @@ import '../financeTaskRouteVisual/reviewShell.css';
 // 双方分别清点、分别确认的规则保留；清点试算改成两栏都由办理人自己填（纯本地，不落库、不上账）。
 const fmtN = (v) => Number(v || 0).toLocaleString('zh-CN');
 const emptyBasis = (side) => [
-  ['交接单号', '无（库里没有现金交接单）'],
+  ['交接单号', '暂无（没有现金交接单）'],
   ['交出清点记录', side === 'out' ? '无（没有金库与保存事件）' : '无'],
-  ['现金来源', '无（cash_account_opening 无记录）'],
+  ['现金来源', '暂无（期初现金记录暂无）'],
   ['交接说明', '未发生'],
   ['确认状态', '待确认（无单可确认）'],
-  ['当前期间', '未指定'],
+  ['当前期间', '待定'],
 ];
 const party={
  out:{label:'交出人',name:'（不写具体人）',title:'核对交出现金',detail:'按交出清点记录核对金额，与接收人分别确认后交接才成立。本库没有交出清点记录。',basis:emptyBasis('out'),next:'先有金库与保管交接记录，才有可核对的交出金额。'},
@@ -53,10 +53,10 @@ export default function CashHandoff({onBack}){
   <header className="rv-top"><div><p className="rv-kicker">财务工作台 / 现金保管</p><h1>现金交接核对</h1><p>交出人与接收人分别清点、分别确认；本页只核对交接资料，不办理现金收付。</p></div><button type="button" className="rv-back" onClick={()=>onBack?onBack():(window.location.hash='#finance-task-route')}>返回财务工作台</button></header>
 
   <div className="rv-stats" style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:10}}>
-   <div className="rv-stat"><span>金库</span><strong>{real?fmtN(real.cashVaults):'…'} 个</strong><small>cash_vault 实测</small></div>
-   <div className="rv-stat"><span>保管交接事件</span><strong>{real?fmtN(real.cashCustody):'…'} 条</strong><small>cash_vault_custody_event 实测</small></div>
-   <div className="rv-stat"><span>现金期初</span><strong>{real?fmtN(real.cashOpenings):'…'} 条</strong><small>cash_account_opening 实测</small></div>
-   <div className="rv-stat"><span>现金流水</span><strong>{real?fmtN(real.cashMovements):'…'} 条</strong><small>cash_account_movement 实测</small></div>
+   <div className="rv-stat"><span>金库</span><strong>{real?fmtN(real.cashVaults):'…'} 个</strong><small>现金库记录</small></div>
+   <div className="rv-stat"><span>保管交接事件</span><strong>{real?fmtN(real.cashCustody):'…'} 条</strong><small>现金保管记录</small></div>
+   <div className="rv-stat"><span>现金期初</span><strong>{real?fmtN(real.cashOpenings):'…'} 条</strong><small>期初现金记录</small></div>
+   <div className="rv-stat"><span>现金流水</span><strong>{real?fmtN(real.cashMovements):'…'} 条</strong><small>现金流水记录</small></div>
   </div>
 
    <p className="rv-note">{err?`现金口径读取失败（${err}），本页不摆任何编造的交接单与金额。`:'现有数据口径：金库尚未建账、保管交接事件 无记录、现金期初 无记录、现金流水 无记录 —— 没有现金交接单。本页只做双方清点的本地试算，不产生现金收支、不上账、不生成凭据。'}</p>
@@ -68,7 +68,7 @@ export default function CashHandoff({onBack}){
     <div className="rv-todo">
      {Object.entries(party).map(([id,item])=><button type="button" key={id} className="rv-todo-item" aria-pressed={selected===id} onClick={()=>{setSelected(id);setPreview(false);}}>
       <span className="rv-todo-line"><strong>{item.label} · {item.name}</strong><em className="rv-tag wait">待确认</em></span>
-      <span className="rv-todo-meta"><span>无交接单号</span><span>未指定期间</span></span>
+      <span className="rv-todo-meta"><span>无交接单号</span><span>期间待定</span></span>
       <span className="rv-todo-meta"><span>{id==='out'?'交出金额：未产生':'实收金额：待填写'}</span><span>本页不上账</span></span>
      </button>)}
     </div>
@@ -101,7 +101,7 @@ export default function CashHandoff({onBack}){
     {!benchOk?<p className="rv-note" style={{marginTop:10}}>请先填写交出基准金额（0 至 100,000.00，最多两位小数）。</p>:!raw?<p className="rv-note" style={{marginTop:10}}>尚未填写清点金额。</p>:!valid?<p className="rv-note warn" style={{marginTop:10}}>请填写 0 至 100,000.00 的金额，最多两位小数。</p>:null}
     {preview&&valid&&<div className={'rv-outcome'+(diff!==0?' hold':'')}>
      <strong>{current.label}清点 · 草稿未提交</strong>
-     <p>无交接单号 · 未指定期间 · 本地试算（不落库）</p>
+     <p>无交接单号 · 期间待定 · 本地试算（草稿不写入业务记录）</p>
      <p>交出基准（本页填写）¥ {benchOk?money(benchNum):'未填'} · 本次清点 ¥ {money(value)}</p>
      <p>差额 {diff===0?'¥ 0.00（一致）':(diff>0?'多出 ¥ ':'短少 ¥ ')+money(Math.abs(diff))}</p>
      <p>备注：{(notes[selected]||'').trim()||'未填写'}</p>

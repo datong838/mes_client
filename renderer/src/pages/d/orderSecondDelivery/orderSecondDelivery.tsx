@@ -200,7 +200,7 @@ export const OrderSecondDeliveryPage: React.FC<OrderSecondDeliveryPageProps> = (
   return (
     <div className="page-order-second-delivery" data-testid="page-order-second-delivery">
       <ProtoPage
-        eyebrow="SO-09 / 第二批交付"
+        eyebrow="第二批交付"
         title={title}
         hint={
           <>

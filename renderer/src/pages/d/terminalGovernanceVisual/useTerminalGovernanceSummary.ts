@@ -37,12 +37,12 @@ const n = (v: unknown): number => { const x = Number(v); return Number.isFinite(
 const fmt = (v: number): string => Number(v || 0).toLocaleString('zh-CN');
 
 export function describeTerminalGovernance(s: TerminalGovernanceSummary): string {
-  if (s.loading) return '正在核对库里终端与设备来源记录…';
+  if (s.loading) return '正在核对现有终端与设备来源记录…';
   if (s.error) return `终端与设备来源记录读取失败：${s.error}`;
   return `现有数据：终端身份 ${fmt(s.terminalIdentities)} 个、终端实例 ${fmt(s.terminalInstances)} 个、`
     + `设备来源身份 ${fmt(s.sourceDeviceIdentities)} 个、设备绑定 ${fmt(s.sourceDeviceBindings)} 条、`
-    + `能源表计真表 ${fmt(s.metersReal)} 台 / 仪表绑定 ${fmt(s.meterBindings)} 条、内部通知 ${fmt(s.businessNotices)} 条`
-    + `（能源表计另有 ${fmt(s.metersAnchor)} 条历史迁移记录，不是真实表计）；`
+    + `能源表计 ${fmt(s.metersReal)} 台 / 仪表绑定 ${fmt(s.meterBindings)} 条、内部通知 ${fmt(s.businessNotices)} 条`
+    + `（能源表计另有 ${fmt(s.metersAnchor)} 条历史迁移记录，不计入表计）；`
     + `现有设备台账 ${fmt(s.legacyDevices)} 台（待核设备 ${fmt(s.legacyDevicesTemp)} 台）、`
     + `可登录账号 ${fmt(s.accounts)} 个。`;
 }

@@ -299,7 +299,7 @@ export function ProductionShortageReview(props: ProductionShortageReviewProps): 
   return (
     <div className="material-gap-page" data-testid="material-gap-page">
       <ProtoPage
-        eyebrow="PROD-04 / 备料缺口"
+        eyebrow="备料缺口"
         title="生产备料缺口"
         hint={
           <>

@@ -10,7 +10,7 @@ import {qty,show} from '../reporting/reportModel';
 import {readMaterialReturnFacts} from './sameOrderReturnFacts';
 const clone=x=>JSON.parse(JSON.stringify(x));
 export const returnConditions={normal:'本单余料、保管责任与隔离位已核齐',restricted:'生产用途受限，保原限制退入隔离位',missing:'当前完整后继预算未齐',returned:'原余料已有退库后继',transferred:'原余料已转交他人',scope:'当前保管质量账户换版',measurement:'两根实物的独立称量未齐',target:'隔离接收位置未核齐',period:'退料业务期间关闭',stale:'当前读取已过期'};
-export const initialSameOrderReturn=()=>({canRead:true,canWrite:true,scenario:'normal',quantity:'20',reason:'挤压报工后将陈领料在手余料49、50两根实际退回原料仓隔离位',read:null,ack:false,receipts:[],pending:null,error:''});
+export const initialSameOrderReturn=()=>({canRead:true,canWrite:true,scenario:'normal',quantity:'20',reason:'挤压报工后将交回人在手余料49、50两根实际退回原料仓隔离位',read:null,ack:false,receipts:[],pending:null,error:''});
 const allowed=(ctx,s)=>s.canRead&&ctx.reportState?.canRead===true&&ctx.issueState?.canRead===true;
 export function sameOrderReturnCurrent(ctx,s){
  const c=clone(fixture),r=ctx.reportState?.receipts?.[0];c.reportId=r?.report.id;c.reportDigest=r?.integrityDigest;c.canRead=allowed(ctx,s);

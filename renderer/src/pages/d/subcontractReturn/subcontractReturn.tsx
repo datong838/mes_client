@@ -168,10 +168,12 @@ function toApiError(err: unknown): SubcontractReturnApiError {
 }
 
 export interface SubcontractReturnPageProps {
+  /** 合并页内渲染：撤掉旧跨页页签与自写委外链，段导航由合并页统一给出 */
+  embedded?: boolean;
   http: HttpClientLike;
 }
 
-export function SubcontractReturnPage({ http }: SubcontractReturnPageProps): JSX.Element {
+export function SubcontractReturnPage({ http, embedded }: SubcontractReturnPageProps): JSX.Element {
   const [dispatchNo, setDispatchNo] = useState('');
   const [status, setStatus] = useState<SubcontractReturnStatus | ''>('');
   const [items, setItems] = useState<SubcontractReturnRecord[]>([]);
@@ -240,7 +242,7 @@ export function SubcontractReturnPage({ http }: SubcontractReturnPageProps): JSX
   return (
     <div className="page-subcontract-return" data-testid="page-subcontract-return">
       <ProtoPage
-        eyebrow="SUB-02 / 委外加工回收"
+        eyebrow="委外加工回收"
         title="委外加工回收"
         hint={
           <>
@@ -248,13 +250,13 @@ export function SubcontractReturnPage({ http }: SubcontractReturnPageProps): JSX
             每批的加工费和损耗分开算——三批合成一批记，结算时就算不清哪批超耗。
           </>
         }
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '委外加工跟进', path: '/page/subcontract-journey' },
           { label: '委外加工回收（本步骤）', path: '/page/subcontract-return', current: true },
           { label: '回收重量差异', path: '/page/subcontract-difference' },
           { label: '辅料与在外保管', path: '/page/subcontract-materials' },
         ]}
-        steps={[
+        steps={embedded ? undefined : [
           { title: '委外派发', owner: '计划' },
           { title: '在外加工', owner: '供应商' },
           { title: '分次回收', owner: '收货岗', state: 'current' },

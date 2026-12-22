@@ -377,7 +377,7 @@ export function AuxMaterialPage(props: AuxMaterialPageProps): React.ReactElement
   return (
     <div className="aux-material-page" data-testid="aux-material-page">
       <ProtoPage
-        eyebrow="WH-13 / 辅料领用与入库"
+        eyebrow="辅料领用与入库"
         title="辅料领用与入库"
         hint={
           <>
@@ -542,7 +542,7 @@ export function AuxMaterialPage(props: AuxMaterialPageProps): React.ReactElement
                 <td>{it.unit}</td>
                 <td>{it.operator || '来源缺失'}</td>
                 <td>{it.occurredAt}</td>
-                <td>{it.remark || '—'}</td>
+                <td>{it.remark || '暂无备注'}</td>
               </tr>
             ))}
             {items.length === 0 && !loading ? (

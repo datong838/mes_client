@@ -182,11 +182,14 @@ function normalizePage(raw: unknown, query: SubcontractMaterialsQuery): Subcontr
 // ---------------------------------------------------------------------------
 
 export interface SubcontractMaterialsPageProps {
+  /** 合并页内渲染：撤掉旧跨页页签与自写委外链，段导航由合并页统一给出 */
+  embedded?: boolean;
   /** 由 T-D2-api-client 注入的类型化 HTTP 客户端 */
   client: TypedHttpClient;
 }
 
 export function SubcontractMaterialsPage(props: SubcontractMaterialsPageProps): React.ReactElement {
+  const embedded = Boolean(props.embedded);
   const { client } = props;
   const [keyword, setKeyword] = useState<string>('');
   const [page, setPage] = useState<number>(1);
@@ -234,7 +237,7 @@ export function SubcontractMaterialsPage(props: SubcontractMaterialsPageProps): 
   return (
     <div className="page-subcontract-materials" data-testid="page-subcontract-materials">
       <ProtoPage
-        eyebrow="SUB-04 / 委外辅料与在外保管"
+        eyebrow="委外辅料与在外保管"
         title="委外辅料与在外保管"
         hint={
           <>
@@ -242,13 +245,13 @@ export function SubcontractMaterialsPage(props: SubcontractMaterialsPageProps): 
             在外保管的料算我们的资产，但不在我们仓库——可用库存要扣掉，否则会重复采购。
           </>
         }
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '委外加工跟进', path: '/page/subcontract-journey' },
           { label: '委外加工回收', path: '/page/subcontract-return' },
           { label: '回收重量差异', path: '/page/subcontract-difference' },
           { label: '辅料与在外保管（本步骤）', path: '/page/subcontract-materials', current: true },
         ]}
-        steps={[
+        steps={embedded ? undefined : [
           { title: '委外派发', owner: '计划' },
           { title: '在外加工', owner: '供应商', state: 'current' },
           { title: '分次回收', owner: '收货岗' },

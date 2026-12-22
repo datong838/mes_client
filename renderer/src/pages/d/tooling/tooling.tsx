@@ -254,7 +254,7 @@ export function ToolingPage({ api, initialMoldNo = '' }: ToolingPageProps): JSX.
   return (
     <div data-testid="tooling-page">
       <ProtoPage
-        eyebrow="MD-01 / 模具身份与资格"
+        eyebrow="模具身份与资格"
         title="模具台账"
         hint={
           <>

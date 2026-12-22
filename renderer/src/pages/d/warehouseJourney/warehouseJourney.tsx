@@ -203,7 +203,7 @@ export function WarehouseJourney({ client, initialQuery }: WarehouseJourneyProps
   return (
     <div className="warehouse-journey-page" data-testid="warehouse-journey-page">
       <ProtoPage
-        eyebrow="WH-09 / 成品库存与交付跟进"
+        eyebrow="成品库存与交付跟进"
         title="成品库存与交付跟进"
         hint={
           <>

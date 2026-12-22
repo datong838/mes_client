@@ -250,7 +250,7 @@ export function DispatchCommitmentsPage({ client }: DispatchCommitmentsPageProps
     <div data-testid="page-dispatch-commitments">
 
       <ProtoPage
-        eyebrow="PROD-03 / 派工与资源承诺"
+        eyebrow="派工与资源承诺"
         title="派工与资源承诺"
         hint={
           <>

@@ -10,7 +10,9 @@ import { installBusinessCopy } from './lib/businessCopy.js';
 // ≠旧系统代码；344 路由全部是新写的 React 页）。AppShell 里用 useLayoutEffect 按路由更新，
 // 但首次挂载前若属性为空，旧业务页会闪一帧「无通用样式」。模块加载时按当前 hash 先定一次。
 if (typeof document !== 'undefined' && !document.documentElement.dataset.pageKind) {
-  const seg = (window.location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+  // 兼容 pathname 直连：hash 为空时回退到 pathname，避免粘 /page/xxx 时样式作用域误判。
+  const raw = (window.location.hash || '').replace(/^#\/?/, '') || (window.location.pathname || '').replace(/^\//, '');
+  const seg = raw.split('/').filter(Boolean);
   const route = seg[seg.length - 1] || 'workbench';
   // 账表合并页 6 路由也走前缀样式体系：否则吃 app.css 的 body 13px/1.55，
   // 顶部主链三段式被撑高，全站主链风格在这一页看起来就「变了」。

@@ -1,5 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十五节）· 数据版接线（2026-12-09）
 import React, {useEffect, useState} from 'react';
+import {AiPageBlock} from '../../../components/chainNav/AiPageBlock';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import '../orderJourneyVisual/orderJourney.css';
 import './settlementJourney.css';
@@ -79,7 +80,7 @@ export default function SettlementJourney({onOpen, onBack}) {
       facts: [['已登记收款日期', `${paidCount} 张`], ['责任岗位', '出纳']],
       href: '#receipt-register', action: '进入收款登记'},
     {id: 'writeoff', number: '04', name: '核销', state: '无记录', owner: '结算会计', title: '查看核销记录',
-      detail: '现有数据没有收款核销表（应收与实收的核销关系未留痕），本环节显示空态，不代表已核销。',
+      detail: '现有数据没有收款核销记录（应收与实收的核销关系未留痕），本环节暂无单据，不代表已核销。',
       facts: [['核销记录', '现有数据没有'], ['责任岗位', '结算会计']],
       href: '#ar-writeoff', action: '进入核销工作区'},
   ];
@@ -165,7 +166,7 @@ export default function SettlementJourney({onOpen, onBack}) {
           </tr>)}</tbody>
         </table>
       </div>
-      {!loading && current.id === 'writeoff' && <p className="qj-empty">现有数据没有核销记录表，本环节无可核对单据；不代表这些结算单已核销。</p>}
+      {!loading && current.id === 'writeoff' && <p className="qj-empty">现有数据没有核销记录，本环节无可核对单据；不代表这些结算单已核销。</p>}
       <p className="qj-hint">红冲不删原票：发票红冲登记冲销记录，原票保留留痕不删除；未开票 {money(sumUninv)} 需按单核对后开票。</p>
       <footer className="qj-actions"><button type="button" className="qj-primary" onClick={() => go(current.href)}>{current.action} →</button></footer>
     </section>
@@ -199,5 +200,6 @@ export default function SettlementJourney({onOpen, onBack}) {
         当前条件下没有关联单据。<button type="button" onClick={() => { setKeyword(''); setStatus('全部状态'); }}>清除条件</button>后查看全部 {rows.length} 条。
       </p>}
     </section>
+ <AiPageBlock ws="settlementJourneyReview" group="finance" role="结算会计岗" summary="先让 AI 核销售结算与收款"/>
   </main>;
 }

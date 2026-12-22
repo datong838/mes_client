@@ -38,18 +38,18 @@ export default function ReportAmend() {
 
     <div className="rad-notice">{err
       ? `报工更正口径读取失败（${err}），本页不摆任何编造的生产单与报工数量。`
-      : `现有数据口径：报工记录 ${real ? fmtN(real.productionReports) : '…'} 行是真的；但更正申请 ${real ? fmtN(real.correctionApplications) : '…'} 条、更正载荷 ${real ? fmtN(real.payloadRevisions) : '…'} 条、更正范围 ${real ? fmtN(real.correctionScopes) : '…'} 条、完工反冲 ${real ? fmtN(real.completionReversals) : '…'} 条 —— 一次更正都没发生过。本页不提交报工、不执行交班；原记录原样保留，预览不会修改原记录或调整库存。`}</div>
+      : `现有数据口径：报工记录 ${real ? fmtN(real.productionReports) : '…'} 行是真的；但更正申请 ${real ? fmtN(real.correctionApplications) : '…'} 条、更正载荷 ${real ? fmtN(real.payloadRevisions) : '…'} 条、更正范围 ${real ? fmtN(real.correctionScopes) : '…'} 条、完工反冲 ${real ? fmtN(real.completionReversals) : '…'} 条 —— 一次更正都没发生过。本页只查看与暂存草稿，正式办理在工作区完成；不执行交班；原记录原样保留，预览不会修改原记录或调整库存。`}</div>
 
     <section className="rad-summary">
-      <div><span>报工记录</span><strong>{real ? fmtN(real.productionReports) : '…'} 行</strong><small>production_report 实测</small></div>
-      <div><span>更正申请</span><strong>{real ? fmtN(real.correctionApplications) : '…'} 条</strong><small>correction_application 实测</small></div>
-      <div><span>当前状态</span><strong>无更正记录</strong><small>草稿只在本页，不落库</small></div>
+      <div><span>报工记录</span><strong>{real ? fmtN(real.productionReports) : '…'} 行</strong><small>报工记录</small></div>
+      <div><span>更正申请</span><strong>{real ? fmtN(real.correctionApplications) : '…'} 条</strong><small>更正申请记录</small></div>
+      <div><span>当前状态</span><strong>无更正记录</strong><small>草稿只在本页，不写入业务记录</small></div>
     </section>
 
     <div className="rad-layout">
       <section className="rad-card">
         <h2>填写拟更正内容</h2>
-        <p>这三个字段都由办理人按现场原件填写；库里没有本次更正的原记录锚点。</p>
+        <p>这三个字段都由办理人按现场原件填写；现有数据没有本次更正的原记录锚点。</p>
         <div className="rad-fields">
           <label>原报工数量 <span>（支）</span><input type="number" min="0" step="1" inputMode="numeric" value={origin} onChange={(event) => {setOrigin(event.target.value); setPreview(null);}} placeholder="按报工单原件填写"/></label>
           <label>拟更正数量 <span>（支）</span><input type="number" min="0" step="1" inputMode="numeric" value={quantity} onChange={(event) => {setQuantity(event.target.value); setPreview(null);}} placeholder="按复核结果填写"/></label>
@@ -68,7 +68,7 @@ export default function ReportAmend() {
           </div>
           <div className="rad-difference"><strong>数量变化</strong><p>{delta === 0 ? '与原数量相同' : `${delta > 0 ? '增加' : '减少'} ${Math.abs(delta)}`}</p><small>原记录保持不变，差额用于对照。</small></div>
           <div className="rad-reason"><strong>更正原因</strong><p>{preview.reason}</p></div>
-          <p className="rad-hint">草稿用于核对，不提交、不生成更正申请单；真要更正需走 correction_application（本库 0 条）。</p>
+          <p className="rad-hint">草稿用于核对，不生成更正申请单；正式更正在工作区办理（更正申请记录 0 条）。</p>
         </> : <p className="rad-hint">填写原数量、拟更正数量与原因后点「预览更正对照」。</p>}
       </section>
     </div>

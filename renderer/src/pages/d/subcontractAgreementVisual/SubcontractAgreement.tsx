@@ -39,12 +39,12 @@ export default function SubcontractAgreement({onBack}) {
   const views = {
     agreement: {
       label: '协议内容', title: '加工协议草稿', status: '无协议版本',
-      detail: `加工协议在本库对应「商务版本」：subcontract_commercial_revision 实测 ${real ? fmtN(real.commercialRevisions) : '…'} 条，一条都没有。所以没有加工方、工序、数量与交期的约定可看。`,
+      detail: `加工协议现有商务版本 ${real ? fmtN(real.commercialRevisions) : '…'} 条，一条都没有。所以没有加工方、工序、数量与交期的约定可看。`,
       facts: [
-        ['关联委外单', real ? `任选其一（全库 ${fmtN(real.orders)} 张，全部 draft），本页不指定` : '…'],
-        ['加工方', '不可得（委外单 supplier_id 多为占位，商务版本 无记录）'],
+        ['关联委外单', real ? `任选其一（现有 ${fmtN(real.orders)} 张，均为草稿），本页待指定` : '…'],
+        ['加工方', '暂无（委外单的加工方多为空，商务版本暂无记录）'],
         ['加工物料', '无（没有协议行）'],
-        ['加工工序', '无（job_kind 未落库到协议）'],
+        ['加工工序', '无（加工工序尚未登记到协议）'],
         ['要求交期', '无（协议未形成）'],
         ['加工费', '未产生（无单价与协议版本）'],
       ],
@@ -70,8 +70,8 @@ export default function SubcontractAgreement({onBack}) {
     <header className="sa-head"><div><p>采购与委外 / 加工协议</p><h1>委外加工协议草稿</h1><span>查看协议内容和待审核事项。</span></div><button type="button" onClick={() => (onBack ? onBack() : (window.location.hash = '#subcontract-journey'))}>返回委外跟进</button></header>
 
     <section className="sa-summary">
-      <div><span>加工协议</span><strong>无（协议版本 无记录）</strong><small>subcontract_commercial_revision 实测</small></div>
-      <div><span>委外单</span><strong>{real ? `${fmtN(real.orders)} 张` : '…'}</strong><small>{real ? `全部 draft · 收货 ${fmtN(real.receipts)} 条 · 派工 ${fmtN(real.dispatches)} 条` : 'subcontract_order 实测'}</small></div>
+      <div><span>加工协议</span><strong>无（协议版本暂无记录）</strong><small>商务版本记录</small></div>
+      <div><span>委外单</span><strong>{real ? `${fmtN(real.orders)} 张` : '…'}</strong><small>{real ? `均为草稿 · 收货 ${fmtN(real.receipts)} 条 · 派工 ${fmtN(real.dispatches)} 条` : '委外单记录'}</small></div>
       <div><span>当前状态</span><strong>无协议可签发</strong><small>审核与签发另行办理</small></div>
     </section>
 
@@ -97,16 +97,16 @@ export default function SubcontractAgreement({onBack}) {
 
         <details className="sa-draft">
           <summary>填写加工协议草稿</summary>
-          <p>填写内容仅作草稿预览，不改变上方协议，也不落库。</p>
+          <p>本页只查看与暂存草稿，正式办理在工作区完成；填写内容仅作草稿预览，不改变上方协议。</p>
           <label>加工数量<input type="number" min="0" step="1" value={draft.quantity} onChange={(event) => {setDraft((prev) => ({...prev, quantity: event.target.value})); setPreview(false);}} placeholder="输入加工数量"/></label>
           <label>要求交期<input type="date" value={draft.date} onChange={(event) => {setDraft((prev) => ({...prev, date: event.target.value})); setPreview(false);}}/></label>
           <button type="button" onClick={() => setPreview(true)}>预览草稿</button>
           {preview && <div className="sa-draft-preview" role="status">
             <strong>加工协议草稿 · 未签发</strong>
-            <p>原协议：无（库里没有协议版本，没有可对照的原始约定）</p>
+            <p>原协议：无（现有数据没有协议版本，没有可对照的原始约定）</p>
             <p>拟填写数量：{draft.quantity !== '' ? `${draft.quantity}` : '未填写'}</p>
             <p>拟填写交期：{draft.date || '未填写'}</p>
-            <small>仅作草稿预览，不提交、不签发。</small>
+            <small>本页只查看与暂存草稿，正式办理在工作区完成；不签发。</small>
           </div>}
         </details>
 

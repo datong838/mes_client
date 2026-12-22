@@ -73,7 +73,7 @@ export default function ProductionJourney({onOpen, onBack}) {
       </div>
       <button type="button" onClick={() => onBack ? onBack() : (window.location.hash = '#workbench')}>返回我的工作</button>
     </header>
-    <p className="oj-demo-note">办理边界，不提交报工或执行真实交班；单据与进度不代表线上记录。</p>
+    <p className="oj-demo-note">本页只查看与暂存草稿，正式办理在工作区完成；单据与进度不代表线上记录。</p>
 
     <section className="oj-order" aria-label="跟进概况">
       <div><span>跟进事项</span><strong>{progress.order}</strong><small>{top ? `当前最大进度：${top.name}` : '—'}</small></div>

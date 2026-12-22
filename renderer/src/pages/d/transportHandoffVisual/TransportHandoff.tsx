@@ -28,7 +28,7 @@ export default function TransportHandoff() {
   const [vehicle,setVehicle] = useWorkspaceState('transport-handoff-vehicle','');
   const [arrival,setArrival] = useWorkspaceState('transport-handoff-arrival','');
   const [receiptNote,setReceiptNote] = useWorkspaceState('transport-handoff-receipt-note','');
-  const EMPTY_TRIP={id:'none',label:'未取得',number:'—',cargo:'—',vehicle:'—',handoff:'没有可交接的运输单。',next:'先在有未交订单后回到本页核对。'};
+  const EMPTY_TRIP={id:'none',label:'暂无',number:'—',cargo:'—',vehicle:'—',handoff:'没有可交接的运输单。',next:'先在有未交订单后回到本页核对。'};
   const current = trips.find(item=>item.id===selected)||trips[0]||EMPTY_TRIP;
   const hasTrip = trips.length>0;
   return <main className="thd-page">

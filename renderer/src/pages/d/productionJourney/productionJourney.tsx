@@ -181,7 +181,7 @@ export const ProductionJourney: React.FC<ProductionJourneyProps> = ({
   return (
     <div className="prod-output-page" data-testid="production-journey">
       <ProtoPage
-        eyebrow="PROD-07 / 产出汇总"
+        eyebrow="产出汇总"
         title="生产产出汇总"
         hint={
           <>

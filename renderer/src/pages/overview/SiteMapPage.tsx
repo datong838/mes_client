@@ -26,14 +26,14 @@ interface Ctrl {
 }
 
 const ADVANTAGES: Array<{ t: string; d: string }> = [
-  { t: '按一件事组织，不按菜单开窗口', d: '全站 46 个一级入口；打开先看「我的工作」与下一手。' },
+  { t: '按一件事组织，不按菜单开窗口', d: '打开先看「我的工作」与下一手。' },
   { t: '同一份事实，只记一遍', d: '一张订单从接单到回款一条线看全，跨岗不重复录。' },
   { t: '每一步都有下一步，交接有据', d: '谁接、接什么、什么条件下能接写进系统，回执带编号。' },
   { t: '状态会变，事实不改', d: '状态与事实分开、四类时间分列；跨班补录也追得回原件。' },
   { t: '账在系统里就是平的', d: '三张账共用「期初＋收入−发出＝结存」，不平当场标红。' },
   { t: '登记结束 ≠ 释放资源', d: '现场四步一条骨架；四项占用逐项核清才算完。' },
   { t: 'AI 只提示，人拍板', d: '只做解释、起草、找差异；可用量、放行、工资、资金不由 AI 定。' },
-  { t: '五条底线不开放配置', d: '组织隔离、幂等防重、数量单位守恒、账期冻结、事实追溯。' },
+  { t: '五条底线不开放配置', d: '组织隔离、同一提交只生效一次、数量单位守恒、账期冻结、事实追溯。' },
 ];
 
 export function SiteMapPage(): React.ReactElement {
@@ -117,7 +117,9 @@ export function SiteMapPage(): React.ReactElement {
       const { vw, vh } = sizeRef.current;
       const aw = Math.max(160, vw - panelReserve());
       const cw = CB.x2 - CB.x1, ch = CB.y2 - CB.y1;
-      const k = Math.min((aw - pad * 2) / cw, (vh - pad * 2) / ch);
+      const fit = Math.min((aw - pad * 2) / cw, (vh - pad * 2) / ch);
+      const minReadable = vw <= 600 ? 0.55 : 0;
+      const k = Math.max(fit, minReadable);
       view.k = k;
       view.tx = (aw - cw * k) / 2 - CB.x1 * k;
       view.ty = (vh - ch * k) / 2 - CB.y1 * k;
@@ -370,7 +372,7 @@ export function SiteMapPage(): React.ReactElement {
         <div className="sitemap-bar">
           <div className="sitemap-head">
             <h1>新 MES 全站业务链路图</h1>
-            <span className="sitemap-sub">全站总览 · {NODES.length} 页 · {lineOrder.length} 条线 · 主干 订单兑现｜分支 / 回路｜支撑带 · 粒度：页面</span>
+            <span className="sitemap-sub">业务链路图 · 主要工作区 {NODES.length} 站 · {lineOrder.length} 条链路 · 全部页面见「全部页面」</span>
           </div>
           <div className="sitemap-tools">
             <div className="smap-search search">
@@ -398,7 +400,7 @@ export function SiteMapPage(): React.ReactElement {
                       <div key={nd.id} className="s-item" onMouseDown={(e) => { e.preventDefault(); pickNode(nd); }}>
                         <span className="dot-mini" style={{ background: ln.color }} />
                         <span>{nd.title}</span>
-                        <small>{nd.line} · /page/{nd.route}</small>
+                        <small>{nd.line} · {nd.ws || nd.title}</small>
                       </div>
                     );
                   }) : <div className="s-empty">没有匹配的页面</div>}
@@ -415,7 +417,7 @@ export function SiteMapPage(): React.ReactElement {
         {onboard ? (
           <div className="sm-onboard" role="status">
             <b>首次引导</b>
-            <span>这张图是全站 {NODES.length} 个页面、{lineOrder.length} 条业务链路的总览：滚轮缩放看全貌，点站点看「办理要点 / 页面路由」，右上「产品优势」可展开看 8 条优势；点抽屉里的「打开此页面」即可进入任一业务页。</span>
+            <span>这张图把全站 {NODES.length} 个主要工作区 / 站点串成 {lineOrder.length} 条业务链路：滚轮缩放看全貌，点站点看办理要点，右上「产品优势」再看 8 条优势；点「打开此页面」进入办理。</span>
             <a href="#/workbench" onClick={() => setOnboard(false)}>进入我的工作 →</a>
             <button type="button" onClick={() => setOnboard(false)}>收起引导</button>
           </div>
@@ -436,11 +438,11 @@ export function SiteMapPage(): React.ReactElement {
                   key={id}
                   type="button"
                   className={`sm-chip${activeLine === id ? ' on' : ''}`}
-                  title={`${id} ${ln.name} · ${count} 个页面站点`}
+                  title={`${id} ${ln.name} · ${count} 个站点`}
                   onClick={() => pickLine(id)}
                 >
                   <span className="sw" style={{ background: ln.color }} />
-                  <span>{id} {CHIP_NAME[id]}</span>
+                  <span>{CHIP_NAME[id]}</span>
                   <span className="cnt">{count}</span>
                 </button>
               );
@@ -483,13 +485,13 @@ export function SiteMapPage(): React.ReactElement {
         {tipNode && tipLine && tip ? (
           <div id="tooltip" ref={tooltipRef} className="on" style={{ left: tip.x, top: tip.y }}>
             <div className="tt-title"><span className="dot-mini" style={{ background: tipLine.color }} />{tipNode.title}</div>
-            <div className="tt-sub">{tipNode.line} {tipLine.name} · /page/{tipNode.route}</div>
+            <div className="tt-sub">{tipNode.line} {tipLine.name} · {tipNode.ws || tipNode.title}</div>
           </div>
         ) : null}
 
         <aside id="drawer" className={selectedId ? 'open' : ''} aria-hidden={selectedId ? undefined : true}>
           <div className="dr-head">
-            <span>页面站点</span>
+            <span>站点</span>
             <button type="button" className="dr-close" onClick={() => ctrlRef.current?.closeDrawer()} title="关闭">✕</button>
           </div>
           <div className="dr-body">
@@ -499,7 +501,7 @@ export function SiteMapPage(): React.ReactElement {
                 {selAttach.map(a => {
                   const al = LINE_BY_ID[a];
                   return (
-                    <span key={a} className="dr-linechip"><span className="sw" style={{ background: al.color }} />换乘 {a} {al.name}</span>
+                    <span key={a} className="dr-linechip"><span className="sw" style={{ background: al.color }} />并线 {a} {al.name}</span>
                   );
                 })}
                 <h2 className="dr-title">{sel.title}</h2>
@@ -509,8 +511,6 @@ export function SiteMapPage(): React.ReactElement {
                   <div className="dr-hint">{sel.hint}</div>
                 </div>
                 <div className="dr-section">
-                  <div className="dr-label">页面路由</div>
-                  <div className="dr-route">/#/page/{sel.route}</div>
                   <a className="dr-open" href={`#/page/${sel.route}`} onClick={() => ctrlRef.current?.closeDrawer()}>打开此页面 →</a>
                 </div>
                 <div className="dr-section">
@@ -520,7 +520,7 @@ export function SiteMapPage(): React.ReactElement {
                     <button type="button" disabled={!next} title={next ? next.title : ''} onClick={() => { if (next) ctrlRef.current?.openNode(next.id, true); }}>{next ? next.title : '终点'} →</button>
                   </div>
                 </div>
-                <div className="dr-legend-note">主干线（M1）是订单兑现主路径；主干上的虚线是条件分支与回路（质量返工另经放行、退回分支、期间结账有限重开），实线支线是各工作区配套协同链路，虚线细线为全程支撑带。站点“工作区”按原工作区页签标注；辅助/共用站有单独标签。</div>
+                <div className="dr-legend-note">主干线（M1）是订单兑现主路径；主干上的虚线是条件分支与回路（质量返工另经放行、退回分支、期间结账有限重开），实线支线是各工作区配套协同链路，虚线细线为全程支撑带；同色细线为同域支撑链路。</div>
               </>
             ) : null}
           </div>

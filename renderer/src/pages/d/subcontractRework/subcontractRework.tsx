@@ -292,7 +292,7 @@ export function SubcontractReworkPage(props: SubcontractReworkPageProps): JSX.El
   return (
     <div className="tnet-subcontract-rework" data-testid="subcontract-rework-page">
       <ProtoPage
-        eyebrow="SUB-06 / 委外回收返工跟进"
+        eyebrow="委外回收返工跟进"
         title="委外回收返工跟进"
         hint={
           <>

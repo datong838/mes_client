@@ -24,72 +24,72 @@ export interface GeneratedRoute {
 export const GENERATED_ROUTES: GeneratedRoute[] = [
   {
     path: '/x/aux-material',
-    title: 'auxMaterial',
+    title: '辅料领用与入库',
     render: () => <AuxMaterialPage />,
   },
   {
     path: '/x/complaint-measures',
-    title: 'complaintMeasures',
+    title: '客户问题与改进措施',
     render: () => <ComplaintMeasuresPage />,
   },
   {
     path: '/x/customer-service',
-    title: 'customerService',
+    title: '企业服务与客户满意度',
     render: () => <CustomerServicePage />,
   },
   {
     path: '/x/engineering-task-route',
-    title: 'engineeringTaskRoute',
+    title: '工程任务路线',
     render: () => <EngineeringTaskRoutePage />,
   },
   {
     path: '/x/exposure-review',
-    title: 'exposureReview',
+    title: '铝材价格风险查看',
     render: () => <ExposureReviewPage />,
   },
   {
     path: '/x/freight-handoff',
-    title: 'freightHandoff',
+    title: '运输费用资料交接',
     render: () => <FreightHandoffPage />,
   },
   {
     path: '/x/order-batch-planning',
-    title: 'orderBatchPlanning',
+    title: '分批确认',
     render: () => <OrderBatchPlanningPage />,
   },
   {
     path: '/x/process-route-draft',
-    title: 'processRouteDraft',
+    title: '工艺路线清单',
     render: () => <ProcessRouteDraftPage />,
   },
   {
     path: '/x/product-specification',
-    title: 'productSpecification',
+    title: '产品规格与参数编制',
     render: () => <ProductSpecificationPage />,
   },
   {
     path: '/x/purchase-arrival-difference-workspace',
-    title: 'purchaseArrivalDifferenceWorkspace',
+    title: '采购到货差异核对',
     render: () => <PurchaseArrivalDifferenceWorkspace />,
   },
   {
     path: '/x/resource-load',
-    title: 'resourceLoad',
+    title: '设备日程与负荷',
     render: () => <ResourceLoadPage />,
   },
   {
     path: '/x/work-report',
-    title: 'workReport',
+    title: '现场报工登记',
     render: () => <WorkReportPage />,
   },
   {
     path: '/x/shop-floor',
-    title: 'shopFloor',
+    title: '本班工序卡',
     render: () => <ShopFloorPage />,
   },
   {
     path: '/x/shop-observation',
-    title: 'shopObservation',
+    title: '现场观察事项',
     render: () => <ShopObservationPage />,
   },
 ];

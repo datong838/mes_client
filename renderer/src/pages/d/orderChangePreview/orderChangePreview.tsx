@@ -239,7 +239,7 @@ export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): Reac
   return (
     <div className="order-change-preview">
       <ProtoPage
-        eyebrow="SO-07 / 订单变更与生命周期"
+        eyebrow="订单变更与生命周期"
         title="改单影响预览"
         hint={
           <>
@@ -247,20 +247,7 @@ export function OrderChangePreviewPage(props: OrderChangePreviewPageProps): Reac
             现有数据没有订单变更单实体，所以这里不列历史变更记录，只算改单会牵连什么。
           </>
         }
-        tabs={[
-          { label: '订单交付结果', path: '/order/outcome' },
-          { label: '订单分批排产', path: '/order/batch-planning' },
-          { label: '订单链路走查', path: '/order/link-audit' },
-          { label: '改单影响预览（本步骤）', path: '/order/change-preview', current: true },
-        ]}
         stepLabel={{ title: '订单承诺链', note: '需求 → 报价 → 分批确认 → 履约 → 结算' }}
-        steps={[
-          { title: '需求确认', owner: '销售 / 客户', state: 'done' },
-          { title: '报价确认', owner: '销售 / 财务', state: 'done' },
-          { title: '分批确认', owner: '销售 / 计划', state: 'done' },
-          { title: '交付履约', owner: '计划 / 车间', state: 'current' },
-          { title: '结算关闭', owner: '财务' },
-        ]}
       >
         <ProtoSection title="改单前先查这张单" bleed={false} meta="只读预览">
       <form className="toolbar" onSubmit={submit}>

@@ -181,7 +181,7 @@ export function RuleComparisonPage({ client }: RuleComparisonPageProps): React.R
   return (
     <div data-testid="rule-comparison-page">
       <ProtoPage
-        eyebrow="SYS-03 / 规则调整对照"
+        eyebrow="规则调整对照"
         title="规则调整对照"
         hint={
           <>

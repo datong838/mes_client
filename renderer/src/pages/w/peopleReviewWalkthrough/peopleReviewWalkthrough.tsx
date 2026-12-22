@@ -470,7 +470,7 @@ export function PeopleReviewWalkthrough(props: PeopleReviewWalkthroughProps): JS
   return (
     <div className="people-review-walkthrough" data-testid="people-review-walkthrough">
       <ProtoPage
-        eyebrow="HR-01 / 发薪前基线走查"
+        eyebrow="发薪前基线走查"
         title="人事发薪前走查"
         hint={<>在册人员与本期工资单逐人对上：谁没进工资单、进了的人基数对不对、哪个部门漏人。<strong>工时不对，去找报工，不要在这里改工时——改工时等于改事实。</strong></>}
         tabs={[

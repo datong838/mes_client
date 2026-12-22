@@ -146,7 +146,7 @@ export default function ReportOutputReview() {
                 <div className="ror-report">
                   <div className="ror-report-head"><strong>生产日报 · {preview.mode}</strong><small>日报 {preview.reportNo} · {row?.reportDate || '日期未记录'} · 本页 {detail.length} 行</small></div>
                   {preview.mode === '明细行'
-                    ? <div className="ror-table-wrap"><table><thead><tr><th>产线</th><th>产品</th><th>支数</th><th>重量 kg</th><th>完工日</th><th>qaState 原值</th></tr></thead>
+                    ? <div className="ror-table-wrap"><table><thead><tr><th>产线</th><th>产品</th><th>支数</th><th>重量 kg</th><th>完工日</th><th>质检状态</th></tr></thead>
                       <tbody>{detail.length === 0
                         ? <tr><td colSpan={6}>该日报没有明细行</td></tr>
                         : detail.map((x, i) => <tr key={`${x.lineCode}-${x.productCode}-${i}`}>
@@ -155,7 +155,7 @@ export default function ReportOutputReview() {
                           <td data-label="支数">{fmtN(x.pcs)}</td>
                           <td data-label="重量 kg">{fmtN(x.kg)}</td>
                           <td data-label="完工日">{x.finishDate || '未记录'}</td>
-                          <td data-label="qaState 原值">{x.qaState === '' ? '空' : x.qaState}</td>
+                          <td data-label="质检状态">{x.qaState === '' ? '待核' : x.qaState}</td>
                         </tr>)}</tbody></table>
                       <p>本次范围：{detail.length} 行明细 · 支数合计 {fmtN(detailTotalPcs)} · 重量合计 {fmtN(detailTotalKg)} kg</p></div>
                     : <dl>
@@ -165,7 +165,7 @@ export default function ReportOutputReview() {
                       <div><dt>qaState=0 / 1 / 2</dt><dd>{fmtN(detail.filter((x) => x.qaState === '0').length)} / {fmtN(detail.filter((x) => x.qaState === '1').length)} / {fmtN(detail.filter((x) => x.qaState === '2').length)}</dd></div>
                     </dl>}
                 </div>
-                <p className="ror-hint">qaState 是原值：现有数据没有这个字段的字典，本页不翻译成「合格 / 不合格」，也不当作已检验。</p>
+                <p className="ror-hint">质检状态按原代码显示：尚未配字典映射，本页不擅自对应「合格 / 不合格」，也不当作已检验。</p>
               </>)
           : <div className="ror-empty"><strong>选择后查看预览</strong><p>{row ? '选好呈现方式，点击“查看对照预览”。' : '本页没有可预览的日报。'}</p></div>}
         <a href="#controlled-output">查看报表与输出工作区 →</a>
@@ -176,7 +176,7 @@ export default function ReportOutputReview() {
     <section className="ds-card ror-exceptions"><header className="ds-card-head"><div><h2>例外与结果</h2><p>以下情形各自独立判定，不能用前一步的结果替代。</p></div></header><ul className="ds-notices">
       <li className="ds-notice is-danger"><strong>预览 ≠ 输出</strong><p>本页只是把真实明细行摆出来看。库里没有报表定义与输出状态，点过预览也不会产生任何输出记录。</p></li>
       <li className="ds-notice is-warn"><strong>日报 ≠ 车间汇总</strong><p>现有报工明细只有产线编号，没有车间字段。本页按日报号归并，不按车间重新分组，避免把产线说成车间。</p></li>
-      <li className="ds-notice is-info"><strong>qaState 原值不翻译</strong><p>这个字段只有 0 / 1 / 2 三个取值且没有字典，本页只给计数，不当成合格判定。</p><button className="ui-assist-hint" type="button" onClick={() => { window.dispatchEvent(new CustomEvent('mes-chat-open', {detail: {theme: 'clean-not-publish'}})); }}>？助手提示</button></li>
+      <li className="ds-notice is-info"><strong>质检状态按原代码显示</strong><p>该状态只有 0 / 1 / 2 三个取值且尚未配字典，本页只给计数，不当成合格判定。</p><button className="ui-assist-hint" type="button" onClick={() => { window.dispatchEvent(new CustomEvent('mes-chat-open', {detail: {theme: 'clean-not-publish'}})); }}>？助手提示</button></li>
       <li className="ds-notice is-warn"><strong>呈现方式不是模板</strong><p>「明细行 / 汇总」是本页对同一批数据的两种看法；受控模板要等 report_definition_revision 有真实行。</p></li>
     </ul></section>
   </main>;

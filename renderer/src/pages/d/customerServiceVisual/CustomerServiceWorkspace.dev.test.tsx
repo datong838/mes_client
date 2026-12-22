@@ -100,11 +100,11 @@ function makeProps(overrides: Partial<CustomerServiceViewProps> = {}): CustomerS
 }
 
 describe('N68 企业服务与模型额度（ADM-01）', () => {
-  it('默认首屏：读取态 + 顶部节点条当前高亮 2/3 + 三个页签 + 无禁词', () => {
+  it('X03 默认首屏：读取态 + 无 NodeStepper + 边界句 + 三个页签 + 无禁词', () => {
     const html = renderToStaticMarkup(<CustomerServiceWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('当前节点 2/3');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).toContain('csw-boundary');
+    expect(html).not.toContain('ADM-01 · N68');
     expect(html).toContain('正在读取客户维保概览与 AI 审查计费口径…');
     expect(html).toContain('① 我的企业服务（合同 / 交付 / 四类费用 / 模块）');
     expect(html).toContain('② 升级需求与确认（需求 / 报价版本）');
@@ -112,15 +112,12 @@ describe('N68 企业服务与模型额度（ADM-01）', () => {
     expect(html).not.toMatch(/临时|测试|演示|示例|mock|Mock/);
   });
 
-  it('节点条：前只读链接指向 N67 任务消息，后节点无路由此事不可点，当前为 span', () => {
+  it('X03 子链路已停渲染：无常量节点条、边界句在位、常量保留', () => {
     const html = renderToStaticMarkup(<CustomerServiceView {...makeProps()} />);
-    expect(html).toMatch(/<a\b[^>]*href="#\/page\/messages"[^>]*data-role="prev"/);
-    expect(html).not.toMatch(/<a\b[^>]*data-role="next"/);
-    expect(html).not.toMatch(/<a\b[^>]*data-role="current"/);
-    expect(html).toContain('data-role="current"');
-    expect(html).toContain('data-role="next"');
-    expect(html).toContain('任务消息');
-    expect(html).toContain('废铝换棒与委外差异结算交接');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).not.toMatch(/data-role="prev"/);
+    expect(html).not.toMatch(/data-role="next"/);
+    expect(html).toContain('csw-boundary');
     expect(CUSTOMER_SERVICE_NODE_STEPS.filter((s) => s.state === 'current')).toHaveLength(1);
     for (const r of SERVICE_ROLES) expect(html).toContain(r);
   });
@@ -149,8 +146,9 @@ describe('N68 企业服务与模型额度（ADM-01）', () => {
       expect(item.amount).toBe('待定');
     }
     expect(html).toContain('四项金额统一「待定」');
-    expect(html).toContain('不引用本地 COMMERCIAL 数值');
-    expect(html).toContain('不把任何本地金额当已确认口径');
+    expect(html).not.toContain('COMMERCIAL');
+    expect(html).toContain('金额与口径待业务确认');
+    expect(html).toContain('不把任何金额当已确认口径');
     expect(html).not.toMatch(/用户已确认的算法/);
     // 四类费用不允许出现写死金额
     expect(html).not.toMatch(/\d[\d,]+\.\d{2} 元/);
@@ -263,9 +261,10 @@ describe('N68 企业服务与模型额度（ADM-01）', () => {
     for (const f of SERVICE_FAMILIES) expect(drawerHtml).toContain(f.name);
     for (const fee of FOUR_FEE_ITEMS) expect(drawerHtml).toContain(fee.name);
     for (const a of SERVICE_ACTIONS) expect(drawerHtml).toContain(a.name);
-    expect(drawerHtml).toContain('金额与口径待业务确认，不引用本地 COMMERCIAL 数值');
+    expect(drawerHtml).toContain('金额与口径待业务确认');
+    expect(drawerHtml).not.toContain('COMMERCIAL');
     expect(drawerHtml).toContain('客户授权管理人 / 项目联系人 / 普通业务员工 / 已撤权四类身份');
-    expect(drawerHtml).toContain('售后与退回摘要（GET page/customer-service-summary）为售后口径，不属本页主题，本页不再取用');
+    expect(drawerHtml).toContain('售后与退回摘要不属本页主题，售后与退回到另页处理');
     expect(drawerHtml).toContain('月工单合计 7,578（用累计订单数代替）');
     expect(drawerHtml).toContain('已用 799,662 tokens / 上限 2,000,000 tokens');
     expect(drawerHtml).toContain('使用率 39.98%');

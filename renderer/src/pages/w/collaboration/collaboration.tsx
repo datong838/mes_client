@@ -204,7 +204,7 @@ export function CollaborationPage({ apiClient }: CollaborationPageProps): React.
   return (
     <section className="w-collaboration" data-testid="w-collaboration-page">
       <ProtoPage
-        eyebrow="SYS-09 / 跨岗协同"
+        eyebrow="跨岗协同"
         title="跨岗协同"
         hint={
           <>

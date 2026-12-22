@@ -255,11 +255,14 @@ export function basisLabel(row: SubcontractDifferenceRow): string {
 // ---------------------------------------------------------------------------
 
 export interface SubcontractDifferencePageProps {
+  /** 合并页内渲染：撤掉旧跨页页签与自写委外链，段导航由合并页统一给出 */
+  embedded?: boolean;
   client: ApiClient;
   initialPageSize?: number;
 }
 
 export function SubcontractDifferencePage(props: SubcontractDifferencePageProps): React.ReactElement {
+  const embedded = Boolean(props.embedded);
   const { client, initialPageSize = 20 } = props;
   const [page, setPage] = useState<number>(1);
   const [pageSize] = useState<number>(initialPageSize);
@@ -316,7 +319,7 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
   return (
     <div className="page-subcontract-difference" data-testid="subcontract-difference-page">
       <ProtoPage
-        eyebrow="SUB-03 / 委外回收重量差异"
+        eyebrow="委外回收重量差异"
         title="委外回收重量差异"
         hint={
           <>
@@ -324,13 +327,13 @@ export function SubcontractDifferencePage(props: SubcontractDifferencePageProps)
             总量层面的差异是可信的管理口径；单号级差异率要先确认两侧按同一口径填（单支重 vs 总重），否则只能当追查线索。
           </>
         }
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '委外加工跟进', path: '/page/subcontract-journey' },
           { label: '委外加工回收', path: '/page/subcontract-return' },
           { label: '回收重量差异（本步骤）', path: '/page/subcontract-difference', current: true },
           { label: '辅料与在外保管', path: '/page/subcontract-materials' },
         ]}
-        steps={[
+        steps={embedded ? undefined : [
           { title: '委外派发', owner: '计划' },
           { title: '在外加工', owner: '供应商', state: 'current' },
           { title: '分次回收', owner: '收货岗' },

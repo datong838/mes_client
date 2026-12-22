@@ -284,7 +284,7 @@ export function MoldCustodyPage(props: MoldCustodyPageProps): React.ReactElement
   return (
     <div data-testid="mold-custody-page">
       <ProtoPage
-        eyebrow="MD-02 / 模具外发加工与交接"
+        eyebrow="模具外发加工与交接"
         title="模具外发加工台账"
         hint={
           <>

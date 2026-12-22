@@ -360,7 +360,7 @@ export function ComplaintMeasuresPage(props: ComplaintMeasuresPageProps): JSX.El
   return (
     <div data-testid="page-complaint-measures">
       <ProtoPage
-        eyebrow="QC-05 / 客户问题与改进措施"
+        eyebrow="客户问题与改进措施"
         title="客户问题与改进措施"
         hint={
           <>

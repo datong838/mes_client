@@ -392,7 +392,7 @@ export function ShopObservationPage(props: ShopObservationPageProps): React.Reac
   return (
     <div className="page-shop-observation" data-testid="page-shop-observation">
       <ProtoPage
-        eyebrow="PROD-12 / 现场观察事项"
+        eyebrow="现场观察事项"
         title="现场观察事项"
         hint={
           <>

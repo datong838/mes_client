@@ -157,12 +157,12 @@ export function ProcessRouteDraftPage(props: ProcessRouteDraftPageProps): React.
   return (
     <div data-testid="process-route-page">
       <ProtoPage
-        eyebrow="ENG-03 / 工艺路线清单"
+        eyebrow="工艺路线清单"
         title="工艺路线清单"
         hint={
           <>
-            现有工艺表 pubgyxx 全量清单（工艺路线本体），只读。
-            工序明细暂无结构化数据源——不编一串看起来像工序的假明细。
+            现有工艺路线全量清单，只读。
+            工序明细暂无记录——不编一串看起来像工序的假明细。
           </>
         }
         tabs={[

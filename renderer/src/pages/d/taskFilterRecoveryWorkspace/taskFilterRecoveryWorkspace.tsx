@@ -199,7 +199,7 @@ export function TaskFilterRecoveryWorkspace(
   return (
     <section data-testid="task-filter-recovery-workspace">
       <ProtoPage
-        eyebrow="SYS-06 / 待办任务与筛选恢复"
+        eyebrow="待办任务与筛选恢复"
         title="待办任务与筛选恢复"
         hint={
           <>

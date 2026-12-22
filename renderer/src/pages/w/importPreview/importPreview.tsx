@@ -370,7 +370,7 @@ export function ImportPreviewPage(props: ImportPreviewPageProps): React.ReactEle
       data-testid="import-preview-page"
     >
       <ProtoPage
-        eyebrow="PU-11 / 物料导入暂存区"
+        eyebrow="物料导入暂存区"
         title="物料导入暂存区"
         hint={
           <>

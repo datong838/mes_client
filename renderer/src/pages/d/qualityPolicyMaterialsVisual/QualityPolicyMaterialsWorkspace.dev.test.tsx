@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import QualityPolicyMaterialsWorkspace, { QP_NODE_STEPS, QP_STEPPER_GOAL } from './QualityPolicyMaterialsWorkspace';
+import QualityPolicyMaterialsWorkspace, { QP_NODE_STEPS, QP_STEPPER_GOAL, QPM_BOUNDARY, QPM_STEP_TABS } from './QualityPolicyMaterialsWorkspace';
 import QualityPolicyRealityReview from './QualityPolicyRealityReview';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -24,8 +24,10 @@ describe('N57 ADM-02 质量完整材料编制（增量改造）', () => {
     expect(QP_STEPPER_GOAL).toContain('质量政策');
   });
 
-  it('入口已挂 NodeStepper 与 QualityPolicyRealityReview', () => {
-    expect(ENTRY_SRC).toContain('NodeStepper steps={QP_NODE_STEPS}');
+  it('入口已改为 4 段可点步骤条并挂 QualityPolicyRealityReview', () => {
+    expect(ENTRY_SRC).toContain('qpm-step-tabs');
+    expect(ENTRY_SRC).toContain('QPM_STEP_TABS');
+    expect(ENTRY_SRC).not.toContain('<NodeStepper');
     expect(ENTRY_SRC).toContain('<QualityPolicyRealityReview />');
     expect(ENTRY_SRC).toContain("from './QualityPolicyRealityReview'");
   });
@@ -55,9 +57,26 @@ describe('N57 ADM-02 质量完整材料编制（增量改造）', () => {
     expect(CSS_SRC).not.toMatch(/green|#16a34a|#2e7d32|#22c55e/i);
   });
 
-  it('渲染输出含节点条与核对区（SSR 首屏）', () => {
+  it('渲染输出含 4 段步骤条与核对区（SSR 首屏）', () => {
     const html = renderToStaticMarkup(React.createElement(QualityPolicyMaterialsWorkspace));
     expect(html).toContain('quality-policy-reality-review');
-    expect(html).toContain('node-stepper');
+    expect(html).toContain('qpm-step-tabs');
+    expect(html).toContain('qpm-boundary');
+    expect(html).not.toContain('node-stepper');
+    expect((html.match(/role="tab"/g) || []).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('P55 口径业务化：4 段步骤条 + 边界句 + 无违规词（SSR 首屏）', () => {
+    expect(QPM_BOUNDARY).toContain('只读核对');
+    expect(QPM_BOUNDARY).toContain('编制');
+    expect(QPM_STEP_TABS.length).toBe(4);
+    expect(QPM_STEP_TABS.map((t) => t.label)).toEqual(['质量政策', '义务项', '豁免参数', '材料编制']);
+    const html = renderToStaticMarkup(React.createElement(QualityPolicyMaterialsWorkspace));
+    for (const w of ['准确原Schema', '真底数', '编制被阻断', '只做只读核对']) {
+      expect(html).not.toContain(w);
+    }
+    const pre = html.slice(html.indexOf('<pre'));
+    expect(pre.indexOf('prototype_local_v3')).toBeGreaterThan(-1);
+    expect(html).toContain('技术明细');
   });
 });

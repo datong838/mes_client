@@ -24,7 +24,7 @@ const detailByStep = {
 };
 const checks = [['batch','文件名称与修订版本'],['standard','知识文章或需要询问的问题'],['sample','报表或模板资料']];
 export default function DocumentTaskRoute({onOpen,onBack}) {
-  const sum = useTnetSummary('/api/tnet/page/documentTaskRoute?pageSize=1', (d) => `单据任务（新表 documentTask）${d.total ?? 0} 条；下方待办来自老库真实待审文档，两者不混算。`);
+  const sum = useTnetSummary('/api/tnet/page/documentTaskRoute?pageSize=1', (d) => `单据任务 ${d.total ?? 0} 条；下方待办来自现有待审文档，两者不混算。`);
   const review = useDocReviewTasks();
   const [rejectFor,setRejectFor] = useState('');
   const [rejectReason,setRejectReason] = useState('');
@@ -48,7 +48,7 @@ export default function DocumentTaskRoute({onOpen,onBack}) {
   const [active,setActive] = useState('doc008');
   const count = checks.filter(([id])=>ready[id]).length;
   const row = routeTodos.find(entry=>entry.id===active)||routeTodos[0]||null;
-  if (!row) { return <main className="dtr-page"><section className="surface" style={{padding:18}}><h2>{review.loading?'正在读取待审文档…':'暂无文档任务'}</h2><p role="status">{review.loading?'正在从 page/knowledgeTask 读取待审文档清单。':review.error?`待审文档读取失败（${review.error}）；本页不展示任何本地任务。`:'现有数据没有待审文档（docFileDetails 无「待审」记录），本页保留任务路由骨架，不预置示例任务。'}</p></section></main>; }
+  if (!row) { return <main className="dtr-page"><section className="surface" style={{padding:18}}><h2>{review.loading?'正在读取待审文档…':'暂无文档任务'}</h2><p role="status">{review.loading?'正在读取待审文档清单…':review.error?`待审文档读取失败（${review.error}）；本页不展示任何本地任务。`:'现有数据没有待审文档，本页不预置示例任务。'}</p></section></main>; }
 
   return <main className="document-route" aria-labelledby="document-route-title">
     <p className="document-route-note" role="note">{sum.loading?'正在读取单据任务…':sum.error?`读取失败：${sum.error}`:sum.text}</p>

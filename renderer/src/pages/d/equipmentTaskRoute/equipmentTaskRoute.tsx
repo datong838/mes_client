@@ -162,22 +162,10 @@ export function EquipmentTaskRoutePage(props: EquipmentTaskRoutePageProps): JSX.
   return (
     <div className="equipment-task-route-page" data-testid="equipment-task-route-page">
       <ProtoPage
-        eyebrow="EQ-04 / 调试与维护任务"
+        eyebrow="调试与维护任务"
         title="设备维护与现场数据"
         hint={<>设备任务路线 · 调试与维护任务统一编排。登记了保养计划不代表这台机现在可用，每次动作只改一层状态。</>}
-        tabs={[
-          { label: '设备台账与部门分布', path: '/equipment/ledger' },
-          { label: '设备任务路线（本步骤）', path: '/equipment/task-route', current: true },
-          { label: '设备保养旅程', path: '/equipment/maintenance-journey' },
-        ]}
         stepLabel={{ title: '设备链', note: '身份定义 → 容量池 → 资格 → 维护 → 现场数据' }}
-        steps={[
-          { title: '身份与定义', owner: '设备', state: 'done' },
-          { title: '容量与日历', owner: '设备 / 计划', state: 'done' },
-          { title: '投用与资格', owner: '设备 / 质量', state: 'done' },
-          { title: '维护与维修', owner: '设备', state: 'current' },
-          { title: '现场数据', owner: '车间' },
-        ]}
       >
         <ProtoSection title="任务概览" bleed={false} meta="调试与维护统一编排">
       <section className="summary-bar" data-testid="summary-bar">

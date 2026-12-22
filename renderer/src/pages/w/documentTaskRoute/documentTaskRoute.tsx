@@ -41,6 +41,8 @@ export interface DocumentTaskRouteApi {
 }
 
 export interface DocumentTaskRouteProps {
+  /** 合并页内渲染：撤跨页页签与自写文档链，段导航由合并页统一给出 */
+  embedded?: boolean;
   api?: DocumentTaskRouteApi;
   client?: unknown;
   http?: unknown;
@@ -121,6 +123,7 @@ export function draftKey(values: DraftFormValues): string {
 }
 
 export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactElement {
+  const embedded = Boolean(props.embedded);
   const api = React.useMemo<DocumentTaskRouteApi>(() => {
     if (props.api && typeof props.api.list === 'function') {
       return props.api;
@@ -192,16 +195,16 @@ export function DocumentTaskRoute(props: DocumentTaskRouteProps): React.ReactEle
   return (
     <div data-testid="document-task-route-page">
       <ProtoPage
-        eyebrow="DOC-01 / 文档任务派发"
+        eyebrow="文档任务派发"
         title="文档任务路由"
         hint={<>基于真实文档（<code>文档文件明细</code>）派发审阅 / 修订 / 发布任务；文档标题由服务端带出。<strong>上传与检疫最容易被跳过，也最容易出事</strong>：带宏的表格、带外链的图纸，一进厂就是风险。</>}
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '文档任务派发（本步骤）', path: '/documents/task-route', current: true },
           { label: '文档旅程', path: '/documents/journey' },
           { label: '知识文档清单', path: '/documents/knowledge' },
         ]}
-        stepLabel={{ title: '文档链', note: '上传检疫 → 修订审阅 → 权限治理 → 受控读取' }}
-        steps={[
+        stepLabel={embedded ? undefined : { title: '文档链', note: '上传检疫 → 修订审阅 → 权限治理 → 受控读取' }}
+        steps={embedded ? undefined : [
           { title: '上传与检疫', owner: '文档岗', state: 'current' },
           { title: '修订发布审阅', owner: '文档岗 / 审阅人' },
           { title: '权限治理', owner: '文档岗' },

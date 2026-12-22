@@ -247,7 +247,7 @@ export const AluminiumExposurePage: React.FC<AluminiumExposurePageProps> = ({ ht
   return (
     <div className="page-aluminium-exposure" data-testid="page-aluminium-exposure">
       <ProtoPage
-        eyebrow="FN-06 / 铝价基差暴露"
+        eyebrow="铝价基差暴露"
         title="铝价基差暴露"
         hint={
           <>

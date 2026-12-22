@@ -393,7 +393,7 @@ export function ShippingLedgerPage(props: ShippingPageProps): React.ReactElement
   return (
     <div data-testid="shipping-page">
       <ProtoPage
-        eyebrow="WH-04 / 发货通知拣配与实际出库"
+        eyebrow="发货通知拣配与实际出库"
         title="发货台账"
         hint={
           <>

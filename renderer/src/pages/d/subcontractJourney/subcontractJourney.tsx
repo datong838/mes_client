@@ -278,10 +278,13 @@ export function progressPercent(item: SubcontractDispatchItem): number {
 // ---------------------------------------------------------------------------
 
 export interface SubcontractJourneyPageProps {
+  /** 合并页内渲染：撤掉旧跨页页签与自写委外链，段导航由合并页统一给出 */
+  embedded?: boolean;
   readonly http: TypedHttpClient;
 }
 
 export function SubcontractJourneyPage(props: SubcontractJourneyPageProps): React.ReactElement {
+  const embedded = Boolean(props.embedded);
   const repo = useMemo(() => createSubcontractJourneyRepo(props.http), [props.http]);
 
   const [keyword, setKeyword] = useState('');
@@ -361,7 +364,7 @@ export function SubcontractJourneyPage(props: SubcontractJourneyPageProps): Reac
     <div className="tnet-subcontract-journey" data-testid="subcontract-journey-page">
 
       <ProtoPage
-        eyebrow="SUB-01 / 委外加工跟进"
+        eyebrow="委外加工跟进"
         title="委外加工跟进"
         hint={
           <>
@@ -369,13 +372,13 @@ export function SubcontractJourneyPage(props: SubcontractJourneyPageProps): Reac
             来源不同，回厂数量可能大于委外数量。
           </>
         }
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '委外加工跟进（本步骤）', path: '/page/subcontract-journey', current: true },
           { label: '委外加工回收', path: '/page/subcontract-return' },
           { label: '回收重量差异', path: '/page/subcontract-difference' },
           { label: '辅料与在外保管', path: '/page/subcontract-materials' },
         ]}
-        steps={[
+        steps={embedded ? undefined : [
           { title: '委外派发', owner: '计划', state: 'current' },
           { title: '在外加工', owner: '供应商' },
           { title: '分次回收', owner: '收货岗' },

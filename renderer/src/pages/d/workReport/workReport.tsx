@@ -211,7 +211,7 @@ export function WorkReportPage(props: WorkReportPageProps): React.ReactElement {
   return (
     <div data-testid="work-report-page">
       <ProtoPage
-        eyebrow="PROD-06 / 现场报工登记"
+        eyebrow="现场报工登记"
         title="填写本次报工"
         hint={
           <>

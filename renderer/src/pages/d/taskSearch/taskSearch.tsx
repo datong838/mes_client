@@ -328,7 +328,7 @@ export function TaskSearchPage(props: TaskSearchPageProps): React.ReactElement {
   return (
     <div className="task-search-page" data-testid="task-search-page">
       <ProtoPage
-        eyebrow="SYS-01 / 跨域搜索"
+        eyebrow="跨域搜索"
         title="跨域搜索"
         hint={
           <>

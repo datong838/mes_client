@@ -122,15 +122,15 @@ export default function LocationMasterWorkspace() {
       <header className="lm-head"><div><h1>库位主数据</h1><p>库位是收货、上架、拣料的落点；本页维护库位身份与状态。</p></div></header>
       <section className="lm-card" role="status">
         <h2>库里还没有库位台账</h2>
-        <p>实测：库存余额只有占位行、数量也是占位值；库位维度的余额与预留都没有记录。没有库位主数据表，所以这里没有库位号、没有容量、没有占用，也没有批号与单据可列。</p>
+        <p>当前库存余额暂无可用记录（仅有一条空记录）；库位维度的余额与预留都没有记录。库位主数据尚未建立，所以这里没有库位号、没有容量、没有占用，也没有批号与单据可列。</p>
         <p>要开出这一页，先要有三样东西：库位台账（仓库/库区/库位/容量/属性）、库存余额按库位的分布、以及库位变更的留痕记录。这三样现在都没有。</p>
-        <p className="lm-note">现有数据侧也没有库位主数据（记录里查不到对应的表）；本页不再用编造的库位占位。</p>
+        <p className="lm-note">现有库位资料正在整理中，本页不预填示例库位；库位台账建立后再显示分布。</p>
       </section>
     </div>;
   }
 
   return <div className="lm">
-    <p className="lm-warn" role="note">现有数据 <b>pubStorePosition 43 个库位</b>（仓库名 + 库位 + 行列起止）是真实可查的；但<b>库区归属、类型容量、当前占用与引用单据</b>这几项现有数据没有对应表（pubStoreCata 仅 2 条库房名），所以只空着，不填占位数字——这不是版式占位，是这几列确实没有账可接。</p>
+    <p className="lm-warn" role="note">现有数据 <b>pubStorePosition 43 个库位</b>（仓库名 + 库位 + 行列起止）是真实可查的；但<b>库区归属、类型容量、当前占用与引用单据</b>这几项现有数据没有对应表（现有库房名仅 2 条），所以只空着，不填占位数字——这不是版式占位，是这几列确实没有账可接。</p>
     <header className="lm-head">
       <div>
         <p className="eyebrow">WH-01 · 仓储主数据</p>

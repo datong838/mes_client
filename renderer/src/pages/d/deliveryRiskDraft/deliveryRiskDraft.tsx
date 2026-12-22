@@ -350,7 +350,7 @@ export function DeliveryRiskDraftPage(props: DeliveryRiskDraftPageProps): JSX.El
   return (
     <div data-testid="delivery-risk-draft-page">
       <ProtoPage
-        eyebrow="SO-05 / 交付风险池"
+        eyebrow="交付风险池"
         title="交付风险池"
         hint={
           <>

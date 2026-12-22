@@ -45,7 +45,7 @@ export default function SettlementSources() {
 
   return <main className="ssd-page">
     <header className="ssd-header"><div><p>财务结算 / 来源核对</p><h1>多来源结算资料核对</h1><span>按来源行核对数量、单价与金额；各行为独立来源，不合并计算。</span></div><a href="#settlement-journey">返回结算跟进</a></header>
-    <div className="ssd-notice">本页只读：不开票、不审核、不付款。来源行金额为现有数据原值；核对结果现有数据没有记录（16 行全为未核对）。</div>
+    <div className="ssd-notice">本页只读：不开票、不审核、不付款。来源行金额取自现有数据；核对结果现有数据没有记录（16 条全为未核对）。</div>
 
     <section className="ssd-summary">
       <div><span>结算单</span><strong>{dash(settlementId)}</strong><small>来源单据 {sourceIds.length} 张</small></div>
@@ -69,7 +69,7 @@ export default function SettlementSources() {
 
       {cur && <section className="ssd-card ssd-detail" aria-live="polite">
         <div className="ssd-detail-head"><div><p className="ssd-kicker">结算单 {dash(cur.settlementNo)} / 第 {cur.lineNo} 行</p><h2>{TYPE_CN[cur.sourceType] || dash(cur.sourceType)}</h2></div><span>{cur.reconciled ? '已核对' : '未核对'}</span></div>
-        <div className="ssd-amount"><span>本行金额</span><strong>{money(cur.amount)}</strong><small>人民币 · 现有数据原值，未扣已收或已付</small></div>
+        <div className="ssd-amount"><span>本行金额</span><strong>{money(cur.amount)}</strong><small>人民币 · 取自现有数据，未扣已收或已付</small></div>
         <dl className="ssd-facts">
           <div><dt>来源单据号</dt><dd>{dash(cur.sourceBillNo)}</dd></div>
           <div><dt>数量（kg）</dt><dd>{cur.qtyKg == null ? '来源缺失' : Number(cur.qtyKg).toLocaleString('zh-CN', { maximumFractionDigits: 2 })}</dd></div>

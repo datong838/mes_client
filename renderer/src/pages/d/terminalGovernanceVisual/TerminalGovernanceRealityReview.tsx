@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTerminalGovernanceReality, type TerminalGovernanceSummary } from './useTerminalGovernanceReality';
 
-// N59 · ADM-02 终端设备与内部通知 —— 真口径只读核对区。
-// 集中只读展示 terminal-governance-summary 真数；
+// N59 · ADM-02 终端设备与内部通知 —— 只读核对区。
+// 集中只读展示 terminal-governance-summary 现有记录数；
 // 只读核对，不办理、不写任何业务状态（B08 纪律）。
 
 const fmt = (v: number | null | undefined): string =>
@@ -15,8 +15,8 @@ const ROWS: Array<{ key: Exclude<keyof TerminalGovernanceSummary, 'siteName'>; l
   { key: 'sourceDeviceBindings', label: '设备绑定' },
   { key: 'meterBindings', label: '仪表绑定' },
   { key: 'meters', label: '表计' },
-  { key: 'metersReal', label: '真表计' },
-  { key: 'metersAnchor', label: '待核占位表计' },
+  { key: 'metersReal', label: '有效表计' },
+  { key: 'metersAnchor', label: '历史迁移记录' },
   { key: 'businessNotices', label: '内部通知' },
   { key: 'accounts', label: '账号' },
   { key: 'legacyDevices', label: '设备台账' },

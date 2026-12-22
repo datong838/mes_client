@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-// N56 · ADM-02 规则参数编制 —— 真口径只读 hook（接 ruleDrafts + ruleComparison + config-governance-summary）。
-// 只读，不写任何业务状态；规则草稿 0、对比 0；规则定义 1 条、版本 1 个、规则绑定 0（没有任何规则真正生效）。
+// N56 · ADM-02 规则参数编制 —— 只读核对只读 hook（接 ruleDrafts + ruleComparison + config-governance-summary）。
+// 只读，不写任何业务状态；规则草稿 0、对比 0；规则定义 1 条、版本 1 个、规则绑定 0（尚无规则完成生效绑定）。
 
 export interface ConfigGovernanceSummary {
   ruleDefinitions: number;

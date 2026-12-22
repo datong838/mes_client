@@ -311,4 +311,8 @@
 @media (max-width:600px){
   .sitemap-sub{display:none}
   .smap-cta{padding:4px 8px;font-size:11px}
+  .sitemap-tools{flex-wrap:wrap;gap:4px 6px}
+  .sm-rail{min-width:0;max-width:100%;overflow:hidden}
+  .sm-chips{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .sitemap-page #advTab{max-width:calc(100vw - 24px)}
 }

@@ -184,7 +184,7 @@ export const ProductFlowBalancePage: React.FC<ProductFlowBalancePageProps> = ({ 
   return (
     <div className="product-flow-balance">
       <ProtoPage
-        eyebrow="WH-05 / 物料收发与结存"
+        eyebrow="物料收发与结存"
         title="物料收发平衡"
         hint={
           <>

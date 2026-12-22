@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { WorkbenchGuideCards } from './WorkbenchGuide';
 import { readLogin, writeLogin, staff, loadRoster, subscribeRoster, type LoginState } from '../../../lib/loginSession.js';
 import { liveClient } from '../../../lib/liveClient.js';
 import { roleProfiles } from './roleProfiles.js';
@@ -477,7 +478,22 @@ export function RoleHome(): React.ReactElement {
     setBucket(null);
   };
 
-  // P11：登录岗位在 25 角色族里无视图 → 如实说明，不借用别人的视图。
+  // F112 §4①：未选人员 → 工作台引导态（不是报错态）：一句提示 + 12 域直达卡片（上线门面）。
+  if (!login.person) {
+    return (
+      <section className="role-home role-home-compact" data-testid="role-home">
+        <p className="role-home-entry-note" data-testid="role-home-entry">{ROLE_HOME_ENTRY}</p>
+        <section className="surface" aria-label="工作台引导">
+          <h2>欢迎使用工作台</h2>
+          <p>选择左上角人员后，这里显示你的岗位待办与常用入口。</p>
+          <a className="button primary" href="#/page/session-preview">选择人员进入工作台</a>
+          <h3>先看看各业务域</h3>
+          <WorkbenchGuideCards />
+        </section>
+      </section>
+    );
+  }
+  // F112 §4②：选了人员但无角色视图 → 岗位名 + 本岗位暂无专属视图 + 同样的域直达（不是空白）。
   if (!role) {
     return (
       <section className={`role-home role-home-compact${readOnly ? ' is-readonly' : ''}`} data-testid="role-home">
@@ -496,6 +512,8 @@ export function RoleHome(): React.ReactElement {
           <p className="role-home-demo-note">（演示：当前未选岗位）当前登录岗位「{login.roleName || '未选岗位'}」（工号 {login.employeeCode || '—'}）在角色族里没有对应视图。</p>
           <p>请重新选择人员与岗位；若该岗位确实需要视图，请先在岗位映射里补齐。</p>
           <a className="button primary" href="#/page/session-preview">选择岗位查看演示视图</a>
+          <h3>各业务域直达</h3>
+          <WorkbenchGuideCards />
         </section>
       </section>
     );

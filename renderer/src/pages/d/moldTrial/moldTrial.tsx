@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoLayout.js';
+import './moldTrial.css';
 
 export interface MoldTrialRecord {
   id: string;
@@ -140,7 +141,7 @@ export const MoldTrialPage: React.FC<MoldTrialPageProps> = ({ apiClient }) => {
   return (
     <div className="mold-trial-page" data-testid="mold-trial-page">
       <ProtoPage
-        eyebrow="MD-06 / 模具试模记录"
+        eyebrow="模具试模记录"
         title="模具试模记录"
         hint={
           <>
@@ -219,6 +220,7 @@ export const MoldTrialPage: React.FC<MoldTrialPageProps> = ({ apiClient }) => {
           加载中...
         </div>
       ) : null}
+      <div className="mold-trial-table-wrap">
       <table className="mold-trial-table" data-testid="mold-trial-table">
         <thead>
           <tr>
@@ -254,6 +256,7 @@ export const MoldTrialPage: React.FC<MoldTrialPageProps> = ({ apiClient }) => {
           ) : null}
         </tbody>
       </table>
+      </div>
       <footer className="mold-trial-pager">
         <button
           type="button"

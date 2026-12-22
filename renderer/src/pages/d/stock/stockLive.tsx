@@ -30,7 +30,7 @@ interface StockRow {
 
 export const StockOverviewLivePage: React.FC = () => (
   <LiveList<StockRow>
-    eyebrow="WH-01 / 库存总览"
+    eyebrow="库存总览"
     title="库存总览"
     lead="按 SKU 汇总的是账面在库量，不是「能用多少」。占用、待检、在外都要另外扣——只看这一列会高估可用。"
 tabs={[
@@ -78,7 +78,7 @@ interface TheoreticalRow {
 
 export const TheoreticalStockLivePage: React.FC = () => (
   <LiveList<TheoreticalRow>
-    eyebrow="WH-04 / 理论库存"
+    eyebrow="理论库存"
     title="理论库存"
     lead="理论库存 = 累计入库 − 累计出库，是推算值。负数说明出库记多了或入库漏记，是追查线索，不是账面余额。"
 tabs={[
@@ -133,7 +133,7 @@ interface ConsumptionRow {
 
 export const MaterialConsumptionLivePage: React.FC = () => (
   <LiveList<ConsumptionRow>
-    eyebrow="WH-08 / 物料耗用"
+    eyebrow="物料耗用"
     title="物料耗用"
     lead="耗用按实际领用算，不按 BOM 倒推。倒推会把损耗抹平，永远查不出超耗。"
 tabs={[
@@ -212,7 +212,7 @@ export const WarehouseTaskRouteLivePage: React.FC = () => {
       {/* key={domain} 让切换域时重置到第 1 页，避免停在越界页 */}
       <LiveList<TaskRow>
         key={domain}
-        eyebrow="WH-10 / 仓储任务路由"
+        eyebrow="仓储任务路由"
     title="仓储任务路由"
     lead="入库待办与出库待办是两套单据。看任务先找没人接的，再看完没完成的——任务完成不等于账做完。"
 tabs={[
@@ -270,7 +270,7 @@ interface LocationRow {
 
 export const LocationMasterLivePage: React.FC = () => (
   <LiveList<LocationRow>
-    eyebrow="WH-07 / 库位主数据"
+    eyebrow="库位主数据"
     title="库位主数据"
     lead="库位是「这支料落在哪个架子上」。停用库位前要清空：停用但还有料，就成了找不到位置的库存。"
 tabs={[

@@ -52,3 +52,11 @@
 /* P13 · 首页入口说明与未选岗位演示空态标注 */
 .role-home-entry-note{margin:0 0 8px;padding:5px 10px;border:1px solid #cfdcf2;border-radius:8px;background:#e8eefb;color:#27489c;font-size:12px;line-height:1.5}
 .role-home-demo-note{margin:0 0 6px;padding:4px 8px;border-left:3px solid #27489c;background:#e8eefb;color:#14213d;font-size:12px;line-height:1.5}
+/* F112 工作台引导态：12 域直达卡片（上线门面——未选人员/无角色视图共用） */
+.workbench-guide-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.workbench-guide-card{display:block;padding:12px;border:1px solid #cfdcf2;border-radius:8px;background:#fff;color:#27489c;text-decoration:none}
+.workbench-guide-card strong{display:block;font-size:14px}
+.workbench-guide-card small{display:block;font-size:12px;color:#718595;margin-top:3px}
+.workbench-guide-card:hover{background:#e8eefb}
+@media(max-width:900px){.workbench-guide-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.workbench-guide-cards{grid-template-columns:1fr}}

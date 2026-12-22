@@ -175,7 +175,7 @@ export function OutputHistory({ api, initialKeyword = '' }: OutputHistoryProps):
   return (
     <div className="page-output-history" data-testid="page-output-history">
       <ProtoPage
-        eyebrow="PROD-06 / 日报生成记录"
+        eyebrow="日报生成记录"
         title="生产日报生成记录"
         hint={<>查看生产日报的生成记录与状态：生成中 / 已生成 / 生成失败照原值显示，不替系统猜一个「成功」。</>}
         tabs={[

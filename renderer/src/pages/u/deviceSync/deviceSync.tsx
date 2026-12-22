@@ -296,7 +296,7 @@ export function DeviceSyncPage({ http }: DeviceSyncPageProps): JSX.Element {
     <div className="device-sync-page" data-testid="device-sync-page">
 
       <ProtoPage
-        eyebrow="SYS-11 / 设备同步队列"
+        eyebrow="设备同步队列"
         title="设备同步队列与回执"
         hint={
           <>

@@ -346,7 +346,7 @@ export function CashHandoffPage(props: CashHandoffPageProps): JSX.Element {
   return (
     <div className="tnet-cash-handoff" data-testid="cash-handoff-page">
       <ProtoPage
-        eyebrow="FI-05 / 现金交接核对"
+        eyebrow="现金交接核对"
         title="现金交接核对"
         hint={
           <>

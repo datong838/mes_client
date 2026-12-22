@@ -1,5 +1,6 @@
 // @ts-nocheck — 视觉稿移植（九十五节）
 import React from 'react';
+import {AiPageBlock} from '../../../components/chainNav/AiPageBlock';
 import './orderJourney.css';
 import {useWorkspaceState} from '../customerDemand/WorkspaceSession';
 import {useEffect,useState} from 'react';
@@ -97,6 +98,7 @@ function OjTable({onOpen}){
       {previews[cur.id]&&<p className="qj-hint" role="status">{cur.no} · {previews[cur.id]} · {cur.owner}</p>}
       <p className="qj-hint">工作区链接打开独立案例。本批次资料见上方明细。</p>
     </section>}
+ <AiPageBlock ws="orderJourneyReview" group="customer-demand" role="销售内勤" summary="先让 AI 核订单交付跟进"/>
   </main>;
 }
 export default function OrderJourney({onOpen}){return <OjTable onOpen={onOpen}/>;}

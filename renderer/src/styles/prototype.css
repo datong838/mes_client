@@ -132,3 +132,19 @@ tbody tr{height:auto}
 /* AI 面板第二行：具体核哪几件事（与“为什么要核”同宽，视觉更轻） */
 .ai-review-do{margin:0 0 10px;padding:0 12px;font-size:12.5px;line-height:1.65;color:#3b4d66}
 .ai-review-do strong{display:inline-block;margin-right:8px;color:#22344f}
+
+/* R08 · 共享层窄屏收敛（≤480）：经营步骤条在页内横滚、不再撑破文档（/finance/* 等用 journey-strip 的页同享） */
+@media(max-width:480px){
+  .journey-strip{overflow-x:auto;max-width:100%}
+  .journey-steps{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+  .journey-step{white-space:normal}
+  .journey-step:after{display:none}
+  .journey-label{border-right:0;border-bottom:1px solid var(--line);padding:0 0 8px;min-width:0}
+}
+/* B112 P1 裁定 A：7 页节点条补 4 段可点（序号+名称+括注；默认第①段；390 折行） */
+.node-step-bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.node-step-bar button{flex:1 1 160px;min-width:0;text-align:left;border:1px solid #cfdcf2;background:#fff;border-radius:8px;padding:8px 10px;color:#3d4e6d;cursor:pointer;font:inherit}
+.node-step-bar button strong{display:block;font-size:13px;color:#27489c}
+.node-step-bar button small{display:block;font-size:11px;color:#718595;margin-top:2px;overflow-wrap:anywhere}
+.node-step-bar button[aria-selected="true"]{background:#e8eefb;border-color:#27489c}
+@media(max-width:640px){.node-step-bar button{flex:1 1 100%}}

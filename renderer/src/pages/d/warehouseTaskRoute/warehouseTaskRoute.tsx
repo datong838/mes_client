@@ -262,7 +262,7 @@ export function WarehouseTaskRoutePage(props: WarehouseTaskRouteProps): JSX.Elem
   return (
     <div className="warehouse-task-route" data-testid="warehouse-task-route">
       <ProtoPage
-        eyebrow="WH-10 / 仓储任务路由"
+        eyebrow="仓储任务路由"
         title="仓储任务路由"
         hint={
           <>

@@ -84,10 +84,10 @@ export default function AccountBalance() {
   return <div className="rp">
     <header className="rp-head">
       <div>
-        <p className="eyebrow">FI-07 · 往来余额</p>
+        <p className="eyebrow">往来余额</p>
         <h1>客户往来余额台账</h1>
         <p className="rp-sub">
-          现有 <b>应付余额</b> {L('temp_yfkqc')} 行往来记录、{L('yfkqcye')} 个客户，余额合计 <b>{wan(summary?.balanceTotal)} 万元</b>。
+          现有 <b>应付余额</b> {L('temp_yfkqc')} 条往来记录、{L('yfkqcye')} 个客户，余额合计 <b>{wan(summary?.balanceTotal)} 万元</b>。
           台账期间 <b>2024-12-23 ~ 2025-09-09</b>，<b>不是实时余额</b>——系统里没有更晚的余额源，
           所以本页按台账口径展示，不做「当前欠款」的推断。
         </p>
@@ -95,8 +95,8 @@ export default function AccountBalance() {
       <div className="rp-sum" role="group" aria-label="往来余额总览">
         <div><span>客户数</span><strong>{num(summary?.customers)}</strong><small>去重客户码（全量）</small></div>
         <div><span>往来笔数</span><strong>{num(summary?.bills)}</strong><small>单据级记录</small></div>
-        <div><span>余额合计</span><strong>{wan(summary?.balanceTotal)} 万</strong><small>blanceAmount 原值</small></div>
-        <div><span>已付款</span><strong>{wan(summary?.paidTotal)} 万</strong><small>payAmount 原值</small></div>
+        <div><span>余额合计</span><strong>{wan(summary?.balanceTotal)} 万</strong><small>按现有台账金额</small></div>
+        <div><span>已付款</span><strong>{wan(summary?.paidTotal)} 万</strong><small>按现有台账金额</small></div>
       </div>
     </header>
 
@@ -122,7 +122,7 @@ export default function AccountBalance() {
       </form>
 
       <span className="rp-muted">
-        第 {page} / {pages} 页，每页 {PAGE_SIZE} 条；方向为原库值（贷/借/平），不改写成应收应付。
+        第 {page} / {pages} 页，每页 {PAGE_SIZE} 条；方向为台账登记值（贷/借/平），不改写成应收应付。
       </span>
     </div>
 
@@ -206,7 +206,7 @@ export default function AccountBalance() {
           <div className="rp-block">
             <p className="rp-block-head">口径说明</p>
             <p className="rp-muted">
-              余额是该客户在本台账期间内各笔 <b>blanceAmount</b> 的合计，按原库方向（贷/借/平）记账，未做正负号改写。
+              余额是该客户在本台账期间内各笔往来记录的合计，按台账方向（贷/借/平）记账，未做正负号改写。
               「已开票 − 已付款 ≠ 余额」是正常的：三者是台账上的三个独立金额列，不是会计恒等式。
             </p>
           </div>

@@ -341,7 +341,7 @@ export function ProductionAllocationPage(props: ProductionAllocationPageProps): 
   return (
     <div className="prod-allocation-page" data-testid="production-allocation-page">
       <ProtoPage
-        eyebrow="PROD-03 / 需求派工"
+        eyebrow="需求派工"
         title="生产需求派工"
         hint={
           <>

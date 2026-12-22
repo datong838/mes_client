@@ -157,7 +157,7 @@ export default function AuxMaterial() {
     </div>
 
     {api.error && <div className="inline-note" role="alert"><span>辅料台账加载失败（{api.error}）；请确认服务可用后刷新。</span></div>}
-    {!api.error && <div className="inline-note" role="status"><span>数据源：出库明细 clckdnr / 收货明细 clrkdnr，按辅料类别过滤并关联物料主数据 · 金额为源表原值（出库 csj、入库 je）· 批次 / 供应商 / 部门名称 / 流程状态源表无值，显示为 — </span></div>}
+    {!api.error && <div className="inline-note" role="status"><span>数据源：出库明细 clckdnr / 收货明细 clrkdnr，按辅料类别过滤并关联物料主数据 · 金额为原始单据金额· 批次 / 供应商 / 部门名称 / 流程状态源表无值，显示为 — </span></div>}
     {frozen && <FreezeNotice code={tab === '领用' ? 'AUX_PICK' : 'AUX_IN'} name={tab === '领用' ? '辅料领用' : '辅料采购入库'} />}
     {msg && <p className="rp-warn" role="status">{msg}</p>}
 
@@ -194,7 +194,7 @@ export default function AuxMaterial() {
           {!shown.length && !api.loading && <p className="empty-state">{api.error ? '数据加载失败，见上方提示。' : '当前页签没有记录。'}</p>}
         </div>
         <Pager page={pageNo} pages={pages} total={totalRows} size={PAGE} onChange={setPage} label="辅料台账分页" />
-        <p className="rp-muted">数量按各自单位（kg / 件 / 卷）分列，合计不能跨单位相加；金额取源表原值；退料量取回损列，语义待业务确认。</p>
+        <p className="rp-muted">数量按各自单位（kg / 件 / 卷）分列，合计不能跨单位相加；金额取原始单据金额；退料量取回损列，语义待业务确认。</p>
       </section>
 
       <aside className="rp-detail" aria-label="单据详情">

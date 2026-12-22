@@ -150,7 +150,7 @@ export function SalesTaskRoutePage({ client }: SalesTaskRoutePageProps): React.R
   return (
     <div data-testid="sales-task-route-page">
       <ProtoPage
-        eyebrow="SO-11 / 未交付订单任务"
+        eyebrow="未交付订单任务"
         title="未交付订单任务"
         hint={
           <>

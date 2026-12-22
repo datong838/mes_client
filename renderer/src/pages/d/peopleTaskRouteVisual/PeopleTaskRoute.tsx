@@ -44,9 +44,9 @@ export default function PeopleTaskRoute({onOpen, onBack}) {
     const steps=Array.isArray(tr.steps)?tr.steps:[];
     setTodos(steps.map((x)=>({
       code:x.id, title:x.title,
-      amount:`派生状态 ${x.status||'未记录'}`,
-      period:x.updatedAt||'未指定',
-      owner:x.owner||'HR',
+      amount:`办理状态 ${x.status||'未记录'}`,
+      period:x.updatedAt||'时间待核',
+      owner:x.owner||'人事',
       status:x.status||'未记录',
       step:'people',
     })));
@@ -58,8 +58,8 @@ export default function PeopleTaskRoute({onOpen, onBack}) {
  const current=steps.find(s=>s.id===selected) || steps[0],index=steps.findIndex(step=>step.id===current.id);
  return <section className="htr" aria-labelledby="htr-title">
   <header className="htr-header"><div><p className="htr-kicker">人事工作台 / 人员与薪资</p><h1 id="htr-title">从人员资料到工资支付</h1><p>选择要办理的环节，进入对应工作区核对资料。</p></div><button type="button" className="htr-back" onClick={()=>onBack ? onBack() : (window.location.hash='#workbench')}>返回我的工作</button></header>
-  <div className="htr-note"><strong>分别核对资料</strong><span>{stats ? `员工工资档案 ${fmtN(stats.total)} 人（在职 ${fmtN(stats.inJob)} / 离职 ${fmtN(stats.left)} / 合同已填 ${fmtN(stats.contractFilled)} / 本期工时为 0 的 ${fmtN(stats.zeroPay)} 人）；` : ""}进入各工作区后分别选择并核对相应员工和工资单；页面切换不会自动带入资料。</span></div>
-  <section className="htr-board" aria-label="当前待办"><div className="htr-board-head"><h2>当前待办</h2><span>{err ? `读取失败：${err}` : `${todos.length} 项 · 由真实字段派生（合同 90 天内到期 + 学历未登记）`}</span></div><div className="pq-todo">{todos.length === 0 && !err && <p className="htr-note" role="status" style={{margin:0}}>当前没有派生待办：没有 90 天内到期的合同，学历也都登记了。待办清单不摆编造事项。</p>}{todos.map(item=><button key={item.code} type="button" className="pq-todo-item" aria-pressed={selected===item.step} onClick={()=>setSelected(item.step)}><span className="pq-todo-line"><strong>{item.code}</strong><em>{item.status}</em></span><span>{item.title}</span><span className="pq-todo-meta"><span>金额/数量 <b>{item.amount}</b></span><span>期间 <b>{item.period}</b></span><span>责任岗 <b>{item.owner}</b></span></span></button>)}</div></section>
+  <div className="htr-note"><strong>分别核对资料</strong><span>{stats ? `员工工资档案 ${fmtN(stats.total)} 人（在职 ${fmtN(stats.inJob)} / 离职 ${fmtN(stats.left)} / 合同已填 ${fmtN(stats.contractFilled)} / 本期工时为 0 的 ${fmtN(stats.zeroPay)} 人）；` : ""}进入各工作区后分别选择并核对相应员工和工资单；切换环节后需重新选择核对对象。</span></div>
+  <section className="htr-board" aria-label="当前待办"><div className="htr-board-head"><h2>当前待办</h2><span>{err ? `读取失败：${err}` : `${todos.length} 项 · 根据现有数据生成（合同 90 天内到期 + 学历未登记）`}</span></div><div className="pq-todo">{todos.length === 0 && !err && <p className="htr-note" role="status" style={{margin:0}}>当前没有待办：没有 90 天内到期的合同，学历也都登记了。</p>}{todos.map(item=><button key={item.code} type="button" className="pq-todo-item" aria-pressed={selected===item.step} onClick={()=>setSelected(item.step)}><span className="pq-todo-line"><strong>{item.code}</strong><em>{item.status}</em></span><span>{item.title}</span><span className="pq-todo-meta"><span>金额/数量 <b>{item.amount}</b></span><span>期间 <b>{item.period}</b></span><span>责任岗 <b>{item.owner}</b></span></span></button>)}</div></section>
   <div className="htr-layout"><nav className="htr-steps" aria-label="人事薪资办理环节"><h2>办理环节</h2>{steps.map((step,i)=><button key={step.id} type="button" className="htr-step" aria-pressed={selected===step.id} onClick={()=>setSelected(step.id)}><span className="htr-num">0{i+1}</span><span><small>{step.tag}</small><strong>{step.label}</strong></span><span aria-hidden="true">›</span></button>)}</nav>
    <section className="htr-detail" aria-live="polite"><p className="htr-kicker">{current.tag} / {current.label}</p><h2>{current.title}</h2><p>{current.detail}</p><h3>进入后重点核对</h3><ul>{current.checks.map(check=><li key={check}>{check}</li>)}</ul><div className="htr-next"><h3>下一步</h3><p>{current.next}</p></div><div className="pq-exception">{exceptions.map(item=><article key={item.title} className={item.tone}><strong>{item.title}</strong><p>{item.text}</p></article>)}</div><div className="pq-outcome"><strong>本页只做导航与待办提示</strong><p>本页选择环节不会修改人员资料、不会生成工资单、不会发布工资，也不会发起任何支付。</p><p>进入对应工作区后的办理动作以该页面显示的编号、期间和责任岗为准。</p></div><div className="htr-switch">{index>0&&<button type="button" onClick={()=>setSelected(steps[index-1].id)}>上一环节 · {steps[index-1].tag}</button>}{index<steps.length-1&&<button type="button" onClick={()=>setSelected(steps[index+1].id)}>下一环节 · {steps[index+1].tag}</button>}</div><a className="htr-primary" href={current.href} onClick={()=>onOpen?.(current.href.slice(1))}>{current.action}<span aria-hidden="true"> →</span></a><p className="htr-caption">进入后以工作区显示的资料和当前条件为准。</p></section>
   </div>

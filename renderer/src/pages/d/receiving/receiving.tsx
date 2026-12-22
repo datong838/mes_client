@@ -277,7 +277,7 @@ export function ReceivingPage({ client }: ReceivingPageProps): React.ReactElemen
   return (
     <div className="receiving-page" data-testid="receiving-page">
       <ProtoPage
-        eyebrow="WH-02 / 收货管理"
+        eyebrow="收货管理"
         title="收货管理"
         hint={
           <>

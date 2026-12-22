@@ -193,7 +193,7 @@ export function DeliveryReturnPage({ client }: DeliveryReturnPageProps): JSX.Ele
   return (
     <div data-testid="delivery-return-page">
       <ProtoPage
-        eyebrow="SO-09 / 客户退回跟进"
+        eyebrow="客户退回跟进"
         title="客户退回跟进"
         hint={
           <>

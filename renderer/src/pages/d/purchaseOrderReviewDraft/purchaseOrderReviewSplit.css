@@ -1,0 +1,39 @@
+/* 采购单评审：左列表 + 右明细同屏（对齐「材料入库台账」「变更影响与生命周期」好例子）。
+   改前点「查看」明细落在表格下方、要下翻；改后点左侧任一单，右侧立即出明细，默认选第一条。
+   本页两表列多，左右各自横向滚动，保持同屏可见。 */
+.purchase-order-review .por-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin-top: 12px;
+}
+.purchase-order-review .por-split > .proto-section { min-width: 0; max-width: 100%; }
+.purchase-order-review .por-split table tbody td { height: auto !important; }
+
+.purchase-order-review .por-list tbody tr { cursor: pointer; }
+.purchase-order-review .por-list tbody tr:hover td { background: #f5f8fe; }
+.purchase-order-review .por-list tbody tr.is-active td { background: #eef2ff; }
+.purchase-order-review .por-list tbody tr.is-active td:first-child { box-shadow: inset 3px 0 #27489c; }
+.purchase-order-review .por-list .link { background: none; border: 0; padding: 0; cursor: pointer; color: #27489c; font-weight: 600; font: inherit; }
+.purchase-order-review .por-list .link[aria-pressed="true"] { color: #1a3480; }
+
+.purchase-order-review .por-detail .por-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  padding: 10px 14px;
+  margin: 0;
+  border-bottom: 1px solid #e1e8f4;
+}
+.purchase-order-review .por-detail .por-detail-facts > div { min-width: 0; }
+.purchase-order-review .por-detail .por-detail-facts dt { font-size: 12px; color: #64748b; }
+.purchase-order-review .por-detail .por-detail-facts dd { margin: 3px 0 0; font-size: 13px; font-weight: 600; color: #263b55; overflow-wrap: anywhere; }
+.purchase-order-review .por-detail .table-scroll { max-height: 520px; overflow: auto; }
+.purchase-order-review .por-empty { padding: 28px 14px; text-align: center; color: #64748b; font-size: 13px; }
+.purchase-order-review .por-detail-foot { padding: 10px 14px; border-top: 1px solid #e1e8f4; }
+
+@media (max-width: 1100px) {
+  .purchase-order-review .por-split { grid-template-columns: minmax(0, 1fr); }
+  .purchase-order-review .por-detail .table-scroll { max-height: none; }
+}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useQualityPolicyReality, type QualityPolicySummary } from './useQualityPolicyReality';
 
-// N57 · ADM-02 质量完整材料编制 —— 真口径只读核对区。
+// N57 · ADM-02 质量完整材料编制 —— 只读核对只读核对区。
 // 集中只读展示 quality-policy-materials-reality + qualityPolicyMaterials 真数；
 // 只读核对，不办理、不写任何业务状态（B08 纪律）。
 

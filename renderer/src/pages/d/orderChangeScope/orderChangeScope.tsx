@@ -142,7 +142,7 @@ export function OrderChangeScope(props: OrderChangeScopeProps): React.ReactEleme
   return (
     <div data-testid="order-change-scope-page">
       <ProtoPage
-        eyebrow="SO-07 / 交期变更审批"
+        eyebrow="交期变更审批"
         title="第二批交期变更"
         hint={
           <>

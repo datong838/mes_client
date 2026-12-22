@@ -302,7 +302,7 @@ export function ScheduleReviewPage(props: ScheduleReviewPageProps): React.ReactE
   return (
     <div data-testid="schedule-review-page">
       <ProtoPage
-        eyebrow="PROD-03 / 排程候选方案审核"
+        eyebrow="排程候选方案审核"
         title="查看排程候选方案"
         hint={
           <>

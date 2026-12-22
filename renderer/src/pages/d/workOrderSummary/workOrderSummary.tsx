@@ -124,7 +124,7 @@ export function WorkOrderSummaryPage(props: WorkOrderSummaryProps): JSX.Element 
   return (
     <div data-testid="page-work-order-summary">
       <ProtoPage
-        eyebrow="PROD-06 / 作业令完工产量汇总"
+        eyebrow="作业令完工产量汇总"
         title="作业令汇总"
         hint={
           <>

@@ -45,7 +45,7 @@ export default function QualityExemption() {
         <p>分别查看适用范围和不适用提示。</p>
         <div className="qed-options" aria-label="免检单列表">
           {!hasExemption && <p role="status" style={{margin: 0, color: '#687a91', lineHeight: 1.7}}>
-            没有可选的免检单：免检依据六张表全是 无记录，现有也没有免检台账。要开出免检单，先要有
+            没有可选的免检单：免检依据暂无记录，现有资料里也没有免检台账。要开出免检单，先要有
             「免检依据版本 + 适用成员（物料/供应商/批次）+ 有效期控制 + 使用记录」这四样东西。
           </p>}
         </div>
@@ -55,7 +55,7 @@ export default function QualityExemption() {
       <section className="qed-card qed-detail" aria-live="polite">
         <div className="qed-detail-head"><div><p className="qed-kicker">免检范围 / 待质量岗位核对</p><h2>{hasExemption ? '按免检单核对' : '没有免检范围可查'}</h2></div><span>无记录</span></div>
         <dl className="qed-facts">
-          <div><dt>免检单号</dt><dd>无（库里没有免检依据）</dd></div>
+          <div><dt>免检单号</dt><dd>暂无（免检依据暂无记录）</dd></div>
           <div><dt>供应商</dt><dd>无（没有适用成员记录）</dd></div>
           <div><dt>适用物料</dt><dd>无</dd></div>
           <div><dt>适用批次</dt><dd>无</dd></div>
@@ -64,13 +64,13 @@ export default function QualityExemption() {
         </dl>
         <div className="qed-description"><strong>范围说明</strong><p>
           免检范围是按「免检依据版本 → 适用成员（供应商 / 物料 / 批次）→ 数量与有效期」三层绑定的；
-          这三层在 quality_exemption_basis_* 里一行都没有，所以无法核出任何一张免检单的适用范围。
+          这三层目前都没有记录，所以无法核出任何一张免检单的适用范围。
         </p></div>
         <div className="qed-warning"><strong>不适用提示</strong><p>
           在没有免检依据时，任何批次都不能被推定免检：既不按「以前免检过」延续，也不按「供应商是老供应商」推断。
-          同时要分清两件事 —— 免检不等于物料可用，质量检验本身也不在本页：现有系统把检验记在报工完工明细的 qaState 上
-          （{real ? fmtN(real.finishDetails) : '…'} 行，qaState 原值 0/1/2），独立检验单 inspection_result 是
-          {real ? fmtN(real.inspectionResults) : '…'} 行。
+          同时要分清两件事 —— 免检不等于物料可用，质量检验本身也不在本页：现有系统把检验情况记在报工完工明细的质检状态上
+          （{real ? fmtN(real.finishDetails) : '…'} 条），独立检验结果记录
+          {real ? fmtN(real.inspectionResults) : '…'} 条。
         </p></div>
         <a className="qed-link" href="#quality-scope">查看免检与件质量工作区 →</a>
         <small className="qed-hint">进入工作区后请重新选择资料，页面不会自动带入。</small>

@@ -222,7 +222,7 @@ export function EquipmentAvailabilityPage(props: EquipmentAvailabilityPageProps)
   return (
     <div className="equipment-ledger-page" data-testid="equipment-availability-page">
       <ProtoPage
-        eyebrow="EQ-01 / 设备身份与分布"
+        eyebrow="设备身份与分布"
         title="设备台账与部门分布"
         hint={
           <>
@@ -231,19 +231,7 @@ export function EquipmentAvailabilityPage(props: EquipmentAvailabilityPageProps)
             这页回答：设备都在哪个科室、有没有保养周期、哪些设备挂了工序。
           </>
         }
-        tabs={[
-          { label: '设备台账与部门分布（本步骤）', path: '/equipment/ledger', current: true },
-          { label: '设备任务路线', path: '/equipment/task-route' },
-          { label: '设备保养旅程', path: '/equipment/maintenance-journey' },
-        ]}
         stepLabel={{ title: '设备链', note: '身份定义 → 容量池 → 资格 → 维护 → 现场数据' }}
-        steps={[
-          { title: '身份与定义', owner: '设备', state: 'current' },
-          { title: '容量与日历', owner: '设备 / 计划' },
-          { title: '投用与资格', owner: '设备 / 质量' },
-          { title: '维护与维修', owner: '设备' },
-          { title: '现场数据', owner: '车间' },
-        ]}
       >
 
       <div className="status-line">
@@ -404,7 +392,7 @@ export function EquipmentAvailabilityPage(props: EquipmentAvailabilityPageProps)
                 <th>部门</th>
                 <th>保养周期</th>
                 <th>挂工序</th>
-                <th>状态原值</th>
+                <th>状态</th>
               </tr>
             </thead>
             <tbody>

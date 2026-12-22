@@ -158,7 +158,7 @@ export function ShiftTaskProgressPage(props: ShiftTaskProgressPageProps): React.
   return (
     <div data-testid="shift-task-progress-page">
       <ProtoPage
-        eyebrow="PROD-09 / 班组产出与工时"
+        eyebrow="班组产出与工时"
         title="班组产出与工时"
         hint={
           <>

@@ -73,7 +73,7 @@ export default function FinanceTaskRoute({onOpen, onBack}) {
         ['往来单位', i.customerCode || '—'],
         ['币种', i.currency || '—'],
         ['冻结金额', money(i.freezeAmount, i.currency || 'CNY')],
-        ['审核原码', i.auditStateRaw || '—'],
+        ['审核状态', i.auditStateRaw || '—'],
       ],
       exception: recv
         ? '收款到账不等于已核销：到账只登记资金流入，核销要单独匹配应收余额；合并付款不整笔冲销单张应收。'
@@ -133,7 +133,7 @@ export default function FinanceTaskRoute({onOpen, onBack}) {
             <article><strong>下一步</strong>{current.next}</article>
           </div>
           <div className="rv-links">{current.links.map(([href, label]) => <a key={href} href={href} onClick={() => onOpen?.(href.slice(1))}>{label} →</a>)}</div>
-          <p className="rv-note" style={{marginTop: 10}}>本页只做查阅与跳转，不登记收付款、不核销、不提交付款单。</p>
+          <p className="rv-note" style={{marginTop: 10}}>本页只做查阅与跳转，不登记收付款、不核销、不代出付款单。</p>
         </> : <p className="rv-note">{loading ? '加载中…' : '选择左侧一笔待办查看。'}</p>}
       </section>
     </div>

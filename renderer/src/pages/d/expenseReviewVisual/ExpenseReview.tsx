@@ -37,12 +37,12 @@ export default function ExpenseReview() {
     title: '没有费用单可核',
     number: '无',
     dept: '未记录',
-    purpose: `费用单据要落 expense_document，实测 ${real ? fmtN(real.expenseDocs) : '…'} 行；费用流转记录 ${real ? fmtN(real.expenseEvents) : '…'} 行；运输费用申请 ${real ? fmtN(real.freightApps) : '…'} 行。这三张表都是空的，所以没有用途、部门与金额可核。`,
+    purpose: `费用单据现有 ${real ? fmtN(real.expenseDocs) : '…'} 行；费用流转记录 ${real ? fmtN(real.expenseEvents) : '…'} 行；运输费用申请 ${real ? fmtN(real.freightApps) : '…'} 行。三类记录均暂无数据，所以没有用途、部门与金额可核。`,
     basis: '凭证依据要挂在费用单上；没有费用单就没有票据张数与合计。',
     review: '无审核记录',
-    reviewDetail: `expense_lifecycle_event 无记录 —— 没有部门负责人核对、也没有财务复核这类记录。`,
+    reviewDetail: `费用流转记录暂无 —— 没有部门负责人核对、也没有财务复核这类记录。`,
     payment: '无付款记录',
-    paymentDetail: `payment 表 无；复核与付款是本系统都没有承接的动作。`,
+    paymentDetail: `暂无付款记录；复核与付款在本系统尚未承接。`,
   };
 
   return <main className="erd-page">

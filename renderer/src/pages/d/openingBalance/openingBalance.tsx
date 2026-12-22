@@ -280,11 +280,11 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
   return (
     <div className="tnet-opening-balance" data-testid="opening-balance-page">
       <ProtoPage
-        eyebrow="FIN-08 / 客户期初应付"
+        eyebrow="客户期初应付"
         title="客户期初应付"
         hint={
           <>
-            往来期初（现有数据 wlkqcye）：客户编号 + 物料类型一行的账面余额与未结余额。<strong>调整写新台账，不改现有数据原值。</strong>
+            往来期初：客户编号 + 物料类型一行的账面余额与未结余额。<strong>调整写新记录，不改原有账面余额。</strong>
           </>
         }
         tabs={[
@@ -344,7 +344,7 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
         <ProtoSection
           title="期初余额清单"
           meta={`共 ${total} 条`}
-          lead="账面余额是开账时的原值，调整后余额是新台账上的值。两个都留着——只改一个，就查不出「当初是多少、谁改的」。"
+          lead="账面余额是开账时的数，调整后余额是新记录上的数。两份都留着——只留一份，就查不出「当初是多少、谁改的」。"
         >
           <div className="table-scroll">
       <table className="tnet-opening-balance__table">
@@ -400,7 +400,7 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
       </nav>
         </ProtoSection>
 
-        <ProtoSection title="调整期初余额" bleed={false} meta="写新台账">
+        <ProtoSection title="调整期初余额" bleed={false} meta="写新记录">
       <form className="tnet-opening-balance__form" onSubmit={(e) => void onSubmit(e)}>
         <label>
           客户编号
@@ -447,7 +447,7 @@ export function OpeningBalancePage({ client }: OpeningBalancePageProps): React.R
 
         <ProtoSection title="这页的口径" bleed={false} meta="口径说明">
           <p>
-            <strong>调整不覆盖原值。</strong> 现有数据账面余额保持不动，调整写新台账并留原因。要追「这户为什么和对账单差 3 万」，靠的就是这两列并存。
+            <strong>调整不覆盖原有余额。</strong> 账面余额保持不动，调整写新记录并留原因。要追「这户为什么和对账单差 3 万」，靠的就是这两列并存。
           </p>
           <p>
             <strong>未结余额才是当前欠款。</strong> 账面余额是开账数，未结余额扣掉已结部分。看客户还欠多少，看未结列，不要看账面列。

@@ -232,7 +232,7 @@ export function PurchaseRevisionPage(props: PurchaseRevisionPageProps): React.Re
   return (
     <div className="purchase-revision-page" data-testid="purchase-revision-page">
       <ProtoPage
-        eyebrow="PUR-04 / 采购价格调整"
+        eyebrow="采购价格调整"
         title="查看采购价格调整"
         hint={
           <>

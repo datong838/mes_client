@@ -217,7 +217,7 @@ export function OrderBatchReview(props: OrderBatchReviewProps): React.ReactEleme
   return (
     <div data-testid="order-batch-review">
       <ProtoPage
-        eyebrow="SO-06 / 订单分批交付批次"
+        eyebrow="订单分批交付批次"
         title="订单分批交付 · 批次明细"
         hint={
           <>

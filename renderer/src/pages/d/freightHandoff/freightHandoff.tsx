@@ -265,7 +265,7 @@ export function FreightHandoffPage(props: FreightHandoffPageProps): React.ReactE
   return (
     <div className="freight-handoff-page" data-testid="freight-handoff-page">
       <ProtoPage
-        eyebrow="WH-06 / 运输费用资料交接"
+        eyebrow="运输费用资料交接"
         title="运输费用资料交接"
         hint={
           <>

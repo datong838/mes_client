@@ -279,7 +279,7 @@ export function PayableImportPage({ client }: PayableImportPageProps): React.Rea
     <div className="page-payable-import" data-testid="page-payable-import">
 
       <ProtoPage
-        eyebrow="FIN-06 / 导入应付款明细"
+        eyebrow="导入应付款明细"
         title="导入应付款明细"
         hint={
           <>

@@ -16,7 +16,7 @@ const stages = [
     owner: "抄表员 / 能源管理员",
     lead: "按计量点登记本期读数、抄表时间与倍率，缺读保留缺读状态。",
     can: ["登记本期读数与抄表时间", "核对倍率与单位", "标记缺读并安排补抄"],
-    cannot: ["缺读不按 0 计入用量", "读数只登记原值，不做修正"],
+    cannot: ["缺读不按 0 计入用量", "读数只按原件登记，不做修正"],
     href: "#meter-reading-demo",
     label: "现场抄表",
   },
@@ -26,7 +26,7 @@ const stages = [
     name: "换表与分段",
     owner: "能源管理员 / 计量检定",
     lead: "旧表末值与新表起值分别记录，按表计分段计算用量。",
-    can: ["登记旧表末值与新表起值", "查看分段用量", "保留换表前全部原值"],
+    can: ["登记旧表末值与新表起值", "查看分段用量", "保留换表前全部原读数"],
     cannot: ["换表不改写旧表历史读数", "新表起值不并入旧表用量"],
     href: "#meter-replacement-demo",
     label: "换表读数",
@@ -70,7 +70,7 @@ export default function EnergyJourney({ onOpen }) {
       meta={["责任岗：能源管理员", "范围：按选定计量点", "期间：按抄表期"]}
       back={{ href: "#workbench", label: "返回我的工作" }}
       summary={[
-        { label: "表计台账", value: real ? `${real.meters}` : "—", note: real ? `其中 LEGACY 占位 ${real.legacyMeters}` : "读取中", tone: "warn" },
+        { label: "表计台账", value: real ? `${real.meters}` : "—", note: real ? `其中历史迁移记录 ${real.legacyMeters}` : "读取中", tone: "warn" },
         { label: "表计绑定", value: real ? `${real.bindings}` : "—", note: "没有绑定关系", tone: "danger" },
         { label: "抄表读数", value: "0", note: "库里没有读数表", tone: "danger" },
         { label: "用量分摊", value: "0", note: "没有可分摊的用量", tone: "info" },

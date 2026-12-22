@@ -179,7 +179,7 @@ export function PayrollSettlementPage(props: PayrollSettlementPageProps): React.
   return (
     <div className="payroll-settlement-page" data-testid="payroll-settlement-page">
       <ProtoPage
-        eyebrow="HR-04 / 工资发布与清偿"
+        eyebrow="工资发布与清偿"
         title="工资发布与清偿"
         hint={<>先看条件与输入：<strong>草算是不是最终版、批准过没过、账号全不全</strong>——三样缺一，发布就是空转。发出去的那一版不可变，要改走补发或扣回，新增一条并写原因。</>}
         tabs={[

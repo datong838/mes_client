@@ -257,7 +257,7 @@ export function ResourceLoadPage(props: ResourceLoadPageProps): React.ReactEleme
   return (
     <div data-testid="resource-load-page">
       <ProtoPage
-        eyebrow="PROD-05 / 设备日程与负荷"
+        eyebrow="设备日程与负荷"
         title="设备日程与负荷"
         hint={
           <>

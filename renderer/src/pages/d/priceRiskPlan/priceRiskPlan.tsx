@@ -323,7 +323,7 @@ export function PriceRiskPlanPage(props: PriceRiskPlanPageProps): JSX.Element {
   return (
     <div className="price-risk-plan-page" data-testid="price-risk-plan-page">
       <ProtoPage
-        eyebrow="FN-07 / 价格敞口与资金计划"
+        eyebrow="价格敞口与资金计划"
         title="价格敞口与资金计划"
         hint={
           <>

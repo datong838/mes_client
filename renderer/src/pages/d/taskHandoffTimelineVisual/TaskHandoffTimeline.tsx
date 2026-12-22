@@ -15,7 +15,7 @@ const fmtN = (v) => Number(v || 0).toLocaleString('zh-CN');
 const stages = [
   {id: 'sales', label: '销售跟单', status: '交期待核', title: '核对客户交付安排', detail: '销售跟单按订单核客户期望交期与已发/未发数量。库里未交订单是真数，但本系统订单全部是 draft 快照，没有「已确认订单」这个状态。', next: '交期核对完，把「可发数量 + 期望发货日」交仓储；这一段没有交接记录表，靠单号口头对齐。', href: '#order-journey', action: '查看订单跟进'},
   {id: 'warehouse', label: '仓储发货', status: '发货待安排', title: '核对发货准备', detail: '仓储按物料×部门仓看成品结存与待发量，再确认包装与装车条件。结存与待发量都是真数，可发上限 = min(待发量, 结存)。', next: '核对完可发数量与包装，把装车信息交物流；发货本身走现有数据发货通知，不在本页。', href: '#shipping', action: '查看发货工作区'},
-  {id: 'logistics', label: '物流调度', status: '运输待核', title: '核对运输安排', detail: '物流按批次核车辆、承运时间与交接资料。库里没有运输计划表，也没有派车记录，所以运输安排无法在系统内核对。', next: '运输与签收按实际单据核对后再反馈销售跟单；本页不生成任何运输记录。', href: '#transport-delivery', action: '查看运输交付'},
+  {id: 'logistics', label: '物流调度', status: '运输待核', title: '核对运输安排', detail: '物流按批次核车辆、承运时间与交接资料。尚无运输计划与派车记录，运输安排暂不在系统内核对。', next: '运输与签收按实际单据核对后再反馈销售跟单；本页不生成任何运输记录。', href: '#transport-delivery', action: '查看运输交付'},
 ];
 
 // handoffChecks 的 items 文案（Q68）：原写死「未交 5,369 单」「实发 31,661 行」——
@@ -33,7 +33,7 @@ const handoffChecksSkeleton = {
   ]},
   logistics: {from: '仓储发货准备', to: '仓储与销售跟单', items: [
     {t: () => '核对车辆、承运时间及交接资料'},
-    {t: () => '库里没有运输计划与派车记录，运输安排需线下核对'},
+    {t: () => '暂无运输计划与派车记录，运输安排需线下核对'},
     {t: (n) => `签收与实发以现有发货表为准（实发 ${n} 行）`},
   ]},
 };
@@ -79,7 +79,7 @@ export default function TaskHandoffTimeline() {
 
     <div className="tht-notice">{err
       ? `订单与发货口径读取失败（${err}），本页不摆任何编造的订单号与吨数。`
-      : `库里没有通用交接表：跨岗交接这件事本身没有记录，本页只讲岗位分工与核对要点。订单 ${numTxt(real?.orders)} 张在新库全部是 draft 快照（sales_order_line 全部 open），履约事实只能看现有发货三张表。`}</div>
+      : `暂未建立通用交接记录：跨岗交接本身暂无记录，本页只讲岗位分工与核对要点。订单 ${numTxt(real?.orders)} 张在新库全部是 draft 快照（sales_order_line 全部 open），履约事实只能看现有发货三张表。`}</div>
 
     <section className="tht-summary">
       <div><span>未交订单</span><strong>{pending === null ? '…' : `${fmtN(pending)} 单`}</strong><small>page/orderSecondDelivery 实测</small></div>

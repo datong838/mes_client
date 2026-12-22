@@ -313,7 +313,7 @@ export function DesignStatesPage({ http }: DesignStatesPageProps): React.ReactEl
   return (
     <section data-testid="design-states-page">
       <ProtoPage
-        eyebrow="ENG-04 / 设计状态与修订"
+        eyebrow="设计状态与修订"
         title="设计状态"
         hint={
           <>

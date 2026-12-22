@@ -37,7 +37,7 @@ interface AvailabilityRow {
 
 export const EquipmentAvailabilityLivePage: React.FC = () => (
   <LiveList<AvailabilityRow>
-    eyebrow="EQ-01 / 设备可用性"
+    eyebrow="设备可用性"
     title="设备可用性"
     lead="可用性看当下：设备在台账里不等于能用，能开不等于现在空着。三个判断分开看。"
 tabs={[
@@ -61,7 +61,7 @@ tabs={[
       { key: 'code', title: '设备编码', render: (r) => r.equipmentCode },
       { key: 'name', title: '设备名称', render: (r) => dash(r.equipmentName) },
       { key: 'proc', title: '对应工序', render: (r) => dash(r.processCode) },
-      { key: 'raw', title: '状态原码', render: (r) => dash(r.statusRaw) },
+      { key: 'raw', title: '状态', render: (r) => dash(r.statusRaw) },
       {
         key: 'avail',
         title: '可排产',
@@ -92,7 +92,7 @@ interface CustodyRow {
 
 export const MoldCustodyLivePage: React.FC = () => (
   <LiveList<CustodyRow>
-    eyebrow="MD-02 / 模具收发"
+    eyebrow="模具收发"
     title="模具收发"
     lead="借出与归还要两侧签字。本人受领才算交接完成——只发不签，出问题找不到人。"
 tabs={[
@@ -154,7 +154,7 @@ const EVAL_LABEL: Record<string, string> = {
 
 export const MoldRetirementLivePage: React.FC = () => (
   <LiveList<RetirementRow>
-    eyebrow="MD-05 / 模具报废评估"
+    eyebrow="模具报废评估"
     title="模具报废评估"
     lead="累计模次接近设计寿命就该评估，不是等到报废才处理。报废要工程结论，不能凭感觉。"
 tabs={[
@@ -191,7 +191,7 @@ tabs={[
         render: (r) => (r.reEvaluationRequired ? <span className="badge danger">是</span> : '—'),
       },
     ]}
-    note="现有数据没有模具寿命上限（designLife 全 0），因此本页只给「使用次数 + 累计模次 + 是否需重评」，不编造剩余寿命。"
+    note="现有数据没有模具寿命上限（寿命数据暂无），因此本页只给「使用次数 + 累计模次 + 是否需重评」，不编造剩余寿命。"
   />
 );
 
@@ -214,7 +214,7 @@ interface TrialRow {
 
 export const MoldTrialLivePage: React.FC = () => (
   <LiveList<TrialRow>
-    eyebrow="MD-03 / 试模记录"
+    eyebrow="试模记录"
     title="试模记录"
     lead="修好模具必试模。试模首件的实测值是后续验收的基准，缺了这一步后面全靠口碑。"
 tabs={[
@@ -359,7 +359,7 @@ export const ToolingOverviewLivePage: React.FC = () => {
   return (
     <div className="live-list">
       <ProtoPage
-        eyebrow="MD-01 / 模具台账"
+        eyebrow="模具台账"
         title="模具台账"
         hint="模具总数、借还/维护待办与模具明细（编码、名称、使用次数、最近使用）。模具不产生产量，但决定产量是不是废品。"
         tabs={[
@@ -400,7 +400,7 @@ export const ToolingOverviewLivePage: React.FC = () => {
         <ProtoSection
           title="模具清单"
           meta={`共 ${total.toLocaleString('zh-CN')} 副`}
-          lead="「状态原码」是现有系统码值，没有字典就不翻译。使用次数接近设计寿命的模具，要提前排维护，别等它坏在产线上。"
+          lead="「状态」是现有系统的状态值，没有对照字典就不翻译。使用次数接近设计寿命的模具，要提前排维护，别等它坏在产线上。"
         >
           <div className="table-scroll">
       <table>
@@ -410,7 +410,7 @@ export const ToolingOverviewLivePage: React.FC = () => {
             <th>模具名称</th>
             <th style={{ textAlign: 'right' }}>使用次数</th>
             <th>最近使用</th>
-            <th>状态原码</th>
+            <th>状态</th>
           </tr>
         </thead>
         <tbody>

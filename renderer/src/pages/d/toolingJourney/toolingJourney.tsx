@@ -248,7 +248,7 @@ export function ToolingJourneyPage(props: ToolingJourneyPageProps): React.ReactE
   return (
     <div data-testid="tooling-journey-page">
       <ProtoPage
-        eyebrow="MD-04 / 模具处置与退役"
+        eyebrow="模具处置与退役"
         title="模具处置台账"
         hint={
           <>

@@ -30,20 +30,20 @@ export default function PayrollCorrection() {
   const views = [
     {
       id: 'original', label: '原记录', code: '无（没有工资条）', amount: '未产生', status: '无已支付历史',
-      detail: `原记录要来自算过的工资单与支付记录：payroll_run ${real ? fmtN(real.payrollRuns) : '…'} 行、payroll_line ${real ? fmtN(real.payrollLines) : '…'} 行都是迁移占位，payroll_payment_allocation ${real ? fmtN(real.payrollAllocations) : '…'} 行。没有支付分摊记录，就谈不上「已支付历史」。`,
-      date: '无', period: '未指定期间', owner: '薪资专员岗',
+      detail: `原记录要来自算过的工资单与支付记录：现有工资单 ${real ? fmtN(real.payrollRuns) : '…'} 行、工资明细 ${real ? fmtN(real.payrollLines) : '…'} 行均为历史迁移记录，工资支付分摊 ${real ? fmtN(real.payrollAllocations) : '…'} 行。没有支付分摊记录，就谈不上「已支付历史」。`,
+      date: '无', period: '期间待定', owner: '薪资专员岗',
       next: '先有算过的工资单与支付记录，才有原记录可看。',
     },
     {
       id: 'draft', label: '更正草稿', code: '无（没有调整单）', amount: '未产生', status: '无草稿',
-      detail: `更正草稿要落 payroll_adjustment，实测 ${real ? fmtN(real.payrollAdjustments) : '…'} 行。没有原记录也就没有「拟调整金额」与差额，草稿无处生成。`,
-      date: '未发生', period: '未指定期间', owner: '薪资专员岗',
+      detail: `更正草稿要登记为调整单，现有 ${real ? fmtN(real.payrollAdjustments) : '…'} 行。没有原记录也就没有「拟调整金额」与差额，草稿无处生成。`,
+      date: '未发生', period: '期间待定', owner: '薪资专员岗',
       next: '更正依据（原记录 + 差额理由）齐了再谈草稿；草稿不代表已批准或已支付。',
     },
     {
       id: 'review', label: '后续核对', code: '无（没有核对单）', amount: '未产生', status: '无核对记录',
-      detail: `核对与差额要独立成单：payroll_appeal 无记录、payroll_adjustment 无记录。库里没有「差额待核」这类记录。`,
-      date: '未发生', period: '未指定期间', owner: '薪资负责人岗',
+      detail: `核对与差额要独立成单：申诉记录、调整记录均为 0 条。现有数据里没有「差额待核」这类记录。`,
+      date: '未发生', period: '期间待定', owner: '薪资负责人岗',
       next: '核对、审批、支付是三步；本库一步都没发生过。',
     },
   ];
@@ -61,10 +61,10 @@ export default function PayrollCorrection() {
     <header className="pcd-header"><div><p>本人资料 / 工资更正</p><h1>查看本人工资更正草稿</h1><span>分别查看原记录和拟调整内容。</span></div><a href="#people-journey">返回人员与薪资跟进</a></header>
     <div className="pcd-notice">{err
       ? `工资口径读取失败（${err}），本页不摆任何编造的工资单号与金额。`
-      : `现有数据口径：工资单 ${real ? fmtN(real.payrollRuns) : '…'} 行、工资行 ${real ? fmtN(real.payrollLines) : '…'} 行（迁移占位）、调整单 ${real ? fmtN(real.payrollAdjustments) : '…'} 行、工资条 ${real ? fmtN(real.payrollStatements) : '…'} 份、支付分摊 ${real ? fmtN(real.payrollAllocations) : '…'} 行 —— 没有算过的工资，也没有更正。本页只展示本人的原记录、更正草稿与差额核对，不展示他人资料；查看不会修改历史、不会提交更正，也不会付款。`}</div>
+      : `现有数据口径：工资单 ${real ? fmtN(real.payrollRuns) : '…'} 行、工资行 ${real ? fmtN(real.payrollLines) : '…'} 行（历史迁移记录）、调整单 ${real ? fmtN(real.payrollAdjustments) : '…'} 行、工资条 ${real ? fmtN(real.payrollStatements) : '…'} 份、支付分摊 ${real ? fmtN(real.payrollAllocations) : '…'} 行 —— 没有算过的工资，也没有更正。本页只展示本人的原记录、更正草稿与差额核对，不展示他人资料；查看不会修改历史、不会提交更正，也不会付款。`}</div>
 
     <section className="pcd-summary">
-      <div><span>工资期间</span><strong>未指定</strong><small>没有工资单，谈不上期间</small></div>
+      <div><span>工资期间</span><strong>待定</strong><small>没有工资单，谈不上期间</small></div>
       <div><span>已支付历史</span><strong>未产生</strong><small>支付分摊 无记录</small></div>
       <div><span>拟调整差额</span><strong>未产生</strong><small>没有原记录可比</small></div>
       <div><span>责任岗</span><strong>薪资专员岗</strong><small>审批 薪资负责人岗（不写具体人）</small></div>
@@ -95,7 +95,7 @@ export default function PayrollCorrection() {
           <div><dt>说明</dt><dd>{current.detail}</dd></div>
         </dl>
         <div className="pq-exception">{exceptions.map((item) => <article key={item.title} className={item.tone}><strong>{item.title}</strong><p>{item.text}</p></article>)}</div>
-        <div className="pq-outcome"><strong>{current.label}</strong><p>当前状态：{current.status} · 所属期间 {current.period} · 责任岗 {current.owner}</p><p>本次查看不上账、不修改已支付历史、不提交更正，也不发起任何支付。</p></div>
+        <div className="pq-outcome"><strong>{current.label}</strong><p>当前状态：{current.status} · 所属期间 {current.period} · 责任岗 {current.owner}</p><p>本页只查看与暂存草稿，正式办理在工作区完成；不上账、不修改已支付历史、不发起任何支付。</p></div>
         <div className="pcd-note"><strong>下一步</strong><p>{current.next}</p></div>
         <a className="pcd-link" href="#payroll-settlement">查看薪资工作区 →</a>
         <small className="pcd-hint">进入工作区后请重新选择资料，页面不会自动带入。</small>

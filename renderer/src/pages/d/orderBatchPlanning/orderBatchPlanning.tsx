@@ -346,7 +346,7 @@ export function OrderBatchPlanningPage(props: OrderBatchPlanningPageProps): Reac
   return (
     <div className="page-order-batch-planning" data-testid="page-order-batch-planning">
       <ProtoPage
-        eyebrow="SO-06 / 分批确认"
+        eyebrow="分批确认"
         title="预览订单分批安排"
         hint={
           <>
@@ -355,20 +355,7 @@ export function OrderBatchPlanningPage(props: OrderBatchPlanningPageProps): Reac
             无交期行被诚实排除（<code>无交期排除</code> 计数）。
           </>
         }
-        tabs={[
-          { label: '订单交付结果', path: '/order/outcome' },
-          { label: '订单分批排产（本步骤）', path: '/order/batch-planning', current: true },
-          { label: '订单链路走查', path: '/order/link-audit' },
-          { label: '改单影响预览', path: '/order/change-preview' },
-        ]}
         stepLabel={{ title: '订单承诺链', note: '需求 → 报价 → 分批确认 → 履约 → 结算' }}
-        steps={[
-          { title: '需求确认', owner: '销售 / 客户', state: 'done' },
-          { title: '报价确认', owner: '销售 / 财务', state: 'done' },
-          { title: '分批确认', owner: '销售 / 计划', state: 'current' },
-          { title: '交付履约', owner: '计划 / 车间' },
-          { title: '结算关闭', owner: '财务' },
-        ]}
       >
         <ProtoSection title="预览参数" bleed={false} meta="只读预览 · 不落库">
       <section className="filter-bar" aria-label="查询条件">

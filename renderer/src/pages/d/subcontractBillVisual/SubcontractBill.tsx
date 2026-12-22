@@ -84,7 +84,7 @@ export default function SubcontractBill() {
     const isIssue = view === 'issue';
     return <>
       <div><span>{isIssue ? '出库单' : '入库单'}</span><strong>{num(sum.summary?.bills)}</strong><small>{sum.summary?.billDateMin} ~ {sum.summary?.billDateMax}</small></div>
-      <div><span>数量合计</span><strong>{num(sum.summary?.quantity)}</strong><small>原值，单位以现有数据为准</small></div>
+      <div><span>数量合计</span><strong>{num(sum.summary?.quantity)}</strong><small>单位以现有数据为准</small></div>
       <div><span>重量合计</span><strong>{num(sum.summary?.weight)}</strong><small>kg</small></div>
       <div><span>金额</span><strong>{isIssue ? '未对账' : `${wan(sum.summary?.amountTotal)} 万`}</strong>
         <small>{isIssue ? '出库侧未做全量核对，不给金额' : '数量×单价 = 表头，逐单差 0'}</small></div>
@@ -222,7 +222,7 @@ export default function SubcontractBill() {
           <div className="rp-block">
             <p className="rp-block-head">口径说明</p>
             <p className="rp-muted">
-              委外明细的工单号生产工单号与采购单号（cgdh）在现有数据实测为空，
+              委外明细的工单号生产工单号与采购单号（cgdh）在现有数据里为空，
               因此无法挂到具体工单，只能按「产品 + 工序」维度核算加工费。
               出库侧金额未做全量对账，故不展示——宁可少一个字段，也不给没核对过的金额。
             </p>

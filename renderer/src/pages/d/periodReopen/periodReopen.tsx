@@ -220,7 +220,7 @@ export function PeriodReopenPage(props: PeriodReopenPageProps): React.ReactEleme
   return (
     <div className="period-ledger-page" data-testid="period-reopen-page">
       <ProtoPage
-        eyebrow="FIN-10 / 会计期间与关账"
+        eyebrow="会计期间与关账"
         title="会计期间台账"
         hint={
           <>
@@ -228,20 +228,7 @@ export function PeriodReopenPage(props: PeriodReopenPageProps): React.ReactEleme
             回答两个问题：账做到哪一期了？哪些月有业务却完全没盘点？
           </>
         }
-        tabs={[
-          { label: '铝锭价格', path: '/finance/aluminium-price' },
-          { label: '铝价与套保平仓', path: '/finance/hedge-closing' },
-          { label: '期间资金计划预览', path: '/finance/fund-plan-preview' },
-          { label: '会计期间台账（本步骤）', path: '/finance/periods', current: true },
-        ]}
         stepLabel={{ title: '经营与关账', note: '铝价观察 → 敞口判断 → 锁价 → 资金计划 → 关账' }}
-        steps={[
-          { title: '现价观察', owner: '采购 / 经营', state: 'done' },
-          { title: '套保锁价', owner: '经营 / 财务', state: 'done' },
-          { title: '资金计划', owner: '财务', state: 'done' },
-          { title: '收付与核销', owner: '财务', state: 'done' },
-          { title: '期间关账', owner: '财务', state: 'current' },
-        ]}
       >
 
       <div className="status-line">

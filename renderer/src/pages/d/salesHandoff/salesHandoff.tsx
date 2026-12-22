@@ -236,7 +236,7 @@ export function SalesHandoffPage(props: SalesHandoffPageProps): React.ReactEleme
     <section className="tnet-page tnet-page--sales-handoff" data-testid="sales-handoff-page">
 
       <ProtoPage
-        eyebrow="SO-12 / 销售交接"
+        eyebrow="销售交接"
         title="销售交接"
         hint={
           <>

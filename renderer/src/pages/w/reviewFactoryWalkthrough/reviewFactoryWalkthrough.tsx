@@ -339,7 +339,7 @@ export function ReviewFactoryWalkthrough(props: ReviewFactoryWalkthroughProps): 
   return (
     <section className="page-review-factory-walkthrough" data-testid="page-review-factory-walkthrough">
       <ProtoPage
-        eyebrow="REV-01 / 工厂走查评审"
+        eyebrow="工厂走查评审"
         title="从来料到现场与交付 · 工厂走查评审"
         hint={
           <>

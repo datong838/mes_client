@@ -152,7 +152,7 @@ export function AluminiumPricePage({ api, initialQuery }: AluminiumPricePageProp
   return (
     <div className="aluminium-price-page" data-testid="aluminium-price-page">
       <ProtoPage
-        eyebrow="FIN-08 / 铝价观察"
+        eyebrow="铝价观察"
         title="铝锭价格"
         hint={
           <>
@@ -160,20 +160,7 @@ export function AluminiumPricePage({ api, initialQuery }: AluminiumPricePageProp
             平台与录入人是现有数据代码（平台 0/1/2、录入人为工号），库里没有对应字典，按原值显示。
           </>
         }
-        tabs={[
-          { label: '铝锭价格（本步骤）', path: '/finance/aluminium-price', current: true },
-          { label: '铝价与套保平仓', path: '/finance/hedge-closing' },
-          { label: '期间资金计划预览', path: '/finance/fund-plan-preview' },
-          { label: '会计期间台账', path: '/finance/periods' },
-        ]}
         stepLabel={{ title: '经营与关账', note: '铝价观察 → 敞口判断 → 锁价 → 资金计划 → 关账' }}
-        steps={[
-          { title: '现价观察', owner: '采购 / 经营', state: 'current' },
-          { title: '采销对比', owner: '经营' },
-          { title: '套保锁价', owner: '经营 / 财务' },
-          { title: '资金计划', owner: '财务' },
-          { title: '期间关账', owner: '财务' },
-        ]}
       >
         <ProtoSection title="行情工具栏" bleed={false} meta="按日行情">
       <section className="toolbar" aria-label="工具栏">

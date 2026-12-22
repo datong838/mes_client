@@ -234,7 +234,7 @@ export const ReviewPortal: React.FC<ReviewPortalProps> = ({ client, pageSize }) 
   return (
     <section className="w-review-portal" data-testid="w-review-portal">
       <ProtoPage
-        eyebrow="SY-03 / 审核门户"
+        eyebrow="审核门户"
         title="审核门户"
         hint={
           <>

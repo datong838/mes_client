@@ -59,7 +59,7 @@ export default function SalesFeeSettlement() {
 
     <header className="rp-head">
       <div>
-        <p className="eyebrow">FN-05 · 业务费</p>
+        <p className="eyebrow">业务费</p>
         <h1>业务费用结算</h1>
         <p className="rp-sub">按业务员算这一期该拿多少。<b>基数分两种</b>：新客户首年按发货额（要冲量），老客户按回款额（防压货拿提成）；<b>超账期要计息</b>，从提成里冲减。这里只出「应结」，不代发工资。</p>
       </div>
@@ -67,7 +67,7 @@ export default function SalesFeeSettlement() {
         <div><span>应结合计</span><strong>{yuan(totalNet)}</strong><small>{period} · {all.length} 人</small></div>
         <div><span>未结差额</span><strong>{yuan(totalGap)}</strong><small>应结 − 已结</small></div>
         <div><span>待批准</span><strong>{pending} 人</strong><small>批准后才能结算</small></div>
-        <div><span>政策版本</span><strong>未配置</strong><small>业务费政策表 无记录</small></div>
+        <div><span>政策版本</span><strong>未配置</strong><small>业务费政策暂无记录</small></div>
       </div>
     </header>
 

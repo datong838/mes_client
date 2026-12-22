@@ -379,7 +379,7 @@ export function ReportingPage({ apiClient }: ReportingPageProps): React.ReactEle
     <div className="tnet-reporting-page" data-testid="tnet-reporting-page">
 
       <ProtoPage
-        eyebrow="PROD-13 / 生产报工"
+        eyebrow="生产报工"
         title="生产报工"
         hint={
           <>

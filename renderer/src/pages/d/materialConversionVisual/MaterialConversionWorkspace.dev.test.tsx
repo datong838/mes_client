@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import MaterialConversionWorkspace, { CONV_NODE_STEPS, CONV_STEPPER_GOAL, CONV_STEPPER_HINT } from './MaterialConversionWorkspace';
+import MaterialConversionWorkspace, { CONV_NODE_STEPS, CONV_STEPPER_GOAL, CONV_STEPPER_HINT, CONV_BOUNDARY, CONV_STEP_TABS } from './MaterialConversionWorkspace';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENTRY_SRC = readFileSync(join(HERE, 'MaterialConversionWorkspace.tsx'), 'utf-8');
@@ -21,11 +21,27 @@ describe('N41 顶部节点条（转换四节点，当前=原物料）', () => {
     expect(CONV_STEPPER_HINT).toContain('8,482');
   });
 
-  it('首屏渲染节点条：当前节点 1/4、只读说明', () => {
+  it('P57 甲档：无 NodeStepper，改 4 段可点步骤条 + 边界句', () => {
     const html = renderToStaticMarkup(<MaterialConversionWorkspace />);
-    expect(html).toContain('data-node-stepper');
-    expect(html).toContain('当前节点 1/4');
-    expect(html).toContain('aria-current="step"');
+    expect(html).not.toContain('data-node-stepper');
+    expect(html).toContain('conversion-step-tabs');
+    expect(html).toContain('conversion-boundary');
+    expect((html.match(/role="tab"/g) || []).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('P57 口径业务化：边界句 + 无违规词 + 平衡口径折叠 + AI 折叠块', () => {
+    expect(CONV_BOUNDARY).toContain('六组');
+    expect(CONV_STEP_TABS.map((t) => t.label)).toEqual(['原物料', '转换单', '投入产出', '平衡与归属']);
+    expect(CONV_STEPPER_HINT).toContain('8,482');
+    const html = renderToStaticMarkup(<MaterialConversionWorkspace />);
+    const txt = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    for (const w of ['work_operation', 'create_actual', 'bind_existing', 'release_unprocessed_input', 'reverse_attribution', 'void_batch', 'native_only', 'owner预约', 'stock40kg', 'NULL / 本次无此项', 'SHA-256', 'nativeResultInstancePointer', '准确原命令', 'material_conversion_feedstock', 'record_loss', 'processing receipt', 'resolutionKind', 'sourceEligibility']) {
+      expect(txt).not.toContain(w);
+    }
+    expect(ENTRY_SRC).toContain('投入来源');
+    expect(ENTRY_SRC).toContain('平衡口径说明');
+    expect(txt).toContain('AI 辅助核对');
+    expect(txt).toContain('材料转换跟单岗');
   });
 });
 

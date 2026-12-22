@@ -67,3 +67,18 @@
 .conv-settle-foot{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:900px){.conv-settle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.conv-settle-review{padding:12px}}
+
+/* P57 · R35 甲档：只读边界句 + 4 段可点步骤条 + 六组收敛 + 平衡口径折叠 + AI 块 */
+.conversion-boundary{margin:12px 0;padding:10px 12px;border:1px solid var(--blue-line,#cfdcf2);border-left:3px solid var(--blue,#27489c);border-radius:8px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c);font-size:12px;line-height:1.6}
+.conversion-step-tabs{margin:12px 0 6px}
+.conversion-step-tabs > button{flex-wrap:wrap;gap:0 6px;text-align:left;max-width:100%;white-space:normal}
+.conversion-step-tabs > button small{color:inherit;opacity:.82;font-size:11px;line-height:1.35}
+@media(max-width:520px){.conversion-step-tabs > button{flex:1 1 100%;border-radius:6px;border-bottom:1px solid transparent}}
+.conversion-group-current{margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--blue-soft,#e8eefb);color:var(--blue,#27489c);font-size:11px;font-weight:650}
+.conversion-group-other{display:block;margin:4px 0 0 8px;color:#7387a2;font-size:11px}
+.conversion-balance-note{margin:10px 0;border:1px solid #dbe4f0;border-radius:8px;padding:8px 12px;background:#f8fafd}
+.conversion-balance-note summary{cursor:pointer;color:#3d5578;font-size:12px;font-weight:600}
+.conversion-balance-note p{margin:8px 0 0;font-size:12px;line-height:1.7;color:#4a5f7c}
+.conversion-ai{margin:12px 0;padding:4px 16px 12px;border:1px solid var(--blue-line,#cfdcf2);border-radius:12px;background:var(--blue-soft,#e8eefb);color:var(--ink,#27489c)}
+.conversion-ai summary{font-weight:700;color:var(--blue,#27489c);min-height:44px;display:flex;align-items:center;cursor:pointer}
+.conversion-ai ol{display:grid;gap:8px;margin:12px 0;padding-left:22px}

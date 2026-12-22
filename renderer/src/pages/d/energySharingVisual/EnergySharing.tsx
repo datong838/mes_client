@@ -31,7 +31,7 @@ export default function EnergySharing({ onBack }) {
       eyebrow="能源工作 / ENE-02 分摊"
       title="能源分摊比例与成本"
       lead="分摊先确定比例与依据，再由成本岗按单价计算金额。比例、用量与金额三列分开确认，本页试算不发布分摊、不生成成本凭证。"
-      meta={["分摊分享记录：无记录（energy-sharing/shares 实测）", "分摊运行：尚无记录（energy_allocation_run）", "表计台账：迁移占位"]}
+      meta={["分摊分享记录：暂无记录", "分摊运行：尚无记录", "表计台账：历史迁移记录"]}
       back={{ href: "#energy-journey", label: "返回能源跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[

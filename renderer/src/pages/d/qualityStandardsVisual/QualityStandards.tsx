@@ -38,7 +38,7 @@ export default function QualityStandards({onBack}){
    <div className="qs-title"><div><p className="qs-kicker">{current?`${current.itemTypeName} · 类型 ${current.itemTypeId}`:'未选择类型'}</p><h2>{current?current.itemTypeName:'—'}</h2></div><span className="qs-status">无标准</span></div>
    <dl className="qs-facts">
     <div><dt>标准版本</dt><dd>未编制（standards 无记录）</dd></div>
-    <div><dt>适用检验单</dt><dd>无：inspection 仅有迁移占位、inspection_result 无记录</dd></div>
+    <div><dt>适用检验单</dt><dd>暂无：检验单与检验结果暂无记录</dd></div>
     <div><dt>责任岗位</dt><dd>质量负责人 / 检验员</dd></div>
    </dl>
    <div className="qs-items"><strong>{current?current.itemTypeName:'该类型'} · 检查项目</strong>

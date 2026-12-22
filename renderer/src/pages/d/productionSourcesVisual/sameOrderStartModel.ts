@@ -54,7 +54,7 @@ export function readSameOrderStart(context,s){
   if(!f.custodyBudgetRead.complete||['uses','returns','transfers','reversals'].some(k=>!Array.isArray(f.custodyBudgetRead[k])||f.custodyBudgetRead[k].length))throw Error('材料在手的完整后继预算未齐或已有后续处置，请核实际剩余份额，不沿旧领料量。');
   const placement=f.materialPlacement,issued=material.current,actualMembers=issueState.receipts.flatMap(r=>r.selection);
   if(issueUnits(issued.custodyQuantity)!==issueUnits(f.policy.materialRequiredQuantity))throw Error('本工序需到位'+f.policy.materialRequiredQuantity+'千克，本单当前在手'+issued.custodyQuantity+'千克；请先交仓储补齐本单剩余原料，不能把预留当已到位。');
-  if(placement.state!=='ready')throw Error('本单原料的现场到位尚未确认，请交陈领料核实际位置，不能只凭仓储领料回执开工。');
+  if(placement.state!=='ready')throw Error('本单原料的现场到位尚未确认，请交受领员工核实际位置，不能只凭仓储领料回执开工。');
   if(placement.qualityState!=='eligible'||placement.qualityPurpose!=='production')throw Error('本单原料当前生产用途受限，请交质量岗核清后重新读取。');
   if(f.policy.materialAvailability!=='same_operation_confirmed_staging'||issued.productionUseQuantity!=='0'||placement.workOperationId!==op.id||placement.state!=='ready'||placement.qualityPurpose!=='production'||placement.qualityState!=='eligible'||!placement.locationId||!placement.id||!same([...placement.memberIds].sort(),[...actualMembers].sort())||issueState.receipts.some(r=>r.custody.toEmployeeId!==placement.holderEmployeeId||r.custody.toWorkOperationId!==op.id)||time(placement.observedAt)>clock||clock-time(placement.observedAt)>freshness)throw Error('本单材料真实在手、指定保管人、现场到位或当前质量用途未齐；不能只拿预留或领料量证明可开工。');
   if(f.resources.length!==required.length||new Set(f.resources.map(r=>r.id)).size!==required.length||!same(f.resources.map(r=>r.id).sort(),[...required].sort()))throw Error('当前资源现场集合不完整，不能省略模具或人员。');

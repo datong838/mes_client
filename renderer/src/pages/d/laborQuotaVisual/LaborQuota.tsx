@@ -55,7 +55,7 @@ export default function LaborQuota() {
 
     <header className="rp-head">
       <div>
-        <p className="eyebrow">HR-03 · 班产标准</p>
+        <p className="eyebrow">班产标准</p>
         <h1>员工定额</h1>
         <p className="rp-sub">定额是「一个人一个班该做多少」的标准，实际做了多少在报工里。<b>个人定额盖住职务定额</b>，到期自动回落；最高定额是天花板，超产也按上限计——这不是克扣，是防止某个工位用低质高产刷钱。</p>
       </div>
@@ -63,7 +63,7 @@ export default function LaborQuota() {
         <div><span>定额条目</span><strong>{QUOTAS.length}</strong><small>{QUOTAS.length?`职务 ${QUOTAS.filter(q=>q.kind==='职务').length} · 个人 ${QUOTAS.filter(q=>q.kind==='员工').length} · 上限 ${QUOTAS.filter(q=>q.kind==='上限').length}`:'现有数据没有定额条目'}</small></div>
         <div><span>覆盖人数</span><strong>{QUOTAS.filter(q => q.type !== '最高').reduce((s, q) => s + q.holders, 0)} 人</strong><small>按现行定额</small></div>
         <div><span>个人定额</span><strong>{cover} 项</strong><small>{QUOTAS.length?`${asOf} 生效`:'无个人定额可查'}</small></div>
-        <div><span>数据来源</span><strong>无</strong><small>库内无定额主数据、无 page/labor-quota 端点</small></div>
+        <div><span>数据来源</span><strong>无</strong><small>库内无定额主数据暂无</small></div>
       </div>
     </header>
 
@@ -97,7 +97,7 @@ export default function LaborQuota() {
               <td>{q.ver}</td>
               <td title={q.src}>{q.src.length > 12 ? `${q.src.slice(0, 12)}…` : q.src}</td>
               <td>{q.status === '现行' ? <span className="rp-tag is-ok">现行</span> : <span className="rp-tag is-wait">{q.status}</span>}</td>
-            </tr>)}{!shown.length&&<tr><td colSpan={8} role="status">现有数据没有劳动定额：库里没有定额主表，服务端也没有对应端点，因此本表不预置任何示例定额、对象与版本。</td></tr>}</tbody>
+            </tr>)}{!shown.length&&<tr><td colSpan={8} role="status">现有数据没有劳动定额：定额主数据尚未建立，因此本表不预置任何示例定额、对象与版本。</td></tr>}</tbody>
           </table>
         </div>
         <Pager page={Math.min(page, pages)} pages={pages} total={rows.length} size={PAGE_SIZE} onChange={setPage} />

@@ -256,7 +256,7 @@ export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): Reac
   return (
     <div className="order-link-audit">
       <ProtoPage
-        eyebrow="SO-08 / 履约接力与责任跟进"
+        eyebrow="履约接力与责任跟进"
         title="订单链路走查"
         hint={
           <>
@@ -264,20 +264,7 @@ export function ReviewOrderWalkthrough(props: ReviewOrderWalkthroughProps): Reac
             这是「客户问货到哪了」的答案页：先看责任跟进解决今天的问题，再看责任关系解释为什么总是这一环出问题。
           </>
         }
-        tabs={[
-          { label: '订单交付结果', path: '/order/outcome' },
-          { label: '订单分批排产', path: '/order/batch-planning' },
-          { label: '订单链路走查（本步骤）', path: '/order/link-audit', current: true },
-          { label: '改单影响预览', path: '/order/change-preview' },
-        ]}
         stepLabel={{ title: '订单承诺链', note: '需求 → 报价 → 分批确认 → 履约 → 结算' }}
-        steps={[
-          { title: '需求确认', owner: '销售 / 客户', state: 'done' },
-          { title: '报价确认', owner: '销售 / 财务', state: 'done' },
-          { title: '分批确认', owner: '销售 / 计划', state: 'done' },
-          { title: '交付履约', owner: '计划 / 车间', state: 'current' },
-          { title: '结算关闭', owner: '财务' },
-        ]}
       >
 
       <div className="status-line">

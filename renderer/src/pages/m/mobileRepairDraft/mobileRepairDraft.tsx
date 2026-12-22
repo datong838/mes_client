@@ -293,7 +293,7 @@ export function MobileRepairDraft(props: MobileRepairDraftProps): React.ReactEle
         </button>
 
         <div className="m-hint" data-testid="request-id">
-          幂等键：{requestId || '—'}
+          受理编号：{requestId || '待生成'}
         </div>
       </form>
     </div>

@@ -59,7 +59,7 @@ export default function PeopleJourney({onOpen, onBack}) {
       code: e.id,
       id: 'people',
       title: `${e.employeeName || '—'} · ${e.department || '—'} ${e.role || ''}`.trim(),
-      amount: `职级 ${e.salaryBand || '—'} · 当前薪资 ${money(e.currentSalary)}`,
+      amount: `职级与当前薪资 ${e.salaryBand || '—'} · ${money(e.currentSalary)}`,
       period: e.contractEndDate ? `合同到期 ${String(e.contractEndDate).slice(0, 10)}` : '合同到期 —',
       owner: e.department || '—',
       status: state,
@@ -73,16 +73,16 @@ export default function PeopleJourney({onOpen, onBack}) {
 
   const steps = [
     {id: 'people', number: '01', name: '人员与任职', state: '待核对', owner: '人事专员', title: '查看员工和任职资料',
-      detail: '选择员工后查看档案、部门和岗位资料；合同到期日在档案上，不另建待办表。',
-      facts: [['在职人数', `${stats.inJob} 人（全库）`], ['待续签', `${stats.expiring} 人（全库，合同到期日仅 ${stats.contractFilled} 人已填）`], ['责任岗位', '人事专员']],
+      detail: '选择员工后查看档案、部门和岗位资料；合同到期日在档案上，不另建待办。',
+      facts: [['在职人数', `${stats.inJob} 人（全部）`], ['待续签', `${stats.expiring} 人（全部，合同到期日仅 ${stats.contractFilled} 人已填）`], ['责任岗位', '人事专员']],
       href: '#people', action: '进入人员工作区'},
     {id: 'calculation', number: '02', name: '工资草算', state: '无工资单', owner: '薪资专员', title: '查看工资来源与草算',
-      detail: '现有数据没有工资单与草算记录（payroll 表无数据），本页只给员工与职级档案；薪资计算请进工作区实时算。',
-      facts: [['职级分布', `${stats.bands} 档（P25/P50/P75 分位；baseWages ${stats.zeroPay}/${stats.total} 人为 0，分位切不开）`], ['责任岗位', '薪资专员']],
+      detail: '工资单与草算记录暂无，本页只给员工与职级档案；薪资计算请进工作区实时算。',
+      facts: [['职级分布', `${stats.bands} 档（P25/P50/P75 分位；基础工资 ${stats.zeroPay}/${stats.total} 人为 0，分位切不开）`], ['责任岗位', '薪资专员']],
       href: '#payroll-calculation', action: '进入薪资计算'},
     {id: 'settlement', number: '03', name: '工资结算', state: '无支付记录', owner: '薪资负责人', title: '查看工资结算资料',
-      detail: '现有数据没有工资支付/核销记录，支付结果由财务岗单独核实；本页不展示他人薪资明细。',
-      facts: [['支付记录', '现有数据没有'], ['责任岗位', '薪资负责人']],
+      detail: '工资支付与核销记录暂无，支付结果由财务岗单独核实；本页不展示他人薪资明细。',
+      facts: [['支付记录', '暂无记录'], ['责任岗位', '薪资负责人']],
       href: '#payroll-settlement', action: '进入工资结算'},
   ];
   const step = steps.find(s => s.id === selected) || steps[0];
@@ -107,21 +107,21 @@ export default function PeopleJourney({onOpen, onBack}) {
         <h1>人员与薪资跟进</h1>
         <span className="qj-header-state">
           <i className="qj-dot" data-tone="warning" />
-          {loading ? '正在读取人员档案…' : `员工档案 ${stats.total} 人 · 合同待续签 ${stats.expiring} 人（全库）`}
+          {loading ? '正在读取人员档案…' : `员工档案 ${stats.total} 人 · 合同待续签 ${stats.expiring} 人（全部）`}
         </span>
       </div>
       <button type="button" onClick={() => onBack ? onBack() : (window.location.hash = '#workbench')}>返回我的工作</button>
     </header>
 
     <section className="oj-order" aria-label="人员薪资概况">
-      <div><span>员工档案</span><strong>{loading ? '…' : `${stats.total} 人`}</strong><small>现有数据员工主档（全库）</small></div>
+      <div><span>员工档案</span><strong>{loading ? '…' : `${stats.total} 人`}</strong><small>员工档案（全部）</small></div>
       <div><span>合同待续签</span><strong>{loading ? '…' : `${stats.expiring} 人`}</strong><small>90 天内到期（合同到期日仅 {stats.contractFilled} 人已填）</small></div>
-      <div><span>工资单</span><strong>—</strong><small>现有数据没有工资单数据</small></div>
+      <div><span>工资单</span><strong>—</strong><small>工资单暂无记录</small></div>
       <div><span>当前查看</span><strong>{step.name}</strong><small>{step.owner} · {step.state}</small></div>
     </section>
 
     <section className="oj-todo" aria-label="当前待办">
-      <header><h2>当前待办</h2><span>{loading ? '…' : `共 ${stats.total} 人`} · 本页 {todos.length} 项 · 按合同到期与在职状态</span></header>
+      <header><h2>当前待办</h2><span>{loading ? '…' : `共 ${stats.total} 人`} · 本页 {todos.length} 项 · 按合同到期与在册状态</span></header>
       <div className="pq-todo">{todos.slice(0, 6).map(item => <button type="button" key={item.code} className="pq-todo-item"
         aria-pressed={selected === 'people'} onClick={() => setSelected('people')}>
         <span className="pq-todo-line"><strong>{item.code}</strong><em>{item.status}</em></span>
@@ -165,7 +165,7 @@ export default function PeopleJourney({onOpen, onBack}) {
           </tr>)}</tbody>
         </table>
       </div>
-      {!loading && !todos.length && <p className="qj-empty">{err ? `读取失败：${err}` : '现有数据没有员工档案。'}</p>}
+      {!loading && !todos.length && <p className="qj-empty">{err ? `读取失败：${err}` : '员工档案暂无记录。'}</p>}
 
       <div className="qj-table-head"><h3>例外与结果</h3><span>共 {exceptions.length} 条</span></div>
       <div className="qj-table-wrap">

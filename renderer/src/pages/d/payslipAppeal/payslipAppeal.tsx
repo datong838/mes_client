@@ -357,7 +357,7 @@ export function PayslipAppealPage(props: PayslipAppealPageProps): React.ReactEle
   return (
     <div className="payslip-appeal-page" data-testid="payslip-appeal-page">
       <ProtoPage
-        eyebrow="HR-09 / 我的工资条"
+        eyebrow="我的工资条"
         title="我的工资条"
         hint={
           <>

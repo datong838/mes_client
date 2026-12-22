@@ -184,7 +184,7 @@ export function QuantityUnitReviewPage(props: QuantityUnitReviewPageProps): JSX.
   return (
     <div data-testid="quantity-unit-review-page">
       <ProtoPage
-        eyebrow="QC-02 / 物料数量与单位复核"
+        eyebrow="物料数量与单位复核"
         title="物料数量与单位复核"
         hint={
           <>

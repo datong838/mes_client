@@ -15,7 +15,7 @@ export default function OrderSettlement() {
     return <main className="osd-page">
       <header className="osd-header"><div><p>销售订单 / 分批结算</p><h1>查看订单交付与结算</h1><span>现有数据没有分批交付与分批结算记录，本页不展示任何具体订单与金额。</span></div><a href="#order-journey">返回订单跟进</a></header>
       <div className="osd-notice" role="status">本系统还没有接入分批结算数据：没有任何批次金额或收款状态可展示，这里不预置示例数字。</div>
-      <p className="osd-empty" role="status">当前没有可结算的交付批次：新库没有分批交付与结算表，现有数据只有发货通知、实发与发货单，没有按批次结算。</p>
+      <p className="osd-empty" role="status">当前没有可结算的交付批次：现有数据没有分批交付与结算记录，只有发货通知、实发与发货单，没有按批次结算。</p>
       <a href="#order-journey">返回订单跟进 →</a>
     </main>;
   }

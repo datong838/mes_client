@@ -8,21 +8,21 @@ import './interfaceStates.css';
 // 八类界面状态（空列表 / 加载中 / 范围受限 / 离线待同步 / 部分成功 / 结果未知 / 失败后恢复 / 超时重登）本身是有用的规范，
 // 保留；单号降级成「单据类型」，人名降级成岗位，数量与交期一律 —。
 const rows=[
- {id:'s1',no:'采购到货单',object:'采购到货 · 按单号重查',state:'空列表',tone:'info',owner:'收货岗',scope:'本厂 · 本月到货',due:'未指定',duty:'按单号重查到货差异',qty:'—',sub:'到货差异核对',
+ {id:'s1',no:'采购到货单',object:'采购到货 · 按单号重查',state:'空列表',tone:'info',owner:'收货岗',scope:'本厂 · 本月到货',due:'待定',duty:'按单号重查到货差异',qty:'—',sub:'到货差异核对',
   note:'暂收不等于已入库；清除条件后重查，岗位与状态条件保留。',action:'打开收货工作区',href:'#warehouse'},
- {id:'s2',no:'收货单',object:'收货单 · 待读到货行',state:'加载中',tone:'info',owner:'收货岗',scope:'本厂 · 收货单',due:'未指定',duty:'读取到货行与暂收数量',qty:'—',sub:'暂收数量核对',
+ {id:'s2',no:'收货单',object:'收货单 · 待读到货行',state:'加载中',tone:'info',owner:'收货岗',scope:'本厂 · 收货单',due:'待定',duty:'读取到货行与暂收数量',qty:'—',sub:'暂收数量核对',
   note:'读取完成前不录实收数量；暂收不等于已入库。',action:'打开收货工作区',href:'#warehouse'},
- {id:'s3',no:'工资条',object:'工资条 · 本人当月明细',state:'范围受限',tone:'warning',owner:'人事/薪资岗',scope:'仅本人可见',due:'未指定',duty:'核对本人可见范围',qty:'—',sub:'范围外金额记录',
+ {id:'s3',no:'工资条',object:'工资条 · 本人当月明细',state:'范围受限',tone:'warning',owner:'人事/薪资岗',scope:'仅本人可见',due:'待定',duty:'核对本人可见范围',qty:'—',sub:'范围外金额记录',
   note:'只限本人查看；管理员看到的仍是范围受限，不显示范围外金额。',action:'打开人事薪资',href:'#people-journey'},
- {id:'s4',no:'报工单',object:'报工单 · 本机暂存待同步',state:'离线待同步',tone:'warning',owner:'班组长岗',scope:'本机暂存',due:'未指定',duty:'恢复网络后核对回执',qty:'—',sub:'本班报工记录',
+ {id:'s4',no:'报工单',object:'报工单 · 本机暂存待同步',state:'离线待同步',tone:'warning',owner:'班组长岗',scope:'本机暂存',due:'待定',duty:'恢复网络后核对回执',qty:'—',sub:'本班报工记录',
   note:'待同步不等于已报工成功；恢复后需核对系统回执。',action:'打开报工工作区',href:'#reporting'},
- {id:'s5',no:'采购明细',object:'采购明细批量导入 · 部分行失败',state:'部分成功',tone:'warning',owner:'采购岗',scope:'本厂 · 采购明细',due:'未指定',duty:'修正失败行内容',qty:'—',sub:'失败行清单',
+ {id:'s5',no:'采购明细',object:'采购明细批量导入 · 部分行失败',state:'部分成功',tone:'warning',owner:'采购岗',scope:'本厂 · 采购明细',due:'待定',duty:'修正失败行内容',qty:'—',sub:'失败行清单',
   note:'部分行成功不等于整单提交；失败行单独修正，成功行不重复生成。',action:'打开采购单',href:'#purchase-order'},
- {id:'s6',no:'报工回执',object:'报工提交回执 · 结果未知',state:'结果未知',tone:'danger',owner:'生产主管岗',scope:'本班报工',due:'未指定',duty:'查看原回执再决定',qty:'—',sub:'原提交回执',
+ {id:'s6',no:'报工回执',object:'报工提交回执 · 结果未知',state:'结果未知',tone:'danger',owner:'生产主管岗',scope:'本班报工',due:'待定',duty:'查看原回执再决定',qty:'—',sub:'原提交回执',
   note:'结果未知时先查回执，不重复提交，也不按已成功计算当班产量。',action:'打开生产任务',href:'#production'},
- {id:'s7',no:'检验标准附件',object:'附件上传 · 失败后恢复',state:'失败后恢复',tone:'success',owner:'文控岗',scope:'文控 · 现行版本',due:'未指定',duty:'核对版本与用途后提交审阅',qty:'—',sub:'附件版本记录',
+ {id:'s7',no:'检验标准附件',object:'附件上传 · 失败后恢复',state:'失败后恢复',tone:'success',owner:'文控岗',scope:'文控 · 现行版本',due:'待定',duty:'核对版本与用途后提交审阅',qty:'—',sub:'附件版本记录',
   note:'重试沿用原文件名与用途，不重复建档；上传未完成前不替换已发布版本。',action:'打开文件审阅',href:'#document-review'},
- {id:'s8',no:'报价单',object:'报价单 · 会话超时后回到原单',state:'超时重新登录',tone:'warning',owner:'销售业务岗',scope:'本人草稿',due:'未指定',duty:'登录后确认未保存内容',qty:'—',sub:'未保存内容记录',
+ {id:'s8',no:'报价单',object:'报价单 · 会话超时后回到原单',state:'超时重新登录',tone:'warning',owner:'销售业务岗',scope:'本人草稿',due:'待定',duty:'登录后确认未保存内容',qty:'—',sub:'未保存内容记录',
   note:'登录后回到原单据，未保存内容需再次确认。',action:'打开报价单',href:'#quotation'},
 ];
 const stateOptions=['全部状态','空列表','加载中','范围受限','离线待同步','部分成功','结果未知','失败后恢复','超时重新登录'];

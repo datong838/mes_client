@@ -322,7 +322,7 @@ export function LocationMasterPage(props: LocationMasterPageProps): JSX.Element 
     <div className="location-master-page" data-testid="location-master-page">
 
       <ProtoPage
-        eyebrow="WH-07 / 库位主数据"
+        eyebrow="库位主数据"
         title="库位主数据"
         hint={
           <>

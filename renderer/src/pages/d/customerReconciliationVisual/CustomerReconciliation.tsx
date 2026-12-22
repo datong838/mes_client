@@ -67,13 +67,13 @@ export default function CustomerReconciliation() {
       <main className="rp">
         <header className="rp-head">
           <div>
-            <p className="eyebrow">FN-07 · 逐行对账</p>
+            <p className="eyebrow">逐行对账</p>
             <h1>客户对账单核对</h1>
           </div>
         </header>
         <section className="surface" style={{padding: 18}}>
           <h2>暂无对账数据</h2>
-          <p role="status">现有数据没有客户对账单实体（现有结算单 仅 2 行结算单头）；本页保留映射与核对骨架，未上传真实对账文件前不预置演示对账行。</p>
+          <p role="status">现有数据没有客户对账单（现有结算单只有 2 行单头）；本页保留映射与核对口径，未上传真实对账文件前不预置示例对账行。</p>
         </section>
       </main>
     );
@@ -82,7 +82,7 @@ export default function CustomerReconciliation() {
 
     <header className="rp-head">
       <div>
-        <p className="eyebrow">FN-07 · 逐行对账</p>
+        <p className="eyebrow">逐行对账</p>
         <h1>客户对账单核对</h1>
         <p className="rp-sub">客户发来的表和我方发货逐行比，差异要标原因、指单据，然后封批。真正麻烦的不是比，是<b>每家客户的表头都不一样</b>——有的叫"单据编号"、有的叫"送货单号"，有的只给含税价。所以「客户列 → 我方字段 + 换算」按客户存一份映射指纹，同格式下次自动套，新客户只加映射不改结构。</p>
       </div>
@@ -179,7 +179,7 @@ export default function CustomerReconciliation() {
             onClick={() => { setConfirmed(true); setMsg(`已确认本批对账（${C.name} · 2026-10 · ${batchNo}）。确认后不可改，差异处置另走调整单。`); }}>确认对账</button>
           <button type="button" className="js-btn" disabled={!confirmed} title={confirmed ? '同客户同期间再开一批，不覆盖已确认批次' : '先确认本批才能新开'}
             onClick={() => { setConfirmed(false); setReasons({}); setBatchSeq(batchSeq + 1); setMsg(`已新开批次 RC-${C.id}-2026-10-${String(batchSeq + 1).padStart(2, '0')}：上一批保留为已确认只读，本次重新导入对账单。`); }}>新开批次</button>
-          <button type="button" className="js-btn" onClick={() => setMsg(`已重新匹配：按单号命中 ${LINES.length - diffRows.length} 行，按日期+金额兜底 0 行，${diffRows.length} 行仍差异。`)}>重新匹配</button>
+          <button type="button" className="js-btn" onClick={() => setMsg(`已重新匹配：按单号命中 ${LINES.length - diffRows.length} 行，按日期与金额兜底匹配 0 行，${diffRows.length} 行仍差异。`)}>重新匹配</button>
         </div>
         <p className="rp-muted">{confirmed ? '本批已确认：改不了，只能新开批次。' : resolved < diffRows.length ? `「确认对账」不可用：还有 ${diffRows.length - resolved} 行没标原因。` : '差异都已说明，可确认。'}</p>
 

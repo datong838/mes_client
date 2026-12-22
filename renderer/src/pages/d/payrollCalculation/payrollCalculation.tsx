@@ -189,7 +189,7 @@ export function PayrollCalculationPage(props: PayrollCalculationPageProps): JSX.
   return (
     <div className="payroll-calculation-page" data-testid="payroll-calculation-page">
       <ProtoPage
-        eyebrow="HR-03 / 薪资计算与预览"
+        eyebrow="薪资计算与预览"
         title="薪资计算"
         hint={
           <>

@@ -166,7 +166,7 @@ export function ReviewFinanceWalkthrough(props: ReviewFinanceWalkthroughProps): 
   return (
     <div className="review-finance-walkthrough" data-testid="review-finance-walkthrough">
       <ProtoPage
-        eyebrow="FIN-03 / 资金流水与核销"
+        eyebrow="资金流水与核销"
         title="资金流水审批（财务走查）"
         hint={
           <>

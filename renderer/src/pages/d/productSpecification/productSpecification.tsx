@@ -339,7 +339,7 @@ export function ProductSpecificationPage(props: ProductSpecificationPageProps): 
   return (
     <div data-testid="page-product-specification">
       <ProtoPage
-        eyebrow="ENG-05 / 产品规格与参数编制"
+        eyebrow="产品规格与参数编制"
         title="产品规格与参数编制"
         hint={
           <>

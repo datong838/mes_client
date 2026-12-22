@@ -114,7 +114,7 @@ export default function AluminiumPrice() {
       </div>
       <div className="rp-sum" role="group" aria-label="价格概况">
         <div><span>最新价（{mLabel(latest?.platform)}）</span><strong>{yuan(midOf(latest))}</strong><small>{latest?.date || '—'} · 全库最新一条</small></div>
-        <div><span>上一交易价</span><strong>{yuan(midOf(prev))}</strong><small>{prev ? `与最新差 ${Math.round(Math.abs((midOf(latest) ?? 0) - (midOf(prev) ?? 0)))} 元（${prev.date}）` : '库里只有一条有效价'}</small></div>
+        <div><span>上一交易价</span><strong>{yuan(midOf(prev))}</strong><small>{prev ? `与最新差 ${Math.round(Math.abs((midOf(latest) ?? 0) - (midOf(prev) ?? 0)))} 元（${prev.date}）` : '现有只有一条有效价'}</small></div>
         <div><span>缺价条数</span><strong>{missing}</strong><small>高低价任一为空的行 · 全库 {totalAll.toLocaleString()} 行</small></div>
         <div><span>数据区间</span><strong style={{fontSize: 15}}>{dataMin || '—'} ~ {dataMax || '—'}</strong><small>{platforms.length} 个平台编码 · 维护人 {summary.makerCount} 人 · 无版本字段</small></div>
       </div>

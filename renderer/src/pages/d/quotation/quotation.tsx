@@ -247,7 +247,7 @@ export function QuotationPage(props: QuotationPageProps): React.ReactElement {
   return (
     <div data-testid="quotation-page">
       <ProtoPage
-        eyebrow="QO-01 / 报价单与明细"
+        eyebrow="报价单与明细"
         title="报价单台账"
         hint={
           <>

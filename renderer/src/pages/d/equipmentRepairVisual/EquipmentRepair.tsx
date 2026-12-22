@@ -7,7 +7,7 @@ import "./equipmentRepair.css";
 // 复验员与维修员姓名、已领加热管数量）。真库 maintenance_order 仅 迁移占位，
 // 没有真实工单 —— 列表改为读 page/equipment-maintenance-reality，空则空态。
 const REALITY_API = "/api/tnet/page/equipment-maintenance-reality";
-const EMPTY_JOB = { id: "", no: "未取得", name: "现有数据没有待复验工单 · 未取得", note: "现有数据 无记录", amount: "未取得", amountNote: "未取得", owner: "未指定责任岗", status: "未取得", tone: "info" };
+const EMPTY_JOB = { id: "", no: "暂无", name: "现有数据没有待复验工单 · 未取得", note: "现有数据 无记录", amount: "暂无", amountNote: "暂无", owner: "未指定责任岗", status: "暂无", tone: "info" };
 
 const verifyItems = [
   { key: "heatUp", label: "空载升温至 480℃ 用时", unit: "min × 10", placeholder: "按实测填写", hint: "现有数据没有该项检验标准，本页不判定合格" },
@@ -33,8 +33,8 @@ export default function EquipmentRepair({ onBack }) {
   const queue = orders.map(o => ({
     id: o.orderNo, no: o.orderNo,
     name: `${o.equipmentCode || "未取得"} · ${o.failureCode || "现象未取得"}`,
-    note: o.reportedAt ? `报障 ${o.reportedAt.slice(0, 16).replace("T", " ")}` : "报障时刻未取得",
-    amount: "未取得", amountNote: "停机时长与领件未取得",
+    note: o.reportedAt ? `报障 ${o.reportedAt.slice(0, 16).replace("T", " ")}` : "报障时刻暂无",
+    amount: "暂无", amountNote: "停机时长与领件未取得",
     owner: "未指定责任岗", status: o.status || "未取得", tone: "info",
   }));
   const hasOrder = queue.length > 0;
@@ -56,7 +56,7 @@ export default function EquipmentRepair({ onBack }) {
   const leakOk = form.leak === "未见泄漏";
   const guardOk = form.guard === "已复位并闭锁";
   const unmet = [
-    ...(standardKnown ? (numericOk ? [] : ["实测值超出标准"]) : ["检验标准未取得：现有数据没有该项标准，不能判合格"]),
+    ...(standardKnown ? (numericOk ? [] : ["实测值超出标准"]) : ["检验标准暂无：现有数据没有该项标准，不能判合格"]),
     ...(leakOk ? [] : [`泄漏：${form.leak}`]),
     ...(guardOk ? [] : [`防护罩与门锁：${form.guard}`]),
   ];
@@ -77,14 +77,14 @@ export default function EquipmentRepair({ onBack }) {
       eyebrow="设备工作区 / EQ-03 复验复机"
       title="设备维修与独立复验"
       lead="维修记录、独立复验与复机确认分别办理：完修只是维修工作结束，复验合格也不等于已复机。"
-      meta={["责任岗：未指定（现有数据没有复验责任指派）", `设备：${equipments[0]?.code || "未取得"}（现有设备台账）`, `工单：${hasOrder ? current.no : "未取得"}`]}
+      meta={["责任岗：未指定（现有数据没有复验责任指派）", `设备：${equipments[0]?.code || "未取得"}（现有设备台账）`, `工单：${hasOrder ? current.no : "暂无"}`]}
       back={{ href: "#maintenance-journey", label: "返回设备维修跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
-        { label: "维修状态", value: hasOrder ? "按原工单核对" : "未取得", note: hasOrder ? "完工时刻按原记录" : "现有数据 无记录维修工单", tone: "done" },
-        { label: "停机时长", value: "未取得", note: "现有数据没有停机记录（equipment_downtime 0）" },
-        { label: "复验状态", value: "未取得", note: "现有数据没有复验记录", tone: "info" },
-        { label: "复机状态", value: "未取得", note: "需复验合格后确认", tone: "warn" },
+        { label: "维修状态", value: hasOrder ? "按原工单核对" : "暂无", note: hasOrder ? "完工时刻按原记录" : "现有数据 无记录维修工单", tone: "done" },
+        { label: "停机时长", value: "暂无", note: "现有数据没有停机记录（equipment_downtime 0）" },
+        { label: "复验状态", value: "暂无", note: "现有数据没有复验记录", tone: "info" },
+        { label: "复机状态", value: "暂无", note: "需复验合格后确认", tone: "warn" },
       ]}
     >
       <Split

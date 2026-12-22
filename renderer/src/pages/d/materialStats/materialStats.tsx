@@ -18,7 +18,7 @@ import { ProtoPage, ProtoSection, ProtoStatus } from '../../../components/ProtoL
  *   · 不能按业务日期筛 —— 入库明细没有日期字段（只有 rkdh 单号），统一用单号前 6 位当期间。
  *
  * 均价 = 除税金额 / 数量。同物料码下逐行单价差 3 倍以上时，均价会失真 ——
- * 页面把「单价离散」单列出来（成因可能是编码复用、按次计价或录入错），提示均价不可全信。
+ * 页面把「同料不同价」单列出来（成因可能是编码复用、按次计价或录入错），提示均价不可全信。
  */
 
 export interface MaterialFlowRow {
@@ -253,7 +253,7 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
   return (
     <div data-testid="material-stats-page">
       <ProtoPage
-        eyebrow="INV-02 / 物料收发与结存"
+        eyebrow="物料收发与结存"
         title="物料收发统计"
         hint={
           <>
@@ -275,7 +275,7 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
               { label: '入库金额', value: `${inYi.toFixed(2)} 亿元 / ${summary?.inDocs ?? 0} 单` },
               { label: '出库金额', value: `${outYi.toFixed(2)} 亿元 / ${summary?.outDocs ?? 0} 单` },
               { label: '净流入', value: `${wan(summary?.netAmount ?? 0)} 万元`, tone: 'amber' },
-              { label: '单价离散', value: summary?.spreadCount ?? 0, tone: 'amber' },
+              { label: '同料不同价', value: summary?.spreadCount ?? 0, tone: 'amber' },
             ]}
           />
         }
@@ -411,9 +411,9 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
       </ProtoSection>
 
       <ProtoSection
-        title="单价离散 · 均价不可信的物料"
+        title="同料不同价 · 均价不可信的物料"
         meta={`${spread.length} 个`}
-        lead={<>同一物料码下，逐行单价（单行除税金额 ÷ 单行数量）最大与最小相差 3 倍以上。典型例子：同码标签按张计价与按批计价并存，单价会差出数量级，另一张入库单按张计价（12.8 元/张）—— 这种码的「均价」会被个别行带跑。成因可能是编码复用、按次计价或录入错，页内不判定对错。</>}
+        lead={<>同一个物料，几次进货的价格却差很多：按行单价（单行除税金额 ÷ 单行数量）算，最大与最小差 3 倍以上。典型例子：同码标签按张计价和按批计价并存，单价会差出数量级（如 12.8 元/张）—— 这种物料的「均价」会被个别单据带偏，不能全信。成因可能是编码复用、按次计价或录入错，页内不判定对错。</>}
       >
         <div className="table-scroll">
           <table data-testid="spread-table" data-no-pager>
@@ -423,7 +423,7 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
                 <th>单位</th>
                 <th className="number">入库单价区间</th>
                 <th className="number">出库单价区间</th>
-                <th className="number">离散倍数</th>
+                <th className="number">价差倍数</th>
               </tr>
             </thead>
             <tbody>
@@ -448,7 +448,7 @@ export function MaterialFlowPage(props: MaterialFlowPageProps): React.ReactEleme
               ) : (
                 <tr>
                   <td colSpan={5} className="subtle">
-                    {loading ? '正在读取…' : '没有单价离散异常的物料'}
+                    {loading ? '正在读取…' : '没有同料不同价的物料'}
                   </td>
                 </tr>
               )}

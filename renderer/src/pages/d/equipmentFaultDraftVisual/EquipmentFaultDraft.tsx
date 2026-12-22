@@ -22,10 +22,10 @@ export default function EquipmentFaultDraft({ onBack }) {
   const equipments = Array.isArray(real?.equipments) ? real.equipments : [];
   const mine = orders.map(o => ({
     id: o.orderNo, no: o.orderNo,
-    name: `${o.equipmentCode || "未取得"} · ${o.failureCode || "现象未取得"}`,
-    note: o.reportedAt ? `报障 ${o.reportedAt.slice(0, 16).replace("T", " ")}` : "报障时刻未取得",
-    amount: "未取得", amountNote: "停机时长未取得",
-    owner: "未指定责任岗", status: o.status || "未取得", tone: "info",
+    name: `${o.equipmentCode || "暂无"} · ${o.failureCode || "现象暂无"}`,
+    note: o.reportedAt ? `报障 ${o.reportedAt.slice(0, 16).replace("T", " ")}` : "报障时刻暂无",
+    amount: "暂无", amountNote: "停机时长暂无",
+    owner: "责任岗待指定", status: o.status || "暂无", tone: "info",
   }));
   const [form, setForm] = useState({ device: "", kind: "异常声音", at: "", impact: "", stop: "已停机挂牌", action: "", detail: "" });
   const [preview, setPreview] = useState(false);
@@ -41,12 +41,12 @@ export default function EquipmentFaultDraft({ onBack }) {
       eyebrow="设备工作区 / EQ-02 现场报障"
       title="现场报障登记"
       lead="如实记录发现时间、现象与现场影响。本次登记只形成报障草稿，不派工、不改设备状态，也不恢复已挂起的生产单。"
-      meta={["责任岗：未指定（现有数据没有报障责任指派）", `设备：${equipments[0]?.code || "未取得"}（现有设备台账）`, "拟登记单号：未编号"]}
+      meta={["责任岗：未指定（现有数据没有报障责任指派）", `设备：${equipments[0]?.code || "暂无"}（现有设备台账）`, "拟登记单号：未编号"]}
       back={{ href: "#maintenance-journey", label: "返回设备维修跟进" }}
       actions={<button type="button" className="pw-back" onClick={() => onBack && onBack()}>返回上一页</button>}
       summary={[
         { label: "待接责报障", value: `${orders.length} 单`, note: orders.length ? "按现有维修工单" : "现有数据 无记录报障单", tone: "warn" },
-        { label: "已合并", value: "未取得", note: "现有数据没有合并记录" },
+        { label: "已合并", value: "暂无", note: "现有数据没有合并记录" },
         { label: "报障总数", value: `${orders.length} 单`, note: "maintenance_order（排除 LEGACY 占位）" },
         { label: "设备台账", value: `${Number(real?.summary?.equipments ?? equipments.length)} 台`, note: "现有设备台账总数（清单取前 12 台）" },
       ]}
@@ -58,7 +58,7 @@ export default function EquipmentFaultDraft({ onBack }) {
             <Panel title="填写报障内容" note="带具体现象与影响，便于维修员一次判定。" aside={<span className="pw-count">草稿</span>}>
               <Fields
                 items={[
-                  { key: "device", label: "设备", type: "select", options: equipments.length ? equipments.map(e => `${e.code}${e.name && e.name !== e.code ? " " + e.name : ""}`) : ["未取得（现有设备清单读取失败）"] },
+                  { key: "device", label: "设备", type: "select", options: equipments.length ? equipments.map(e => `${e.code}${e.name && e.name !== e.code ? " " + e.name : ""}`) : ["暂无（现有设备清单读取失败）"] },
                   { key: "kind", label: "故障类型", type: "select", options: ["异常声音", "温升异常", "压力异常", "泄漏", "动作不到位", "其他"] },
                   { key: "at", label: "发现时间", type: "datetime-local" },
                   { key: "stop", label: "停机处理", type: "select", options: ["已停机挂牌", "降载运行", "继续运行观察"] },

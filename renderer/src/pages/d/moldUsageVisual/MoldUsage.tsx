@@ -4,18 +4,22 @@
  *
  * 真实字段与缺口的对照（照「数据实事求是」，缺就写缺，不编）：
  *   · moldCode / moldName：模具号 / 产品码（老库里 moldName 存的其实是产品编码 XD-01-xxxx）
- *   · usageCount：累计使用次数（原值）
+ *   · usageCount：累计使用次数
  *   · maxUsageCount：**实测全为 0**，老库没有维护参考值 → 页面显示「来源缺失」，不算百分比
- *   · statusRaw：老库 mjzt 实测 01/02/03/08/13/14 六值，**库内无字典** → 原样显示状态码
+ *   · statusRaw：老库 mjzt 实测 01/02/03/08/13/14 六值——字典已从老系统客户端 SQL 逆向（拍板总表 C1）：01 待试模验收/02 排产/03 已报废/08 申请报废/13 试样/14 正常使用
  *   · lastUsedAt：最近使用时间
  *   · 机台 / 班组 / 操作人：machineCode/teamCode 多为空 → 空就显示「来源缺失」
  */
+import { MJZT_LABELS, domainStatusLabel } from '../../../lib/statusLabel.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import './moldUsage.css';
 
 const dash = (v) => (v === null || v === undefined || v === '' ? '来源缺失' : String(v));
 
 export default function MoldUsage() {
+  // C1（B110）：mjzt 字典共享库（拍板总表 2026-12-21 逆向：老系统客户端内嵌 SQL case 原文，三窗体互证）
+  const statusLabel = (raw: string | null | undefined) => domainStatusLabel(MJZT_LABELS, raw) ?? `状态待核（原值 ${(raw ?? '').trim()}）`;
+
   const [page, setPage] = useState(1);
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
@@ -57,7 +61,7 @@ export default function MoldUsage() {
         <p>第 {page} / {pageCount} 页 · 本页 {rows.length} 条。按模具号或产品码在当前页内筛选。</p>
         <label className="mud-task-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="模具号 / 产品码 / 流水号" /></label>
         <div className="mud-list">{rows.map((item) => <button type="button" key={item.id} aria-pressed={selected === item.id} onClick={() => setSelected(item.id)}>
-          <span><strong>{dash(item.moldName)}</strong><small>{dash(item.moldCode)}</small></span><em>状态未明（代码 {dash(item.statusRaw)}）</em>
+          <span><strong>{dash(item.moldName)}</strong><small>{dash(item.moldCode)}</small></span><em>{statusLabel(item.statusRaw)}</em>
         </button>)}</div>
         <div className="mud-pager" style={{ display: 'flex', gap: 8, marginTop: 12 }}>
           <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>上一页</button>
@@ -67,7 +71,7 @@ export default function MoldUsage() {
         {error && <p>读取失败：{error}</p>}
       </section>
       {mold && <section className="mud-card mud-detail" aria-live="polite">
-        <div className="mud-title"><div><p>{dash(mold.moldCode)}</p><h2>{dash(mold.moldName)}</h2></div><span>状态未明（代码 {dash(mold.statusRaw)}）</span></div>
+        <div className="mud-title"><div><p>{dash(mold.moldCode)}</p><h2>{dash(mold.moldName)}</h2></div><span>{statusLabel(mold.statusRaw)}</span></div>
         <div className="mud-stats">
           <div><span>累计使用</span><strong>{mold.usageCount == null ? '来源缺失' : `${Number(mold.usageCount).toLocaleString()} 次`}</strong></div>
           <div><span>维护参考值</span><strong>来源缺失</strong></div>
@@ -80,7 +84,7 @@ export default function MoldUsage() {
             <span>{dash(mold.lastUsedAt)}</span><strong>流水 {dash(mold.journalNo)}</strong><b>{mold.usageCount == null ? '—' : `${mold.usageCount} 次`}</b>
           </button>
         </div>
-        <div className="mud-next"><strong>当前核对与下一步</strong><p>维护参考值缺失，无法算出「距维护还差多少次」；如需提醒阈值，需业务提供维护基准（本页只给累计使用原值）。</p><a href="#mold-life-demo">查看寿命与维护 →</a></div>
+        <div className="mud-next"><strong>当前核对与下一步</strong><p>维护参考值缺失，无法算出「距维护还差多少次」；如需提醒阈值，需业务提供维护基准（本页只给累计使用次数）。</p><a href="#mold-life-demo">查看寿命与维护 →</a></div>
       </section>}
     </div>
     {note && <p className="mud-notice">{note}</p>}

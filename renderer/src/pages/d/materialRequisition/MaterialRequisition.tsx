@@ -177,7 +177,7 @@ export default function MaterialRequisition() {
                 <td className="is-num">{l.issuedQty ?? '—'}</td>
                 <td>{l.uomCode || '—'}</td>
                 <td><span className={`rp-tag is-${statusTone(l.status)}`}>{STATUS_TEXT[l.status] || l.status}</span>
-                  {l.rawStatus ? <small className="rp-muted"> 原码 {l.rawStatus}</small> : null}</td>
+                  {l.rawStatus ? <small className="rp-muted"> 代码 {l.rawStatus}</small> : null}</td>
               </tr>)}</tbody>
             </table>}
           </div>
@@ -186,7 +186,7 @@ export default function MaterialRequisition() {
             <p className="rp-block-head"><strong>口径说明</strong><small>读之前先知道</small></p>
             <ul className="rp-facts" style={{border: 0, padding: 0}}>
               <div><dt>数量</dt><dd>按原单位记录，跨单位不合计</dd></div>
-              <div><dt>状态</dt><dd>聚合状态 + 保留现有系统原码</dd></div>
+              <div><dt>状态</dt><dd>聚合状态 + 保留原系统状态代码</dd></div>
               <div><dt>单位缺失</dt><dd>显示 —，不拿物料默认单位冒充</dd></div>
             </ul>
           </div>

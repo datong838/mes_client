@@ -235,7 +235,7 @@ export function TheoreticalStockPage(props: TheoreticalStockProps): JSX.Element 
   return (
     <div className="page-theoretical-stock" data-testid="page-theoretical-stock">
       <ProtoPage
-        eyebrow="WH-04 / 理论订单库存"
+        eyebrow="理论订单库存"
         title="理论订单库存"
         hint={
           <>

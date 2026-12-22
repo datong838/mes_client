@@ -106,7 +106,7 @@ export default function OpeningStocktake() {
       validate: realValidate,
       detail: {...base.detail, rows: toDetailRows(data)},
       notice: error
-        ? `真实数据未取到（${error}）；本页不展示任何本地占位期初。`
+        ? `真实数据未取到（${error}）；本页不展示本地期初记录。`
         : `数据来自现有数据 yearInitStoreForMegerPh（共 ${meta?.rows ?? data.length} 行 / ${meta?.batches ?? '—'} 个批号 / ${meta?.locations ?? '—'} 个库位${(meta?.rows ?? 0) === data.length ? '，已全部加载' : `，本页显示前 ${data.length} 行`}）。`
           + `数量取结存（kg）；材质、金额两列现有数据没有来源，按「来源缺失」显示，不填 0。`
           + `另有 ${meta?.noStation ?? '—'} 行现有数据未记库位（station 为空），校验时按「库位缺失」标出；批号为空或 0 的行显示「—」。`
@@ -123,7 +123,7 @@ export default function OpeningStocktake() {
 
   if (error && !data.length) {
     return <div style={{padding: 24}}>
-      <p role="alert">真实数据未取到（{error}）；本页不展示任何本地占位期初。</p>
+      <p role="alert">真实数据未取到（{error}）；本页不展示本地期初记录。</p>
       <button type="button" className="button" onClick={load}>重新加载</button>
     </div>;
   }

@@ -261,7 +261,7 @@ export function CustomerCreditPage(props: CustomerCreditPageProps): React.ReactE
   return (
     <div className="customer-credit-page" data-testid="customer-credit-page">
       <ProtoPage
-        eyebrow="FIN-05 / 客户结算与授信"
+        eyebrow="客户结算与授信"
         title="客户结算与授信"
         hint={
           <>

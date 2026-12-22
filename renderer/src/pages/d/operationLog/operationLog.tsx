@@ -140,7 +140,7 @@ export function OperationLogPageView(props: OperationLogPageProps): JSX.Element 
   return (
     <div className="tnet-operation-log" data-testid="operation-log-page">
       <ProtoPage
-        eyebrow="SYS-08 / 操作日志"
+        eyebrow="操作日志"
         title="操作日志"
         hint={
           <>

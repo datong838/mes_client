@@ -294,7 +294,7 @@ export function JobSystemPage({ client }: JobSystemPageProps): JSX.Element {
   return (
     <div className="job-system-page" data-testid="job-system-page">
       <ProtoPage
-        eyebrow="SYS-07 / 职务体系"
+        eyebrow="职务体系"
         title="职务体系"
         hint={
           <>

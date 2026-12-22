@@ -319,7 +319,7 @@ export function AdminTaskRoutePage({ client }: AdminTaskRoutePageProps): React.R
   return (
     <section data-testid="admin-task-route-page">
       <ProtoPage
-        eyebrow="SYS-02 / 账号·资料·终端任务路由"
+        eyebrow="账号·资料·终端任务路由"
         title="账号、资料与终端管理 · 任务路由"
         hint={
           <>

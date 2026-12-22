@@ -51,6 +51,8 @@ export interface PurchaseJourneyApi {
 }
 
 export interface PurchaseJourneyPageProps {
+  /** 合并页内渲染：撤掉旧跨页页签与自写采购链，段导航由合并页统一给出 */
+  embedded?: boolean;
   api: PurchaseJourneyApi;
   initialPageSize?: number;
 }
@@ -149,6 +151,7 @@ export function isOverdue(item: PurchaseJourneyItem, now: Date = new Date()): bo
 }
 
 export function PurchaseJourneyPage(props: PurchaseJourneyPageProps): React.ReactElement {
+  const embedded = Boolean(props.embedded);
   const { api, initialPageSize = 20 } = props;
   const [items, setItems] = useState<PurchaseJourneyItem[]>([]);
   const [total, setTotal] = useState<number>(0);
@@ -222,17 +225,17 @@ export function PurchaseJourneyPage(props: PurchaseJourneyPageProps): React.Reac
   return (
     <div className="purchase-journey-page" data-testid="purchase-journey-page">
       <ProtoPage
-        eyebrow="PUR-05 / 采购到货旅程"
+        eyebrow="采购到货旅程"
         title="采购到货跟进"
         hint={<>跟踪从报价采纳到到货关闭的全流程。采购的事很少一个人办完，看清「这一笔卡在谁手上、下一步交给谁」比看清金额更重要。</>}
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '采购单评审', path: '/purchase/order-review' },
           { label: '同物料多供应商比价', path: '/purchase/supplier-comparison' },
           { label: '采购交期跟进', path: '/purchase/delivery-followup' },
           { label: '采购到货跟进（本步骤）', path: '/purchase/journeys', current: true },
         ]}
-        stepLabel={{ title: '采购链', note: '比价 → 评审批准 → 下单 → 交期跟进 → 到货' }}
-        steps={[
+        stepLabel={embedded ? undefined : { title: '采购链', note: '比价 → 评审批准 → 下单 → 交期跟进 → 到货' }}
+        steps={embedded ? undefined : [
           { title: '来价与比价', owner: '采购', state: 'done' },
           { title: '评审批准', owner: '采购 / 财务', state: 'done' },
           { title: '采购下单', owner: '采购', state: 'done' },

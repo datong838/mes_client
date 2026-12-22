@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProtoPage, ProtoSection } from '../../../components/ProtoLayout.js';
+import './purchaseOrderReviewSplit.css';
 
 /**
  * D.page.purchaseOrderReviewDraft —— 采购单评审
@@ -208,10 +209,13 @@ export function createHttpPurchaseApi(baseUrl = ''): PurchaseApi {
 const PAGE_SIZE = 20;
 
 export interface PurchaseOrderReviewDraftProps {
+  /** 合并页内渲染：撤掉旧跨页页签与自写采购链，段导航由合并页统一给出 */
+  embedded?: boolean;
   api?: PurchaseApi;
 }
 
 export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): React.ReactElement {
+  const embedded = Boolean(props.embedded);
   const api = useMemo<PurchaseApi>(() => props.api ?? createHttpPurchaseApi(''), [props.api]);
 
   const [view, setView] = useState<ReviewView>('all');
@@ -226,6 +230,23 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
   const [detailLoading, setDetailLoading] = useState<string | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
 
+  const openDetail = useCallback(
+    async (orderNo: string): Promise<void> => {
+      if (!orderNo) return;
+      setDetailLoading(orderNo);
+      setDetailError(null);
+      try {
+        setDetail(await api.detail(orderNo));
+      } catch (err) {
+        setDetail(null);
+        setDetailError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setDetailLoading(null);
+      }
+    },
+    [api],
+  );
+
   const load = useCallback(
     async (targetPage: number, filter: { view: ReviewView; keyword: string }): Promise<void> => {
       setLoading(true);
@@ -238,6 +259,10 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
           keyword: filter.keyword || undefined,
         });
         setData(res);
+        // 列表—明细同屏：加载后默认选中本页第一条，右侧立即出明细。
+        const first = res.items[0]?.orderNo;
+        if (first) void openDetail(first);
+        else { setDetail(null); setDetailError(null); }
       } catch (err) {
         setData(null);
         setError(err instanceof Error ? err.message : String(err));
@@ -245,7 +270,7 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
         setLoading(false);
       }
     },
-    [api],
+    [api, openDetail],
   );
 
   useEffect(() => {
@@ -264,20 +289,6 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
     setApplied({ view: key, keyword: applied.keyword });
   };
 
-  const openDetail = async (orderNo: string): Promise<void> => {
-    setDetailLoading(orderNo);
-    setDetailError(null);
-    try {
-      const res = await api.detail(orderNo);
-      setDetail(res);
-    } catch (err) {
-      setDetail(null);
-      setDetailError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setDetailLoading(null);
-    }
-  };
-
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
   const sm = data?.summary;
   const pct = (v: number, base: number): string => (base > 0 ? `${((v / base) * 100).toFixed(1)}%` : '—');
@@ -292,17 +303,17 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
   return (
     <div className="purchase-order-review">
       <ProtoPage
-        eyebrow="PUR-03 / 采购单评审"
+        eyebrow="采购单评审"
         title="采购单评审"
         hint={<>逐单看采购单能不能放行：单头金额填了没有、行有没有单价、货收齐没有。数字都来自采购单与明细行本身，不含估算。<strong>看清接力比看清金额更重要</strong>——这一笔卡在谁手上、下一步交给谁。</>}
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '采购单评审（本步骤）', path: '/purchase/order-review', current: true },
           { label: '同物料多供应商比价', path: '/purchase/supplier-comparison' },
           { label: '采购交期跟进', path: '/purchase/delivery-followup' },
           { label: '采购到货跟进', path: '/purchase/journeys' },
         ]}
-        stepLabel={{ title: '采购链', note: '比价 → 评审批准 → 下单 → 交期跟进 → 到货' }}
-        steps={[
+        stepLabel={embedded ? undefined : { title: '采购链', note: '比价 → 评审批准 → 下单 → 交期跟进 → 到货' }}
+        steps={embedded ? undefined : [
           { title: '来价与比价', owner: '采购', state: 'done' },
           { title: '评审批准', owner: '采购 / 财务', state: 'current' },
           { title: '采购下单', owner: '采购' },
@@ -382,19 +393,18 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
         </div>
       )}
 
-      {data && (
+      {detailError && (
+        <div className="notice" role="alert">
+          明细读取失败：{detailError}
+        </div>
+      )}
+
+      <div className="por-split">
+        {data && (
         <ProtoSection
+          className="por-list"
           title={`${VIEWS.find((v) => v.key === applied.view)?.label ?? '采购单'}${applied.keyword ? ` · 关键词「${applied.keyword}」` : ''}`}
-          meta={`共 ${data?.total ?? 0} 张`}
-          lead={<>评审只做核对，不产生审批动作：现有数据没有采购评审单实体，服务端也没有这条写通道。</>}
-          aside={
-            <>
-              <small>下一步</small>
-              <strong>看行有没有单价</strong>
-              <p>批准来价 v2 不等于采购行自动改价——既有采购和已收货都不重算。放行前逐单核单头金额与行单价。</p>
-              <a className="button" href="#/purchase/delivery-followup">看交期跟进</a>
-            </>
-          }
+          meta={`共 ${data?.total ?? 0} 张 · 点单据看明细`}
         >
           <div className="table-scroll">
             <table>
@@ -410,7 +420,6 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
                   <th className="number">未收行</th>
                   <th>最迟需求日</th>
                   <th>评审提示</th>
-                  <th>明细</th>
                 </tr>
               </thead>
               <tbody>
@@ -418,8 +427,22 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
                   data.items.map((r) => {
                     const hint = reviewHint(r);
                     return (
-                      <tr key={r.orderNo}>
-                        <td>{r.orderNo}</td>
+                      <tr
+                        key={r.orderNo}
+                        className={detail?.orderNo === r.orderNo ? 'is-active' : undefined}
+                        onClick={() => void openDetail(r.orderNo)}
+                      >
+                        <td>
+                          <button
+                            type="button"
+                            className="link"
+                            aria-pressed={detail?.orderNo === r.orderNo}
+                            disabled={detailLoading === r.orderNo}
+                            onClick={(e) => { e.stopPropagation(); void openDetail(r.orderNo); }}
+                          >
+                            {r.orderNo}
+                          </button>
+                        </td>
                         <td>{r.orderedOn || '—'}</td>
                         <td>{r.createdBy || '—'}</td>
                         <td>{r.statusRaw || '—'}</td>
@@ -434,21 +457,12 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
                             {hint.text}
                           </span>
                         </td>
-                        <td>
-                          <button
-                            type="button"
-                            onClick={() => void openDetail(r.orderNo)}
-                            disabled={detailLoading === r.orderNo}
-                          >
-                            {detailLoading === r.orderNo ? '…' : '查看'}
-                          </button>
-                        </td>
                       </tr>
                     );
                   })
                 ) : (
                   <tr>
-                    <td colSpan={11} className="subtle">
+                    <td colSpan={10} className="subtle">
                       该筛选下没有采购单
                     </td>
                   </tr>
@@ -477,35 +491,26 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
             </span>
           </div>
         </ProtoSection>
-      )}
+        )}
 
-      {detailError && (
-        <div className="notice" role="alert">
-          明细读取失败：{detailError}
-        </div>
-      )}
-
-      {detail && (
-        <ProtoSection title={`采购单 ${detail.orderNo} 明细`} bleed={false} meta={`${detail.total} 行`}>
-          <div className="status-line">
-            <span>
-              <i className="dot" />
-              制单 {detail.orderedOn || '—'} · {detail.createdBy || '—'}
-            </span>
-            <span>
-              <i className="dot" />
-              单头金额 {amountText(detail.headAmount)}
-            </span>
-            <span>
-              <i className="dot" />
-              行汇总 {detail.lineAmount.toFixed(2)}（仅供参考，不跨单加总）
-            </span>
-            <span>
-              <button type="button" className="ghost" onClick={() => setDetail(null)}>
-                关闭明细
-              </button>
-            </span>
-          </div>
+        <ProtoSection
+          className="por-detail"
+          title={detail ? `采购单 ${detail.orderNo} 明细` : '采购单明细'}
+          bleed={false}
+          meta={detail ? `${detail.total} 行` : ''}
+        >
+          {!detail ? (
+            <p className="por-empty" role="status">
+              {detailLoading ? '正在读取明细…' : '点左侧任一采购单，这里显示它的明细'}
+            </p>
+          ) : (
+            <>
+          <dl className="por-detail-facts">
+            <div><dt>制单</dt><dd>{detail.orderedOn || '—'} · {detail.createdBy || '—'}</dd></div>
+            <div><dt>单头金额</dt><dd>{amountText(detail.headAmount)}</dd></div>
+            <div><dt>行汇总</dt><dd>{detail.lineAmount.toFixed(2)}（仅供参考）</dd></div>
+            <div><dt>明细行</dt><dd>{detail.total} 行</dd></div>
+          </dl>
           <div className="table-scroll">
             <table>
               <thead>
@@ -549,8 +554,15 @@ export function PurchaseOrderReviewDraft(props: PurchaseOrderReviewDraftProps): 
             </table>
           </div>
           {detail.note && <p className="subtle">{detail.note}</p>}
+          <div className="por-detail-foot">
+            <small>下一步</small>
+            <p>批准来价不等于采购行自动改价；放行前逐单核单头金额与行单价，再看交期跟进。</p>
+            <a className="button" href="#/purchase/delivery-followup">看交期跟进</a>
+          </div>
+            </>
+          )}
         </ProtoSection>
-      )}
+      </div>
 
       <ProtoSection title="口径说明" bleed={false} meta="口径说明">
         <table className="wrap-cells">

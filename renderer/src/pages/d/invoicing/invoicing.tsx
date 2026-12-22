@@ -270,7 +270,7 @@ export function InvoicingPage(props: InvoicingPageProps): React.ReactElement {
   return (
     <div className="page-invoicing" data-testid="page-invoicing">
       <ProtoPage
-        eyebrow="FIN-01 / 开票与期间审核"
+        eyebrow="开票与期间审核"
         title="税票登记与期间审核"
         hint={
           <>

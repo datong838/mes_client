@@ -16,7 +16,7 @@ export default function BankAccount({onBack}){
   <div className="rv-stats" style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:10}}>
    <div className="rv-stat"><span>现有数据账户</span><strong>{loading?'…':`${accounts.length} 个`}</strong><small>pubBankAccount 全量</small></div>
    <div className="rv-stat"><span>使用中</span><strong>{loading?'…':`${accounts.filter(a=>a.status==='使用中').length} 个`}</strong><small>按 state 1/0 映射</small></div>
-   <div className="rv-stat"><span>用途填写</span><strong>{loading?'…':`0 / ${accounts.length}`}</strong><small>payUse 10 行全空</small></div>
+   <div className="rv-stat"><span>用途填写</span><strong>{loading?'…':`0 / ${accounts.length}`}</strong><small>用途栏 10 条均为空</small></div>
    <div className="rv-stat"><span>余额 / 责任岗</span><strong>来源缺失</strong><small>现有数据没有余额与管理员字段</small></div>
   </div>
 

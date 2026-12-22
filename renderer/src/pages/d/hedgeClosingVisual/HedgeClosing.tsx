@@ -47,7 +47,7 @@ export default function HedgeClosing() {
   const avgCover = SNAPS.reduce((s, x) => s + (x.lots * LOT_TON) / x.spot, 0) / SNAPS.length;
 
   return <div className="rp">
-    <p className="rp-warn" role="note">{real.loading?'正在读取铝价与平仓登记…':real.error?`读取失败：${real.error}`:`现有数据有 ${real.priceCount} 天铝价（最近 ${real.latestDate}：上游 ${real.latestTop?.toLocaleString('zh-CN') ?? '—'} / 下游 ${real.latestDown?.toLocaleString('zh-CN') ?? '—'}）、平仓登记 ${real.closeCount} 条；`}下面 <b>现货敞口、期货持仓、结算价</b> 三项现有数据没有来源（系统已标注缺失），按规则空着不填数——不是版式样张，是这三列确实没有账可接。{real.note?`（${real.note}）`:''}</p>
+    <p className="rp-warn" role="note">{real.loading?'正在读取铝价与平仓登记…':real.error?`读取失败：${real.error}`:`现有数据有 ${real.priceCount} 天铝价（最近 ${real.latestDate}：上游 ${real.latestTop?.toLocaleString('zh-CN') ?? '—'} / 下游 ${real.latestDown?.toLocaleString('zh-CN') ?? '—'}）、平仓登记 ${real.closeCount} 条；`}下面 <b>现货敞口、期货持仓、结算价</b> 三项暂无来源（系统已标注缺失），暂不填数；有来源后自动带入。{real.note?`（${real.note}）`:''}</p>
     <header className="rp-head">
       <div>
         <p className="eyebrow">PR-09 · 风控日课</p>
@@ -109,7 +109,7 @@ export default function HedgeClosing() {
               </li>;
             })}
           </ul>
-          <p className="rp-muted">敞口和持仓两头都在动，所以每天都要重算，不能沿用上周的比例（现有数据期货成交与敞口快照均为 0 行，本页不预置演示数值）。</p>
+          <p className="rp-muted">敞口和持仓两头都在动，所以每天都要重算，不能沿用上周的比例（现有数据期货成交与敞口快照均暂无记录，本页不预置示例数值）。</p>
           <p className="rp-muted">跨月对齐：10 月 30 日 22 手 → 11 月 16 日期初也是 22 手（中间没有成交）。上月最后一张快照就是本月第一天的期初，两处不等说明漏登或重复登。</p>
         </div>
       </section>
@@ -123,8 +123,8 @@ export default function HedgeClosing() {
           <div><dt>④ 当日合计买</dt><dd>{today.buy} 手</dd></div>
           <div><dt>⑤ 当日合计卖</dt><dd>{today.sell} 手</dd></div>
           <div><dt>⑥ 现货理论持仓</dt><dd>{today.spot} 吨（昨日 {today.spot - today.finish + today.ship} − 发货 {today.ship} + 完工 {today.finish}）</dd></div>
-          <div><dt>⑦ 期货结算价</dt><dd>{priceMissing || today.settle == null ? '未取得' : `${today.settle.toLocaleString('zh-CN')} 元/吨`}</dd></div>
-          <div><dt>⑧ 铝价（长江均价）</dt><dd>{today.spotPrice == null ? '未取得' : `${today.spotPrice.toLocaleString('zh-CN')} 元/吨`}</dd></div>
+          <div><dt>⑦ 期货结算价</dt><dd>{priceMissing || today.settle == null ? '暂无来源' : `${today.settle.toLocaleString('zh-CN')} 元/吨`}</dd></div>
+          <div><dt>⑧ 铝价（长江均价）</dt><dd>{today.spotPrice == null ? '暂无来源' : `${today.spotPrice.toLocaleString('zh-CN')} 元/吨`}</dd></div>
         </dl>
 
         <div className="rp-block">
@@ -136,7 +136,7 @@ export default function HedgeClosing() {
         </div>
 
         <div className="rp-block">
-          <p className="rp-block-head"><strong>数据从哪来</strong><small>不手填</small></p>
+          <p className="rp-block-head"><strong>数据从哪来</strong><small>按来源带入</small></p>
           <ul className="rp-facts" style={{border: 0, padding: 0}}>
             <div><dt>现货敞口</dt><dd>订单未交 + 在制 − 库存（订单页）</dd></div>
             <div><dt>期货持仓</dt><dd><a className="rp-link" href="#futures-book">期货台账</a> 净持仓</dd></div>

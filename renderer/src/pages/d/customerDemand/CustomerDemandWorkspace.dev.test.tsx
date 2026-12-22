@@ -61,21 +61,21 @@ describe('N02 · SAL-01 客户与需求', () => {
 
   it('口径说明并入「需求列表」区块：说明需求由现有客户订单归集、不是单独建立的需求单', () => {
     const html = renderToStaticMarkup(<CustomerDemandWorkspace />);
-    expect(html).toContain('口径说明（需求由现有客户订单归集，不是单独建立的需求单）');
+    expect(html).toContain('口径说明（只列已确认客户订单里还有未发余量的行；与排期台同一口径）');
     expect(html).toContain('正式需求请到「本岗具体任务」起草需求单，独立批准后成立');
-    expect(html).toContain('计划与排程域的排程方案与「派工与资源承诺」里核对');
+    expect(html).toContain('与排期台的待排期订单同一口径');
     expect(html).not.toContain('需求登记');
   });
 
   it('需求列表标记与折叠块：口径说明默认折叠，筛选块可折叠并显示当前条件', () => {
     const html = renderToStaticMarkup(<CustomerDemandWorkspace />);
     expect(html).toContain('data-testid="demand-legacy-tag"');
-    expect(html).toContain('现有客户订单归集');
+    expect(html).toContain('已确认订单未发需求');
     expect(html).not.toContain('demand_request');
     expect(html).toContain('cdemand-fold cdemand-filter-fold');
     expect(html).toContain('筛选与查找（当前：全部）');
     // 需求状态筛选逐项保留（按需求侧状态，不叫「订单未派工」）
-    for (const label of ['全部', '待排期', '已派工', '已逾期']) expect(html).toContain(`>${label}</button>`);
+    for (const label of ['全部', '已派工', '已排期', '已逾期']) expect(html).toContain(`>${label}</button>`);
     expect(html).not.toContain('订单未派工');
     expect(html).toContain('客户订单号');
     expect(html).toContain('查找需求');
@@ -83,28 +83,34 @@ describe('N02 · SAL-01 客户与需求', () => {
     expect(html).toContain('加载中…');
     expect(html).not.toContain('cdemand-demand-table');
     // 加载完成后默认选中本页第一条需求（源码实查）
-    expect(SRC).toContain('if(mapped.length) onSelect(mapped[0].id)');
+    expect(SRC).toContain('if(mapped.length){');
     expect(SRC).toContain('用这条需求去办理');
   });
 
-  it('办理区与核对资料维度保留：三页签内容与二级页签均在', () => {
+  it('办理区与核对资料维度保留：X15 抽屉化后「本次办理」常驻、ledger/history 改按需抽屉', () => {
     const html = renderToStaticMarkup(<CustomerDemandWorkspace />);
-    for (const label of ['本次办理', '来源与净额度', '原结果与后继']) expect(html).toContain(label);
+    // B101 X15 抽屉化：三子页签 nav 消失，「来源与净额度」「原结果与后继」以抽屉按钮形态存在
+    expect(html).not.toContain('cdemand-tabs');
+    expect(html).toContain('cdemand-drawer-row');
+    for (const label of ['来源与净额度', '原结果与后继']) expect(html).toContain(label);
+    expect(html).toContain('需求完整草稿与授权');
     expect(html).toContain('五项核对资料');
-    expect(html).toContain('客户确认单');
+    expect(html).toContain('客户确认记录');
+    expect(html).not.toContain('客户确认单');
+    expect(html).toContain('去文件与审阅');
     expect(html).toContain('办理全程与岗位职责');
     // 需求详情里的报价入口在选中行后渲染；源码与路由锚点保留
-    expect(SRC).toContain('查看报价工作区');
-    expect(SRC).toContain('href="#quotation"');
+    expect(SRC).toContain('用这条需求去办理');
+    expect(SRC).toContain('href="#/page/planning"');
     expect(html).toContain('本岗具体任务');
     expect(html).toContain('读取系统待办…');
   });
 
   it('真实请求路径：源码仍接 4 个读端点与命令端点', () => {
     for (const path of [
-      '/api/tnet/production/demands',
+      '/api/tnet/production/demand-pool',
       '/api/tnet/demand-conversion/list',
-      '/api/tnet/page/customerConfirm/list',
+      '/api/tnet/production/demand-lines',
       '/api/tnet/page/partner-list',
       '/api/cmd/',
     ]) {

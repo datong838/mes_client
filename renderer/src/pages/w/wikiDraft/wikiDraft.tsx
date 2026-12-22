@@ -52,6 +52,8 @@ export interface KnowledgeScopeApi {
 }
 
 export interface WikiDraftPageProps {
+  /** 合并页内渲染：撤跨页页签与自写文档链，段导航由合并页统一给出 */
+  embedded?: boolean;
   api?: KnowledgeScopeApi;
 }
 
@@ -136,6 +138,7 @@ export function createHttpKnowledgeScopeApi(baseUrl = ''): KnowledgeScopeApi {
 const PAGE_SIZE = 20;
 
 export function WikiDraftPage(props: WikiDraftPageProps): React.ReactElement {
+  const embedded = Boolean(props.embedded);
   const api = useMemo<KnowledgeScopeApi>(() => props.api ?? createHttpKnowledgeScopeApi(''), [props.api]);
 
   const [state, setState] = useState('');
@@ -186,16 +189,16 @@ export function WikiDraftPage(props: WikiDraftPageProps): React.ReactElement {
   return (
     <div className="wiki-doc-page">
       <ProtoPage
-        eyebrow="DOC-03 / 知识文档清单"
+        eyebrow="知识文档清单"
         title="知识文档清单"
         hint={<>库里现有的文档文件（现有数据 <code>文档文件明细</code>）：按状态与关键字查，看标题、版本、发布人和上传时间。分类树（<code>文档分类</code>）现有数据为空，所以这里不提供按分类浏览。</>}
-        tabs={[
+        tabs={embedded ? undefined : [
           { label: '文档任务派发', path: '/documents/task-route' },
           { label: '文档旅程', path: '/documents/journey' },
           { label: '知识文档清单（本步骤）', path: '/documents/knowledge', current: true },
         ]}
-        stepLabel={{ title: '文档链', note: '上传检疫 → 修订审阅 → 权限治理 → 受控读取' }}
-        steps={[
+        stepLabel={embedded ? undefined : { title: '文档链', note: '上传检疫 → 修订审阅 → 权限治理 → 受控读取' }}
+        steps={embedded ? undefined : [
           { title: '上传与检疫', owner: '文档岗', state: 'done' },
           { title: '修订发布审阅', owner: '文档岗 / 审阅人', state: 'done' },
           { title: '权限治理', owner: '文档岗', state: 'current' },

@@ -30,7 +30,7 @@ function readReleasedProductionBody(input){
  return {status:'confirmed',productionOrderId:intake.productionOrderId,releaseId:release.id,releaseReceiptId:release.receiptId,releasedRevisionId:release.releasedRevisionId,sourceReceiptId:intake.receiptId,inputSnapshotId:snapshot.id,inputDigest:snapshot.inputDigest,completedAt:release.completedAt,assignments:clone(assignments),bookings:clone(bookings),assignmentResources:release.assignmentResources?clone(release.assignmentResources):null,reservations:clone(reservations),sourceRows:clone(intake.rows),operations:clone(intake.production.operations),resources:snapshot.sources.resources.map(x=>({id:x.id,name:x.name,kind:x.kind})),materialAtRelease:clone(release.currentRead.current.material),localOnly:true};
 }
 export function readReleasedProduction(input){try{return readReleasedProductionBody(input);}catch{return {status:'incomplete'};}}
-export const handoffActors={warehouse:{actorId:'PLN03-WH-ACTOR',employeeId:'PLN03-WH-EMPLOYEE',displayName:'李仓管',roleName:'仓储接单岗'},shop:{actorId:'PLN03-SHOP-ACTOR',employeeId:'PLN03-SHOP-EMPLOYEE',displayName:'孙班长',roleName:'现场班组接单岗'}};
+export const handoffActors={warehouse:{actorId:'PLN03-WH-ACTOR',employeeId:'PLN03-WH-EMPLOYEE',displayName:'仓储接单岗',roleName:'仓储接单岗'},shop:{actorId:'PLN03-SHOP-ACTOR',employeeId:'PLN03-SHOP-EMPLOYEE',displayName:'现场班组接单岗',roleName:'现场班组接单岗'}};
 export function releasedHandoffScope(read,role){
  if(read?.status!=='confirmed'||!handoffActors[role])return null;
  const base={productionOrderId:read.productionOrderId,releaseId:read.releaseId,releaseReceiptId:read.releaseReceiptId,releasedRevisionId:read.releasedRevisionId,inputSnapshotId:read.inputSnapshotId,inputDigest:read.inputDigest,sourceReceiptId:read.sourceReceiptId,role};

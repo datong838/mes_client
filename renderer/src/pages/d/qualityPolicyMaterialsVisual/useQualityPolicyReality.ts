@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
-// N57 · ADM-02 质量完整材料编制 —— 真口径只读 hook
+// N57 · ADM-02 质量完整材料编制 —— 只读核对 hook
 // （接 quality-policy-materials-reality + qualityPolicyMaterials）。
-// 只读，不写任何业务状态；前置来源全 0、编制被阻断；真底数 工序类型 92/部门 46/法人 1/特性 1/计划版 1/schema版 1。
+// 只读，不写任何业务状态；前置来源全 0、暂不能编制；现有底数 工序类型 92/部门 46/法人 1/特性 1/计划版 1/格式版本 1。
 
 export interface QualityPolicySummary {
   obligationDefinitions: number;
